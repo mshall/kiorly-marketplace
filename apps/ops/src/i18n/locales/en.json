@@ -52,6 +52,7 @@
     "growthAnalytics": "Growth analytics",
     "acquisition": "Acquisition",
     "executive": "Executive",
+    "queues": "Work queues",
     "ccMigration": "CC migration",
     "groupPeople": "People"
   },
@@ -1837,6 +1838,20 @@
         "unavailable": "unavailable",
         "forbidden": "forbidden"
       }
+    },
+    "queues": {
+      "title": "Operations work queues",
+      "hint": "One landing for existing queues. Counts come from live modules; unavailable sources are labelled, not zeroed.",
+      "openTotal": "Open items (known counts)",
+      "none": "No queues are available for your roles.",
+      "partners": "Partner onboarding approvals",
+      "leads": "New join requests",
+      "flags": "Feature flag requests",
+      "outbox": "Dead outbox events",
+      "safety": "Safety console",
+      "labHolds": "Lab result holds",
+      "support": "Support lookup",
+      "resolution": "Customer resolution"
     },
     "migration": {
       "title": "Control Center account migration",
