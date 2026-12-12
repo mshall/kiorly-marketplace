@@ -28,4 +28,4 @@ Mandatory for every seat role. First login: phone OTP succeeds, then **forced TO
 
 `GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** (no Passport writes).
 
-**Evidence:** BUILT seed + seat reassign API. Enablement still **NO-GO** until UAT.
+**Evidence:** BUILT seed + seat reassign API. Control Center shell **ENABLED** for test/pilot/prod (founder GO). Live Pay / AI remain separately gated.

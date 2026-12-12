@@ -8,6 +8,7 @@ import {
 } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
+import { controlCenterEnablement } from './control-center-enablement';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -62,6 +63,7 @@ export class InternalDashboardsService {
         breakGlass: isControlCenterBreakGlass(u.roles),
       },
       stepUpFresh: isFreshStepUp(u),
+      controlCenter: controlCenterEnablement(),
     };
   }
 
