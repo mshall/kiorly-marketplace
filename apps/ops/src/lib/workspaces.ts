@@ -1,0 +1,102 @@
+/**
+ * Kiorly Control Center workspaces (mirrors apps/api/src/auth/control-center-workspaces.ts + productScope helpers).
+ * Navigation filter only — the API remains the authority.
+ */
+export type ControlWorkspace = "global" | "marketplace" | "business";
+export const CONTROL_WORKSPACES = ["global", "marketplace", "business"] as const;
+
+const PLATFORM_OWNER = ["platform_owner", "super_admin"] as const;
+
+export const ROLE_PRODUCT_SCOPE: Record<string, ControlWorkspace> = {
+  platform_owner: "global",
+  super_admin: "global",
+  marketplace_super_admin: "marketplace",
+  business_super_admin: "business",
+  ops_admin: "marketplace",
+  finance: "global",
+  support: "marketplace",
+  growth_admin: "marketplace",
+  marketing: "marketplace",
+  pricing_publisher: "business",
+  sales: "marketplace",
+  legal: "global",
+  hr: "global",
+  identity_provider_steward: "global",
+  identity_org_steward: "global",
+  identity_workforce_steward: "global",
+  kiorly_admin: "business",
+  kiorly_ops: "business",
+  kiorly_marketing: "business",
+  kiorly_sales: "business",
+  kiorly_finance: "business",
+  kiorly_legal: "business",
+  kiorly_hr: "business",
+  kiorly_support: "business",
+};
+
+/** Path prefix → workspace (keep in sync with API OPS_PATH_WORKSPACE). */
+export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspace]> = [
+  ["/flags", "global"], ["/pay-control", "global"], ["/integrations", "global"], ["/identity-governance", "global"], ["/identity", "global"],
+  ["/comms", "global"], ["/staff", "global"], ["/access-review", "global"], ["/insurance-control", "global"], ["/channels-config", "global"],
+  ["/operations", "global"], ["/automation", "global"], ["/outbox", "global"], ["/seo", "global"], ["/finance", "global"],
+  ["/commissions", "global"], ["/commission-policy", "global"], ["/pay-ops", "global"], ["/payments-connection", "global"],
+  ["/reconciliation", "global"], ["/revenue-assurance", "global"], ["/support-lookup", "global"], ["/home", "global"],
+  ["/bookings", "marketplace"], ["/moderation", "marketplace"], ["/reviews", "marketplace"], ["/liquidity", "marketplace"],
+  ["/safety", "marketplace"], ["/held-deposits", "marketplace"], ["/home-gate", "marketplace"], ["/availability", "marketplace"],
+  ["/acquisition", "marketplace"], ["/growth", "marketplace"], ["/growth-analytics", "marketplace"], ["/resolution", "marketplace"],
+  ["/reliability", "marketplace"], ["/qualification", "marketplace"], ["/policy", "marketplace"],
+  ["/providers", "business"], ["/orders", "business"], ["/onboarding", "business"], ["/partner-onboarding", "business"],
+  ["/partner-leads", "business"], ["/leads", "business"], ["/kiorly-markets", "business"], ["/kiorly-plans", "business"],
+  ["/reference-catalogues", "business"], ["/lab-facilities", "business"], ["/provider-ops", "business"], ["/provider-success", "business"],
+  ["/onboarding-kpis", "business"], ["/fees", "business"], ["/rx-relay", "business"], ["/imaging-links", "business"],
+  ["/lab-result-holds", "business"], ["/messaging", "business"],
+];
+
+export function workspaceForOpsPath(pathname: string): ControlWorkspace | undefined {
+  const p = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  let best: ControlWorkspace | undefined;
+  let bestLen = -1;
+  for (const [prefix, ws] of OPS_PATH_WORKSPACE) {
+    if ((p === prefix || p.startsWith(`${prefix}/`)) && prefix.length > bestLen) {
+      best = ws;
+      bestLen = prefix.length;
+    }
+  }
+  return best;
+}
+
+export function scopesOf(roles: readonly string[]): ControlWorkspace[] {
+  const s = new Set<ControlWorkspace>();
+  for (const r of roles) {
+    const sc = ROLE_PRODUCT_SCOPE[r];
+    if (sc) s.add(sc);
+  }
+  return [...s];
+}
+
+export function canAccessWorkspace(roles: readonly string[], workspace: ControlWorkspace): boolean {
+  if (roles.some((r) => (PLATFORM_OWNER as readonly string[]).includes(r))) return true;
+  return scopesOf(roles).includes(workspace);
+}
+
+export function defaultWorkspace(roles: readonly string[], hostEdition: "kiorex" | "kiorly"): ControlWorkspace {
+  if (hostEdition === "kiorly" && canAccessWorkspace(roles, "business")) return "business";
+  if (canAccessWorkspace(roles, "marketplace")) return "marketplace";
+  if (canAccessWorkspace(roles, "global")) return "global";
+  if (canAccessWorkspace(roles, "business")) return "business";
+  return "global";
+}
+
+const STORAGE_KEY = "kiorly.controlCenter.workspace";
+
+export function readStoredWorkspace(): ControlWorkspace | null {
+  try {
+    const v = sessionStorage.getItem(STORAGE_KEY);
+    if (v === "global" || v === "marketplace" || v === "business") return v;
+  } catch { /* ignore */ }
+  return null;
+}
+
+export function storeWorkspace(ws: ControlWorkspace): void {
+  try { sessionStorage.setItem(STORAGE_KEY, ws); } catch { /* ignore */ }
+}

@@ -1,7 +1,15 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthUser, IS_PUBLIC, ROLES_KEY, STEP_UP_ACR, STEP_UP_KEY, STEP_UP_MAX_AGE_S, isFreshStepUp } from '../common/auth';
-import { hasBroadRole, hasKiorlyScopedRole, scopedAllows } from './internal-roles';
+import {
+  canAccessWorkspace,
+  hasBroadRole,
+  hasForbiddenScopeMix,
+  hasKiorlyScopedRole,
+  rolesSatisfyNeed,
+  scopedAllows,
+} from './internal-roles';
+import { workspaceForApiRoute } from './control-center-workspaces';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
@@ -48,24 +56,50 @@ export class JwtAuthGuard implements CanActivate {
     }
     req.user = user;
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
+    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
+    const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    const workspace = workspaceForApiRoute(routePath);
+    // Control Center: never mix marketplace-family and Business-family roles without break-glass (extends ADR-062).
+    if (hasForbiddenScopeMix(roles)) {
+      throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
+    }
     // Kiorly-only roles (ADR-062): deny by default. The explicit allow-list REPLACES the @Roles check for them (a route with no @Roles is refused too), and a token that
     // mixes a Kiorly role with any other role is refused everywhere.
     if (hasKiorlyRole(roles)) {
-      const d = kiorlyDecision(roles, routeKeyOf(ctx.getClass(), ctx.getHandler()));
-      if (d.ok) return this.stepUp(ctx, user);
-      if (d.reason === 'MIXED') throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Kiorly marketplace roles or Kiorly roles, never both', { required: need ?? [] });
+      const d = kiorlyDecision(roles, routeKey);
+      if (d.ok) {
+        this.assertWorkspace(roles, routeKey, workspace);
+        return this.stepUp(ctx, user);
+      }
+      if (d.reason === 'MIXED') throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
     }
     // Internal department roles (internal-roles.ts): DENY BY DEFAULT. A token holding only scoped roles reaches only their allow-list; one that also holds a broad role
-    // (super_admin, ops_admin, finance, support, growth_admin) passes when either its @Roles check or the allow-list passes.
+    // (supers, ops_admin, finance, support, growth_admin) passes when either its @Roles check or the allow-list passes.
     if (hasKiorlyScopedRole(roles)) {
-      const listed = scopedAllows(roles, routeKeyOf(ctx.getClass(), ctx.getHandler()));
-      const byRoles = hasBroadRole(roles) && (!need?.length || need.some((r) => roles.includes(r)));
+      const listed = scopedAllows(roles, routeKey);
+      const byRoles = hasBroadRole(roles) && rolesSatisfyNeed(roles, need, workspace);
       if (!listed && !byRoles) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
+      this.assertWorkspace(roles, routeKey, workspace);
       return this.stepUp(ctx, user);
     }
-    if (need?.length && !need.some((r) => roles.includes(r))) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
+    if (need?.length && !rolesSatisfyNeed(roles, need, workspace)) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
+    this.assertWorkspace(roles, routeKey, workspace);
     return this.stepUp(ctx, user);
+  }
+
+  /**
+   * Workspace isolation: when a route is tagged, the token must include that productScope (or platform_owner).
+   * Untagged routes keep legacy @Roles behaviour during migration (inventory expands the catalogue; drift tests push coverage).
+   */
+  private assertWorkspace(roles: string[], routeKey: string | undefined, workspace: ReturnType<typeof workspaceForApiRoute>): void {
+    if (!routeKey) return;
+    const path = routeKey.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    const ws = workspace ?? workspaceForApiRoute(path);
+    if (!ws) return;
+    if (!canAccessWorkspace(roles, ws)) {
+      throw forbidden('FORBIDDEN_WORKSPACE', 'Insufficient Control Center workspace scope', { workspace: ws, path });
+    }
   }
 
   /** KA-10: money and legal actions need a fresh MFA step-up token from Passport (POST /api/step-up). */

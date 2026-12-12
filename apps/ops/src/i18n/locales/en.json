@@ -17,9 +17,9 @@
     "later": "Later"
   },
   "edition": {
-    "kiorlyTitle": "Kiorly Admin",
+    "kiorlyTitle": "Kiorly Control Center",
     "kiorlyDescription": "Kiorly admin console for the provider products",
-    "console": "Kiorly admin"
+    "console": "Control Center"
   },
   "nav": {
     "groupOperate": "Operations",
@@ -28,7 +28,7 @@
     "groupSystem": "System",
     "groupMore": "More",
     "main": "Main navigation",
-    "console": "Ops console",
+    "console": "Control Center",
     "providers": "Providers",
     "bookings": "Booking timeline",
     "outbox": "Outbox",
@@ -193,7 +193,8 @@
     "approvedOn": "Approved on",
     "documentUrl": "Document link",
     "gateRecord": "Record evidence",
-    "stepUp": "Confirm your sign-in with MFA, then repeat the change.", "gateRecorded": "Gate evidence recorded",
+    "stepUp": "Confirm your sign-in with MFA, then repeat the change.",
+    "gateRecorded": "Gate evidence recorded",
     "gateRevoke": "Revoke",
     "gateCurrent": "Gate {{id}} approved by {{approver}}",
     "approvals": "Approval queue",
@@ -1806,5 +1807,15 @@
     "hint": "Partner discovery and adapter status. Credentials are never shown.",
     "partners": "Partners",
     "adapters": "Adapters"
+  },
+  "controlCenter": {
+    "title": "Kiorly Control Center",
+    "workspaces": "Workspaces",
+    "env": "Environment: {{env}}",
+    "workspace": {
+      "global": "Global",
+      "marketplace": "Marketplace",
+      "business": "Business"
+    }
   }
 }

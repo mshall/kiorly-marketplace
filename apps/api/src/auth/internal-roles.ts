@@ -1,24 +1,39 @@
 /**
- * Internal back-office roles (founder request 3 Dec 2026): one role per department and per brand, each landing on its own dashboard in the ops console.
+ * Internal back-office roles (founder request 3 Dec 2026; Control Center scopes 13 Dec 2026): one role per department and per brand, each landing on its own dashboard in the ops console.
  * ONE table for the guard, the dashboards API, the console (apps/ops/src/lib/roleAccess.ts mirrors it) and the role-matrix test (test/internal-roles.int.spec.ts),
  * so they cannot drift: the test fails when the console table, the snapshot in Docs/INTERNAL_ROLES.md or the live route table disagree with this file.
  *
- *   brand    kiorex = the Kiorex marketplace back office (admin.<env>.kiorex.com); kiorly = the Kiorly products back office (admin.<env>.kiorly.com)
- *   scoped   DENY BY DEFAULT: the token reaches only the routes listed in `allow` (the list REPLACES `@Roles` for it, like the Kiorly roles of ADR-062).
- *            Roles that existed before this table (super_admin, ops_admin, finance, support, growth_admin) keep their `@Roles` behaviour and are not scoped.
- *   dashboards  what the role may open under GET admin/internal/dashboards/:key (the service checks it; super_admin opens all of them for both brands).
+ *   brand         kiorex = marketplace back office host family; kiorly = Kiorly for Business back office host family
+ *   productScope  Control Center workspace: global | marketplace | business (authorization; host edition is presentation only)
+ *   scoped        DENY BY DEFAULT: the token reaches only the routes listed in `allow` (the list REPLACES `@Roles` for it, like the Kiorly roles of ADR-062).
+ *                 Broad roles (platform_owner, marketplace_super_admin, business_super_admin, legacy super_admin, ops_admin, finance, support, growth_admin) keep `@Roles` behaviour.
+ *   dashboards    what the role may open under GET admin/internal/dashboards/:key. platform_owner / legacy super_admin open all for both brands.
  *
- * Kiorly roles never mix with Kiorex roles in one sign-in (FORBIDDEN_MIXED_ROLES, ADR-062), so every kiorly_* department role belongs to the Kiorly family.
+ * Kiorly for Business roles never mix with marketplace-family roles in one sign-in (FORBIDDEN_MIXED_ROLES, ADR-062), so every kiorly_* department role belongs to the Business family.
  * No dashboard returns patient identifiers; support lookups are masked and audited, and every dashboard view is audited.
+ *
+ * Control Center top roles (13 Dec 2026): marketplace_super_admin, business_super_admin, platform_owner (break-glass). Legacy `super_admin` is a compatibility alias of platform_owner.
  */
 export type Brand = 'kiorex' | 'kiorly';
+export type ProductScope = 'global' | 'marketplace' | 'business';
 export type Department = 'super' | 'operations' | 'marketing' | 'sales' | 'finance' | 'legal' | 'hr' | 'support' | 'growth';
 export const DASHBOARDS = ['operations', 'marketing', 'sales', 'finance', 'legal', 'hr', 'support', 'access-review'] as const;
 export type DashboardKey = (typeof DASHBOARDS)[number];
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface AllowRoute { m: Method; path: string; pending?: boolean }
 
-export interface InternalRole { role: string; brand: Brand; department: Department; scoped: boolean; dashboards: readonly DashboardKey[]; stepUp?: boolean; allow: readonly AllowRoute[] }
+export interface InternalRole {
+  role: string;
+  brand: Brand;
+  productScope: ProductScope;
+  department: Department;
+  scoped: boolean;
+  dashboards: readonly DashboardKey[];
+  stepUp?: boolean;
+  allow: readonly AllowRoute[];
+  /** Legacy alias retired after account migration; still accepted. */
+  deprecated?: boolean;
+}
 
 const g = (path: string, pending = false): AllowRoute => ({ m: 'GET', path, ...(pending ? { pending } : {}) });
 const p = (path: string, pending = false): AllowRoute => ({ m: 'POST', path, ...(pending ? { pending } : {}) });
@@ -72,41 +87,50 @@ const IDENTITY_STEWARD: readonly AllowRoute[] = [
 const ALL_DASHBOARDS = DASHBOARDS;
 
 export const INTERNAL_ROLES: readonly InternalRole[] = [
-  // ── Kiorex marketplace ──
-  { role: 'super_admin', brand: 'kiorex', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
-  { role: 'ops_admin', brand: 'kiorex', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
-  { role: 'finance', brand: 'kiorex', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
-  { role: 'support', brand: 'kiorex', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
-  { role: 'growth_admin', brand: 'kiorex', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
-  { role: 'marketing', brand: 'kiorex', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT] },
+  // ── Control Center break-glass + product supers (13 Dec 2026) ──
+  { role: 'platform_owner', brand: 'kiorex', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, stepUp: true, allow: [] },
+  /** @deprecated Compatibility alias of platform_owner — migrate accounts; do not grant for new day-to-day work. */
+  { role: 'super_admin', brand: 'kiorex', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [], deprecated: true },
+  { role: 'marketplace_super_admin', brand: 'kiorex', productScope: 'marketplace', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
+  { role: 'business_super_admin', brand: 'kiorly', productScope: 'business', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
+  // ── Marketplace department roles ──
+  { role: 'ops_admin', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'finance', brand: 'kiorex', productScope: 'global', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
+  { role: 'support', brand: 'kiorex', productScope: 'marketplace', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
+  { role: 'growth_admin', brand: 'kiorex', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
+  { role: 'marketing', brand: 'kiorex', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT] },
   /** Delegated publisher for plan prices (maker-checker): may approve/reject proposals; never edits site content alone. */
-  { role: 'pricing_publisher', brand: 'kiorex', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH] },
-  { role: 'sales', brand: 'kiorex', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
-  { role: 'legal', brand: 'kiorex', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS] },
-  { role: 'hr', brand: 'kiorex', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'identity_provider_steward', brand: 'kiorex', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
-  { role: 'identity_org_steward', brand: 'kiorex', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
-  { role: 'identity_workforce_steward', brand: 'kiorex', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
-  // ── Kiorly products (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
-  { role: 'kiorly_admin', brand: 'kiorly', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
-  { role: 'kiorly_ops', brand: 'kiorly', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
-  { role: 'kiorly_marketing', brand: 'kiorly', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE] },
-  { role: 'kiorly_sales', brand: 'kiorly', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ] },
-  { role: 'kiorly_finance', brand: 'kiorly', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy')] },
-  { role: 'kiorly_legal', brand: 'kiorly', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS] },
-  { role: 'kiorly_hr', brand: 'kiorly', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'kiorly_support', brand: 'kiorly', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP] },
+  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH] },
+  { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
+  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS] },
+  { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
+  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
+  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
+  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
+  { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE] },
+  { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ] },
+  { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy')] },
+  { role: 'kiorly_legal', brand: 'kiorly', productScope: 'business', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS] },
+  { role: 'kiorly_hr', brand: 'kiorly', productScope: 'business', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
+  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP] },
 ];
-// Kiorex support reaches the masked lookup through @Roles on the route (support is not scoped).
+// Marketplace support reaches the masked lookup through @Roles on the route (support is not scoped).
 
 export const INTERNAL_ROLE_NAMES: readonly string[] = INTERNAL_ROLES.map((r) => r.role);
 const BY_ROLE = new Map(INTERNAL_ROLES.map((r) => [r.role, r]));
 export const internalRole = (role: string): InternalRole | undefined => BY_ROLE.get(role);
-/** Kiorex department roles that are deny-by-default (Kiorly ones are handled with the Kiorly family). */
+/** Marketplace-brand department roles that are deny-by-default (Business family handled with the Kiorly allow-list). */
 export const KIORLY_SCOPED_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'kiorex' && r.scoped).map((r) => r.role);
-export const KIORLY_DEPARTMENT_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'kiorly' && r.role !== 'kiorly_ops' && r.role !== 'kiorly_admin').map((r) => r.role);
+export const KIORLY_DEPARTMENT_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'kiorly' && r.role !== 'kiorly_ops' && r.role !== 'kiorly_admin' && r.role !== 'business_super_admin').map((r) => r.role);
 /** Roles that keep plain `@Roles` behaviour (a token holding one of them is decided by `@Roles` OR by the allow-list of its scoped roles). */
 export const BROAD_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => !r.scoped).map((r) => r.role);
+
+export const PLATFORM_OWNER_ROLES: readonly string[] = ['platform_owner', 'super_admin'];
+export const MARKETPLACE_SUPER_ROLES: readonly string[] = ['marketplace_super_admin'];
+export const BUSINESS_SUPER_ROLES: readonly string[] = ['business_super_admin'];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');
 export const allowKey = (m: string, path: string): string => `${m} ${norm(path)}`;
@@ -118,12 +142,63 @@ export const scopedAllows = (roles: readonly string[], routeKey: string | undefi
 export const hasKiorlyScopedRole = (roles: readonly string[]): boolean => roles.some((r) => KIORLY_SCOPED_ROLES.includes(r));
 export const hasBroadRole = (roles: readonly string[]): boolean => roles.some((r) => BROAD_ROLES.includes(r));
 
-/** Dashboards a token may open, per brand. super_admin: all of them, both brands. */
+export const productScopeOf = (role: string): ProductScope | undefined => internalRole(role)?.productScope;
+export const scopesOf = (roles: readonly string[]): ProductScope[] => {
+  const s = new Set<ProductScope>();
+  for (const r of roles) {
+    const sc = productScopeOf(r);
+    if (sc) s.add(sc);
+  }
+  return [...s];
+};
+export const isPlatformOwner = (roles: readonly string[]): boolean => roles.some((r) => PLATFORM_OWNER_ROLES.includes(r));
+/** Workspace access: platform_owner/super_admin → all; else role productScope must match. */
+export function canAccessWorkspace(roles: readonly string[], workspace: ProductScope): boolean {
+  if (isPlatformOwner(roles)) return true;
+  return scopesOf(roles).includes(workspace);
+}
+
+/** Business-family roles (ADR-062 + business_super_admin). */
+export const isBusinessFamilyRole = (r: string): boolean =>
+  r === 'business_super_admin' || r.startsWith('kiorly_') || r === 'kiorly_ops' || r === 'kiorly_admin';
+export const hasBusinessFamilyRole = (roles: readonly string[]): boolean => roles.some(isBusinessFamilyRole);
+/** Marketplace-family roles (marketplace supers + kiorex-brand non-global department roles that are not break-glass). */
+export const isMarketplaceFamilyRole = (r: string): boolean => {
+  if (PLATFORM_OWNER_ROLES.includes(r) || isBusinessFamilyRole(r)) return false;
+  const ir = internalRole(r);
+  return !!ir && (ir.productScope === 'marketplace' || r === 'marketplace_super_admin');
+};
+export const hasMarketplaceFamilyRole = (roles: readonly string[]): boolean => roles.some(isMarketplaceFamilyRole);
+/** Mixed marketplace + Business families without break-glass → refuse (extends ADR-062). */
+export const hasForbiddenScopeMix = (roles: readonly string[]): boolean =>
+  hasBusinessFamilyRole(roles) && hasMarketplaceFamilyRole(roles) && !isPlatformOwner(roles);
+
+/** Whether `@Roles` need list is satisfied, including Control Center supers as stand-ins for legacy super_admin where workspace allows. */
+export function rolesSatisfyNeed(roles: readonly string[], need: readonly string[] | undefined, workspace?: ProductScope): boolean {
+  if (!need?.length) return true;
+  if (need.some((n) => roles.includes(n))) return true;
+  // Legacy super_admin requirement: platform_owner always; product supers when workspace matches or is unset (guard applies workspace separately).
+  if (need.includes('super_admin')) {
+    if (isPlatformOwner(roles)) return true;
+    if (roles.includes('marketplace_super_admin') && (!workspace || workspace === 'marketplace' || workspace === 'global')) return true;
+    if (roles.includes('business_super_admin') && (!workspace || workspace === 'business' || workspace === 'global')) return true;
+  }
+  if (need.includes('ops_admin')) {
+    if (roles.includes('marketplace_super_admin') || roles.includes('business_super_admin') || isPlatformOwner(roles)) return true;
+  }
+  return false;
+}
+
+/** Dashboards a token may open, per brand. platform_owner / legacy super_admin: all, both brands. Product supers: own brand only. */
 export function dashboardsOf(roles: readonly string[]): Array<{ key: DashboardKey; brand: Brand; role: string }> {
   const out: Array<{ key: DashboardKey; brand: Brand; role: string }> = []; const seen = new Set<string>();
   for (const r of roles) {
     const ir = internalRole(r); if (!ir) continue;
-    const brands: Brand[] = r === 'super_admin' ? ['kiorex', 'kiorly'] : [ir.brand];
+    const brands: Brand[] =
+      PLATFORM_OWNER_ROLES.includes(r) ? ['kiorex', 'kiorly'] :
+      r === 'marketplace_super_admin' ? ['kiorex'] :
+      r === 'business_super_admin' ? ['kiorly'] :
+      [ir.brand];
     for (const b of brands) for (const k of ir.dashboards) { const id = `${b}:${k}`; if (!seen.has(id)) { seen.add(id); out.push({ key: k, brand: b, role: r }); } }
   }
   return out;
@@ -134,7 +209,7 @@ export const STEP_UP_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.s
 
 /** The role matrix as the markdown table of Docs/INTERNAL_ROLES.md (the role-matrix test regenerates it and fails when the doc drifted). */
 export function roleMatrixTable(): string {
-  const head = '| Role | Brand | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |\n|---|---|---|---|---|---|---|';
-  const rows = INTERNAL_ROLES.map((r) => `| \`${r.role}\` | ${r.brand} | ${r.department} | ${r.scoped ? 'yes' : 'no'} | ${r.stepUp ? 'yes' : 'no'} | ${r.dashboards.join(', ')} | ${r.allow.length} |`);
+  const head = '| Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |\n|---|---|---|---|---|---|---|---|';
+  const rows = INTERNAL_ROLES.map((r) => `| \`${r.role}\` | ${r.brand} | ${r.productScope} | ${r.department} | ${r.scoped ? 'yes' : 'no'} | ${r.stepUp ? 'yes' : 'no'} | ${r.dashboards.join(', ')} | ${r.allow.length} |`);
   return [head, ...rows].join('\n');
 }

@@ -1,0 +1,41 @@
+# Kiorly Control Center
+
+**Status:** Foundation BUILT / FIXTURE_TESTED (unit). Enablement NO-GO until founder migration mapping and kx-test proof.  
+**Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.
+
+## Roles
+
+| Role | productScope | Notes |
+|---|---|---|
+| `platform_owner` | global | Break-glass; MFA step-up preferred |
+| `super_admin` | global | **Deprecated** alias of platform_owner (compat) |
+| `marketplace_super_admin` | marketplace | Marketplace top; denied on Business-tagged routes |
+| `business_super_admin` | business | Kiorly for Business top; denied on Marketplace-tagged routes |
+| Existing department roles | per matrix | Unchanged allow-lists; scopes added |
+
+## Enforcement
+
+- Source of truth: `apps/api/src/auth/internal-roles.ts` + `control-center-workspaces.ts`.
+- Guard: `403 FORBIDDEN_WORKSPACE` when a tagged route’s workspace is not in the token’s scopes (unless platform_owner / legacy super_admin).
+- Console: workspace switcher filters nav; never treats UI hide as auth.
+- ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
+
+## Hosts
+
+Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). Host edition only sets the default workspace. Preferred long-term entry: `admin.kiorly.com`.
+
+## Reused modules
+
+Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, Identity governance — unchanged domain logic, surfaced under the matching workspace.
+
+## Tests
+
+- `apps/api/src/auth/control-center-workspaces.unit.spec.ts`
+- Existing `internal-roles.int.spec.ts` / `ops-role-matrix.int.spec.ts` (require private DB)
+
+## Follow-ups
+
+- Account migration dry-run (founder names).
+- Expand API route tags until inventory is complete.
+- Executive aggregate dashboard (non-PHI).
+- Drive docs refresh after merge.
