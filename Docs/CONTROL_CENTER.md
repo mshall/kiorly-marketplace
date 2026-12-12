@@ -2,7 +2,8 @@
 
 **Status:** ENABLED by default for **test, pilot, and production** (founder GO 12 Dec 2026).  
 **Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.  
-**Kill switch:** `CONTROL_CENTER_ENABLED=false` (emergency only; default is ON).
+**Kill switch:** `CONTROL_CENTER_ENABLED=false` (emergency only; default is ON).  
+**Deploy:** product-stack runtime default + staging/prod `env_vars` set `CONTROL_CENTER_ENABLED=true`.
 
 ## Roles
 

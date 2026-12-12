@@ -28,4 +28,4 @@ Mandatory for every seat role. First login: phone OTP succeeds, then **forced TO
 
 `GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** (no Passport writes).
 
-**Evidence:** BUILT seed + seat reassign API. Control Center shell **ENABLED** for test/pilot/prod (founder GO). Live Pay / AI remain separately gated.
+**Evidence:** BUILT seed + seat reassign API. Local Passport seed APPLIED (roles + work emails). P12 migration APPLIED locally (`ControlCenterSupportTicket` / `ControlCenterJitGrant`). Deploy stacks set `CONTROL_CENTER_ENABLED=true` (test/staging/pilot/prod). Live Pay / AI remain separately gated.
