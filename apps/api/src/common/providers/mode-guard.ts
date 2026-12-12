@@ -8,6 +8,7 @@
  * Exemption for development and test stacks only: INTEGRATION_MODES_EXEMPT=true with NODE_ENV other than production. In production the flag is IGNORED (the guard stays closed) and
  * `modeGuardProblems()` reports it so startup refuses the deployment. An exemption is never a way to turn a real vendor on in production.
  */
+import { isIsolatedMode } from '../deployment-mode';
 type Env = Record<string, string | undefined>;
 export type ApprovedModes = Partial<Record<string, 'mock' | 'real'>>;
 let source: (() => ApprovedModes | null | undefined) | null = null;
@@ -24,6 +25,8 @@ export class RealModeNotApprovedError extends Error {
 export const modeGuardExempt = (env: Env = process.env): boolean => env.INTEGRATION_MODES_EXEMPT === 'true' && env.NODE_ENV !== 'production';
 
 export function realModeDecision(integration: string, env: Env = process.env): { allowed: boolean; reason: string } {
+  // Depth Master section 04: an investor-demo or internal-test deployment never runs any provider (messaging, push, payments) in real mode, approval or exemption notwithstanding.
+  if (isIsolatedMode(env.KIORLY_DEPLOYMENT_MODE)) return { allowed: false, reason: `KIORLY_DEPLOYMENT_MODE=${env.KIORLY_DEPLOYMENT_MODE} is isolated: no external delivery or money movement` };
   if (modeGuardExempt(env)) return { allowed: true, reason: 'exempt (INTEGRATION_MODES_EXEMPT, non-production)' };
   if (env.INTEGRATION_MODES_EXEMPT === 'true') return { allowed: false, reason: 'INTEGRATION_MODES_EXEMPT is ignored in production' };
   let modes: ApprovedModes | null | undefined;
