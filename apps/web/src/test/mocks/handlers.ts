@@ -69,20 +69,9 @@ const newFeatureDefaults = [
   http.get("/api/v1/home/districts", () => HttpResponse.json([{ governorate: "cairo", district: "nasr-city", homeEnabledProviders: 2 }])),
 ];
 
-export const handlers = [
-  ...newFeatureDefaults,
-  http.get("/api/v1/flags/effective", () => {
-    const off = flagsOff();
-    const keys = ["kiorex.marketplace", "kiorex.pay_deposits", "kiorex.reviews", "kiorex.family_accounts", "kiorex.patient_feedback"];
-    return HttpResponse.json({ flags: Object.fromEntries(keys.map((k) => [k, off.includes(k) ? { enabled: false, scope: "global" } : { enabled: true }])) });
-  }),
-  // Catalog handlers emit the REAL API wire shapes (minor-unit money, {en,ar} specialty labels, startsAt-keyed slots).
-  http.get("/api/v1/specialties", () => HttpResponse.json(specialties.map((s) => ({ code: s.code, en: s.nameEn, ar: s.nameAr })))),
-
-  http.get("/api/v1/search/providers", ({ request }) => {
+const searchHandler = (sp: URLSearchParams) => {
     const g = guard("kiorex.marketplace"); if (g) return g;
-    const u = new URL(request.url);
-    const p = (k: string) => u.searchParams.get(k) ?? "";
+    const p = (k: string) => sp.get(k) ?? "";
     let list = seeds.map((s) => ({ s, d: summaryFor(s) }));
     const q = p("q").toLowerCase();
     if (p("specialty")) list = list.filter(({ d }) => d.specialtyCode === p("specialty"));
@@ -105,7 +94,21 @@ export const handlers = [
       nextSlots: d.nextSlots.map((x) => ({ startsAt: x.startsAt, endsAt: x.endsAt })), slotsUnavailable: false, sponsored: false,
     }));
     return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 20, sort, specialties: [] });
+};
+
+export const handlers = [
+  ...newFeatureDefaults,
+  http.get("/api/v1/flags/effective", () => {
+    const off = flagsOff();
+    const keys = ["kiorex.marketplace", "kiorex.pay_deposits", "kiorex.reviews", "kiorex.family_accounts", "kiorex.patient_feedback"];
+    return HttpResponse.json({ flags: Object.fromEntries(keys.map((k) => [k, off.includes(k) ? { enabled: false, scope: "global" } : { enabled: true }])) });
   }),
+  // Catalog handlers emit the REAL API wire shapes (minor-unit money, {en,ar} specialty labels, startsAt-keyed slots).
+  http.get("/api/v1/specialties", () => HttpResponse.json(specialties.map((s) => ({ code: s.code, en: s.nameEn, ar: s.nameAr })))),
+
+  http.get("/api/v1/search/providers", ({ request }) => searchHandler(new URL(request.url).searchParams)),
+  http.post("/api/v1/search/providers/query", async ({ request }) => { const b = (await request.json()) as Record<string, unknown>; return searchHandler(new URLSearchParams(Object.entries(b).map(([k, v]) => [k, String(v)]))); }),
+
 
   http.get("/api/v1/providers/:id", ({ params }) => {
     const s = seedById(params.id as string);

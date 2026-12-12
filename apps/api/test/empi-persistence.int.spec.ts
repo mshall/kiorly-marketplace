@@ -1,4 +1,4 @@
-import { EmpiInvariantError, EmpiRegistry, generateKupid, type AssuranceAssessment } from '@kiorex/patient-identity';
+import { EmpiInvariantError, EmpiRegistry, generateKupid, type AssuranceAssessment } from '@kiorly/patient-identity';
 import { PrismaClient } from '../src/prisma/generated/client';
 import { adapterFromUrl } from '../src/prisma/client-factory';
 import { PrismaEmpiPersistence } from '../src/empi/prisma-empi-persistence';

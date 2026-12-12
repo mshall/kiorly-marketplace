@@ -1,4 +1,4 @@
-import { signKiorlyRequest, signWebhook } from '@kiorex/contracts';
+import { signKiorlyRequest, signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { encryptField } from '../src/common/crypto';
 import { ReliabilityService } from '../src/reliability/reliability-public';

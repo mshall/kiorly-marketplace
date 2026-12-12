@@ -1,4 +1,4 @@
-import { hmacHex } from '@kiorex/pay-contract';
+import { hmacHex } from '@kiorly/pay-contract';
 import { BankIpnPspAdapter, bankIpnConfig } from './psp-bank-ipn';
 import { quickPayIds, PaymobPspAdapter } from './psp.vendors';
 import { validatePolicy, defaultsOf, POLICY_KINDS } from '../growth/policy/policy-registry';

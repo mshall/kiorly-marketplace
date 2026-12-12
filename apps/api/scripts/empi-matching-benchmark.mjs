@@ -1,7 +1,7 @@
 // V4.3 section 19: matcher quality and speed on SYNTHETIC identities (in memory; no database, no real data).
 //   node --max-old-space-size=8192 scripts/empi-matching-benchmark.mjs 10000 100000 1000000
 // Results describe this synthetic set only. They are not evidence of accuracy on a real population.
-import { buildExistingIndex, rankCandidates } from '@kiorex/patient-identity';
+import { buildExistingIndex, rankCandidates } from '@kiorly/patient-identity';
 
 let seed = 42;
 const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);

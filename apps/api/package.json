@@ -35,11 +35,11 @@
     "test:e2e:private": "NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=8192' jest --selectProjects e2e --runInBand"
   },
   "dependencies": {
-    "@kiorex/contracts": "file:../../vendor/kiorex-contracts-1.83.0.tgz",
-    "@kiorex/engines": "file:../../vendor/kiorex-engines-0.25.0.tgz",
-    "@kiorex/erx-core": "file:../../vendor/kiorex-erx-core-0.4.0.tgz",
-    "@kiorex/patient-identity": "file:../../vendor/kiorex-patient-identity-0.3.2.tgz",
-    "@kiorex/pay-contract": "file:../../vendor/kiorex-pay-contract-1.2.0.tgz",
+    "@kiorly/contracts": "file:../../vendor/kiorly-contracts-1.88.0.tgz",
+    "@kiorly/engines": "file:../../vendor/kiorly-engines-0.26.0.tgz",
+    "@kiorly/erx-core": "file:../../vendor/kiorly-erx-core-0.6.0.tgz",
+    "@kiorly/patient-identity": "file:../../vendor/kiorly-patient-identity-0.5.0.tgz",
+    "@kiorly/pay-contract": "file:../../vendor/kiorly-pay-contract-1.4.0.tgz",
     "@nestjs/common": "^12.5.1",
     "@nestjs/core": "^12.5.1",
     "@nestjs/platform-express": "^12.5.1",

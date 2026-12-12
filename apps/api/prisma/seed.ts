@@ -49,7 +49,7 @@ async function main() {
     }
   }
   if (process.env.NODE_ENV !== 'production') {
-    // DEV partner registrations (kiorex-contracts PARTNER_DEV_DEFAULTS; documented in INTEGRATION.md). Production registrations are made by ops in the super admin.
+    // DEV partner registrations (kiorly-contracts PARTNER_DEV_DEFAULTS; documented in INTEGRATION.md). Production registrations are made by ops in the super admin.
     const partners = new PartnerRegistry(prisma as never);
     await partners.seedDev('pharmacy');
     await partners.seedDev('lab');

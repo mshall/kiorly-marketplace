@@ -29,6 +29,7 @@ import { useMarkets } from "@/api/services";
 import { useMarket } from "@/components/MarketSelector";
 import { useReveal } from "@/hooks/useReveal";
 import { cn } from "@/lib/utils";
+import { formatMinutes, useHoldMinutes } from "@/hooks/useHoldMinutes";
 import { kiorlyBusinessUrl, kiorlyJoinUrl } from "@/lib/hosts";
 
 const CLAIMS: { icon: LucideIcon; k: "verified" | "slots" | "fees" }[] = [
@@ -80,6 +81,7 @@ function HeroVisual({ live }: { live: boolean }) {
 export default function LandingPage() {
   useEffect(() => { pushMarketingEvent("home_viewed", { surface: "home", platform: "web", locale: document.documentElement.lang.startsWith("ar") ? "ar" : "en" }); }, []);
   const { t, i18n } = useTranslation();
+  const holdMinutes = useHoldMinutes();
   const market = useMarket();
   const markets = useMarkets();
   const row = markets.data?.find((m) => m.code === market);
@@ -132,7 +134,7 @@ export default function LandingPage() {
             </p>
             <p className="text-sm text-muted-foreground">
               {t("lp.business.ask")}{" "}
-              <a href={kiorlyBusinessUrl(i18n.language)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
+              <a href={kiorlyBusinessUrl(i18n.language)} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
                 {t("lp.business.link")}<span className="sr-only"> ({t("lp.kiorly.external")})</span>
               </a>
             </p>
@@ -249,7 +251,7 @@ export default function LandingPage() {
                   <Icon className="h-5 w-5 text-ocean" aria-hidden="true" />
                   {t(`lp.how.${k}.title`)}
                 </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">{t(`lp.how.${k}.body`)}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">{t(`lp.how.${k}.body`, { duration: formatMinutes(holdMinutes, i18n.language) })}</p>
               </Reveal>
             ))}
           </ol>
@@ -311,8 +313,6 @@ export default function LandingPage() {
             </p>
             <a
               href={kiorlyJoinUrl(i18n.language)}
-              target="_blank"
-              rel="noopener noreferrer"
               className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 w-full whitespace-normal py-3 text-center")}
               data-testid="landing-providers"
             >

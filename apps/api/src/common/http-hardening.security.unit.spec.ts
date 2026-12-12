@@ -1,5 +1,5 @@
 import { allowedCorsOrigins, assertProductionSecrets, corsOriginAllowed, insecureProductionSecrets, KIORLY_DEV_SECRET_DEFAULTS, securityHeaderMap, securityHeaders, PARTNER_SECRET_VARS, publishedPartnerSecrets, swaggerEnabled, trustedProxyHops } from './security';
-import { PARTNER_DEV_DEFAULTS } from '@kiorex/contracts';
+import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 
 /** Pentest 2026-11 regression tests: CORS allow-list, security headers, swagger gating, published-dev-secret refusal, trusted proxy hops. */
 describe('http hardening (security)', () => {

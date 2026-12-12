@@ -140,7 +140,7 @@
     },
     "pick": {
       "title": "Pick a real slot",
-      "body": "See open times at a glance. We hold yours for five minutes while you check out."
+      "body": "See open times at a glance. We hold yours for {{duration}} while you check out."
     },
     "confirm": {
       "title": "Confirm with clarity",

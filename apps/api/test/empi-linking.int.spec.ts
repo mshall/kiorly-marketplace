@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { EmpiLinkService } from '../src/empi/empi-link.service';
 import { createCtx, TestCtx } from './harness';
 

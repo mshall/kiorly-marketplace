@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { ProviderSuccessService } from '../src/provider-success/provider-success-public';
 

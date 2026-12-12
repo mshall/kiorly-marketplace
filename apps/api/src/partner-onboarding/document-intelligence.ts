@@ -2,7 +2,7 @@
  * E09 document-intelligence adapter for partner onboarding.
  * Uses the engines fixture only — never auto-verifies a credential (decisionRequired always true).
  */
-import { providerOnboarding } from '@kiorex/engines';
+import { providerOnboarding } from '@kiorly/engines';
 
 export type DocumentAnalyseInput = {
   documentRef: string;

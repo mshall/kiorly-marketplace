@@ -1,18 +1,18 @@
 import { cfg } from '../common/config';
 import { Injectable, Logger, NotFoundException, BadRequestException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { automationPolicy, automationStudio, workflowRuntime } from '@kiorex/engines';
+import { automationPolicy, automationStudio, workflowRuntime } from '@kiorly/engines';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/auth';
 import { DbExecutionStore, type ExecutionDb } from './execution-store';
 import { ACTIONS, STALE_FOLLOWUP_TEMPLATE, STALE_FOLLOWUP_WORKFLOW } from './actions';
 
-export const WORKFLOW_FLAG = 'kiorex.workflow_automation';
+export const WORKFLOW_FLAG = 'kiorly.workflow_automation';
 const MARKET = 'EG';
 const REVIEW_ROLES = ['template-reviewer', 'security', 'clinical', 'finance'] as const;
 type ReviewRole = (typeof REVIEW_ROLES)[number];
 
-/** Runs the shared V5.1 workflow runtime inside the marketplace with database persistence. Everything is behind the OFF flag `kiorex.workflow_automation`; reads of the control surface still work so ops can see why it is off. */
+/** Runs the shared V5.1 workflow runtime inside the marketplace with database persistence. Everything is behind the OFF flag `kiorly.workflow_automation`; reads of the control surface still work so ops can see why it is off. */
 @Injectable()
 export class WorkflowAutomationService implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null; private readonly log = new Logger('workflow-automation');

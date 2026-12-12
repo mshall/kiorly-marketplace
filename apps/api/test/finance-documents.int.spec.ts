@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';

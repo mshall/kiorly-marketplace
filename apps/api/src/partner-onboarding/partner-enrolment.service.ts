@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { generateEnrolmentCode } from '@kiorex/contracts';
+import { generateEnrolmentCode } from '@kiorly/contracts';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { CONN_KINDS, type ConnKind } from './steps';

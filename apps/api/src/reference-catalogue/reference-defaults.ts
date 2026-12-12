@@ -1,4 +1,4 @@
-import { LOINC_REQUIRED_NOTICE, RADLEX_LICENCE_URL, type ReferenceCatalogueKind } from '@kiorex/contracts';
+import { LOINC_REQUIRED_NOTICE, RADLEX_LICENCE_URL, type ReferenceCatalogueKind } from '@kiorly/contracts';
 
 /**
  * The catalogue rows (configuration, never content). The migrations insert them; the service recreates a missing one with the same values, so a restored or truncated database still has them.

@@ -3,7 +3,7 @@ import { createCtx, TestCtx } from './harness';
 import { PartnerRegistry } from '../src/partners/partners-public';
 import { ImagingService } from '../src/imaging/imaging.service';
 import { PassportServiceTokens } from '../src/imaging/passport-service-token';
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { kiorexPatientRef } from '../src/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
 

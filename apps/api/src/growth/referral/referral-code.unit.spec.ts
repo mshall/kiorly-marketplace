@@ -1,4 +1,4 @@
-import { REFERRAL_CODE_ALPHABET, isValidReferralCode } from '@kiorex/contracts';
+import { REFERRAL_CODE_ALPHABET, isValidReferralCode } from '@kiorly/contracts';
 import { generateReferralCode, inviteDeepLink, inviteUrl, isAcceptableCode, normalizeReferralCode, shareText } from './referral-code';
 
 describe('referral codes', () => {

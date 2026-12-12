@@ -1,4 +1,4 @@
-import { INTAKE_MAX_BODY_BYTES, generateEnrolmentCode, newIntakeNonce, signIntakeRequest } from '@kiorex/contracts';
+import { INTAKE_MAX_BODY_BYTES, generateEnrolmentCode, newIntakeNonce, signIntakeRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { resetIntakeLimits } from '../src/partner-onboarding/partner-onboarding.service';
 

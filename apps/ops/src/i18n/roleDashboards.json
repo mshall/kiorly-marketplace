@@ -20,7 +20,10 @@
     "days": "{{n}} d"
    },
    "roles": {
-    "super_admin": "Super admin",
+    "platform_owner": "Platform owner",
+    "super_admin": "Super admin (legacy)",
+    "marketplace_super_admin": "Marketplace super admin",
+    "business_super_admin": "Business super admin",
     "ops_admin": "Ops admin",
     "finance": "Finance",
     "growth_admin": "Growth admin",
@@ -28,7 +31,10 @@
     "kiorly_ops": "Kiorly ops"
    },
    "titles": {
+    "platform_owner": "Control Center: Global approvals and system",
     "super_admin": "Super admin: approvals and system",
+    "marketplace_super_admin": "Marketplace: approvals and marketplace health",
+    "business_super_admin": "Business: onboarding and provider SaaS",
     "ops_admin": "Ops admin: operations queues",
     "finance": "Finance: reconciliation and statements",
     "growth_admin": "Growth: engine KPIs",
@@ -36,7 +42,10 @@
     "kiorly_ops": "Kiorly ops: onboarding and review"
    },
    "hints": {
+    "platform_owner": "Break-glass Global workspace: maker-checker queues, audit and system health across Marketplace and Business.",
     "super_admin": "What is waiting for a second person, what changed recently and where to check the system.",
+    "marketplace_super_admin": "Marketplace workspace: pending commercial and ops approvals, audit and marketplace system health.",
+    "business_super_admin": "Business workspace: join requests, provider onboarding, plans and markets.",
     "ops_admin": "The Kiorly queues that need a person today.",
     "finance": "Commission statements, collections, aging, disputes and reconciliation.",
     "growth_admin": "Growth engine figures for the last 30 days.",
@@ -212,7 +221,10 @@
     "days": "{{n}} ي"
    },
    "roles": {
-    "super_admin": "مدير عام",
+    "platform_owner": "مالك المنصة",
+    "super_admin": "مدير عام (قديم)",
+    "marketplace_super_admin": "مدير عام للسوق",
+    "business_super_admin": "مدير عام للأعمال",
     "ops_admin": "مدير عمليات",
     "finance": "المالية",
     "growth_admin": "مدير النمو",
@@ -220,7 +232,10 @@
     "kiorly_ops": "عمليات كيورلي"
    },
    "titles": {
+    "platform_owner": "مركز التحكم: الموافقات والنظام العام",
     "super_admin": "المدير العام: الموافقات والنظام",
+    "marketplace_super_admin": "السوق: الموافقات وصحة السوق",
+    "business_super_admin": "الأعمال: التسجيل ومنتجات مقدمي الخدمة",
     "ops_admin": "مدير العمليات: طوابير التشغيل",
     "finance": "المالية: المطابقة والكشوف",
     "growth_admin": "النمو: مؤشرات المحرك",
@@ -228,7 +243,10 @@
     "kiorly_ops": "عمليات كيورلي: التسجيل والمراجعة"
    },
    "hints": {
+    "platform_owner": "مساحة عامة للطوارئ: طوابير الموافقات والمراجعة وصحة النظام عبر السوق والأعمال.",
     "super_admin": "ما ينتظر شخصًا ثانيًا، وما تغيّر مؤخرًا، وأين تتفقد النظام.",
+    "marketplace_super_admin": "مساحة السوق: الموافقات التجارية والتشغيلية والمراجعة وصحة نظام السوق.",
+    "business_super_admin": "مساحة الأعمال: طلبات الانضمام وتسجيل مقدمي الخدمة والباقات والأسواق.",
     "ops_admin": "طوابير كيورلي التي تحتاج شخصًا اليوم.",
     "finance": "كشوف العمولات والتحصيل والتقادم والنزاعات والمطابقة.",
     "growth_admin": "أرقام محرك النمو لآخر 30 يومًا.",

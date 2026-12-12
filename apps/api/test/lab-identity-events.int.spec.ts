@@ -1,4 +1,4 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 

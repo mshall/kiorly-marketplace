@@ -12,6 +12,10 @@ describe('booking hold expiry follows the Clinic clock (advertised 5 minutes = d
   });
   const hold = () => c.http().post('/api/v1/bookings').set(a).send({ providerId: pid, typeId: 'typ_1', ...slot });
 
+  it('before any hold the policy answers the configured default, no auth needed', async () => {
+    expect((await c.http().get('/api/v1/booking-policy').expect(200)).body).toEqual({ holdMinutes: 5, source: 'DEFAULT' });
+  });
+
   it('default: the hold lasts five minutes (within a couple of seconds)', async () => {
     const r = await hold().expect(201);
     const secs = (new Date(r.body.holdExpiresAt).getTime() - Date.now()) / 1000;
@@ -23,6 +27,9 @@ describe('booking hold expiry follows the Clinic clock (advertised 5 minutes = d
     const r = await hold().expect(201);
     const secs = (new Date(r.body.holdExpiresAt).getTime() - Date.now()) / 1000;
     expect(secs).toBeGreaterThan(9 * 60 - 5); expect(secs).toBeLessThanOrEqual(9 * 60 + 1);
+    // patient copy reads the same number the Clinic applied
+    await new Promise((r) => setTimeout(r, 100));
+    expect((await c.http().get('/api/v1/booking-policy').expect(200)).body).toEqual({ holdMinutes: 9, source: 'CLINIC_LAST_HOLD' });
     // 6 minutes later the hold is still good (a 5-minute server clock would have expired it)
     await c.prisma.bookingIntent.update({ where: { id: r.body.id }, data: { holdExpiresAt: new Date(Date.now() + 3 * 60_000) } });
     await c.http().post(`/api/v1/bookings/${r.body.id}/confirm`).set(a).send({ marketplaceConsent: true }).expect(200);

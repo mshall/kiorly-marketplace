@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser } from '../common/auth';
+import { AuthUser, CurrentUser, Public } from '../common/auth';
 import { RequiresFlag } from '../control-plane/control-plane-public';
 import { BookingService } from './booking.service';
 import { BookingDto, DepositCheckoutDto } from './booking.dto';
@@ -54,6 +54,9 @@ export function growthContextOf(req: GrowthReq, platformHeader?: string) {
 @ApiTags('booking')
 @Controller()
 export class BookingController {
+  @ApiOkResponse({ schema: { type: 'object', additionalProperties: true } }) @Public() @Get('booking-policy') @ApiOperation({ summary: 'Slice C: how long a slot hold lasts (the Clinic\'s own clock as last observed; default when none yet). Public, no patient data.' })
+  bookingPolicy() { return this.svc.bookingPolicy(); }
+
   constructor(private readonly svc: BookingService) {}
 
   @ApiCreatedResponse({ type: BookingDto })
@@ -87,6 +90,8 @@ export class BookingController {
   @ApiOkResponse({ type: BookingDto, isArray: true })
 
   @Get('bookings') list(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.svc.list(u.sub, status); }
+  @ApiOkResponse({ schema: { type: 'object', additionalProperties: true } }) @Get('bookings/:id/queue-estimate') @ApiOperation({ summary: 'Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients.' })
+  queueEstimate(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.queueEstimate(u.sub, id); }
   @ApiOkResponse({ type: BookingDto })
   @Get('bookings/:id') get(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.get(u.sub, id); }
   @ApiOkResponse({ description: 'iCalendar (text/calendar)', schema: { type: 'string' } })

@@ -1,12 +1,12 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { PARTNER_API_PATH, PARTNER_DEV_DEFAULTS, PARTNER_WEBHOOK_PATH, signWebhook, verifyKiorlyRequest } from '@kiorex/contracts';
+import { PARTNER_API_PATH, PARTNER_DEV_DEFAULTS, PARTNER_WEBHOOK_PATH, signWebhook, verifyKiorlyRequest } from '@kiorly/contracts';
 
 /** The strict inbound-order validator of the REAL lab, built from the ratified contract (kiorly-lab.v1.openapi.json, 0.3.0). */
 function inboundOrderValidator() {
-  const spec = JSON.parse(readFileSync(createRequire(__filename).resolve('@kiorex/contracts/openapi/kiorly-lab.v1.openapi.json'), 'utf8'));
-  const req = createRequire(createRequire(__filename).resolve('@kiorex/contracts/package.json')); // the Ajv the contracts package itself uses
+  const spec = JSON.parse(readFileSync(createRequire(__filename).resolve('@kiorly/contracts/openapi/kiorly-lab.v1.openapi.json'), 'utf8'));
+  const req = createRequire(createRequire(__filename).resolve('@kiorly/contracts/package.json')); // the Ajv the contracts package itself uses
   const AjvCls = req('ajv'); const fmt = req('ajv-formats');
   const ajv = new (AjvCls.default ?? AjvCls)({ strict: false, allErrors: true });
   (fmt.default ?? fmt)(ajv);
@@ -16,7 +16,7 @@ function inboundOrderValidator() {
 }
 
 export type PartnerKind = 'pharmacy' | 'lab';
-/** Shapes and paths mirror the REAL Kiorly Pharmacy / Lab APIs (kiorex-contracts 1.4.0 PARTNER_API_PATH / PARTNER_DEV_DEFAULTS). */
+/** Shapes and paths mirror the REAL Kiorly Pharmacy / Lab APIs (kiorly-contracts 1.4.0 PARTNER_API_PATH / PARTNER_DEV_DEFAULTS). */
 const CFG = {
   pharmacy: { base: PARTNER_API_PATH.pharmacy, ...PARTNER_DEV_DEFAULTS.pharmacy, env: 'KIORLY_PHARMACY_BASE_URL', webhookPath: PARTNER_WEBHOOK_PATH.pharmacy },
   lab: { base: PARTNER_API_PATH.lab, ...PARTNER_DEV_DEFAULTS.lab, env: 'KIORLY_LAB_BASE_URL', webhookPath: PARTNER_WEBHOOK_PATH.lab },

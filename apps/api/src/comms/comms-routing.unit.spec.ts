@@ -49,7 +49,7 @@ describe('ADR-101 template registry', () => {
 
 describe('ADR-101 built-in templates equal the contracts catalogue (1.33.0)', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { COMMS_TEMPLATE_CATALOGUE, COMMS_TEMPLATE_PREFIX, templateKeyFor, checkTemplateVariables } = require('@kiorex/contracts');
+  const { COMMS_TEMPLATE_CATALOGUE, COMMS_TEMPLATE_PREFIX, templateKeyFor, checkTemplateVariables } = require('@kiorly/contracts');
   const { COMMS_TEMPLATES } = require('./comms-templates');
   it('every catalogue template exists for every product prefix with the same variables and required list, and the hub has nothing else', () => {
     const mine = new Map<string, any>(COMMS_TEMPLATES.map((t: any) => [t.key, t]));
