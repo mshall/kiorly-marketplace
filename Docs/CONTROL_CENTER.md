@@ -55,7 +55,11 @@ Adapted from marketplace PR #122 ideas into the three-workspace model (do **not*
 
 ## Account migration dry-run
 
-`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`. Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport. Founder must apply grants in Passport after review.
+`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`. Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport.
+
+## Founder holders (APPLIED in Passport seed — 12 Dec 2026)
+
+See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). Named tops: `shall@kiorly.com` (`platform_owner`), `admin.marketplace@kiorly.com`, `admin.business@kiorly.com`, `admin.ops@kiorly.com`, plus `admin.*` / `admin.business.*` department convention. Local + Cognito demo seed path; staging/pilot Cognito still need human apply for non-demo pools.
 
 Role home: `platform_owner` / `marketplace_super_admin` use the approvals overview; `business_super_admin` uses the Business onboarding overview.
 
@@ -65,7 +69,8 @@ Role home: `platform_owner` / `marketplace_super_admin` use the approvals overvi
 
 ## Follow-ups (blocked / founder)
 
-- Founder-named Passport holders for marketplace_super_admin / business_super_admin / platform_owner (migration **apply** BLOCKED).
+- Staging/pilot Cognito grant for real (non-demo) pools — human MFA apply (seed is BUILT).
 - Gate D / live Pay / PSP — BLOCKED.
 - Full A–O E2E and P1/P2 (ABAC, multi-country) — not claimed READY.
 - Drive docs refresh when OAuth available.
+- Enablement **NO-GO** until UAT GO.
