@@ -1,4 +1,4 @@
-import { PARTNER_DEV_DEFAULTS } from '@kiorex/contracts';
+import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';

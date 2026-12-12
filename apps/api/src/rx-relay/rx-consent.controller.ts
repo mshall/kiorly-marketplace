@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
 import { Public } from '../common/auth';
 import { ApiError } from '../common/errors';

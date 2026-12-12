@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { insuranceAdapterSdk, insuranceCuracel } from '@kiorex/engines';
+import { insuranceAdapterSdk, insuranceCuracel } from '@kiorly/engines';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { INSURANCE_CONTROL_FLAG } from './insurance.constants';
 import { PARTNER_REGISTRY } from './partner-registry.embed';

@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { marketOffsetMinutes } from '../common/market-time';
-import type { ChannelPreference, Purpose } from '@kiorex/contracts/notify';
-import type { Channel } from '@kiorex/contracts/notify';
+import type { ChannelPreference, Purpose } from '@kiorly/contracts/notify';
+import type { Channel } from '@kiorly/contracts/notify';
 import { OPS_ROLES, type AuthUser } from '../common/auth';
 import { cfg } from '../common/config';
 import { badRequest, notFound } from '../common/errors';

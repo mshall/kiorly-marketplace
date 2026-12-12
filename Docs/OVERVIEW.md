@@ -158,7 +158,7 @@ Captured from the running apps with synthetic data (light theme, English). Arabi
 
 ## Quick start
 
-Prerequisites: Node 26 LTS (`.nvmrc`) with npm 12+, Postgres on `:5433` (workspace cluster; see the [workspace README](https://github.com/mshall/kiorex-workspace)), a sibling `kiorex-contracts` (or the vendored tarball in `vendor/`).
+Prerequisites: Node 26 LTS (`.nvmrc`) with npm 12+, Postgres on `:5433` (workspace cluster; see the [workspace README](https://github.com/mshall/kiorex-workspace)), a sibling `kiorly-contracts` (or the vendored tarball in `vendor/`).
 
 ```bash
 nvm use                                       # Node 26 (.nvmrc)
@@ -225,7 +225,7 @@ kiorex-platform/
 ├── Docs/          INDEX, API, ARCHITECTURE, RUNBOOK, NEEDS_HUMAN ... (Docs/INDEX.md)
 ├── infra/         OpenTofu stacks and the demo-seed Lambda           (infra/README.md)
 ├── scripts/       seed-demo.sh, seed-staging.sh, vendor-contracts.sh
-├── vendor/        vendored @kiorex/contracts tarball for CI
+├── vendor/        vendored @kiorly/contracts tarball for CI
 └── platform/      data-cells.json, waf-rules.json
 ```
 
@@ -262,7 +262,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 | [Docs/NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
 | [Docs/VERTICALS.md](VERTICALS.md) | Pharmacy, Lab, telemedicine design notes |
 | [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens, components, RTL |
-| [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | How `@kiorex/contracts` reaches this repo |
+| [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | How `@kiorly/contracts` reaches this repo |
 | [Docs/TEST_DATA.md](TEST_DATA.md) | Synthetic QA data |
 | [Docs/kiorex-cursor-build-sequence.md](kiorex-cursor-build-sequence.md) | Build steps and progress |
 
@@ -311,5 +311,5 @@ Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fi
 - The API container runs as a non-root user (boot-tested locally and on kx-test: migrate on boot, live and ready probes, `node` uid 1000).
 - GitHub Actions in `.github/workflows` are pinned to commit SHAs (tag kept in a comment).
 - kx-test runs platform image `e81ec4f` (release `20261201T094240Z-e877a26b`, additive migration `dental_link`). Passport stays at `65305c1c`. Not deployed anywhere else.
-- Capability engines are shared through `@kiorex/engines` (see `kiorex-v2/kiorex-engines` and ADR-099); the platform repo does not consume the package yet.
+- Capability engines are shared through `@kiorly/engines` (see `kiorex-v2/kiorly-engines` and ADR-099); the platform repo does not consume the package yet.
 - Phase 0 readiness programme: `_docs/phase0` in the workspace (`FINAL_READINESS_REPORT.md`, `FINAL_ENGINE_SCORES.md`, `EXECUTION_CHECKPOINT.md`).

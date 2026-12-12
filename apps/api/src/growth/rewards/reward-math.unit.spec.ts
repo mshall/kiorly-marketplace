@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REWARD_IDEMPOTENCY_KEY_PATTERN } from '@kiorex/contracts';
+import { REWARD_IDEMPOTENCY_KEY_PATTERN } from '@kiorly/contracts';
 import { allocateRefund } from '../../pay/refund-allocation';
 import { composeCheckout, linesBalance } from './checkout-lines';
 import { addMonths, availableOf, consumeFifo, entryKey, expireAmount, maxRedeemable, reversalSplit } from './reward-math';
 
-// the vectors ship with kiorex-contracts (fixtures/credit-ledger-vectors.json) but not in the 1.12.0 tarball: a verbatim copy lives next to this spec, and a parity test below compares it with the sibling repo when it is present
+// the vectors ship with kiorly-contracts (fixtures/credit-ledger-vectors.json) but not in the 1.12.0 tarball: a verbatim copy lives next to this spec, and a parity test below compares it with the sibling repo when it is present
 const LOCAL = join(__dirname, 'fixtures', 'credit-ledger-vectors.json');
 const vectors = JSON.parse(readFileSync(LOCAL, 'utf8'));
-const SIBLING = join(__dirname, '..', '..', '..', '..', '..', '..', 'kiorex-contracts', 'fixtures', 'credit-ledger-vectors.json');
-(existsSync(SIBLING) ? it : it.skip)('the local vector file is byte-identical to kiorex-contracts (skipped when the sibling repo is absent)', () => {
+const SIBLING = join(__dirname, '..', '..', '..', '..', '..', '..', 'kiorly-contracts', 'fixtures', 'credit-ledger-vectors.json');
+(existsSync(SIBLING) ? it : it.skip)('the local vector file is byte-identical to kiorly-contracts (skipped when the sibling repo is absent)', () => {
   expect(readFileSync(LOCAL, 'utf8')).toBe(readFileSync(SIBLING, 'utf8'));
 });
 

@@ -14,7 +14,7 @@ async function mock(page: Page, o: { live: boolean; items?: unknown[]; seen?: st
     const u = new URL(r.request().url()); const p = u.pathname.replace("/api/v1", ""); const json = (j: unknown, status = 200) => r.fulfill({ status, json: j });
     o.seen?.push(`${r.request().method()} ${u.pathname}${u.search}`);
     if (p === "/markets") return json([{ code: "EG", live: o.live, flag: "market.eg.live", state: o.live ? "LIVE" : "GATE" }]);
-    if (p === "/search/providers") return o.live ? json({ items: o.items ?? [ITEM], total: (o.items ?? [ITEM]).length, page: 1, pageSize: 20, sort: "earliest", specialties: [] }) : json({ items: [], total: 0, page: 1, pageSize: 20, sort: "earliest", specialties: [], marketsLive: [], availability: { state: "PRELAUNCH", bookingOpen: false, showProviderCount: false, publicNotice: "prelaunch", cta: "NOTIFY" } });
+    if (p === "/search/providers" || p === "/search/providers/query") return o.live ? json({ items: o.items ?? [ITEM], total: (o.items ?? [ITEM]).length, page: 1, pageSize: 20, sort: "earliest", specialties: [] }) : json({ items: [], total: 0, page: 1, pageSize: 20, sort: "earliest", specialties: [], marketsLive: [], availability: { state: "PRELAUNCH", bookingOpen: false, showProviderCount: false, publicNotice: "prelaunch", cta: "NOTIFY" } });
     if (p === "/launch-interest") { o.bodies?.push(r.request().postDataJSON()); return json({ status: "REGISTERED", withdrawToken: "x".repeat(32) }, 201); }
     if (p === "/home/districts") return json([]);
     if (p === "/flags/effective") return json({ market: "EG", version: 1, flags: { "kiorex.health_passport": { enabled: true } } });
@@ -50,7 +50,7 @@ test.describe("T01 search availability (real browser)", () => {
     await page.getByTestId("prelaunch-consent").check();
     await page.getByTestId("prelaunch-submit").click();
     await expect(page.getByTestId("prelaunch-done")).toBeVisible();
-    expect(bodies).toEqual([{ market: "EG", service: "any", kind: "LAUNCH", contact: "01012345678", consent: true, locale: "ar" }]);
+    expect(bodies).toEqual([{ market: "EG", service: "any", kind: "LAUNCH", contact: "01012345678", consent: true, marketingConsent: false, locale: "ar" }]);
     // nothing the visitor typed is in an analytics or growth request URL
     expect(seen.filter((s) => /analytics|growth/.test(s) && s.includes("%D8%AF%D9%83")).length).toBe(0);
   });
@@ -111,5 +111,56 @@ test.describe("T01 search availability (real browser)", () => {
     await expect(page.getByTestId("prelaunch-panel")).toHaveCount(0);
     await page.getByTestId("empty-clear-filters").click();
     await expect(page.getByTestId("intent-chips")).toHaveCount(0);
+  });
+
+  test("private words: a name typed in the search box is not in the URL, travels in a POST body, and survives a reload in the same tab", async ({ page }) => {
+    const urls: string[] = []; const posts: string[] = [];
+    page.on("request", (r) => { urls.push(decodeURIComponent(r.url())); if (r.method() === "POST" && r.url().includes("/search/providers/query")) posts.push(r.postData() ?? ""); });
+    await mock(page, { live: true, items: [] });
+    await page.goto("/ar/search");
+    await page.getByTestId("search-input").fill("د. محمود سمير"); await page.keyboard.press("Enter");
+    await expect.poll(() => posts.length).toBeGreaterThan(0);
+    expect(posts[0]).toContain("محمود");
+    expect(page.url()).not.toContain(encodeURIComponent("محمود")); expect(decodeURIComponent(page.url())).not.toContain("محمود");
+    expect(urls.filter((u) => u.includes("/search/providers") && u.includes("محمود"))).toEqual([]);
+    await page.reload();
+    await expect.poll(() => posts.length).toBeGreaterThan(1);
+  });
+
+  test("the filters sheet offers governorate, sub-specialty and minimum fee, sent as plain filters", async ({ page }) => {
+    const seen: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/search/providers")) seen.push(decodeURIComponent(r.url())); });
+    await mock(page, { live: true });
+    await page.goto("/ar/search");
+    await page.getByTestId("open-filters").click();
+    await page.getByRole("radio", { name: "الجيزة" }).click();
+    await page.locator("#minFee").fill("200");
+    await page.locator("#subSpecialty").fill("retina");
+    await page.getByTestId("apply-filters").click();
+    await expect.poll(() => seen.some((u) => u.includes("governorate=Giza") && u.includes("minFee=200") && u.includes("subSpecialty=retina"))).toBe(true);
+  });
+
+  test("recent searches are off until chosen, local, and clearable; suggestions come from the closed catalogue", async ({ page }) => {
+    await mock(page, { live: true, items: [] });
+    await page.goto("/ar/search");
+    await expect(page.getByTestId("recent-optin")).not.toBeChecked();
+    await expect(page.locator("#kx-search-suggestions option").first()).toBeAttached();
+    await page.getByTestId("search-input").fill("د. نادية"); await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent"))).toBeNull(); // off: nothing stored
+    await page.getByTestId("recent-optin").check();
+    await page.getByTestId("search-input").fill("د. هالة"); await page.keyboard.press("Enter");
+    await expect(page.getByTestId("recent-searches")).toContainText("د. هالة");
+    await page.getByTestId("recent-clear").click();
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent"))).toBeNull();
+    await page.getByTestId("recent-optin").uncheck();
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent.on"))).toBeNull();
+  });
+
+  test("the card carries review provenance and only the operational figures that passed the rules", async ({ page }) => {
+    await mock(page, { live: true, items: [{ ...ITEM, reviews: { verifiedCount: 31 }, signals: { periodDays: 90, computedAt: "2027-01-01T00:00:00Z", signals: [{ key: "confirmation_speed", value: 600, unit: "seconds", denominator: 40, suppressed: false }, { key: "slot_accuracy", value: null, unit: "percent", denominator: 3, suppressed: true }] } }] });
+    await page.goto("/ar/search");
+    const box = page.getByTestId("card-signals");
+    await expect(box).toBeVisible(); await expect(box).toContainText("31"); await expect(box).toContainText("10");
+    expect(await box.innerText()).not.toMatch(/الموعد متاحًا/);
   });
 });

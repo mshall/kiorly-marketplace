@@ -1,6 +1,6 @@
 import { SecretResolver, validateChannelConfig, type ChannelConfigDoc } from '../channel-config/channel-config-public';
 import { effectiveMode, resolveAdapter } from './providers.config';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 const { FixtureTransport, FAMILIES } = providers; const { mapsFamily } = providers.maps;
 import { PROVIDERS } from '../channel-config/provider-catalog';
 

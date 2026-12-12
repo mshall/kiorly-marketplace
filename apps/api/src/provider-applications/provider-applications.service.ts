@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { createHash, randomUUID } from 'node:crypto';
-import { providerOnboarding, providerOnboardingWorkflow } from '@kiorex/engines';
+import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { badRequest, conflict, notFound, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
 import { liftListings, restrictListings } from '../catalog/catalog-public';
@@ -31,7 +31,7 @@ export interface CreateApplicationInput { orgRef?: unknown; market?: unknown; ve
 export const deploymentVerificationMode = (): providerOnboarding.VerificationMode => (['prod', 'pilot'].includes(String(process.env.KIOREX_ENV ?? '').toLowerCase()) ? 'PRODUCTION' : 'FIXTURE');
 
 /**
- * OB-09: durable provider applications on the @kiorex/engines onboarding workflow (contracts 1.72.0 ProviderApplication, OpenAPI kiorex-provider-onboarding).
+ * OB-09: durable provider applications on the @kiorly/engines onboarding workflow (contracts 1.72.0 ProviderApplication, OpenAPI kiorex-provider-onboarding).
  * Creation is idempotent per Idempotency-Key (same body replays, another body is 409) and one OPEN application per organisation, market and vertical set
  * exists (partial unique index). Every change goes through the engine (apply / dispatch with compare-and-set), is audited, and a status change emits
  * ProviderApplicationStatusChanged with correlationId = the application and causationId = the command key (no PHI).

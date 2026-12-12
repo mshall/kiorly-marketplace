@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from '@jest/globals';
-import { patientMarketplaceAcquisition as pma } from '@kiorex/engines';
+import { patientMarketplaceAcquisition as pma } from '@kiorly/engines';
 import { PatientAcquisitionService } from './patient-acquisition.service';
 
 function makePrisma(seed: { redemptions?: Array<{ jti: string; sub: string; orgRef: string; status: string; patientRef?: string | null }> } = {}) {

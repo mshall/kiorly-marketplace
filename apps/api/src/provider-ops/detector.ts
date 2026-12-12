@@ -1,4 +1,4 @@
-import type { providerOnboardingWorkflow } from '@kiorex/engines';
+import type { providerOnboardingWorkflow } from '@kiorly/engines';
 import type { Queue } from './queues';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;

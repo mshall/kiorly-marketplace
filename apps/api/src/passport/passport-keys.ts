@@ -1,5 +1,5 @@
 import { CanActivate, Inject, Injectable, Logger } from '@nestjs/common';
-import type { HmacKey } from '@kiorex/patient-identity';
+import type { HmacKey } from '@kiorly/patient-identity';
 import { unavailable } from '../common/errors';
 import { parseKeyring } from './passport-core';
 

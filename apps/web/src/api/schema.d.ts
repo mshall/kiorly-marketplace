@@ -18347,6 +18347,7 @@ export interface components {
             preferredFrom?: string;
             preferredTo?: string;
             dependantId?: string;
+            replacesBookingId?: string;
         };
         WaitlistDoctorDto: {
             id: string;

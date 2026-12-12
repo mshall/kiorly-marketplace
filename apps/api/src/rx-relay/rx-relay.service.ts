@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
 import { ApiError } from '../common/errors';

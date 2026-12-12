@@ -1,4 +1,4 @@
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';

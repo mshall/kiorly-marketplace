@@ -1,4 +1,4 @@
-import { SAFETY_NEVER_FLAGS } from '@kiorex/contracts';
+import { SAFETY_NEVER_FLAGS } from '@kiorly/contracts';
 
 /**
  * ADR-025 / KX-08 §09 RULE: these are NOT flags — never switchable. The registry refuses any key naming one of them.

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { signControlPlaneRequest } from "@kiorex/contracts";
+import { signControlPlaneRequest } from "@kiorly/contracts";
 import { FakePartner } from "../../../api/test/fake-partner";
 
 export const API = "http://localhost:4933";

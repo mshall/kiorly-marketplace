@@ -1,5 +1,5 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
-import { assertNoPii } from '@kiorex/patient-identity';
+import { signKiorlyRequest } from '@kiorly/contracts';
+import { assertNoPii } from '@kiorly/patient-identity';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { encryptField } from '../src/common/crypto';
 import { clinicOrgSecret } from '../src/commissions/commissions-public';

@@ -154,7 +154,7 @@ for (const [lang, theme, vp] of [["ar", "light", { width: 375, height: 812 }], [
 }
 
 test("shared survey page (contracts 1.63.0): a signed Clinic link, Arabic on a phone, axe clean, one answer", async ({ browser }) => {
-  const { signSurveyToken } = await import("@kiorex/contracts");
+  const { signSurveyToken } = await import("@kiorly/contracts");
   const token = signSurveyToken("kx_dev_webhook_secret", { product: "PHYSIO", clientKey: "kx_dev_client", orgRef: "mock-physio-1", orgName: "مركز علاج طبيعي تجريبي", surveyRef: `fb_e2e_${Date.now()}`, expiresAt: new Date(Date.now() + 86_400_000), locale: "ar" });
   const page = await newPage(browser, { width: 375, height: 812 });
   await page.addInitScript((c) => { try { localStorage.setItem("kx-consent", c); localStorage.setItem("kx-lang", "ar"); } catch { /* storage unavailable */ } }, CONSENT);

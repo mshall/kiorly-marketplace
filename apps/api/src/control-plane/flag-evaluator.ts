@@ -1,8 +1,8 @@
 /**
- * Flag evaluation delegates to @kiorex/contracts evaluateFlag (KX-08 §08: any-OFF-wins, launch-locked gate,
+ * Flag evaluation delegates to @kiorly/contracts evaluateFlag (KX-08 §08: any-OFF-wins, launch-locked gate,
  * dependencies). This file only adapts the decision shape used by Kiorex modules.
  */
-import { evaluateFlag as contractEvaluate, FlagSnapshotShape } from '@kiorex/contracts';
+import { evaluateFlag as contractEvaluate, FlagSnapshotShape } from '@kiorly/contracts';
 
 export type OffScope = 'GLOBAL' | 'MARKET' | 'ORG';
 

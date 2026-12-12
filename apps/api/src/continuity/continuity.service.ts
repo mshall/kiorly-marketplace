@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { resolveActing, validateGrantRequest, type ActingRequest, type ActingResult } from './acting.core';
 import { buildTimeline, CATEGORIES, personRef, type Category, type RawItem } from './timeline.core';
 
-export const CONTINUITY_FLAG = 'kiorex.continuity';
+export const CONTINUITY_FLAG = 'kiorly.continuity';
 const MARKET = 'EG';
 const D = 86_400_000;
 export const SHARE_MAX_DAYS = 90;

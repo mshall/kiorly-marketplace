@@ -14,7 +14,7 @@ describe('market.eg.live gate behaviour + client analytics ingestion', () => {
 
   it('with the (DEV) gate evidence EG is live: listed for sign-up, searchable, bookable', async () => {
     const m = await c.http().get('/api/v1/markets').expect(200);
-    expect(m.body).toEqual([{ code: 'EG', live: true, flag: 'market.eg.live', state: 'LIVE' }]);
+    expect(m.body).toMatchObject([{ code: 'EG', live: true, flag: 'market.eg.live', state: 'LIVE', availability: { state: 'LIVE', bookingOpen: true } }]);
     expect((await c.http().get('/api/v1/search/providers')).body.total).toBe(1);
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy', market: 'eg' }).expect(200);
   });

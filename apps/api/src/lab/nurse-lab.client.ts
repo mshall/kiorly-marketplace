@@ -3,7 +3,7 @@ import { partnerRequest } from '../common/partner-http';
 import { PartnerRegistry } from '../partners/partners-public';
 
 /**
- * Kiorly Lab inbound API with the KIORLY_NURSE client source (KNLAB01 / KLORD05, kiorex-contracts 1.6.0 openapi/kiorly-lab.v1.openapi.json).
+ * Kiorly Lab inbound API with the KIORLY_NURSE client source (KNLAB01 / KLORD05, kiorly-contracts 1.6.0 openapi/kiorly-lab.v1.openapi.json).
  * Kiorex holds this second registration (PartnerRegistry kind LAB_NURSE) and relays on behalf of Kiorly Nurse (an edition of Kiorly Clinic).
  *   POST /orders                         nurse-collected order (idempotent on sourceRef = the Kiorly ClinicalOrder id)
  *   GET  /orders/{sourceRef}/custody     chain of custody for an order this client placed (no names, no PHI)

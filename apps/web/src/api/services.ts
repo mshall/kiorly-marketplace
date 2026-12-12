@@ -170,6 +170,6 @@ export const useEndTeleSession = () => {
 export const postAnalytics = (events: ClientEvent[]) => unwrap(api.POST("/api/v1/analytics/events", { body: { events } }));
 
 // ───── launch interest (Depth Master 04: consented "tell me at launch", no medical data) ─────
-export interface LaunchInterestBody { market: string; service?: string; district?: string; kind?: "LAUNCH" | "COVERAGE"; contact: string; consent: boolean; locale?: "ar" | "en" }
+export interface LaunchInterestBody { market: string; service?: string; district?: string; kind?: "LAUNCH" | "COVERAGE"; contact: string; consent: boolean; marketingConsent?: boolean; locale?: "ar" | "en" }
 export const useLaunchInterest = () =>
   useMutation({ mutationFn: async (body: LaunchInterestBody) => { const r = await fetch("/api/v1/launch-interest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as { status: "REGISTERED"; withdrawToken: string }; } });

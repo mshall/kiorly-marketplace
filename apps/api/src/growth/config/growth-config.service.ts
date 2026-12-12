@@ -1,6 +1,6 @@
 import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '../../pay/pay-control-plane-public';
 import { Injectable } from '@nestjs/common';
-import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorex/contracts';
+import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorly/contracts';
 import { validateSeoExtensions } from '../seo/seo-public';
 import { validateFraudRules } from '../fraud/fraud-config';
 import { validateSeoAutomation } from '../seo-automation/seo-automation-config';
@@ -44,7 +44,7 @@ export interface ResolvedConfig<T = Record<string, unknown>> {
 
 /**
  * SEO keys of package F that ride in the SEO payload next to the contract keys (templates, pagination, review markup, same-day window). The contract schema
- * (additionalProperties false) knows only its own keys until kiorex-contracts adds these as optional, so the contract part is validated by the JSON Schema and this
+ * (additionalProperties false) knows only its own keys until kiorly-contracts adds these as optional, so the contract part is validated by the JSON Schema and this
  * part by F's validator. Both run on every write; nothing else may be added.
  */
 export const SEO_EXTENSION_KEYS = ['templates', 'paginatedIndexable', 'reviewMarkupMinCount', 'sameDayWindowHours', 'minAvailableProviders', 'maxParentSimilarityPercent'] as const;

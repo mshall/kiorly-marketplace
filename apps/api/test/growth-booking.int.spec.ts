@@ -1,4 +1,4 @@
-import { validateAcquisitionBlock } from '@kiorex/contracts';
+import { validateAcquisitionBlock } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { signProviderLinkTouch, issueLinkToken, linkTokenKey, providerLinkTouchSecret, LinkRegistryService } from '../src/growth/growth-public';
 import { seedTouch, DAY } from './growth-helpers';

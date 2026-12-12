@@ -1,5 +1,5 @@
-/** Thin adapter over @kiorex/contracts HMAC helpers (single source of truth for the signing schemes). */
-import { kiorlyCanonicalString, sha256BodyHex, signCanonical, signKiorlyRequest, signWebhook as cSignWebhook, verifyWebhook as cVerifyWebhook, verifyControlPlaneRequest } from '@kiorex/contracts';
+/** Thin adapter over @kiorly/contracts HMAC helpers (single source of truth for the signing schemes). */
+import { kiorlyCanonicalString, sha256BodyHex, signCanonical, signKiorlyRequest, signWebhook as cSignWebhook, verifyWebhook as cVerifyWebhook, verifyControlPlaneRequest } from '@kiorly/contracts';
 
 export { kiorlyCanonicalString as canonicalString, sha256BodyHex, signCanonical, signKiorlyRequest, verifyControlPlaneRequest };
 export const HMAC_MAX_SKEW_MS = 5 * 60 * 1000;

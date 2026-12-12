@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 const { sanitizeAudit } = providers;
 type AuditEvent = providers.AuditEvent; type AuditSink = providers.AuditSink; type IdempotencyStore = providers.IdempotencyStore; type ReplayStore = providers.ReplayStore; type OtpRecord = providers.OtpRecord; type OtpStore = providers.OtpStore;
 

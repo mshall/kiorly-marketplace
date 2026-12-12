@@ -1,4 +1,4 @@
-import { verifyWebhook } from '@kiorex/contracts';
+import { verifyWebhook } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { OutboxService } from '../src/outbox/outbox-public';
 import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';

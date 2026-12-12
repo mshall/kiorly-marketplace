@@ -10,6 +10,7 @@ import { CardSkeleton, EmptyState, ErrorState } from "@/components/states";
 import { useCountdown } from "@/hooks/useCountdown";
 import { formatCountdown, formatDateTime, formatDate, pick } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { formatMinutes, useHoldMinutes } from "@/hooks/useHoldMinutes";
 import { PageHeader, StatusChip } from "@/components/kit";
 import { DoctorAvatar } from "@/components/DoctorAvatar";
 
@@ -92,14 +93,15 @@ function EntryCard({ e }: { e: WaitlistEntry }) {
 }
 
 export default function WaitlistPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const holdMinutes = useHoldMinutes();
   const q = useWaitlist();
   const items = q.data ?? [];
   const offered = items.filter((e) => e.status === "OFFERED");
   const rest = items.filter((e) => e.status !== "OFFERED");
   return (
     <div className="space-y-6">
-      <PageHeader icon={<BellRing />} title={t("waitlist.title")} hint={t("waitlist.intro")} />
+      <PageHeader icon={<BellRing />} title={t("waitlist.title")} hint={t("waitlist.intro", { duration: formatMinutes(holdMinutes, i18n.language) })} />
       {q.isLoading ? <CardSkeleton rows={2} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : items.length === 0 ? (
         <EmptyState icon={<BellRing className="h-10 w-10" aria-hidden="true" />} title={t("waitlist.empty")} hint={t("waitlist.emptyHint")} action={<Link to="/search" className={cn(buttonVariants())}>{t("home.findDoctor")}</Link>} />
       ) : (

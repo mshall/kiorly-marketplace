@@ -274,7 +274,7 @@ describe('Fawry', () => {
     const o = fawryCheckoutUrl({ apiUrl: 'https://www.atfawry.com', merchantCode: 'MC1', secureKey: key, paymentId: 'pay_abc', amountMinor: 15000, returnUrl: 'https://kiorex.com/r', webhookUrl: 'https://api/x' });
     const req = JSON.parse(decodeURIComponent(o.checkoutUrl.split('chargeRequest=')[1]));
     expect(o.pspRef).toBe('pay_abc');
-    expect(req.signature).toBe(createHash('sha256').update(`MC1pay_abc${''}https://kiorex.com/rkiorex-payment1150.00${key}`).digest('hex'));
+    expect(req.signature).toBe(createHash('sha256').update(`MC1pay_abc${''}https://kiorex.com/rkiorly-payment1150.00${key}`).digest('hex'));
     expect(req.chargeItems[0].price).toBe('150.00');
   });
   it('refund: status lookup then signed refund call', async () => {

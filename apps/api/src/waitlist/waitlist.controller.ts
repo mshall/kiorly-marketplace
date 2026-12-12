@@ -13,6 +13,8 @@ export class JoinWaitlistBody {
   @IsOptional() @IsDateString() preferredFrom?: string;
   @IsOptional() @IsDateString() preferredTo?: string;
   @IsOptional() @IsString() dependantId?: string;
+  /** Slice C: the confirmed booking this entry would replace with an earlier slot (kept until the Clinic accepts the move). */
+  @IsOptional() @IsString() replacesBookingId?: string;
 }
 
 @ApiTags('waitlist')

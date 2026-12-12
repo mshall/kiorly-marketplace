@@ -13,7 +13,7 @@ import { providerEnvFor } from './provider-select';
 import { parseMetaAccountEvents, META_TIER_LIMITS } from '../common/providers/vendors/meta-whatsapp';
 import { verifySnsSignature } from '../common/providers/vendors/ses';
 import { setAggregatorConfig } from '../common/providers/vendors/sms-aggregator';
-import { mergeStatus, normalizeVendorStatus, type DeliveryStatus as NotifyStatus } from '@kiorex/contracts/notify';
+import { mergeStatus, normalizeVendorStatus, type DeliveryStatus as NotifyStatus } from '@kiorly/contracts/notify';
 import { InboundHandler, InboundMessage, maskRecipient, MessagingAdapter, MSG_CHANNELS, MsgChannel, MsgStatus, OutboundMessage, SendResult, SIMULATABLE_STATES } from './messaging.types';
 import { effectiveMessagingConfig, failoverOrderFor, quietUntil, resolveSecretRef, type FailoverClass, type MessagingChannelsConfig, type QuietHours } from './messaging-config';
 import { MetaWhatsappAdapter } from './whatsapp/meta.adapter';
@@ -326,7 +326,7 @@ export class MessagingHub implements OnModuleInit, OnModuleDestroy {
     if (kind === 'WHATSAPP' && env.provider === 'meta') applied += await this.applyMetaAccountEvents(rawBody);
     for (const raw of mapping.parseStatusWebhook(rawBody)) {
       for (const s of raw.suppress ?? []) { await this.suppress(s.address, 'EMAIL', s.reason, 'ses-sns').catch(() => undefined); suppressed++; } // permanent bounce / complaint: stop writing to this address, even if the log row is gone
-      const status = normalizeVendorStatus(kind, raw.status); // shared status model (@kiorex/contracts/notify); unknown vendor states are dropped, never guessed
+      const status = normalizeVendorStatus(kind, raw.status); // shared status model (@kiorly/contracts/notify); unknown vendor states are dropped, never guessed
       if (!status || status === 'SKIPPED') { ignored++; continue; }
       const ev = { ...raw, status };
       const row = await this.prisma.messageLog.findFirst({ where: { channel: ch, direction: 'OUT', providerRef: ev.providerRef } });

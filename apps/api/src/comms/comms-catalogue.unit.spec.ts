@@ -1,4 +1,4 @@
-import { COMMS_PURPOSES, COMMS_TEMPLATE_CATALOGUE, COMMS_TEMPLATE_PREFIX, templateKeyFor } from '@kiorex/contracts';
+import { COMMS_PURPOSES, COMMS_TEMPLATE_CATALOGUE, COMMS_TEMPLATE_PREFIX, templateKeyFor } from '@kiorly/contracts';
 import { render, templateOf, withLinks } from './comms-templates';
 
 /** Contracts 1.60.0 / 1.61.0: every key a product can get from templateKeyFor resolves in the hub registry with the same variables and required list, so no product send falls back to TEMPLATE_UNKNOWN. */

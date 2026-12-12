@@ -83,6 +83,7 @@ export default function ResultsPage() {
   return (
     <div className="space-y-5">
       <meta name="referrer" content="same-origin" /> {/* the typed request never leaves the site in a Referer header */}
+      {(data?.availability as { indexable?: boolean } | undefined)?.indexable === false && <meta name="robots" content="noindex" />} {/* demo and internal-test modes are never indexed */}
       <PageHeader title={t("results.title")} hint={marketLive === undefined && !data ? undefined : view.bookingPromise ? t("sr.subtitleOpen") : undefined} />
       <SearchBar initialQ={params.q ?? ""} key={params.q ?? ""} />
       <IntentChips chips={chips} onRemove={(c) => apply(removeChip(params, c))} />

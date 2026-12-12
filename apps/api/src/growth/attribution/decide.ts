@@ -1,4 +1,4 @@
-import { computeAttributionInputsHash, type AcquisitionOrigin, type AttributionReasonCode } from '@kiorex/contracts';
+import { computeAttributionInputsHash, type AcquisitionOrigin, type AttributionReasonCode } from '@kiorly/contracts';
 
 /**
  * Deterministic attribution decision (GRW-P1-B, ARCH section 6.4). PURE: no I/O, no clock, no randomness, no environment.

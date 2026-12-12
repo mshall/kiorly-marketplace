@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 /**
  * Pure arithmetic of the patient reward ledger (GRW-P2-B2). No I/O. Every number here is reproduced by the shared vectors
- * (`@kiorex/contracts` fixtures/credit-ledger-vectors.json) in reward-math.unit.spec.ts, so the patient ledger and the provider wallet agree on first-expiring-first,
+ * (`@kiorly/contracts` fixtures/credit-ledger-vectors.json) in reward-math.unit.spec.ts, so the patient ledger and the provider wallet agree on first-expiring-first,
  * expiry and reversal arithmetic without sharing code (ADR-048: two separate credit systems).
  */
 

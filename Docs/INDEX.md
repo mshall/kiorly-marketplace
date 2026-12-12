@@ -26,7 +26,7 @@ Start with the [README](../README.md), then pick a document.
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
 | [VERTICALS.md](VERTICALS.md) | Pharmacy, Lab, telemedicine and records design notes |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens and UI rules |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Vendored `@kiorex/contracts` tarball |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Vendored `@kiorly/contracts` tarball |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Nov 2026 dependency and toolchain upgrade: versions, migration changes, pins and why |
 | [TEST_DATA.md](TEST_DATA.md) | Synthetic QA data (DEV ONLY) |
 | [kiorex-cursor-build-sequence.md](kiorex-cursor-build-sequence.md) | Build sequence and progress tracker |
