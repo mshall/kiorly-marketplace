@@ -64,6 +64,8 @@ function SideLink({ to, Icon, k, t, collapsed }: { to: string; Icon: typeof Layo
 }
 
 const NAV = [
+  { to: "/executive", icon: LayoutDashboard, key: "executive" },
+  { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
   { to: "/providers", icon: Building2, key: "providers" }, { to: "/staff", icon: Users, key: "staff" }, { to: "/access-review", icon: ClipboardCheck, key: "accessReview" }, { to: "/support-lookup", icon: SearchCheck, key: "supportLookup" }, { to: "/bookings", icon: Route, key: "bookings" }, { to: "/outbox", icon: Activity, key: "outbox" },
   { to: "/finance", icon: Banknote, key: "finance" }, { to: "/moderation", icon: ShieldCheck, key: "moderation" }, { to: "/onboarding-kpis", icon: BarChart3, key: "onboardingKpis" }, { to: "/provider-success", icon: HeartPulse, key: "providerSuccess" }, { to: "/reviews", icon: Star, key: "reviews" }, { to: "/resolution", icon: ShieldCheck, key: "resolution" }, { to: "/identity", icon: ShieldCheck, key: "identity" }, { to: "/identity-governance", icon: ShieldCheck, key: "identityGovernance" }, { to: "/qualification", icon: ShieldCheck, key: "qualification" }, { to: "/reliability", icon: ShieldCheck, key: "reliability" }, { to: "/liquidity", icon: Waves, key: "liquidity" }, { to: "/messaging", icon: MessagesSquare, key: "messaging" }, { to: "/integrations", icon: Plug, key: "integrationsCenter" }, { to: "/automation", icon: Workflow, key: "automation" }, { to: "/orders", icon: PackageCheck, key: "orders" }, { to: "/fees", icon: Receipt, key: "fees" }, { to: "/policy", icon: Scale, key: "policy" }, { to: "/operations", icon: Settings2, key: "operations" }, { to: "/safety", icon: Siren, key: "safety" }, { to: "/held-deposits", icon: HandCoins, key: "held" }, { to: "/payments-connection", icon: Plug, key: "payConn" }, { to: "/reconciliation", icon: Scale, key: "recon" }, { to: "/revenue-assurance", icon: ShieldCheck, key: "revenueAssurance" }, { to: "/pay-control", icon: CreditCard, key: "payControl" }, { to: "/pay-ops", icon: Scale, key: "payOps" }, { to: "/commissions", icon: Banknote, key: "commissions" }, { to: "/commission-policy", icon: Scale, key: "commissionPolicy" }, { to: "/home-gate", icon: House, key: "homeGate" }, { to: "/availability", icon: Globe2, key: "availability" }, { to: "/flags", icon: Flag, key: "flags" }, { to: "/onboarding", icon: DatabaseZap, key: "onboarding" }, { to: "/partner-onboarding", icon: Handshake, key: "partnerOnboarding" }, { to: "/provider-ops", icon: Workflow, key: "providerOps" }, { to: "/partner-leads", icon: UserPlus, key: "partnerLeads" }, { to: "/leads", icon: Inbox, key: "siteLeads" }, { to: "/kiorly-markets", icon: Globe2, key: "kiorlyMarkets" }, { to: "/kiorly-plans", icon: Tags, key: "kiorlyPlans" }, { to: "/reference-catalogues", icon: BookMarked, key: "referenceCatalogues" }, { to: "/lab-facilities", icon: FlaskConical, key: "labFacilities" }, { to: "/rx-relay", icon: Send, key: "rxRelay" }, { to: "/imaging-links", icon: Building2, key: "imagingLinks" }, { to: "/lab-result-holds", icon: FlaskConical, key: "labHolds" }, { to: "/comms", icon: MessagesSquare, key: "comms" }, { to: "/seo", icon: Globe2, key: "seoSettings" }, { to: "/growth-analytics", icon: BarChart3, key: "growthAnalytics" }, { to: "/acquisition", icon: Crosshair, key: "acquisition" },
 ] as const;
@@ -75,6 +77,7 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Sys
   partnerLeads: "Growth", siteLeads: "Growth", kiorlyPlans: "Growth", referenceCatalogues: "Operate", labFacilities: "Operate", rxRelay: "Operate", imagingLinks: "Operate", labHolds: "Operate", seoSettings: "Growth", comms: "Operate", acquisition: "Growth", onboarding: "Growth", partnerOnboarding: "Growth", kiorlyMarkets: "Growth", kiorlyPrices: "Growth",
   staff: "People", accessReview: "People", supportLookup: "Operate",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
+  executive: "Operate", ccMigration: "People",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
 
@@ -142,7 +145,8 @@ export function OpsLayout() {
         <div data-kx-hide>
         <KiorlyLogo className="mb-2" height={44} arabic={i18n.language.startsWith("ar")} />
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("controlCenter.title")}</p>
-        <p className="mb-4 text-[11px] text-muted-foreground" data-testid="env-indicator">{t("controlCenter.env", { env })}</p>
+        <p className="mb-1 text-[11px] text-muted-foreground" data-testid="env-indicator">{t("controlCenter.env", { env })}</p>
+        <p className="mb-4 text-[11px] text-muted-foreground" data-testid="country-indicator">{t("controlCenter.country", { code: "EG" })}</p>
         </div>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" data-testid="sidebar-nav">
           {VISIBLE_NAV.filter((n) => n.key === "home").map(({ to, icon: Icon, key }) => <SideLink key={to} to={to} Icon={Icon} k={key} t={t} collapsed={rail.collapsed} />)}

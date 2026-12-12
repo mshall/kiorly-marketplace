@@ -188,11 +188,12 @@ export const hasForbiddenScopeMix = (roles: readonly string[]): boolean =>
 export function rolesSatisfyNeed(roles: readonly string[], need: readonly string[] | undefined, workspace?: ProductScope): boolean {
   if (!need?.length) return true;
   if (need.some((n) => roles.includes(n))) return true;
-  // Legacy super_admin requirement: platform_owner always; product supers when workspace matches or is unset (guard applies workspace separately).
+  // Legacy super_admin requirement: platform_owner always; product supers only in their own workspace
+  // (not on Global-tagged governance routes such as flags / Pay control plane).
   if (need.includes('super_admin')) {
     if (isPlatformOwner(roles)) return true;
-    if (roles.includes('marketplace_super_admin') && (!workspace || workspace === 'marketplace' || workspace === 'global')) return true;
-    if (roles.includes('business_super_admin') && (!workspace || workspace === 'business' || workspace === 'global')) return true;
+    if (roles.includes('marketplace_super_admin') && (!workspace || workspace === 'marketplace')) return true;
+    if (roles.includes('business_super_admin') && (!workspace || workspace === 'business')) return true;
   }
   if (need.includes('ops_admin')) {
     if (roles.includes('marketplace_super_admin') || roles.includes('business_super_admin') || isPlatformOwner(roles)) return true;

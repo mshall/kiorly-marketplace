@@ -41,6 +41,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/operations", "global"], ["/automation", "global"], ["/outbox", "global"], ["/seo", "global"], ["/finance", "global"],
   ["/commissions", "global"], ["/commission-policy", "global"], ["/pay-ops", "global"], ["/payments-connection", "global"],
   ["/reconciliation", "global"], ["/revenue-assurance", "global"], ["/support-lookup", "global"], ["/home", "global"],
+  ["/executive", "global"], ["/control-center/migration", "global"],
   ["/bookings", "marketplace"], ["/moderation", "marketplace"], ["/reviews", "marketplace"], ["/liquidity", "marketplace"],
   ["/safety", "marketplace"], ["/held-deposits", "marketplace"], ["/home-gate", "marketplace"], ["/availability", "marketplace"],
   ["/acquisition", "marketplace"], ["/growth", "marketplace"], ["/growth-analytics", "marketplace"], ["/resolution", "marketplace"],
