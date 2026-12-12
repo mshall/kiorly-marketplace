@@ -3,7 +3,7 @@
 **Status:** ENABLED by default for **test, pilot, and production** (founder GO 12 Dec 2026).  
 **Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.  
 **Kill switch:** `CONTROL_CENTER_ENABLED=false` (emergency only; default is ON).  
-**Deploy:** product-stack runtime default + staging/prod `env_vars` set `CONTROL_CENTER_ENABLED=true`.
+**Deploy / AWS pilot:** GitHub Actions **Deploy to kx-test** is the live AWS pilot (`api.test.kiorex.com`, `admin.test.kiorly.com`). `CONTROL_CENTER_ENABLED=true` is in `apps/api/env/kx-test.env.template`, product-stack runtime default, and staging/prod `env_vars`. P12 migrations apply on boot (`PRISMA_MIGRATE_ON_BOOT=true`).
 
 ## Roles
 
