@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { patientMarketplaceAcquisition as pma } from '@kiorex/engines';
+import { patientMarketplaceAcquisition as pma } from '@kiorly/engines';
 import { cfg } from '../common/config';
 import type { AuthUser } from '../common/auth';
 import { ApiError, conflict, forbidden, notFound } from '../common/errors';

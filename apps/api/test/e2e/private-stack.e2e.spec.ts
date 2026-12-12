@@ -1,7 +1,7 @@
 import { createServer, Server } from 'node:http';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { AppModule } from '../../src/app.module';
 import { setupApp } from '../../src/app.setup';
 import { PrismaService } from '../../src/prisma/prisma.service';

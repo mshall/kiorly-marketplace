@@ -104,10 +104,14 @@ export class KiorlyClient {
   getBooking(ref: string, clinicId?: string) {
     return this.request<any>({ method: 'GET', path: `/bookings/${encodeURIComponent(ref)}`, clinicId });
   }
+  /** Slice C (CM12): the patient's own queue position and wait range, anonymous. { available:false } while the clinic's flag is off. */
+  getQueueEstimate(ref: string, clinicId?: string) {
+    return this.request<any>({ method: 'GET', path: `/bookings/${encodeURIComponent(ref)}/queue-estimate`, clinicId });
+  }
   cancelBooking(ref: string, reason: string | undefined, clinicId?: string) {
     return this.request<any>({ method: 'POST', path: `/bookings/${encodeURIComponent(ref)}/cancel`, body: { reason }, clinicId });
   }
-  /** P3 draft (kiorex-contracts 1.5.0): POST /marketplace/v1/care-plan-requests, idempotent on requestRef. */
+  /** P3 draft (kiorly-contracts 1.5.0): POST /marketplace/v1/care-plan-requests, idempotent on requestRef. */
   createCarePlanRequest(body: Record<string, unknown> & { clinicId: string; requestRef: string }) {
     return this.request<any>({ method: 'POST', path: '/care-plan-requests', body, clinicId: body.clinicId });
   }

@@ -1,4 +1,4 @@
-import { signKiorlyRequest, signSurveyToken } from '@kiorex/contracts';
+import { signKiorlyRequest, signSurveyToken } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { encryptField } from '../src/common/crypto';
 import { FeedbackService } from '../src/feedback/feedback-public';

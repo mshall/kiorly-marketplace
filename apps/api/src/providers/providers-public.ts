@@ -1,7 +1,7 @@
 export { ProvidersModule } from './providers.module';
 export { ProvidersService } from './providers.service';
 export type { Guarded } from './providers.service';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 export const assertLive = providers.assertLive;
 export const ProviderCallError = providers.ProviderCallError;
 export type ProviderCallError = providers.ProviderCallError;

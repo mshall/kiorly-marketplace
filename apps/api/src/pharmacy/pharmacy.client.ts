@@ -4,7 +4,7 @@ import { PartnerRegistry } from '../partners/partners-public';
 import type { ProductAcquisitionBlockOut } from '../growth/growth-ports-public';
 
 /**
- * Kiorly Pharmacy machine API client (kiorex-contracts openapi/kiorly-pharmacy.v1.openapi.json; KX-06 KPMKT01-05, KPINV07).
+ * Kiorly Pharmacy machine API client (kiorly-contracts openapi/kiorly-pharmacy.v1.openapi.json; KX-06 KPMKT01-05, KPINV07).
  * Auth = the Kiorly HMAC request scheme; connection (host + client key/secret) comes from the PartnerRegistry, path prefix `/marketplace/v1`.
  * The client key addresses the pharmacy tenant (NH-PH-024 resolved: no org header); the branch is `pharmacyId`/`branchId` in the body.
  *

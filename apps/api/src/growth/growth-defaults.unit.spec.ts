@@ -1,4 +1,4 @@
-import { FLAG_CATALOGUE as CONTRACT_FLAGS, FLAGS, GROWTH_CONFIG_KINDS_WITH_SCHEMA, validateGrowthConfig } from '@kiorex/contracts';
+import { FLAG_CATALOGUE as CONTRACT_FLAGS, FLAGS, GROWTH_CONFIG_KINDS_WITH_SCHEMA, validateGrowthConfig } from '@kiorly/contracts';
 import { FLAG_CATALOGUE } from '../control-plane/flag-catalogue';
 import { CORPORATE_POLICY_DEFAULTS } from './corporate/corporate-config';
 import { FRAUD_RULES_DEFAULTS } from './fraud/fraud-config';
@@ -25,7 +25,7 @@ describe('growth PROPOSED_DEFAULT configuration', () => {
 
 describe('growth flags are registered (ADR-023/024/025)', () => {
   const mine = new Map(FLAG_CATALOGUE.map((f) => [f.key, f]));
-  it('every GROWTH_FLAG key is in the Kiorly catalogue and in @kiorex/contracts with the same product and class', () => {
+  it('every GROWTH_FLAG key is in the Kiorly catalogue and in @kiorly/contracts with the same product and class', () => {
     for (const key of Object.values(GROWTH_FLAG)) {
       const m = mine.get(key); const c = (CONTRACT_FLAGS as readonly any[]).find((x) => x.key === key);
       expect(m).toBeDefined(); expect(c).toBeDefined();

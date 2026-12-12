@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { signSnapshot, signWebhook as cSignWebhook } from '@kiorex/contracts';
+import { signSnapshot, signWebhook as cSignWebhook } from '@kiorly/contracts';
 import { FlagDefinition, FlagValue, Prisma } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
@@ -7,7 +7,7 @@ import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, forbidden, notFound, conflict } from '../common/errors';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS } from './flag-catalogue';
+import { FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey } from './flag-catalogue';
 import { EvalContext, EvalResult, evaluateFlag, SnapshotFlag } from './flag-evaluator';
 import { isSafetyControlKey } from './safety-controls';
 
@@ -112,7 +112,8 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     return v.value === 'OFF' && (!v.startsAt || v.startsAt <= now) && (!v.expiresAt || v.expiresAt > now);
   }
 
-  async evaluate(key: string, ctx: EvalContext = {}): Promise<EvalResult> {
+  async evaluate(rawKey: string, ctx: EvalContext = {}): Promise<EvalResult> {
+    const key = canonicalFlagKey(rawKey); // additive Kiorly alias (name map N10)
     const c = await this.load();
     // G-COHORT: when only the organisation is known, its cohort comes from the organisation attribute (no attribute = no cohort = no effect)
     const cohort = ctx.cohort ?? (ctx.orgId ? c.orgCohort.get(ctx.orgId) : undefined);
@@ -130,7 +131,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   /** OFF contract: 403 FEATURE_DISABLED {key, scope} (KX-08 §08). Never used for reads of existing data. */
   async assertEnabled(key: string, ctx: EvalContext = {}): Promise<void> {
     const r = await this.evaluate(key, ctx);
-    if (!r.effective) throw forbidden('FEATURE_DISABLED', 'Feature temporarily unavailable', { key, scope: r.scope ?? 'GLOBAL', reason: r.reason, ...(r.blockedBy ? { blockedBy: r.blockedBy } : {}) });
+    if (!r.effective) throw forbidden('FEATURE_DISABLED', 'Feature temporarily unavailable', { key: canonicalFlagKey(key), scope: r.scope ?? 'GLOBAL', reason: r.reason, ...(r.blockedBy ? { blockedBy: r.blockedBy } : {}) });
   }
 
   async currentVersion(): Promise<number> {
@@ -185,6 +186,17 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     const d = (await this.load()).defs.get(key) ?? (await this.prisma.flagDefinition.findUnique({ where: { key } }));
     if (!d) throw notFound('FLAG_NOT_FOUND', `Unknown flag ${key}`);
     return d;
+  }
+
+  /** Product of a flag definition (console ownership via auth/internal-roles flagOwner). */
+  async productOf(key: string): Promise<string> { return (await this.def(key)).product; }
+  async productOfRequest(id: string): Promise<string> {
+    const r = await this.prisma.flagChangeRequest.findUnique({ where: { id }, select: { flagKey: true } });
+    if (!r) throw notFound('REQUEST_NOT_FOUND', 'Unknown change request');
+    return this.productOf(r.flagKey);
+  }
+  async ownerMap(): Promise<Map<string, string>> {
+    return new Map((await this.prisma.flagDefinition.findMany({ select: { key: true, product: true } })).map((d) => [d.key, d.product]));
   }
 
   async setValue(actor: string, i: SetValueInput): Promise<{ status: 'APPLIED' | 'PENDING_APPROVAL'; requestId?: string; version?: number }> {
@@ -275,8 +287,9 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** One human action for a gate shared by several flags (e.g. GHV1 unlocks clinic.home_visits and kiorex.home_visits): still one audited evidence row per flag. */
-  async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl: string }) {
-    const defs = await this.prisma.flagDefinition.findMany({ where: { launchLocked: true, gateIds: { has: baseGateId(gateId) } } });
+  async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl: string }, owner?: (product: string) => boolean) {
+    const all = await this.prisma.flagDefinition.findMany({ where: { launchLocked: true, gateIds: { has: baseGateId(gateId) } } });
+    const defs = owner ? all.filter((d) => owner(d.product)) : all; // each console records evidence only for flags it owns
     if (!defs.length) throw notFound('GATE_NOT_FOUND', `No launch-locked flag lists gate ${gateId}`);
     let version = 0;
     for (const d of defs) version = (await this.recordGate(actor, d.key, { ...g, gateId })).version;
@@ -299,7 +312,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         gateId,
         flags: defs.filter((d) => d.gateIds.includes(gateId)).map((d) => {
           const ev = gates.find((x) => x.flagKey === d.key && baseGateId(x.gateId) === gateId);
-          return { key: d.key, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, recordedBy: ev.recordedBy } : null };
+          return { key: d.key, product: d.product, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, recordedBy: ev.recordedBy } : null };
         }),
       })),
     };
@@ -381,7 +394,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     const reg = await this.prisma.productRegistration.findUnique({ where: { product: e.aggregateId } });
     if (!reg?.webhookUrl) return;
     const secret = decryptField(reg.webhookSecretEnc ?? reg.secretEnc);
-    // Contract envelope (kiorex-contracts events/flag.changed): Kiorly's receiver requires type === 'flag.changed' and data.product.
+    // Contract envelope (kiorly-contracts events/flag.changed): Kiorly's receiver requires type === 'flag.changed' and data.product.
     const keys: string[] = e.payload.keys ?? [];
     const eventId = `flag.changed:${reg.product}:${e.payload.version}`;
     const body = JSON.stringify({

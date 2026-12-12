@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, R
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
-import { INTAKE_MAX_BODY_BYTES } from '@kiorex/contracts';
+import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { ApiError } from '../common/errors';
 import { PartnerEnrolmentService } from './partner-enrolment.service';
 import { PartnerOnboardingService } from './partner-onboarding.service';
@@ -60,7 +60,7 @@ export class PartnerConnectionPublicController {
 export class PartnerOnboardingController {
   constructor(private readonly svc: PartnerOnboardingService) {}
   @Get() @ApiOperation({ summary: 'OP: connection requests (queue)' }) @ApiOkResponse({ type: PartnerConnectionRowDto, isArray: true }) list(@Query('status') status?: string, @Query('kind') kind?: string) { return this.svc.list({ status, kind }); }
-  @Post('enterprise-policy') @HttpCode(200) @ApiOperation({ summary: 'OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true, description: 'Advisory policy from @kiorex/engines providerOnboarding (decisionRequired; never activates anything)' } }) enterprisePolicy(@Body() b: EnterprisePolicyBody) { return this.svc.enterprisePolicyAdvice({ verticals: b.verticals as any, organizationType: b.organizationType, operatingMode: b.operatingMode }); }
+  @Post('enterprise-policy') @HttpCode(200) @ApiOperation({ summary: 'OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true, description: 'Advisory policy from @kiorly/engines providerOnboarding (decisionRequired; never activates anything)' } }) enterprisePolicy(@Body() b: EnterprisePolicyBody) { return this.svc.enterprisePolicyAdvice({ verticals: b.verticals as any, organizationType: b.organizationType, operatingMode: b.operatingMode }); }
   @Get(':id') @ApiOperation({ summary: 'OP: one connection request with its computed steps and go-live blockers' }) @ApiOkResponse({ type: PartnerConnectionDto }) get(@Param('id') id: string) { return this.svc.get(id); }
   @Get(':id/audit') @ApiOperation({ summary: 'OP: audit trail of the request' }) @ApiOkResponse({ type: PartnerAuditLineDto, isArray: true }) audit(@Param('id') id: string) { return this.svc.auditTrail(id); }
   @Post(':id/run-checks') @HttpCode(200) @ApiOperation({ summary: 'OP: run the automatic checks now' }) @ApiOkResponse({ type: PartnerConnectionDto }) run(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.runChecks(u.sub, id); }

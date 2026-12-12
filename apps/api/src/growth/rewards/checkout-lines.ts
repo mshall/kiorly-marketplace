@@ -1,4 +1,4 @@
-import type { CHECKOUT_LINE_CODES } from '@kiorex/contracts';
+import type { CHECKOUT_LINE_CODES } from '@kiorly/contracts';
 
 export type CheckoutLineCode = (typeof CHECKOUT_LINE_CODES)[number];
 export interface CheckoutLine { code: CheckoutLineCode; amountMinor: number; labelKey: string }

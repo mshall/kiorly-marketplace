@@ -1,4 +1,4 @@
-import { growthCanonicalJson } from '@kiorex/contracts';
+import { growthCanonicalJson } from '@kiorly/contracts';
 import { sha256Hex } from '../growth-secrets';
 
 /** The money-relevant payload of a campaign: what an approval covers. Name, UTM content and creatives are not in it, so editing them never invalidates an approval. */

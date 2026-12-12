@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { ANY_ON_SCAN, canActFor, issuePassportToken, normalizePhone, verifyPassportToken, type HmacKey, type PassportPayload, type PassportPurpose, type Relationship } from '@kiorex/patient-identity';
+import { ANY_ON_SCAN, canActFor, issuePassportToken, normalizePhone, verifyPassportToken, type HmacKey, type PassportPayload, type PassportPurpose, type Relationship } from '@kiorly/patient-identity';
 import { growthKey } from '../common/privacy-hash';
 
 /**

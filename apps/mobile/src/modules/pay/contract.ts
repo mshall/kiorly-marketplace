@@ -1,4 +1,4 @@
-// VENDORED from @kiorex/pay-contract 1.2.0 (main 43980e0): src/methods.ts (CheckoutAction, validateCheckoutAction) and src/client/actions.ts
+// VENDORED from @kiorly/pay-contract 1.2.0 (main 43980e0): src/methods.ts (CheckoutAction, validateCheckoutAction) and src/client/actions.ts
 // (planUiStep, fulfilmentDecision, nextPollDelayMs). Kept byte-for-byte in behaviour; refresh from the package, never edit the logic here.
 // The app renders the action; it never branches on a provider, and a return from a provider is never proof of payment.
 export interface Instructions { en: string; ar: string }

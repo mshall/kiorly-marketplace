@@ -1,5 +1,5 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { GROWTH_ERROR_STATUS } from '@kiorex/contracts';
+import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { ApiError } from '../common/errors';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';

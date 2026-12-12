@@ -1,4 +1,4 @@
-import { KIORLY_HEADERS, signKiorlyRequest, validateProviderDomain } from '@kiorex/contracts';
+import { KIORLY_HEADERS, signKiorlyRequest, validateProviderDomain } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 
 /**

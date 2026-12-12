@@ -1,5 +1,5 @@
 import { createHmac, randomInt } from 'node:crypto';
-import { REFERRAL_CODE_ALPHABET } from '@kiorex/contracts';
+import { REFERRAL_CODE_ALPHABET } from '@kiorly/contracts';
 import { growthKey } from '../../common/privacy-hash';
 
 /**

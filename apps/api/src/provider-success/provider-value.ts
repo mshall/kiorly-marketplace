@@ -1,7 +1,7 @@
-import { customerHealth, fiRoi } from '@kiorex/engines';
+import { customerHealth, fiRoi } from '@kiorly/engines';
 
 /**
- * V5 Part 13 adoption seam (@kiorex/engines 0.23.0): provider value (ROI) and customer health, next to the OB-36 activation rules in provider-success-core.
+ * V5 Part 13 adoption seam (@kiorly/engines 0.23.0): provider value (ROI) and customer health, next to the OB-36 activation rules in provider-success-core.
  * Pure pass-through to the shared engines: no controller, no persistence, no flag. Callers supply benefits, costs and usage they already hold.
  * Verified-only ROI, one improvement counts once, working capital is not profit, unmeasured is not zero.
  */

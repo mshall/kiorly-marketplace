@@ -17,7 +17,7 @@ import { BOOKING_GROWTH, REWARDS_PORT, VISIT_TIMES_KIND, visitTimesDetail, SPONS
 import { PrismaService } from '../prisma/prisma.service';
 import { AddressService, VisitAddress } from '../address/address-public';
 import { ReliabilityService, type Urgency } from '../reliability/reliability-public';
-import { addressForLog } from '../common/district';
+import { addressForLog, normalizeDistrict } from '../common/district';
 import { isTelehealthEvent, parseTelehealth, presentTelehealth, safeJoinUrl, TELE_EVENT_STATE, TeleBlock, TeleState } from './telehealth';
 import { BookingStatus, fromKiorlyStatus, HomeState, isHomeEvent, isTerminal, nextHomeState, nextStatus } from './booking-state';
 
@@ -203,7 +203,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const p = await this.prisma.provider.findUnique({ where: { id: i.providerId } });
     if (!p) throw notFound('PROVIDER_NOT_FOUND', 'Provider not found');
     await this.markets.assertLive(p.market);
-    await this.availability?.assertBookingOpen(p.market);
+    await this.availability?.assertBookingOpen(p.market, { district: normalizeDistrict(p.area) ?? undefined }); // the market and district decision only: a named provider IS the supply, and its own status and category flags keep their specific answers (409 / FEATURE_DISABLED) below
     // Founder decision A (27 Nov 2026): a booking associates a patient with a provider of the SAME market only (the provider belongs to its country for life).
     const patientMarket = (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market;
     if (patientMarket && patientMarket !== p.market) throw forbidden('CROSS_MARKET_BOOKING', 'This provider belongs to another country market; a booking cannot cross markets', { providerMarket: p.market, patientMarket });
@@ -261,6 +261,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const { data } = await this.kiorly.createHold({ clinicId: p.clinicId, clinicianId: p.clinicianId, typeId: i.typeId, startsAt: start.toISOString(), endsAt: end.toISOString(), externalRef: b.holdExternalRef!, market: p.market, ...(visit ? { visitAddress: visit } : {}) });
       await this.ev(id, 'KIORLY_CALL', { call: 'POST /holds', holdId: data.id });
       const exp = data.expiresAt ? new Date(data.expiresAt) : new Date(Date.now() + cfg().holdMinutes * 60_000);
+      void this.rememberHoldMinutes(Math.round((exp.getTime() - Date.now()) / 60_000)).catch(() => undefined); // what the patient is promised is what the Clinic actually gave
       b = (await this.move(b, 'HELD', { holdId: data.id, holdExpiresAt: exp }, { holdId: data.id })) ?? b;
       await this.growth.decide(id, { ...g, lt: i.lt }); // GRW-P1-C: the decision is stored before any Clinic booking call, so a confirm retry reuses it
     } catch (e) {
@@ -512,6 +513,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return Promise.all(rows.map((b) => this.present(b)));
   }
   async get(sub: string, id: string) { return this.present(await this.owned(sub, id)); }
+  /** Slice C (CM12): the patient's own wait estimate from the Clinic, which owns the queue. Never throws for a Clinic problem: the patient sees an honest "ask the clinic", not an error page. */
+  async queueEstimate(sub: string, id: string) {
+    const b = await this.owned(sub, id);
+    if (b.status !== 'CONFIRMED' && b.status !== 'CHECKED_IN') return { available: false, reason: 'NOT_ACTIVE' };
+    if (Math.abs(b.startsAt.getTime() - Date.now()) > 24 * 3_600_000) return { available: false, reason: 'NOT_TODAY' };
+    try {
+      const { data } = await this.kiorly.getQueueEstimate(b.id, b.clinicId);
+      return data ?? { available: false, reason: 'CLINIC_UNAVAILABLE' };
+    } catch { return { available: false, reason: 'CLINIC_UNAVAILABLE' }; }
+  }
   /** The patient's Clinic-owned video visits (bookings that carry a telehealth block), newest first. */
   async telehealthVisits(sub: string) {
     const rows = await this.prisma.bookingIntent.findMany({ where: { sub, telehealth: { not: Prisma.DbNull } }, orderBy: { startsAt: 'desc' }, take: 50 });
@@ -822,6 +833,17 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   // ───────────── jobs ─────────────
+
+  /** Slice C: the hold length the Clinic really applied last time (its own clock), so patient copy reads the server value instead of a hard-coded five. */
+  private async rememberHoldMinutes(m: number) {
+    if (!Number.isFinite(m) || m < 1 || m > 60) return;
+    await this.prisma.kvState.upsert({ where: { key: 'booking.holdMinutes' }, create: { key: 'booking.holdMinutes', value: { minutes: m } }, update: { value: { minutes: m } } });
+  }
+  async bookingPolicy(): Promise<{ holdMinutes: number; source: 'CLINIC_LAST_HOLD' | 'DEFAULT' }> {
+    const row = await this.prisma.kvState.findUnique({ where: { key: 'booking.holdMinutes' } });
+    const m = Number((row?.value as { minutes?: number } | null)?.minutes);
+    return Number.isFinite(m) && m >= 1 ? { holdMinutes: m, source: 'CLINIC_LAST_HOLD' } : { holdMinutes: cfg().holdMinutes, source: 'DEFAULT' };
+  }
 
   async expireHolds(): Promise<number> {
     const rows = await this.prisma.bookingIntent.findMany({ where: { status: 'HELD', callState: 'NONE', holdExpiresAt: { lt: new Date() } }, take: 200 });

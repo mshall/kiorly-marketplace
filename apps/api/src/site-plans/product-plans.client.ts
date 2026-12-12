@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PARTNER_API_PATH } from '@kiorex/contracts';
+import { PARTNER_API_PATH } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { ApiError, unavailable } from '../common/errors';
 import { partnerRequest, PartnerHttpError, PartnerTransientError } from '../common/partner-http';

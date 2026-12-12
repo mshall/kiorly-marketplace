@@ -50,7 +50,7 @@ export class ContinuityInstructBody {
 export class ContinuityPatientController {
   constructor(private readonly svc: ContinuityService, private readonly recalls: RecallService) {}
 
-  @Get('timeline') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One chronological view of the active person (self, dependant or delegated owner): source, status, version, time, next action (kiorex.continuity)' })
+  @Get('timeline') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One chronological view of the active person (self, dependant or delegated owner): source, status, version, time, next action (kiorly.continuity)' })
   timeline(@CurrentUser() u: AuthUser, @Query() q: ContinuityActingQuery, @Query('categories') categories?: string) { return this.svc.timeline(u.sub, { ...q, categories: categories ? categories.split(',').slice(0, 8) : undefined }); }
 
   @Get('delegations') @ApiOkResponse(OBJ) delegations(@CurrentUser() u: AuthUser) { return this.svc.delegations(u.sub); }

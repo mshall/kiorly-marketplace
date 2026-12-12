@@ -1,4 +1,4 @@
-import { automationPolicy, workflowRuntime } from '@kiorex/engines';
+import { automationPolicy, workflowRuntime } from '@kiorly/engines';
 import { DbExecutionStore, StaleExecutionError, type ExecutionDb, type ExecutionRow } from './execution-store';
 import { ACTIONS, STALE_FOLLOWUP_WORKFLOW } from './actions';
 

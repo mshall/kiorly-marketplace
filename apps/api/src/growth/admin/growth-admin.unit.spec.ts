@@ -1,4 +1,4 @@
-import { GROWTH_CONFIG_SCHEMAS } from '@kiorex/contracts';
+import { GROWTH_CONFIG_SCHEMAS } from '@kiorly/contracts';
 import { GROWTH_DEFAULT_PAYLOADS } from '../config/growth-defaults';
 import { ConfigReaders } from '../config/config-readers';
 import { GROWTH_ACCESS, GROWTH_CAPABILITIES, can, capabilitiesOf } from './growth-access';

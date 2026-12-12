@@ -1,5 +1,5 @@
 /**
- * OB-19 onboarding funnel KPIs (mandate section 34): pure aggregation over provider applications (the @kiorex/engines onboarding record and its history),
+ * OB-19 onboarding funnel KPIs (mandate section 34): pure aggregation over provider applications (the @kiorly/engines onboarding record and its history),
  * the partner connection they are linked to, and the organisation's first booking after activation. No I/O, no clock reads (`now` is passed in).
  * Privacy: organisations, never people; the output carries counts, rates and durations only (no orgRef, name, contact or document), and every segment
  * cell below `minCell` applications is suppressed (null with suppressed = true), as are durations measured on fewer than `minCell` applications.

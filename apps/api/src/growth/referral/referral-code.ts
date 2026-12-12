@@ -1,7 +1,7 @@
 import { siteCanonicalHost } from '../../common/hosts';
 import { DEFAULT_MARKET } from '../../market/market-core-public';
 import { randomInt } from 'node:crypto';
-import { REFERRAL_CODE_ALPHABET, REFERRAL_CODE_PATTERN } from '@kiorex/contracts';
+import { REFERRAL_CODE_ALPHABET, REFERRAL_CODE_PATTERN } from '@kiorly/contracts';
 
 /**
  * Referral codes (GRW-P2-B1): 8 Crockford base32 characters (no I, L, O, U, so nothing is ambiguous when read aloud or typed), case-insensitive, one active code per patient.

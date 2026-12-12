@@ -1,4 +1,4 @@
--- OB-09 (onboarding backlog, 4 Dec 2026): durable provider applications on the @kiorex/engines onboarding workflow. Additive.
+-- OB-09 (onboarding backlog, 4 Dec 2026): durable provider applications on the @kiorly/engines onboarding workflow. Additive.
 CREATE TABLE IF NOT EXISTS "ProviderApplication" (
   "id" TEXT NOT NULL PRIMARY KEY,
   "orgRef" TEXT NOT NULL,

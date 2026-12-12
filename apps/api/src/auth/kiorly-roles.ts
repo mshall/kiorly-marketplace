@@ -21,8 +21,11 @@ export const KIORLY_ADMIN_ROLE = 'kiorly_admin';
 export const KIORLY_ROLES: readonly string[] = [KIORLY_OPS_ROLE, KIORLY_ADMIN_ROLE, ...KIORLY_DEPARTMENT_ROLES];
 export const isKiorlyRole = (r: string): boolean => KIORLY_ROLES.includes(r);
 export const hasKiorlyRole = (roles: readonly string[]): boolean => roles.some(isKiorlyRole);
-/** A token that mixes a Kiorly role with any other role (a Kiorex role, `patient`, ...) is a configuration error and is refused. */
-export const hasMixedRoles = (roles: readonly string[]): boolean => hasKiorlyRole(roles) && roles.some((r) => !isKiorlyRole(r));
+/** Business family for ADR-062 mix checks (scoped kiorly_* plus Control Center business_super_admin). */
+const isBusinessFamily = (r: string): boolean => isKiorlyRole(r) || r === 'business_super_admin';
+/** A token that mixes a Business-family role with any Marketplace/other role is a configuration error and is refused. */
+export const hasMixedRoles = (roles: readonly string[]): boolean =>
+  roles.some(isBusinessFamily) && roles.some((r) => !isBusinessFamily(r));
 
 export type KiorlyLevel = 'ops' | 'admin';
 export interface KiorlyRoute { m: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; level: KiorlyLevel; note?: string }

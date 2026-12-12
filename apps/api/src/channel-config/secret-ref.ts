@@ -1,11 +1,11 @@
-import { providerHost, secretStore } from '@kiorex/engines';
+import { providerHost, secretStore } from '@kiorly/engines';
 
 /**
  * Secret REFERENCES. Channel configuration never holds a secret value: only a reference such as
  *   aws-sm:/kiorex/prod/stripe-secret-key            AWS Secrets Manager (secret id = the path; optional `#jsonKey` picks a key of a JSON secret)
  *   huawei-csms:/kiorex/prod/stripe-secret-key       Huawei Cloud CSMS (secret name = the path with `/` replaced by `-`; `#jsonKey` likewise)
  *   env:STRIPE_SECRET_KEY                            an environment variable the platform injected (ECS / CCE secret injection; also the local-dev route)
- *   secret:/kiorex/prod/stripe-secret-key            the store this DEPLOYMENT binds (SECRET_STORE = aws-sm | huawei-csms), same grammar as @kiorex/engines secretStore
+ *   secret:/kiorex/prod/stripe-secret-key            the store this DEPLOYMENT binds (SECRET_STORE = aws-sm | huawei-csms), same grammar as @kiorly/engines secretStore
  *   /kiorex/prod/stripe-secret-key                   a bare path is REFUSED (scenario J, J-OPEN-1, 3 Dec 2026): the store must be named, never an implied AWS
  * Path convention `/{product}/{env}/{purpose}` (same as pay/psp-config.ts `secretRef`). The resolver is injected with backends, so tests use fakes and nothing here calls a real
  * vendor on its own. Values are returned to the caller that asked and never logged: `describeRef` / `redact` are what status pages and logs use.
@@ -45,7 +45,7 @@ export function looksLikeSecretValue(v: string): boolean {
 export const redact = (v: string | null | undefined): string => (v ? `[redacted:${v.length}]` : '[unset]');
 
 /**
- * Backends and the resolver run on the shared cloud-neutral secret store (@kiorex/engines `secretStore`, Kiorly Pay G15 / scenario J step 7, WS4 3 Dec 2026). This file keeps
+ * Backends and the resolver run on the shared cloud-neutral secret store (@kiorly/engines `secretStore`, Kiorly Pay G15 / scenario J step 7, WS4 3 Dec 2026). This file keeps
  * the platform's public API (comms, providers, web-push) and its STRICT reference grammar above (a reference must name its store); the cache, the AWS SigV4 client and the
  * Huawei CSMS client are the engine's, so there is one implementation (ADR-100 D1) with version ids, store-reported expiry, the IaC `__UNSET__` sentinel and rotation events.
  */

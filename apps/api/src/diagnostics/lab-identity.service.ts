@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';

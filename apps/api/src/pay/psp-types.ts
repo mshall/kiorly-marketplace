@@ -1,5 +1,5 @@
 import type { PspEvent, PspStatus } from '../common/providers/vendors/psp-event';
-import type { CheckoutAction } from '@kiorex/pay-contract';
+import type { CheckoutAction } from '@kiorly/pay-contract';
 import type { PspName } from './psp-config';
 
 /** The vendor-neutral event every adapter produces (see common/providers/vendors/psp-event.ts). */

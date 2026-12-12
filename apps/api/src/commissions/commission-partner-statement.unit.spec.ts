@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { canonicalQuery, clinicOrgSecret, signStatementQuery } from './commission-partner-signing';
 import { CommissionPartnerStatementService, type PartnerStatementReq } from './commission-partner-statement.service';
 

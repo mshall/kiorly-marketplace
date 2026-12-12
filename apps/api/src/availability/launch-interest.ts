@@ -5,9 +5,17 @@ export const INTEREST_SERVICES = ['any', 'doctors', 'physiotherapy', 'home_nursi
 export type InterestService = (typeof INTEREST_SERVICES)[number];
 /** The version key of the consent wording the patient saw (web keys sr.prelaunch.consent). A wording change bumps it. */
 export const CONSENT_TEXT_VERSION = 'launch-interest-v1';
+/** Version key of the separate, optional marketing wording. PROPOSED: not approved legal text. */
+export const MARKETING_TEXT_VERSION = 'launch-marketing-v1';
 
-export interface InterestInput { market?: unknown; service?: unknown; district?: unknown; kind?: unknown; contact?: unknown; consent?: unknown; locale?: unknown }
-export interface InterestClean { market: string; service: InterestService; district: string | null; kind: 'LAUNCH' | 'COVERAGE'; contactKind: 'PHONE' | 'EMAIL'; contact: string; locale: 'ar' | 'en' }
+/** PROPOSED wording of the one-off launch notice (transactional: it is the thing the person asked for). Needs founder and counsel approval before the first real send. */
+export const LAUNCH_NOTICE_PROPOSED = {
+  ar: 'كيورلي أصبحت متاحة الآن في منطقتك. يمكنك البحث والحجز من kiorly.com. للإيقاف أرسل STOP.',
+  en: 'Kiorly is now available in your area. Search and book at kiorly.com. Reply STOP to stop.',
+} as const;
+
+export interface InterestInput { market?: unknown; service?: unknown; district?: unknown; kind?: unknown; contact?: unknown; consent?: unknown; marketingConsent?: unknown; locale?: unknown }
+export interface InterestClean { market: string; service: InterestService; district: string | null; kind: 'LAUNCH' | 'COVERAGE'; contactKind: 'PHONE' | 'EMAIL'; contact: string; locale: 'ar' | 'en'; marketing: boolean }
 export class InterestError extends Error { constructor(public readonly code: string, message: string) { super(message); } }
 
 const digits = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
@@ -32,5 +40,5 @@ export function cleanInterest(i: InterestInput): InterestClean {
   if (i.district && !district) throw new InterestError('INVALID_DISTRICT', 'district must be a district code, never an address');
   const c = typeof i.contact === 'string' ? normalizeContact(i.contact) : null;
   if (!c) throw new InterestError('INVALID_CONTACT', 'A valid Egyptian mobile number or e-mail address is required');
-  return { market, service: service as InterestService, district, kind, contactKind: c.kind, contact: c.value, locale: i.locale === 'en' ? 'en' : 'ar' };
+  return { market, service: service as InterestService, district, kind, contactKind: c.kind, contact: c.value, locale: i.locale === 'en' ? 'en' : 'ar', marketing: i.marketingConsent === true };
 }

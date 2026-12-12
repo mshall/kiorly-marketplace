@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KIORLY_HEADERS, LOINC_REQUIRED_NOTICE, RADLEX_LICENCE_URL, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage } from '@kiorex/contracts';
+import { KIORLY_HEADERS, LOINC_REQUIRED_NOTICE, RADLEX_LICENCE_URL, signKiorlyRequest, validateReferenceFeedPage, verifyReferenceFeedPage } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
 
 /** Reference catalogues (ADR-063). Every row used here is SYNTHETIC and labelled TEST (test/fixtures/reference/README.md); none of it is catalogue content. */

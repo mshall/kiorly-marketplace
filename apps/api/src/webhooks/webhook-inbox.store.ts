@@ -1,4 +1,4 @@
-import { inboxRunner } from '@kiorex/engines';
+import { inboxRunner } from '@kiorly/engines';
 import { decryptField, encryptField } from '../common/crypto';
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -6,7 +6,7 @@ import type { PrismaService } from '../prisma/prisma.service';
 type Rec = inboxRunner.InboxRecord;
 
 /**
- * G-P1-05: Postgres InboxStore for the shared @kiorex/engines inbox runner. The webhook route uses `run` (its effects are idempotent by their own
+ * G-P1-05: Postgres InboxStore for the shared @kiorly/engines inbox runner. The webhook route uses `run` (its effects are idempotent by their own
  * natural keys and run in their own transactions), so `applyOnce` is the store-level claim only. The envelope is stored encrypted.
  */
 export class WebhookInboxStore implements inboxRunner.InboxStore<undefined> {

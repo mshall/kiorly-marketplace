@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { makerChecker, providerOnboarding, providerOnboardingWorkflow } from '@kiorex/engines';
+import { makerChecker, providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { cfg } from '../common/config';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';

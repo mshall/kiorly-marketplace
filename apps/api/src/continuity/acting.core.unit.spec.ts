@@ -1,4 +1,4 @@
-import { matchRecords, resolutionStateFromMatch } from '@kiorex/patient-identity';
+import { matchRecords, resolutionStateFromMatch } from '@kiorly/patient-identity';
 import { grantCategories, resolveActing, validateGrantRequest, type DependantRow, type GrantRow } from './acting.core';
 
 const now = new Date('2027-02-01T10:00:00Z');

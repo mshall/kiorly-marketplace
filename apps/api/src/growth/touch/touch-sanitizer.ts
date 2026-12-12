@@ -1,4 +1,4 @@
-import { GROWTH_LANDING_KINDS } from '@kiorex/contracts';
+import { GROWTH_LANDING_KINDS } from '@kiorly/contracts';
 import { detectPhi } from '../../safety/safety-public';
 import { growthError } from '../growth-errors';
 

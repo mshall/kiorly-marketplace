@@ -1,4 +1,4 @@
-import { CAMPAIGN_CHANNELS } from '@kiorex/contracts';
+import { CAMPAIGN_CHANNELS } from '@kiorly/contracts';
 
 /**
  * UTM builder (GRW-P2-A). PURE. Produces utm_source / utm_medium / utm_campaign / utm_content / utm_term with the naming rules of CAMPAIGN_POLICY (lower-case ASCII tokens,

@@ -1,4 +1,4 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KIORLY_IDENTITY_DISPOSITION, PATIENT_IDENTITY_EVENT_TYPES, isPatientIdentityEvent, patientIdentityReceiptPayload } from './patient-identity-events';

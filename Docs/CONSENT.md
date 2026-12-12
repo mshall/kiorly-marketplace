@@ -1,6 +1,6 @@
 # Consent, communication preferences and the preference centre (GRW-P1-I)
 
-Plan: `kiorex-v2/_docs/growth/` (ARCH section 9, work-packages package I). Contract: `@kiorex/contracts` 1.10.0 (`PatientConsentUpdated`). Every default is `PROPOSED_DEFAULT`; the wording is `TODO_NEEDS_HUMAN` until counsel approves it (AR and EN). Marketing is launch-locked (`growth.marketing_messaging`) and the engine runs on mock adapters.
+Plan: `kiorex-v2/_docs/growth/` (ARCH section 9, work-packages package I). Contract: `@kiorly/contracts` 1.10.0 (`PatientConsentUpdated`). Every default is `PROPOSED_DEFAULT`; the wording is `TODO_NEEDS_HUMAN` until counsel approves it (AR and EN). Marketing is launch-locked (`growth.marketing_messaging`) and the engine runs on mock adapters.
 
 ## Purposes and the rule of separation
 | Purpose | What it covers | Needs | Never blocked by |

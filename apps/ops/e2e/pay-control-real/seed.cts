@@ -13,7 +13,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { SignJWT, importJWK } from 'jose';
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 
 // The fixture module is loaded as-is. Its Nest-only helpers (activate, signed) need an in-process app, so the two modules they import are replaced by
 // stubs: the seed does the same steps over HTTP below. baseDoc(), account() and ALL_SANDBOX are pay-core's code, unchanged.

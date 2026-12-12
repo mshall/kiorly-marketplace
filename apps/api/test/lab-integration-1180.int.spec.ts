@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { signControlPlaneRequest, validateEvent } from '@kiorex/contracts';
+import { signControlPlaneRequest, validateEvent } from '@kiorly/contracts';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';

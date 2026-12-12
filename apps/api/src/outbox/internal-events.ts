@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService, Tx } from '../prisma/prisma.service';
 

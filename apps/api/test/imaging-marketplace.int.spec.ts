@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { MockImagingAdapter } from '../src/imaging/imaging-mock.adapter';
 
 /** R-P0-10: imaging service type. Synthetic data, mocked radiology adapter, no network. */

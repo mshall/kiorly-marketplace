@@ -22,7 +22,7 @@
  */
 import { createHmac, randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 
 const LIMITS = { concurrency: 10, perPhase: 200, total: 400, ratePerSec: 20, wallMs: 180_000, abortErrorRate: 0.05, abortAfter: 20 };
 const API = '/api/v1/kiorly-pay/v1';
