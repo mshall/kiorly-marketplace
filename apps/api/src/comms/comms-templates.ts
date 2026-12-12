@@ -3,7 +3,7 @@
  * typed variables, never text. Bodies here are neutral operational wording (no clinical content, no prices); a maker-checker table for templates edited by
  * ops is a follow-up (see Docs/CHANNEL_CONFIGURATION.md). WhatsApp uses its approved template mapping through the hub; the text below is the body.
  */
-import { COMMS_VARIABLE_TYPES } from '@kiorex/contracts';
+import { COMMS_VARIABLE_TYPES } from '@kiorly/contracts';
 
 /** Variable types and their value patterns come from the contract (COMMS_VARIABLE_TYPES, 1.33.0), so the hub and every product check the same rules. */
 export type CommsVarType = keyof typeof COMMS_VARIABLE_TYPES;

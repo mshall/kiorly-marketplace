@@ -18,7 +18,7 @@ class IdentityAccountDto {
   @IsString() @MaxLength(300) issuer!: string;
   @IsString() @MaxLength(200) subject!: string;
 }
-/** @kiorex/contracts identity-mapping v1 `LocalIdentityRecord`. Names travel in the contract and are ignored here. */
+/** @kiorly/contracts identity-mapping v1 `LocalIdentityRecord`. Names travel in the contract and are ignored here. */
 export class IdentityLocalIdentityRecordDto {
   @IsIn(['1']) contractVersion!: string;
   @IsIn(Object.keys(PRODUCT_KEYS)) product!: string;

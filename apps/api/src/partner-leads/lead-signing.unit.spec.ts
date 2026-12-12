@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { deriveIntakeSigningKey, verifyIntakeSignature } from '@kiorex/contracts';
+import { deriveIntakeSigningKey, verifyIntakeSignature } from '@kiorly/contracts';
 import { DEV_LEAD_SIGNING_SECRET, leadSecrets, leadSigningKeys, leadSigningStatus, verifyLeadSigningStartup } from './lead-signing';
 
 const A = 'a'.repeat(64);

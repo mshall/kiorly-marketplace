@@ -1,4 +1,4 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 
 /**
  * Patient identity events from the Clinic (contracts 1.21.0). The contract carries opaque ids, closed codes, counts and timestamps only (never a name, phone, national id, date of birth,

@@ -37,6 +37,7 @@ export function DoctorCard({ doctor, specialties, onPickSlot }: { doctor: Doctor
             <span className="inline-flex items-center gap-1.5"><Wallet className="h-4 w-4 text-muted-foreground" aria-hidden="true" /><span className="kx-label-num font-semibold">{t("doctor.feeFrom", { fee: formatMoney(doctor.feeFromEgp, lang) })}</span></span>
             {(!!pick(doctor, "area", lang) || doctor.distanceKm != null) && <span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" aria-hidden="true" />{pick(doctor, "area", lang)}{doctor.distanceKm != null && `${pick(doctor, "area", lang) ? " · " : ""}${t("doctor.distance", { km: formatNumber(doctor.distanceKm, lang) })}`}</span>}
           </div>
+          <CardSignals doctor={doctor} />
           {(doctor.depositRequired || doctor.serviceLocations?.includes("HOME")) && (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {doctor.depositRequired && <StatusChip tone="warning">{t("doctor.depositRequired")}</StatusChip>}
@@ -66,5 +67,24 @@ export function DoctorCard({ doctor, specialties, onPickSlot }: { doctor: Doctor
         )}
       </div>
     </article>
+  );
+}
+
+/** Comparison data on the card, so nobody has to open each profile: review provenance and the operational signals that passed the publication rules (a sparse or disputed figure is simply not shown). */
+function CardSignals({ doctor }: { doctor: DoctorSummary }) {
+  const { t, i18n } = useTranslation();
+  const rows: string[] = [];
+  if (doctor.reviewsVerified) rows.push(t("sr.cardReviews", { count: doctor.reviewsVerified }));
+  for (const s of doctor.signals ?? []) {
+    if (s.key === "confirmation_speed") rows.push(t("sr.cardConfirm", { minutes: Math.max(1, Math.round(s.value / 60)) }));
+    else if (s.key === "facility_cancellations") rows.push(t("sr.cardCancel", { pct: s.value }));
+    else if (s.key === "slot_accuracy") rows.push(t("sr.cardSlot", { pct: s.value }));
+  }
+  if (!rows.length) return null;
+  const date = doctor.signalsMeta ? new Date(doctor.signalsMeta.computedAt).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-EG" : "en-GB") : "";
+  return (
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" data-testid="card-signals" title={doctor.signalsMeta ? t("sr.cardNote", { days: doctor.signalsMeta.periodDays, date }) : undefined}>
+      {rows.map((r) => <li key={r}>{r}</li>)}
+    </ul>
   );
 }

@@ -6,7 +6,7 @@ import { PartnerRegistry } from '../src/partners/partners-public';
 
 const NOW = () => new Date().toISOString();
 
-/** A Nurse-edition `LabOrderPlaced` exactly as Kiorly Clinic emits it (kiorex-contracts 1.6.0, fixtures/nurse-lab-handoff-v1.6.json shape). */
+/** A Nurse-edition `LabOrderPlaced` exactly as Kiorly Clinic emits it (kiorly-contracts 1.6.0, fixtures/nurse-lab-handoff-v1.6.json shape). */
 const placed = (o: Record<string, unknown> = {}) => ({
   orderId: 'ord_n1', encounterId: undefined, clinicId: 'cl_n1', patientRef: 'pat_n1', orderingClinicianId: 'usr_nurse', consentToken: 'rsc_0123456789abcdef0123456789abcdef', orderedAt: NOW(),
   items: [{ code: 'CBC', nameEn: 'Complete blood count' }], originEdition: 'NURSE', prescriberName: 'Dr Hesham Nabil', identifiersChecked: ['fullName', 'dateOfBirth'],

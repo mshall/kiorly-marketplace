@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { AuditIntegrityService } from '../src/ops/audit-integrity.service';
 
-/** G-P1-04 / E48: the Kiorex audit log sealed and verified by the shared @kiorex/engines auditChain; tampering is detected. */
+/** G-P1-04 / E48: the Kiorex audit log sealed and verified by the shared @kiorly/engines auditChain; tampering is detected. */
 describe('G-P1-04 E48 audit integrity (shared auditChain)', () => {
   let c: TestCtx; let svc: AuditIntegrityService;
   beforeAll(async () => { c = await createCtx(); svc = c.get(AuditIntegrityService); });

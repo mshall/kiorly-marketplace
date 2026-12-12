@@ -1,6 +1,6 @@
 import { cfg } from '../common/config';
 import { Injectable, Logger, NotFoundException, BadRequestException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { automationPolicy, automationStudio, workflowRuntime } from '@kiorex/engines';
+import { automationPolicy, automationStudio, workflowRuntime } from '@kiorly/engines';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/auth';

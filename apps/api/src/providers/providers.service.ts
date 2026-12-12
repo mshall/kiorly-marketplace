@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { defaultSecretResolver, loadChannelConfigDoc, providersFor, runtimeChannelEnv, type AnyChannel, type ChannelConfigDoc, type SecretResolver } from '../channel-config/channel-config-public';
 import { badRequest, forbidden, notFound, unavailable, ApiError } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 const { sanitizeAudit, eventHash, isWebhookCapable, ProviderRuntime, normalizeError, ProviderCallError, FAMILIES, familyOf } = providers;
 type FamilyDef<P extends providers.ProviderPort = providers.ProviderPort> = providers.FamilyDef<P>; type InboundEvent = providers.InboundEvent; type HttpTransport = providers.HttpTransport; type StreamTransport = providers.StreamTransport;
 type Mode = providers.Mode; type ProviderPort = providers.ProviderPort; type Stamped<T> = providers.Stamped<T>; type TenantCtx = providers.TenantCtx; type ProviderRuntime = providers.ProviderRuntime;

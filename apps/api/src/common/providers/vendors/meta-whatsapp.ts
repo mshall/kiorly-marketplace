@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import { createHmac } from 'node:crypto';
 
 /**
@@ -47,7 +47,7 @@ export function parseMetaSend(json: any): { providerRef: string } {
   return { providerRef: id };
 }
 
-const eq = providers.safeEqual; // constant-time compare from @kiorex/engines
+const eq = providers.safeEqual; // constant-time compare from @kiorly/engines
 const h = (headers: Record<string, unknown>, n: string) => { const v = headers[n]; return Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''); };
 
 export function verifyMetaSignature(appSecret: string, rawBody: string, headers: Record<string, unknown>): boolean {

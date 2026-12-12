@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from '../harness';
 
 /** Identity framework waves 1 and 6 on the real database. Synthetic data only. */

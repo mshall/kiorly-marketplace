@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { signControlPlaneRequest, verifyWebhook } from '@kiorex/contracts';
+import { signControlPlaneRequest, verifyWebhook } from '@kiorly/contracts';
 import { CommsService } from '../src/comms/comms-public';
 import { OutboxService } from '../src/outbox/outbox-public';
 import { MessagingHub } from '../src/messaging/messaging-public';

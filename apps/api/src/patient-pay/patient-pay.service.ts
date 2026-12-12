@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { PaymentIntent, Refund } from '../prisma/generated/client';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { SERVED_METHOD_FAMILIES } from '@kiorex/pay-contract/client';
+import { SERVED_METHOD_FAMILIES } from '@kiorly/pay-contract/client';
 import { PayControlPlaneService, PayOrchestratorService } from '../pay/pay-public';
 
 /** The method families the product API serves (pay-contract client; the same list the orchestrator validates). */

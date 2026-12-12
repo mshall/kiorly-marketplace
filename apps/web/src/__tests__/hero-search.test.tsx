@@ -22,7 +22,8 @@ describe("hero care search", () => {
     mount();
     fireEvent.change(screen.getByTestId("hero-search-input"), { target: { value: "Dr Mahmoud Samir" } });
     fireEvent.click(screen.getByTestId("hero-find-care"));
-    expect(screen.getByTestId("where").textContent).toBe(`/search?${new URLSearchParams({ q: "Dr Mahmoud Samir" })}`);
+    const where = screen.getByTestId("where").textContent!; // typed words are held in the tab, not placed in the URL
+    expect(where).toMatch(/^\/search\?qk=\w+$/); expect(where).not.toContain("Mahmoud");
   });
   it("opens the plain search when nothing is typed", () => {
     mount();

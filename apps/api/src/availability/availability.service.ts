@@ -7,11 +7,21 @@ import { addressHash, ipHashOf, randomToken } from '../common/privacy-hash';
 import { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { MarketService } from '../market/market-public';
-import { decideAvailability, defaultMode, publicDecision, type AvailabilityDecision, type AvailabilityMode } from './availability.decision';
+import { decideAvailability, defaultMode, publicDecision, type AvailabilityDecision, type AvailabilityMode, type DecisionInput } from './availability.decision';
 import { assertCanApprove, buildPause, buildResume, buildRollback, inForce, PolicyError, upcoming, validateDraft, type NewVersion, type PolicyVersion } from './availability.policy';
-import { CONSENT_TEXT_VERSION, cleanInterest, InterestError, type InterestInput } from './launch-interest';
+import { CONSENT_TEXT_VERSION, LAUNCH_NOTICE_PROPOSED, MARKETING_TEXT_VERSION, cleanInterest, InterestError, type InterestInput } from './launch-interest';
+import { MessagingHub } from '../messaging/messaging-public';
+import { Optional } from '@nestjs/common';
 
-export interface DecideOptions { careTypeEnabled?: boolean; districtCovered?: boolean; userEligible?: boolean; forTransaction?: boolean; at?: Date }
+type DecisionInputFacts = DecisionInput;
+export interface DecideOptions {
+  careTypeEnabled?: boolean; districtCovered?: boolean; userEligible?: boolean; forTransaction?: boolean; at?: Date;
+  /** Raw facts the service resolves itself, so every channel feeds the same inputs: care type code, home district, and whether a deposit is required. */
+  careType?: string; district?: string; depositRequired?: boolean;
+  /** Coverage is checked only for an at-home request; a clinic visit uses the district only to find the policy scope. */
+  homeVisit?: boolean;
+}
+const CARE_FLAG: Record<string, string> = { PHYSIOTHERAPY: 'kiorex.category.physiotherapy', HOME_NURSING: 'kiorex.category.nursing' };
 
 const rethrow = (e: unknown): never => {
   if (e instanceof PolicyError) throw badRequest(e.code, e.message);
@@ -24,7 +34,7 @@ const toVersion = (r: { id: string; scopeId: string; version: number; mode: stri
 @Injectable()
 export class AvailabilityService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Optional() private readonly hub?: MessagingHub) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
 
@@ -37,12 +47,33 @@ export class AvailabilityService {
     const cc = market.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(cc)) throw badRequest('INVALID_MARKET', 'market must be a two-letter country code');
     const at = o.at ?? new Date();
-    const [policy, marketLive, marketplaceEnabled] = await Promise.all([
+    const dKey = o.district ? o.district.trim().toLowerCase().replace(/[\s_]+/g, '-').toUpperCase() : null; // same slug form as common/district
+    const [marketPolicy, districtPolicy, marketLive, marketplaceEnabled] = await Promise.all([
       this.history(cc).then((h) => inForce(h, at)),
+      dKey && /^[A-Z0-9_-]{2,40}$/.test(dKey) ? this.history(`${cc}:${dKey}`).then((h) => inForce(h, at)) : Promise.resolve(null),
       this.markets.isLive(cc).catch(() => undefined),
       this.flags.isEnabled('kiorex.marketplace', { market: cc }).catch(() => undefined),
     ]);
-    return decideAvailability({ mode: policy?.mode ?? defaultMode(marketLive), paused: !!policy?.paused, marketLive, marketplaceEnabled, careTypeEnabled: o.careTypeEnabled, districtCovered: o.districtCovered, userEligible: o.userEligible, forTransaction: o.forTransaction });
+    // One district can be opened (or paused) on its own while the market stays in prelaunch: a district version of the policy (scope "EG:MAADI") overrides the market's for people in that district.
+    // It can never open a market whose own switch is off (marketLive stays authoritative in the decision).
+    const policy = districtPolicy ?? marketPolicy;
+    const facts = await this.facts(cc, o);
+    return decideAvailability({ mode: policy?.mode ?? defaultMode(marketLive), paused: !!(districtPolicy?.paused || marketPolicy?.paused), marketLive, marketplaceEnabled, userEligible: o.userEligible, forTransaction: o.forTransaction, ...facts });
+  }
+
+  /** Care category, supply, district coverage and payment readiness: resolved here so search, booking, mobile, SEO and provider channels all feed the same inputs. Only asked when the caller names them. */
+  private async facts(cc: string, o: DecideOptions): Promise<Pick<DecisionInputFacts, 'careTypeEnabled' | 'inventoryAvailable' | 'districtCovered' | 'paymentsReady'>> {
+    const key = o.careType ? CARE_FLAG[o.careType] : undefined;
+    const careTypeEnabled = o.careTypeEnabled ?? (key ? await this.flags.isEnabled(key, { market: cc }).catch(() => undefined) : o.careType ? true : undefined);
+    let inventoryAvailable: boolean | undefined;
+    let districtCovered = o.districtCovered;
+    if (o.careType) {
+      const where = { status: 'LIVE', market: cc, careType: o.careType } as const;
+      inventoryAvailable = (await this.prisma.provider.count({ where, take: 1 } as never).catch(() => 1)) > 0;
+      if (o.homeVisit && o.district && districtCovered === undefined) districtCovered = (await this.prisma.provider.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
+    }
+    const paymentsReady = o.depositRequired ? await this.flags.isEnabled('kiorex.pay_deposits', { market: cc }).catch(() => undefined) : undefined;
+    return { careTypeEnabled, inventoryAvailable, districtCovered, paymentsReady };
   }
 
   async publicDecision(market: string, o: DecideOptions = {}) {
@@ -63,8 +94,16 @@ export class AvailabilityService {
     const cc = market.trim().toUpperCase();
     const h = await this.history(cc);
     const now = new Date();
-    const decision = await this.decide(cc, { at: now });
-    return { market: cc, decision, inForce: inForce(h, now), upcoming: upcoming(h, now), history: [...h].reverse(), asOf: now.toISOString() };
+    const [scopeMarket, scopeDistrict] = cc.split(':');
+    const decision = await this.decide(scopeMarket!, { at: now, ...(scopeDistrict ? { district: scopeDistrict } : {}) });
+    const paymentsOn = await this.flags.isEnabled('kiorex.pay_deposits', { market: scopeMarket! }).catch(() => undefined);
+    // Three separate answers, so a blocked capability says which one is blocked and why. Independent software access (clinic tools) never depends on marketplace acquisition.
+    const capabilities = [
+      { key: 'product_access', ready: true, reasons: [] as string[], note: 'Independent software access for clinics does not depend on marketplace acquisition' },
+      { key: 'marketplace_availability', ready: decision.bookingOpen, reasons: decision.reasons, note: 'New patient bookings through the marketplace' },
+      { key: 'payment_readiness', ready: paymentsOn === true, reasons: paymentsOn === true ? [] : [paymentsOn === undefined ? 'PAYMENT_FLAG_UNKNOWN' : 'DEPOSITS_OFF'], note: 'Deposits and online payment; bookings without a deposit are unaffected' },
+    ];
+    return { market: cc, decision, capabilities, inForce: inForce(h, now), upcoming: upcoming(h, now), history: [...h].reverse(), asOf: now.toISOString() };
   }
 
   async preview(market: string, at: Date) { return this.decide(market, { at }); }
@@ -132,7 +171,7 @@ export class AvailabilityService {
       return { status: 'REGISTERED' as const, withdrawToken: existing.withdrawToken };
     }
     const withdrawToken = randomToken(24);
-    await this.prisma.launchInterest.create({ data: { market: c.market, service: c.service, district: c.district, kind: c.kind, contactKind: c.contactKind, contactEnc: encryptField(c.contact), contactHash, locale: c.locale, consentText: CONSENT_TEXT_VERSION, withdrawToken } });
+    await this.prisma.launchInterest.create({ data: { ...(c.marketing ? { marketingConsentedAt: new Date(), marketingConsentText: MARKETING_TEXT_VERSION } : {}), market: c.market, service: c.service, district: c.district, kind: c.kind, contactKind: c.contactKind, contactEnc: encryptField(c.contact), contactHash, locale: c.locale, consentText: CONSENT_TEXT_VERSION, withdrawToken } });
     return { status: 'REGISTERED' as const, withdrawToken };
   }
   async withdrawInterest(token: string) {
@@ -145,6 +184,36 @@ export class AvailabilityService {
     const rows = await this.prisma.launchInterest.groupBy({ by: ['service', 'district', 'kind'], where: { market: market.toUpperCase(), withdrawnAt: null }, _count: { _all: true } });
     return rows.map((r) => ({ service: r.service, district: r.district, kind: r.kind, waiting: r._count._all }));
   }
+  /**
+   * The launch sender: tells the people who asked, once, that their market is open. Goes through the platform MessagingHub (the only sender: consent, suppression, quiet hours, STOP).
+   * Refuses unless the one decision says booking is open. Transactional by default (the notice is what they asked for); MARKETING reaches only people who ticked the separate marketing consent.
+   * dryRun (default) counts without sending. Wording is PROPOSED until the founder and counsel approve it.
+   */
+  async sendLaunchNotices(actor: string, market: string, o: { service?: string; dryRun?: boolean; messageClass?: 'TRANSACTIONAL' | 'MARKETING' } = {}) {
+    const cc = market.trim().toUpperCase();
+    const service = o.service && o.service !== 'any' ? o.service : undefined;
+    const klass = o.messageClass ?? 'TRANSACTIONAL';
+    const decision = await this.decide(cc);
+    if (!decision.bookingOpen || decision.state !== 'LIVE') throw conflict('MARKET_NOT_OPEN', 'Launch notices are sent only after the market is open (state LIVE)', { state: decision.state });
+    const rows = await this.prisma.launchInterest.findMany({
+      where: { market: cc, kind: 'LAUNCH', withdrawnAt: null, notifiedAt: null, ...(service ? { OR: [{ service }, { service: 'any' }] } : {}), ...(klass === 'MARKETING' ? { marketingConsentedAt: { not: null } } : {}) },
+      orderBy: { createdAt: 'asc' }, take: 500,
+    });
+    const dryRun = o.dryRun !== false;
+    if (dryRun || !this.hub) return { dryRun: true, wouldSend: rows.length, messageClass: klass, hubAvailable: !!this.hub, wording: 'PROPOSED' as const };
+    let sent = 0; let failed = 0;
+    for (const r of rows) {
+      const to = decryptField(r.contactEnc);
+      const locale = r.locale === 'en' ? 'en' : 'ar';
+      const res = await this.hub.send({ channel: r.contactKind === 'EMAIL' ? 'EMAIL' : 'SMS', to, templateId: 'launch_notice_v1_proposed', locale, body: LAUNCH_NOTICE_PROPOSED[locale], subject: 'Kiorly', market: cc, messageClass: klass }).catch(() => ({ ok: false }));
+      if ((res as { ok?: boolean }).ok === false) { failed++; continue; }
+      await this.prisma.launchInterest.update({ where: { id: r.id }, data: { notifiedAt: new Date() } });
+      sent++;
+    }
+    await this.audit(actor, 'availability.launch_notices', cc, { service: service ?? 'any', messageClass: klass, sent, failed });
+    return { dryRun: false, sent, failed, messageClass: klass, wording: 'PROPOSED' as const };
+  }
+
   /** For the single communication layer at launch: decrypts only for an authorised sender job. Not exposed over HTTP. */
   async contactsFor(market: string, service: string): Promise<{ id: string; contact: string; kind: string; locale: string }[]> {
     const rows = await this.prisma.launchInterest.findMany({ where: { market: market.toUpperCase(), withdrawnAt: null, OR: [{ service }, { service: 'any' }] } });

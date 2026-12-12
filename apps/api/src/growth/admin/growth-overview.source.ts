@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GROWTH_EVENT_NAMES } from '@kiorex/contracts';
+import { GROWTH_EVENT_NAMES } from '@kiorly/contracts';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GrowthMetricsService, parseFilters } from '../analytics/metrics.service';

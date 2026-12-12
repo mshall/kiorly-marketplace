@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 
 const mapsAmazon = providers.mapsAmazon;
 export const amazonGeocodeBody = mapsAmazon.amazonGeocodeBody;

@@ -1,4 +1,4 @@
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';
@@ -6,7 +6,7 @@ import { PartnerRegistry } from '../src/partners/partners-public';
 
 const NOW = () => new Date().toISOString();
 
-/** kiorex-contracts 1.4.0: partner registrations (base URL / keys / webhook secret per partner record), per-partner webhook secrets and the order/booking lifecycle details found by the real-HTTP integration. */
+/** kiorly-contracts 1.4.0: partner registrations (base URL / keys / webhook secret per partner record), per-partner webhook secrets and the order/booking lifecycle details found by the real-HTTP integration. */
 describe('partner registrations + vertical integration details', () => {
   let c: TestCtx; let ph: FakePartner; let lab: FakePartner; let auth: { Authorization: string }; let admin: { Authorization: string };
   beforeAll(async () => { c = await createCtx(); ph = await new FakePartner('pharmacy').start(); lab = await new FakePartner('lab').start(); });

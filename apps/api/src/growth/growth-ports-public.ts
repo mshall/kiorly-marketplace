@@ -1,4 +1,4 @@
-import type { AcquisitionBlock } from '@kiorex/contracts';
+import type { AcquisitionBlock } from '@kiorly/contracts';
 
 /**
  * Dependency-inversion ports for the modules that CALL growth (booking, webhooks). This file is a LEAF (type-only imports): importing the growth barrel from

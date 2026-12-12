@@ -3,7 +3,7 @@ import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { PRODUCT_GROWTH, type ProductGrowthPort } from '../growth/growth-ports-public';
 import { Prisma, PharmacyOrder } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
-import { controlledBlockers, isControlled } from '@kiorex/erx-core';
+import { controlledBlockers, isControlled } from '@kiorly/erx-core';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
@@ -291,7 +291,7 @@ export class PharmacyService implements OnModuleInit {
     return 'REJECTED';
   }
 
-  /** OrderReady / DispenseCompleted / OrderRejected (kiorex-contracts v2-draft). Pharmacist sign-off is mandatory (KPRX06). */
+  /** OrderReady / DispenseCompleted / OrderRejected (kiorly-contracts v2-draft). Pharmacist sign-off is mandatory (KPRX06). */
   async onPartnerEvent(type: string, data: Record<string, any>, ctx: { registrationId?: string | null } = {}): Promise<'APPLIED' | 'IGNORED' | 'UNKNOWN_ORDER'> {
     const o = await this.prisma.pharmacyOrder.findFirst({ where: { OR: [{ partnerOrderId: String(data.orderId) }, { id: String(data.orderId) }] } });
     if (!o) return 'UNKNOWN_ORDER';

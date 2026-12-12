@@ -42,4 +42,9 @@ describe('single availability decision', () => {
   it('the public shape carries no internal reason codes', () => {
     expect(publicDecision(decideAvailability({ ...live, marketLive: false }))).not.toHaveProperty('reasons');
   });
+  it('no live supply in the category, or a required payment that cannot be taken, closes booking with its own reason', () => {
+    expect(decideAvailability({ ...live, inventoryAvailable: false })).toMatchObject({ state: 'CATEGORY_UNAVAILABLE', bookingOpen: false, reasons: ['NO_LIVE_SUPPLY'] });
+    expect(decideAvailability({ ...live, paymentsReady: false })).toMatchObject({ bookingOpen: false, reasons: ['PAYMENT_NOT_READY'] });
+    expect(decideAvailability({ ...live, inventoryAvailable: true, paymentsReady: true, districtCovered: true })).toMatchObject({ state: 'LIVE', bookingOpen: true });
+  });
 });

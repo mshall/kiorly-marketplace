@@ -7,7 +7,7 @@ Platform architecture and conventions.
 ## Contents
 
 1. Kiorex API architecture
-2. @kiorex/contracts distribution (20 Nov 2026)
+2. @kiorly/contracts distribution (20 Nov 2026)
 3. Kiorex design system (patient web + ops console)
 4. Dependency and toolchain upgrade (20 Nov 2026)
 
@@ -27,7 +27,7 @@ NestJS 12 + Prisma 7 modular monolith (`apps/api`), PostgreSQL 16+, port 4000, p
 | patient | profile (national ID AES-256-GCM + blind index), dependants, consent centre, export/deletion, Kiorly link rule | KXM-AC-02..07 |
 | catalog | provider projection from Kiorly sync (5 min + events), trigram/FTS search, slots cache (60 s), the `earliest` index (`Provider.nextSlotAt` + `slotIndexedAt`: whole-catalogue SQL ordering by next in-clinic slot, 5-minute TTL, lazy refresh of stale rows within a 6 s deadline plus a 60 s warmer, org listing gate resolved in SQL so pagination and `total` stay exact, deterministic `id` tie-break), analytics, profile-view push | KXM-DS-01..08, PR-01..05 |
 | booking | intent/hold/confirm state machine (KX-03 §05), cancel/reschedule, nightly reconciliation, circuit breaker via kiorly client | KXM-BK-01..10 |
-| kiorly | HMAC client (@kiorex/contracts), typed commands, per-clinic circuit breaker | KX-09 §02–03 |
+| kiorly | HMAC client (@kiorly/contracts), typed commands, per-clinic circuit breaker | KX-09 §02–03 |
 | webhooks | `POST /webhooks/kiorly` HMAC verify, eventId dedupe, routing | KX-09 §04 |
 | pay | PSP adapters (paymob/fawry/instapay; `sandbox-fake`), deposits, refunds, pay links, payouts, double-entry ledger, reconciliation | KXM-PAY-01..05 |
 | engagement | notifications through the messaging hub (`MESSAGING_MODE=mock`), reminders T-24h/T-2h, consent, quiet hours | KXM-NT-01..03 |
@@ -51,7 +51,7 @@ Modules never share DBs with other products; Kiorly is the only system of record
 
 ### Notifications (shared layer)
 
-Outbound messages go through `NotificationService` from `@kiorex/contracts/notify` (contracts 1.7.0), never straight to the messaging hub. `engagement` owns the templates and the preference store; `messaging` owns the channel adapters (`HubChannelAdapter`, `InboxChannelAdapter`) over `MessagingHub` (MessageLog, mock/real, vendor mapping). The layer applies consent, opt-out, quiet hours, the PHI-free guard and per-channel rendering (ar/en); status webhooks use the shared normalized status. The in-app inbox is the `Message` table (channel `INAPP`). See [PROVIDERS.md section 7](PROVIDERS.md) and `kiorex-contracts/docs/NOTIFICATION_LAYER.md`.
+Outbound messages go through `NotificationService` from `@kiorly/contracts/notify` (contracts 1.7.0), never straight to the messaging hub. `engagement` owns the templates and the preference store; `messaging` owns the channel adapters (`HubChannelAdapter`, `InboxChannelAdapter`) over `MessagingHub` (MessageLog, mock/real, vendor mapping). The layer applies consent, opt-out, quiet hours, the PHI-free guard and per-channel rendering (ar/en); status webhooks use the shared normalized status. The in-app inbox is the `Message` table (channel `INAPP`). See [PROVIDERS.md section 7](PROVIDERS.md) and `kiorly-contracts/docs/NOTIFICATION_LAYER.md`.
 
 ### Money (Kiorex Pay ledger only; three ledgers never commingled)
 
@@ -68,45 +68,45 @@ Hold → confirm with `Idempotency-Key = Kiorex booking id`. Timeout/5xx ⇒ int
 ### Feature flags
 
 Registry in this API; Kiorex modules evaluate locally (`FlagsService`, cache ≤ 1 s) via `@RequiresFlag` → `403 FEATURE_DISABLED {key, scope}`.
-Evaluation = `@kiorex/contracts` `evaluateFlag` (any-OFF-wins, gate evidence, dependencies). Snapshot: `GET /control/v1/flags/snapshot?product=`
+Evaluation = `@kiorly/contracts` `evaluateFlag` (any-OFF-wins, gate evidence, dependencies). Snapshot: `GET /control/v1/flags/snapshot?product=`
 (HMAC product key, ETag, signed with `signSnapshot`); `flag.changed` push via outbox, Kiorly webhook signature scheme.
 
 ---
 
-## @kiorex/contracts distribution (20 Nov 2026)
+## @kiorly/contracts distribution (20 Nov 2026)
 
 _Former file: `Docs/ARCHITECTURE.md`_
 
 **GitHub Packages publish is not possible with the current auth:** the `gh` token for account `mshall` has scopes `gist, read:org, repo` only, no `write:packages`
-(and scopes were deliberately not changed interactively). `kiorex-contracts/.github/workflows/publish.yml` stays manual (`workflow_dispatch`, uses the
+(and scopes were deliberately not changed interactively). `kiorly-contracts/.github/workflows/publish.yml` stays manual (`workflow_dispatch`, uses the
 workflow `GITHUB_TOKEN` with `packages: write`, so it can publish from Actions once the founder approves; nothing was published).
 
 ### What CI does instead
-- `@kiorex/contracts` is a `file:` dependency on the **vendored tarball** `vendor/kiorex-contracts-<version>.tgz` committed in this repo
+- `@kiorly/contracts` is a `file:` dependency on the **vendored tarball** `vendor/kiorly-contracts-<version>.tgz` committed in this repo
   (`apps/api/package.json` -> `file:../../vendor/...`). `npm ci` therefore works on a plain checkout: no cross-repo checkout, no `CONTRACTS_READ_TOKEN`
-  secret, no GitHub Packages token. The old workflow checked out the private `kiorex-contracts` repo with a secret that was never created and then
+  secret, no GitHub Packages token. The old workflow checked out the private `kiorly-contracts` repo with a secret that was never created and then
   needed a `dist-pack/` folder that is gitignored there, so CI could not pass.
 - `apps/api/Dockerfile.seed` copies `vendor/` (no extra `--build-context`).
 
 ### Updating the contracts version
-1. In `kiorex-contracts`: bump version, `npm test`, commit.
-2. In this repo: `scripts/vendor-contracts.sh` (builds + packs the sibling `../kiorex-contracts`, replaces the tarball, repoints `apps/api/package.json`, refreshes
+1. In `kiorly-contracts`: bump version, `npm test`, commit.
+2. In this repo: `scripts/vendor-contracts.sh` (builds + packs the sibling `../kiorly-contracts`, replaces the tarball, repoints `apps/api/package.json`, refreshes
    `package-lock.json`). Commit `vendor/`, `apps/api/package.json` and `package-lock.json` together.
-3. Local dev and the e2e stack (`kiorex-v2/e2e`) keep using `../kiorex-contracts/dist-pack` via `npm run pack:local`; the tarball content is identical.
+3. Local dev and the e2e stack (`kiorex-v2/e2e`) keep using `../kiorly-contracts/dist-pack` via `npm run pack:local`; the tarball content is identical.
 
 ### When the founder approves publishing
-Run `publish` (workflow_dispatch) in `kiorex-contracts`, add `//npm.pkg.github.com/:_authToken` (read:packages PAT or `GITHUB_TOKEN` in Actions) and an `.npmrc`
-with `@kiorex:registry=https://npm.pkg.github.com`, change the dependency to `"@kiorex/contracts": "1.7.0"`, delete `vendor/` and `scripts/vendor-contracts.sh`.
+Run `publish` (workflow_dispatch) in `kiorly-contracts`, add `//npm.pkg.github.com/:_authToken` (read:packages PAT or `GITHUB_TOKEN` in Actions) and an `.npmrc`
+with `@kiorex:registry=https://npm.pkg.github.com`, change the dependency to `"@kiorly/contracts": "1.7.0"`, delete `vendor/` and `scripts/vendor-contracts.sh`.
 
 ### Other repos (not changed here)
-`kiorly-pharmacy` and `kiorly-lab` still use `file:../../../kiorex-contracts/dist-pack/...` (other agents own those repos). Apply the same recipe there
+`kiorly-pharmacy` and `kiorly-lab` still use `file:../../../kiorly-contracts/dist-pack/...` (other agents own those repos). Apply the same recipe there
 (copy `vendor-contracts.sh`, vendor the tarball, drop the cross-repo checkout step) before their CI can pass.
 
-### @kiorex/pay-contract (Kiorly Pay shared adapter contract)
-Same recipe, second package: repo `kiorex-pay-contract` (sibling of `kiorex-contracts`), vendored as `vendor/kiorex-pay-contract-<version>.tgz` in this repo and in the Clinic (`clinics-management/vendor/`), `file:` dependency in each `apps/api/package.json`, nothing published to any registry. Update: bump the version, `npm test && npm run pack:local` in the package repo, then `scripts/vendor-into.sh` for each consumer and commit the tarball, `package.json` and lockfile together.
+### @kiorly/pay-contract (Kiorly Pay shared adapter contract)
+Same recipe, second package: repo `kiorly-pay-contract` (sibling of `kiorly-contracts`), vendored as `vendor/kiorly-pay-contract-<version>.tgz` in this repo and in the Clinic (`clinics-management/vendor/`), `file:` dependency in each `apps/api/package.json`, nothing published to any registry. Update: bump the version, `npm test && npm run pack:local` in the package repo, then `scripts/vendor-into.sh` for each consumer and commit the tarball, `package.json` and lockfile together.
 
 ### Current vendored version
-`vendor/kiorex-contracts-1.13.1.tgz` (27 Nov 2026; tag `v1.13.1` local, NOT published): 1.13.1 adds `CARD_GATEWAY` and `BANK_IPN` to the `INTEGRATION_MODES` config schema, so the platform no longer patches the schema locally.
+`vendor/kiorly-contracts-1.13.1.tgz` (27 Nov 2026; tag `v1.13.1` local, NOT published): 1.13.1 adds `CARD_GATEWAY` and `BANK_IPN` to the `INTEGRATION_MODES` config schema, so the platform no longer patches the schema locally.
 
 ---
 

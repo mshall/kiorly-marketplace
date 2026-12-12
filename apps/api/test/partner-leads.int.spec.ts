@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { deriveIntakeSigningKey, newIntakeNonce } from '@kiorex/contracts';
+import { deriveIntakeSigningKey, newIntakeNonce } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { resetLeadLimits } from '../src/partner-leads/partner-leads.service';
 

@@ -1,4 +1,4 @@
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import request from 'supertest';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { OutboxService } from '../src/outbox/outbox-public';

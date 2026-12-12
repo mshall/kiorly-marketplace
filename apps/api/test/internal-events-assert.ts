@@ -1,4 +1,4 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import type { TestCtx } from './harness';
 
 /** G-P1-02: the INTERNAL contract events written at a decision point. Every row validates against its contract and carries no person data. */

@@ -9,7 +9,7 @@ import { newId } from '../../common/ids';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OutboxService } from '../../outbox/outbox-public';
 import { classifyFailure } from '../failure-class';
-import { validateCheckoutAction, type CheckoutAction } from '@kiorex/pay-contract';
+import { validateCheckoutAction, type CheckoutAction } from '@kiorly/pay-contract';
 import { ProviderError } from '../../common/providers/http';
 import type { PspAdapter } from '../psp';
 import { PayService } from '../pay.service';
@@ -19,7 +19,7 @@ import './adapters/kashier'; // registers the Kashier adapter (WS2 step 9)
 import { merchantChoice, resolveSettings, selectMerchant } from './control-plane';
 import { CONTRACT_PRODUCT, intentStateOf } from './product-events';
 import { kiorexPatientRef } from '../../passport/passport-ref-public';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { outboundFetch } from '../../common/outbound-http';
 import { paySecretResolver } from '../pay-secrets';
 import { PayControlPlaneService, type InForce } from './pay-control-plane.service';
@@ -79,7 +79,7 @@ export class PayOrchestratorService implements OnModuleInit, OnModuleDestroy {
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 
   /**
-   * Signed delivery of a product event (contract envelope; signature = @kiorex/contracts signWebhook with the product's callback secret, resolved through the secret store).
+   * Signed delivery of a product event (contract envelope; signature = @kiorly/contracts signWebhook with the product's callback secret, resolved through the secret store).
    * No callback configured for the product: nothing is sent (the product reads GET payment-intents/{id}). A non-2xx answer throws, so the outbox retries with back-off.
    */
   private async deliverProductEvent(eventId: string, p: { product: string; eventType: string; data: Record<string, unknown> }, aggregateType: string, aggregateId: string) {

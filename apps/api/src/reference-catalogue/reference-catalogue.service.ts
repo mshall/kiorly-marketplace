@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LOINC_REQUIRED_NOTICE, REFERENCE_CATALOGUE_KINDS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_MAX_PAGE, normaliseSearchText, signReferenceFeedPage, type ReferenceCatalogueKind, type ReferenceFeedPage } from '@kiorex/contracts';
+import { LOINC_REQUIRED_NOTICE, REFERENCE_CATALOGUE_KINDS, REFERENCE_FEED_DEFAULT_PAGE, REFERENCE_FEED_MAX_PAGE, normaliseSearchText, signReferenceFeedPage, type ReferenceCatalogueKind, type ReferenceFeedPage } from '@kiorly/contracts';
 import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';

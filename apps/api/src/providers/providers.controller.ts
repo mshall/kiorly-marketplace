@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
 import { ApiError } from '../common/errors';
-import type { providers } from '@kiorex/engines';
+import type { providers } from '@kiorly/engines';
 type Mode = providers.Mode;
 import { ProvidersService } from './providers.service';
 

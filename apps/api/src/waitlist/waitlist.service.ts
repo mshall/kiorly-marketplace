@@ -16,7 +16,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export interface ClinicOfferEnvelope { eventId?: string; tenantId?: string; data?: Record<string, any> }
 export type ClinicOfferOutcome = 'APPLIED' | 'IGNORED' | 'UNKNOWN_BOOKING' | 'SCOPE_MISMATCH';
 
-export interface JoinInput { providerId: string; typeId: string; preferredFrom?: string; preferredTo?: string; dependantId?: string }
+export interface JoinInput { providerId: string; typeId: string; preferredFrom?: string; preferredTo?: string; dependantId?: string; replacesBookingId?: string }
 
 /**
  * KXM-BK-12 waitlist. Kiorly's own waitlist (FS03, `clinic.waitlist_autofill`) is staff/WhatsApp driven and exposes NO
@@ -46,7 +46,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
   private presentEntry(e: WaitlistEntry & { offers: WaitlistOffer[] }, p?: Provider | null) {
     const raw: any = p?.raw ?? {};
     const doctor = p ? { id: p.id, nameEn: p.nameEn, nameAr: p.nameAr, specialty: p.specialty, photoUrl: raw.provider?.photoUrl ?? raw.provider?.photoRelativePath ?? null } : null;
-    return { id: e.id, doctor, clinicNameEn: p?.clinicNameEn ?? null, clinicNameAr: p?.clinicNameAr ?? null, providerId: e.providerId, typeId: e.typeId, preferredFrom: e.preferredFrom?.toISOString() ?? null, preferredTo: e.preferredTo?.toISOString() ?? null, status: e.status, expiresAt: e.expiresAt.toISOString(), offers: e.offers.map((o) => this.presentOffer(o)) };
+    return { id: e.id, doctor, clinicNameEn: p?.clinicNameEn ?? null, clinicNameAr: p?.clinicNameAr ?? null, providerId: e.providerId, typeId: e.typeId, preferredFrom: e.preferredFrom?.toISOString() ?? null, preferredTo: e.preferredTo?.toISOString() ?? null, status: e.status, replacesBookingId: e.replacesBookingId ?? null, expiresAt: e.expiresAt.toISOString(), offers: e.offers.map((o) => this.presentOffer(o)) };
   }
 
   async join(sub: string, i: JoinInput) {
@@ -61,17 +61,28 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
     if ((from && Number.isNaN(from.getTime())) || (to && Number.isNaN(to.getTime()))) throw badRequest('INVALID_WINDOW', 'invalid preferred window');
     if (from && to && to <= from) throw badRequest('INVALID_WINDOW', 'preferredTo must be after preferredFrom');
     if (to && to <= new Date()) throw badRequest('INVALID_WINDOW', 'preferredTo is in the past');
-    const existing = await this.prisma.waitlistEntry.findFirst({ where: { sub, providerId: p.id, typeId: i.typeId, dependantId: i.dependantId ?? null, status: { in: ['WAITING', 'OFFERED'] } }, include: { offers: true } });
+    let swap: { id: string; startsAt: Date } | null = null;
+    if (i.replacesBookingId) {
+      // Slice C: a patient who already holds a booking may wait for an EARLIER slot with the same doctor; the original is never touched until the Clinic accepts the move.
+      const ob = await this.prisma.bookingIntent.findUnique({ where: { id: i.replacesBookingId } });
+      if (!ob || ob.sub !== sub) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
+      if (ob.status !== 'CONFIRMED' || ob.startsAt <= new Date()) throw conflict('BOOKING_NOT_CHANGEABLE', `Booking is ${ob.status}`);
+      if (ob.providerId !== p.id || ob.typeId !== i.typeId) throw badRequest('SWAP_MISMATCH', 'An earlier slot can only be waited for with the same doctor and visit type');
+      if (i.dependantId === undefined) i = { ...i, dependantId: ob.dependantId ?? undefined }; // the entry is for whoever the booking is for
+      if ((i.dependantId ?? null) !== (ob.dependantId ?? null)) throw badRequest('SWAP_MISMATCH', 'The waiting entry must be for the same patient as the booking');
+      swap = { id: ob.id, startsAt: ob.startsAt };
+    }
+    const existing = await this.prisma.waitlistEntry.findFirst({ where: { sub, providerId: p.id, typeId: i.typeId, dependantId: i.dependantId ?? null, replacesBookingId: swap?.id ?? null, status: { in: ['WAITING', 'OFFERED'] } }, include: { offers: true } });
     if (existing) return this.presentEntry(existing, p);
     // KXM-BK-12 / KX-03: the waitlist is for FULL schedules. If the doctor already has open slots in the patient's window the
     // patient must book directly; otherwise the autofill scan would immediately "offer" the pre-existing open slots.
     const nowDt = new Date();
     const slots = await this.catalog.slots(p, i.typeId, nowDt, new Date(nowDt.getTime() + cfg().waitlistHorizonDays * 86400_000), { fresh: true }).catch(() => []);
-    const open = slots.filter((s) => new Date(s.startsAt) > nowDt && this.fits({ preferredFrom: from, preferredTo: to } as WaitlistEntry, new Date(s.startsAt)));
+    const open = slots.filter((s) => new Date(s.startsAt) > nowDt && (!swap || new Date(s.startsAt) < swap.startsAt) && this.fits({ preferredFrom: from, preferredTo: to } as WaitlistEntry, new Date(s.startsAt)));
     if (open.length) throw conflict('SLOTS_AVAILABLE', 'This doctor has open slots: book directly instead of joining the waitlist', { nextSlots: open.slice(0, 3), openSlotCount: open.length });
     const horizon = new Date(Date.now() + cfg().waitlistHorizonDays * 86400_000);
     const e = await this.prisma.waitlistEntry.create({
-      data: { id: newId('kx_wl'), sub, dependantId: i.dependantId, providerId: p.id, clinicId: p.clinicId, clinicianId: p.clinicianId, tenantId: p.tenantId, typeId: i.typeId, preferredFrom: from, preferredTo: to, expiresAt: to && to < horizon ? to : horizon },
+      data: { id: newId('kx_wl'), sub, dependantId: i.dependantId, replacesBookingId: swap?.id ?? null, providerId: p.id, clinicId: p.clinicId, clinicianId: p.clinicianId, tenantId: p.tenantId, typeId: i.typeId, preferredFrom: from, preferredTo: to, expiresAt: to && to < horizon ? to : horizon },
       include: { offers: true },
     });
     await this.mirrorJoin(sub, e, p, i.dependantId);
@@ -126,6 +137,12 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
       if (c.count) { offersExpired++; await this.prisma.waitlistEntry.updateMany({ where: { id: o.entryId, status: 'OFFERED' }, data: { status: 'WAITING' } }); }
     }
     await this.prisma.waitlistEntry.updateMany({ where: { status: { in: ['WAITING', 'OFFERED'] }, expiresAt: { lt: now } }, data: { status: 'EXPIRED' } });
+    // Slice C: a swap entry whose original booking is gone (cancelled, moved, past) has nothing left to improve
+    const swaps = await this.prisma.waitlistEntry.findMany({ where: { status: { in: ['WAITING', 'OFFERED'] }, replacesBookingId: { not: null } }, select: { id: true, replacesBookingId: true } });
+    for (const w of swaps) {
+      const ob = await this.prisma.bookingIntent.findUnique({ where: { id: w.replacesBookingId! }, select: { status: true, startsAt: true } });
+      if (!ob || ob.status !== 'CONFIRMED' || ob.startsAt <= now) await this.prisma.waitlistEntry.updateMany({ where: { id: w.id, status: { in: ['WAITING', 'OFFERED'] } }, data: { status: 'CANCELLED' } });
+    }
     const entries = await this.prisma.waitlistEntry.findMany({ where: { status: 'WAITING', ...(opts.clinicianId ? { clinicianId: opts.clinicianId } : {}) }, orderBy: { createdAt: 'asc' }, take: 500 });
     const byProvider = new Map<string, WaitlistEntry[]>();
     for (const e of entries) byProvider.set(`${e.providerId}|${e.typeId}`, [...(byProvider.get(`${e.providerId}|${e.typeId}`) ?? []), e]);
@@ -141,12 +158,18 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
         if (await this.prisma.waitlistOffer.findFirst({ where: { providerId: provider.id, startsAt, status: 'OFFERED' } })) continue; // already offered to someone
         for (const e of list) {
           if (e.status !== 'WAITING' || !this.fits(e, startsAt)) continue;
+          if (e.replacesBookingId && !(await this.isEarlierThanOriginal(e.replacesBookingId, startsAt))) continue; // a swap entry is only ever offered a slot earlier than the booking it keeps
           const created = await this.offer(e, provider, s);
           if (created) { e.status = 'OFFERED'; offersCreated++; break; } // oldest fitting entry wins the slot
         }
       }
     }
     return { offersCreated, offersExpired };
+  }
+
+  private async isEarlierThanOriginal(bookingId: string, startsAt: Date): Promise<boolean> {
+    const ob = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId }, select: { status: true, startsAt: true } });
+    return !!ob && ob.status === 'CONFIRMED' && startsAt < ob.startsAt;
   }
 
   private async autofillOn(p: Provider) {
@@ -182,6 +205,19 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
     const claimed = await this.prisma.waitlistOffer.updateMany({ where: { id: o.id, status: 'OFFERED' }, data: { status: 'ACCEPTED', respondedAt: new Date() } });
     if (!claimed.count) throw conflict('OFFER_NOT_OPEN', 'Offer is no longer open', { status: 'ACCEPTED' });
     try {
+      if (o.entry.replacesBookingId) {
+        // Slice C: the patient already holds a booking. The Clinic moves THAT booking to the earlier slot in one step (its reschedule is atomic), so the original reservation
+        // stays exactly as it was until the move has succeeded; no second hold, no second deposit, no moment with zero or two bookings.
+        if (!(await this.isEarlierThanOriginal(o.entry.replacesBookingId, o.startsAt))) {
+          await this.prisma.waitlistOffer.updateMany({ where: { id: o.id, bookingId: null }, data: { status: 'EXPIRED', respondedAt: new Date() } });
+          await this.prisma.waitlistEntry.updateMany({ where: { id: o.entryId, status: 'OFFERED' }, data: { status: 'CANCELLED' } });
+          throw conflict('ORIGINAL_NOT_ACTIVE', 'The booking this change was for is no longer active or the slot is not earlier than it');
+        }
+        const moved = await this.booking.reschedule(sub, o.entry.replacesBookingId, { startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString() });
+        await this.prisma.waitlistOffer.update({ where: { id: o.id }, data: { bookingId: o.entry.replacesBookingId } });
+        await this.prisma.waitlistEntry.update({ where: { id: o.entryId }, data: { status: 'BOOKED' } });
+        return moved;
+      }
       const b = await this.booking.createIntent(sub, { providerId: o.providerId, typeId: o.entry.typeId, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString(), dependantId: o.entry.dependantId ?? undefined });
       await this.prisma.waitlistOffer.update({ where: { id: o.id }, data: { bookingId: b.id } });
       await this.prisma.waitlistEntry.update({ where: { id: o.entryId }, data: { status: 'BOOKED' } });
