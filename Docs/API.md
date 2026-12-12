@@ -97,6 +97,7 @@
 | POST | `/api/v1/bookings/{id}/cancel` | KXM-BK-07 cancel (policy enforced by Kiorly) |
 | POST | `/api/v1/bookings/{id}/reschedule` | KXM-BK-07 reschedule |
 | POST | `/api/v1/bookings/{id}/deposit-checkout` | KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits) |
+| GET | `/api/v1/bookings/{id}/queue-estimate` | Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients. |
 | GET | `/api/v1/bookings/{id}` |  |
 | GET | `/api/v1/bookings/{id}/calendar.ics` | KXM-BK-09 add to calendar |
 

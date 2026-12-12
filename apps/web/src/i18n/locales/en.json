@@ -331,6 +331,7 @@
     }
   },
   "appointment": {
+    "queue": { "title": "Your place in the queue", "ahead_one": "{{count}} person ahead of you", "ahead_other": "{{count}} people ahead of you", "range": "Estimated wait: {{low}} to {{high}} minutes. This is an estimate, not a promise.", "uncertain": "We cannot give a reliable estimate right now. Please ask the front desk.", "asOf": "Updated at {{time}} (Cairo time)" },
     "title": "Appointment",
     "directions": "Directions",
     "call": "Call clinic",

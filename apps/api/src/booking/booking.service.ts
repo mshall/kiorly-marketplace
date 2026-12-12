@@ -512,6 +512,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return Promise.all(rows.map((b) => this.present(b)));
   }
   async get(sub: string, id: string) { return this.present(await this.owned(sub, id)); }
+  /** Slice C (CM12): the patient's own wait estimate from the Clinic, which owns the queue. Never throws for a Clinic problem: the patient sees an honest "ask the clinic", not an error page. */
+  async queueEstimate(sub: string, id: string) {
+    const b = await this.owned(sub, id);
+    if (b.status !== 'CONFIRMED' && b.status !== 'CHECKED_IN') return { available: false, reason: 'NOT_ACTIVE' };
+    if (Math.abs(b.startsAt.getTime() - Date.now()) > 24 * 3_600_000) return { available: false, reason: 'NOT_TODAY' };
+    try {
+      const { data } = await this.kiorly.getQueueEstimate(b.id, b.clinicId);
+      return data ?? { available: false, reason: 'CLINIC_UNAVAILABLE' };
+    } catch { return { available: false, reason: 'CLINIC_UNAVAILABLE' }; }
+  }
   /** The patient's Clinic-owned video visits (bookings that carry a telehealth block), newest first. */
   async telehealthVisits(sub: string) {
     const rows = await this.prisma.bookingIntent.findMany({ where: { sub, telehealth: { not: Prisma.DbNull } }, orderBy: { startsAt: 'desc' }, take: 50 });

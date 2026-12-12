@@ -104,6 +104,10 @@ export class KiorlyClient {
   getBooking(ref: string, clinicId?: string) {
     return this.request<any>({ method: 'GET', path: `/bookings/${encodeURIComponent(ref)}`, clinicId });
   }
+  /** Slice C (CM12): the patient's own queue position and wait range, anonymous. { available:false } while the clinic's flag is off. */
+  getQueueEstimate(ref: string, clinicId?: string) {
+    return this.request<any>({ method: 'GET', path: `/bookings/${encodeURIComponent(ref)}/queue-estimate`, clinicId });
+  }
   cancelBooking(ref: string, reason: string | undefined, clinicId?: string) {
     return this.request<any>({ method: 'POST', path: `/bookings/${encodeURIComponent(ref)}/cancel`, body: { reason }, clinicId });
   }
