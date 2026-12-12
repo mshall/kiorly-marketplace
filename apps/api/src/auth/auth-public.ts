@@ -5,6 +5,7 @@ export { AuthModule } from './auth.module';
 export {
   INTERNAL_ROLES, DASHBOARDS, dashboardsOf, canOpenDashboard, internalRole, STEP_UP_ROLES,
   BUSINESS_FLAG_PRODUCTS, flagOwner, flagConsoleOf, ownsFlagProduct, flagConsoleTable,
-  scopesOf, canAccessWorkspace, isPlatformOwner, productScopeOf,
+  scopesOf, canAccessWorkspace, isPlatformOwner, productScopeOf, rolesSatisfyNeed, hasForbiddenScopeMix,
 } from './internal-roles';
+export { workspaceForApiRoute, workspaceForOpsPath } from './control-center-workspaces';
 export type { Brand, DashboardKey, InternalRole, FlagConsole, ProductScope } from './internal-roles';
