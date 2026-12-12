@@ -19,8 +19,10 @@ class InterestBody {
   @IsOptional() @IsIn(['LAUNCH', 'COVERAGE']) kind?: string;
   @IsString() @MaxLength(254) contact!: string;
   @IsBoolean() consent!: boolean;
+  @IsOptional() @IsBoolean() marketingConsent?: boolean; // separate, optional tick; never required, never bundled
   @IsOptional() @IsIn(['ar', 'en']) locale?: string;
 }
+class LaunchNoticeBody { @IsOptional() @IsIn([...INTEREST_SERVICES]) service?: string; @IsOptional() @IsBoolean() dryRun?: boolean; @IsOptional() @IsIn(['TRANSACTIONAL', 'MARKETING']) messageClass?: 'TRANSACTIONAL' | 'MARKETING' }
 class AvailabilityWithdrawBody { @IsString() @MinLength(16) @MaxLength(128) token!: string }
 
 /** Public: the single authoritative availability decision. No internal reason codes. */
@@ -31,8 +33,10 @@ export class AvailabilityPublicController {
 
   @Public() @Get('availability/decision') @Header('Cache-Control', 'no-store') @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'The one availability decision for a market (a market): state, bookingOpen, whether a provider count may be shown, the one public notice and the one local action' })
-  async decision(@Query('market') market = 'EG') {
-    return this.svc.publicDecision(market, {});
+  async decision(@Query('market') market = 'EG', @Query('careType') careType?: string, @Query('district') district?: string) {
+    const ct = careType && /^[A-Z_]{3,20}$/.test(careType) ? careType : undefined; // closed shape; anything else is ignored
+    const d = district && /^[A-Za-z0-9 _-]{2,40}$/.test(district) ? district : undefined;
+    return this.svc.publicDecision(market, { careType: ct, district: d });
   }
 
   @Public() @Post('launch-interest') @HttpCode(201) @ApiOkResponse(OBJ)
@@ -76,6 +80,10 @@ export class AvailabilityAdminController {
   @SuperAdminOnly() @Post(':market/rollback') @HttpCode(201) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Restore an earlier approved version as a new version. Narrowing applies at once; widening needs a second approver' })
   rollback(@CurrentUser() u: AuthUser, @Param('market') market: string, @Body() b: RollbackBody) { return this.svc.rollback(u.sub, market, b.toVersion, b.note); }
+
+  @SuperAdminOnly() @Post(':market/launch-notices') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED.' })
+  launchNotices(@CurrentUser() u: AuthUser, @Param('market') market: string, @Body() b: LaunchNoticeBody) { return this.svc.sendLaunchNotices(u.sub, market, b); }
 
   @SuperAdminOnly() @Post(':market/pause') @HttpCode(201) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable' })

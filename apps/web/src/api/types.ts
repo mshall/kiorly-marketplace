@@ -43,7 +43,7 @@ export interface Booking {
 export interface SearchResponse { items: DoctorSummary[]; total: number; page: number; pageSize: number; emergency: boolean; noMarketLive?: boolean; /** The single availability decision the server made for this search. */ availability?: { state: string; bookingOpen: boolean; showProviderCount: boolean; publicNotice: string | null; cta: string } }
 
 export interface SearchParams {
-  q?: string; specialty?: string; area?: string; gender?: "F" | "M" | ""; language?: string;
+  q?: string; specialty?: string; subSpecialty?: string; governorate?: string; minFee?: number; area?: string; gender?: "F" | "M" | ""; language?: string;
   sort?: "earliest" | "distance" | "rating" | "fee"; maxFee?: number; minRating?: number;
   acceptsDeposit?: boolean; availableWithinDays?: number; page?: number;
   careType?: CareType; serviceLocation?: ServiceLocation; district?: string;

@@ -49,6 +49,7 @@ const ReconciliationPage = lazy(() => import("@/pages/ReconciliationPage")); // 
 const CommissionsPage = lazy(() => import("@/pages/CommissionsPage")); // COM-1
 const CommissionPolicyPage = lazy(() => import("@/pages/CommissionPolicyPage")); // COM-3
 const HomeGatePage = lazy(() => import("@/pages/HomeGatePage"));
+const AvailabilityPage = lazy(() => import("@/pages/AvailabilityPage"));
 const FlagsPage = lazy(() => import("@/pages/FlagsPage"));
 const ResolutionPage = lazy(() => import("@/pages/ResolutionPage")); // V4.2 Customer Resolution Center
 const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
@@ -186,6 +187,7 @@ export function AppRoutes() {
             <Route path="enterprise" element={<PopsEnterpriseList />} /><Route path="enterprise/:id" element={<PopsEnterprise />} />
           </Route>
           <Route path="home-gate" element={<HomeGatePage />} />
+          <Route path="availability" element={<AvailabilityPage />} />
           <Route path="flags" element={<FlagsPage />} />
           <Route path="onboarding" element={<OnboardingPage />} />
           <Route path="staff" element={<StaffPage />} />

@@ -48,7 +48,9 @@ export function useMarketGate() {
   const code = (me.data?.market ?? flags.data?.market ?? "EG").toUpperCase();
   const entry = markets.data?.find((m) => m.code.toUpperCase() === code);
   // Unknown (offline / not listed) fails open: the API still enforces with 403 FEATURE_DISABLED.
-  return { market: code, live: entry ? entry.live : true, state: entry?.state, loading: markets.isLoading };
+  // the one availability decision (when the API sends it) can close a market the gate left open, e.g. an emergency pause or a prelaunch mode
+  const decided = (entry as { availability?: { bookingOpen?: boolean } } | undefined)?.availability?.bookingOpen;
+  return { market: code, live: entry ? entry.live && decided !== false : true, state: entry?.state, loading: markets.isLoading };
 }
 
 export function MarketGateBanner() {

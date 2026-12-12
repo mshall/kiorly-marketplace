@@ -87,14 +87,21 @@ describe("chips are editable", () => {
 });
 
 import { searchUrlFor } from "./searchIntent";
+import { parseSearch } from "./searchParams";
 describe("search URL", () => {
   it("an understood request leaves no sentence in the URL; unknown words stay as plain text; an emergency phrase is passed through untouched", () => {
     const u = new URL(searchUrlFor("دكتورة جلدية في المعادي أقل من 500 جنيه"), "http://x");
     expect(u.searchParams.get("q")).toBeNull();
     expect(decodeURIComponent(u.search)).not.toContain("جلدية");
     expect(Object.fromEntries(u.searchParams)).toMatchObject({ gender: "F", specialty: "dermatology", area: "Maadi", maxFee: "500" });
-    expect(new URL(searchUrlFor("د. محمود سمير"), "http://x").searchParams.get("q")).toBe("د. محمود سمير");
-    expect(new URL(searchUrlFor("ألم في الصدر"), "http://x").searchParams.get("q")).toBe("ألم في الصدر");
+    // words the app does not understand (a doctor's name, a symptom, an emergency phrase) are held in this tab; the URL carries only an opaque token, never the words
+    for (const text of ["د. محمود سمير", "ألم في الصدر"]) {
+      const v = new URL(searchUrlFor(text), "http://x");
+      expect(v.searchParams.get("q")).toBeNull();
+      expect(decodeURIComponent(v.search)).not.toContain(text.slice(0, 4));
+      expect(parseSearch(v.searchParams).q).toBe(text); // the page in the same tab still gets the words back
+    }
+    expect(parseSearch(new URLSearchParams("q=old")).q).toBe("old"); // an old shared link with ?q= still opens
     expect(searchUrlFor("")).toBe("/search");
   });
   it("a closed-vocabulary service flag is used for a laboratory request", () => {

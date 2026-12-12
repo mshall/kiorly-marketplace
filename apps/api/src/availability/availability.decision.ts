@@ -23,6 +23,10 @@ export interface DecisionInput {
   careTypeEnabled?: boolean;
   /** An at-home request: is the district covered by at least one verified home provider? undefined = not asked. */
   districtCovered?: boolean;
+  /** At least one live provider exists for this market and care type. undefined = not asked. false = nothing to book: never a booking promise. */
+  inventoryAvailable?: boolean;
+  /** A required payment (deposit) can be taken. undefined = not asked. */
+  paymentsReady?: boolean;
   /** The user is eligible (market of residence, age gates). undefined = unknown. */
   userEligible?: boolean;
   /** true when the decision gates a transaction (hold, confirm): every required fact must be a definite yes. */
@@ -64,8 +68,10 @@ export function decideAvailability(i: DecisionInput): AvailabilityDecision {
   if (i.marketplaceEnabled === undefined && i.forTransaction) reasons.push('MARKETPLACE_UNKNOWN');
   if (reasons.length) return closed('PRELAUNCH', { publicNotice: 'prelaunch', cta: 'NOTIFY', label: labelOf(i.mode), indexable: !sandbox }, reasons);
   if (i.careTypeEnabled === false) return closed('CATEGORY_UNAVAILABLE', { cta: 'ALTERNATIVE', showProviderCount: false, label: labelOf(i.mode), indexable: !sandbox }, ['CATEGORY_OFF']);
+  if (i.inventoryAvailable === false) return closed('CATEGORY_UNAVAILABLE', { cta: 'ALTERNATIVE', label: labelOf(i.mode), indexable: !sandbox }, ['NO_LIVE_SUPPLY']);
   if (i.districtCovered === false) return closed('UNSUPPORTED_AREA', { cta: 'COVERAGE_REQUEST', label: labelOf(i.mode), indexable: !sandbox }, ['DISTRICT_NOT_COVERED']);
   if (i.userEligible === false) return closed('NOT_ELIGIBLE', { cta: 'ALTERNATIVE' }, ['USER_NOT_ELIGIBLE']);
+  if (i.paymentsReady === false) return closed('NOT_ELIGIBLE', { cta: 'ALTERNATIVE', label: labelOf(i.mode), indexable: !sandbox }, ['PAYMENT_NOT_READY']);
   if (i.forTransaction) {
     const unknown = [['CATEGORY_UNKNOWN', i.careTypeEnabled], ['USER_ELIGIBILITY_UNKNOWN', i.userEligible]].filter(([, v]) => v === undefined).map(([k]) => k as string);
     if (unknown.length) return closed('NOT_ELIGIBLE', { cta: 'NONE' }, unknown); // unknown eligibility must not silently enable a transaction

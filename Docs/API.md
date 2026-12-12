@@ -152,6 +152,7 @@
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/search/providers` | KXM-DS-01..04/06 search; emergency keywords return 123 guidance and no results |
+| POST | `/api/v1/search/providers/query` | Same as GET search/providers with the filters in the body (private search terms stay out of URLs and access logs) |
 | GET | `/api/v1/specialties` | Specialty codes with AR/EN labels; with ?market=<cc> the subset that market chose in its onboarding wizard (the whole catalogue when it chose none) |
 | GET | `/api/v1/providers/{id}` | KXM-PR-01/02/04 provider profile |
 | GET | `/api/v1/providers/{id}/slots` | KXM-BK-01 slots from Kiorly (60 s cache) |
@@ -1334,6 +1335,7 @@
 | POST | `/api/v1/admin/availability/{market}/drafts` | Draft a mode change with an optional effective date. A different super administrator must approve it |
 | POST | `/api/v1/admin/availability/{market}/versions/{version}/decision` |  |
 | POST | `/api/v1/admin/availability/{market}/rollback` | Restore an earlier approved version as a new version. Narrowing applies at once; widening needs a second approver |
+| POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |

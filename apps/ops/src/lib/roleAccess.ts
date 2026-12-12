@@ -70,7 +70,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/provider-ops", OPS],
   // Kiorex operations (ops_admin and super_admin only; refused for every other role by the API)
   ["/bookings", OPS], ["/outbox", OPS], ["/finance", OPS], ["/moderation", OPS], ["/onboarding-kpis", OPS], ["/provider-success", OPS], ["/identity", OPS], ["/qualification", [...OPS, "support"]], ["/reliability", OPS], ["/resolution", [...OPS, "support", "finance"]], ["/liquidity", OPS], ["/messaging", OPS], ["/integrations", OPS], ["/orders", OPS], ["/policy", OPS],
-  ["/operations", OPS], ["/safety", OPS], ["/held-deposits", OPS], ["/payments-connection", OPS], ["/channels-config", OPS], ["/reconciliation", OPS], ["/home-gate", OPS], ["/flags", OPS],
+  ["/operations", OPS], ["/safety", OPS], ["/held-deposits", OPS], ["/payments-connection", OPS], ["/channels-config", OPS], ["/reconciliation", OPS], ["/home-gate", OPS], ["/availability", OPS], ["/flags", OPS],
   ["/growth-analytics", OPS], ["/acquisition", OPS], ["/rx-relay", OPS], ["/imaging-links", OPS], ["/lab-result-holds", ["super_admin"]], ["/comms", OPS],
   // growth engine: read for ops, finance and growth_admin; the money views of it for finance and super admin
   ["/growth", ["super_admin", "ops_admin", "finance", "growth_admin"]], ["/growth/finance", MONEY], ["/growth/rewards/finance", MONEY],
