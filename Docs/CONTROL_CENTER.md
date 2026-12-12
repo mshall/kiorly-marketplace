@@ -33,9 +33,15 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 - `apps/api/src/auth/control-center-workspaces.unit.spec.ts`
 - Existing `internal-roles.int.spec.ts` / `ops-role-matrix.int.spec.ts` (require private DB)
 
+## Account migration dry-run
+
+`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport. Founder must apply grants in Passport after review.
+
+Role home: `platform_owner` / `marketplace_super_admin` use the approvals overview; `business_super_admin` uses the Business onboarding overview.
+
 ## Follow-ups
 
-- Account migration dry-run (founder names).
+- Founder-named holders for marketplace_super_admin / business_super_admin / platform_owner.
 - Expand API route tags until inventory is complete.
-- Executive aggregate dashboard (non-PHI).
+- Executive aggregate dashboard beyond existing role homes (non-PHI).
 - Drive docs refresh after merge.
