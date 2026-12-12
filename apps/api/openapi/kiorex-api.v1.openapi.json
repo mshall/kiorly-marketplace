@@ -25125,6 +25125,29 @@
         ]
       }
     },
+    "/api/v1/booking-policy": {
+      "get": {
+        "operationId": "BookingController_bookingPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Slice C: how long a slot hold lasts (the Clinic's own clock as last observed; default when none yet). Public, no patient data.",
+        "tags": [
+          "booking"
+        ]
+      }
+    },
     "/api/v1/bookings": {
       "post": {
         "operationId": "BookingController_create",
@@ -25396,6 +25419,38 @@
           }
         },
         "summary": "KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits)",
+        "tags": [
+          "booking"
+        ]
+      }
+    },
+    "/api/v1/bookings/{id}/queue-estimate": {
+      "get": {
+        "operationId": "BookingController_queueEstimate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients.",
         "tags": [
           "booking"
         ]
@@ -25713,6 +25768,48 @@
           }
         },
         "summary": "Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/v1/feedback/reviews/{id}/appeal": {
+      "post": {
+        "operationId": "FeedbackController_appeal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAppealBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED",
         "tags": [
           "feedback"
         ]
@@ -37408,6 +37505,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "homeVisit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -37853,6 +37958,90 @@
           }
         },
         "summary": "Draft the end of a pause; a different super administrator approves it",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_open",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited.",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute/resolve": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_resolve",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a dispute; the figures show again if the sample is sufficient",
         "tags": [
           "ops"
         ]
@@ -68227,6 +68416,19 @@
           "overall"
         ]
       },
+      "ReviewAppealBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "NOT_OFFENSIVE",
+              "EDIT_CHANGED_MEANING",
+              "OTHER"
+            ]
+          }
+        }
+      },
       "FeedbackCheckBody": {
         "type": "object",
         "properties": {
@@ -73422,6 +73624,19 @@
         },
         "required": [
           "note"
+        ]
+      },
+      "SignalsReasonBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "WhatsappInboundBody": {

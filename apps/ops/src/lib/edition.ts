@@ -1,11 +1,10 @@
 /**
- * Console edition. The same Ops console is served on two host families (ADR-059): the Kiorex super admin (`admin.<env>.kiorex.com`, registry service `kiorex.admin`)
- * and the Kiorly admin (`admin.<env>.kiorly.com`, `kiorly.admin`). Same code, same Passport client (`kiorex-ops`, one more redirect URI registered), same API, same role gate:
- * only the BRAND and the SET OF VIEWS differ. The edition is never a permission: the API enforces roles, and a hidden view is simply not offered or routed.
+ * Kiorly Control Center — host edition hint (ADR-059).
+ * One SPA (`apps/ops`) on two host families: marketplace admin (`admin.<env>.…` / `kiorex.admin`) and Kiorly for Business admin (`admin.<env>.kiorly.com` / `kiorly.admin`).
+ * Host edition sets the *default* Control Center workspace only. Authorization is productScope + API workspace tags; the workspace switcher can move between Global / Marketplace / Business when the token allows.
  *
  *   VITE_OPS_EDITION          "kiorly" | "kiorex": force the edition of a dedicated build (optional)
- *   VITE_KIORLY_ADMIN_HOSTS   comma-separated hosts of the Kiorly admin, generated from the registry (`scripts/emit-env-from-registry.mjs`); one build serves both host families
- *                             and the edition follows the host the page was loaded from. No host is typed in code.
+ *   VITE_KIORLY_ADMIN_HOSTS   comma-separated hosts of the Business admin, generated from the registry (`scripts/emit-env-from-registry.mjs`)
  */
 export type OpsEdition = "kiorex" | "kiorly";
 
@@ -18,14 +17,13 @@ export function resolveEdition(env: { VITE_OPS_EDITION?: string; VITE_KIORLY_ADM
 
 export const OPS_EDITION: OpsEdition = resolveEdition(import.meta.env, typeof window === "undefined" ? "" : window.location.hostname);
 export const isKiorly = OPS_EDITION === "kiorly";
-/** Brand accent of the shell: Kiorly admin = business, super admin = core. Presentation only, never authorisation. */
+/** Brand accent of the shell: Business host = business, Marketplace host = core. Presentation only, never authorisation. */
 export const OPS_PRODUCT = isKiorly ? "business" : "core";
-if (typeof document !== "undefined") { document.documentElement.dataset.edition = OPS_EDITION; document.documentElement.dataset.kiorlyProduct = OPS_PRODUCT; } // theming hook: Kiorly edition keeps the Kiorly type kit
+if (typeof document !== "undefined") { document.documentElement.dataset.edition = OPS_EDITION; document.documentElement.dataset.kiorlyProduct = OPS_PRODUCT; document.documentElement.dataset.controlCenter = "kiorly"; }
 
 /**
- * Views of the Kiorly admin: what concerns the provider products (clinics, pharmacies, labs): the provider directory, onboarding and leads, orders, fees,
- * commissions and commission policy, finance and payment operations, messaging, integrations, feature flags, operations and the outbox. Patient-side views
- * (bookings, moderation, liquidity, safety, held deposits, home-visit gate, market policy, growth and acquisition) stay in the Kiorex super admin.
+ * Legacy Business-host route allow-list (still used as a soft filter when no workspace is selected).
+ * Control Center workspace filtering is authoritative for nav; see lib/workspaces.ts.
  */
 export const KIORLY_ROUTES = [
   "/seo",

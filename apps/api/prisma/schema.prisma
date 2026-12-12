@@ -5231,6 +5231,40 @@ model InternalAccessReview {
   @@index([brand, createdAt])
 }
 
+/// Control Center P1: masked support tickets (no PHI / clinical 360). Optional `ref` links to support-lookup.
+model ControlCenterSupportTicket {
+  id          String    @id @default(cuid())
+  ref         String?
+  subject     String
+  status      String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  priority    String    @default("NORMAL") // LOW | NORMAL | HIGH
+  market      String    @default("EG")
+  assigneeSub String?
+  createdBy   String
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  resolvedAt  DateTime?
+
+  @@index([status, updatedAt])
+  @@index([market, status])
+}
+
+/// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
+model ControlCenterJitGrant {
+  id           String    @id @default(cuid())
+  granteeSub   String
+  grantedRoles String[]
+  reason       String
+  grantedBy    String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  revokedBy    String?
+  createdAt    DateTime  @default(now())
+
+  @@index([granteeSub, expiresAt])
+}
+
 /// Marketing-editable SEO settings (3 Dec 2026): one row per version of a section of a surface. Append-only history; rollback writes a new version.
 /// ROBOTS and REDIRECTS are maker-checker (PENDING_APPROVAL until a different person approves). See apps/api/src/seo-settings.
 model SeoSettingVersion {

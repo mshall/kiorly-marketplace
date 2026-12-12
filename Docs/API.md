@@ -90,6 +90,7 @@
 
 | Method | Path | Summary |
 |---|---|---|
+| GET | `/api/v1/booking-policy` | Slice C: how long a slot hold lasts (the Clinic's own clock as last observed; default when none yet). Public, no patient data. |
 | POST | `/api/v1/bookings` | KXM-BK-02 create intent and 5-minute hold; 409 SLOT_TAKEN carries alternatives (BK-04). HOME visit types need addressId (KXMHV03); 422 OUT_OF_COVERAGE when the district is not covered |
 | GET | `/api/v1/bookings` |  |
 | POST | `/api/v1/bookings/{id}/confirm` | KXM-BK-03/05/06 idempotent confirm (Kiorly Idempotency-Key = booking id) |
@@ -97,6 +98,7 @@
 | POST | `/api/v1/bookings/{id}/cancel` | KXM-BK-07 cancel (policy enforced by Kiorly) |
 | POST | `/api/v1/bookings/{id}/reschedule` | KXM-BK-07 reschedule |
 | POST | `/api/v1/bookings/{id}/deposit-checkout` | KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits) |
+| GET | `/api/v1/bookings/{id}/queue-estimate` | Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients. |
 | GET | `/api/v1/bookings/{id}` |  |
 | GET | `/api/v1/bookings/{id}/calendar.ics` | KXM-BK-09 add to calendar |
 
@@ -334,6 +336,7 @@
 |---|---|---|
 | GET | `/api/v1/feedback/services/{kind}/{id}` | The review form of one completed Kiorly booking or order (kind booking | pharmacy | lab | imaging | surgery | travel): provider type and name, dimensions and tags, the existing review |
 | POST | `/api/v1/feedback/services/{kind}/{id}` | Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED |
+| POST | `/api/v1/feedback/reviews/{id}/appeal` | Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED |
 | GET | `/api/v1/feedback/me` | My reviews |
 | GET | `/api/v1/feedback/invite/{token}` | The review form behind a product review invitation (signed sv1 link). 404 SURVEY_INVALID, 410 SURVEY_EXPIRED |
 | POST | `/api/v1/feedback/invite/{token}` | Review from the invitation (once; inside the edit window the same link changes it). The 0-10 recommend answer also reaches the product survey |
@@ -1338,6 +1341,8 @@
 | POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
+| POST | `/api/v1/admin/provider-signals/{providerId}/dispute` | Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited. |
+| POST | `/api/v1/admin/provider-signals/{providerId}/dispute/resolve` | Resolve a dispute; the figures show again if the sample is sufficient |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |

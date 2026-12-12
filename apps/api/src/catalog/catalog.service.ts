@@ -3,6 +3,7 @@ import { Prisma, Provider } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { ApiError, badRequest, conflict, notFound, unavailable } from '../common/errors';
 import { AvailabilityService } from '../availability/availability-public';
+import { ProviderSignalsService } from '../provider-signals/provider-signals-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
 import { MarketService } from '../market/market-public';
@@ -56,7 +57,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
   private async fireSupplyStopped(providerId: string, newStatus: string) {
     for (const fn of this.supplyStopped) await fn(providerId, newStatus).catch((e) => this.log.warn(`supply-stopped hook failed for ${providerId}: ${(e as Error).message}`));
   }
-  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Optional() private readonly availability?: AvailabilityService) {}
+  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Optional() private readonly availability?: AvailabilityService, @Optional() private readonly signals?: ProviderSignalsService) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -334,7 +335,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
     const wanted = (q.market ?? cfg().defaultMarket ?? 'EG').toString().trim().toUpperCase();
     if (q.market !== undefined && !/^[A-Z]{2}$/.test(wanted)) throw badRequest('INVALID_MARKET', 'market must be a two-letter country code');
     // Depth Master 04: ONE decision (market flag, policy mode and pause, marketplace readiness) answers whether this market is open. A closed market returns no providers and no count; the client shows one notice and one action.
-    const availability = await this.availability?.publicDecision(wanted);
+    const availability = await this.availability?.publicDecision(wanted, { district: normalizeDistrict(q.district ?? q.area) ?? undefined }); // a district opened on its own (policy scope EG:MAADI) opens search for that district only
     const marketplaceFlag = await this.flags.isEnabled('kiorex.marketplace', { market: 'EG' });
     // kiorex.marketplace OFF alone keeps providers browsable (clinic phone, no slots, not bookable): only a closed market or a prelaunch/paused policy hides them.
     if (!live.length || !live.includes(wanted) || (availability?.state === 'PRELAUNCH' && marketplaceFlag)) return { items: [], total: 0, page, pageSize, sort: q.sort ?? 'earliest', specialties: [], marketsLive: live, ...(availability ? { availability } : {}) };
@@ -467,6 +468,9 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
       out = out.slice((page - 1) * pageSize, page * pageSize);
     }
     await this.track('results_viewed', { code: q.q ? 'keyword' : 'browse', specialtyCode: specialty ?? mapped[0], careType, serviceLocation: location, district });
+    // Comparison data on the card itself, so nobody has to open each profile: where the rating comes from, and the operational signals under the publication rules (sparse or disputed = suppressed).
+    const sig = this.signals ? await this.signals.forProviders(out.map((i) => i.id)).catch(() => new Map()) : new Map();
+    out = out.map((i) => ({ ...i, reviews: { verifiedCount: i.rating.count, provenance: 'COMPLETED_ENCOUNTER' as const, moderated: true as const }, ...(sig.get(i.id) ? { signals: sig.get(i.id) } : {}) }));
     return { items: out, total, page, pageSize, sort, specialties: mapped.map((c) => ({ code: c, ...SPECIALTY_LABELS[c] })), ...(availability ? { availability } : {}) };
   }
 
