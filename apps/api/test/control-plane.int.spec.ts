@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorex/contracts';
+import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
 import { FLAG_CATALOGUE } from '../src/control-plane/control-plane-public';
 import { OutboxService } from '../src/outbox/outbox-public';
@@ -19,7 +19,7 @@ describe('control plane (KXM-OP-07..11)', () => {
   const set = (h: any, key: string, body: object) => c.http().put(`/api/v1/admin/flags/${key}/values`).set(h).send({ reason: 'test', ticket: 'T-1', ...body });
   const snap = (product: string, extra: Record<string, string> = {}) => c.http().get(`${SNAP}?product=${product}`).set({ ...productHeaders(product, SNAP), ...extra });
 
-  it('registry is seeded from the full KX-08 §09 catalogue (all products) and matches @kiorex/contracts FLAG_KEYS', async () => {
+  it('registry is seeded from the full KX-08 §09 catalogue (all products) and matches @kiorly/contracts FLAG_KEYS', async () => {
     const keys = (await c.prisma.flagDefinition.findMany()).map((f) => f.key);
     for (const k of FLAG_KEYS) expect(keys).toContain(k);
     expect(keys.filter((k) => k.startsWith('clinic.specialty_templates.'))).toHaveLength(12);

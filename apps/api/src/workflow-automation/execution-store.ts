@@ -1,4 +1,4 @@
-import type { workflowRuntime } from '@kiorex/engines';
+import type { workflowRuntime } from '@kiorly/engines';
 type AuditEvent = workflowRuntime.AuditEvent; type Execution = workflowRuntime.Execution; type ExecutionStore = workflowRuntime.ExecutionStore;
 
 /** The slice of Prisma this store needs; a fake implements it in unit tests, PrismaService in production. */

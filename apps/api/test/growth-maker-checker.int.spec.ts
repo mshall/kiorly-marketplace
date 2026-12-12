@@ -1,4 +1,4 @@
-import { GROWTH_CONFIG_KINDS } from '@kiorex/contracts';
+import { GROWTH_CONFIG_KINDS } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { DAY } from './growth-helpers';
 import { GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';

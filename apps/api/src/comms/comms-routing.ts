@@ -1,4 +1,4 @@
-import { COMMS_PURPOSES, plannedChain, type CommsChannel } from '@kiorex/contracts';
+import { COMMS_PURPOSES, plannedChain, type CommsChannel } from '@kiorly/contracts';
 
 /**
  * ADR-101 routing engine, the pure part (steps 4 to 6): consent and suppression, the chain, quiet hours. No Nest, no database: the service gathers the

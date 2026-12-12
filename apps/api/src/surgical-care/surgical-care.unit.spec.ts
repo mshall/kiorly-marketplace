@@ -5,7 +5,7 @@ import {
   surgicalJourney as journey,
   surgicalPackage as pkg,
   surgicalReadiness as readiness,
-} from '@kiorex/engines';
+} from '@kiorly/engines';
 
 describe('surgical-care domain wiring (engines 0.19.2)', () => {
   it('refuses procedure confirmation without readiness and clinical consent', () => {

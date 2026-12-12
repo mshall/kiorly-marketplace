@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import { createHmac } from 'node:crypto';
 
 /**
@@ -97,7 +97,7 @@ export function aggregatorParseSend(c: AggregatorConfig, json: any, reference: s
   return { providerRef: String(id) };
 }
 
-const eq = providers.safeEqual; // constant-time compare from @kiorex/engines
+const eq = providers.safeEqual; // constant-time compare from @kiorly/engines
 const hv = (h: Record<string, unknown>, n: string) => { const v = h[n.toLowerCase()]; return Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''); };
 
 /** DLR verification. `token`: shared secret as query parameter (or `x-dlr-token` header); `hmac`: sha256 of the raw body in a header; `basic`: HTTP basic password. Unsigned callbacks are refused. */

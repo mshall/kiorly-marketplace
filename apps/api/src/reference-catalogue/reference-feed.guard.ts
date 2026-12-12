@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable, Logger } from '@nestjs/common';
-import { KIORLY_HEADERS, verifyKiorlyRequest } from '@kiorex/contracts';
+import { KIORLY_HEADERS, verifyKiorlyRequest } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { ApiError } from '../common/errors';
 import { ProductKeyGuard } from '../control-plane/control-plane-public';

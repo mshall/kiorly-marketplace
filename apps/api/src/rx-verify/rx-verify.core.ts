@@ -2,7 +2,7 @@
  * Prescription verification gateway, pure rules (WP4, spec sections 17-18). No I/O.
  *
  * Eight INDEPENDENT verdicts; the overall answer is derived, never stored, and is never GREEN while any verdict is UNKNOWN.
- * One opaque token (kxrx2, from @kiorex/erx-core) is the only thing a QR carries. Two levels: PUBLIC (minimal, no patient, drug, clinic or doctor data)
+ * One opaque token (kxrx2, from @kiorly/erx-core) is the only thing a QR carries. Two levels: PUBLIC (minimal, no patient, drug, clinic or doctor data)
  * and PROFESSIONAL (authenticated, consent / legal basis, professional authorisation). Nothing here says a prescription is legally valid anywhere.
  */
 export const VERDICT_KEYS = ['authenticity', 'cryptographicIntegrity', 'certificateValidityAtSigning', 'timestampEvidence', 'lifecycleStatus', 'dispensingEligibility', 'regulatoryEligibility', 'remainingQuantity'] as const;

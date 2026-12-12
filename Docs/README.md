@@ -12,5 +12,5 @@ Reference documents KX-00…KX-22 live in the workspace folder `_docs/` (read `C
 | [RUNBOOK.md](RUNBOOK.md) | Run locally, env vars, seeds, tests, outbox replay, reconciliation, flag operations |
 | `../apps/api/openapi/kiorex-api.v1.openapi.json` | Machine-readable OpenAPI (web/ops/mobile code against this) |
 
-Contracts: `@kiorex/contracts` (OpenAPI, event schemas, HMAC helpers, flag catalogue + evaluator) is consumed from `../kiorex-contracts/dist-pack`.
+Contracts: `@kiorly/contracts` (OpenAPI, event schemas, HMAC helpers, flag catalogue + evaluator) is consumed from `../kiorly-contracts/dist-pack`.
 Identity is called **Kiorex Passport** everywhere (the repo and the product key keep the technical name `kiorex-account`).

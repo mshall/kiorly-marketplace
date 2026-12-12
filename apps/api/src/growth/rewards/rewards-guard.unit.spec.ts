@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { REWARD_ISSUE_ON } from '@kiorex/contracts';
+import { REWARD_ISSUE_ON } from '@kiorly/contracts';
 import { validateGrowthConfig } from '../config/growth-config.service';
 import { GROWTH_DEFAULT_PAYLOADS } from '../config/growth-defaults';
 

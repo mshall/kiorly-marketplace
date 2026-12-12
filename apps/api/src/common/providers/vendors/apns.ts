@@ -1,11 +1,11 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 
 const apns = providers.apns;
-export type ApnsConfig = import('@kiorex/engines').providers.apns.ApnsConfig;
-export type ApnsMessage = import('@kiorex/engines').providers.apns.ApnsMessage;
-export type ApnsOutcome = import('@kiorex/engines').providers.apns.ApnsOutcome;
-export type Http2Response = import('@kiorex/engines').providers.apns.Http2Response;
-export type Http2Request = import('@kiorex/engines').providers.apns.Http2Request;
+export type ApnsConfig = import('@kiorly/engines').providers.apns.ApnsConfig;
+export type ApnsMessage = import('@kiorly/engines').providers.apns.ApnsMessage;
+export type ApnsOutcome = import('@kiorly/engines').providers.apns.ApnsOutcome;
+export type Http2Response = import('@kiorly/engines').providers.apns.Http2Response;
+export type Http2Request = import('@kiorly/engines').providers.apns.Http2Request;
 export const isApnsToken = apns.isApnsToken;
 export const APNS_HOSTS = apns.APNS_HOSTS;
 export const normalizeP8 = apns.normalizeP8;
@@ -15,7 +15,7 @@ export const apnsJwt = apns.apnsJwt;
 export const apnsPayload = apns.apnsPayload;
 export const ApnsSender = apns.ApnsSender;
 
-/** The real HTTP/2 client (node:http2 is I/O, so it lives here and not in @kiorex/engines). */
+/** The real HTTP/2 client (node:http2 is I/O, so it lives here and not in @kiorly/engines). */
 export const nodeHttp2: Http2Request = async (o) => {
   const http2 = await import('node:http2');
   return new Promise<Http2Response>((resolve, reject) => {

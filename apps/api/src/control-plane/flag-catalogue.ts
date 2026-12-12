@@ -4,7 +4,7 @@
  */
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
 export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
-/** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorex-contracts 1.5.0 CHANGELOG, Assumptions). */
+/** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorly-contracts 1.5.0 CHANGELOG, Assumptions). */
 export type FlagProduct = 'kiorly-clinic' | 'kiorly-nurse' | 'kiorex' | 'kiorex-account' | 'kiorly-pharmacy' | 'kiorly-lab' | 'kiorly-dental' | 'kiorly-radiology' | 'all';
 /* `kiorly-dental` keys (contracts 1.20.0, ADR-095) are catalogue entries of the Dental edition; like Nurse they are SERVED in the `kiorly-clinic` snapshot (and listed with the Kiorex effective flags, which gate the Dental category). */
 
@@ -146,7 +146,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('growth.rewards', 'kiorex', 'LAUNCH_LOCKED', GM, ['growth.patient_referral'], 'No new reward credit is issued or applied; existing balances stay visible and expire per policy', { launchLocked: true, gateHint: 'Counsel opinion that closed-loop discount credit is outside stored-value licensing (NEEDS_HUMAN)', moneyPath: true }),
   g('kiorex.whatsapp_ai_assistant', 'kiorex', 'LAUNCH_LOCKED', GM, ['kiorex.whatsapp_booking'], 'The deterministic WhatsApp booking machine answers; no AI orchestration turn runs', { launchLocked: true, gateHint: 'Meta approval + consent copy + clinical-safety review (NEEDS_HUMAN)' }),
   g('growth.experiments', 'kiorex', 'MODULE', GM, ['growth.analytics_visitor'], 'All visitors get the control experience; assignments are not written'),
-  // ── Growth Phase 2 (contracts 1.12.0, GRW-P2-X1; same keys, scopes and whenOff text as kiorex-contracts flags/catalogue.json)
+  // ── Growth Phase 2 (contracts 1.12.0, GRW-P2-X1; same keys, scopes and whenOff text as kiorly-contracts flags/catalogue.json)
   g('growth.campaign_approval_required', 'kiorex', 'MODULE', GM, ['growth.campaigns'], 'Campaign activation no longer needs a second approver below the policy threshold; above CAMPAIGN_POLICY.approvalAboveMinor and for sensitive channels a second approver is still required'),
   g('growth.provider_marketing_v2', 'kiorly-clinic', 'MODULE', GMO, [], 'The provider portal v2 (social templates, shareable slots, statements v2) is hidden; links, QR codes and statements v1 keep working'),
   g('growth.assistant_real_model', 'kiorex', 'LAUNCH_LOCKED', ['GLOBAL'], ['kiorex.whatsapp_ai_assistant'], 'The WhatsApp assistant uses only the deterministic booking machine and the recorded mock model; no real model call is made', { launchLocked: true, gateHint: 'Clinical-safety review of the assistant and the prompt-injection corpus signed by the CMO (NEEDS_HUMAN)' }),
@@ -170,14 +170,14 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   // ── Growth Phase 3 wave 8 (GRW-P3-E): mirrored here AHEAD of contracts 1.13.0 so the global kill switch and the launch lock exist today; the 1.13.0 owner must publish the same key, scope, class and whenOff text
   g('growth.automation_journeys', 'kiorex', 'MODULE', GM, ['growth.lifecycle_journeys'], 'The journey builder stops publishing and starting journeys; running enrolments end with AUTOMATION_FLAG_OFF; drafts and reads stay; every MARKETING send still needs growth.marketing_messaging'),
   g('growth.ai_recommendations', 'kiorex', 'LAUNCH_LOCKED', ['GLOBAL'], [], 'No recommendation is generated, approved or rejected and no model summary is requested; stored recommendations stay readable; nothing was ever applied automatically', { launchLocked: true, gateHint: 'KX-11 AI governance review of the recommendation model and prompts (NEEDS_HUMAN); the mock model needs no gate but the feature itself is locked until it is recorded' }),
-  // ── Consolidated contracts 1.13.0 (vendored): the remaining Phase 2 to 4 keys, same key, scopes, class, dependencies and whenOff text as kiorex-contracts flags/catalogue.json
+  // ── Consolidated contracts 1.13.0 (vendored): the remaining Phase 2 to 4 keys, same key, scopes, class, dependencies and whenOff text as kiorly-contracts flags/catalogue.json
   g('growth.attribution_models', 'kiorex', 'MODULE', GM, ['growth.attribution'], 'Reporting models fall back to the position-based default report; no money decision ever reads this flag'),
   g('growth.cohorts_ltv', 'kiorex', 'MODULE', GM, ['growth.attribution'], "Cohort, retention and LTV rollups stop and the ops pages show 'not enabled'; stored estimates stay readable"),
   g('growth.fraud_scoring', 'kiorex', 'MODULE', GM, [], 'No fraud score is computed; referral, reward, widget and touch surfaces keep their hard rules only (self-referral and duplicate-account blocks stay in code)'),
   g('growth.seo_automation', 'kiorex', 'MODULE', GM, ['growth.ssr_public_pages'], 'The SEO quality gate, internal-link planner and Core Web Vitals budget checks stop running; pages keep their last published robots state (auto-noindex additionally needs SEO_AUTOMATION.autoNoindex)'),
   g('growth.market_onboarding', 'kiorex', 'MODULE', ['GLOBAL'], [], 'The ops market onboarding console is read-only; market.<cc>.live stays the human gate'),
   g('clinic.sponsored_promotions', 'kiorly-clinic', 'MODULE', GMO, ['clinic.provider_credit_v2'], 'The provider-sponsored promotion editor, reserve and review routes are hidden and refuse; discounts already reserved are settled normally'),
-  // ── contracts 1.13.2: the Clinic has enforced this key since the Pay screens; same key, scopes, class, dependencies, gate and whenOff text as kiorex-contracts flags/catalogue.json
+  // ── contracts 1.13.2: the Clinic has enforced this key since the Pay screens; same key, scopes, class, dependencies, gate and whenOff text as kiorly-contracts flags/catalogue.json
   g('clinic.pay_collections', 'kiorly-clinic', 'LAUNCH_LOCKED', GMO, [], 'The Pay screens and the staff Pay routes (matching, links, status) are hidden and refuse; public payment links already issued keep working; invoices and payments are unchanged', { launchLocked: true, gateHint: 'Finance and counsel review of the Kiorly Pay screens (mock providers only until LG-COM-18 funds-flow sign-off)' }),
   // ── Kiorly Nurse (edition of Kiorly Clinic, KX-23 / ADR-031): served in the kiorly-clinic snapshot
   g('nurse.edition', 'kiorly-nurse', 'MODULE', GM, [], 'No new Nurse sign-ups; existing tenants read-only with export', { edition: 'NURSE' }),
@@ -205,7 +205,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('lab.kiorly_pay', 'kiorly-lab', 'LAUNCH_LOCKED', GMO, ['lab.module'], 'No new Lab payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); payments already made stay serviceable', { launchLocked: true, moneyPath: true, gateHint: 'Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the lab, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)' }),
   g('lab.home_collection', 'kiorly-lab', 'MODULE', GMO, ['lab.module'], 'Walk-in collection only'),
   g('lab.kiorex_bookings', 'kiorly-lab', 'MODULE', GMO, ['lab.module'], 'Not bookable from Kiorex'),
-  // ── contracts 1.54.0 to 1.56.0 (visit plans, vertical world-class programme wave 0; the growth.integrations.<kind> keys are generated above): same key, product, class, scopes, dependencies, gate and whenOff as kiorex-contracts flags/catalogue.json.
+  // ── contracts 1.54.0 to 1.56.0 (visit plans, vertical world-class programme wave 0; the growth.integrations.<kind> keys are generated above): same key, product, class, scopes, dependencies, gate and whenOff as kiorly-contracts flags/catalogue.json.
   // org-scoped keys (orgScope editions/packs) are evaluated by the products from their contract code defaults; Kiorex serves the values only.
   g('clinic.session_plans', 'kiorly-clinic', 'LAUNCH_LOCKED', ['GLOBAL', 'MARKET', 'ORG'], [], 'Single bookings only; active plans complete and do not renew', { launchLocked: true, gateIds: ['GKN1'], gateHint: 'GKN1' }),
   g('dental.online_booking', 'kiorly-dental', 'MODULE', ['GLOBAL', 'MARKET', 'ORG'], [], 'Bookings by staff only; booked visits are honoured'),
@@ -369,6 +369,13 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('clinic.physio_outcomes', 'kiorly-clinic', 'MODULE', ['GLOBAL', 'MARKET', 'ORG'], [], 'No outcome measures'),
   g('clinic.physio_hep_app', 'kiorly-clinic', 'MODULE', ['GLOBAL', 'MARKET', 'ORG'], [], 'Printed programmes only'),
   g('clinic.group_sessions', 'kiorly-clinic', 'MODULE', ['GLOBAL', 'MARKET', 'ORG'], [], 'One patient per appointment'),
+  // ── contracts 1.88.0: V5.1 workforce, continuity events and prescription clarification (same key, scopes, class, gate and whenOff text as the contracts catalogue)
+  g('nurse.replacement_suggestions', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['nurse.edition'], 'Replacement suggestions endpoint answers 403; assignment unchanged', { launchLocked: true, gateHint: 'V5.1 workforce: clinical safety review of eligibility rules + nursing coordinator pilot (NEEDS_HUMAN)', edition: 'NURSE' }),
+  g('nurse.payroll_draft', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['nurse.edition'], 'Payroll draft report answers 403; attendance and visits unchanged', { launchLocked: true, gateHint: 'V5.1 workforce: employer/accountant review; draft only, never pays or files payroll tax (NEEDS_HUMAN)', edition: 'NURSE' }),
+  g('clinic.continuity_events', 'kiorly-clinic', 'LAUNCH_LOCKED', GM, [], 'No ResultReviewed or RecallInstructionIssued event is sent; the Platform continuity queue is filled by operations only', { launchLocked: true, gateHint: 'Clinical operations confirm review protocol and recall wording; counsel (NEEDS_HUMAN)' }),
+  g('lab.continuity_events', 'kiorly-lab', 'LAUNCH_LOCKED', GM, [], 'No ResultReviewed event is sent by the Lab', { launchLocked: true, gateHint: 'Clinical operations confirm review protocol (NEEDS_HUMAN)' }),
+  g('pharmacy.rx_clarification', 'kiorly-pharmacy', 'LAUNCH_LOCKED', GM, [], 'The pharmacy cannot request a clarification; no clarification event is sent or accepted', { launchLocked: true, gateHint: 'Clinical governance approves the clarification reason list and prescriber SLA (NEEDS_HUMAN)' }),
+  g('clinic.rx_clarification', 'kiorly-clinic', 'LAUNCH_LOCKED', GM, [], 'The Clinic does not show or answer pharmacy clarification requests', { launchLocked: true, gateHint: 'Clinical governance approves the clarification flow (NEEDS_HUMAN)' }),
   // ── All products: market.<country>.live (Egypt seeded; more via admin definitions endpoint)
   g('market.eg.live', 'all', 'LAUNCH_LOCKED', ['GLOBAL'], [], 'Country hidden from sign-up and search; existing tenants unaffected', { launchLocked: true, gateHint: 'Market pack certification + local counsel' }),
 ];

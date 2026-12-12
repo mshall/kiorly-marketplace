@@ -7,7 +7,7 @@ Status: `[x]` done · `[~]` partial · `[ ]` open. Requirement IDs from KX-03/KX
 - [x] KXP-01 apps/api skeleton: Nest 10, Prisma 6 schema + migrations (pg_trgm, ledger triggers), config, error contract
 - [x] KXP-02 Outbox (5 s loop, backoff, DEAD after 8, replay)
 - [x] KXP-03 Auth: JWKS verify, roles, sessions, back-channel logout (KXM-AC-01/05)
-- [x] KXP-04 `@kiorex/contracts` adoption (HMAC, evaluateFlag, snapshot signature, event validation)
+- [x] KXP-04 `@kiorly/contracts` adoption (HMAC, evaluateFlag, snapshot signature, event validation)
 - [x] KXP-05 OpenAPI export + `Docs/API.md`
 
 ## Phase 1 — marketplace

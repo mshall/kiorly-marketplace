@@ -137,7 +137,7 @@ export const CLAIMS: DemoClaimSpec[] = [
 export const chargeId = (key: string) => `${IDS.charge}${key}`;
 export const appointmentId = (key: string) => `${IDS.appointment}${key}`;
 
-/** What a claim event carries (kiorex-contracts COMMISSION_CHARGE_* data). `amount` is in major units, as the Clinic sends it. */
+/** What a claim event carries (kiorly-contracts COMMISSION_CHARGE_* data). `amount` is in major units, as the Clinic sends it. */
 export function claimEventData(c: DemoClaimSpec, status: string): Record<string, unknown> {
   const org = ORGS.find((o) => o.n === c.org)!;
   const attendedAt = new Date(Date.now() - c.attendedDaysAgo * 86_400_000).toISOString();

@@ -254,7 +254,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-02T14:44:39Z",
-    "Message": "feat(comms,adr-101-a): contracts 1.33.0 and engines 0.9.1; built-in templates equal the contracts catalogue; SUPPLIER_ORDER; ops route for product callbacks with secret references\n\nVendored @kiorex/contracts 1.33.0 (b7cc41f: SUPPLIER_ORDER purpose, SUPPLIER recipient\nkind, COMMS_TEMPLATE_CATALOGUE, templateKeyFor, checkTemplateVariables) and @kiorex/engines\n0.9.1. The hub adds family_update, review_invitation and supplier_order for every product\nprefix, validates variable values with the contract's COMMS_VARIABLE_TYPES patterns (new\ntype reference), substitutes variables in subjects too, and a unit test asserts the\nbuilt-ins equal the catalogue exactly and that the hub and the contract variable check\nagree. Ops: GET/PUT /admin/comms/products/:product sets callbackUrl, callbackSecretRef,\nlookupBaseUrl, hubKeyId, hubKeySecretRef, orgIds, allowedIps (super admin, partial update,\naudited without values); secrets by REFERENCE only (aws-sm:, huawei-csms:, env:), a value is\nrefused; references win over the encrypted dev values (additive columns). Tests: unit 2266,\ncomms-admin 5/5 (callback signed with the referenced secret; purchase order by e-mail; bad\nreference refused), comms-ingress 16/16, openapi, control-plane, flag-off, parity, webhooks\n78/78, ops vitest 471/471; clients regenerated, tsc clean.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(comms,adr-101-a): contracts 1.33.0 and engines 0.9.1; built-in templates equal the contracts catalogue; SUPPLIER_ORDER; ops route for product callbacks with secret references\n\nVendored @kiorly/contracts 1.33.0 (b7cc41f: SUPPLIER_ORDER purpose, SUPPLIER recipient\nkind, COMMS_TEMPLATE_CATALOGUE, templateKeyFor, checkTemplateVariables) and @kiorly/engines\n0.9.1. The hub adds family_update, review_invitation and supplier_order for every product\nprefix, validates variable values with the contract's COMMS_VARIABLE_TYPES patterns (new\ntype reference), substitutes variables in subjects too, and a unit test asserts the\nbuilt-ins equal the catalogue exactly and that the hub and the contract variable check\nagree. Ops: GET/PUT /admin/comms/products/:product sets callbackUrl, callbackSecretRef,\nlookupBaseUrl, hubKeyId, hubKeySecretRef, orgIds, allowedIps (super admin, partial update,\naudited without values); secrets by REFERENCE only (aws-sm:, huawei-csms:, env:), a value is\nrefused; references win over the encrypted dev values (additive columns). Tests: unit 2266,\ncomms-admin 5/5 (callback signed with the referenced secret; purchase order by e-mail; bad\nreference refused), comms-ingress 16/16, openapi, control-plane, flag-off, parity, webhooks\n78/78, ops vitest 471/471; clients regenerated, tsc clean.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "6c50851bfa2c4cf3b28cd051c5b75371c2819491:apps/api/test/comms-admin.int.spec.ts:generic-api-key:81"
@@ -654,7 +654,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:4"
@@ -674,7 +674,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:4"
@@ -694,7 +694,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:32"
@@ -714,7 +714,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:52"
@@ -734,7 +734,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:52"
@@ -754,7 +754,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:53"
@@ -774,7 +774,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:53"
@@ -794,7 +794,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/mobile/src/__tests__/passport.test.tsx:generic-api-key:22"
@@ -814,7 +814,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorex/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/web/src/__tests__/passport.test.tsx:generic-api-key:15"

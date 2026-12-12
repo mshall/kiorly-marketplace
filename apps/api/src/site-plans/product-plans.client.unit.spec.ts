@@ -1,5 +1,5 @@
 import { createServer, type Server } from 'node:http';
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { ProductPlansClient } from './product-plans.client';
 
 describe('ProductPlansClient: signed, platform-level door to Pharmacy and Lab prices', () => {

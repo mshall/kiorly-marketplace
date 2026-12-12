@@ -8,7 +8,7 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { LabCustodyDto, NurseLabClient, NurseLabOrderIntent } from './nurse-lab.client';
 
-/** `LabOrderPlaced.data` from Kiorly Clinic (NURSE edition, kiorex-contracts 1.6.0). Only the fields the relay reads. */
+/** `LabOrderPlaced.data` from Kiorly Clinic (NURSE edition, kiorly-contracts 1.6.0). Only the fields the relay reads. */
 export interface NurseLabOrderPlaced {
   orderId: string; clinicId: string; patientRef: string; consentToken?: string; orderingClinicianId?: string; preferredLabId?: string;
   originEdition?: string; prescriberName?: string; identifiersChecked?: string[];

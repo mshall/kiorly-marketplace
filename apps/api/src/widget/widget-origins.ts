@@ -1,4 +1,4 @@
-import { WIDGET_MAX_ORIGINS, isValidWidgetOrigin } from '@kiorex/contracts';
+import { WIDGET_MAX_ORIGINS, isValidWidgetOrigin } from '@kiorly/contracts';
 import { widgetCfg } from './widget.config';
 
 /** Pure origin helpers. The allow-list rule is the contract rule (`isValidWidgetOrigin`): exact https origin, no wildcard, no path, at most 10. */

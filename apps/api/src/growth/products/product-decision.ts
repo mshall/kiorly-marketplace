@@ -1,4 +1,4 @@
-import { computeAttributionInputsHash } from '@kiorex/contracts';
+import { computeAttributionInputsHash } from '@kiorly/contracts';
 import { decide, type Decision, type DecisionBooking, type DecisionPolicy, type DecisionTouch } from '../attribution/decide';
 
 /**

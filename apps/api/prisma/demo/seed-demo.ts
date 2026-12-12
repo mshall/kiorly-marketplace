@@ -14,7 +14,7 @@ import 'reflect-metadata';
 import { createPrismaClient } from '../../src/prisma/client-factory';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { signKiorlyRequest, PARTNER_DEV_DEFAULTS } from '@kiorex/contracts';
+import { signKiorlyRequest, PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { FlagsService } from '../../src/control-plane/flags.service';
 import { OutboxService } from '../../src/outbox/outbox.service';
 import { encryptField } from '../../src/common/crypto';

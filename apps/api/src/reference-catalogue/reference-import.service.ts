@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { REFERENCE_CATALOGUE_KINDS, REFERENCE_LICENCE_CODES, type ReferenceCatalogueKind } from '@kiorex/contracts';
+import { REFERENCE_CATALOGUE_KINDS, REFERENCE_LICENCE_CODES, type ReferenceCatalogueKind } from '@kiorly/contracts';
 import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';

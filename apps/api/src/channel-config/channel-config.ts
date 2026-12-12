@@ -1,6 +1,6 @@
 import { ALL_CHANNELS, CHANNELS, CHANNEL_MODES, ENVIRONMENTS, providerSpec, providersFor, type AnyChannel, type Channel, type ChannelEnvironment, type ChannelMode, type FieldSpec } from './provider-catalog';
 import { looksLikeSecretValue, parseSecretRef, SecretResolver, SecretResolutionError } from './secret-ref';
-import { COMMS_PURPOSES } from '@kiorex/contracts';
+import { COMMS_PURPOSES } from '@kiorly/contracts';
 
 /**
  * Per-environment channel configuration (one JSON document per environment, loaded from CHANNEL_CONFIG_FILE or CHANNEL_CONFIG_JSON), validated at boot and FAIL CLOSED:

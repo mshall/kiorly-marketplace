@@ -6,7 +6,7 @@
  * everything about how a provider was verified comes from `verification`, the Kiorex-held record. A market with no policy pack yields CLOSED advice
  * (every gate shut, manual review) so existing connections still display; new provider applications refuse such a market (OB-09).
  */
-import { providerOnboarding } from '@kiorex/engines';
+import { providerOnboarding } from '@kiorly/engines';
 import type { ConnKind } from './steps';
 
 export type KiorlyVerification = providerOnboarding.KiorexVerification;

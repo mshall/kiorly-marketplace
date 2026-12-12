@@ -1,4 +1,4 @@
-import { providerOnboardingWorkflow } from '@kiorex/engines';
+import { providerOnboardingWorkflow } from '@kiorly/engines';
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService, Tx } from '../prisma/prisma.service';
 

@@ -1,6 +1,6 @@
 import { EMPTY_CONTROL_PLANE } from '../../pay/pay-control-plane-public';
 import { bookingLinkBaseUrl, creativeCdnHost, siteCanonicalHost, widgetEmbedHost } from '../../common/hosts';
-import type { GrowthConfigKind } from '@kiorex/contracts';
+import type { GrowthConfigKind } from '@kiorly/contracts';
 import { LTV_POLICY_DEFAULT } from '../cohorts/ltv-policy';
 import { LOYALTY_RULES_DEFAULT } from '../loyalty/loyalty-config';
 import { POLICY_DEFAULTS } from '../policy/policy-defaults';
@@ -12,7 +12,7 @@ import { SEO_AUTOMATION_DEFAULTS } from '../seo-automation/seo-automation-config
 /**
  * PROPOSED_DEFAULT payloads for the growth configuration kinds (GROWTH_ARCHITECTURE_DECISIONS section 6.3 and 16, work-packages file section 7:
  * the CEO still has to ratify precedence and windows). They are the fallback when no ACTIVE GrowthConfigVersion exists for a kind, never a
- * replacement for the versioned, maker-checker rows. Each payload validates against its JSON Schema in @kiorex/contracts (unit test).
+ * replacement for the versioned, maker-checker rows. Each payload validates against its JSON Schema in @kiorly/contracts (unit test).
  * No secret and no country-specific branch: market facts live in MARKET_GROWTH payloads.
  */
 export const PROPOSED_DEFAULT_MARKER = 'PROPOSED_DEFAULT';
@@ -82,7 +82,7 @@ export const GROWTH_DEFAULT_PAYLOADS: Partial<Record<GrowthConfigKind | LocalCon
     bannerEqualWeight: true,
     textVersionIds: { analytics: 'TODO_NEEDS_HUMAN_v0', marketing: 'TODO_NEEDS_HUMAN_v0' },
   },
-  // ── contracts 1.12.0 (GRW-P2-X1): every value PROPOSED_DEFAULT. Phase 2 defaults mirror the vectors of kiorex-contracts test/growth-1.12.test.ts.
+  // ── contracts 1.12.0 (GRW-P2-X1): every value PROPOSED_DEFAULT. Phase 2 defaults mirror the vectors of kiorly-contracts test/growth-1.12.test.ts.
   CAMPAIGN_POLICY: {
     approvalAboveMinor: 2_000_000, budgetIncreaseApprovalPercent: 20, monthlyCeilingMinor: 50_000_000, dailyDefaultCapMinor: 1_000_000, budgetAlertThresholdsBp: [5000, 8000, 10000],
     allowedChannels: ['ORGANIC_SEARCH', 'EMAIL', 'SMS', 'WHATSAPP', 'PUSH', 'IN_APP', 'PARTNER', 'PAID_SEARCH', 'PAID_SOCIAL', 'PAID_VIDEO', 'OFFLINE', 'REFERRAL'], sensitiveChannels: ['WHATSAPP', 'SMS'],

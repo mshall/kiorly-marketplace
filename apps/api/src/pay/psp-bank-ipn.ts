@@ -1,10 +1,10 @@
-import { BankIpnAdapter, type BankIpnConfig, type PayEvent } from '@kiorex/pay-contract';
+import { BankIpnAdapter, type BankIpnConfig, type PayEvent } from '@kiorly/pay-contract';
 import { cfg } from '../common/config';
-import { PayNotSupportedError } from '@kiorex/pay-contract';
+import { PayNotSupportedError } from '@kiorly/pay-contract';
 import type { PspAdapter, PspCapabilities, PspCheckoutInput, PspWebhookEvent } from './psp-types';
 
 /**
- * Bank / IPN rail on the shared contract (@kiorex/pay-contract). The layout is the neutral one below until the bank's real IPN spec arrives (LG-INT-PAY-12, NEEDS_HUMAN);
+ * Bank / IPN rail on the shared contract (@kiorly/pay-contract). The layout is the neutral one below until the bank's real IPN spec arrives (LG-INT-PAY-12, NEEDS_HUMAN);
  * `BANK_IPN_CONFIG_JSON` overrides it (column names, amount unit, signature header and mode, reference pattern, beneficiary label, masked account) without a deploy of code.
  * Kiorly never receives or holds the money: the payer transfers to the merchant / licensed partner account; this adapter only reads the bank's notification.
  */

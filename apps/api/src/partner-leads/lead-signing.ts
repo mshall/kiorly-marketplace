@@ -1,4 +1,4 @@
-import { deriveIntakeSigningKey } from '@kiorex/contracts';
+import { deriveIntakeSigningKey } from '@kiorly/contracts';
 
 type Env = Record<string, string | undefined>;
 

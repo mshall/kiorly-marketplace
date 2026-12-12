@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import { createHmac } from 'node:crypto';
 
 /**
@@ -15,7 +15,7 @@ export function signWebhookBody(secret: string, timestampSeconds: number | strin
   return `sha256=${createHmac('sha256', secret).update(`${timestampSeconds}.${rawBody}`).digest('hex')}`;
 }
 
-const eq = providers.safeEqual; // constant-time compare from @kiorex/engines
+const eq = providers.safeEqual; // constant-time compare from @kiorly/engines
 const header = (h: Record<string, unknown>, name: string): string => { const v = h[name] ?? h[name.toLowerCase()]; return Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''); };
 
 export function verifyWebhookBody(o: { secret: string; rawBody: string; headers: Record<string, unknown>; nowSeconds?: number; toleranceSeconds?: number }): boolean {

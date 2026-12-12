@@ -1,4 +1,4 @@
-import { FLAG_KEYS, SAFETY_NEVER_FLAGS, FLAG_CATALOGUE as CONTRACT_CATALOGUE } from '@kiorex/contracts';
+import { FLAG_KEYS, SAFETY_NEVER_FLAGS, FLAG_CATALOGUE as CONTRACT_CATALOGUE } from '@kiorly/contracts';
 import { FLAG_CATALOGUE } from './flag-catalogue';
 import { FlagsService } from './flags.service';
 import { isSafetyControlKey, SAFETY_CONTROL_TOKENS } from './safety-controls';
@@ -14,7 +14,7 @@ describe('ADR-025: safety controls can never be registered as flags', () => {
     for (const f of FLAG_CATALOGUE) expect({ key: f.key, safety: isSafetyControlKey(f.key) }).toEqual({ key: f.key, safety: false });
     for (const k of FLAG_KEYS) expect(isSafetyControlKey(k)).toBe(false);
   });
-  it('covers every forbidden token published in @kiorex/contracts', () => {
+  it('covers every forbidden token published in @kiorly/contracts', () => {
     for (const s of SAFETY_NEVER_FLAGS) for (const t of s.forbiddenKeyTokens) expect(SAFETY_CONTROL_TOKENS).toContain(t);
   });
   it('our catalogue contains every key of the contracts catalogue with the same product/class', () => {

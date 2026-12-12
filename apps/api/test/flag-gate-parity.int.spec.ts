@@ -1,5 +1,5 @@
-import { flagGate } from '@kiorex/engines';
-import { CATALOGUE_CODE_DEFAULTS, lookupCodeDefault } from '@kiorex/contracts';
+import { flagGate } from '@kiorly/engines';
+import { CATALOGUE_CODE_DEFAULTS, lookupCodeDefault } from '@kiorly/contracts';
 const orgScopeOf = (k: string) => lookupCodeDefault(CATALOGUE_CODE_DEFAULTS, k)?.orgScope;
 const scopedOf = (k: string) => !!orgScopeOf(k);
 import { createCtx, TestCtx } from './harness';
@@ -7,7 +7,7 @@ import { FlagsService } from '../src/control-plane/control-plane-public';
 
 /**
  * G-P1-04 / E06: Kiorex is the flag control plane and keeps its evaluator (persisted values, gate evidence, cohorts, emergency overrides). Every product
- * evaluates the SIGNED SNAPSHOT Kiorex serves with the shared @kiorex/engines flagGate. This parity test proves the two never disagree: for every flag of
+ * evaluates the SIGNED SNAPSHOT Kiorex serves with the shared @kiorly/engines flagGate. This parity test proves the two never disagree: for every flag of
  * every product snapshot, at global, market and organisation scope, with values switched OFF at each layer.
  */
 describe('G-P1-04 flag gate parity: control plane vs shared engine on the served snapshot', () => {

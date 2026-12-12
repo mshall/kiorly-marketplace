@@ -1,4 +1,4 @@
-import { signKiorlyRequest, signWebhook } from '@kiorex/contracts';
+import { signKiorlyRequest, signWebhook } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { encryptField } from '../src/common/crypto';
 import { kiorexPatientRef } from '../src/passport/passport-public';

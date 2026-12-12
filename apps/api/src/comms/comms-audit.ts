@@ -1,4 +1,4 @@
-import { auditChain } from '@kiorex/engines';
+import { auditChain } from '@kiorly/engines';
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 
@@ -8,7 +8,7 @@ const PAGE = 500;
 
 /**
  * ADR-101 E48: a tamper-evident hash chain over the communication audit records only (AuditLog rows whose action starts with `comms.`: request accepted or
- * refused, routing, attempts, finals, opt-outs, template and sender decisions). Uses the shared @kiorex/engines auditChain (same seal and verify as the
+ * refused, routing, attempts, finals, opt-outs, template and sender decisions). Uses the shared @kiorly/engines auditChain (same seal and verify as the
  * Pharmacy, the Lab and the platform's whole-log chain); this file is only the storage port. An edit, a delete or a back-dated insert of a comms row inside a
  * sealed range is detected and the failing segment named. Rows carry ids and codes only (never contact points or text), so the chain holds no personal data.
  */

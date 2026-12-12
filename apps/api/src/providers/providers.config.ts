@@ -1,5 +1,5 @@
 import { orderOf, providerSpec, runtimeChannelEnv, type AnyChannel, type ChannelConfigDoc, type ChannelEntry, type SecretResolver } from '../channel-config/channel-config-public';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 type AdapterDef<P extends providers.ProviderPort = providers.ProviderPort> = providers.AdapterDef<P>; type Extra = providers.Extra; type FamilyDef<P extends providers.ProviderPort = providers.ProviderPort> = providers.FamilyDef<P>;
 import { nodeHttp2, type Http2Request } from '../common/providers/vendors/apns';
 import { fetchTransport, tcpTransport } from './transports';

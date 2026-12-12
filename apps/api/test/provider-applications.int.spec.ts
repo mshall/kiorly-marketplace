@@ -1,10 +1,10 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
 import { ProvidersService } from '../src/providers/providers-public';
 
 /**
- * OB-09 / OB-11 (onboarding backlog, 4 Dec 2026): provider applications on the @kiorex/engines onboarding workflow.
+ * OB-09 / OB-11 (onboarding backlog, 4 Dec 2026): provider applications on the @kiorly/engines onboarding workflow.
  * Idempotent create, no duplicates under concurrency, compare-and-set commands, person-only task verification, server-side activation gates, lifecycle
  * events with correlation and causation ids, fail-closed markets. Every row is synthetic.
  */

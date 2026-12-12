@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
-import { inboxRunner } from '@kiorex/engines';
+import { inboxRunner } from '@kiorly/engines';
 import { WebhookInboxStore } from './webhook-inbox.store';
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { ApiError } from '../common/errors';
 import { verifyWebhook } from '../common/hmac';
@@ -247,7 +247,7 @@ export class WebhooksService implements OnModuleInit {
       case 'OrderReady':
       case 'OrderOutForDelivery': // 1.8.0, additive: READY -> OUT_FOR_DELIVERY (DELIVERY orders)
       case 'DispenseCompleted':
-      case 'OrderRejected': { // Kiorly Pharmacy (kiorex-contracts v2-draft); pharmacist sign-off enforced in the module
+      case 'OrderRejected': { // Kiorly Pharmacy (kiorly-contracts v2-draft); pharmacist sign-off enforced in the module
         const o = await this.pharmacy.onPartnerEvent(type, data, ctx);
         return o === 'APPLIED' ? 'APPLIED' : o === 'UNKNOWN_ORDER' ? 'UNKNOWN_BOOKING' : 'IGNORED';
       }

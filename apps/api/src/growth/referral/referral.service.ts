@@ -1,6 +1,6 @@
 import { DEFAULT_MARKET, marketCurrency } from '../../market/market-core-public';
 import { Injectable } from '@nestjs/common';
-import { REFERRAL_CODE_PATTERN } from '@kiorex/contracts';
+import { REFERRAL_CODE_PATTERN } from '@kiorly/contracts';
 import { ApiError } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';

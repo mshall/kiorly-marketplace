@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { validateGrowthConfig as contractValidate, GROWTH_CONFIG_SCHEMAS } from '@kiorex/contracts';
+import { validateGrowthConfig as contractValidate, GROWTH_CONFIG_SCHEMAS } from '@kiorly/contracts';
 import { validateMarketProfile } from '../../market/market-core-public';
 import { validateGrowthConfig } from '../config/growth-config.service';
 import { buildBundle } from './config-bundle';

@@ -1,4 +1,4 @@
-import { providerOnboarding } from '@kiorex/engines';
+import { providerOnboarding } from '@kiorly/engines';
 
 /**
  * OB-14 applicant portal: the questions an applicant answers, derived from the resolved policy pack (pure, no I/O).

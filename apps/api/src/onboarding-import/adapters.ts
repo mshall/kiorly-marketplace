@@ -40,7 +40,7 @@ export class MockImportTarget implements ImportTarget {
   async rollback(a: { batchId: string }) { const n = this.committed.get(a.batchId)?.size ?? 0; this.committed.delete(a.batchId); return { removed: n }; }
 }
 
-/** HMAC contract path to Kiorly Clinic (kiorex-contracts: POST /marketplace/v1/imports/{batchId}/records, POST …/rollback). Idempotent per item key. */
+/** HMAC contract path to Kiorly Clinic (kiorly-contracts: POST /marketplace/v1/imports/{batchId}/records, POST …/rollback). Idempotent per item key. */
 @Injectable()
 export class KiorlyImportTarget implements ImportTarget {
   readonly mode = 'kiorly' as const;

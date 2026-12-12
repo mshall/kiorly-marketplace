@@ -10,7 +10,7 @@
  */
 import { COLLECTION_MODES, type CollectionMode } from './commission-collect';
 import { dunningBounds } from './commission-bounds';
-import { commissionAmountMinor, effectiveCommissionRate, type CommissionRateHistoryRow, type CommissionRateSpec } from '@kiorex/contracts';
+import { commissionAmountMinor, effectiveCommissionRate, type CommissionRateHistoryRow, type CommissionRateSpec } from '@kiorly/contracts';
 
 export const RATE_PRODUCTS = ['CLINIC', 'PHARMACY', 'LAB'] as const;
 export type RateProduct = (typeof RATE_PRODUCTS)[number];
@@ -202,7 +202,7 @@ export interface EffectiveRate {
 export const NOT_SET: EffectiveRate = { state: 'NOT_SET', source: null, policyId: null, version: null, effectiveFrom: null, reason: null, spec: null };
 
 /**
- * Resolution at an instant is the shared reference of @kiorex/contracts 1.13.0 (`effectiveCommissionRate`: newest row in force of the organisation decides, RATE = override, INHERIT = back to the default;
+ * Resolution at an instant is the shared reference of @kiorly/contracts 1.13.0 (`effectiveCommissionRate`: newest row in force of the organisation decides, RATE = override, INHERIT = back to the default;
  * newest start wins, ties take the higher version). Only ACTIVE rows count (pending and rejected proposals are dropped before the call); the DB row keeps its id and a default's reason is reported as stored.
  */
 export function resolveRate(defaults: readonly RateRowLite[], orgRows: readonly RateRowLite[], at: Date): EffectiveRate {

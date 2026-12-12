@@ -1,5 +1,5 @@
 import { createServer, Server } from 'node:http';
-import { verifyWebhook, WEBHOOK_HEADERS } from '@kiorex/contracts';
+import { verifyWebhook, WEBHOOK_HEADERS } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { PartnerRegistry } from '../src/partners/partners-public';
 import { RxRelayService } from '../src/rx-relay/rx-relay-public';

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PARTNER_API_PATH } from '@kiorex/contracts';
+import { PARTNER_API_PATH } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { isLocalDevEnv } from '../common/security';
 import { decryptField, encryptField } from '../common/crypto';
@@ -15,7 +15,7 @@ const PATH: Record<PartnerKind, string> = { PHARMACY: PARTNER_API_PATH.pharmacy,
 const KIND = (k: string): PartnerKind => { const u = k.toUpperCase().replace('-', '_'); if (u !== 'PHARMACY' && u !== 'LAB' && u !== 'LAB_NURSE' && u !== 'RADIOLOGY' && u !== 'DENTAL') throw badRequest('INVALID_PARTNER_KIND', 'kind must be pharmacy, lab, lab_nurse or radiology'); return u; };
 
 /**
- * Partner registry (kiorex-contracts 1.4.0): base URL host + HMAC client credentials + webhook secret PER PARTNER RECORD, ops-editable.
+ * Partner registry (kiorly-contracts 1.4.0): base URL host + HMAC client credentials + webhook secret PER PARTNER RECORD, ops-editable.
  * Resolution (per-registration routing): a call that names a registration id goes to THAT registration (even if it was paused since: in-flight orders must still be
  * cancelled/settled); a call without one (legacy rows, tooling) uses the first active registration of the kind; with none, the env defaults (dev PARTNER_DEV_DEFAULTS).
  * Pharmacy orders, carts and lab bookings carry `registrationId`, so several live partners of one kind each receive only their own traffic.

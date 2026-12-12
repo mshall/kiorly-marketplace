@@ -52,7 +52,7 @@ const KEY = /^[A-Za-z0-9_.:-]{8,120}$/;
 function idemKey(h: string | undefined): string { if (!h || !KEY.test(h)) throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'Idempotency-Key header (8-120 characters) is required on every POST'); return h; }
 
 /**
- * Unified product payment API (WS2, mandate section 32; shape agreed with WS1 on 3 Dec 2026, OpenAPI in kiorex-contracts `kiorly-pay.v1`). Signed with the product-key HMAC
+ * Unified product payment API (WS2, mandate section 32; shape agreed with WS1 on 3 Dec 2026, OpenAPI in kiorly-contracts `kiorly-pay.v1`). Signed with the product-key HMAC
  * (X-Kiorex-Product-Key, signControlPlaneRequest). Products never name a provider: they send a merchant reference, an amount and a method family; Kiorly Pay routes.
  * A product sees only payments it created for the organisation it names. Flag KX_PAY_ORCHESTRATION (default off): every route answers 404 FEATURE_DISABLED while it is off.
  */

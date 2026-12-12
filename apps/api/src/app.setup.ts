@@ -4,7 +4,7 @@ import { RejectNulBytesPipe } from './common/reject-nul-bytes.pipe';
 import { leadsPublicCors } from './leads/leads-public';
 import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { INTAKE_MAX_BODY_BYTES } from '@kiorex/contracts';
+import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
 import { AllExceptionsFilter } from './common/errors';
 import { legacyNameUsageMiddleware } from './common/legacy-name-usage';

@@ -7,7 +7,7 @@ export function safetyTokens(): string[] {
   if (cached) return cached;
   try {
     const req = createRequire(__filename);
-    const file = req.resolve('@kiorex/contracts/package.json').replace('package.json', 'flags/safety-never-flags.json');
+    const file = req.resolve('@kiorly/contracts/package.json').replace('package.json', 'flags/safety-never-flags.json');
     const j = JSON.parse(readFileSync(file, 'utf8')) as { items: { forbiddenKeyTokens: string[] }[] };
     cached = j.items.flatMap((i) => i.forbiddenKeyTokens);
   } catch { cached = []; }

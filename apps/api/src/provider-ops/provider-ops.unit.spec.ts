@@ -1,4 +1,4 @@
-import { providerOnboarding, providerOnboardingWorkflow } from '@kiorex/engines';
+import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { dedupeKeyOf, detect, lastProvisioningFailed, nextStatus } from './detector';
 import { QUEUES, QUEUE_DEFS, SIGNAL_QUEUES, escalationLevel, needsChecker, pickAgent, priorityFor, renderMessage, slaDueAt, slaMinutesFor } from './queues';
 

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { signSnapshot, signWebhook as cSignWebhook } from '@kiorex/contracts';
+import { signSnapshot, signWebhook as cSignWebhook } from '@kiorly/contracts';
 import { FlagDefinition, FlagValue, Prisma } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
@@ -382,7 +382,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     const reg = await this.prisma.productRegistration.findUnique({ where: { product: e.aggregateId } });
     if (!reg?.webhookUrl) return;
     const secret = decryptField(reg.webhookSecretEnc ?? reg.secretEnc);
-    // Contract envelope (kiorex-contracts events/flag.changed): Kiorly's receiver requires type === 'flag.changed' and data.product.
+    // Contract envelope (kiorly-contracts events/flag.changed): Kiorly's receiver requires type === 'flag.changed' and data.product.
     const keys: string[] = e.payload.keys ?? [];
     const eventId = `flag.changed:${reg.product}:${e.payload.version}`;
     const body = JSON.stringify({

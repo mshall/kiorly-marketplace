@@ -30301,7 +30301,7 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "description": "Advisory policy from @kiorex/engines providerOnboarding (decisionRequired; never activates anything)"
+                  "description": "Advisory policy from @kiorly/engines providerOnboarding (decisionRequired; never activates anything)"
                 }
               }
             }

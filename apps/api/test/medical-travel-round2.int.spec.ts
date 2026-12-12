@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '../src/common/crypto';
 import { createCtx, TestCtx } from './harness';
 import { seedEligibility } from './surgical-registry-fixture';

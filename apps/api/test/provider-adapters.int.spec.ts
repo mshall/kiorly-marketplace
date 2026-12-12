@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { createCtx, TestCtx } from './harness';
 import { ProvidersService } from '../src/providers/providers-public';
 import { SecretResolver, type ChannelConfigDoc } from '../src/channel-config/channel-config-public';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 const { FixtureTransport, computeSignature } = providers;
 
 /** PROVIDER-ADAPTERS on the real app and database: ops API (roles, no secrets), flags default off, audit rows (ids and codes only), tenant-scoped idempotency in Postgres, guarded flip, webhook signature + replay. Everything is FIXTURE_TESTED. */

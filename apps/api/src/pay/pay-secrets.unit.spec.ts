@@ -1,4 +1,4 @@
-import { secretStore } from '@kiorex/engines';
+import { secretStore } from '@kiorly/engines';
 import { __resetPaySecrets, isPayRef, loadPaySecrets, payRefFor, payRefProblem, paySecretEnv, paySecretResolver, paySecretsReady } from './pay-secrets';
 
 /** Scenario J (J-OPEN-2) / G15: payment secrets through the shared secret store. Local store only (no cloud, no network). */

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { businessMetrics } from '@kiorex/engines';
+import { businessMetrics } from '@kiorly/engines';
 import type { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/auth';

@@ -1,4 +1,4 @@
--- G-P1-04 / E48: tamper-evident checkpoints over AuditLog (shared @kiorex/engines auditChain). Additive; AuditLog itself is unchanged.
+-- G-P1-04 / E48: tamper-evident checkpoints over AuditLog (shared @kiorly/engines auditChain). Additive; AuditLog itself is unchanged.
 CREATE TABLE "AuditChainCheckpoint" (
   "id" TEXT NOT NULL,
   "orgId" TEXT NOT NULL,

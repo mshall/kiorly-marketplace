@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { assessControlled } from '@kiorex/erx-core';
+import { assessControlled } from '@kiorly/erx-core';
 /**
  * eRx relay, pure rules (no I/O). Kiorex receives the Clinic's prescription lifecycle events on the signed Kiorly webhook and forwards each one to the
  * pharmacy that holds, or was chosen for, that prescription. Everything here is a function of its arguments so the unit tests need no database.

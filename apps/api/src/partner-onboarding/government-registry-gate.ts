@@ -2,7 +2,7 @@
  * Thin adapter: maps env flags onto the pure E09 governmentRegistryStatus engine.
  * Live EMS/EDA/MOH stays off until founder sets KX_GOV_REGISTRY_LIVE=true.
  */
-import { providerOnboarding } from '@kiorex/engines';
+import { providerOnboarding } from '@kiorly/engines';
 import type { ConnKind } from './steps';
 
 /** Every registry the engine knows (engines 0.14.0 adds the professional syndicates: dentists, pharmacists, nurses, physiotherapists, N-5). */

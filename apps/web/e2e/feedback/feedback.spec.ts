@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { signSurveyToken } from "@kiorex/contracts";
+import { signSurveyToken } from "@kiorly/contracts";
 
 /**
  * Patient feedback engine (contracts 1.64.0) in a real browser against the real Kiorex API on a private stack (e2e/feedback/stack.mjs): a provider's signed review

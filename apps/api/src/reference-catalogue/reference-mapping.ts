@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { DENTAL_PROCEDURE_CATEGORIES, DENTAL_TOOTH_SCOPES, isValidDentalProcedureCode, isValidGtin, isValidLoincNum, normaliseSearchText, type ReferenceCatalogueKind } from '@kiorex/contracts';
+import { DENTAL_PROCEDURE_CATEGORIES, DENTAL_TOOTH_SCOPES, isValidDentalProcedureCode, isValidGtin, isValidLoincNum, normaliseSearchText, type ReferenceCatalogueKind } from '@kiorly/contracts';
 
 /**
  * Column mapping, row normalisation and validation for the catalogues (medicines, lab tests, and since contracts 1.70.0 imaging procedures and curated dental procedures). Pure functions. The platform never supplies content: a value is either in the uploaded file or it is null.

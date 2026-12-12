@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { deriveIntakeSigningKey, newIntakeNonce } from "@kiorex/contracts";
+import { deriveIntakeSigningKey, newIntakeNonce } from "@kiorly/contracts";
 import { API, signIn } from "./helpers";
 
 /**

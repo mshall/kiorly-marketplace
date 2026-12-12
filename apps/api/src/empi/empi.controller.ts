@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { applyDecorators } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { AssuranceEvidenceKind } from '@kiorex/patient-identity';
+import type { AssuranceEvidenceKind } from '@kiorly/patient-identity';
 import { AuthUser, CurrentUser, OpsOnly, StepUp, SuperAdminOnly } from '../common/auth';
 import { badRequest } from '../common/errors';
 import * as dto from './empi.dto';

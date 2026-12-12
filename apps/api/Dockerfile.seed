@@ -3,7 +3,7 @@
 # Compiled seeds only: plain `node dist-seed/prisma/demo/seed-demo.js` at run time, no ts-node/tsx. Build from the repo root:
 #   docker build -f apps/api/Dockerfile.seed -t kiorex-platform-seed .
 # (There is no `packages/` directory in this repository: the workspaces glob `packages/*` matches nothing, so nothing is copied for it.
-# `@kiorex/contracts` is a file: dependency on the tarball committed in vendor/ until it is published; no extra build context needed.)
+# `@kiorly/contracts` is a file: dependency on the tarball committed in vendor/ until it is published; no extra build context needed.)
 FROM public.ecr.aws/lambda/nodejs:24 AS build
 RUN dnf install -y openssl ca-certificates && dnf clean all
 WORKDIR /repo

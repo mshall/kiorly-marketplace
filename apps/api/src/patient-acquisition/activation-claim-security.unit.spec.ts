@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { patientMarketplaceAcquisition as pma } from '@kiorex/engines';
+import { patientMarketplaceAcquisition as pma } from '@kiorly/engines';
 
 /** Wave B + final-closure W1 security fixtures for ADR-110 activation claims (no HTTP; pure crypto). */
 describe('activation claim security (ADR-110)', () => {

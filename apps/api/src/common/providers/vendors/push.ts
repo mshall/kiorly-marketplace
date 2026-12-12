@@ -1,12 +1,12 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import { nodeHttp2 } from './apns';
 
 const pushSender = providers.pushSender;
-export type PushMessage = import('@kiorex/engines').providers.pushSender.PushMessage;
-export type PushOutcome = import('@kiorex/engines').providers.pushSender.PushOutcome;
-export type PushConfig = import('@kiorex/engines').providers.pushSender.PushConfig;
-export type FetchFn = import('@kiorex/engines').providers.pushSender.FetchFn;
-export type ServiceAccount = import('@kiorex/engines').providers.pushSender.ServiceAccount;
+export type PushMessage = import('@kiorly/engines').providers.pushSender.PushMessage;
+export type PushOutcome = import('@kiorly/engines').providers.pushSender.PushOutcome;
+export type PushConfig = import('@kiorly/engines').providers.pushSender.PushConfig;
+export type FetchFn = import('@kiorly/engines').providers.pushSender.FetchFn;
+export type ServiceAccount = import('@kiorly/engines').providers.pushSender.ServiceAccount;
 export const PUSH_DATA_KEYS = pushSender.PUSH_DATA_KEYS;
 export const sanitizePushData = pushSender.sanitizePushData;
 export const buildDeepLink = pushSender.buildDeepLink;

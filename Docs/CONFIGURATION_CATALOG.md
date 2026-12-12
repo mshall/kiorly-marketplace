@@ -232,7 +232,7 @@ Consent gates and quiet hours enforcement; PHI and health-targeting filters (`as
 
 ## Honest gaps
 
-1. The nine policy kinds cannot be **created** through the vendored contracts 1.12.0 client; they are validated locally; the schemas now come straight from the vendored `@kiorex/contracts` 1.13.0 (`GROWTH_CONFIG_SCHEMAS`). One local patch remains: contracts' `INTEGRATION_MODES` lacks `CARD_GATEWAY` (and `BANK_IPN`), which `policy-schemas.ts` adds.
+1. The nine policy kinds cannot be **created** through the vendored contracts 1.12.0 client; they are validated locally; the schemas now come straight from the vendored `@kiorly/contracts` 1.13.0 (`GROWTH_CONFIG_SCHEMAS`). One local patch remains: contracts' `INTEGRATION_MODES` lacks `CARD_GATEWAY` (and `BANK_IPN`), which `policy-schemas.ts` adds.
 2. `AUTOMATION_POLICY.holdoutPercent` exists in the contract but nothing consumes it yet (reserved).
 3. `EXPERIMENT_POLICY.deniedTags` can only add tags; the registry still ships the code list.
 4. Lifecycle journey step delays (for example the 30 day second re-engagement step) and the per-journey frequency parameters remain code; `LIFECYCLE_POLICY` has no place for them. Candidate for a later kind.

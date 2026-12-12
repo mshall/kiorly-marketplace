@@ -4,7 +4,7 @@ Launch-locked flags (`kiorex.pharmacy_orders`, `kiorex.lab_bookings`, `kiorex.te
 
 OFF semantics (ADR-023): new actions answer `403 FEATURE_DISABLED {key, scope}`; the patient's existing orders/bookings/sessions stay readable, cancellable and (for telemedicine) joinable. Emergency routing is a safety control, never a flag.
 
-## Kiorly Pharmacy (real service; contract kiorex-contracts 1.4.1 `kiorly-pharmacy.v1.openapi.json`)
+## Kiorly Pharmacy (real service; contract kiorly-contracts 1.4.1 `kiorly-pharmacy.v1.openapi.json`)
 
 Client: `src/pharmacy/pharmacy.client.ts`; connection from the `PartnerRegistry` (table `PartnerRegistration`, ops-editable at `/admin/partners`; env fallback `KIORLY_PHARMACY_BASE_URL` = HOST only, default `http://localhost:3100`, `KIORLY_PHARMACY_CLIENT_KEY/SECRET`, `KIORLY_PHARMACY_WEBHOOK_SECRET`). Path prefix `/marketplace/v1`; the client key addresses the pharmacy tenant (no org header). See workspace INTEGRATION.md.
 
@@ -53,7 +53,7 @@ See NEEDS_HUMAN #19/#20: Kiorex-side waitlist (slots API + `SLOTS_CHANGED`, hono
 
 ## Home care: doctors, physiotherapy, home nursing (Rev 2.3, KXMHV01-10, KXMPAY07, KXMOP12)
 
-Kiorex owns search, address, intent, deposit, timeline and family sharing; Kiorly Clinic/Nurse own scheduling, zones, dispatch, visit record and the safety timer. Contracts: kiorex-contracts 1.5.0 (events HOME_VISIT_ASSIGNED / _EN_ROUTE / _ABORTED_UNSAFE, SAFETY_ALERT_RAISED, CARE_PLAN_*; `serviceLocation`/`district` on slots, `visitAddress` on holds, 422 OUT_OF_COVERAGE).
+Kiorex owns search, address, intent, deposit, timeline and family sharing; Kiorly Clinic/Nurse own scheduling, zones, dispatch, visit record and the safety timer. Contracts: kiorly-contracts 1.5.0 (events HOME_VISIT_ASSIGNED / _EN_ROUTE / _ABORTED_UNSAFE, SAFETY_ALERT_RAISED, CARE_PLAN_*; `serviceLocation`/`district` on slots, `visitAddress` on holds, 422 OUT_OF_COVERAGE).
 
 - **Flags** (15 new keys): `kiorex.home_visits` (GHV1+GHV2, money-path => two-person OFF, depends on `clinic.home_visits`), `kiorex.category.physiotherapy` (GPR1), `kiorex.category.nursing`, `kiorex.visit_tracking`, `nurse.*` (served in the kiorly-clinic snapshot), `nurse.care_plans` (GKN1). Safety timer, SOS, unsafe-abort and address masking are never flags (ADR-025).
 - **Projections**: `Provider.profession/careType/serviceLocations/coverageDistricts/assignsClinician/homeSurchargeMinor`; coverage is DISTRICT level only, no provider address (KXMDS05). Care types: DOCTORS, PHYSIOTHERAPY, HOME_NURSING (`GET /care-types`, `careType` filter).

@@ -1,8 +1,8 @@
-import { CAMPAIGN_PAUSE_REASONS, CAMPAIGN_STATES, CAMPAIGN_TRANSITIONS, canTransitionCampaign, type CampaignState } from '@kiorex/contracts';
+import { CAMPAIGN_PAUSE_REASONS, CAMPAIGN_STATES, CAMPAIGN_TRANSITIONS, canTransitionCampaign, type CampaignState } from '@kiorly/contracts';
 
 /**
  * Campaign state machine (GRW-P2-A). PURE: every rule of a transition is a function of the two states and a context the service gathers, so the whole table is tested
- * without a database. The legal graph itself is the contract's `CAMPAIGN_TRANSITIONS` (kiorex-contracts 1.12.0); this file adds the guards:
+ * without a database. The legal graph itself is the contract's `CAMPAIGN_TRANSITIONS` (kiorly-contracts 1.12.0); this file adds the guards:
  *
  *   DRAFT -> PENDING_APPROVAL -> SCHEDULED -> ACTIVE <-> PAUSED -> COMPLETED -> ARCHIVED
  *   DRAFT -> SCHEDULED          only when no approval is needed (below the threshold, no sensitive channel, growth.campaign_approval_required OFF)

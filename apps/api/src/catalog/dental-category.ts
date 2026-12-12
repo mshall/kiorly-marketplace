@@ -6,7 +6,7 @@
  * The category exists only while `dental.marketplace` is ON (default OFF: launch-locked, pilot). When OFF it is absent from
  * GET /care-types and a request for it is 403 FEATURE_DISABLED, so patients see no tile and no route.
  */
-// TODO(contracts 1.20.0): replace with the FLAG_KEYS constant from @kiorex/contracts once 1.20.0 is vendored (vendor/ still holds 1.18.0).
+// TODO(contracts 1.20.0): replace with the FLAG_KEYS constant from @kiorly/contracts once 1.20.0 is vendored (vendor/ still holds 1.18.0).
 export const DENTAL_MARKETPLACE_FLAG = 'dental.marketplace';
 export const DENTAL_CATEGORY = 'DENTAL';
 export const DENTAL_SPECIALTY = 'dentistry';

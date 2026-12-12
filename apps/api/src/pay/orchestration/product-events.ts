@@ -1,5 +1,5 @@
 /**
- * Product-facing payment events (WS2 product callbacks; contract events PaymentIntentStatusChanged and PaymentRefundStatusChanged of @kiorex/contracts 1.46+, by WS1).
+ * Product-facing payment events (WS2 product callbacks; contract events PaymentIntentStatusChanged and PaymentRefundStatusChanged of @kiorly/contracts 1.46+, by WS1).
  * Pure shaping: ids, states, integer minor amounts, the merchant reference and the product's own subject reference. Never a patient, card or clinical value.
  */
 export type IntentState = 'REQUIRES_METHOD' | 'REQUIRES_ACTION' | 'PROCESSING' | 'AUTHORIZED' | 'SUCCEEDED' | 'PARTIALLY_REFUNDED' | 'REFUNDED' | 'CANCELED' | 'FAILED' | 'UNKNOWN';

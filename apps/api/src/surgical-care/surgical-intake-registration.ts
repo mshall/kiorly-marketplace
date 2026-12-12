@@ -1,4 +1,4 @@
-import { hasField, type CompletenessRecordExtended, type RequirementField } from '@kiorex/patient-identity';
+import { hasField, type CompletenessRecordExtended, type RequirementField } from '@kiorly/patient-identity';
 
 /**
  * V4.3 sections 20-22: the fields a person must have on their own record before a surgical case is opened, checked with the shared registration rules.

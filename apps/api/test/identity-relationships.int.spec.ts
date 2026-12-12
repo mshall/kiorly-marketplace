@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { seedEligibility } from './surgical-registry-fixture';
 

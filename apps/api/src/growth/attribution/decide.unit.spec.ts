@@ -1,4 +1,4 @@
-import { computeAttributionInputsHash } from '@kiorex/contracts';
+import { computeAttributionInputsHash } from '@kiorly/contracts';
 import { decide, FirstTouchNotForCommissionError, type DecisionBooking, type DecisionPolicy, type DecisionTouch } from './decide';
 import { toDecisionPolicy } from './policy';
 import { GROWTH_DEFAULT_PAYLOADS } from '../config/growth-defaults';

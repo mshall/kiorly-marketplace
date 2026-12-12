@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { signKiorlyRequest, validateEvent } from '@kiorex/contracts';
+import { signKiorlyRequest, validateEvent } from '@kiorly/contracts';
 import { Prisma, Review } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { decryptField } from '../common/crypto';

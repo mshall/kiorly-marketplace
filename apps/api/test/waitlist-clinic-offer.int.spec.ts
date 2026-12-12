@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from './harness';
 
 /**

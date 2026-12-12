@@ -4,7 +4,7 @@ import { RealModeNotApprovedError } from '../common/providers/mode-guard';
 import { PspCircuitOpenError } from './psp-breaker';
 
 /**
- * Kiorly Pay WS2, mandate section 15: what a failed provider call or event means for money. Names match WS1's `@kiorex/pay-contract` 1.0.0 failure classes, so this file becomes a re-export
+ * Kiorly Pay WS2, mandate section 15: what a failed provider call or event means for money. Names match WS1's `@kiorly/pay-contract` 1.0.0 failure classes, so this file becomes a re-export
  * once WS1 publishes `classifyFailure`.
  *
  *  - DEFINITIVE: the provider refused the request before acting (bad request, bad credentials). Nothing happened at the provider.

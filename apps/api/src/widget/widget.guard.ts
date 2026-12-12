@@ -1,6 +1,6 @@
 import { DEFAULT_MARKET } from '../market/market-core-public';
 import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
-import { GROWTH_ERROR_STATUS } from '@kiorex/contracts';
+import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
 import { ApiError, forbidden } from '../common/errors';
 import { ipHashOf } from '../common/privacy-hash';
 import { FlagsService } from '../control-plane/control-plane-public';

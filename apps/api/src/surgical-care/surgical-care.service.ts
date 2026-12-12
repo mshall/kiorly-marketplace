@@ -8,7 +8,7 @@ import {
   surgicalTravel as travel,
   surgicalAiGuard as aiGuard,
   surgicalFinance as finance,
-} from '@kiorex/engines';
+} from '@kiorly/engines';
 import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';

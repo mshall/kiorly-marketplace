@@ -1,4 +1,4 @@
-import { createMockAdapters, MemoryAuditSink, NotificationService, MockChannelAdapter, type ChannelAdapter } from '@kiorex/contracts/notify';
+import { createMockAdapters, MemoryAuditSink, NotificationService, MockChannelAdapter, type ChannelAdapter } from '@kiorly/contracts/notify';
 import { HubChannelAdapter, InboxChannelAdapter, flattenBody } from '../messaging/messaging-public';
 import { createPlatformRegistry, outcomeOf, PlatformPreferenceStore } from './notification.layer';
 import { cfg } from '../common/config';

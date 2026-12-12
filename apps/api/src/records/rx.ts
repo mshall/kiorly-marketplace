@@ -1,4 +1,4 @@
-import { RX_AUDIENCE_ANY, buildRxToken, legacyRxToken as coreLegacyRxToken, parseRxToken, rxTokenValid as coreRxTokenValid, type ParsedRxToken, type RxPurpose, type RxTokenClaims } from '@kiorex/erx-core';
+import { RX_AUDIENCE_ANY, buildRxToken, legacyRxToken as coreLegacyRxToken, parseRxToken, rxTokenValid as coreRxTokenValid, type ParsedRxToken, type RxPurpose, type RxTokenClaims } from '@kiorly/erx-core';
 import { cfg } from '../common/config';
 import { unavailable } from '../common/errors';
 import { rxSecretProblem } from '../common/security';
@@ -17,7 +17,7 @@ import { rxSecretProblem } from '../common/security';
 export { RX_AUDIENCE_ANY, parseRxToken };
 export type { ParsedRxToken, RxPurpose, RxTokenClaims };
 
-/** The token format, MAC and parser live in `@kiorex/erx-core` (shared with the Clinic and Pharmacy); this file keeps the platform policy: fail-closed secret and default lifetimes. */
+/** The token format, MAC and parser live in `@kiorly/erx-core` (shared with the Clinic and Pharmacy); this file keeps the platform policy: fail-closed secret and default lifetimes. */
 function secret(): string {
   const p = rxSecretProblem();
   if (p) throw unavailable('RX_VERIFY_NOT_CONFIGURED', 'Prescription verification is not available'); // never issue or verify on a dev/placeholder secret outside local development

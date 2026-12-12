@@ -4,7 +4,7 @@ import type { ProductAcquisitionBlockOut } from '../growth/growth-ports-public';
 import { PartnerRegistry } from '../partners/partners-public';
 
 /**
- * Kiorly Lab integration API client (kiorex-contracts openapi/kiorly-lab.v1.openapi.json; KX-07 KLORD02, KLCRIT02/03). Same HMAC scheme;
+ * Kiorly Lab integration API client (kiorly-contracts openapi/kiorly-lab.v1.openapi.json; KX-07 KLORD02, KLCRIT02/03). Same HMAC scheme;
  * connection from the PartnerRegistry, path prefix `/api/v1/integration/v1`. The client key binds the lab tenant (no org header); the lab
  * (branch) is `labId`. Results return only as the LabResultReleased event (signed report version + secure link).
  *

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { encryptField } from '../src/common/crypto';
 import { HttpVerticalAdapter, VERTICAL_API_PATH } from '../src/verticals/verticals-http.adapter';

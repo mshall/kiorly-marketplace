@@ -2,7 +2,7 @@ import { createCtx, TestCtx } from './harness';
 import { WebhooksService } from '../src/webhooks/webhooks.service';
 import { ApiError } from '../src/common/errors';
 
-/** G-P1-05: inbound webhooks under the shared @kiorex/engines inbox runner: attempts, dead letter, scoped and audited replay. */
+/** G-P1-05: inbound webhooks under the shared @kiorly/engines inbox runner: attempts, dead letter, scoped and audited replay. */
 describe('G-P1-05 inbound inbox, dead letters and controlled replay', () => {
   let c: TestCtx; let svc: WebhooksService; let route: jest.SpyInstance;
   beforeAll(async () => { c = await createCtx(); svc = c.get(WebhooksService); });

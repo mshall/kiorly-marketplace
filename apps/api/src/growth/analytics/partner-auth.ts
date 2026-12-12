@@ -1,4 +1,4 @@
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
 import { cfg } from '../../common/config';
 import { ApiError } from '../../common/errors';

@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { aiOrchestration } from '@kiorex/engines';
+import { aiOrchestration } from '@kiorly/engines';
 import { AuthUser } from '../common/auth';
 import { conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';

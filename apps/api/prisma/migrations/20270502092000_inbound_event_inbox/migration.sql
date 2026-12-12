@@ -1,4 +1,4 @@
--- G-P1-05: durable inbox state for signed inbound webhooks (shared @kiorex/engines inboxRunner): attempts, dead letters, controlled replay. Additive.
+-- G-P1-05: durable inbox state for signed inbound webhooks (shared @kiorly/engines inboxRunner): attempts, dead letters, controlled replay. Additive.
 CREATE TABLE "InboundEventInbox" (
   "id" TEXT NOT NULL,
   "orgId" TEXT NOT NULL,

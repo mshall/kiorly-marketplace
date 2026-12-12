@@ -1,5 +1,5 @@
 import { appLinkBaseUrl, rxVerifyBaseUrl } from './hosts';
-import { PARTNER_DEV_DEFAULTS } from '@kiorex/contracts';
+import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { providerEnv } from './providers/env';
 import { isLocalDevEnv } from './security';
 
@@ -106,7 +106,7 @@ export const cfg = () => ({
   /**
    * Vertical partners (Kiorly Pharmacy / Lab): HMAC REST, same scheme as the marketplace client. The REAL source of truth is the
    * PartnerRegistration table (ops-configurable per partner); these env values are the fallback and the dev seed source. `*BaseUrl` is the
-   * partner HOST only (kiorex-contracts PARTNER_API_PATH is appended). Defaults = PARTNER_DEV_DEFAULTS; the secrets default to them in local development only (devOnly).
+   * partner HOST only (kiorly-contracts PARTNER_API_PATH is appended). Defaults = PARTNER_DEV_DEFAULTS; the secrets default to them in local development only (devOnly).
    */
   pharmacyBaseUrl: env('KIORLY_PHARMACY_BASE_URL', PARTNER_DEV_DEFAULTS.pharmacy.baseUrl),
   pharmacyClientKey: env('KIORLY_PHARMACY_CLIENT_KEY', PARTNER_DEV_DEFAULTS.pharmacy.clientKey),

@@ -1,4 +1,4 @@
-import { signControlPlaneRequest } from '@kiorex/contracts';
+import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { CommsService } from '../src/comms/comms-public';
 import { CommsAdminService } from '../src/comms/comms-admin.service';

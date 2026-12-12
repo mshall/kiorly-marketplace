@@ -1,4 +1,4 @@
-import { validateEvent } from '@kiorex/contracts';
+import { validateEvent } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { LinkRegistryService, signProviderLinkTouch, providerLinkTouchSecret } from '../src/growth/growth-public';
 

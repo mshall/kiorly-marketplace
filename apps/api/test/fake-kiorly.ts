@@ -1,5 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 
 type Mode = undefined | '409-identity' | '409' | 'timeout' | 'timeout-created' | '5xx' | '422-window' | '422-coverage';
 
@@ -342,7 +342,7 @@ export class FakeKiorly {
 }
 
 
-/** Event payloads (`data`) as the kiorex-contracts 1.5.0 schemas define them; tests pass these to `ctx.webhook(type, data)`. Never any address/phone. */
+/** Event payloads (`data`) as the kiorly-contracts 1.5.0 schemas define them; tests pass these to `ctx.webhook(type, data)`. Never any address/phone. */
 export const homeEvents = {
   assigned: (o: { bookingId: string; appointmentId?: string; clinicId?: string; name?: string; badge?: string; profession?: string }) => ({
     appointmentId: o.appointmentId ?? 'apt_1', clinicId: o.clinicId ?? 'cl_1', externalReference: o.bookingId, serviceLocation: 'HOME',

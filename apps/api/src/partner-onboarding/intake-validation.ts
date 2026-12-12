@@ -1,4 +1,4 @@
-import { INTAKE_NONCE_PATTERN } from '@kiorex/contracts';
+import { INTAKE_NONCE_PATTERN } from '@kiorly/contracts';
 import { badRequest } from '../common/errors';
 import { CONN_KINDS, needsHandshakeCreds, type ConnKind } from './steps';
 

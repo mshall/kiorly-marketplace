@@ -2,7 +2,7 @@
  * Guided WhatsApp / email onboarding copy for partner intake (ADR-101 via MessagingHub).
  * MOCK by default — never invents Meta template IDs as approved; uses internal template keys.
  */
-import { providerOnboarding } from '@kiorex/engines';
+import { providerOnboarding } from '@kiorly/engines';
 import type { ProviderPolicyAdvice } from './provider-policy-advice';
 
 export type GuidedLocale = 'en' | 'ar';

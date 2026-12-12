@@ -1,11 +1,11 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
-import { COMMS_PURPOSES, signControlPlaneRequest, validateCommunicationRequest, validateOptOutRequest, purposeOf, type CommsChannel } from '@kiorex/contracts';
-import { PhiGuard } from '@kiorex/contracts/notify';
+import { COMMS_PURPOSES, signControlPlaneRequest, validateCommunicationRequest, validateOptOutRequest, purposeOf, type CommsChannel } from '@kiorly/contracts';
+import { PhiGuard } from '@kiorly/contracts/notify';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
 import { ApiError } from '../common/errors';
-import { signWebhook } from '@kiorex/contracts';
+import { signWebhook } from '@kiorly/contracts';
 import { newId } from '../common/ids';
 import { addressHash } from '../common/privacy-hash';
 import { FlagsService } from '../control-plane/control-plane-public';

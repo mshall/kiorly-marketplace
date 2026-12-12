@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { readSurveyToken, signKiorlyRequest, verifySurveyToken, type SurveyClaims } from '@kiorex/contracts';
+import { readSurveyToken, signKiorlyRequest, verifySurveyToken, type SurveyClaims } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
 import { ApiError, badRequest, conflict, notFound } from '../common/errors';

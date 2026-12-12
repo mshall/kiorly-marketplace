@@ -1,4 +1,4 @@
-import { CAMPAIGN_TRANSITIONS } from '@kiorex/contracts';
+import { CAMPAIGN_TRANSITIONS } from '@kiorly/contracts';
 import { allPairs, evaluateTransition, isTerminal, nextStates, type CampaignStatus, type TransitionContext } from './campaign.state';
 
 const NOW = new Date('2027-01-10T10:00:00Z');

@@ -1,4 +1,4 @@
-import { ledger } from '@kiorex/engines/testkit';
+import { ledger } from '@kiorly/engines/testkit';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { OutboxService } from '../src/outbox/outbox-public';
 import { PayService } from '../src/pay/pay-public';

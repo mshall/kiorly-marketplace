@@ -1,6 +1,6 @@
 /**
  * SEO configuration beyond the contract keys (GRW-P1-F). These keys ride inside the same versioned `SEO` GrowthConfigVersion payload (maker-checker,
- * per market through MARKET scope). Until kiorex-contracts adds them to SEO.schema.json (additive, optional) the maker-checker write path of package K
+ * per market through MARKET scope). Until kiorly-contracts adds them to SEO.schema.json (additive, optional) the maker-checker write path of package K
  * rejects them (the schema has additionalProperties false); the READ path here already honours them and validates them on its own, so a bad value never
  * reaches a page. Defaults are PROPOSED_DEFAULT.
  */

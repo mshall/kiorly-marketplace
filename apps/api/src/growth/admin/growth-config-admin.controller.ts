@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { GROWTH_CONFIG_SCHEMAS, GROWTH_CONFIG_STATES, type GrowthConfigKind } from '@kiorex/contracts';
+import { GROWTH_CONFIG_SCHEMAS, GROWTH_CONFIG_STATES, type GrowthConfigKind } from '@kiorly/contracts';
 import { IsBoolean, IsDateString, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, Roles } from '../../common/auth';
 import { growthError } from '../growth-errors';

@@ -1,11 +1,11 @@
 import { Logger } from '@nestjs/common';
-import { providerHost, secretStore } from '@kiorex/engines';
+import { providerHost, secretStore } from '@kiorly/engines';
 import { outboundFetch } from '../common/outbound-http';
 import { boundStoreCredentials } from '../common/cloud-credentials';
 import { PSP_SECRETS, secretEnvSegment, type PspName } from './psp-config';
 
 /**
- * Kiorly Pay secret resolution on the shared cloud-neutral secret store (@kiorex/engines 0.11.1 `secretStore`; scenario J, G15; agreed with WS4 on 3 Dec 2026).
+ * Kiorly Pay secret resolution on the shared cloud-neutral secret store (@kiorly/engines 0.11.1 `secretStore`; scenario J, G15; agreed with WS4 on 3 Dec 2026).
  *
  * Reference policy for payment secrets (stricter than the engine):
  *  - `secret:/kiorex/<env>/<purpose>`  the store the DEPLOYMENT binds (SECRET_STORE = aws-sm | huawei-csms | local), environment-pinned by SECRET_ENVIRONMENT;

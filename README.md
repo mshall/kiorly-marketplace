@@ -54,7 +54,7 @@ Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fi
 - The API container runs as a non-root user (boot-tested locally and on kx-test: migrate on boot, live and ready probes, `node` uid 1000).
 - GitHub Actions in `.github/workflows` are pinned to commit SHAs (tag kept in a comment).
 - kx-test runs platform image `e81ec4f` (release `20261201T094240Z-e877a26b`, additive migration `dental_link`). Passport stays at `65305c1c`. Not deployed anywhere else.
-- Capability engines are shared through `@kiorex/engines` (see `kiorex-v2/kiorex-engines` and ADR-099); the platform repo does not consume the package yet.
+- Capability engines are shared through `@kiorly/engines` (see `kiorex-v2/kiorly-engines` and ADR-099); the platform repo does not consume the package yet.
 - Phase 0 readiness programme: `_docs/phase0` in the workspace (`FINAL_READINESS_REPORT.md`, `FINAL_ENGINE_SCORES.md`, `EXECUTION_CHECKPOINT.md`).
 
 ## Documentation

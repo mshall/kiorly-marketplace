@@ -1,4 +1,4 @@
-import { CAMPAIGN_CHANNELS } from '@kiorex/contracts';
+import { CAMPAIGN_CHANNELS } from '@kiorly/contracts';
 import { addDays, daysBetween, localDay } from './market-day';
 import { COUNTS_AGAINST_CEILING, type CampaignStatus } from './campaign.state';
 

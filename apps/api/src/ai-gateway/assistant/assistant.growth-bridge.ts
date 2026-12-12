@@ -1,4 +1,4 @@
-import { FLAGS } from '@kiorex/contracts';
+import { FLAGS } from '@kiorly/contracts';
 
 /**
  * The assistant needs three things from the growth module (the ACTIVE ASSISTANT_POLICY, the link-token key and its own two flag keys). The growth barrel must NOT be imported at load time from here: it

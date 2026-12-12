@@ -11,7 +11,7 @@ import { KiorlyClient } from '../src/kiorly/kiorly-public';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
-import { signControlPlaneRequest, signWebhook } from '@kiorex/contracts';
+import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
 

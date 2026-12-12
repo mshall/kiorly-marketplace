@@ -1,5 +1,5 @@
 import { checklist, consultantRegistry, CONSULTANT_AGENT, FixtureConsultantModel, looksLikeInjection, TOOLS, validateToolCall, type ConsultantContext } from './consultant';
-import { aiOrchestration } from '@kiorex/engines';
+import { aiOrchestration } from '@kiorly/engines';
 
 /** OB-35: the consultant's pure parts. Checklist order, a closed and validated tool catalogue, no approval tool, E42 authorisation, injection screening. */
 describe('onboarding consultant (pure)', () => {

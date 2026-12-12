@@ -2,7 +2,7 @@ import { DEFAULT_MARKET } from '../market/market-core-public';
 import { Body, Controller, Get, HttpCode, Post, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
-import { GROWTH_ERROR_STATUS } from '@kiorex/contracts';
+import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
 import { OpsOnly, Public } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { ipHashOf } from '../common/privacy-hash';

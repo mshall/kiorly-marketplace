@@ -1,6 +1,6 @@
 import { siteCanonicalHost } from '../../common/hosts';
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { type CampaignState } from '@kiorex/contracts';
+import { type CampaignState } from '@kiorly/contracts';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { OutboxService } from '../../outbox/outbox-public';
 import { Prisma, type GrowthCampaign } from '../../prisma/generated/client';

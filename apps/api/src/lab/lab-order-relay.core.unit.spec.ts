@@ -7,7 +7,7 @@ describe('lab order relay core', () => {
     expect(rootOf('lo_1:v3')).toBe('lo_1'); expect(rootOf('lo_1')).toBe('lo_1');
   });
   it('issued data for a Kiorex-issued order validates against the contract and keeps the verified prescriber', () => {
-    const { validateEvent } = require('@kiorex/contracts');
+    const { validateEvent } = require('@kiorly/contracts');
     const d = issuedDataFor(o, 'kxlo1.token');
     expect(d.labOrderId).toBe('kx_lord_abc123:v2');
     expect(d.patientRef).toBe('sub_1');

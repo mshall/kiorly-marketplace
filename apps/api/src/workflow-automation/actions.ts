@@ -1,4 +1,4 @@
-import { automationPolicy, automationStudio } from '@kiorex/engines';
+import { automationPolicy, automationStudio } from '@kiorly/engines';
 type DomainAction = automationPolicy.DomainAction;
 
 /** The marketplace's first executable action: an internal ops task. R2, so it needs a named approval; undo is "cancel the task". It touches no patient data and calls no network. */

@@ -7,7 +7,7 @@ import { fawryChargeBody, fawryCheckoutUrl, fawryRefundBody, fawryStatusUrl, par
 import { paymobAuth, paymobCaptureBody, paymobInquiryBody, paymobIntentionBody, paymobRefundBody, paymobTransactionIdFromInquiry, paymobVoidBody, parsePaymobCallback, parsePaymobInquiry, parsePaymobIntention, verifyPaymobHmac } from '../common/providers/vendors/paymob';
 import { parseStripeEvent, parseStripeSession, parseStripeStatus, stripeAuth, stripeCaptureForm, stripeCheckoutForm, stripeRefundForm, verifyStripeSignature } from '../common/providers/vendors/stripe';
 import { enabledPsps as _e, PSP_VENDOR_MODE as _v, vendorPspProblems as _p } from '../common/providers/problems';
-import { readyWalletMethods, walletConfigFromEnv } from '@kiorex/pay-contract';
+import { readyWalletMethods, walletConfigFromEnv } from '@kiorly/pay-contract';
 import { PSP_CAPS, PSP_DEFAULTS, type PspName, type PspSettings } from './psp-config';
 import { HttpPspAdapter } from './psp-http';
 import type { PspAdapter, PspCapabilities, PspCheckoutInput, PspStatus, PspWebhookEvent } from './psp-types';
@@ -133,7 +133,7 @@ export class CardGatewayPspAdapter extends HttpPspAdapter {
   constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('card', paymentMapping, fetchImpl, () => cardGatewayEnv(env), s, pepperOf(env)); }
 }
 
-/** Kiorex Pay as a provider: the reference implementation of the neutral gateway contract (payment.mapping.ts), reached with its own URL / key / webhook secret. The Clinic consumes the same contract through @kiorex/pay-contract. */
+/** Kiorex Pay as a provider: the reference implementation of the neutral gateway contract (payment.mapping.ts), reached with its own URL / key / webhook secret. The Clinic consumes the same contract through @kiorly/pay-contract. */
 export const kiorlyPayEnv = (env: Env = process.env): ProviderEnv => ({ ...providerEnv('PAYMENT', {}), mode: 'real', provider: 'gateway', apiUrl: (env.KIOREXPAY_API_URL ?? '').trim().replace(/\/+$/, ''), apiKey: env.KIOREXPAY_API_KEY ?? '', webhookSecret: env.KIOREXPAY_WEBHOOK_SECRET ?? '' });
 export class KiorlyPayPspAdapter extends HttpPspAdapter {
   constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('kiorex_pay', paymentMapping, fetchImpl, () => kiorlyPayEnv(env), s, pepperOf(env)); }

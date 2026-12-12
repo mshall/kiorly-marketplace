@@ -1,5 +1,5 @@
 import { createConnection } from 'node:net';
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import { outboundFetch } from '../common/outbound-http';
 
 const { ProviderCallError } = providers;

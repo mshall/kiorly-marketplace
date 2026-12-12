@@ -78,7 +78,7 @@ All dev routes are 404 when `NODE_ENV=production`, and when the kind is real.
 
 `src/common/providers/providers.unit.spec.ts` (fake HTTP server: retry, backoff, idempotency, timeout, error mapping, HMAC, fail-fast) and `test/providers.int.spec.ts` (real-mode messaging and payment wiring through the API against a fake vendor, signed webhooks, replay, dev routes disabled).
 
-## 7. Notification layer (`@kiorex/contracts/notify`, contracts 1.7.0)
+## 7. Notification layer (`@kiorly/contracts/notify`, contracts 1.7.0)
 
 Every engagement message (booking, reminder, review invite, home-visit, pharmacy and lab notices) is now sent through the shared `NotificationService` instead of calling the hub directly. The layer decides consent, opt-out, quiet hours, address, PHI safety and the per-channel body; the hub below it is unchanged and still owns the `MessageLog` row, the mock/real choice per kind (`<KIND>_MODE`) and the vendor mapping files in `common/providers/`.
 
@@ -95,11 +95,11 @@ EngagementService.deliver()  ->  NotificationService.dispatch(intent: one channe
 * **New safety:** an undeclared template param is dropped before dispatch (callers historically passed extras); a PHI pattern (national id, MRN, lab value, diagnosis word, prescription) in an SMS, push or WhatsApp body fails that message as `PHI_BLOCKED:<code>`; email and in-app are not scanned. Nothing PHI is logged: the audit line is `<type> <channel> <status> <reason>`.
 * **Inbox:** the in-app inbox already existed (`Message` rows with channel `INAPP`, `GET /inbox`, read receipts), so no table or migration was added. It is a first-class layer channel and `inbox()` renders through the registry.
 * **Webhooks:** `MessagingHub.handleStatusWebhook` keeps its URLs, signature check and idempotence, and now normalizes vendor words with `normalizeVendorStatus` and applies them with `mergeStatus` (forward-only). `HubChannelAdapter.parseWebhook` / `verify` expose the same mapping to the layer.
-* **Not yet used here:** multi-channel routing and receipt-timeout fallback (`tick()`): the engagement queue keeps one `Message` row per channel, so each dispatch is single-channel. Turning on severity routes needs a persistent `DispatchStore` (a table) and is a later step, see `kiorex-contracts/docs/NOTIFICATION_LAYER.md`.
+* **Not yet used here:** multi-channel routing and receipt-timeout fallback (`tick()`): the engagement queue keeps one `Message` row per channel, so each dispatch is single-channel. Turning on severity routes needs a persistent `DispatchStore` (a table) and is a later step, see `kiorly-contracts/docs/NOTIFICATION_LAYER.md`.
 * **Adding a notification:** add the copy to `engagement/templates.ts` (`NotifyKind`); it is registered automatically with its placeholders as the only allowed params.
 * **Tests:** `engagement/notification.layer.unit.spec.ts`; the existing `messaging`, `engagement`, `providers`, `whatsapp-booking` integration suites exercise it end to end.
 
-Full design: [kiorex-contracts/docs/NOTIFICATION_LAYER.md](../../kiorex-contracts/docs/NOTIFICATION_LAYER.md).
+Full design: [kiorly-contracts/docs/NOTIFICATION_LAYER.md](../../kiorly-contracts/docs/NOTIFICATION_LAYER.md).
 
 Go-live steps and the exact secrets: **Provider go-live checklist** in [../DEMO_DATA.md](../DEMO_DATA.md).
 
@@ -127,7 +127,7 @@ Founder decision 23 Nov 2026: video-call cost must be the minimum, so Kiorex use
 - `VIDEO_MODE=clinic-p2p`: the Clinic owns the call. Kiorex never creates rooms/tokens (the dormant session endpoints answer `409 CLINIC_OWNS_CALL`); it stores `telehealth {sessionId, joinUrl, opensAt?, closesAt?}` from the booking confirmation/event and shows "Join video visit". Any other `VIDEO_MODE` value (including the removed `real`) refuses to boot. `VIDEO_API_KEY`, `VIDEO_DOMAIN`, `VIDEO_PROVIDER`, `VIDEO_API_URL` no longer exist.
 - **Cost model:** the only thing that costs money is TURN relay traffic for calls that cannot connect directly (strict NAT / corporate networks). Cloudflare Realtime TURN includes the first 1000 GB per month free; STUN is free; most calls are direct and use no relay. Cloudflare TURN credentials are issued by the **Clinic** backend, so Kiorex holds no key. The Cloudflare account/key is a Clinic NEEDS_HUMAN item (the only video item in the go-live checklist).
 - Patient surfaces: web (new tab to the Clinic page) and the Expo app (in-app WebView, `react-native-webview`, with camera/microphone permission handling: iOS `NSCameraUsageDescription` / `NSMicrophoneUsageDescription` + `allowsInlineMediaPlayback`; Android `CAMERA` / `RECORD_AUDIO` requested up front and mapped by the WebView `onPermissionRequest`).
-- Events: Kiorex applies `telehealth.session.created|link_regenerated|rescheduled|started|ended|missed|cancelled|converted` and ignores any other `telehealth.*` type; the join URL is a bearer token and is redacted from the webhook receipt store. The contract schemas are not yet published in `kiorex-contracts`; the code follows `_docs/telehealth/TELEHEALTH_PLAN.md` and is written to tolerate extra or missing fields.
+- Events: Kiorex applies `telehealth.session.created|link_regenerated|rescheduled|started|ended|missed|cancelled|converted` and ignores any other `telehealth.*` type; the join URL is a bearer token and is redacted from the webhook receipt store. The contract schemas are not yet published in `kiorly-contracts`; the code follows `_docs/telehealth/TELEHEALTH_PLAN.md` and is written to tolerate extra or missing fields.
 
 Environment checks live in `common/providers/env.ts` (messaging) and `common/providers/problems.ts` (payment, video, maps, AI); `verifyProviderStartup()` runs both before the server listens and `providerStatus()` feeds `/health/ready` + `/health/providers`. The full variable / secret / console checklist is "Provider go-live checklist" in [NEEDS_HUMAN.md](NEEDS_HUMAN.md).
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { growthCanonicalJson, GROWTH_EVENT_NAMES } from '@kiorex/contracts';
+import { growthCanonicalJson, GROWTH_EVENT_NAMES } from '@kiorly/contracts';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { PrismaService } from '../../prisma/prisma.service';
 import { growthError } from '../growth-errors';

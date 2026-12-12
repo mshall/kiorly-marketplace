@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CommsAuditChain } from './comms-audit';
-import { COMMS_OPS_REGISTERED_PURPOSES, COMMS_PURPOSES, COMMS_VARIABLE_TYPES, templateOfKey } from '@kiorex/contracts';
-import { PhiGuard } from '@kiorex/contracts/notify';
+import { COMMS_OPS_REGISTERED_PURPOSES, COMMS_PURPOSES, COMMS_VARIABLE_TYPES, templateOfKey } from '@kiorly/contracts';
+import { PhiGuard } from '@kiorly/contracts/notify';
 import { ApiError } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { cfg } from '../common/config';

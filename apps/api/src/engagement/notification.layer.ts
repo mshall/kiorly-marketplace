@@ -3,8 +3,8 @@ import { marketOffsetMinutes, marketZone } from '../common/market-time';
 import {
   DEFAULT_ROUTING, MemoryDispatchStore, NotificationService, simpleTemplate, TemplateRegistry,
   type AuditRecord, type AuditSink, type ChannelPreference, type DispatchState, type PreferenceStore, type Purpose, type TemplateDefinition,
-} from '@kiorex/contracts/notify';
-import type { Channel } from '@kiorex/contracts/notify';
+} from '@kiorly/contracts/notify';
+import type { Channel } from '@kiorly/contracts/notify';
 import { cfg } from '../common/config';
 import { HubChannelAdapter, InboxChannelAdapter, type MessagingHub } from '../messaging/messaging-public';
 import { messageClassOf, type NotifyKind, render, TEMPLATES } from './templates';

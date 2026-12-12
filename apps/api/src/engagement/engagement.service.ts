@@ -32,7 +32,7 @@ export function humanizeTimes(params: Record<string, unknown>, locale: string, z
 @Injectable()
 export class EngagementService implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
-  /** Every channel send goes through the shared notification layer (@kiorex/contracts/notify); the hub stays the transport + MessageLog. */
+  /** Every channel send goes through the shared notification layer (@kiorly/contracts/notify); the hub stays the transport + MessageLog. */
   private readonly notifier: ReturnType<typeof createPlatformNotifier>;
   // forwardRef: the lifecycle package (growth) imports this module and the patient module imports growth, so the three patient classes may be mid-load when this class is defined
   constructor(private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, private readonly hub: MessagingHub, @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, private readonly flags: FlagsService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService) {

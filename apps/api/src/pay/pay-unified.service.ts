@@ -2,7 +2,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import {
   DEFAULT_FRAUD_CONFIG, assessAttempt, clampFraudConfig, clampMatchConfig, clampRouting, matchSignal, orderProviders, qrPlan, readLink, redeemLink, reportCsv, reportPdfLatin, rollup, rollupTable, signLink,
   type LinkRefusal, type MatchTarget, type PayAttempt, type PayContext, type RollupLevel, type RollupRow,
-} from '@kiorex/pay-contract';
+} from '@kiorly/pay-contract';
 import { cfg } from '../common/config';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';

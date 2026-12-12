@@ -41,7 +41,7 @@ model WebhookReceipt {
   processedAt DateTime?
 }
 
-/// G-P1-05: inbox state of a signed inbound webhook under the shared inbox runner (@kiorex/engines inboxRunner). orgId is the SENDER scope
+/// G-P1-05: inbox state of a signed inbound webhook under the shared inbox runner (@kiorly/engines inboxRunner). orgId is the SENDER scope
 /// (`kiorly`, `pharmacy:<registration>`, `lab:<registration>`, `radiology:<registration>`): a replay names it and touches nothing else.
 /// payloadEnc is the full envelope, AES-GCM encrypted (it may carry clinical values); it is never returned by an API.
 model InboundEventInbox {
@@ -533,7 +533,7 @@ model PaymentIntent {
   method               String?
   idempotencyKey       String?   @unique
   requestHash          String?
-  /// WS2 (mandate section 24): the standard checkout action the product renders (redirect, mobile_sdk_init, qr, cash_reference, bank_transfer, auth_challenge, pending); contract shape of @kiorex/pay-contract CheckoutAction. Never a card number.
+  /// WS2 (mandate section 24): the standard checkout action the product renders (redirect, mobile_sdk_init, qr, cash_reference, bank_transfer, auth_challenge, pending); contract shape of @kiorly/pay-contract CheckoutAction. Never a card number.
   nextAction           Json?
 
   refunds  Refund[]
@@ -732,7 +732,7 @@ model PayMatchSignal {
   @@index([targetId])
 }
 
-/// A signed, expiring, single-use, amount-locked payment link (invoice, home visit, front desk, SaaS invoice). The token is HMAC-signed (@kiorex/pay-contract); `usedAt` is claimed with one atomic UPDATE.
+/// A signed, expiring, single-use, amount-locked payment link (invoice, home visit, front desk, SaaS invoice). The token is HMAC-signed (@kiorly/pay-contract); `usedAt` is claimed with one atomic UPDATE.
 model PayLinkIssue {
   id              String    @id // lnk_<id> (also the claim id inside the token)
   context         String // CLINIC_INVOICE | HOME_VISIT | FRONT_DESK | SAAS_INVOICE | ORDER | OTHER
@@ -1532,7 +1532,7 @@ model TeleSession {
 }
 
 /// Vertical partner (Kiorly Pharmacy / Kiorly Lab) registration: base URL host, HMAC client credentials and the per-partner webhook
-/// secret (kiorex-contracts 1.4.0). Secrets are AES-GCM encrypted (FIELD_ENCRYPTION_KEY). Dev defaults are seeded; env is the fallback.
+/// secret (kiorly-contracts 1.4.0). Secrets are AES-GCM encrypted (FIELD_ENCRYPTION_KEY). Dev defaults are seeded; env is the fallback.
 model PartnerRegistration {
   id                String   @id // e.g. pr_pharmacy_dev
   kind              String // PHARMACY | LAB | LAB_NURSE (second Lab registration with the KIORLY_NURSE client source, KNLAB01)
@@ -1815,7 +1815,7 @@ model PolicySetting {
 
 /// A standalone Kiorly organisation (Clinic, Nurse, Pharmacy, Lab) asking to join the Kiorex marketplace. PHI-free by construction:
 /// `readiness` holds counts and booleans only, never names of patients or documents. `secretsEnc` is wiped once the PartnerRegistry holds the credentials.
-/// OB-09 (4 Dec 2026): a provider application driven by the @kiorex/engines onboarding workflow. `record` is the engine's OnboardingRecord; `revision`
+/// OB-09 (4 Dec 2026): a provider application driven by the @kiorly/engines onboarding workflow. `record` is the engine's OnboardingRecord; `revision`
 /// mirrors record.revision for compare-and-set saves; `verticalsKey` (sorted verticals) with a partial unique index keeps one OPEN application per
 /// organisation, market and vertical set (concurrent submissions never create duplicates).
 model ProviderApplication {
@@ -2126,7 +2126,7 @@ model GrowthAttributionDecision {
   @@index([supersedesId])
 }
 
-/// Canonical funnel event (names in @kiorex/contracts GROWTH_EVENT_NAMES). props is allow-listed and PHI-guarded by the service; specialty and provider ids never land here.
+/// Canonical funnel event (names in @kiorly/contracts GROWTH_EVENT_NAMES). props is allow-listed and PHI-guarded by the service; specialty and provider ids never land here.
 model GrowthEvent {
   id         String   @id @default(cuid())
   market     String   @default("EG")
@@ -4820,7 +4820,7 @@ model ImagingBooking {
   @@index([referralId])
 }
 
-// ───────────────────────── Kiorex Digital Health Passport (kxhp1; @kiorex/patient-identity) ─────────────────────────
+// ───────────────────────── Kiorex Digital Health Passport (kxhp1; @kiorly/patient-identity) ─────────────────────────
 // Tokens carry NO demographics. These tables hold ids, closed codes and field NAMES only: never a name, phone, date of birth or national id.
 
 /// One issued kxhp1 token (single use, short lived). The signed token itself is never stored, only its jti.
@@ -7557,7 +7557,7 @@ model RaCaseCost {
   @@unique([orgRef, caseId, kind, sourceRef])
 }
 
-/// Business Action Center item (lifecycle from @kiorex/engines businessMetrics). Completing is not value: only a verified measurement is.
+/// Business Action Center item (lifecycle from @kiorly/engines businessMetrics). Completing is not value: only a verified measurement is.
 model RaAction {
   id            String    @id @default(cuid())
   orgRef        String
