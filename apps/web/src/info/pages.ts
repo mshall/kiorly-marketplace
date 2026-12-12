@@ -36,7 +36,8 @@ export const INFO_PAGES: readonly InfoPageDef[] = [
   { slug: "complaints", icon: MessageSquareWarning, trust: true, related: ["support", "refunds"] },
   { slug: "refunds", icon: Undo2, trust: true, related: ["terms", "complaints"] },
   { slug: "data-access", icon: FolderLock, trust: true, related: ["privacy", "support"] },
-  { slug: "status", icon: Signal, trust: true, related: ["support", "contact"] },
+  { slug: "status", icon: Signal, trust: true, related: ["trust", "support", "contact"] },
+  { slug: "trust", icon: ShieldCheck, trust: true, related: ["privacy", "data-access", "status", "support"] },
 ];
 
 export type InfoSlug = (typeof INFO_PAGES)[number]["slug"];

@@ -66,10 +66,13 @@ export function AppLayout() {
   const signedIn = status === "signedIn";
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [pathname]); // new screen starts at the top (booking flow lands on the confirmation moment)
+  // pages that carry their own closed-market message or are the sign-in form itself: no second strip, no repeated sign-in / join buttons
+  const entryPage = pathname === "/signin" || pathname === "/join";
+  const ownNotice = entryPage || (pathname === "/" && !signedIn);
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-60 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">{t("nav.skip")}</a>
-      <MarketNotLiveBanner />
+      {!ownNotice && <MarketNotLiveBanner />}
       <OfflineBanner />
       {/* The six-link nav plus sign out only fit from 1024 px in English (they overflowed 768 to 907 px signed in); below that the bottom tab bar carries the same destinations and Account carries sign out. */}
       <header className="sticky top-0 z-40 border-b bg-card/85 backdrop-blur-md kx-hairline">
@@ -89,7 +92,7 @@ export function AppLayout() {
             {signedIn && <NotificationBell />}
             <LanguageSwitcher />
             <ThemeToggle className="shrink-0" />
-            {status !== "loading" && (signedIn ? (
+            {status !== "loading" && !(entryPage && !signedIn) && (signedIn ? (
               <Button variant="outline" size="sm" className="hidden lg:inline-flex" onClick={() => void logout()}><LogOut className="rtl-flip" aria-hidden="true" />{t("nav.signOut")}</Button>
             ) : (
               <>
@@ -113,13 +116,13 @@ export function AppLayout() {
             <div className="space-y-3"><Logo height={56} /><p>{t("footer.tagline")}</p><p>{t("footer.emergency")}</p></div>
             <nav aria-label={t("lp.footer.product")} className="flex flex-col items-start">
               <Link to="/search" className="inline-flex min-h-11 items-center hover:underline">{t("nav.search")}</Link>
-              <Link to="/services" className="inline-flex min-h-11 items-center hover:underline">{t("nav.services")}</Link>
-              {!signedIn && <Link to="/join" className="inline-flex min-h-11 items-center hover:underline">{t("lp.nav.joinUs")}</Link>}
+              <Link to={signedIn ? "/services" : "/discover"} className="inline-flex min-h-11 items-center hover:underline">{t("nav.services")}</Link>
+              {!signedIn && !entryPage && <Link to="/join" className="inline-flex min-h-11 items-center hover:underline">{t("lp.nav.joinUs")}</Link>}
               <a href={kiorlyJoinUrl(pageI18n.language)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-providers">{t("lp.footer.providers")}<span className="sr-only"> ({t("lp.kiorly.external")})</span></a>
             </nav>
             <nav aria-label={t("lp.footer.legal")} className="flex flex-col items-start">
               <Link to="/preferences" className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-preferences">{t("consent.banner.preferences")}</Link>
-              {(["privacy", "terms", "support", "complaints", "refunds", "data-access", "status"] as const).map((s) => (
+              {(["trust", "privacy", "terms", "support", "complaints", "refunds", "data-access", "status"] as const).map((s) => (
                 <Link key={s} to={`/${s}`} className="inline-flex min-h-11 items-center hover:underline" data-testid={`footer-${s}`}>{t(`lp.footer.pages.${s}`)}</Link>
               ))}
             </nav>

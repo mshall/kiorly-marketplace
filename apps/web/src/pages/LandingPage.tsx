@@ -25,6 +25,7 @@ import { Scene } from "@/components/landing/Scene";
 import { HeroSearch } from "@/components/landing/HeroSearch";
 import { HeroJourney, HeroNearby, useHomeVariant, useNearbySlots } from "@/components/landing/HeroVariants";
 import { useMarkets } from "@/api/services";
+import { PrelaunchPanel } from "@/components/search/PrelaunchPanel";
 import { useMarket } from "@/components/MarketSelector";
 import { useReveal } from "@/hooks/useReveal";
 import { cn } from "@/lib/utils";
@@ -91,21 +92,14 @@ export default function LandingPage() {
         <div className="grid items-center gap-6 pb-10 pt-3 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-16 lg:pt-8">
           <div className="min-w-0 space-y-5 sm:space-y-7">
             <div className="kx-rise-soft space-y-3 sm:space-y-5" style={{ ["--i" as string]: 0 }}>
-              {known && (
-                <p
-                  className={cn(
-                    "inline-flex max-w-xl items-start gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm",
-                    live ? "border-success/35 bg-success-soft/90" : "border-border bg-card/80",
-                  )}
-                  data-testid="hero-status"
-                >
-                  <span
-                    className={cn("mt-1 h-2 w-2 shrink-0 rounded-full sm:mt-1.5", live ? "animate-pulse bg-success motion-reduce:animate-none" : "bg-muted-foreground")}
-                    aria-hidden="true"
-                  />
-                  {live ? t("lp.hero.badgeLive") : t("lp.hero.badgeSoon")}
+              {/* One status line, never two: live shows the badge; closed leads with the launch notification (the global strip is not drawn on this page) */}
+              {known && live && (
+                <p className="inline-flex max-w-xl items-start gap-2 rounded-lg border border-success/35 bg-success-soft/90 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm" data-testid="hero-status">
+                  <span className="mt-1 h-2 w-2 shrink-0 animate-pulse rounded-full bg-success motion-reduce:animate-none sm:mt-1.5" aria-hidden="true" />
+                  {t("lp.hero.badgeLive")}
                 </p>
               )}
+              {known && !live && <div className="max-w-xl" data-testid="hero-launch-notice"><PrelaunchPanel variant="inline" /></div>}
               <h1 id="hero-title" className="kx-lp-display max-w-[16ch] text-balance text-[2rem] leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
                 {t("lp.hero.title")}
               </h1>
@@ -116,18 +110,6 @@ export default function LandingPage() {
               <HeroSearch />
             </div>
 
-            <p className="kx-rise-soft flex flex-wrap items-center gap-x-6 text-sm" style={{ ["--i" as string]: 2 }}>
-              <Link to="/join" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline underline-offset-4" data-testid="hero-join">
-                {t("lp.hero.joinUs")}
-                <ArrowRight className="rtl-flip h-4 w-4" aria-hidden="true" />
-              </Link>
-              <span className="text-muted-foreground">
-                {t("lp.hero.haveAccount")}{" "}
-                <Link to="/signin" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-signin">
-                  {t("lp.hero.signIn")}
-                </Link>
-              </span>
-            </p>
             <p className="text-sm text-muted-foreground">
               {t("lp.business.ask")}{" "}
               <a href={kiorlyBusinessUrl(i18n.language)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
