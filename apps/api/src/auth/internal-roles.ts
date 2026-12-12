@@ -53,7 +53,7 @@ const CAMPAIGNS_READ: readonly AllowRoute[] = [g('admin/growth/campaigns'), g('a
 const REVIEW_QUESTIONS: readonly AllowRoute[] = [g('admin/feedback/config/:type'), { m: 'PUT', path: 'admin/feedback/config/:type' }];
 const LEADS_READ: readonly AllowRoute[] = [g('admin/leads'), g('admin/leads/summary'), g('admin/leads/:id'), g('admin/partner-leads'), g('admin/partner-leads/funnel')];
 const SEAL_VERIFY: readonly AllowRoute[] = [g('admin/audit-integrity/verify'), g('admin/comms/audit/verify')];
-const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
+const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), p('admin/internal/staff/:id/reassign'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
 const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup')];
 const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify')];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */
