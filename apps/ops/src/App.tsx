@@ -49,10 +49,17 @@ const ReconciliationPage = lazy(() => import("@/pages/ReconciliationPage")); // 
 const CommissionsPage = lazy(() => import("@/pages/CommissionsPage")); // COM-1
 const CommissionPolicyPage = lazy(() => import("@/pages/CommissionPolicyPage")); // COM-3
 const HomeGatePage = lazy(() => import("@/pages/HomeGatePage"));
+const AvailabilityPage = lazy(() => import("@/pages/AvailabilityPage"));
 const FlagsPage = lazy(() => import("@/pages/FlagsPage"));
 const ResolutionPage = lazy(() => import("@/pages/ResolutionPage")); // V4.2 Customer Resolution Center
 const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
 const StaffPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.StaffPage })));
+const ControlCenterExecutivePage = lazy(() => import("@/pages/ControlCenterExecutivePage"));
+const ControlCenterMigrationPage = lazy(() => import("@/pages/ControlCenterMigrationPage"));
+const ControlCenterQueuesPage = lazy(() => import("@/pages/ControlCenterQueuesPage"));
+const ControlCenterApprovalsInboxPage = lazy(() => import("@/pages/ControlCenterApprovalsInboxPage"));
+const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdminSearchPage"));
+const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -152,6 +159,12 @@ export function AppRoutes() {
         <Route element={<RequireOps><EditionGate><OpsLayout /></EditionGate></RequireOps>}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="home" element={<RoleHomePage />} />
+          <Route path="executive" element={<ControlCenterExecutivePage />} />
+          <Route path="queues" element={<ControlCenterQueuesPage />} />
+          <Route path="control-center/migration" element={<ControlCenterMigrationPage />} />
+          <Route path="control-center/approvals" element={<ControlCenterApprovalsInboxPage />} />
+          <Route path="control-center/search" element={<ControlCenterAdminSearchPage />} />
+          <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />
@@ -186,6 +199,7 @@ export function AppRoutes() {
             <Route path="enterprise" element={<PopsEnterpriseList />} /><Route path="enterprise/:id" element={<PopsEnterprise />} />
           </Route>
           <Route path="home-gate" element={<HomeGatePage />} />
+          <Route path="availability" element={<AvailabilityPage />} />
           <Route path="flags" element={<FlagsPage />} />
           <Route path="onboarding" element={<OnboardingPage />} />
           <Route path="staff" element={<StaffPage />} />

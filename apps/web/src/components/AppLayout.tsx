@@ -80,7 +80,7 @@ export function AppLayout() {
             <NavLink to="/search" className={navCls}>{t("nav.search")}</NavLink>
             {signedIn && <NavLink to="/appointments" className={navCls}>{t("nav.appointments")}</NavLink>}
             <NavLink to={signedIn ? "/services" : "/discover"} className={navCls}>{t("nav.services")}</NavLink>
-            {!signedIn && status !== "loading" && <a href={kiorlyBusinessUrl(pageI18n.language)} target="_blank" rel="noopener noreferrer" className={navCls({ isActive: false })} data-testid="nav-providers">{t("lp.nav.providers")}<span className="sr-only"> ({t("lp.kiorly.external")})</span></a>}
+            {!signedIn && status !== "loading" && <a href={kiorlyBusinessUrl(pageI18n.language)} className={navCls({ isActive: false })} data-testid="nav-providers">{t("lp.nav.providers")}<span className="sr-only"> ({t("lp.kiorly.external")})</span></a>}
             {signedIn && <NavLink to="/records" className={navCls}>{t("nav.records")}</NavLink>}
             {signedIn && <NavLink to="/account" className={navCls}>{t("nav.account")}</NavLink>}
           </nav>
@@ -115,7 +115,7 @@ export function AppLayout() {
               <Link to="/search" className="inline-flex min-h-11 items-center hover:underline">{t("nav.search")}</Link>
               <Link to="/services" className="inline-flex min-h-11 items-center hover:underline">{t("nav.services")}</Link>
               {!signedIn && <Link to="/join" className="inline-flex min-h-11 items-center hover:underline">{t("lp.nav.joinUs")}</Link>}
-              <a href={kiorlyJoinUrl(pageI18n.language)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-providers">{t("lp.footer.providers")}<span className="sr-only"> ({t("lp.kiorly.external")})</span></a>
+              <a href={kiorlyJoinUrl(pageI18n.language)} className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-providers">{t("lp.footer.providers")}<span className="sr-only"> ({t("lp.kiorly.external")})</span></a>
             </nav>
             <nav aria-label={t("lp.footer.legal")} className="flex flex-col items-start">
               <Link to="/preferences" className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-preferences">{t("consent.banner.preferences")}</Link>

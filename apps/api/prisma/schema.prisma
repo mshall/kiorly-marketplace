@@ -7986,6 +7986,9 @@ model LaunchInterest {
   withdrawToken String    @unique
   withdrawnAt   DateTime?
   notifiedAt    DateTime?
+  /// Marketing consent is a separate, optional tick: the one-off "we are open" notice is transactional and needs only the consent above.
+  marketingConsentedAt DateTime?
+  marketingConsentText String?
   createdAt     DateTime  @default(now())
 
   @@unique([market, service, kind, contactHash])

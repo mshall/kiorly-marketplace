@@ -7,32 +7,56 @@ Founder request, 3 Dec 2026: every internal department of Kiorly and Kiorly has 
 ## Matrix (generated; do not edit by hand)
 
 <!-- role-matrix:start -->
-| Role | Brand | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |
-|---|---|---|---|---|---|---|
-| `super_admin` | kiorex | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `ops_admin` | kiorex | operations | no | no | operations | 0 |
-| `finance` | kiorex | finance | no | yes | finance | 0 |
-| `support` | kiorex | support | no | no | support | 0 |
-| `growth_admin` | kiorex | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketing | yes | no | marketing | 32 |
-| `pricing_publisher` | kiorex | marketing | yes | no | marketing | 11 |
-| `sales` | kiorex | sales | yes | no | sales | 10 |
-| `legal` | kiorex | legal | yes | yes | legal | 6 |
-| `hr` | kiorex | hr | yes | yes | hr, access-review | 8 |
-| `identity_provider_steward` | kiorex | operations | yes | no |  | 36 |
-| `identity_org_steward` | kiorex | operations | yes | no |  | 36 |
-| `identity_workforce_steward` | kiorex | operations | yes | no |  | 36 |
-| `kiorly_admin` | kiorly | operations | yes | no | operations | 3 |
-| `kiorly_ops` | kiorly | operations | yes | no | operations | 3 |
-| `kiorly_marketing` | kiorly | marketing | yes | no | marketing | 17 |
-| `kiorly_sales` | kiorly | sales | yes | no | sales | 8 |
-| `kiorly_finance` | kiorly | finance | yes | yes | finance | 5 |
-| `kiorly_legal` | kiorly | legal | yes | yes | legal | 4 |
-| `kiorly_hr` | kiorly | hr | yes | yes | hr, access-review | 8 |
-| `kiorly_support` | kiorly | support | yes | no | support | 4 |
+| Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |
+|---|---|---|---|---|---|---|---|
+| `platform_owner` | kiorex | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `super_admin` | kiorex | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `marketplace_super_admin` | kiorex | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `business_super_admin` | kiorly | business | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `ops_admin` | kiorex | marketplace | operations | no | no | operations | 0 |
+| `finance` | kiorex | global | finance | no | yes | finance | 0 |
+| `support` | kiorex | marketplace | support | no | no | support | 0 |
+| `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 32 |
+| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 11 |
+| `sales` | kiorex | marketplace | sales | yes | no | sales | 10 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 6 |
+| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 8 |
+| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 36 |
+| `identity_org_steward` | kiorex | global | operations | yes | no |  | 36 |
+| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 36 |
+| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 3 |
+| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 3 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 17 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 8 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 5 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 4 |
+| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 8 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 4 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.
+
+## Control Center scopes
+
+Each role has a productScope of global, marketplace, or business. platform_owner (and legacy super_admin) is break-glass across workspaces. marketplace_super_admin and business_super_admin are product tops. API routes tagged in control-center-workspaces.ts return 403 FORBIDDEN_WORKSPACE on cross-scope access. See Docs/CONTROL_CENTER.md.
+
+## Flag console ownership
+
+<!-- flag-console:begin -->
+| Flag product | Owning console | Super who may change it | Workspace |
+|---|---|---|---|
+| `kiorex` | Marketplace | `marketplace_super_admin` / `platform_owner` | Marketplace |
+| `kiorex-account` | Marketplace | `marketplace_super_admin` / `platform_owner` | Marketplace |
+| `kiorly-clinic` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-dental` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-lab` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-nurse` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-pharmacy` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-radiology` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+<!-- flag-console:end -->
+
+Cross-console mutations return `403 FORBIDDEN_CONSOLE_SCOPE`. Flag/gate admin routes are workspace-untagged; ownership is this console filter.
 
 ## Rules
 

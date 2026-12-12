@@ -13,8 +13,10 @@ import { detectEmergency, EMERGENCY_GUIDANCE, isSpecialtyCode, mapSymptomToSpeci
 import { DENTAL_CATEGORY, DENTAL_LABELS, DENTAL_MARKETPLACE_FLAG, DENTAL_SPECIALTY, isDentalCategory } from './dental-category';
 import { CARE_TYPES, CareType, careTypeOf, mapProviderDto, normalizeDistrict, ServiceLocation } from './provider-mapper';
 
+/** Sub-specialty filter value: a closed lowercase token shape, so no free text reaches the query (the projection stores the tokens as sent by the clinic app). */
+const canonicalSubSpecialty = (v: string) => v.trim().toLowerCase().replace(/[^a-z0-9_ -]/g, '').slice(0, 60);
 export interface SearchParams {
-  q?: string; specialty?: string; governorate?: string; area?: string; minFee?: number; maxFee?: number; gender?: string; language?: string; minRating?: number;
+  q?: string; specialty?: string; subSpecialty?: string; governorate?: string; area?: string; minFee?: number; maxFee?: number; gender?: string; language?: string; minRating?: number;
   acceptsDeposit?: boolean; nextAvailable?: 'today' | 'tomorrow' | 'week'; sort?: 'earliest' | 'distance' | 'rating' | 'fee'; lat?: number; lng?: number; maxDistanceKm?: number; page?: number; pageSize?: number;
   /** Rev 2.3 (KXMDS01/02): care type category, visit location filter and the patient's district (home search). */
   careType?: string; serviceLocation?: string; district?: string; profession?: string;
@@ -378,6 +380,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
       const specs = mapped.length ? Prisma.sql`OR p.specialty IN (${Prisma.join(mapped)})` : Prisma.empty;
       where.push(Prisma.sql`((${like}) OR similarity(p."searchText", ${n}) > 0.25 ${specs})`);
     }
+    if (q.subSpecialty) where.push(Prisma.sql`EXISTS (SELECT 1 FROM unnest(p."subSpecialties") s WHERE lower(s) = ${canonicalSubSpecialty(q.subSpecialty)})`);
     if (q.governorate) where.push(Prisma.sql`lower(p.governorate) = ${q.governorate.toLowerCase()}`);
     if (q.area) where.push(Prisma.sql`lower(p.area) = ${q.area.toLowerCase()}`);
     if (q.minFee !== undefined) where.push(Prisma.sql`p."maxFeeMinor" >= ${Math.round(q.minFee * 100)}`);

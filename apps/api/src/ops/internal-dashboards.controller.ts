@@ -1,13 +1,13 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp, SUPER_ADMIN_ROLES } from '../common/auth';
 import { InternalDashboardsService } from './internal-dashboards.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
 /** Every internal role reaches `me` and its own dashboards (scoped roles through their allow-list, auth/internal-roles.ts); the service decides which dashboard. */
-const ANY_INTERNAL = ['super_admin', 'ops_admin', 'finance', 'support', 'growth_admin'];
-const HR = ['super_admin']; // hr / kiorly_hr reach these through their allow-lists (deny by default)
+const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin'];
+const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their allow-lists (deny by default)
 
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -24,6 +24,12 @@ export class InternalDashboardsController {
   @Roles(...HR) @Get('staff') @ApiOkResponse(ARR) @ApiOperation({ summary: 'Internal staff directory of one brand (HR, super admin)' })
   staff(@CurrentUser() u: AuthUser, @Query('brand') brand: string) { return this.svc.listStaff(u, brand); }
 
+  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/migration-preview') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate)' })
+  migrationPreview(@CurrentUser() u: AuthUser) { return this.svc.controlCenterMigrationPreview(u); }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin') @Get('control-center/approvals-inbox') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited)' })
+  approvalsInbox(@CurrentUser() u: AuthUser) { return this.svc.approvalsInbox(u); }
+
   @Roles(...HR) @Post('staff') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role)' })
   onboard(@CurrentUser() u: AuthUser, @Body() body: Record<string, any>) { return this.svc.onboard(u, body); }
 
@@ -36,9 +42,9 @@ export class InternalDashboardsController {
   @Roles(...HR) @StepUp() @Post('access-reviews') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Attest an access review (snapshot of role holders and findings; fresh MFA step-up)' })
   attest(@CurrentUser() u: AuthUser, @Body() body: Record<string, any>) { return this.svc.attestReview(u, body); }
 
-  @Roles('super_admin') @StepUp() @Post('legal/seal-verify') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Legal: verify the audit-log seal chain (fresh MFA step-up; audited)' })
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('legal/seal-verify') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Legal: verify the audit-log seal chain (fresh MFA step-up; audited)' })
   sealVerify(@CurrentUser() u: AuthUser) { return this.svc.sealVerify(u); }
 
-  @Roles('super_admin', 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
+  @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 }

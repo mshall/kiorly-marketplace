@@ -130,7 +130,7 @@ export default function LandingPage() {
             </p>
             <p className="text-sm text-muted-foreground">
               {t("lp.business.ask")}{" "}
-              <a href={kiorlyBusinessUrl(i18n.language)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
+              <a href={kiorlyBusinessUrl(i18n.language)} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
                 {t("lp.business.link")}<span className="sr-only"> ({t("lp.kiorly.external")})</span>
               </a>
             </p>
@@ -309,8 +309,6 @@ export default function LandingPage() {
             </p>
             <a
               href={kiorlyJoinUrl(i18n.language)}
-              target="_blank"
-              rel="noopener noreferrer"
               className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 w-full whitespace-normal py-3 text-center")}
               data-testid="landing-providers"
             >

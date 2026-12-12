@@ -5,9 +5,12 @@ export const ROLES_KEY = 'kx:roles';
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 /** Any-of role requirement (kx_roles claim). */
 export const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
-export const OPS_ROLES = ['ops_admin', 'super_admin'];
+/** Ops readers: department ops + Control Center supers (workspace gate still applies). */
+export const OPS_ROLES = ['ops_admin', 'super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin'];
 export const OpsOnly = () => Roles(...OPS_ROLES);
-export const SuperAdminOnly = () => Roles('super_admin');
+/** Privileged writes: legacy super_admin plus Control Center supers (API workspace tag enforces isolation). */
+export const SUPER_ADMIN_ROLES = ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin'];
+export const SuperAdminOnly = () => Roles(...SUPER_ADMIN_ROLES);
 /** KA-10 step-up: the route needs a token with acr=urn:kiorex:acr:mfa and auth_time within STEP_UP_MAX_AGE_S (401 STEP_UP_REQUIRED otherwise). */
 export const STEP_UP_KEY = 'kx:step-up';
 export const STEP_UP_ACR = 'urn:kiorex:acr:mfa';
