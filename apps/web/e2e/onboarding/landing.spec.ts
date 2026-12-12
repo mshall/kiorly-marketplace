@@ -19,7 +19,7 @@ test("entry points: Sign in, Join us, Find care and the provider path; nothing j
   await expect(page.getByTestId("join-us")).toBeVisible();
   const providers = page.getByTestId("landing-providers");
   await expect(providers).toHaveAttribute("href", /#join$/);
-  await expect(providers).toHaveAttribute("rel", /noopener/);
+  await expect(providers).not.toHaveAttribute("target", "_blank"); // same tab
   await page.getByTestId("sign-in").click();
   await expect(page).toHaveURL(/\/signin$/);
   await expect(page.getByTestId("entry-continue")).toBeVisible();
