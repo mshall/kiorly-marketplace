@@ -23,6 +23,7 @@ export class FeedbackReviewBody {
   @IsOptional() @IsIn(['ar', 'en']) locale?: 'ar' | 'en';
 }
 export class FeedbackCheckBody { @IsString() @MaxLength(1000) comment!: string }
+export class ReviewAppealBody { @IsOptional() @IsIn(['NOT_OFFENSIVE', 'EDIT_CHANGED_MEANING', 'OTHER']) reason?: string }
 export class FeedbackReportBody { @IsIn(['OFFENSIVE', 'PERSONAL_DATA', 'FAKE', 'NOT_A_PATIENT', 'OTHER']) reason!: string }
 export class FeedbackDecideBody {
   @IsIn(['APPROVE', 'HIDE', 'MASK']) action!: 'APPROVE' | 'HIDE' | 'MASK';
@@ -59,6 +60,8 @@ export class FeedbackController {
     const s = await this.svc.kiorexService(u.sub, kindOf(kind), id);
     return this.svc.submit(s, b, { name: await this.nameOf(u.sub, b.locale) });
   }
+  @Post('reviews/:id/appeal') @HttpCode(200) @ApiOperation({ summary: 'Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED' }) @ApiOkResponse(OBJ)
+  appeal(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ReviewAppealBody) { return this.svc.appeal(u.sub, id, b.reason ?? 'OTHER'); }
   @Get('me') @ApiOperation({ summary: 'My reviews' }) @ApiOkResponse(OBJ)
   mine(@CurrentUser() u: AuthUser) { return this.svc.mine(u.sub); }
 

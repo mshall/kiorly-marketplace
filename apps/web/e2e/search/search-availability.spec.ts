@@ -139,4 +139,28 @@ test.describe("T01 search availability (real browser)", () => {
     await page.getByTestId("apply-filters").click();
     await expect.poll(() => seen.some((u) => u.includes("governorate=Giza") && u.includes("minFee=200") && u.includes("subSpecialty=retina"))).toBe(true);
   });
+
+  test("recent searches are off until chosen, local, and clearable; suggestions come from the closed catalogue", async ({ page }) => {
+    await mock(page, { live: true, items: [] });
+    await page.goto("/ar/search");
+    await expect(page.getByTestId("recent-optin")).not.toBeChecked();
+    await expect(page.locator("#kx-search-suggestions option").first()).toBeAttached();
+    await page.getByTestId("search-input").fill("د. نادية"); await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent"))).toBeNull(); // off: nothing stored
+    await page.getByTestId("recent-optin").check();
+    await page.getByTestId("search-input").fill("د. هالة"); await page.keyboard.press("Enter");
+    await expect(page.getByTestId("recent-searches")).toContainText("د. هالة");
+    await page.getByTestId("recent-clear").click();
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent"))).toBeNull();
+    await page.getByTestId("recent-optin").uncheck();
+    expect(await page.evaluate(() => window.localStorage.getItem("kx.recent.on"))).toBeNull();
+  });
+
+  test("the card carries review provenance and only the operational figures that passed the rules", async ({ page }) => {
+    await mock(page, { live: true, items: [{ ...ITEM, reviews: { verifiedCount: 31 }, signals: { periodDays: 90, computedAt: "2027-01-01T00:00:00Z", signals: [{ key: "confirmation_speed", value: 600, unit: "seconds", denominator: 40, suppressed: false }, { key: "slot_accuracy", value: null, unit: "percent", denominator: 3, suppressed: true }] } }] });
+    await page.goto("/ar/search");
+    const box = page.getByTestId("card-signals");
+    await expect(box).toBeVisible(); await expect(box).toContainText("31"); await expect(box).toContainText("10");
+    expect(await box.innerText()).not.toMatch(/الموعد متاحًا/);
+  });
 });

@@ -91,5 +91,16 @@
     "Cairo": "Cairo",
     "Giza": "Giza",
     "Alexandria": "Alexandria"
-  }
+  },
+  "cardReviews": "{{count}} verified reviews after completed visits",
+  "cardConfirm": "Usually confirms within {{minutes}} min",
+  "cardCancel": "{{pct}}% of confirmed bookings were cancelled by the facility",
+  "cardSlot": "{{pct}}% of requests found the slot available",
+  "cardNote": "Operational figures observed by Kiorly over the last {{days}} days (updated {{date}}). Not a medical rating. The facility can dispute them.",
+  "recentTitle": "Recent searches",
+  "recentOptIn": "Remember my recent searches on this device",
+  "recentClear": "Clear",
+  "suggestPlaceholder": "Suggestions",
+  "chooseArea": "Choose your area manually",
+  "chooseAreaAny": "Choose an area"
 }

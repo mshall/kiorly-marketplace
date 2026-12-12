@@ -33,10 +33,10 @@ export class AvailabilityPublicController {
 
   @Public() @Get('availability/decision') @Header('Cache-Control', 'no-store') @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'The one availability decision for a market (a market): state, bookingOpen, whether a provider count may be shown, the one public notice and the one local action' })
-  async decision(@Query('market') market = 'EG', @Query('careType') careType?: string, @Query('district') district?: string) {
+  async decision(@Query('market') market = 'EG', @Query('careType') careType?: string, @Query('district') district?: string, @Query('homeVisit') homeVisit?: string) {
     const ct = careType && /^[A-Z_]{3,20}$/.test(careType) ? careType : undefined; // closed shape; anything else is ignored
     const d = district && /^[A-Za-z0-9 _-]{2,40}$/.test(district) ? district : undefined;
-    return this.svc.publicDecision(market, { careType: ct, district: d });
+    return this.svc.publicDecision(market, { careType: ct, district: d, homeVisit: homeVisit === 'true' });
   }
 
   @Public() @Post('launch-interest') @HttpCode(201) @ApiOkResponse(OBJ)

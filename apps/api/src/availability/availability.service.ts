@@ -18,6 +18,8 @@ export interface DecideOptions {
   careTypeEnabled?: boolean; districtCovered?: boolean; userEligible?: boolean; forTransaction?: boolean; at?: Date;
   /** Raw facts the service resolves itself, so every channel feeds the same inputs: care type code, home district, and whether a deposit is required. */
   careType?: string; district?: string; depositRequired?: boolean;
+  /** Coverage is checked only for an at-home request; a clinic visit uses the district only to find the policy scope. */
+  homeVisit?: boolean;
 }
 const CARE_FLAG: Record<string, string> = { PHYSIOTHERAPY: 'kiorex.category.physiotherapy', HOME_NURSING: 'kiorex.category.nursing' };
 
@@ -45,13 +47,18 @@ export class AvailabilityService {
     const cc = market.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(cc)) throw badRequest('INVALID_MARKET', 'market must be a two-letter country code');
     const at = o.at ?? new Date();
-    const [policy, marketLive, marketplaceEnabled] = await Promise.all([
+    const dKey = o.district ? o.district.trim().toLowerCase().replace(/[\s_]+/g, '-').toUpperCase() : null; // same slug form as common/district
+    const [marketPolicy, districtPolicy, marketLive, marketplaceEnabled] = await Promise.all([
       this.history(cc).then((h) => inForce(h, at)),
+      dKey && /^[A-Z0-9_-]{2,40}$/.test(dKey) ? this.history(`${cc}:${dKey}`).then((h) => inForce(h, at)) : Promise.resolve(null),
       this.markets.isLive(cc).catch(() => undefined),
       this.flags.isEnabled('kiorex.marketplace', { market: cc }).catch(() => undefined),
     ]);
+    // One district can be opened (or paused) on its own while the market stays in prelaunch: a district version of the policy (scope "EG:MAADI") overrides the market's for people in that district.
+    // It can never open a market whose own switch is off (marketLive stays authoritative in the decision).
+    const policy = districtPolicy ?? marketPolicy;
     const facts = await this.facts(cc, o);
-    return decideAvailability({ mode: policy?.mode ?? defaultMode(marketLive), paused: !!policy?.paused, marketLive, marketplaceEnabled, userEligible: o.userEligible, forTransaction: o.forTransaction, ...facts });
+    return decideAvailability({ mode: policy?.mode ?? defaultMode(marketLive), paused: !!(districtPolicy?.paused || marketPolicy?.paused), marketLive, marketplaceEnabled, userEligible: o.userEligible, forTransaction: o.forTransaction, ...facts });
   }
 
   /** Care category, supply, district coverage and payment readiness: resolved here so search, booking, mobile, SEO and provider channels all feed the same inputs. Only asked when the caller names them. */
@@ -63,7 +70,7 @@ export class AvailabilityService {
     if (o.careType) {
       const where = { status: 'LIVE', market: cc, careType: o.careType } as const;
       inventoryAvailable = (await this.prisma.provider.count({ where, take: 1 } as never).catch(() => 1)) > 0;
-      if (o.district && districtCovered === undefined) districtCovered = (await this.prisma.provider.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
+      if (o.homeVisit && o.district && districtCovered === undefined) districtCovered = (await this.prisma.provider.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
     }
     const paymentsReady = o.depositRequired ? await this.flags.isEnabled('kiorex.pay_deposits', { market: cc }).catch(() => undefined) : undefined;
     return { careTypeEnabled, inventoryAvailable, districtCovered, paymentsReady };
@@ -87,8 +94,16 @@ export class AvailabilityService {
     const cc = market.trim().toUpperCase();
     const h = await this.history(cc);
     const now = new Date();
-    const decision = await this.decide(cc, { at: now });
-    return { market: cc, decision, inForce: inForce(h, now), upcoming: upcoming(h, now), history: [...h].reverse(), asOf: now.toISOString() };
+    const [scopeMarket, scopeDistrict] = cc.split(':');
+    const decision = await this.decide(scopeMarket!, { at: now, ...(scopeDistrict ? { district: scopeDistrict } : {}) });
+    const paymentsOn = await this.flags.isEnabled('kiorex.pay_deposits', { market: scopeMarket! }).catch(() => undefined);
+    // Three separate answers, so a blocked capability says which one is blocked and why. Independent software access (clinic tools) never depends on marketplace acquisition.
+    const capabilities = [
+      { key: 'product_access', ready: true, reasons: [] as string[], note: 'Independent software access for clinics does not depend on marketplace acquisition' },
+      { key: 'marketplace_availability', ready: decision.bookingOpen, reasons: decision.reasons, note: 'New patient bookings through the marketplace' },
+      { key: 'payment_readiness', ready: paymentsOn === true, reasons: paymentsOn === true ? [] : [paymentsOn === undefined ? 'PAYMENT_FLAG_UNKNOWN' : 'DEPOSITS_OFF'], note: 'Deposits and online payment; bookings without a deposit are unaffected' },
+    ];
+    return { market: cc, decision, capabilities, inForce: inForce(h, now), upcoming: upcoming(h, now), history: [...h].reverse(), asOf: now.toISOString() };
   }
 
   async preview(market: string, at: Date) { return this.decide(market, { at }); }

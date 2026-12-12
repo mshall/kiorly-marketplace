@@ -25750,6 +25750,48 @@
         ]
       }
     },
+    "/api/v1/feedback/reviews/{id}/appeal": {
+      "post": {
+        "operationId": "FeedbackController_appeal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAppealBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
     "/api/v1/feedback/me": {
       "get": {
         "operationId": "FeedbackController_mine",
@@ -37440,6 +37482,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "homeVisit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -37885,6 +37935,90 @@
           }
         },
         "summary": "Draft the end of a pause; a different super administrator approves it",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_open",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited.",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute/resolve": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_resolve",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a dispute; the figures show again if the sample is sufficient",
         "tags": [
           "ops"
         ]
@@ -68259,6 +68393,19 @@
           "overall"
         ]
       },
+      "ReviewAppealBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "NOT_OFFENSIVE",
+              "EDIT_CHANGED_MEANING",
+              "OTHER"
+            ]
+          }
+        }
+      },
       "FeedbackCheckBody": {
         "type": "object",
         "properties": {
@@ -73454,6 +73601,19 @@
         },
         "required": [
           "note"
+        ]
+      },
+      "SignalsReasonBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "WhatsappInboundBody": {
