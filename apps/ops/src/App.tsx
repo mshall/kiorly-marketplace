@@ -56,6 +56,7 @@ const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
 const StaffPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.StaffPage })));
 const ControlCenterExecutivePage = lazy(() => import("@/pages/ControlCenterExecutivePage"));
 const ControlCenterMigrationPage = lazy(() => import("@/pages/ControlCenterMigrationPage"));
+const ControlCenterQueuesPage = lazy(() => import("@/pages/ControlCenterQueuesPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -156,6 +157,7 @@ export function AppRoutes() {
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="home" element={<RoleHomePage />} />
           <Route path="executive" element={<ControlCenterExecutivePage />} />
+          <Route path="queues" element={<ControlCenterQueuesPage />} />
           <Route path="control-center/migration" element={<ControlCenterMigrationPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />

@@ -52,6 +52,7 @@ export const PAY_CONTROL: readonly string[] = [...SUPERS, "ops_admin", "finance"
 const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/home", ALL],
   ["/executive", ALL],
+  ["/queues", ALL],
   ["/control-center/migration", SUPERS],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],
   // internal back office (internal-roles.ts): HR directory and access review per brand, masked support lookup, SEO settings (owned by the SEO settings work)
