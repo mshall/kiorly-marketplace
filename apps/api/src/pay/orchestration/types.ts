@@ -4,7 +4,7 @@
  * The provider registry, provider accounts, merchants, legal entities, country payment profiles, routing policy and scoped overrides live in ONE versioned control-plane document
  * (growth-config kind PAY_CONTROL_PLANE, GLOBAL scope), so every change goes through the existing maker-checker engine (draft, submit, second-person approval, effective date,
  * diff, rollback as a new version, propagation monitor). Runtime facts (attempts, routing decisions, kill switches) are database rows that reference the document version.
- * Names follow WS1's `@kiorex/pay-contract` 1.0.0 so the types become re-exports when it is published.
+ * Names follow WS1's `@kiorly/pay-contract` 1.0.0 so the types become re-exports when it is published.
  */
 
 export const LIFECYCLE_STATES = ['REGISTERED', 'CONFIGURED', 'SANDBOX_PENDING', 'SANDBOX_VERIFIED', 'CERTIFIED', 'APPROVED', 'ACTIVE', 'DEGRADED', 'SUSPENDED', 'DRAINING', 'DISABLED', 'RETIRED'] as const;

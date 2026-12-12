@@ -1,4 +1,4 @@
-import type { providerOnboarding, providerOnboardingWorkflow } from '@kiorex/engines';
+import type { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
 export type UnitKind = 'BRANCH' | 'PROFESSIONAL' | 'ORGANISATION';

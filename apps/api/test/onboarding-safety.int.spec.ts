@@ -1,4 +1,4 @@
-import { newIntakeNonce, signIntakeRequest } from '@kiorex/contracts';
+import { newIntakeNonce, signIntakeRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { resetIntakeLimits } from '../src/partner-onboarding/partner-onboarding.service';
 

@@ -269,7 +269,7 @@ END $$;
 -- Integrity: CHECK constraints (named, added once) and the partial unique index Prisma cannot model
 -- ─────────────────────────────────────────────────────────────────────────────────────────────
 
--- Immutable helper for the widget origin allow-list: exact https origins only, no wildcard, no path (mirrors @kiorex/contracts WIDGET_ORIGIN_PATTERN).
+-- Immutable helper for the widget origin allow-list: exact https origins only, no wildcard, no path (mirrors @kiorly/contracts WIDGET_ORIGIN_PATTERN).
 CREATE OR REPLACE FUNCTION growth_origins_valid(origins text[]) RETURNS boolean
 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
   SELECT coalesce(bool_and(o ~ '^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$' AND length(o) <= 255), true)

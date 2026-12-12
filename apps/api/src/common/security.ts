@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { PARTNER_DEV_DEFAULTS } from '@kiorex/contracts';
+import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 
 /**
  * Process-wide HTTP hardening (pentest 2026-11, _docs/security/PENTEST_2026-11_REPORT.md). Pure functions over env so they are unit-testable.

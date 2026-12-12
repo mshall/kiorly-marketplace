@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, seedProvider, TestCtx } from './harness';
 import { GrowthEventsService, GrowthRevenueService, GrowthRollupService, GrowthMetricsService, parseFilters, VISITOR_STREAM_METRICS } from '../src/growth/growth-public';
 import { seedBooking, DAY } from './growth-helpers';

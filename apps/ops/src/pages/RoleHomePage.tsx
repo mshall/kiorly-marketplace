@@ -15,7 +15,11 @@ const KiorlyDashboard = lazy(() => import("./dashboards/KiorlyDashboard"));
 const InternalDashboard = lazy(() => import("./dashboards/InternalDashboard"));
 
 /** Roles that had a dashboard before the department dashboards (3 Dec 2026): it stays their first tab ("overview"). */
-const LEGACY: readonly string[] = ["super_admin", "ops_admin", "finance", "growth_admin", "kiorly_admin", "kiorly_ops"];
+const LEGACY: readonly string[] = [
+  "platform_owner", "super_admin", "marketplace_super_admin", "business_super_admin",
+  "ops_admin", "finance", "growth_admin", "kiorly_admin", "kiorly_ops",
+];
+const BOTH_BRANDS: readonly string[] = ["platform_owner", "super_admin"];
 
 /** Home of the console: every role lands on its OWN dashboard (ADR-062). A person who holds several roles sees the first and can switch with ?role=. */
 export default function RoleHomePage() {
@@ -40,10 +44,11 @@ export default function RoleHomePage() {
 /** Every role lands on its own dashboard; a role with several (HR: directory and access review; super admin: every department of both brands) switches with ?dash=&brand=. */
 function DepartmentTabs({ role }: { role: ConsoleRole }) {
   const { t } = useTranslation(); const [sp] = useSearchParams();
-  const brands: Brand[] = role === "super_admin" ? ["kiorex", "kiorly"] : [ROLE_BRAND[role] as Brand];
+  const brands: Brand[] = BOTH_BRANDS.includes(role) ? ["kiorex", "kiorly"] : [ROLE_BRAND[role] as Brand];
   const tabs = [...(LEGACY.includes(role) ? [{ id: "overview", key: "overview", brand: brands[0] }] : []), ...brands.flatMap((b) => (DASHBOARDS_BY_ROLE[role] ?? []).map((k) => ({ id: `${b}:${k}`, key: k, brand: b })))];
   const want = sp.get("dash") && sp.get("brand") ? `${sp.get("brand")}:${sp.get("dash")}` : null;
   const cur = tabs.find((x) => x.id === want) ?? tabs[0];
+  const showBrandChip = BOTH_BRANDS.includes(role) || role === "marketplace_super_admin" || role === "business_super_admin";
   return (
     <>
       {tabs.length > 1 && (
@@ -51,7 +56,7 @@ function DepartmentTabs({ role }: { role: ConsoleRole }) {
           {tabs.map((x) => (
             <Link key={x.id} to={x.id === "overview" ? `/home?role=${role}` : `/home?role=${role}&dash=${x.key}&brand=${x.brand}`} aria-current={x.id === cur.id ? "page" : undefined} data-testid={`dash-tab-${x.id}`}
               className={cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm", x.id === cur.id ? "border-primary bg-primary/10 font-semibold text-primary" : "hover:bg-accent")}>
-              {x.id === "overview" ? t("internal.overview") : t(`internal.dashboards.${x.key}`)}{role === "super_admin" && x.id !== "overview" && <span className="rounded bg-muted px-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">{x.brand === "kiorly" ? "Kiorly" : "Kiorly"}</span>}
+              {x.id === "overview" ? t("internal.overview") : t(`internal.dashboards.${x.key}`)}{showBrandChip && x.id !== "overview" && <span className="rounded bg-muted px-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">{x.brand === "kiorly" ? "Business" : "Marketplace"}</span>}
             </Link>
           ))}
         </nav>
@@ -63,7 +68,12 @@ function DepartmentTabs({ role }: { role: ConsoleRole }) {
 
 function Dashboard({ role }: { role: ConsoleRole }) {
   switch (role) {
-    case "super_admin": return <SuperAdminDashboard />;
+    case "platform_owner":
+    case "super_admin":
+    case "marketplace_super_admin":
+      return <SuperAdminDashboard />;
+    case "business_super_admin":
+      return <KiorlyDashboard admin />;
     case "ops_admin": return <OpsAdminDashboard />;
     case "finance": return <FinanceDashboard />;
     case "growth_admin": return <GrowthDashboard />;

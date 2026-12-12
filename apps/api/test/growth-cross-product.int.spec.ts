@@ -1,4 +1,4 @@
-import { validateAcquisitionBlock } from '@kiorex/contracts';
+import { validateAcquisitionBlock } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';

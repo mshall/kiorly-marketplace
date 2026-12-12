@@ -242,7 +242,7 @@ export class VerticalsService {
   }
 
   // ── N04 family view ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  async invite(ownerSub: string, b: { phone: string; days: number }) {
+  async invite(ownerSub: string, b: { phone: string; days: number; scopes?: string[] }) {
     const phone = b.phone.replace(/[\s-]/g, '');
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw badRequest('INVALID_PHONE', 'Use the international format, for example +201001234567');
     if (!Number.isInteger(b.days) || b.days < 1 || b.days > FAMILY_MAX_DAYS) throw badRequest('INVALID_DAYS', `Between 1 and ${FAMILY_MAX_DAYS} days`);
@@ -251,7 +251,7 @@ export class VerticalsService {
     const masked = `${phone.slice(0, 4)}****${phone.slice(-2)}`;
     if (!member || member.sub === ownerSub) return { status: 'INVITED', memberPhoneMasked: masked };
     const open = await this.prisma.careFamilyGrant.findFirst({ where: { ownerSub, memberSub: member.sub, status: { in: ['PENDING', 'ACTIVE'] } } });
-    if (!open) await this.prisma.careFamilyGrant.create({ data: { id: newId('kx_cf_'), ownerSub, memberSub: member.sub, memberPhoneMasked: masked, scope: 'VIEW', status: 'PENDING', expiresAt: new Date(Date.now() + b.days * 86_400_000) } });
+    if (!open) await this.prisma.careFamilyGrant.create({ data: { id: newId('kx_cf_'), ownerSub, memberSub: member.sub, memberPhoneMasked: masked, scope: 'VIEW', scopes: [...new Set(b.scopes ?? [])], status: 'PENDING', expiresAt: new Date(Date.now() + b.days * 86_400_000) } });
     return { status: 'INVITED', memberPhoneMasked: masked };
   }
   async grants(sub: string) {

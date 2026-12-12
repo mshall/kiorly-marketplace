@@ -1,4 +1,4 @@
-import { providers } from '@kiorex/engines';
+import { providers } from '@kiorly/engines';
 import type { ProviderEnv } from './env';
 
 export type ProviderErrorCode =

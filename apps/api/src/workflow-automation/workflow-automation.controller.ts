@@ -13,7 +13,7 @@ class ReviewBody { @IsString() @MaxLength(32) role!: string }
 class MoveBody { @IsIn(['VALIDATED', 'TESTED', 'PENDING_APPROVAL', 'PUBLISHED', 'ACTIVE', 'PAUSED', 'RETIRED', 'DRAFT']) to!: string }
 class SwitchBody { @IsIn(['global', 'tenant', 'workflow']) scope!: 'global' | 'tenant' | 'workflow'; @IsOptional() @IsString() @Matches(/^[A-Za-z0-9:_.-]{1,64}$/) ref?: string; @IsBoolean() paused!: boolean }
 
-/** Automation control surface for the Kiorly operations console: Studio (template lifecycle), Platform Automation Center, per-organisation centre, runs. Writes are flag-gated (kiorex.workflow_automation, OFF). */
+/** Automation control surface for the Kiorly operations console: Studio (template lifecycle), Platform Automation Center, per-organisation centre, runs. Writes are flag-gated (kiorly.workflow_automation, OFF). */
 @ApiTags('workflow automation')
 @Controller('admin/automation')
 export class WorkflowAutomationController {

@@ -2,7 +2,7 @@
 // the accepted+frozen quotation comes from the database, the contracted fee only from a signed contract/commission
 // config (none exists for surgical cases yet → UNKNOWN), and collected amounts only from posted ledger facts
 // (surgical payments do not yet post case-scoped ledger entries → UNKNOWN, never 0).
-import { surgicalFinance as finance, surgicalPackage as pkg } from '@kiorex/engines';
+import { surgicalFinance as finance, surgicalPackage as pkg } from '@kiorly/engines';
 import { conflict } from '../common/errors';
 
 export interface QuotationRow {

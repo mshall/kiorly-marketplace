@@ -7,7 +7,7 @@ import {
   type EmpiMergeLineage,
   type EmpiPersistence,
   type EmpiProviderLocalMapping,
-} from '@kiorex/patient-identity';
+} from '@kiorly/patient-identity';
 import { Prisma } from '../prisma/generated/client';
 
 /** The slice of PrismaClient this store needs (PrismaService satisfies it). */

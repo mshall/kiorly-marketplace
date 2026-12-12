@@ -1,5 +1,5 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import { buildEvent, type HmacKey, type PassportPurpose } from '@kiorex/patient-identity';
+import { buildEvent, type HmacKey, type PassportPurpose } from '@kiorly/patient-identity';
 import { decryptField } from '../common/crypto';
 import { ApiError, badRequest, forbidden } from '../common/errors';
 import { OutboxService } from '../outbox/outbox-public';

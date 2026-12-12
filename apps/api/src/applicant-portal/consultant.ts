@@ -1,4 +1,4 @@
-import { aiOrchestration } from '@kiorex/engines';
+import { aiOrchestration } from '@kiorly/engines';
 
 /**
  * OB-35 non-clinical onboarding consultant: pure parts (no I/O) — the checklist, the tool catalogue and its schemas, the provider abstraction and the

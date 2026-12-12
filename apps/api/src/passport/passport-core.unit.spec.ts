@@ -1,4 +1,4 @@
-import { issuePassportToken } from '@kiorex/patient-identity';
+import { issuePassportToken } from '@kiorly/patient-identity';
 import { Logger } from '@nestjs/common';
 import { PassportKeysGuard, passportKeysFactory } from './passport-keys';
 import { guardianMayShare, kiorlyPatientRef, parseKeyring, projectFields, sanitiseFields, signPassport, validScope, verifyPassport } from './passport-core';

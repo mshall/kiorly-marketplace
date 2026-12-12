@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { makerChecker, providerOnboarding, type providerOnboardingWorkflow } from '@kiorex/engines';
+import { makerChecker, providerOnboarding, type providerOnboardingWorkflow } from '@kiorly/engines';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';

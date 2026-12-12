@@ -4,9 +4,10 @@ import { RejectNulBytesPipe } from './common/reject-nul-bytes.pipe';
 import { leadsPublicCors } from './leads/leads-public';
 import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { INTAKE_MAX_BODY_BYTES } from '@kiorex/contracts';
+import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
 import { AllExceptionsFilter } from './common/errors';
+import { legacyNameUsageMiddleware } from './common/legacy-name-usage';
 
 export const API_PREFIX = 'api/v1';
 /** Public growth and widget endpoints take small JSON only (events, touches, consent, referral, assignments): 32 KiB, enforced while streaming (also without Content-Length). Vault uploads keep the global 8 MB. */
@@ -50,6 +51,7 @@ export function setupApp(app: INestApplication) {
   (app as unknown as { useBodyParser?: (t: string, o: object) => void }).useBodyParser?.('text', { type: 'text/plain', limit: '1mb' });
   // org-onboarding quarantine uploads: raw bytes (SQL dumps up to 50 MB, scanned and size-checked per kind in the service)
   (app as unknown as { useBodyParser?: (t: string, o: object) => void }).useBodyParser?.('raw', { type: 'application/octet-stream', limit: '52mb' });
+  app.use(legacyNameUsageMiddleware); // naming migration meter: no-op unless KIORLY_LEGACY_USE_LOG=1
   app.use(strictDtoMiddleware);
   app.useGlobalPipes(new RejectNulBytesPipe(), new StrictOpsValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());

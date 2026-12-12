@@ -8,7 +8,7 @@ import {
   type AssuranceAssessment,
   type AssuranceEvidenceKind,
   type AssuranceEvidenceRecord,
-} from '@kiorex/patient-identity';
+} from '@kiorly/patient-identity';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService, type Tx } from '../prisma/prisma.service';

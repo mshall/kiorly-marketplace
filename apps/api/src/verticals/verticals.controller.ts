@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsInt, IsISO8601, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsISO8601, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { AuthUser, CurrentUser } from '../common/auth';
 import { VERTICAL_PRODUCTS, type VerticalProduct } from './vertical-core';
 import { VerticalsService } from './verticals.service';
@@ -42,6 +42,8 @@ export class CareTickBody {
 export class CareFamilyInviteBody {
   @IsString() @MaxLength(20) phone!: string;
   @IsInt() @Min(1) @Max(365) days!: number;
+  /** Depth Master 06.05: record categories the member may read (VISITS, RESULTS, ...). Omitted = the N04 default, which never includes results, imaging or prescriptions. */
+  @IsOptional() @IsArray() @ArrayMaxSize(8) @IsIn(['VISITS', 'CARE_PLANS', 'RESULTS', 'IMAGING', 'PRESCRIPTIONS', 'DISPENSING', 'RECEIPTS', 'FOLLOW_UPS'], { each: true }) scopes?: string[];
 }
 /** An app retry sends the same key, so a repeated tap holds or ticks once; a missing key gets a fresh one (no dedupe across taps). */
 const key = (h?: string) => (h && /^[A-Za-z0-9_.:~-]{8,120}$/.test(h) ? h : `kx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);

@@ -1,5 +1,5 @@
-import type { Channel, ChannelAdapter, RenderedMessage, SendOutcome, StatusEvent } from '@kiorex/contracts/notify';
-import { normalizeVendorStatus } from '@kiorex/contracts/notify';
+import type { Channel, ChannelAdapter, RenderedMessage, SendOutcome, StatusEvent } from '@kiorly/contracts/notify';
+import { normalizeVendorStatus } from '@kiorly/contracts/notify';
 import { providerEnv } from '../common/providers/env';
 import { messagingKindOf, messagingMapping } from '../common/providers/real-adapters';
 import type { MessagingHub } from './messaging.hub';

@@ -1,7 +1,7 @@
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { DEFAULT_MARKET } from '../../market/market-core-public';
 import { Inject, Injectable } from '@nestjs/common';
-import { GROWTH_CONFIG_SCHEMAS, type GrowthConfigKind } from '@kiorex/contracts';
+import { GROWTH_CONFIG_SCHEMAS, type GrowthConfigKind } from '@kiorly/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { providerEnv, providerProblems, PROVIDER_KINDS, type ProviderKind } from '../../common/providers/env';
 import { FlagsService } from '../../control-plane/control-plane-public';

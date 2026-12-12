@@ -40,7 +40,7 @@ export class ReferralIdentityService {
   }
 }
 
-/** contracts 1.13.0 `staffPhoneMatchHash` (vectors in kiorex-contracts fixtures/growth-v1.13): base64url(HMAC(HMAC(clientSecret, label), last ten digits)). */
+/** contracts 1.13.0 `staffPhoneMatchHash` (vectors in kiorly-contracts fixtures/growth-v1.13): base64url(HMAC(HMAC(clientSecret, label), last ten digits)). */
 export function staffPhoneMatchHash(phone: string, clientSecret: string): string {
   const d = phone.replace(/\D+/g, ''); const key = createHmac('sha256', clientSecret).update('kx-staff-phone-match-v1').digest();
   return createHmac('sha256', key).update(d.length > 10 ? d.slice(-10) : d).digest('base64url');

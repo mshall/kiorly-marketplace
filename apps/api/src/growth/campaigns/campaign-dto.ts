@@ -1,4 +1,4 @@
-import { CAMPAIGN_CHANNELS, CAMPAIGN_PAUSE_REASONS, CAMPAIGN_STATES } from '@kiorex/contracts';
+import { CAMPAIGN_CHANNELS, CAMPAIGN_PAUSE_REASONS, CAMPAIGN_STATES } from '@kiorly/contracts';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 

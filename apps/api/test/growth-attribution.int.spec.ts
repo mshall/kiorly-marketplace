@@ -1,4 +1,4 @@
-import { signKiorlyRequest, validateAcquisitionBlock } from '@kiorex/contracts';
+import { signKiorlyRequest, validateAcquisitionBlock } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { Logger } from '@nestjs/common';
 import { GROWTH_FAILURE, growthFailureCount, resetGrowthFailures } from '../src/growth/growth-failures';

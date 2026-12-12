@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { makerChecker } from '@kiorex/engines';
+import { makerChecker } from '@kiorly/engines';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { Prisma, type IdentityProposal } from '../prisma/generated/client';

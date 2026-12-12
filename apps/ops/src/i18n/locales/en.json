@@ -17,9 +17,9 @@
     "later": "Later"
   },
   "edition": {
-    "kiorlyTitle": "Kiorly Admin",
+    "kiorlyTitle": "Kiorly Control Center",
     "kiorlyDescription": "Kiorly admin console for the provider products",
-    "console": "Kiorly admin"
+    "console": "Control Center"
   },
   "nav": {
     "groupOperate": "Operations",
@@ -28,7 +28,7 @@
     "groupSystem": "System",
     "groupMore": "More",
     "main": "Main navigation",
-    "console": "Ops console",
+    "console": "Control Center",
     "providers": "Providers",
     "bookings": "Booking timeline",
     "outbox": "Outbox",
@@ -50,7 +50,18 @@
     "partnerOnboarding": "Partner onboarding",
     "partnerLeads": "Partner leads",
     "growthAnalytics": "Growth analytics",
-    "acquisition": "Acquisition"
+    "acquisition": "Acquisition",
+    "executive": "Executive",
+    "queues": "Work queues",
+    "ccApprovals": "Approvals inbox",
+    "ccSearch": "Admin search",
+    "ccPermissions": "My permissions",
+    "ccSupport": "Support tickets",
+    "ccJit": "JIT elevation",
+    "ccContent": "Content hub",
+    "ccCommercial": "Commercial simulate",
+    "ccMigration": "CC migration",
+    "groupPeople": "People"
   },
   "auth": {
     "signingIn": "Signing you in…",
@@ -193,7 +204,8 @@
     "approvedOn": "Approved on",
     "documentUrl": "Document link",
     "gateRecord": "Record evidence",
-    "stepUp": "Confirm your sign-in with MFA, then repeat the change.", "gateRecorded": "Gate evidence recorded",
+    "stepUp": "Confirm your sign-in with MFA, then repeat the change.",
+    "gateRecorded": "Gate evidence recorded",
     "gateRevoke": "Revoke",
     "gateCurrent": "Gate {{id}} approved by {{approver}}",
     "approvals": "Approval queue",
@@ -1806,5 +1818,135 @@
     "hint": "Partner discovery and adapter status. Credentials are never shown.",
     "partners": "Partners",
     "adapters": "Adapters"
+  },
+  "controlCenter": {
+    "title": "Kiorly Control Center",
+    "workspaces": "Workspaces",
+    "env": "Environment: {{env}}",
+    "country": "Market: {{code}}",
+    "workspace": {
+      "global": "Global",
+      "marketplace": "Marketplace",
+      "business": "Business"
+    },
+    "exec": {
+      "title": "Executive overview",
+      "hint": "Aggregates from existing Control Center modules. Missing sources stay unavailable — never invented.",
+      "disclaimer": "GMV, clinical counts and live PSP money are not fabricated here. Open Pay Control Center and product ops for authoritative figures.",
+      "noScopes": "Your roles do not open any workspace metrics.",
+      "outboxDead": "Outbox dead",
+      "flagRequests": "Flag requests",
+      "payVolume7d": "Pay intents (7d)",
+      "growthDecisions": "Growth decisions",
+      "partnerAwaiting": "Partners awaiting approval",
+      "joinNew": "New join requests",
+      "state": {
+        "ok": "ok",
+        "unavailable": "unavailable",
+        "forbidden": "forbidden"
+      }
+    },
+    "queues": {
+      "title": "Operations work queues",
+      "hint": "One landing for existing queues. Counts come from live modules; unavailable sources are labelled, not zeroed.",
+      "openTotal": "Open items (known counts)",
+      "none": "No queues are available for your roles.",
+      "partners": "Partner onboarding approvals",
+      "leads": "New join requests",
+      "flags": "Feature flag requests",
+      "outbox": "Dead outbox events",
+      "safety": "Safety console",
+      "labHolds": "Lab result holds",
+      "support": "Support lookup",
+      "resolution": "Customer resolution"
+    },
+    "migration": {
+      "title": "Control Center account migration",
+      "hint": "Dry-run only. Applies no Passport grants. Founder reviews then updates workforce roles.",
+      "loading": "Loading migration preview…",
+      "failed": "Could not load the migration preview.",
+      "empty": "No preview.",
+      "policy": "Mapping policy",
+      "directory": "Staff directory ({{n}})",
+      "signedIn": "Signed-in ops contacts ({{n}})",
+      "none": "No matching rows.",
+      "colPerson": "Person",
+      "colCurrent": "Current roles",
+      "colProposed": "Proposed",
+      "colNotes": "Notes"
+    },
+    "approvals": {
+      "title": "Approvals inbox",
+      "hint": "Pending maker-checker items from existing queues. Counts are live module totals — never invented.",
+      "loading": "Loading approvals…",
+      "empty": "No inbox data.",
+      "none": "No pending items in reachable queues.",
+      "total": "Pending (known counts)",
+      "badge": "{{count}} pending approvals"
+    },
+    "search": {
+      "title": "Admin search",
+      "hint": "Masked status lookup by booking, order, payment, join-request or partner reference. Never enter a patient name, phone or national id.",
+      "ref": "Reference",
+      "placeholder": "e.g. kx_bk_… or pay_…",
+      "go": "Look up"
+    },
+    "permissions": {
+      "title": "Effective permissions",
+      "hint": "What this sign-in can open: workspaces, flag console and Control Center capabilities.",
+      "loading": "Loading permissions…",
+      "empty": "No permission data.",
+      "identity": "Identity",
+      "scopes": "Scopes",
+      "workspaces": "Workspaces",
+      "productScopes": "Product scopes",
+      "flagConsole": "Flag console",
+      "effective": "Effective capabilities",
+      "roleInfo": "Roles",
+      "stepUp": "Step-up: {{state}}",
+      "deprecated": "deprecated",
+      "needsStepUp": "needs MFA step-up"
+    },
+    "favorites": {
+      "group": "Favorites",
+      "toggle": "Toggle favorite for this page"
+    },
+    "support": {
+      "title": "Support tickets",
+      "hint": "Masked ops tickets only — never store patient names, phones or national ids. Optional ref links to support lookup.",
+      "loading": "Loading tickets…",
+      "empty": "No support tickets yet.",
+      "subject": "Subject",
+      "ref": "Masked ref (optional)",
+      "create": "Create ticket",
+      "resolve": "Resolve"
+    },
+    "jit": {
+      "title": "JIT elevation",
+      "hint": "Time-boxed break-glass roles for another principal. Requires fresh MFA. You cannot elevate yourself.",
+      "loading": "Loading grants…",
+      "grantee": "Grantee Passport sub",
+      "roles": "Roles (comma-separated)",
+      "reason": "Reason",
+      "grant": "Grant",
+      "revoke": "Revoke"
+    },
+    "content": {
+      "title": "Content hub",
+      "hint": "One entry for existing SEO settings and Kiorly plan content — no second CMS.",
+      "seo": "SEO settings",
+      "seoHint": "Meta, robots, redirects and verification per surface.",
+      "plans": "Kiorly plans",
+      "plansHint": "Landing-page plan content and price proposals."
+    },
+    "commercial": {
+      "title": "Commercial simulation",
+      "hint": "Dry-run only (SIMULATED). Does not change prices, commissions or tenants. Live Pay remains Gate D.",
+      "currentMrr": "Current MRR (minor units)",
+      "proposedMrr": "Proposed MRR (minor units)",
+      "bps": "Commission (bps)",
+      "bookings": "Bookings per month",
+      "run": "Simulate"
+    }
   }
 }

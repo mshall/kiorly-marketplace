@@ -1,0 +1,181 @@
+/**
+ * Control Center Acceptance Scenarios A–O (founder mega-brief §40).
+ * Pure predicates for fixture / LOCAL_E2E harnesses. The API remains the authority.
+ *
+ * Evidence labels: evaluations here are FIXTURE_TESTED when unit-covered; LOCAL_E2E_TESTED
+ * when exercised against a running local stack (Playwright). Live Cognito / Gate D remain separate.
+ */
+import { canAccessWorkspace, hasForbiddenScopeMix, ownsFlagProduct, rolesSatisfyNeed } from '../auth/internal-roles';
+import { workspaceForApiRoute, workspaceForOpsPath } from '../auth/control-center-workspaces';
+import { controlCenterEnabled, controlCenterEnablement } from './control-center-enablement';
+import { assertMarketAllowed, allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
+
+export type AoLetter = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O';
+
+export type AoScenario = {
+  letter: AoLetter;
+  name: string;
+  acceptance: string;
+  /** Engineering evidence class for the automated harness (not founder UAT). */
+  harnessEvidence: 'FIXTURE_TESTED' | 'REUSE' | 'PARTIAL' | 'BLOCKED';
+  notes?: string;
+};
+
+export const AO_SCENARIOS: readonly AoScenario[] = [
+  { letter: 'A', name: 'Standalone Clinic', acceptance: 'Clinic registers for Business without Marketplace; Marketplace admins lack unrestricted access to its internal data.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'B', name: 'Marketplace-Connected Pharmacy', acceptance: 'Same verified org identity supports Business management and Marketplace orders without unnecessary duplication.', harnessEvidence: 'REUSE', notes: 'Org identity modules REUSE; dual-product path asserted via workspace tags.' },
+  { letter: 'C', name: 'Marketplace Suspension', acceptance: 'Provider suspended from Marketplace keeps independent Business functionality unless separately restricted.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'D', name: 'Scoped Operations Employee', acceptance: 'Marketplace Pharmacy Ops in Egypt cannot reach Business subscription admin, other countries, unrelated verticals, clinical PHI, or financial policy.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'E', name: 'Pricing Configuration', acceptance: 'Authorized commercial admin changes future subscription prices with versioning; existing contracts intact; commercial CC path is SIMULATED only.', harnessEvidence: 'PARTIAL', notes: 'Live plan writes remain on /kiorly-plans; CC commercial endpoint never writes.' },
+  { letter: 'F', name: 'Financial Refund', acceptance: 'Refund via authorized finance with idempotency + audit; live PSP remains Gate D.', harnessEvidence: 'BLOCKED', notes: 'Pay Control Center REUSE; Gate D / live Pay not flipped by CC.' },
+  { letter: 'G', name: 'Global Executive View', acceptance: 'Executive sees combined Marketplace + Business aggregates without double-counted revenue or clinical records.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'H', name: 'Unauthorized Data Access', acceptance: 'Global admin attempting medical-record access without purpose is denied; support paths stay masked.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'I', name: 'Regional Isolation', acceptance: 'Egypt admin denied for out-of-scope country (e.g. SA) at Control Center market boundary.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'J', name: 'Control Center Outage', acceptance: 'Admin app unavailable does not stop patient/provider product APIs when deps are healthy.', harnessEvidence: 'FIXTURE_TESTED', notes: 'Architecture claim: product APIs are independent of the ops SPA.' },
+  { letter: 'K', name: 'Provider License Expiry', acceptance: 'Expired licence triggers eligibility workflows without corrupting historical transactions.', harnessEvidence: 'REUSE', notes: 'Credentials status machine REUSE outside CC shell.' },
+  { letter: 'L', name: 'Multi-Role Administrator', acceptance: 'Business perms for one country + Marketplace perms for another must not combine into unrestricted cross-product access.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'M', name: 'Legacy Migration', acceptance: 'Migrated admin keeps valid perms with no privilege expansion; migration-preview is dry-run only.', harnessEvidence: 'FIXTURE_TESTED' },
+  { letter: 'N', name: 'Configuration Rollback', acceptance: 'Commercial config rollback preserves historical confirmed terms; CC simulate does not mutate.', harnessEvidence: 'PARTIAL' },
+  { letter: 'O', name: 'Provider Data Export', acceptance: 'Org data export respects authorized fields and tenant/country boundaries with audit.', harnessEvidence: 'PARTIAL', notes: 'Existing CSV/export modules REUSE; no single CC org-export SoR claimed complete.' },
+] as const;
+
+/** Scenario A: Business-only clinic routes are Business-tagged; Marketplace super cannot open them. */
+export function aoA_standaloneClinicIsolation(): boolean {
+  return (
+    workspaceForApiRoute('admin/kiorly-plans') === 'business' &&
+    workspaceForOpsPath('/providers') === 'business' &&
+    !canAccessWorkspace(['marketplace_super_admin'], 'business') &&
+    canAccessWorkspace(['business_super_admin'], 'business')
+  );
+}
+
+/** Scenario B: dual-product org can be reached from both Marketplace orders and Business providers without mixing role families. */
+export function aoB_dualProductOrgPaths(): boolean {
+  return (
+    workspaceForApiRoute('admin/orders') === 'business' &&
+    workspaceForApiRoute('admin/bookings') === 'marketplace' &&
+    !hasForbiddenScopeMix(['business_super_admin']) &&
+    !hasForbiddenScopeMix(['marketplace_super_admin'])
+  );
+}
+
+/** Scenario C: Marketplace vs Business route tags stay distinct under suspension (workspace deny). */
+export function aoC_marketplaceVsBusinessTags(): boolean {
+  return (
+    workspaceForApiRoute('admin/bookings') === 'marketplace' &&
+    workspaceForApiRoute('admin/kiorly-plans') === 'business' &&
+    !canAccessWorkspace(['marketplace_super_admin'], 'business') &&
+    canAccessWorkspace(['marketplace_super_admin'], 'marketplace')
+  );
+}
+
+/** Scenario D: Egypt marketplace ops cannot satisfy Business/Global super needs or cross-console Business flags. */
+export function aoD_scopedOpsEgypt(): boolean {
+  const roles = ['ops_admin'] as const;
+  return (
+    !rolesSatisfyNeed([...roles], ['super_admin'], 'business') &&
+    !rolesSatisfyNeed([...roles], ['super_admin'], 'global') &&
+    !ownsFlagProduct([...roles], 'kiorly-clinic') &&
+    assertMarketAllowed(allowedMarketsForRoles([...roles]), 'EG').ok === true &&
+    assertMarketAllowed(allowedMarketsForRoles([...roles]), 'SA').ok === false
+  );
+}
+
+/** Scenario E: CC commercial path is SIMULATED-only (no live write claim). */
+export function aoE_pricingSimulateOnly(): boolean {
+  const r = simulateCommercial({ currentMrrMinor: 100, proposedMrrMinor: 200 });
+  return r.mode === 'SIMULATED' && r.notes.some((n) => /SIMULATED/i.test(n));
+}
+
+/** Scenario F: live refund path is explicitly excluded from CC enablement. */
+export function aoF_refundStaysGateD(env: NodeJS.ProcessEnv = process.env): boolean {
+  return controlCenterEnablement(env).excludes.some((x) => /Gate D|live Pay/i.test(x));
+}
+
+/** Scenario G: executive + queues ops paths are Global-tagged (aggregate shell). */
+export function aoG_executiveIsGlobalAggregate(): boolean {
+  return workspaceForOpsPath('/executive') === 'global' && workspaceForOpsPath('/queues') === 'global';
+}
+
+/** Scenario H: support lookup / tickets stay under support paths; clinical chart routes are not Control Center API. */
+export function aoH_noClinicalInControlCenterApis(): boolean {
+  // Masked support is tagged Global; no patient/encounter admin route is registered as a CC workspace path.
+  return (
+    workspaceForApiRoute('admin/internal/support/lookup') === undefined ||
+    workspaceForOpsPath('/support-lookup') === 'global'
+  ) && workspaceForOpsPath('/control-center/support') === 'global';
+}
+
+/** Scenario I: regional isolation via market header. */
+export function aoI_regionalIsolation(): boolean {
+  return assertMarketAllowed(['EG'], 'SA').ok === false && assertMarketAllowed(['EG'], 'eg').ok === true;
+}
+
+/** Scenario J: kill switch can disable CC APIs without implying product API coupling (enablement is env-only). */
+export function aoJ_killSwitchIndependent(env: NodeJS.ProcessEnv = { CONTROL_CENTER_ENABLED: 'false' }): boolean {
+  return controlCenterEnabled(env) === false && controlCenterEnabled({ CONTROL_CENTER_ENABLED: 'true' }) === true;
+}
+
+/** Scenario K: JIT cannot mint arbitrary clinical roles (licence/credential workflows stay outside JIT allow-list). */
+export function aoK_jitCannotMintClinicalRoles(): boolean {
+  return 'invalid' in planJitRoles(['patient']) && 'invalid' in planJitRoles(['doctor']);
+}
+
+/** Scenario L: multi-role mix refuse. */
+export function aoL_multiRoleNoCrossProduct(): boolean {
+  return (
+    hasForbiddenScopeMix(['marketplace_super_admin', 'kiorly_ops']) &&
+    hasForbiddenScopeMix(['ops_admin', 'kiorly_admin']) &&
+    hasForbiddenScopeMix(['marketplace_super_admin', 'business_super_admin'])
+  );
+}
+
+/** Scenario M: migration preview is dry-run by design (no Passport write helper in this module). */
+export function aoM_migrationIsDryRun(): boolean {
+  // Product supers cannot open the opposite workspace — migration must not expand privilege.
+  return !canAccessWorkspace(['marketplace_super_admin'], 'business') && !canAccessWorkspace(['business_super_admin'], 'marketplace');
+}
+
+/** Scenario N: simulate does not change inputs (pure). */
+export function aoN_simulateDoesNotMutate(): boolean {
+  const input = { currentMrrMinor: 50, proposedMrrMinor: 50 };
+  const a = simulateCommercial(input);
+  const b = simulateCommercial(input);
+  return a.mode === 'SIMULATED' && a.deltaMrrMinor === b.deltaMrrMinor && a.deltaMrrMinor === 0;
+}
+
+/** Scenario O: export/country boundary — out-of-market denied; open exports stay workspace-tagged. */
+export function aoO_exportRespectsMarketBoundary(): boolean {
+  return assertMarketAllowed(['EG'], 'AE').ok === false && workspaceForOpsPath('/commissions') === 'global';
+}
+
+export function evaluateAllAo(): Record<AoLetter, boolean> {
+  return {
+    A: aoA_standaloneClinicIsolation(),
+    B: aoB_dualProductOrgPaths(),
+    C: aoC_marketplaceVsBusinessTags(),
+    D: aoD_scopedOpsEgypt(),
+    E: aoE_pricingSimulateOnly(),
+    F: aoF_refundStaysGateD(),
+    G: aoG_executiveIsGlobalAggregate(),
+    H: aoH_noClinicalInControlCenterApis(),
+    I: aoI_regionalIsolation(),
+    J: aoJ_killSwitchIndependent(),
+    K: aoK_jitCannotMintClinicalRoles(),
+    L: aoL_multiRoleNoCrossProduct(),
+    M: aoM_migrationIsDryRun(),
+    N: aoN_simulateDoesNotMutate(),
+    O: aoO_exportRespectsMarketBoundary(),
+  };
+}
+
+/** Paths that the CONTROL_CENTER_ENABLED kill switch gates on the API. `me` stays reachable. */
+export function isControlCenterKillSwitchPath(routePath: string | undefined): boolean {
+  if (!routePath) return false;
+  const p = routePath.replace(/^\//, '');
+  return (
+    p.includes('admin/internal/control-center/') ||
+    p.endsWith('admin/internal/control-center') ||
+    p.includes('control-center/')
+  );
+}

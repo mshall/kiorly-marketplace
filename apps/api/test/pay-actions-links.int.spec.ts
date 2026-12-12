@@ -2,7 +2,7 @@ import { createCtx, TestCtx } from './harness';
 import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, API, baseDoc, signed } from './pay-orchestration-fixtures';
-import { validateCheckoutAction } from '@kiorex/pay-contract';
+import { validateCheckoutAction } from '@kiorly/pay-contract';
 
 /** WS2: the standard checkout actions (mandate section 24) and payment links through the product API. SIMULATED (synthetic provider). */
 describe('Kiorly Pay checkout actions and payment links', () => {

@@ -1,8 +1,8 @@
 import { DEFAULT_MARKET } from '../market/market-core-public';
-import { FLAGS } from '@kiorex/contracts';
+import { FLAGS } from '@kiorly/contracts';
 
 /**
- * Growth capability switches (ADR-023/024/025). The catalogue itself lives in control-plane/flag-catalogue.ts (and in @kiorex/contracts 1.10.0);
+ * Growth capability switches (ADR-023/024/025). The catalogue itself lives in control-plane/flag-catalogue.ts (and in @kiorly/contracts 1.10.0);
  * this file only names the keys the growth family guards, so services import constants instead of string literals.
  * Safety is never a flag: nothing here gates emergency routing, safety alerts or clinical messages.
  */

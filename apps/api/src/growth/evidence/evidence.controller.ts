@@ -1,6 +1,6 @@
 import { Controller, Get, Headers, Inject, Param, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { verifyKiorlyRequest } from '@kiorex/contracts';
+import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
 import { OPS_ROLES, Public } from '../../common/auth';
 import { cfg } from '../../common/config';

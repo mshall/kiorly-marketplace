@@ -1,4 +1,4 @@
-import { providerOnboarding, providerOnboardingWorkflow } from '@kiorex/engines';
+import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { kindsOf, reusePlan } from './evidence-reuse';
 import { MockProvisioningPort, StepError } from './ports';
 import { stepsFor, templateFor, templateHash, TEMPLATES } from './templates';

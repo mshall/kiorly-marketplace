@@ -68,7 +68,7 @@ describe('eligibility', () => {
 describe('never-experiment rule (AD-8)', () => {
   const require_ = createRequire(__filename);
   const safetyFile = (): { items: { id: string; forbiddenKeyTokens: string[] }[] } => {
-    const p = require_.resolve('@kiorex/contracts/package.json').replace('package.json', 'flags/safety-never-flags.json');
+    const p = require_.resolve('@kiorly/contracts/package.json').replace('package.json', 'flags/safety-never-flags.json');
     return JSON.parse(readFileSync(p, 'utf8'));
   };
   const tokens = () => safetyFile().items.flatMap((i) => i.forbiddenKeyTokens);

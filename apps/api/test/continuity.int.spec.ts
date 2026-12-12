@@ -98,6 +98,17 @@ describe('continuity: timeline, delegation, sharing, handoff exceptions, recall'
       expect((await c.http().get(`${api}/timeline?dependantId=dep_kid`).set(await c.as('sub_mum')).expect(404)).body.code).toBe('PERSON_NOT_AVAILABLE');
     });
 
+    it('the family invite creates a scoped grant; without scopes the default never includes results', async () => {
+      const dad = await c.as('sub_dad');
+      await c.http().post('/api/v1/me/care/family').set(dad).send({ phone: '+201000000001', days: 30, scopes: ['VISITS', 'RESULTS'] }).expect(201);
+      await c.http().post('/api/v1/me/care/family').set(dad).send({ phone: '+201000000001', days: 30, scopes: ['NOPE'] }).expect(400);
+      const g = await c.prisma.careFamilyGrant.findFirstOrThrow({ where: { ownerSub: 'sub_dad' } });
+      expect(g.scopes).toEqual(['VISITS', 'RESULTS']);
+      await c.prisma.careFamilyGrant.deleteMany({});
+      await c.http().post('/api/v1/me/care/family').set(dad).send({ phone: '+201000000001', days: 30 }).expect(201);
+      expect((await c.prisma.careFamilyGrant.findFirstOrThrow({ where: { ownerSub: 'sub_dad' } })).scopes).toEqual([]);
+    });
+
     it('wrong context: naming a dependant and a delegation together is refused (one person at a time)', async () => {
       await grant();
       await c.http().get(`${api}/timeline?dependantId=dep_kid&grantId=kx_cf_t1`).set(await c.as('sub_mum')).expect(404);
