@@ -222,6 +222,8 @@ locals {
     } : {},
     # Startup fails fast without the secret in production; until the value is wired (see lead_signing_secret_inject) it is only reported by /health/ready.
     local.is_kiorex_platform ? { PARTNER_LEAD_SIGNING_OPTIONAL = local.lead_secret_inject ? "false" : "true" } : {},
+    # Control Center shell: ON by default for test/pilot/prod (founder GO 12 Dec 2026). Override with CONTROL_CENTER_ENABLED=false only as kill switch.
+    { CONTROL_CENTER_ENABLED = "true" },
     var.env_vars,
   )
 
