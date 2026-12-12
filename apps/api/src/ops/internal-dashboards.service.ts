@@ -374,6 +374,37 @@ export class InternalDashboardsService {
     await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles });
     return out;
   }
+
+  /**
+   * Reassign a Control Center / internal **seat** (same workEmail) to a new person.
+   * Keeps the seat e-mail and roles; updates displayName + passportSub. Passport role transfer
+   * is separate: `POST /api/ops/control-center-seats/reassign` on Passport (platform_owner).
+   */
+  async reassignSeat(u: AuthUser, id: string, body: { displayName?: string; passportSub?: string; reason?: string }) {
+    if (!isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin') && !u.roles.includes('business_super_admin')) {
+      throw forbidden('FORBIDDEN', 'Only a Control Center super or platform owner reassigns a seat');
+    }
+    const row = await this.prisma.internalStaffMember.findUnique({ where: { id } });
+    if (!row) throw notFound('STAFF_NOT_FOUND', 'Not found');
+    this.hrBrandOf(u, row.brand);
+    if (row.status !== 'ACTIVE') throw badRequest('STAFF_INACTIVE', 'Reassign only an ACTIVE seat; onboard a new row if needed');
+    const reason = String(body?.reason ?? '').trim().slice(0, 300);
+    if (!reason) throw badRequest('REASON_REQUIRED', 'A reason is required');
+    const displayName = String(body?.displayName ?? '').trim().slice(0, 120);
+    if (!displayName) throw badRequest('NAME_REQUIRED', 'displayName of the new holder is required');
+    const passportSub = body?.passportSub?.trim() || null;
+    if (passportSub && passportSub === u.sub) throw forbidden('SELF_REASSIGN', 'You cannot reassign a seat to yourself via this path');
+    const previous = { displayName: row.displayName, passportSub: row.passportSub };
+    const out = await this.prisma.internalStaffMember.update({
+      where: { id },
+      data: { displayName, passportSub },
+    });
+    await this.audit(u, 'internal.staff_seat_reassigned', id, {
+      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason,
+      passportHint: 'Also run Passport POST /api/ops/control-center-seats/reassign for the seat e-mail',
+    });
+    return { ...out, previous, passportReassignRequired: true };
+  }
   listReviews(u: AuthUser, brand: string) {
     const b = this.hrBrandOf(u, brand);
     return this.prisma.internalAccessReview.findMany({ where: { brand: b }, orderBy: { createdAt: 'desc' }, take: 20 });

@@ -36,6 +36,11 @@ export class InternalDashboardsController {
   @Roles(...HR) @StepUp() @Post('staff/:id/offboard') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Offboard an internal user (reason required, fresh MFA step-up)' })
   offboard(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.svc.offboard(u, id, body); }
 
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('staff/:id/reassign') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up' })
+  reassign(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { displayName?: string; passportSub?: string; reason?: string }) {
+    return this.svc.reassignSeat(u, id, body);
+  }
+
   @Roles(...HR) @Get('access-reviews') @ApiOkResponse(ARR) @ApiOperation({ summary: 'Access reviews of one brand' })
   reviews(@CurrentUser() u: AuthUser, @Query('brand') brand: string) { return this.svc.listReviews(u, brand); }
 

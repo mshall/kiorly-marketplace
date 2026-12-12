@@ -1,6 +1,6 @@
 # Control Center holders (founder 12 Dec 2026)
 
-Canonical Passport apply lives in **kiorly-account** [`Docs/CONTROL_CENTER_HOLDERS.md`](https://github.com/mshall/kiorly-account/blob/main/Docs/CONTROL_CENTER_HOLDERS.md) (`config/seed-users.json` + `config/idp.json`).
+Canonical Passport apply: **kiorly-account** [`Docs/CONTROL_CENTER_HOLDERS.md`](https://github.com/mshall/kiorly-account/blob/main/Docs/CONTROL_CENTER_HOLDERS.md).
 
 ## Named tops
 
@@ -11,10 +11,21 @@ Canonical Passport apply lives in **kiorly-account** [`Docs/CONTROL_CENTER_HOLDE
 | `admin.business@kiorly.com` | `business_super_admin` |
 | `admin.ops@kiorly.com` | `ops_admin` |
 
-Department convention: `admin.<role>@kiorly.com` (Marketplace) and `admin.business.<role>@kiorly.com` (Business / Kiorly-only roles).
+Department convention: `admin.<role>@kiorly.com` (Marketplace) and `admin.business.<role>@kiorly.com` (Business).
 
-## Marketplace migration preview
+## MFA
 
-`GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** over `internalStaffMember` / `opsStaffContact` (no Passport writes). Founder grants are applied in Passport seed / Cognito demo seed, not by this API.
+Mandatory for every seat role. First login: phone OTP succeeds, then **forced TOTP enrolment** (not skippable). Later logins need the authenticator.
 
-**Evidence:** BUILT in Passport seed (local). Staging Cognito apply requires human `DEMO_SEED_ALLOWED` + non-prod pool. Pilot/prod Cognito: founder MFA apply. Enablement still **NO-GO**.
+## Seats are transferable
+
+`workEmail` is the seat. When a person leaves:
+
+1. Passport `POST /api/ops/control-center-seats/reassign` (platform_owner) — moves roles, clears previous TOTP, ends sessions.
+2. Directory `POST /api/v1/admin/internal/staff/:id/reassign` — same `workEmail`, new `displayName` / `passportSub`.
+
+## Migration preview
+
+`GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** (no Passport writes).
+
+**Evidence:** BUILT seed + seat reassign API. Enablement still **NO-GO** until UAT.

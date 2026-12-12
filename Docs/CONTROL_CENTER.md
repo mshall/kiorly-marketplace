@@ -59,7 +59,7 @@ Adapted from marketplace PR #122 ideas into the three-workspace model (do **not*
 
 ## Founder holders (APPLIED in Passport seed — 12 Dec 2026)
 
-See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). Named tops: `shall@kiorly.com` (`platform_owner`), `admin.marketplace@kiorly.com`, `admin.business@kiorly.com`, `admin.ops@kiorly.com`, plus `admin.*` / `admin.business.*` department convention. Local + Cognito demo seed path; staging/pilot Cognito still need human apply for non-demo pools.
+See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). Named tops: `shall@kiorly.com` (`platform_owner`), `admin.marketplace@kiorly.com`, `admin.business@kiorly.com`, `admin.ops@kiorly.com`, plus `admin.*` / `admin.business.*` department convention. MFA required; first login forces authenticator enrolment. Seats are transferable (`staff/:id/reassign` + Passport `control-center-seats/reassign`). Local + Cognito demo seed path; staging/pilot Cognito still need human apply for non-demo pools.
 
 Role home: `platform_owner` / `marketplace_super_admin` use the approvals overview; `business_super_admin` uses the Business onboarding overview.
 
