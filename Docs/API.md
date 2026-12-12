@@ -85,6 +85,8 @@
 | GET | `/api/v1/availability/decision` | The one availability decision for a market (a market): state, bookingOpen, whether a provider count may be shown, the one public notice and the one local action |
 | POST | `/api/v1/launch-interest` | Public: ask to be told once at launch (or to have a district covered). Explicit consent, a closed vocabulary, no medical data; idempotent; 429 RATE_LIMITED |
 | POST | `/api/v1/launch-interest/withdraw` | Public: withdraw a launch-interest consent with the token returned at sign-up |
+| POST | `/api/v1/launch-interest/preferences` | Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent |
+| GET | `/api/v1/admin/availability/{market}/demand` | Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld |
 
 ## booking
 
@@ -1336,6 +1338,15 @@
 | POST | `/api/v1/admin/availability/{market}/rollback` | Restore an earlier approved version as a new version. Narrowing applies at once; widening needs a second approver |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
+| GET | `/api/v1/admin/status/events` |  |
+| POST | `/api/v1/admin/status/events` |  |
+| PATCH | `/api/v1/admin/status/events/{id}` |  |
+| GET | `/api/v1/admin/support/guest-tickets` |  |
+| GET | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| PATCH | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| GET | `/api/v1/admin/support/policy/{market}` |  |
+| PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
+| POST | `/api/v1/admin/support/policy/{market}/approve` |  |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |
@@ -1829,6 +1840,16 @@
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/journey` | The patient own journey: package contents, travel and connected services |
 | POST | `/api/v1/revenue-assurance/my/cases/{caseId}/direct-payments/{id}/answer` | Confirm or deny a payment a partner says you made |
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/payments` | The patient own payment record |
+
+## status
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/status/components` | Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately. |
+| POST | `/api/v1/status/probes` | Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured) |
+| GET | `/api/v1/support/policy` | Approved support hours and response expectations; null until approved |
+| POST | `/api/v1/support/guest-tickets` | Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically |
+| POST | `/api/v1/support/guest-tickets/lookup` | Where is my request: reference plus the contact it was opened with |
 
 ## surgical-care
 

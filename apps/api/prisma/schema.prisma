@@ -7984,6 +7984,13 @@ model LaunchInterest {
   withdrawnAt   DateTime?
   notifiedAt    DateTime?
   createdAt     DateTime  @default(now())
+  /// Optional second step (Depth J 03.3): coarse preferences only, no clinical history. Each is a closed vocabulary; none of it is marketing consent.
+  region           String?
+  prefService      String?
+  preferredChannel String? // SMS | EMAIL
+  altContactKind   String?
+  altContactEnc    String?
+  prefsAt          DateTime?
 
   @@unique([market, service, kind, contactHash])
   @@index([market, service, withdrawnAt])
@@ -8042,4 +8049,79 @@ model WorkflowOpsTask {
   createdAt      DateTime @default(now())
 
   @@index([tenantId, createdAt])
+}
+
+/// Depth J 03.3: one measurement of one component, written by an authorised monitor. No row, no claim: a component with no recent row reads UNKNOWN.
+model StatusProbe {
+  id         String   @id @default(cuid())
+  component  String
+  state      String // UP | DEGRADED | DOWN
+  latencyMs  Int?
+  source     String
+  measuredAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([component, measuredAt])
+}
+
+/// Depth J 03.3: an incident or a planned maintenance, written by a person, published on request. Bilingual title and body.
+model StatusEvent {
+  id         String    @id @default(cuid())
+  component  String
+  kind       String // INCIDENT | MAINTENANCE
+  impact     String // DEGRADED | OUTAGE | MAINTENANCE
+  status     String // INVESTIGATING | IDENTIFIED | MONITORING | RESOLVED | SCHEDULED
+  titleAr    String
+  titleEn    String
+  bodyAr     String?
+  bodyEn     String?
+  startsAt   DateTime
+  endsAt     DateTime?
+  resolvedAt DateTime?
+  published  Boolean   @default(false)
+  createdBy  String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([component, startsAt])
+  @@index([published, startsAt])
+}
+
+/// Depth J 03.3: approved support hours and response expectations per market. Public only once a different super administrator approved them.
+model SupportPolicy {
+  market             String    @id
+  hoursAr            String?
+  hoursEn            String?
+  firstResponseHours Int?
+  complaintDays      Int?
+  refundDays         Int?
+  draftBy            String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  updatedAt          DateTime  @updatedAt
+}
+
+/// Depth J 03.3: a request from someone who cannot sign in (locked out) or has a complaint or refund question. Closed vocabulary, no free text, no health data.
+model GuestSupportTicket {
+  id               String    @id @default(cuid())
+  ref              String    @unique
+  category         String // LOCKED_OUT | COMPLAINT | REFUND | OTHER
+  contactKind      String
+  contactEnc       String
+  contactHash      String
+  locale           String    @default("ar")
+  status           String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  ownerRole        String    @default("support_agent")
+  ownerSub         String?
+  escalationLevel  Int       @default(0)
+  complaintStatus  String    @default("NONE")
+  refundStatus     String    @default("NONE")
+  duplicateOfId    String?
+  firstResponseAt  DateTime?
+  resolvedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([contactHash, category, status])
+  @@index([status, createdAt])
 }

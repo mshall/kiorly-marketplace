@@ -37769,6 +37769,512 @@
         ]
       }
     },
+    "/api/v1/launch-interest/preferences": {
+      "post": {
+        "operationId": "InterestPreferencesController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterestPrefsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent",
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/api/v1/admin/availability/{market}/demand": {
+      "get": {
+        "operationId": "InterestPreferencesController_demand",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld",
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/api/v1/status/components": {
+      "get": {
+        "operationId": "StatusPublicController_components",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately.",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/status/probes": {
+      "post": {
+        "operationId": "StatusPublicController_probe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured)",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/policy": {
+      "get": {
+        "operationId": "StatusPublicController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approved support hours and response expectations; null until approved",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/guest-tickets": {
+      "post": {
+        "operationId": "StatusPublicController_open",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestTicketBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/guest-tickets/lookup": {
+      "post": {
+        "operationId": "StatusPublicController_lookup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestLookupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where is my request: reference plus the contact it was opened with",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/admin/status/events": {
+      "get": {
+        "operationId": "StatusAdminController_events",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "post": {
+        "operationId": "StatusAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/status/events/{id}": {
+      "patch": {
+        "operationId": "StatusAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/guest-tickets": {
+      "get": {
+        "operationId": "SupportAdminController_queue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/guest-tickets/{id}": {
+      "get": {
+        "operationId": "SupportAdminController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "patch": {
+        "operationId": "SupportAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/policy/{market}": {
+      "get": {
+        "operationId": "SupportAdminController_policy",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "put": {
+        "operationId": "SupportAdminController_setPolicy",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Draft the support hours and response expectations; they stay unpublished until a different super administrator approves",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/policy/{market}/approve": {
+      "post": {
+        "operationId": "SupportAdminController_approve",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/channels/whatsapp/booking-intents": {
       "post": {
         "operationId": "ChannelsController_inbound",
@@ -73295,6 +73801,317 @@
         "required": [
           "note"
         ]
+      },
+      "InterestPrefsBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "sharqia",
+              "dakahlia",
+              "beheira",
+              "gharbia",
+              "monufia",
+              "kafr-el-sheikh",
+              "damietta",
+              "port-said",
+              "ismailia",
+              "suez",
+              "north-sinai",
+              "south-sinai",
+              "fayoum",
+              "beni-suef",
+              "minya",
+              "assiut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red-sea",
+              "new-valley",
+              "matrouh"
+            ]
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "any",
+              "doctors",
+              "physiotherapy",
+              "home_nursing",
+              "dental",
+              "lab",
+              "imaging",
+              "pharmacy"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "EMAIL"
+            ]
+          },
+          "altContact": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ProbeBody": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DEGRADED",
+              "DOWN"
+            ]
+          },
+          "latencyMs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "measuredAt": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "GuestTicketBody": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "LOCKED_OUT",
+              "COMPLAINT",
+              "REFUND",
+              "OTHER"
+            ]
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "contact",
+          "consent"
+        ]
+      },
+      "GuestLookupBody": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "ref",
+          "contact"
+        ]
+      },
+      "EventBody": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INCIDENT",
+              "MAINTENANCE"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "DEGRADED",
+              "OUTAGE",
+              "MAINTENANCE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVESTIGATING",
+              "IDENTIFIED",
+              "MONITORING",
+              "RESOLVED",
+              "SCHEDULED"
+            ]
+          },
+          "titleAr": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "bodyAr": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bodyEn": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "startsAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "endsAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "component",
+          "kind",
+          "impact",
+          "titleAr",
+          "titleEn"
+        ]
+      },
+      "EventPatch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVESTIGATING",
+              "IDENTIFIED",
+              "MONITORING",
+              "RESOLVED",
+              "SCHEDULED"
+            ]
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "bodyAr": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bodyEn": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "resolve": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TicketPatch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "ownerSub": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "escalate": {
+            "type": "boolean"
+          },
+          "complaintStatus": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refundStatus": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "contacted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PolicyBody": {
+        "type": "object",
+        "properties": {
+          "hoursAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "hoursEn": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "firstResponseHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "complaintDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "refundDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          }
+        }
       },
       "WhatsappInboundBody": {
         "type": "object",
