@@ -89,8 +89,8 @@ export class JwtAuthGuard implements CanActivate {
   }
 
   /**
-   * Workspace isolation: when a route is tagged, the token must include that productScope (or platform_owner).
-   * Untagged routes keep legacy @Roles behaviour during migration (inventory expands the catalogue; drift tests push coverage).
+   * Workspace isolation via canAccessWorkspace: product supers are hard-isolated; legacy broad ops roles
+   * keep cross-workspace OpsOnly access during migration. Untagged routes skip this check.
    */
   private assertWorkspace(roles: string[], routeKey: string | undefined, workspace: ReturnType<typeof workspaceForApiRoute>): void {
     if (!routeKey) return;

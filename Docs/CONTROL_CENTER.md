@@ -16,7 +16,7 @@
 ## Enforcement
 
 - Source of truth: `apps/api/src/auth/internal-roles.ts` + `control-center-workspaces.ts`.
-- Guard: `403 FORBIDDEN_WORKSPACE` when a tagged route’s workspace is not in the token’s scopes (unless platform_owner / legacy super_admin).
+- Guard: `403 FORBIDDEN_WORKSPACE` when a tagged route’s workspace is not allowed for the token. **Hard isolation** for `marketplace_super_admin` / `business_super_admin`. **Legacy broad roles** (`ops_admin`, `finance`, `support`, `growth_admin`) may enter every workspace during migration so existing OpsOnly routes keep working; `@Roles` remain authoritative. `platform_owner` / legacy `super_admin` are break-glass.
 - Console: workspace switcher filters nav; never treats UI hide as auth.
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
 

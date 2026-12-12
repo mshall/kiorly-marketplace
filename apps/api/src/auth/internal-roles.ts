@@ -152,9 +152,20 @@ export const scopesOf = (roles: readonly string[]): ProductScope[] => {
   return [...s];
 };
 export const isPlatformOwner = (roles: readonly string[]): boolean => roles.some((r) => PLATFORM_OWNER_ROLES.includes(r));
-/** Workspace access: platform_owner/super_admin → all; else role productScope must match. */
+/**
+ * Workspace access:
+ * - platform_owner / legacy super_admin → all workspaces (break-glass).
+ * - marketplace_super_admin / business_super_admin alone → hard product isolation.
+ * - Legacy broad department roles (ops_admin, finance, support, growth_admin) → all workspaces during
+ *   Control Center migration: their OpsOnly catalogue historically spanned Global + Marketplace + Business.
+ *   SPA nav still filters by canOpen; API @Roles remain authoritative. Tighten when accounts migrate off ops_admin.
+ */
 export function canAccessWorkspace(roles: readonly string[], workspace: ProductScope): boolean {
   if (isPlatformOwner(roles)) return true;
+  const legacyBroad = roles.some(
+    (r) => r === 'ops_admin' || r === 'finance' || r === 'support' || r === 'growth_admin',
+  );
+  if (legacyBroad) return true;
   return scopesOf(roles).includes(workspace);
 }
 

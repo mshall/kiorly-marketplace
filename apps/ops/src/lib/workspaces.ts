@@ -74,8 +74,14 @@ export function scopesOf(roles: readonly string[]): ControlWorkspace[] {
   return [...s];
 }
 
+/**
+ * Matches API `canAccessWorkspace`: product supers are hard-isolated; legacy broad ops roles
+ * (ops_admin, finance, support, growth_admin) may enter every workspace during migration so OpsOnly
+ * routes (onboarding, reconciliation, pharmacy, …) stay reachable. Nav still uses canOpen.
+ */
 export function canAccessWorkspace(roles: readonly string[], workspace: ControlWorkspace): boolean {
   if (roles.some((r) => (PLATFORM_OWNER as readonly string[]).includes(r))) return true;
+  if (roles.some((r) => r === "ops_admin" || r === "finance" || r === "support" || r === "growth_admin")) return true;
   return scopesOf(roles).includes(workspace);
 }
 

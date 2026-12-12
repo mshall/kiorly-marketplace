@@ -12,6 +12,8 @@ describe("Control Center workspaces (ops)", () => {
     expect(canAccessWorkspace(["marketplace_super_admin"], "business")).toBe(false);
     expect(canAccessWorkspace(["business_super_admin"], "marketplace")).toBe(false);
     expect(canAccessWorkspace(["super_admin"], "business")).toBe(true);
+    expect(canAccessWorkspace(["ops_admin"], "business")).toBe(true);
+    expect(canAccessWorkspace(["ops_admin"], "global")).toBe(true);
   });
 
   it("maps nav paths", () => {

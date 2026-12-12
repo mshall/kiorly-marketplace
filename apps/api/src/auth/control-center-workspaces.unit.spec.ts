@@ -36,7 +36,14 @@ describe('Control Center product scopes', () => {
   it('business_super_admin cannot access marketplace workspace', () => {
     expect(canAccessWorkspace(['business_super_admin'], 'business')).toBe(true);
     expect(canAccessWorkspace(['business_super_admin'], 'marketplace')).toBe(false);
+    expect(canAccessWorkspace(['business_super_admin'], 'global')).toBe(false);
     expect(dashboardsOf(['business_super_admin']).every((d) => d.brand === 'kiorly')).toBe(true);
+  });
+
+  it('legacy ops_admin may enter every workspace during migration (OpsOnly parity)', () => {
+    expect(canAccessWorkspace(['ops_admin'], 'marketplace')).toBe(true);
+    expect(canAccessWorkspace(['ops_admin'], 'business')).toBe(true);
+    expect(canAccessWorkspace(['ops_admin'], 'global')).toBe(true);
   });
 
   it('refuses mixed marketplace + Business families without break-glass', () => {
