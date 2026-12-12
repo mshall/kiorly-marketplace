@@ -112,29 +112,28 @@ export function OpsLayout() {
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
   const next = i18n.language.startsWith("ar") ? "en" : "ar";
-  const roles = user?.roles ?? [];
-  const [workspace, setWorkspace] = useState<ControlWorkspace>(() => {
-    const stored = typeof window !== "undefined" ? readStoredWorkspace() : null;
-    if (stored && canAccessWorkspace(roles, stored)) return stored;
-    return defaultWorkspace(roles, OPS_EDITION);
-  });
-  useEffect(() => {
-    if (!canAccessWorkspace(roles, workspace)) {
-      const nextWs = defaultWorkspace(roles, OPS_EDITION);
-      setWorkspace(nextWs);
-      storeWorkspace(nextWs);
-    }
-  }, [roles, workspace]);
+  const rolesKey = (user?.roles ?? []).join("\0");
+  const roles = useMemo(() => (rolesKey ? rolesKey.split("\0") : []), [rolesKey]);
   const pathWs = workspaceForOpsPath(pathname);
+  const [picked, setPicked] = useState<ControlWorkspace | null>(() =>
+    typeof window !== "undefined" ? readStoredWorkspace() : null,
+  );
+  // Follow a newly navigated path tag by adjusting state during render (not in an effect).
+  const [lastPathWs, setLastPathWs] = useState(pathWs);
+  if (pathWs !== lastPathWs) {
+    setLastPathWs(pathWs);
+    if (pathWs && canAccessWorkspace(roles, pathWs)) setPicked(pathWs);
+  }
+  const workspace = useMemo(() => {
+    if (picked && canAccessWorkspace(roles, picked)) return picked;
+    return defaultWorkspace(roles, OPS_EDITION);
+  }, [picked, roles]);
   useEffect(() => {
-    if (pathWs && pathWs !== workspace && canAccessWorkspace(roles, pathWs)) {
-      setWorkspace(pathWs);
-      storeWorkspace(pathWs);
-    }
-  }, [pathWs, workspace, roles]);
+    storeWorkspace(workspace);
+  }, [workspace]);
   const setWs = (ws: ControlWorkspace) => {
     if (!canAccessWorkspace(roles, ws)) return;
-    setWorkspace(ws);
+    setPicked(ws);
     storeWorkspace(ws);
   };
   const env = typeof window !== "undefined" ? environmentLabel(window.location.hostname) : "test";
