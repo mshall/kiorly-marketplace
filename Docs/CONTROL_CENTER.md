@@ -28,9 +28,29 @@ Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). H
 
 Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, Identity governance — unchanged domain logic, surfaced under the matching workspace.
 
+## Flag console ownership (BUILT / FIXTURE_TESTED)
+
+Adapted from marketplace PR #122 ideas into the three-workspace model (do **not** wholesale-merge that branch):
+
+| Flag product family | Owning console | Who may mutate |
+|---|---|---|
+| `kiorly-clinic`, `kiorly-nurse`, `kiorly-pharmacy`, `kiorly-lab`, `kiorly-dental`, `kiorly-radiology` | Business | `business_super_admin` / `platform_owner` |
+| `kiorex`, `kiorex-account`, `all`, others | Marketplace | `marketplace_super_admin` / `platform_owner` |
+
+- Helpers: `flagOwner` / `flagConsoleOf` / `ownsFlagProduct` in `apps/api/src/auth/internal-roles.ts`.
+- Mutations and list filters return `403 FORBIDDEN_CONSOLE_SCOPE` on cross-console access.
+- `/admin/flags` and `/admin/gates` are **workspace-untagged** so product supers reach them; ownership is the console filter, not Global workspace.
+
+## Effective permissions + approvals inbox (BUILT)
+
+- `GET /api/v1/admin/internal/me` — adds `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`.
+- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues (flags, partners, plan proposals, outbox dead, join requests). Audited; no new ticket SoR.
+- Ops: `/control-center/approvals`, `/control-center/search` (masked support lookup), `/control-center/permissions`, sessionStorage favorites in the command palette, approvals badge in the shell.
+
 ## Tests
 
 - `apps/api/src/auth/control-center-workspaces.unit.spec.ts`
+- `apps/api/src/auth/flag-console.unit.spec.ts`
 - Existing `internal-roles.int.spec.ts` / `ops-role-matrix.int.spec.ts` (require private DB)
 
 ## Account migration dry-run
@@ -43,9 +63,9 @@ Role home: `platform_owner` / `marketplace_super_admin` use the approvals overvi
 
 `/executive` — permission-aware cards that **reuse** outbox / flags / Pay CC summary / growth / partners / join-request aggregates. Failed or forbidden calls show unavailable/forbidden — never invented GMV or PHI.
 
-## Follow-ups
+## Follow-ups (blocked / founder)
 
-- Founder-named holders for marketplace_super_admin / business_super_admin / platform_owner.
-- Expand API route tags until inventory is complete.
-- Deeper support / unified queues / full A–O E2E.
+- Founder-named Passport holders for marketplace_super_admin / business_super_admin / platform_owner (migration **apply** BLOCKED).
+- Gate D / live Pay / PSP — BLOCKED.
+- Full A–O E2E and P1/P2 (ABAC, multi-country) — not claimed READY.
 - Drive docs refresh when OAuth available.

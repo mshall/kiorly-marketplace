@@ -75,7 +75,9 @@ describe('Control Center product scopes', () => {
   it('Scenario C: workspace tags keep Marketplace vs Business routes distinct', () => {
     expect(workspaceForApiRoute('admin/bookings')).toBe('marketplace');
     expect(workspaceForApiRoute('admin/kiorly-plans')).toBe('business');
-    expect(workspaceForApiRoute('admin/flags')).toBe('global');
+    // flags/gates untagged — ownership is flagOwner console, not Global workspace
+    expect(workspaceForApiRoute('admin/flags')).toBeUndefined();
+    expect(workspaceForApiRoute('admin/gates')).toBeUndefined();
   });
 
   it('scopesOf collects unique workspaces', () => {
@@ -86,7 +88,8 @@ describe('Control Center product scopes', () => {
 
 describe('Control Center workspace catalogue', () => {
   it('tags core API prefixes', () => {
-    expect(workspaceForApiRoute('admin/flags')).toBe('global');
+    expect(workspaceForApiRoute('admin/payments/control-plane')).toBe('global');
+    expect(workspaceForApiRoute('admin/flags')).toBeUndefined();
     expect(workspaceForApiRoute('admin/growth/campaigns')).toBe('marketplace');
     expect(workspaceForApiRoute('admin/kiorly-plans')).toBe('business');
     expect(workspaceForApiRoute('admin/bookings/today')).toBe('marketplace');
@@ -103,8 +106,10 @@ describe('Control Center workspace catalogue', () => {
   it('lists required ops prefixes without duplicates', () => {
     const paths = OPS_PATH_WORKSPACE.map(([p]) => p);
     expect(new Set(paths).size).toBe(paths.length);
-    for (const required of ['/home', '/executive', '/control-center/migration', '/flags', '/bookings', '/providers', '/pay-control', '/kiorly-plans']) {
+    for (const required of ['/home', '/executive', '/control-center/migration', '/bookings', '/providers', '/pay-control', '/kiorly-plans']) {
       expect(paths).toContain(required);
     }
+    // /flags intentionally untagged (flagOwner console, not workspace)
+    expect(paths).not.toContain('/flags');
   });
 });

@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { DASHBOARDS, INTERNAL_ROLES, canOpenDashboard, dashboardsOf, internalRole, type Brand, type DashboardKey } from '../auth/auth-public';
+import {
+  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, flagConsoleOf,
+  internalRole, scopesOf, type Brand, type DashboardKey, type ProductScope,
+} from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
 
@@ -36,11 +39,67 @@ export class InternalDashboardsService {
 
   me(u: AuthUser) {
     const roles = u.roles.filter((r) => internalRole(r));
+    const productScopes = scopesOf(u.roles);
+    const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
+    const flagConsole = flagConsoleOf(u.roles);
     return {
       sub: u.sub, roles,
-      roleInfo: roles.map((r) => { const ir = internalRole(r)!; return { role: r, brand: ir.brand, department: ir.department, stepUp: !!ir.stepUp }; }),
+      roleInfo: roles.map((r) => {
+        const ir = internalRole(r)!;
+        return { role: r, brand: ir.brand, productScope: ir.productScope, department: ir.department, stepUp: !!ir.stepUp, deprecated: !!ir.deprecated };
+      }),
       dashboards: dashboardsOf(u.roles),
+      productScopes,
+      workspaces,
+      flagConsole,
+      effectivePermissions: {
+        workspaces,
+        productScopes,
+        flagConsole,
+        canMutateFlags: roles.some((r) => CONTROL_SUPERS.has(r)),
+        canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
+        canSupportLookup: roles.some((r) => CONTROL_SUPERS.has(r) || r === 'support' || r === 'kiorly_support'),
+        breakGlass: isControlCenterBreakGlass(u.roles),
+      },
       stepUpFresh: isFreshStepUp(u),
+    };
+  }
+
+  /**
+   * Unified pending-approvals inbox: counts from existing maker-checker queues only.
+   * Never invents GMV or PHI; failed sources are omitted (state unavailable).
+   */
+  async approvalsInbox(u: AuthUser) {
+    const items: Array<{ id: string; label: string; to: string; count: number; workspace: ProductScope }> = [];
+    const push = (id: string, label: string, to: string, count: number, workspace: ProductScope) => {
+      if (!canAccessWorkspace(u.roles, workspace) && !isControlCenterBreakGlass(u.roles)) return;
+      items.push({ id, label, to, count, workspace });
+    };
+    try {
+      const n = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
+      push('flag-requests', 'Flag change requests', '/flags', n, 'global');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.partnerConnection.count({ where: { status: 'AWAITING_APPROVAL' } });
+      push('partner-approvals', 'Partner onboarding awaiting approval', '/partner-onboarding', n, 'business');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } });
+      push('plan-proposals', 'Plan price proposals', '/kiorly-plans', n, 'business');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.outboxEvent.count({ where: { status: 'DEAD' } });
+      push('outbox-dead', 'Outbox dead letters', '/outbox', n, 'global');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.lead.count({ where: { status: 'NEW' } });
+      push('join-requests', 'New join requests', '/leads', n, 'business');
+    } catch { /* source unavailable */ }
+    await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
+    return {
+      generatedAt: new Date().toISOString(),
+      totalPending: items.reduce((a, x) => a + x.count, 0),
+      items,
     };
   }
 

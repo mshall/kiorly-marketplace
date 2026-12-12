@@ -9,9 +9,7 @@ export const CONTROL_WORKSPACES = ['global', 'marketplace', 'business'] as const
 
 /** Longest-prefix wins. Paths are without the `api/v1` prefix (same shape as routeKeyOf). */
 const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
-  // Global governance
-  ['admin/flags', 'global'],
-  ['admin/gates', 'global'],
+  // Global governance (flags/gates intentionally untagged: ownership is flagOwner console, not workspace)
   ['admin/products', 'global'],
   ['admin/payments/control-center', 'global'],
   ['admin/payments/control-plane', 'global'],
@@ -84,7 +82,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
 
 /** Ops console path prefixes → workspace (mirrors NAV). */
 export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspace]> = [
-  ['/flags', 'global'],
+  // /flags untagged — product supers open it from Marketplace or Business (ownership is flagOwner)
   ['/pay-control', 'global'],
   ['/integrations', 'global'],
   ['/identity-governance', 'global'],
@@ -110,6 +108,9 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/executive', 'global'],
   ['/queues', 'global'],
   ['/control-center/migration', 'global'],
+  ['/control-center/approvals', 'global'],
+  ['/control-center/search', 'global'],
+  ['/control-center/permissions', 'global'],
   ['/bookings', 'marketplace'],
   ['/moderation', 'marketplace'],
   ['/reviews', 'marketplace'],

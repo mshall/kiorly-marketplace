@@ -36,12 +36,13 @@ export const ROLE_PRODUCT_SCOPE: Record<string, ControlWorkspace> = {
 
 /** Path prefix → workspace (keep in sync with API OPS_PATH_WORKSPACE). */
 export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspace]> = [
-  ["/flags", "global"], ["/pay-control", "global"], ["/integrations", "global"], ["/identity-governance", "global"], ["/identity", "global"],
+  ["/pay-control", "global"], ["/integrations", "global"], ["/identity-governance", "global"], ["/identity", "global"],
   ["/comms", "global"], ["/staff", "global"], ["/access-review", "global"], ["/insurance-control", "global"], ["/channels-config", "global"],
   ["/operations", "global"], ["/automation", "global"], ["/outbox", "global"], ["/seo", "global"], ["/finance", "global"],
   ["/commissions", "global"], ["/commission-policy", "global"], ["/pay-ops", "global"], ["/payments-connection", "global"],
   ["/reconciliation", "global"], ["/revenue-assurance", "global"], ["/support-lookup", "global"], ["/home", "global"],
   ["/executive", "global"], ["/queues", "global"], ["/control-center/migration", "global"],
+  ["/control-center/approvals", "global"], ["/control-center/search", "global"], ["/control-center/permissions", "global"],
   ["/bookings", "marketplace"], ["/moderation", "marketplace"], ["/reviews", "marketplace"], ["/liquidity", "marketplace"],
   ["/safety", "marketplace"], ["/held-deposits", "marketplace"], ["/home-gate", "marketplace"], ["/availability", "marketplace"],
   ["/acquisition", "marketplace"], ["/growth", "marketplace"], ["/growth-analytics", "marketplace"], ["/resolution", "marketplace"],
