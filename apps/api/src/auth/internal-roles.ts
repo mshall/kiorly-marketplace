@@ -219,9 +219,45 @@ export const canOpenDashboard = (roles: readonly string[], key: string, brand: s
 /** Departments whose actions need a fresh MFA step-up (acr=urn:kiorex:acr:mfa, auth_time within 5 minutes). */
 export const STEP_UP_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.stepUp).map((r) => r.role);
 
+/**
+ * Flag console ownership (adapted from business-super-admin PR; three-workspace Control Center).
+ * Provider product flags → Business console; marketplace / Passport / `all` → Marketplace console.
+ * `platform_owner` / legacy `super_admin` may change either console (`all`).
+ */
+export type FlagConsole = 'marketplace' | 'business' | 'all';
+export const BUSINESS_FLAG_PRODUCTS: readonly string[] = [
+  'kiorly-clinic', 'kiorly-nurse', 'kiorly-pharmacy', 'kiorly-lab', 'kiorly-dental', 'kiorly-radiology',
+];
+export const flagOwner = (product: string): Exclude<FlagConsole, 'all'> =>
+  BUSINESS_FLAG_PRODUCTS.includes(product) ? 'business' : 'marketplace';
+/** Which flag console a token administers. `null` = no flag admin (department roles). */
+export function flagConsoleOf(roles: readonly string[]): FlagConsole | null {
+  if (isPlatformOwner(roles)) return 'all';
+  if (roles.includes('marketplace_super_admin')) return 'marketplace';
+  if (roles.includes('business_super_admin')) return 'business';
+  // ops_admin historically listed every flag; reads stay marketplace-scoped (writes remain SuperAdminOnly).
+  if (roles.includes('ops_admin')) return 'marketplace';
+  return null;
+}
+export function ownsFlagProduct(roles: readonly string[], product: string): boolean {
+  const mine = flagConsoleOf(roles);
+  if (!mine) return false;
+  if (mine === 'all') return true;
+  return mine === flagOwner(product);
+}
+
 /** The role matrix as the markdown table of Docs/INTERNAL_ROLES.md (the role-matrix test regenerates it and fails when the doc drifted). */
 export function roleMatrixTable(): string {
   const head = '| Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |\n|---|---|---|---|---|---|---|---|';
   const rows = INTERNAL_ROLES.map((r) => `| \`${r.role}\` | ${r.brand} | ${r.productScope} | ${r.department} | ${r.scoped ? 'yes' : 'no'} | ${r.stepUp ? 'yes' : 'no'} | ${r.dashboards.join(', ')} | ${r.allow.length} |`);
+  return [head, ...rows].join('\n');
+}
+
+/** Flag product → owning console (Docs/INTERNAL_ROLES.md drift table). */
+export function flagConsoleTable(products: readonly string[]): string {
+  const head = '| Flag product | Owning console | Super who may change it | Workspace |\n|---|---|---|---|';
+  const rows = [...products].sort().map((p) => (flagOwner(p) === 'business'
+    ? `| \`${p}\` | Kiorly for Business | \`business_super_admin\` / \`platform_owner\` | Business |`
+    : `| \`${p}\` | Marketplace | \`marketplace_super_admin\` / \`platform_owner\` | Marketplace |`));
   return [head, ...rows].join('\n');
 }

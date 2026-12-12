@@ -18,6 +18,9 @@ import { CommandPalette, RailToggle, useDensity, useRail, type Command } from "@
 import { GROWTH_SECTIONS } from "@/components/growth/sections";
 import NoAccessPage from "@/pages/NoAccessPage";
 import { canAccessWorkspace, defaultWorkspace, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
+import { readFavorites, toggleFavorite } from "@/lib/favorites";
+import { useQuery } from "@tanstack/react-query";
+import { rawApi } from "@/api/client";
 
 function environmentLabel(hostname: string): string {
   const h = hostname.toLowerCase();
@@ -55,10 +58,27 @@ function SiteLeadsBadge() {
   );
 }
 
+/** Pending maker-checker counts from the unified approvals inbox. */
+function ApprovalsBadge() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const enabled = !!user?.roles.some((r) => ["super_admin", "platform_owner", "marketplace_super_admin", "business_super_admin", "ops_admin"].includes(r));
+  const q = useQuery({
+    queryKey: ["control-center-approvals-inbox-badge"],
+    queryFn: () => rawApi<{ totalPending: number }>("GET", "/admin/internal/control-center/approvals-inbox"),
+    enabled,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  const n = q.data?.totalPending ?? 0;
+  if (n < 1) return null;
+  return <span className="kx-label-num ms-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold leading-5 text-white" data-testid="nav-approvals-badge" role="status" aria-label={t("controlCenter.approvals.badge", { count: n })}>{n > 99 ? "99+" : n}</span>;
+}
+
 function SideLink({ to, Icon, k, t, collapsed }: { to: string; Icon: typeof LayoutDashboard; k: string; t: (key: string) => string; collapsed: boolean }) {
   return (
     <NavLink to={to} title={collapsed ? t(`nav.${k}`) : undefined} className={({ isActive }) => cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-150 hover:bg-accent", isActive && "bg-accent text-accent-foreground ring-1 ring-pulse/40")}>
-      <Icon className="h-4 w-4" aria-hidden="true" /><span data-kx-hide>{t(`nav.${k}`)}</span>{k === "partnerLeads" || k === "siteLeads" || k === "labHolds" ? <span data-kx-count className="ms-auto inline-flex">{k === "partnerLeads" ? <LeadsBadge /> : k === "siteLeads" ? <SiteLeadsBadge /> : <LabHoldsBadge />}</span> : null}
+      <Icon className="h-4 w-4" aria-hidden="true" /><span data-kx-hide>{t(`nav.${k}`)}</span>{k === "partnerLeads" || k === "siteLeads" || k === "labHolds" || k === "ccApprovals" ? <span data-kx-count className="ms-auto inline-flex">{k === "partnerLeads" ? <LeadsBadge /> : k === "siteLeads" ? <SiteLeadsBadge /> : k === "ccApprovals" ? <ApprovalsBadge /> : <LabHoldsBadge />}</span> : null}
     </NavLink>
   );
 }
@@ -66,6 +86,9 @@ function SideLink({ to, Icon, k, t, collapsed }: { to: string; Icon: typeof Layo
 const NAV = [
   { to: "/executive", icon: LayoutDashboard, key: "executive" },
   { to: "/queues", icon: Inbox, key: "queues" },
+  { to: "/control-center/approvals", icon: Inbox, key: "ccApprovals" },
+  { to: "/control-center/search", icon: SearchCheck, key: "ccSearch" },
+  { to: "/control-center/permissions", icon: ShieldCheck, key: "ccPermissions" },
   { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
   { to: "/providers", icon: Building2, key: "providers" }, { to: "/staff", icon: Users, key: "staff" }, { to: "/access-review", icon: ClipboardCheck, key: "accessReview" }, { to: "/support-lookup", icon: SearchCheck, key: "supportLookup" }, { to: "/bookings", icon: Route, key: "bookings" }, { to: "/outbox", icon: Activity, key: "outbox" },
   { to: "/finance", icon: Banknote, key: "finance" }, { to: "/moderation", icon: ShieldCheck, key: "moderation" }, { to: "/onboarding-kpis", icon: BarChart3, key: "onboardingKpis" }, { to: "/provider-success", icon: HeartPulse, key: "providerSuccess" }, { to: "/reviews", icon: Star, key: "reviews" }, { to: "/resolution", icon: ShieldCheck, key: "resolution" }, { to: "/identity", icon: ShieldCheck, key: "identity" }, { to: "/identity-governance", icon: ShieldCheck, key: "identityGovernance" }, { to: "/qualification", icon: ShieldCheck, key: "qualification" }, { to: "/reliability", icon: ShieldCheck, key: "reliability" }, { to: "/liquidity", icon: Waves, key: "liquidity" }, { to: "/messaging", icon: MessagesSquare, key: "messaging" }, { to: "/integrations", icon: Plug, key: "integrationsCenter" }, { to: "/automation", icon: Workflow, key: "automation" }, { to: "/orders", icon: PackageCheck, key: "orders" }, { to: "/fees", icon: Receipt, key: "fees" }, { to: "/policy", icon: Scale, key: "policy" }, { to: "/operations", icon: Settings2, key: "operations" }, { to: "/safety", icon: Siren, key: "safety" }, { to: "/held-deposits", icon: HandCoins, key: "held" }, { to: "/payments-connection", icon: Plug, key: "payConn" }, { to: "/reconciliation", icon: Scale, key: "recon" }, { to: "/revenue-assurance", icon: ShieldCheck, key: "revenueAssurance" }, { to: "/pay-control", icon: CreditCard, key: "payControl" }, { to: "/pay-ops", icon: Scale, key: "payOps" }, { to: "/commissions", icon: Banknote, key: "commissions" }, { to: "/commission-policy", icon: Scale, key: "commissionPolicy" }, { to: "/home-gate", icon: House, key: "homeGate" }, { to: "/availability", icon: Globe2, key: "availability" }, { to: "/flags", icon: Flag, key: "flags" }, { to: "/onboarding", icon: DatabaseZap, key: "onboarding" }, { to: "/partner-onboarding", icon: Handshake, key: "partnerOnboarding" }, { to: "/provider-ops", icon: Workflow, key: "providerOps" }, { to: "/partner-leads", icon: UserPlus, key: "partnerLeads" }, { to: "/leads", icon: Inbox, key: "siteLeads" }, { to: "/kiorly-markets", icon: Globe2, key: "kiorlyMarkets" }, { to: "/kiorly-plans", icon: Tags, key: "kiorlyPlans" }, { to: "/reference-catalogues", icon: BookMarked, key: "referenceCatalogues" }, { to: "/lab-facilities", icon: FlaskConical, key: "labFacilities" }, { to: "/rx-relay", icon: Send, key: "rxRelay" }, { to: "/imaging-links", icon: Building2, key: "imagingLinks" }, { to: "/lab-result-holds", icon: FlaskConical, key: "labHolds" }, { to: "/comms", icon: MessagesSquare, key: "comms" }, { to: "/seo", icon: Globe2, key: "seoSettings" }, { to: "/growth-analytics", icon: BarChart3, key: "growthAnalytics" }, { to: "/acquisition", icon: Crosshair, key: "acquisition" },
@@ -78,7 +101,7 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Sys
   partnerLeads: "Growth", siteLeads: "Growth", kiorlyPlans: "Growth", referenceCatalogues: "Operate", labFacilities: "Operate", rxRelay: "Operate", imagingLinks: "Operate", labHolds: "Operate", seoSettings: "Growth", comms: "Operate", acquisition: "Growth", onboarding: "Growth", partnerOnboarding: "Growth", kiorlyMarkets: "Growth", kiorlyPrices: "Growth",
   staff: "People", accessReview: "People", supportLookup: "Operate",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
-  executive: "Operate", queues: "Operate", ccMigration: "People",
+  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccPermissions: "People", ccMigration: "People",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
 
@@ -132,9 +155,12 @@ export function OpsLayout() {
   const density = useDensity();
   const go = useNavigate();
   const workspaceOptions = (["global", "marketplace", "business"] as const).filter((w) => canAccessWorkspace(roles, w));
+  const favorites = readFavorites();
   const commands: Command[] = [
+    ...favorites.map((f) => ({ id: `fav:${f.to}`, label: f.label, group: t("controlCenter.favorites.group"), run: () => void go(f.to) })),
     ...VISIBLE_NAV.map((n) => ({ id: n.to, label: t(`nav.${n.key}`), group: n.key === "home" ? undefined : t(`nav.group${NAV_GROUP[n.key] ?? "More"}`), run: () => void go(n.to) })),
     ...(showGrowth ? GROWTH_SECTIONS.map((g) => ({ id: g.to, label: t(`growth.sections.${g.key}.nav`), group: t("growth.nav.group"), run: () => void go(g.to) })) : []),
+    { id: "fav-toggle", label: t("controlCenter.favorites.toggle"), run: () => { toggleFavorite(pathname, t(`nav.${VISIBLE_NAV.find((n) => n.to === pathname)?.key ?? "home"}`, { defaultValue: pathname })); } },
     { id: "rail", label: rail.collapsed ? t("shell.railExpand") : t("shell.railCollapse"), run: rail.toggle },
     { id: "density", label: density.density === "compact" ? t("shell.densityComfortable") : t("shell.densityCompact"), run: density.toggle },
   ];

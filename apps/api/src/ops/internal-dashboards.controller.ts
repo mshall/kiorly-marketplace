@@ -27,6 +27,9 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/migration-preview') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate)' })
   migrationPreview(@CurrentUser() u: AuthUser) { return this.svc.controlCenterMigrationPreview(u); }
 
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin') @Get('control-center/approvals-inbox') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited)' })
+  approvalsInbox(@CurrentUser() u: AuthUser) { return this.svc.approvalsInbox(u); }
+
   @Roles(...HR) @Post('staff') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role)' })
   onboard(@CurrentUser() u: AuthUser, @Body() body: Record<string, any>) { return this.svc.onboard(u, body); }
 

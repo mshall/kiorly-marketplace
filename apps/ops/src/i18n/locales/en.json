@@ -53,6 +53,9 @@
     "acquisition": "Acquisition",
     "executive": "Executive",
     "queues": "Work queues",
+    "ccApprovals": "Approvals inbox",
+    "ccSearch": "Admin search",
+    "ccPermissions": "My permissions",
     "ccMigration": "CC migration",
     "groupPeople": "People"
   },
@@ -1867,6 +1870,42 @@
       "colCurrent": "Current roles",
       "colProposed": "Proposed",
       "colNotes": "Notes"
+    },
+    "approvals": {
+      "title": "Approvals inbox",
+      "hint": "Pending maker-checker items from existing queues. Counts are live module totals — never invented.",
+      "loading": "Loading approvals…",
+      "empty": "No inbox data.",
+      "none": "No pending items in reachable queues.",
+      "total": "Pending (known counts)",
+      "badge": "{{count}} pending approvals"
+    },
+    "search": {
+      "title": "Admin search",
+      "hint": "Masked status lookup by booking, order, payment, join-request or partner reference. Never enter a patient name, phone or national id.",
+      "ref": "Reference",
+      "placeholder": "e.g. kx_bk_… or pay_…",
+      "go": "Look up"
+    },
+    "permissions": {
+      "title": "Effective permissions",
+      "hint": "What this sign-in can open: workspaces, flag console and Control Center capabilities.",
+      "loading": "Loading permissions…",
+      "empty": "No permission data.",
+      "identity": "Identity",
+      "scopes": "Scopes",
+      "workspaces": "Workspaces",
+      "productScopes": "Product scopes",
+      "flagConsole": "Flag console",
+      "effective": "Effective capabilities",
+      "roleInfo": "Roles",
+      "stepUp": "Step-up: {{state}}",
+      "deprecated": "deprecated",
+      "needsStepUp": "needs MFA step-up"
+    },
+    "favorites": {
+      "group": "Favorites",
+      "toggle": "Toggle favorite for this page"
     }
   }
 }

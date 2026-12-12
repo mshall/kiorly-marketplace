@@ -41,6 +41,23 @@ Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>c
 
 Each role has a productScope of global, marketplace, or business. platform_owner (and legacy super_admin) is break-glass across workspaces. marketplace_super_admin and business_super_admin are product tops. API routes tagged in control-center-workspaces.ts return 403 FORBIDDEN_WORKSPACE on cross-scope access. See Docs/CONTROL_CENTER.md.
 
+## Flag console ownership
+
+<!-- flag-console:begin -->
+| Flag product | Owning console | Super who may change it | Workspace |
+|---|---|---|---|
+| `kiorex` | Marketplace | `marketplace_super_admin` / `platform_owner` | Marketplace |
+| `kiorex-account` | Marketplace | `marketplace_super_admin` / `platform_owner` | Marketplace |
+| `kiorly-clinic` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-dental` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-lab` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-nurse` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-pharmacy` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+| `kiorly-radiology` | Kiorly for Business | `business_super_admin` / `platform_owner` | Business |
+<!-- flag-console:end -->
+
+Cross-console mutations return `403 FORBIDDEN_CONSOLE_SCOPE`. Flag/gate admin routes are workspace-untagged; ownership is this console filter.
+
 ## Rules
 
 - **Deny by default.** The new department roles (`marketing`, `sales`, `legal`, `hr` and every `kiorly_*` role) reach only the routes in their allow-list. Their allow-list replaces `@Roles` for them, exactly like the Kiorly roles of ADR-062. A new route is closed to them until someone lists it, and the generated test sweeps the whole route table.
