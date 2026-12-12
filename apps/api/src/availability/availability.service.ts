@@ -168,7 +168,8 @@ export class AvailabilityService {
     const existing = await this.prisma.launchInterest.findUnique({ where });
     if (existing) { // idempotent: the same person signing up again changes nothing (and a withdrawn sign-up becomes active again only through a fresh consent)
       if (existing.withdrawnAt) await this.prisma.launchInterest.update({ where: { id: existing.id }, data: { withdrawnAt: null, consentedAt: new Date(), consentText: CONSENT_TEXT_VERSION, district: c.district ?? existing.district } });
-      return { status: 'REGISTERED' as const, withdrawToken: existing.withdrawToken };
+      // the answer has the same shape as a first sign-up but never carries the stored token: someone who only knows this number must not be able to withdraw the real person's consent
+      return { status: 'REGISTERED' as const, withdrawToken: randomToken(24) };
     }
     const withdrawToken = randomToken(24);
     await this.prisma.launchInterest.create({ data: { ...(c.marketing ? { marketingConsentedAt: new Date(), marketingConsentText: MARKETING_TEXT_VERSION } : {}), market: c.market, service: c.service, district: c.district, kind: c.kind, contactKind: c.contactKind, contactEnc: encryptField(c.contact), contactHash, locale: c.locale, consentText: CONSENT_TEXT_VERSION, withdrawToken } });

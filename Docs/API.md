@@ -85,6 +85,8 @@
 | GET | `/api/v1/availability/decision` | The one availability decision for a market (a market): state, bookingOpen, whether a provider count may be shown, the one public notice and the one local action |
 | POST | `/api/v1/launch-interest` | Public: ask to be told once at launch (or to have a district covered). Explicit consent, a closed vocabulary, no medical data; idempotent; 429 RATE_LIMITED |
 | POST | `/api/v1/launch-interest/withdraw` | Public: withdraw a launch-interest consent with the token returned at sign-up |
+| POST | `/api/v1/launch-interest/preferences` | Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent |
+| GET | `/api/v1/admin/availability/{market}/demand` | Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld |
 
 ## booking
 
@@ -204,7 +206,7 @@
 |---|---|---|
 | GET | `/api/v1/control/v1/flags/snapshot` | Signed flag snapshot per product (ETag, poll every 30 s) |
 | GET | `/api/v1/flags/effective` | Effective state of every Kiorly flag (for web/mobile to hide entry points) |
-| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07) |
+| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07); filtered to the caller flag console |
 | GET | `/api/v1/admin/organisations/release-cohorts` | Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter |
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |
@@ -902,11 +904,22 @@
 | GET | `/api/v1/admin/internal/dashboards/{key}` | One role dashboard (operations, marketing, sales, finance, legal, hr, support, access-review): aggregates only, no patient data; every view is audited |
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
+| GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate) |
+| GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
+| POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
 | POST | `/api/v1/admin/internal/legal/seal-verify` | Legal: verify the audit-log seal chain (fresh MFA step-up; audited) |
 | GET | `/api/v1/admin/internal/support/lookup` | Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited |
+| GET | `/api/v1/admin/internal/control-center/support-tickets` | P1: list masked support tickets (no PHI) |
+| POST | `/api/v1/admin/internal/control-center/support-tickets` | P1: create a masked support ticket |
+| PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note |
+| GET | `/api/v1/admin/internal/control-center/jit` | P1: list JIT break-glass elevations |
+| POST | `/api/v1/admin/internal/control-center/jit` | P1: grant time-boxed JIT elevation (fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | P1: revoke JIT elevation (fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/commercial-simulate` | P2: dry-run commercial simulation (SIMULATED only; no writes) |
+| GET | `/api/v1/admin/internal/control-center/markets` | P2 shell: allowed markets for this principal (EG pilot default) |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 
@@ -1341,6 +1354,15 @@
 | POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
+| GET | `/api/v1/admin/status/events` |  |
+| POST | `/api/v1/admin/status/events` |  |
+| PATCH | `/api/v1/admin/status/events/{id}` |  |
+| GET | `/api/v1/admin/support/guest-tickets` |  |
+| GET | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| PATCH | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| GET | `/api/v1/admin/support/policy/{market}` |  |
+| PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
+| POST | `/api/v1/admin/support/policy/{market}/approve` |  |
 | POST | `/api/v1/admin/provider-signals/{providerId}/dispute` | Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited. |
 | POST | `/api/v1/admin/provider-signals/{providerId}/dispute/resolve` | Resolve a dispute; the figures show again if the sample is sufficient |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
@@ -1836,6 +1858,16 @@
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/journey` | The patient own journey: package contents, travel and connected services |
 | POST | `/api/v1/revenue-assurance/my/cases/{caseId}/direct-payments/{id}/answer` | Confirm or deny a payment a partner says you made |
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/payments` | The patient own payment record |
+
+## status
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/status/components` | Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately. |
+| POST | `/api/v1/status/probes` | Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured) |
+| GET | `/api/v1/support/policy` | Approved support hours and response expectations; null until approved |
+| POST | `/api/v1/support/guest-tickets` | Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically |
+| POST | `/api/v1/support/guest-tickets/lookup` | Where is my request: reference plus the contact it was opened with |
 
 ## surgical-care
 
