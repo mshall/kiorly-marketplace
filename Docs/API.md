@@ -202,7 +202,7 @@
 |---|---|---|
 | GET | `/api/v1/control/v1/flags/snapshot` | Signed flag snapshot per product (ETag, poll every 30 s) |
 | GET | `/api/v1/flags/effective` | Effective state of every Kiorly flag (for web/mobile to hide entry points) |
-| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07) |
+| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07); filtered to the caller flag console |
 | GET | `/api/v1/admin/organisations/release-cohorts` | Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter |
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |
@@ -899,6 +899,8 @@
 | GET | `/api/v1/admin/internal/dashboards/{key}` | One role dashboard (operations, marketing, sales, finance, legal, hr, support, access-review): aggregates only, no patient data; every view is audited |
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
+| GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate) |
+| GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
