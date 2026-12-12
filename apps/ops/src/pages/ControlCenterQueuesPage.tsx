@@ -26,9 +26,9 @@ export default function ControlCenterQueuesPage() {
   };
 
   const queues: Queue[] = [
-    q("partners", "/partner-onboarding", "controlCenter.queues.partners", partners.error ? null : arr(partners.data).filter((p) => p.status === "AWAITING_APPROVAL").length, !!partners.error),
+    q("partners", "/partner-onboarding", "controlCenter.queues.partners", partners.error ? null : arr<{ status: string }>(partners.data).filter((p) => p.status === "AWAITING_APPROVAL").length, !!partners.error),
     q("leads", "/leads", "controlCenter.queues.leads", leads.error ? null : (leads.data?.byStatus?.NEW ?? 0), !!leads.error),
-    q("flags", "/flags", "controlCenter.queues.flags", flags.error ? null : arr(flags.data).filter((f) => pending(f.status ?? "PENDING")).length, !!flags.error),
+    q("flags", "/flags", "controlCenter.queues.flags", flags.error ? null : arr<{ status?: string }>(flags.data).filter((f) => pending(f.status ?? "PENDING")).length, !!flags.error),
     q("outbox", "/outbox", "controlCenter.queues.outbox", outbox.error ? null : (outbox.data?.stats?.dead ?? 0), !!outbox.error),
     q("safety", "/safety", "controlCenter.queues.safety", safety.error ? null : (safety.data?.open ?? safety.data?.unacked ?? 0), !!safety.error),
     q("labHolds", "/lab-result-holds", "controlCenter.queues.labHolds", holds.error ? null : (holds.data?.held ?? 0), !!holds.error),
