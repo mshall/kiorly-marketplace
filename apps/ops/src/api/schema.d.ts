@@ -541,7 +541,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kiorly markets (Clinic Market table) with readiness and the read-only Kiorly state of the same country; canChange tells the console whether the caller may change anything */
+        /** Kiorly markets (Clinic Market table) with readiness and the read-only Kiorex state of the same country; canChange tells the console whether the caller may change anything */
         get: operations["KiorlyMarketsController_list"];
         put?: never;
         /** Initiate a country launch (draft market) */
@@ -875,7 +875,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Effective state of every Kiorly flag (for web/mobile to hide entry points) */
+        /** Effective state of every Kiorex flag (for web/mobile to hide entry points) */
         get: operations["ControlPlaneController_effective"];
         put?: never;
         post?: never;
@@ -2500,7 +2500,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Payments and refunds made through Kiorly only */
+        /** Payments and refunds made through Kiorex only */
         get: operations["CareHubPatientController_expenses"];
         put?: never;
         post?: never;
@@ -4115,7 +4115,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The sandbox test scenario matrix (what to run and what Kiorly must show) */
+        /** The sandbox test scenario matrix (what to run and what Kiorex must show) */
         get: operations["PayOpsController_scenarios"];
         put?: never;
         post?: never;
@@ -5567,7 +5567,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** KXM-RV-01 review a completed Kiorly visit (flag kiorex.reviews) */
+        /** KXM-RV-01 review a completed Kiorex visit (flag kiorex.reviews) */
         post: operations["TrustController_submit"];
         delete?: never;
         options?: never;
@@ -5648,7 +5648,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The review form of one completed Kiorly booking or order (kind booking | pharmacy | lab | imaging): provider type and name, dimensions and tags, the existing review */
+        /** The review form of one completed Kiorex booking or order (kind booking | pharmacy | lab | imaging): provider type and name, dimensions and tags, the existing review */
         get: operations["FeedbackController_form"];
         put?: never;
         /** Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED */
@@ -6046,7 +6046,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send corrections back after Kiorly asked for changes */
+        /** Send corrections back after Kiorex asked for changes */
         post: operations["ApplicantPortalController_resubmit"];
         delete?: never;
         options?: never;
@@ -6080,7 +6080,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Assisted onboarding: a one-time code (30 min) the applicant reads to Kiorly support */
+        /** Assisted onboarding: a one-time code (30 min) the applicant reads to Kiorex support */
         post: operations["ApplicantPortalController_code"];
         delete?: never;
         options?: never;
@@ -6114,7 +6114,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kiorly support: redeem an applicant's code (then help as yourself for 24 h) */
+        /** Kiorex support: redeem an applicant's code (then help as yourself for 24 h) */
         post: operations["ApplicantPortalController_redeem"];
         delete?: never;
         options?: never;
@@ -6180,7 +6180,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kiorly support: applications you are helping now */
+        /** Kiorex support: applications you are helping now */
         get: operations["ApplicantPortalController_assists"];
         put?: never;
         post?: never;
@@ -6472,7 +6472,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** PARTNER (signed): attach evidence to a task; a Kiorly person verifies it */
+        /** PARTNER (signed): attach evidence to a task; a Kiorex person verifies it */
         post: operations["ProviderApplicationsPartnerController_evidence"];
         delete?: never;
         options?: never;
@@ -6778,7 +6778,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Privately report harassment or abuse to Kiorly Trust & Safety; never shown on any profile */
+        /** Privately report harassment or abuse to Kiorex Trust & Safety; never shown on any profile */
         post: operations["ReliabilityVerticalController_conduct"];
         delete?: never;
         options?: never;
@@ -8182,7 +8182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kiorly's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. */
+        /** Kiorex's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. */
         get: operations["OpsController_feeStatements"];
         put?: never;
         post?: never;
@@ -10769,7 +10769,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly copies and tells Kiorly) */
+        /** Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorex copies and tells Kiorly) */
         put: operations["VaultController_setSharing"];
         post?: never;
         delete?: never;
@@ -11005,7 +11005,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pharmacies that accept Kiorly orders (from Kiorly Pharmacy) */
+        /** Pharmacies that accept Kiorex orders (from Kiorly Pharmacy) */
         get: operations["PharmacyController_pharmacies"];
         put?: never;
         post?: never;
@@ -11075,7 +11075,7 @@ export interface paths {
         };
         get: operations["PharmacyController_list"];
         put?: never;
-        /** Create the order intent from the cart + Kiorly Pay checkout. Rx items need prescriptionRecordId (vault). After payment the order is sent to Kiorly Pharmacy for Rx validation */
+        /** Create the order intent from the cart + Kiorex Pay checkout. Rx items need prescriptionRecordId (vault). After payment the order is sent to Kiorly Pharmacy for Rx validation */
         post: operations["PharmacyController_create"];
         delete?: never;
         options?: never;
@@ -11210,7 +11210,7 @@ export interface paths {
         };
         get: operations["LabController_list"];
         put?: never;
-        /** Book tests + collection slot; returns the booking with a Kiorly Pay checkout. After payment the order is sent to Kiorly Lab */
+        /** Book tests + collection slot; returns the booking with a Kiorex Pay checkout. After payment the order is sent to Kiorly Lab */
         post: operations["LabController_book"];
         delete?: never;
         options?: never;
@@ -11664,7 +11664,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Super admin: record licence evidence checked by Kiorly (number, issuer, expiry, document reference); audited; a second person must confirm the approval (the author cannot) */
+        /** Super admin: record licence evidence checked by Kiorex (number, issuer, expiry, document reference); audited; a second person must confirm the approval (the author cannot) */
         put: operations["ImagingController_licenceEvidence"];
         post?: never;
         delete?: never;
@@ -12057,7 +12057,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit a completed form (answers go to the organisation; Kiorly keeps their digest only) */
+        /** Submit a completed form (answers go to the organisation; Kiorex keeps their digest only) */
         post: operations["VerticalsController_submit"];
         delete?: never;
         options?: never;
@@ -12143,7 +12143,7 @@ export interface paths {
         /** Family access I gave and was given (N04) */
         get: operations["VerticalsController_grants"];
         put?: never;
-        /** Let a family member with a Kiorly account follow my care (view only, up to 365 days) */
+        /** Let a family member with a Kiorex account follow my care (view only, up to 365 days) */
         post: operations["VerticalsController_invite"];
         delete?: never;
         options?: never;
@@ -12381,7 +12381,7 @@ export interface paths {
         };
         get: operations["DiagnosticsController_caregivers"];
         put?: never;
-        /** Give another Kiorly account read-only access to your wallet for N days (revocable) */
+        /** Give another Kiorex account read-only access to your wallet for N days (revocable) */
         post: operations["DiagnosticsController_grant"];
         delete?: never;
         options?: never;
@@ -12848,7 +12848,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kiorly Clinic (product-key HMAC): clinician room token for a Kiorly booking id */
+        /** Kiorly Clinic (product-key HMAC): clinician room token for a Kiorex booking id */
         post: operations["TelemedicineController_clinicianToken"];
         delete?: never;
         options?: never;
@@ -18656,7 +18656,7 @@ export interface components {
             accepted: number;
         };
         MeDto: {
-            /** @description Kiorly Passport subject */
+            /** @description Kiorex Passport subject */
             sub: string;
             /** @description kx_roles claim: patient, ops_admin, super_admin */
             roles: string[];
@@ -18703,7 +18703,7 @@ export interface components {
         EffectiveFlagsDto: {
             /** @example EG */
             market: string;
-            /** @description Map of Kiorly flag key -> effective state (hide entry points when enabled=false) */
+            /** @description Map of Kiorex flag key -> effective state (hide entry points when enabled=false) */
             flags: {
                 [key: string]: {
                     enabled: boolean;
@@ -20200,7 +20200,7 @@ export interface components {
             safety: components["schemas"]["HomeSafetyInfoDto"];
         };
         BookingTelehealthDto: {
-            /** @description Clinic TelehealthSession id (the Clinic owns the call; Kiorly stores the id only) */
+            /** @description Clinic TelehealthSession id (the Clinic owns the call; Kiorex stores the id only) */
             sessionId: string;
             /**
              * @description IN_PERSON = the visit was changed to an in-person visit
@@ -20226,7 +20226,7 @@ export interface components {
             movedFrom: string | null;
         };
         BookingDto: {
-            /** @description Kiorly booking id; also the Kiorly Idempotency-Key / externalReference */
+            /** @description Kiorex booking id; also the Kiorly Idempotency-Key / externalReference */
             id: string;
             /** @enum {string} */
             status: "INTENT" | "HELD" | "PENDING_CLINIC" | "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | "NO_SHOW" | "CANCELLED" | "EXPIRED";
@@ -21181,7 +21181,7 @@ export interface components {
             from: string;
             /** Format: date-time */
             to: string;
-            /** @description VAT is a config line on Kiorly's own statements (FEE_STATEMENT_VAT_BPS, NEEDS_HUMAN). Never reported to any authority. */
+            /** @description VAT is a config line on Kiorex's own statements (FEE_STATEMENT_VAT_BPS, NEEDS_HUMAN). Never reported to any authority. */
             vatBps: number;
             lines: components["schemas"]["FeeStatementLineDto"][];
             totals: components["schemas"]["FeeStatementTotalsDto"];
@@ -21938,7 +21938,7 @@ export interface components {
             /** @description Held booking created on accept; confirm it with POST /bookings/{id}/confirm. For a CLINIC offer the booking is already CONFIRMED */
             bookingId: string | null;
             /**
-             * @description G-P0-03: KIOREX = the Kiorly autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot
+             * @description G-P0-03: KIOREX = the Kiorex autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot
              * @enum {string}
              */
             source: "KIOREX" | "CLINIC";
@@ -24470,7 +24470,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Claims of the authenticated Kiorly Passport subject */
+            /** @description Claims of the authenticated Kiorex Passport subject */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -32355,7 +32355,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
+                /** @description Kiorex support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
                 "X-Kiorex-Assist"?: string;
             };
             path: {
@@ -32381,7 +32381,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
+                /** @description Kiorex support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
                 "X-Kiorex-Assist"?: string;
             };
             path: {
@@ -32434,7 +32434,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
+                /** @description Kiorex support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
                 "X-Kiorex-Assist"?: string;
             };
             path: {
@@ -32464,7 +32464,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
+                /** @description Kiorex support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
                 "X-Kiorex-Assist"?: string;
             };
             path: {
@@ -32639,7 +32639,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
+                /** @description Kiorex support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf */
                 "X-Kiorex-Assist"?: string;
             };
             path: {
