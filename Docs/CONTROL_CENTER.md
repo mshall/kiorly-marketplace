@@ -35,13 +35,17 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 
 ## Account migration dry-run
 
-`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport. Founder must apply grants in Passport after review.
+`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`. Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport. Founder must apply grants in Passport after review.
 
 Role home: `platform_owner` / `marketplace_super_admin` use the approvals overview; `business_super_admin` uses the Business onboarding overview.
+
+## Executive strip
+
+`/executive` — permission-aware cards that **reuse** outbox / flags / Pay CC summary / growth / partners / join-request aggregates. Failed or forbidden calls show unavailable/forbidden — never invented GMV or PHI.
 
 ## Follow-ups
 
 - Founder-named holders for marketplace_super_admin / business_super_admin / platform_owner.
 - Expand API route tags until inventory is complete.
-- Executive aggregate dashboard beyond existing role homes (non-PHI).
-- Drive docs refresh after merge.
+- Deeper support / unified queues / full A–O E2E.
+- Drive docs refresh when OAuth available.

@@ -51,6 +51,8 @@ export const PAY_CONTROL: readonly string[] = [...SUPERS, "ops_admin", "finance"
 /** Longest matching prefix wins. A path nobody lists is refused for every role (deny by default, like the API). */
 const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/home", ALL],
+  ["/executive", ALL],
+  ["/control-center/migration", SUPERS],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],
   // internal back office (internal-roles.ts): HR directory and access review per brand, masked support lookup, SEO settings (owned by the SEO settings work)
   ["/staff", [...SUPERS, "hr", "kiorly_hr"]], ["/access-review", [...SUPERS, "hr", "kiorly_hr"]], ["/support-lookup", [...SUPERS, "support", "kiorly_support"]],

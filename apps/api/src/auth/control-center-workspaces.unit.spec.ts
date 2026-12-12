@@ -57,7 +57,25 @@ describe('Control Center product scopes', () => {
     expect(rolesSatisfyNeed(['marketplace_super_admin'], ['super_admin'], 'marketplace')).toBe(true);
     expect(rolesSatisfyNeed(['business_super_admin'], ['super_admin'], 'business')).toBe(true);
     expect(rolesSatisfyNeed(['marketplace_super_admin'], ['super_admin'], 'business')).toBe(false);
+    expect(rolesSatisfyNeed(['marketplace_super_admin'], ['super_admin'], 'global')).toBe(false);
+    expect(rolesSatisfyNeed(['business_super_admin'], ['super_admin'], 'global')).toBe(false);
     expect(rolesSatisfyNeed(['platform_owner'], ['super_admin'], 'business')).toBe(true);
+    expect(rolesSatisfyNeed(['platform_owner'], ['super_admin'], 'global')).toBe(true);
+  });
+
+  it('Scenario D/L: marketplace ops scope does not satisfy Business or Global super needs', () => {
+    expect(rolesSatisfyNeed(['ops_admin'], ['super_admin'], 'business')).toBe(false);
+    expect(rolesSatisfyNeed(['ops_admin'], ['super_admin'], 'global')).toBe(false);
+    expect(canAccessWorkspace(['marketplace_super_admin'], 'business')).toBe(false);
+    expect(canAccessWorkspace(['business_super_admin'], 'marketplace')).toBe(false);
+    // Multi-role must not combine into cross-product when families mix (Scenario L)
+    expect(hasForbiddenScopeMix(['marketplace_super_admin', 'kiorly_ops'])).toBe(true);
+  });
+
+  it('Scenario C: workspace tags keep Marketplace vs Business routes distinct', () => {
+    expect(workspaceForApiRoute('admin/bookings')).toBe('marketplace');
+    expect(workspaceForApiRoute('admin/kiorly-plans')).toBe('business');
+    expect(workspaceForApiRoute('admin/flags')).toBe('global');
   });
 
   it('scopesOf collects unique workspaces', () => {
@@ -85,7 +103,7 @@ describe('Control Center workspace catalogue', () => {
   it('lists required ops prefixes without duplicates', () => {
     const paths = OPS_PATH_WORKSPACE.map(([p]) => p);
     expect(new Set(paths).size).toBe(paths.length);
-    for (const required of ['/home', '/flags', '/bookings', '/providers', '/pay-control', '/kiorly-plans']) {
+    for (const required of ['/home', '/executive', '/control-center/migration', '/flags', '/bookings', '/providers', '/pay-control', '/kiorly-plans']) {
       expect(paths).toContain(required);
     }
   });

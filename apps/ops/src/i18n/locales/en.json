@@ -50,7 +50,10 @@
     "partnerOnboarding": "Partner onboarding",
     "partnerLeads": "Partner leads",
     "growthAnalytics": "Growth analytics",
-    "acquisition": "Acquisition"
+    "acquisition": "Acquisition",
+    "executive": "Executive",
+    "ccMigration": "CC migration",
+    "groupPeople": "People"
   },
   "auth": {
     "signingIn": "Signing you in…",
@@ -1812,10 +1815,43 @@
     "title": "Kiorly Control Center",
     "workspaces": "Workspaces",
     "env": "Environment: {{env}}",
+    "country": "Market: {{code}}",
     "workspace": {
       "global": "Global",
       "marketplace": "Marketplace",
       "business": "Business"
+    },
+    "exec": {
+      "title": "Executive overview",
+      "hint": "Aggregates from existing Control Center modules. Missing sources stay unavailable — never invented.",
+      "disclaimer": "GMV, clinical counts and live PSP money are not fabricated here. Open Pay Control Center and product ops for authoritative figures.",
+      "noScopes": "Your roles do not open any workspace metrics.",
+      "outboxDead": "Outbox dead",
+      "flagRequests": "Flag requests",
+      "payVolume7d": "Pay intents (7d)",
+      "growthDecisions": "Growth decisions",
+      "partnerAwaiting": "Partners awaiting approval",
+      "joinNew": "New join requests",
+      "state": {
+        "ok": "ok",
+        "unavailable": "unavailable",
+        "forbidden": "forbidden"
+      }
+    },
+    "migration": {
+      "title": "Control Center account migration",
+      "hint": "Dry-run only. Applies no Passport grants. Founder reviews then updates workforce roles.",
+      "loading": "Loading migration preview…",
+      "failed": "Could not load the migration preview.",
+      "empty": "No preview.",
+      "policy": "Mapping policy",
+      "directory": "Staff directory ({{n}})",
+      "signedIn": "Signed-in ops contacts ({{n}})",
+      "none": "No matching rows.",
+      "colPerson": "Person",
+      "colCurrent": "Current roles",
+      "colProposed": "Proposed",
+      "colNotes": "Notes"
     }
   }
 }

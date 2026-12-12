@@ -54,6 +54,8 @@ const FlagsPage = lazy(() => import("@/pages/FlagsPage"));
 const ResolutionPage = lazy(() => import("@/pages/ResolutionPage")); // V4.2 Customer Resolution Center
 const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
 const StaffPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.StaffPage })));
+const ControlCenterExecutivePage = lazy(() => import("@/pages/ControlCenterExecutivePage"));
+const ControlCenterMigrationPage = lazy(() => import("@/pages/ControlCenterMigrationPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -153,6 +155,8 @@ export function AppRoutes() {
         <Route element={<RequireOps><EditionGate><OpsLayout /></EditionGate></RequireOps>}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="home" element={<RoleHomePage />} />
+          <Route path="executive" element={<ControlCenterExecutivePage />} />
+          <Route path="control-center/migration" element={<ControlCenterMigrationPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />
