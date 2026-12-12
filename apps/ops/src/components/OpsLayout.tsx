@@ -110,6 +110,11 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Sys
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
 
+const CC_SHELL_PREFIXES = ["/control-center/", "/executive", "/queues"] as const;
+function isControlCenterShellPath(path: string): boolean {
+  return CC_SHELL_PREFIXES.some((p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`) || path.startsWith("/control-center/"));
+}
+
 export function OpsLayout() {
   const { t, i18n } = useTranslation();
   usePageTitle(t("controlCenter.title"));
@@ -119,6 +124,14 @@ export function OpsLayout() {
   const next = i18n.language.startsWith("ar") ? "en" : "ar";
   const rolesKey = (user?.roles ?? []).join("\0");
   const roles = useMemo(() => (rolesKey ? rolesKey.split("\0") : []), [rolesKey]);
+  const meCc = useQuery({
+    queryKey: ["control-center-me-enablement"],
+    queryFn: () => rawApi<{ controlCenter?: { enabled?: boolean } }>("GET", "/admin/internal/me"),
+    staleTime: 60_000,
+    retry: false,
+  });
+  // Default ON when me has not loaded yet (matches API default); hide only when explicitly disabled.
+  const ccEnabled = meCc.data?.controlCenter?.enabled !== false;
   const pathWs = workspaceForOpsPath(pathname);
   const [picked, setPicked] = useState<ControlWorkspace | null>(() =>
     typeof window !== "undefined" ? readStoredWorkspace() : null,
@@ -145,6 +158,7 @@ export function OpsLayout() {
   const VISIBLE_NAV = useMemo(() => {
     const items = NAV.filter((n) => {
       if (!canOpen(roles, n.to)) return false;
+      if (!ccEnabled && isControlCenterShellPath(n.to)) return false;
       const ws = workspaceForOpsPath(n.to);
       if (ws && ws !== workspace) return false;
       // Soft host edition filter retained for Business-only accounts on Business host
@@ -152,8 +166,13 @@ export function OpsLayout() {
       return true;
     });
     return [{ to: "/home", icon: LayoutDashboard, key: "home" }, ...items] as const;
-  }, [roles, workspace]);
-  const allowed = pathname === "/" || pathname === "/no-access" || (canOpen(roles, pathname) && (!pathWs || canAccessWorkspace(roles, pathWs)));
+  }, [roles, workspace, ccEnabled]);
+  const allowed =
+    pathname === "/" ||
+    pathname === "/no-access" ||
+    ((ccEnabled || !isControlCenterShellPath(pathname)) &&
+      canOpen(roles, pathname) &&
+      (!pathWs || canAccessWorkspace(roles, pathWs)));
   const showGrowth = workspace === "marketplace" && canOpen(roles, "/growth");
   const rail = useRail();
   const density = useDensity();

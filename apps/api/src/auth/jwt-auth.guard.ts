@@ -17,6 +17,8 @@ import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
 import { allowedMarketsForRoles, assertMarketAllowed } from '../ops/control-center-p12';
+import { controlCenterEnabled } from '../ops/control-center-enablement';
+import { isControlCenterKillSwitchPath } from '../ops/control-center-ao';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -79,6 +81,10 @@ export class JwtAuthGuard implements CanActivate {
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
     const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
     const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables CC programme APIs (me stays up so the shell can show disabled).
+    if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
+      throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
+    }
     const workspace = workspaceForApiRoute(routePath);
     // Control Center: never mix marketplace-family and Business-family roles without break-glass (extends ADR-062).
     if (hasForbiddenScopeMix(roles)) {

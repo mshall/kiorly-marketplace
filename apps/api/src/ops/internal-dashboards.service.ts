@@ -335,12 +335,12 @@ export class InternalDashboardsService {
       }),
       this.prisma.opsStaffContact.findMany({
         where: { roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
-        select: { sub: true, roles: true, updatedAt: true },
+        select: { sub: true, roles: true, lastSeenAt: true },
         take: 500,
       }),
     ]);
     const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, mapping: proposeControlCenterRoles(s.roles) }));
-    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.updatedAt, mapping: proposeControlCenterRoles(c.roles) }));
+    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.lastSeenAt, mapping: proposeControlCenterRoles(c.roles) }));
     await this.audit(u, 'internal.control_center_migration_preview', null, { directory: directory.length, signedIn: signedIn.length });
     return {
       evidence: 'BUILT: dry-run only; Passport role grants stay in Passport until founder applies the mapping',

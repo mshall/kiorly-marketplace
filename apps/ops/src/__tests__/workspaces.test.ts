@@ -19,7 +19,10 @@ describe("Control Center workspaces (ops)", () => {
   it("maps nav paths", () => {
     expect(workspaceForOpsPath("/bookings")).toBe("marketplace");
     expect(workspaceForOpsPath("/providers")).toBe("business");
-    expect(workspaceForOpsPath("/flags")).toBe("global");
+    // /flags intentionally untagged — flagOwner console, not Global workspace
+    expect(workspaceForOpsPath("/flags")).toBeUndefined();
+    expect(workspaceForOpsPath("/executive")).toBe("global");
+    expect(workspaceForOpsPath("/control-center/support")).toBe("global");
   });
 
   it("scopesOf", () => {

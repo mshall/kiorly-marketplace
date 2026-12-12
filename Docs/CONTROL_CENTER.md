@@ -74,7 +74,14 @@ See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first 
 - Launch-locked money/messaging flags
 - `kiorex.insurance_control_center` (launch-locked)
 
+## A–O acceptance harness (BUILT / FIXTURE_TESTED; LOCAL_E2E when stack is up)
+
+Codified founder scenarios A–O: `apps/api/src/ops/control-center-ao.ts` + unit suite; ops Playwright `apps/ops/e2e/control-center-ao.spec.ts`. Workspace doc: `_docs/control-center/ACCEPTANCE_SCENARIOS_AO.md`.
+
+`CONTROL_CENTER_ENABLED=false` now **enforces** kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up.
+
 ## Follow-ups
 
-- Full A–O E2E against live holders — founder UAT; do not block Egypt pilot on it.
+- Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
+- Gate D / live Pay (Scenario F money path) — not flipped by Control Center.
 - Drive docs refresh when OAuth available.
