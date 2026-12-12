@@ -90,6 +90,7 @@
 
 | Method | Path | Summary |
 |---|---|---|
+| GET | `/api/v1/booking-policy` | Slice C: how long a slot hold lasts (the Clinic's own clock as last observed; default when none yet). Public, no patient data. |
 | POST | `/api/v1/bookings` | KXM-BK-02 create intent and 5-minute hold; 409 SLOT_TAKEN carries alternatives (BK-04). HOME visit types need addressId (KXMHV03); 422 OUT_OF_COVERAGE when the district is not covered |
 | GET | `/api/v1/bookings` |  |
 | POST | `/api/v1/bookings/{id}/confirm` | KXM-BK-03/05/06 idempotent confirm (Kiorly Idempotency-Key = booking id) |

@@ -28,6 +28,7 @@ import { useMarkets } from "@/api/services";
 import { useMarket } from "@/components/MarketSelector";
 import { useReveal } from "@/hooks/useReveal";
 import { cn } from "@/lib/utils";
+import { formatMinutes, useHoldMinutes } from "@/hooks/useHoldMinutes";
 import { kiorlyBusinessUrl, kiorlyJoinUrl } from "@/lib/hosts";
 
 const CLAIMS: { icon: LucideIcon; k: "verified" | "slots" | "fees" }[] = [
@@ -78,6 +79,7 @@ function HeroVisual({ live }: { live: boolean }) {
 /** Kiorex signed-out landing — patient-first redesign (Dec 2026). Proof points only: no testimonials, prices, doctor names or invented numbers (pilot). */
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
+  const holdMinutes = useHoldMinutes();
   const market = useMarket();
   const markets = useMarkets();
   const row = markets.data?.find((m) => m.code === market);
@@ -247,7 +249,7 @@ export default function LandingPage() {
                   <Icon className="h-5 w-5 text-ocean" aria-hidden="true" />
                   {t(`lp.how.${k}.title`)}
                 </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">{t(`lp.how.${k}.body`)}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">{t(`lp.how.${k}.body`, { duration: formatMinutes(holdMinutes, i18n.language) })}</p>
               </Reveal>
             ))}
           </ol>

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser } from '../common/auth';
+import { AuthUser, CurrentUser, Public } from '../common/auth';
 import { RequiresFlag } from '../control-plane/control-plane-public';
 import { BookingService } from './booking.service';
 import { BookingDto, DepositCheckoutDto } from './booking.dto';
@@ -54,6 +54,9 @@ export function growthContextOf(req: GrowthReq, platformHeader?: string) {
 @ApiTags('booking')
 @Controller()
 export class BookingController {
+  @ApiOkResponse({ schema: { type: 'object', additionalProperties: true } }) @Public() @Get('booking-policy') @ApiOperation({ summary: 'Slice C: how long a slot hold lasts (the Clinic\'s own clock as last observed; default when none yet). Public, no patient data.' })
+  bookingPolicy() { return this.svc.bookingPolicy(); }
+
   constructor(private readonly svc: BookingService) {}
 
   @ApiCreatedResponse({ type: BookingDto })

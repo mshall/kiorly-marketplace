@@ -25125,6 +25125,29 @@
         ]
       }
     },
+    "/api/v1/booking-policy": {
+      "get": {
+        "operationId": "BookingController_bookingPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Slice C: how long a slot hold lasts (the Clinic's own clock as last observed; default when none yet). Public, no patient data.",
+        "tags": [
+          "booking"
+        ]
+      }
+    },
     "/api/v1/bookings": {
       "post": {
         "operationId": "BookingController_create",

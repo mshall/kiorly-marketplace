@@ -261,6 +261,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       const { data } = await this.kiorly.createHold({ clinicId: p.clinicId, clinicianId: p.clinicianId, typeId: i.typeId, startsAt: start.toISOString(), endsAt: end.toISOString(), externalRef: b.holdExternalRef!, market: p.market, ...(visit ? { visitAddress: visit } : {}) });
       await this.ev(id, 'KIORLY_CALL', { call: 'POST /holds', holdId: data.id });
       const exp = data.expiresAt ? new Date(data.expiresAt) : new Date(Date.now() + cfg().holdMinutes * 60_000);
+      void this.rememberHoldMinutes(Math.round((exp.getTime() - Date.now()) / 60_000)).catch(() => undefined); // what the patient is promised is what the Clinic actually gave
       b = (await this.move(b, 'HELD', { holdId: data.id, holdExpiresAt: exp }, { holdId: data.id })) ?? b;
       await this.growth.decide(id, { ...g, lt: i.lt }); // GRW-P1-C: the decision is stored before any Clinic booking call, so a confirm retry reuses it
     } catch (e) {
@@ -832,6 +833,17 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   // ───────────── jobs ─────────────
+
+  /** Slice C: the hold length the Clinic really applied last time (its own clock), so patient copy reads the server value instead of a hard-coded five. */
+  private async rememberHoldMinutes(m: number) {
+    if (!Number.isFinite(m) || m < 1 || m > 60) return;
+    await this.prisma.kvState.upsert({ where: { key: 'booking.holdMinutes' }, create: { key: 'booking.holdMinutes', value: { minutes: m } }, update: { value: { minutes: m } } });
+  }
+  async bookingPolicy(): Promise<{ holdMinutes: number; source: 'CLINIC_LAST_HOLD' | 'DEFAULT' }> {
+    const row = await this.prisma.kvState.findUnique({ where: { key: 'booking.holdMinutes' } });
+    const m = Number((row?.value as { minutes?: number } | null)?.minutes);
+    return Number.isFinite(m) && m >= 1 ? { holdMinutes: m, source: 'CLINIC_LAST_HOLD' } : { holdMinutes: cfg().holdMinutes, source: 'DEFAULT' };
+  }
 
   async expireHolds(): Promise<number> {
     const rows = await this.prisma.bookingIntent.findMany({ where: { status: 'HELD', callState: 'NONE', holdExpiresAt: { lt: new Date() } }, take: 200 });
