@@ -19,6 +19,8 @@ export default function ControlCenterQueuesPage() {
   const outbox = useDash<{ stats?: { dead: number; pending: number } }>("q-outbox", "/admin/outbox?status=DEAD");
   const safety = useDash<{ open?: number; unacked?: number }>("q-safety", "/admin/safety/summary");
   const holds = useDash<{ held?: number }>("q-holds", "/admin/lab/result-holds/count");
+  const inbox = useDash<{ items?: Array<{ id: string; count: number }> }>("q-inbox", "/admin/internal/control-center/approvals-inbox");
+  const supportOpen = inbox.error ? null : (inbox.data?.items?.find((x) => x.id === "support-tickets")?.count ?? 0);
 
   const q = (id: string, to: string, labelKey: string, count: number | null, err: boolean, needPath = to): Queue => {
     if (!canOpen(roles, needPath)) return { id, to, labelKey, count: null, state: "hidden" };
@@ -32,7 +34,7 @@ export default function ControlCenterQueuesPage() {
     q("outbox", "/outbox", "controlCenter.queues.outbox", outbox.error ? null : (outbox.data?.stats?.dead ?? 0), !!outbox.error),
     q("safety", "/safety", "controlCenter.queues.safety", safety.error ? null : (safety.data?.open ?? safety.data?.unacked ?? 0), !!safety.error),
     q("labHolds", "/lab-result-holds", "controlCenter.queues.labHolds", holds.error ? null : (holds.data?.held ?? 0), !!holds.error),
-    q("support", "/support-lookup", "controlCenter.queues.support", 0, false),
+    q("support", "/control-center/support", "controlCenter.queues.support", supportOpen, !!inbox.error, "/control-center/support"),
     q("resolution", "/resolution", "controlCenter.queues.resolution", 0, false),
   ].filter((x) => x.state !== "hidden");
 

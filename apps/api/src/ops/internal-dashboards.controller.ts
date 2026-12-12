@@ -1,19 +1,21 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles, StepUp, SUPER_ADMIN_ROLES } from '../common/auth';
 import { InternalDashboardsService } from './internal-dashboards.service';
+import { ControlCenterP12Service } from './control-center-p12.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
 /** Every internal role reaches `me` and its own dashboards (scoped roles through their allow-list, auth/internal-roles.ts); the service decides which dashboard. */
 const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin'];
 const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their allow-lists (deny by default)
+const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin'];
 
 @ApiTags('internal back office')
 @ApiBearerAuth()
 @Controller('admin/internal')
 export class InternalDashboardsController {
-  constructor(private readonly svc: InternalDashboardsService) {}
+  constructor(private readonly svc: InternalDashboardsService, private readonly p12: ControlCenterP12Service) {}
 
   @Roles(...ANY_INTERNAL) @Get('me') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh' })
   me(@CurrentUser() u: AuthUser) { return this.svc.me(u); }
@@ -36,6 +38,11 @@ export class InternalDashboardsController {
   @Roles(...HR) @StepUp() @Post('staff/:id/offboard') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Offboard an internal user (reason required, fresh MFA step-up)' })
   offboard(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.svc.offboard(u, id, body); }
 
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('staff/:id/reassign') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up' })
+  reassign(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { displayName?: string; passportSub?: string; reason?: string }) {
+    return this.svc.reassignSeat(u, id, body);
+  }
+
   @Roles(...HR) @Get('access-reviews') @ApiOkResponse(ARR) @ApiOperation({ summary: 'Access reviews of one brand' })
   reviews(@CurrentUser() u: AuthUser, @Query('brand') brand: string) { return this.svc.listReviews(u, brand); }
 
@@ -47,4 +54,28 @@ export class InternalDashboardsController {
 
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
+
+  @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets (no PHI)' })
+  listTickets(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.p12.listTickets(u, status); }
+
+  @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket' })
+  createTicket(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.createTicket(u, body); }
+
+  @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note' })
+  patchTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.p12.patchTicket(u, id, body); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/jit') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list JIT break-glass elevations' })
+  listJit(@CurrentUser() u: AuthUser) { return this.p12.listJit(u); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: grant time-boxed JIT elevation (fresh MFA)' })
+  grantJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.grantJit(u, body); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit/:id/revoke') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: revoke JIT elevation (fresh MFA)' })
+  revokeJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.p12.revokeJit(u, id, body); }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2: dry-run commercial simulation (SIMULATED only; no writes)' })
+  commercialSimulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.commercialSimulate(u, body); }
+
+  @Roles(...ANY_INTERNAL) @Get('control-center/markets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2 shell: allowed markets for this principal (EG pilot default)' })
+  markets(@CurrentUser() u: AuthUser) { return this.p12.marketsOf(u); }
 }

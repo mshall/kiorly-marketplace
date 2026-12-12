@@ -37,6 +37,7 @@ export interface InternalRole {
 
 const g = (path: string, pending = false): AllowRoute => ({ m: 'GET', path, ...(pending ? { pending } : {}) });
 const p = (path: string, pending = false): AllowRoute => ({ m: 'POST', path, ...(pending ? { pending } : {}) });
+const patch = (path: string, pending = false): AllowRoute => ({ m: 'PATCH', path, ...(pending ? { pending } : {}) });
 
 /** Every internal role may read who it is and open the dashboards the service grants it. */
 const BASE: readonly AllowRoute[] = [g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key')];
@@ -53,8 +54,12 @@ const CAMPAIGNS_READ: readonly AllowRoute[] = [g('admin/growth/campaigns'), g('a
 const REVIEW_QUESTIONS: readonly AllowRoute[] = [g('admin/feedback/config/:type'), { m: 'PUT', path: 'admin/feedback/config/:type' }];
 const LEADS_READ: readonly AllowRoute[] = [g('admin/leads'), g('admin/leads/summary'), g('admin/leads/:id'), g('admin/partner-leads'), g('admin/partner-leads/funnel')];
 const SEAL_VERIFY: readonly AllowRoute[] = [g('admin/audit-integrity/verify'), g('admin/comms/audit/verify')];
-const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
-const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup')];
+const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), p('admin/internal/staff/:id/reassign'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
+const CC_SUPPORT: readonly AllowRoute[] = [
+  g('admin/internal/control-center/support-tickets'), p('admin/internal/control-center/support-tickets'),
+  patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
+];
+const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT];
 const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify')];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */
 const PLANS_PROPOSE: readonly AllowRoute[] = [

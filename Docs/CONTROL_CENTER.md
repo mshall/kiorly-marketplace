@@ -1,7 +1,9 @@
 # Kiorly Control Center
 
-**Status:** Foundation BUILT / FIXTURE_TESTED (unit). Enablement NO-GO until founder migration mapping and kx-test proof.  
-**Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.
+**Status:** ENABLED by default for **test, pilot, and production** (founder GO 12 Dec 2026).  
+**Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.  
+**Kill switch:** `CONTROL_CENTER_ENABLED=false` (emergency only; default is ON).  
+**Deploy:** product-stack runtime default + staging/prod `env_vars` set `CONTROL_CENTER_ENABLED=true`.
 
 ## Roles
 
@@ -19,6 +21,7 @@
 - Guard: `403 FORBIDDEN_WORKSPACE` when a tagged route’s workspace is not allowed for the token. **Hard isolation** for `marketplace_super_admin` / `business_super_admin`. **Legacy broad roles** (`ops_admin`, `finance`, `support`, `growth_admin`) may enter every workspace during migration so existing OpsOnly routes keep working; `@Roles` remain authoritative. `platform_owner` / legacy `super_admin` are break-glass.
 - Console: workspace switcher filters nav; never treats UI hide as auth.
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
+- Enablement payload: `GET admin/internal/me` → `controlCenter` (`enabled`, `environments`, `excludes`).
 
 ## Hosts
 
@@ -29,8 +32,6 @@ Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). H
 Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, Identity governance — unchanged domain logic, surfaced under the matching workspace.
 
 ## Flag console ownership (BUILT / FIXTURE_TESTED)
-
-Adapted from marketplace PR #122 ideas into the three-workspace model (do **not** wholesale-merge that branch):
 
 | Flag product family | Owning console | Who may mutate |
 |---|---|---|
@@ -43,29 +44,44 @@ Adapted from marketplace PR #122 ideas into the three-workspace model (do **not*
 
 ## Effective permissions + approvals inbox (BUILT)
 
-- `GET /api/v1/admin/internal/me` — adds `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`.
-- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues (flags, partners, plan proposals, outbox dead, join requests). Audited; no new ticket SoR.
-- Ops: `/control-center/approvals`, `/control-center/search` (masked support lookup), `/control-center/permissions`, sessionStorage favorites in the command palette, approvals badge in the shell.
+- `GET /api/v1/admin/internal/me` — `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`, `controlCenter`.
+- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues (flags, partners, plan prices, outbox dead, join requests, SEO approvals, open support tickets).
+- Ops: `/control-center/approvals`, `/control-center/search`, `/control-center/permissions`, favorites, approvals badge.
 
-## Tests
+## P1 / P2 engineering depth (BUILT / FIXTURE_TESTED)
 
-- `apps/api/src/auth/control-center-workspaces.unit.spec.ts`
-- `apps/api/src/auth/flag-console.unit.spec.ts`
-- Existing `internal-roles.int.spec.ts` / `ops-role-matrix.int.spec.ts` (require private DB)
+Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or launch-locked money):
 
-## Account migration dry-run
+| Item | Evidence |
+|---|---|
+| Masked support tickets | Prisma `ControlCenterSupportTicket`; `GET/POST/PATCH admin/internal/control-center/support-tickets`; ops `/control-center/support`; no PHI fields |
+| JIT break-glass elevation | Prisma `ControlCenterJitGrant`; grant/list/revoke (step-up); JWT merges active grants into effective roles |
+| Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
+| Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
+| CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
+| Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
 
-`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`. Lists `internalStaffMember` + `opsStaffContact` rows holding legacy/control roles with a **proposed** mapping (`super_admin` → `platform_owner`). Does **not** write Passport. Founder must apply grants in Passport after review.
+Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`. Migration: `20270921000000_control_center_p12` (additive).
 
-Role home: `platform_owner` / `marketplace_super_admin` use the approvals overview; `business_super_admin` uses the Business onboarding overview.
+## Founder holders (APPLIED in Passport seed)
 
-## Executive strip
+See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.
 
-`/executive` — permission-aware cards that **reuse** outbox / flags / Pay CC summary / growth / partners / join-request aggregates. Failed or forbidden calls show unavailable/forbidden — never invented GMV or PHI.
+## Still separately gated (not flipped by Control Center enablement)
 
-## Follow-ups (blocked / founder)
+- Live Pay / Gate D / PSP sandboxes
+- AI catalogue flags
+- Launch-locked money/messaging flags
+- `kiorex.insurance_control_center` (launch-locked)
 
-- Founder-named Passport holders for marketplace_super_admin / business_super_admin / platform_owner (migration **apply** BLOCKED).
-- Gate D / live Pay / PSP — BLOCKED.
-- Full A–O E2E and P1/P2 (ABAC, multi-country) — not claimed READY.
+## A–O acceptance harness (BUILT / FIXTURE_TESTED; LOCAL_E2E when stack is up)
+
+Codified founder scenarios A–O: `apps/api/src/ops/control-center-ao.ts` + unit suite; ops Playwright `apps/ops/e2e/control-center-ao.spec.ts`. Workspace doc: `_docs/control-center/ACCEPTANCE_SCENARIOS_AO.md`.
+
+`CONTROL_CENTER_ENABLED=false` now **enforces** kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up.
+
+## Follow-ups
+
+- Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
+- Gate D / live Pay (Scenario F money path) — not flipped by Control Center.
 - Drive docs refresh when OAuth available.

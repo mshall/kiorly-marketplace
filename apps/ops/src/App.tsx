@@ -60,6 +60,10 @@ const ControlCenterQueuesPage = lazy(() => import("@/pages/ControlCenterQueuesPa
 const ControlCenterApprovalsInboxPage = lazy(() => import("@/pages/ControlCenterApprovalsInboxPage"));
 const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdminSearchPage"));
 const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
+const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenterSupportTicketsPage"));
+const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
+const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
+const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -165,6 +169,10 @@ export function AppRoutes() {
           <Route path="control-center/approvals" element={<ControlCenterApprovalsInboxPage />} />
           <Route path="control-center/search" element={<ControlCenterAdminSearchPage />} />
           <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
+          <Route path="control-center/support" element={<ControlCenterSupportTicketsPage />} />
+          <Route path="control-center/jit" element={<ControlCenterJitPage />} />
+          <Route path="control-center/content" element={<ControlCenterContentPage />} />
+          <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />

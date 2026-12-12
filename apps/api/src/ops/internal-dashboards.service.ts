@@ -8,6 +8,8 @@ import {
 } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
+import { controlCenterEnablement } from './control-center-enablement';
+import { allowedMarketsForRoles } from './control-center-p12';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -62,6 +64,8 @@ export class InternalDashboardsService {
         breakGlass: isControlCenterBreakGlass(u.roles),
       },
       stepUpFresh: isFreshStepUp(u),
+      controlCenter: controlCenterEnablement(),
+      allowedMarkets: allowedMarketsForRoles(u.roles),
     };
   }
 
@@ -94,6 +98,14 @@ export class InternalDashboardsService {
     try {
       const n = await this.prisma.lead.count({ where: { status: 'NEW' } });
       push('join-requests', 'New join requests', '/leads', n, 'business');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } });
+      push('seo-approvals', 'SEO settings awaiting approval', '/seo', n, 'global');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.controlCenterSupportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
+      push('support-tickets', 'Open support tickets', '/control-center/support', n, 'global');
     } catch { /* source unavailable */ }
     await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
     return {
@@ -323,12 +335,12 @@ export class InternalDashboardsService {
       }),
       this.prisma.opsStaffContact.findMany({
         where: { roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
-        select: { sub: true, roles: true, updatedAt: true },
+        select: { sub: true, roles: true, lastSeenAt: true },
         take: 500,
       }),
     ]);
     const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, mapping: proposeControlCenterRoles(s.roles) }));
-    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.updatedAt, mapping: proposeControlCenterRoles(c.roles) }));
+    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.lastSeenAt, mapping: proposeControlCenterRoles(c.roles) }));
     await this.audit(u, 'internal.control_center_migration_preview', null, { directory: directory.length, signedIn: signedIn.length });
     return {
       evidence: 'BUILT: dry-run only; Passport role grants stay in Passport until founder applies the mapping',
@@ -373,6 +385,37 @@ export class InternalDashboardsService {
     const out = await this.prisma.internalStaffMember.update({ where: { id }, data: { status: 'OFFBOARDED', offboardedBy: u.sub, offboardedAt: new Date(), offboardReason: reason } });
     await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles });
     return out;
+  }
+
+  /**
+   * Reassign a Control Center / internal **seat** (same workEmail) to a new person.
+   * Keeps the seat e-mail and roles; updates displayName + passportSub. Passport role transfer
+   * is separate: `POST /api/ops/control-center-seats/reassign` on Passport (platform_owner).
+   */
+  async reassignSeat(u: AuthUser, id: string, body: { displayName?: string; passportSub?: string; reason?: string }) {
+    if (!isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin') && !u.roles.includes('business_super_admin')) {
+      throw forbidden('FORBIDDEN', 'Only a Control Center super or platform owner reassigns a seat');
+    }
+    const row = await this.prisma.internalStaffMember.findUnique({ where: { id } });
+    if (!row) throw notFound('STAFF_NOT_FOUND', 'Not found');
+    this.hrBrandOf(u, row.brand);
+    if (row.status !== 'ACTIVE') throw badRequest('STAFF_INACTIVE', 'Reassign only an ACTIVE seat; onboard a new row if needed');
+    const reason = String(body?.reason ?? '').trim().slice(0, 300);
+    if (!reason) throw badRequest('REASON_REQUIRED', 'A reason is required');
+    const displayName = String(body?.displayName ?? '').trim().slice(0, 120);
+    if (!displayName) throw badRequest('NAME_REQUIRED', 'displayName of the new holder is required');
+    const passportSub = body?.passportSub?.trim() || null;
+    if (passportSub && passportSub === u.sub) throw forbidden('SELF_REASSIGN', 'You cannot reassign a seat to yourself via this path');
+    const previous = { displayName: row.displayName, passportSub: row.passportSub };
+    const out = await this.prisma.internalStaffMember.update({
+      where: { id },
+      data: { displayName, passportSub },
+    });
+    await this.audit(u, 'internal.staff_seat_reassigned', id, {
+      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason,
+      passportHint: 'Also run Passport POST /api/ops/control-center-seats/reassign for the seat e-mail',
+    });
+    return { ...out, previous, passportReassignRequired: true };
   }
   listReviews(u: AuthUser, brand: string) {
     const b = this.hrBrandOf(u, brand);

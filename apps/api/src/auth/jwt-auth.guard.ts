@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthUser, IS_PUBLIC, ROLES_KEY, STEP_UP_ACR, STEP_UP_KEY, STEP_UP_MAX_AGE_S, isFreshStepUp } from '../common/auth';
 import {
@@ -15,6 +15,10 @@ import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
+import { PrismaService } from '../prisma/prisma.service';
+import { allowedMarketsForRoles, assertMarketAllowed } from '../ops/control-center-p12';
+import { controlCenterEnabled } from '../ops/control-center-enablement';
+import { isControlCenterKillSwitchPath } from '../ops/control-center-ao';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -22,6 +26,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     @Inject(TOKEN_VERIFIER) private readonly verifier: TokenVerifier,
     private readonly sessions: AuthSessionService,
+    @Optional() private readonly prisma?: PrismaService,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -36,7 +41,19 @@ export class JwtAuthGuard implements CanActivate {
     } catch {
       throw new ApiError(401, 'INVALID_TOKEN', 'Invalid or expired token');
     }
-    const roles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as string[]) : [];
+    let roles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as string[]) : [];
+    // P1 JIT: merge active time-boxed elevations into effective roles for this request.
+    if (this.prisma && payload.sub) {
+      try {
+        const now = new Date();
+        const grants = await this.prisma.controlCenterJitGrant.findMany({
+          where: { granteeSub: String(payload.sub), revokedAt: null, expiresAt: { gt: now } },
+          select: { grantedRoles: true },
+          take: 20,
+        });
+        if (grants.length) roles = [...new Set([...roles, ...grants.flatMap((g) => g.grantedRoles)])];
+      } catch { /* table may not exist yet on a mid-migrate node */ }
+    }
     const user: AuthUser = {
       sub: String(payload.sub),
       roles,
@@ -54,10 +71,20 @@ export class JwtAuthGuard implements CanActivate {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
       await this.sessions.touch(user.sub, user.sid, { clientId: user.clientId, device: String(req.headers['user-agent'] ?? '').slice(0, 200), ip: req.ip });
     }
+    // P2 country ABAC shell: deny Cross-country admin when X-Kiorex-Market is outside allowedMarkets (default EG).
+    const marketHdr = req.headers['x-kiorex-market'] ?? req.headers['x-kiorly-market'];
+    if (typeof marketHdr === 'string' && marketHdr.trim()) {
+      const check = assertMarketAllowed(allowedMarketsForRoles(roles), marketHdr);
+      if (!check.ok) throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', { market: check.market, allowed: check.allowed });
+    }
     req.user = user;
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
     const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
     const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables CC programme APIs (me stays up so the shell can show disabled).
+    if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
+      throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
+    }
     const workspace = workspaceForApiRoute(routePath);
     // Control Center: never mix marketplace-family and Business-family roles without break-glass (extends ADR-062).
     if (hasForbiddenScopeMix(roles)) {
