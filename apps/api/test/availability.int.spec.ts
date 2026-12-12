@@ -35,7 +35,7 @@ describe('availability decision (T01)', () => {
     const q = async (qs: string) => (await c.http().get(`/api/v1/availability/decision?market=EG&${qs}`).expect(200)).body;
     expect(await q('careType=PHYSIOTHERAPY')).toMatchObject({ state: expect.stringMatching(/CATEGORY_UNAVAILABLE/), bookingOpen: false, cta: 'ALTERNATIVE' });
     expect(await q('careType=DOCTORS')).toMatchObject({ state: 'LIVE', bookingOpen: true }); // the seeded doctor is a live provider
-    expect(await q('careType=DOCTORS&district=Nowhere')).toMatchObject({ state: 'UNSUPPORTED_AREA', cta: 'COVERAGE_REQUEST', bookingOpen: false });
+    expect(await q('careType=DOCTORS&district=Nowhere&homeVisit=true')).toMatchObject({ state: 'UNSUPPORTED_AREA', cta: 'COVERAGE_REQUEST', bookingOpen: false });
     expect((await c.http().get('/api/v1/markets').expect(200)).body.find((m: { code: string }) => m.code === 'EG').availability).toMatchObject({ state: 'LIVE', bookingOpen: true });
   });
 
@@ -71,6 +71,32 @@ describe('availability decision (T01)', () => {
     expect((await c.http().get(`/api/v1/admin/availability/EG/preview?at=${encodeURIComponent(new Date(Date.now() + 2 * 3_600_000).toISOString())}`).set(admin).expect(200)).body.state).toBe('LIVE');
     const audit = await c.prisma.auditLog.findMany({ where: { resource: 'AvailabilityPolicy' } });
     expect(audit.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('T01 final: the market is held in prelaunch, then ONE district is enabled on its own; the server respects it on a direct booking, and there is one local answer in each case', async () => {
+    const maadi = await seedProvider(c, { id: 'lst_maadi', area: 'Maadi' });
+    const other = await seedProvider(c, { id: 'lst_other', area: 'Nasr City', clinicId: 'cl_2', clinicianId: 'dr_2' });
+    const approve = async (scope: string, mode: string) => {
+      const v = (await c.http().post(`/api/v1/admin/availability/${scope}/drafts`).set(admin).send({ mode, note: 'staged launch by district' }).expect(201)).body.version;
+      await c.http().post(`/api/v1/admin/availability/${scope}/versions/${v}/decision`).set(admin2).send({ approve: true }).expect(200);
+    };
+    await approve('EG', 'PUBLIC_PRELAUNCH');
+    const q = async (d: string) => (await c.http().get(`/api/v1/availability/decision?market=EG&district=${d}`).expect(200)).body;
+    expect(await q('maadi')).toMatchObject({ state: 'PRELAUNCH', bookingOpen: false, cta: 'NOTIFY' });
+    await c.http().post('/api/v1/bookings').set(patient).send({ providerId: maadi, typeId: 'typ_1', ...futureSlot(72) }).expect(403); // the server refuses a direct transaction while closed
+    await approve('EG:MAADI', 'LIVE');
+    expect(await q('maadi')).toMatchObject({ state: 'LIVE', bookingOpen: true, showProviderCount: true, cta: 'NONE' });
+    expect(await q('nasr-city')).toMatchObject({ state: 'PRELAUNCH', bookingOpen: false }); // every other district stays closed, with its one action
+    const s = (await c.http().get('/api/v1/search/providers?area=Maadi').expect(200)).body;
+    expect(s.availability).toMatchObject({ state: 'LIVE' }); expect(s.items.length).toBeGreaterThan(0);
+    expect((await c.http().get('/api/v1/search/providers?area=Nasr%20City').expect(200)).body).toMatchObject({ items: [], availability: { state: 'PRELAUNCH' } });
+    await c.http().post('/api/v1/bookings').set(patient).send({ providerId: other, typeId: 'typ_1', ...futureSlot(72) }).expect(403);
+    const ok = await c.http().post('/api/v1/bookings').set(patient).send({ providerId: maadi, typeId: 'typ_1', ...futureSlot(72) });
+    expect([200, 201].includes(ok.status) ? 'ok' : JSON.stringify(ok.body)).toBe('ok');
+    const r = (await c.http().get('/api/v1/admin/availability/EG').set(admin).expect(200)).body;
+    expect(r.capabilities.map((x: { key: string }) => x.key)).toEqual(['product_access', 'marketplace_availability', 'payment_readiness']);
+    expect(r.capabilities[0]).toMatchObject({ ready: true }); // independent software access never depends on marketplace acquisition
+    expect(r.capabilities[1]).toMatchObject({ ready: false });
   });
 
   it('emergency pause: one administrator, immediate; new holds are refused, browsing and existing records stay; resume needs a second approver; ops-only readers cannot change anything', async () => {

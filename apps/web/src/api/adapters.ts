@@ -12,6 +12,11 @@ export const mapSlot = (s: S["SlotDto"], typeId: string): Slot => ({ slotId: s.s
 
 export const mapSpecialty = (s: S["SpecialtyDto"]): Specialty => ({ code: s.code, nameAr: s.ar ?? s.code, nameEn: s.en ?? s.code });
 
+function cardData(i: { reviews?: { verifiedCount?: number }; signals?: { periodDays: number; computedAt: string; signals: { key: string; value: number | null; unit: string; denominator: number; suppressed: boolean }[] } }): Partial<DoctorSummary> {
+  const shown = (i.signals?.signals ?? []).filter((s) => !s.suppressed && s.value !== null) as unknown as NonNullable<DoctorSummary["signals"]>;
+  return { ...(i.reviews?.verifiedCount !== undefined ? { reviewsVerified: i.reviews.verifiedCount } : {}), ...(shown.length && i.signals ? { signals: shown, signalsMeta: { periodDays: i.signals.periodDays, computedAt: i.signals.computedAt } } : {}) };
+}
+
 export function mapSearchItem(i: Pick<S["SearchItemDto"], "id"> & Partial<S["SearchItemDto"]> & { photoUrl?: string | null }): DoctorSummary {
   const typeId = i.defaultTypeId ?? "";
   return {
@@ -19,6 +24,7 @@ export function mapSearchItem(i: Pick<S["SearchItemDto"], "id"> & Partial<S["Sea
     verified: !!i.verified, ratingAvg: i.rating?.count ? i.rating.average : null, ratingCount: i.rating?.count ?? 0, feeFromEgp: egp(i.minFeeMinor), depositRequired: !!i.acceptsDeposit,
     clinicNameAr: i.clinicNameAr ?? i.clinicNameEn ?? "", clinicNameEn: i.clinicNameEn ?? i.clinicNameAr ?? "", areaAr: i.area ?? "", areaEn: i.area ?? "",
     distanceKm: i.distanceKm ?? null, latitude: i.latitude ?? null, longitude: i.longitude ?? null, languages: i.languages ?? [], gender: i.gender === "M" ? "M" : "F",
+    ...cardData(i as { reviews?: { verifiedCount?: number }; signals?: { periodDays: number; computedAt: string; signals: { key: string; value: number | null; unit: string; denominator: number; suppressed: boolean }[] } }),
     careType: i.careType, serviceLocations: (i.serviceLocations as ServiceLocation[] | undefined) ?? ["IN_CLINIC"], coverageDistricts: i.coverageDistricts ?? [],
     homeFeeEgp: i.homeVisit?.enabled ? egp(i.homeVisit.visitFeeIncludingSurchargeMinor) : null, homeSurchargeEgp: egp(i.homeVisit?.homeSurchargeMinor), badge: i.professionBadge ?? null, assignsClinician: !!i.assignsClinician,
     nextSlots: (i.nextSlots ?? []).map((s) => mapSlot(s, typeId)), sponsored: !!i.sponsored, bookable: i.bookable ?? true, clinicPhone: i.clinicPhone ?? null,

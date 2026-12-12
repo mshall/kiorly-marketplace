@@ -28,6 +28,8 @@ uploads = { versioning = true, kms = true }
 env_vars = {
   NODE_ENV        = "production"
   SWAGGER_ENABLED = "false"
+  # Control Center: enabled for production (founder GO 12 Dec 2026). Kill with CONTROL_CENTER_ENABLED=false only.
+  CONTROL_CENTER_ENABLED = "true"
   # NEEDS_HUMAN: production PSP / messaging / AI modes are founder decisions (PSP onboarding, Meta templates, KX-11).
   PSP_MODE       = "TODO_NEEDS_HUMAN"
   MESSAGING_MODE = "TODO_NEEDS_HUMAN"

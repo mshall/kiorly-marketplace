@@ -59,6 +59,9 @@ export class FakeKiorly {
   /** G-P0-03: answer of POST /waitlist/offers/:offerId/accept|decline. undefined = BOOKED (appointment apt_wl_<offerId>), 'unavailable' = outcome UNAVAILABLE, '5xx' = the Clinic is down. */
   waitlistOfferMode: undefined | 'unavailable' | '5xx';
   getBookingMode: Mode;
+  /** Slice C: what the fake Clinic answers to GET /bookings/:ref/queue-estimate. */
+  queueEstimate: Record<string, unknown> = { available: false, reason: 'FEATURE_DISABLED' };
+  queueEstimateMode: '5xx' | undefined;
   cancelMode: Mode;
   autoConfirm = true;
   rejectReviews: string[] = [];
@@ -79,7 +82,7 @@ export class FakeKiorly {
     this.plansPublic = { market: { code: 'EG', currency: 'EGP' }, plans: [] }; this.planWrites = []; this.publicPlanHits = 0; this.plansAdmin = { markets: [], plans: [] }; this.plansMode = undefined;
     this.slotsMode = undefined; this.carePlanMode = undefined; this.carePlanRequests.clear(); this.carePlanAvailabilityCalls = []; this.addresses.clear(); this.labStatusPushes = []; this.labStatusMode = undefined; this.labDocEvents = []; this.labEventMode = undefined; this.erxEvents = []; this.referralLinks.clear();
     this.promotionMode = undefined; this.promotionReservations.clear(); this.promotionReviews = [];
-    this.bookingMode = this.holdMode = this.getBookingMode = this.cancelMode = undefined; this.waitlistOfferMode = undefined; this.autoConfirm = true; this.exclusiveHolds = false; this.holdMinutes = 5; this.rejectReviews = []; this.depositRefundable = true; this.bad = 0;
+    this.bookingMode = this.holdMode = this.getBookingMode = this.cancelMode = undefined; this.waitlistOfferMode = undefined; this.autoConfirm = true; this.exclusiveHolds = false; this.holdMinutes = 5; this.queueEstimate = { available: false, reason: 'FEATURE_DISABLED' }; this.queueEstimateMode = undefined; this.rejectReviews = []; this.depositRefundable = true; this.bad = 0;
   }
   callsTo(method: string, pathPart: string) { return this.calls.filter((c) => c.method === method && c.path.includes(pathPart)); }
 
@@ -232,6 +235,7 @@ export class FakeKiorly {
       if (this.bookingMode === 'timeout-created') return hang();
       return send(201, b);
     }
+    if (m === 'GET' && /^\/bookings\/[^/]+\/queue-estimate$/.test(path)) return this.queueEstimateMode === '5xx' ? send(503, {}) : send(200, this.queueEstimate);
     const bm = path.match(/^\/bookings\/([^/]+)(?:\/(cancel|reschedule|deposit-paid))?$/);
     if (bm) {
       const [, ref, action] = bm;
