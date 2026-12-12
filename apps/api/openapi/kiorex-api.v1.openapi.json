@@ -22814,6 +22814,14 @@
             }
           },
           {
+            "name": "subSpecialty",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "careType",
             "required": false,
             "in": "query",
@@ -22867,6 +22875,28 @@
           }
         },
         "summary": "KXM-DS-01..04/06 search; emergency keywords return 123 guidance and no results",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/search/providers/query": {
+      "post": {
+        "operationId": "CatalogController_searchPrivate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Same as GET search/providers with the filters in the body (private search terms stay out of URLs and access logs)",
         "tags": [
           "catalog"
         ]
@@ -25683,6 +25713,48 @@
           }
         },
         "summary": "Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/v1/feedback/reviews/{id}/appeal": {
+      "post": {
+        "operationId": "FeedbackController_appeal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAppealBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED",
         "tags": [
           "feedback"
         ]
@@ -37362,7 +37434,32 @@
     "/api/v1/availability/decision": {
       "get": {
         "operationId": "AvailabilityPublicController_decision",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "careType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "district",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "homeVisit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -37685,6 +37782,48 @@
         ]
       }
     },
+    "/api/v1/admin/availability/{market}/launch-notices": {
+      "post": {
+        "operationId": "AvailabilityAdminController_launchNotices",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LaunchNoticeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED.",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/availability/{market}/pause": {
       "post": {
         "operationId": "AvailabilityAdminController_pause",
@@ -37764,6 +37903,90 @@
           }
         },
         "summary": "Draft the end of a pause; a different super administrator approves it",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_open",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited.",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-signals/{providerId}/dispute/resolve": {
+      "post": {
+        "operationId": "ProviderSignalsAdminController_resolve",
+        "parameters": [
+          {
+            "name": "providerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a dispute; the figures show again if the sample is sufficient",
         "tags": [
           "ops"
         ]
@@ -55127,6 +55350,11 @@
             "type": "string",
             "example": "market.eg.live"
           },
+          "availability": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The one availability decision (state, bookingOpen, notice, cta, indexable); every channel reads this next to the gate state"
+          },
           "state": {
             "type": "string",
             "description": "LIVE or the reason it is not (AWAITING_GATE, OFF_GLOBAL, ...)"
@@ -68133,6 +68361,19 @@
           "overall"
         ]
       },
+      "ReviewAppealBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "NOT_OFFENSIVE",
+              "EDIT_CHANGED_MEANING",
+              "OTHER"
+            ]
+          }
+        }
+      },
       "FeedbackCheckBody": {
         "type": "object",
         "properties": {
@@ -73195,6 +73436,9 @@
           "consent": {
             "type": "boolean"
           },
+          "marketingConsent": {
+            "type": "boolean"
+          },
           "locale": {
             "type": "string",
             "enum": [
@@ -73283,6 +73527,34 @@
           "note"
         ]
       },
+      "LaunchNoticeBody": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "enum": [
+              "any",
+              "doctors",
+              "physiotherapy",
+              "home_nursing",
+              "dental",
+              "lab",
+              "imaging",
+              "pharmacy"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "messageClass": {
+            "type": "string",
+            "enum": [
+              "TRANSACTIONAL",
+              "MARKETING"
+            ]
+          }
+        }
+      },
       "AvailabilityNoteBody": {
         "type": "object",
         "properties": {
@@ -73294,6 +73566,19 @@
         },
         "required": [
           "note"
+        ]
+      },
+      "SignalsReasonBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "WhatsappInboundBody": {

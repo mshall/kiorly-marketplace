@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../common/auth';
 import { badRequest, conflict } from '../common/errors';
@@ -25,18 +25,27 @@ export class CatalogController {
     @Query('minFee') minFee?: string, @Query('maxFee') maxFee?: string, @Query('gender') gender?: string, @Query('language') language?: string,
     @Query('minRating') minRating?: string, @Query('acceptsDeposit') acceptsDeposit?: string, @Query('nextAvailable') nextAvailable?: string,
     @Query('sort') sort?: string, @Query('lat') lat?: string, @Query('lng') lng?: string, @Query('maxDistanceKm') maxDistanceKm?: string,
-    @Query('page') page?: string, @Query('pageSize') pageSize?: string,
+    @Query('page') page?: string, @Query('pageSize') pageSize?: string, @Query('subSpecialty') subSpecialty?: string,
     @Query('careType') careType?: string, @Query('serviceLocation') serviceLocation?: string, @Query('district') district?: string, @Query('profession') profession?: string, @Query('market') market?: string,
   ) {
     if (sort && !['earliest', 'distance', 'rating', 'fee'].includes(sort)) throw badRequest('INVALID_SORT', 'sort must be earliest|distance|rating|fee');
     if (nextAvailable && !['today', 'tomorrow', 'week'].includes(nextAvailable)) throw badRequest('INVALID_NEXT_AVAILABLE', 'nextAvailable must be today|tomorrow|week');
     const p: SearchParams = {
-      q, specialty, governorate, area, gender, language, nextAvailable: nextAvailable as SearchParams['nextAvailable'], sort: sort as SearchParams['sort'],
+      q, specialty, subSpecialty, governorate, area, gender, language, nextAvailable: nextAvailable as SearchParams['nextAvailable'], sort: sort as SearchParams['sort'],
       minFee: num(minFee), maxFee: num(maxFee), minRating: num(minRating), lat: num(lat), lng: num(lng), maxDistanceKm: num(maxDistanceKm), page: num(page), pageSize: num(pageSize),
       acceptsDeposit: acceptsDeposit === undefined ? undefined : acceptsDeposit === 'true',
       careType, serviceLocation, district, profession, market,
     };
     return this.svc.search(p);
+  }
+
+  /** The same search with the filters in a POST body, so what a patient typed never appears in a URL, a proxy or an access log. Read-only: no state changes. */
+  @ApiOkResponse({ type: SearchResultDto })
+  @Public() @Post('search/providers/query') @HttpCode(200)
+  @ApiOperation({ summary: 'Same as GET search/providers with the filters in the body (private search terms stay out of URLs and access logs)' })
+  searchPrivate(@Body() b: Record<string, unknown> = {}) {
+    const g = (k: string) => (b[k] === undefined || b[k] === null || b[k] === '' ? undefined : String(b[k]).slice(0, 200));
+    return this.search(g('q'), g('specialty'), g('governorate'), g('area'), g('minFee'), g('maxFee'), g('gender'), g('language'), g('minRating'), g('acceptsDeposit'), g('nextAvailable'), g('sort'), g('lat'), g('lng'), g('maxDistanceKm'), g('page'), g('pageSize'), g('subSpecialty'), g('careType'), g('serviceLocation'), g('district'), g('profession'), g('market'));
   }
 
   @ApiOkResponse({ type: SpecialtyDto, isArray: true })

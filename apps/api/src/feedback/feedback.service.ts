@@ -290,6 +290,18 @@ export class FeedbackService implements OnModuleInit {
     await this.prisma.moderationCase.create({ data: { reviewId, kind, reason: kind === 'REPORT' ? 'REPORTED' : (matches as { categories?: string[] }).categories?.join(',') || kind, matches: matches as Prisma.InputJsonValue } });
   }
 
+  /** The author appeals a hidden or masked review, once. It goes to the moderation queue as an APPEAL case; the person who hid it cannot decide it (see decide). */
+  async appeal(sub: string, reviewId: string, reason: string) {
+    await this.assertOn();
+    const r = await this.prisma.review.findUnique({ where: { id: reviewId } });
+    if (!r || r.sub !== sub) throw notFound('REVIEW_NOT_FOUND', 'Review not found'); // never confirm that someone else's review exists
+    if (r.status !== 'HIDDEN' && r.commentState !== 'MASKED' && r.commentState !== 'HIDDEN') throw conflict('NOTHING_TO_APPEAL', 'Only a hidden or edited review can be appealed');
+    if (await this.prisma.moderationCase.findFirst({ where: { reviewId, kind: 'APPEAL' } })) throw conflict('ALREADY_APPEALED', 'This review was already appealed');
+    const why = ['NOT_OFFENSIVE', 'EDIT_CHANGED_MEANING', 'OTHER'].includes(reason) ? reason : 'OTHER';
+    await this.openCase(reviewId, 'APPEAL', { categories: [why] });
+    return { status: 'APPEAL_OPEN' as const };
+  }
+
   async mine(sub: string) {
     const rows = await this.prisma.review.findMany({ where: { sub }, orderBy: { createdAt: 'desc' }, take: 100 });
     return rows.map((r) => this.presentOwn(r));
@@ -451,6 +463,10 @@ export class FeedbackService implements OnModuleInit {
   async decide(actor: string, caseId: string, b: { action: 'APPROVE' | 'HIDE' | 'MASK'; reason: string; maskedText?: string }) {
     const c = await this.prisma.moderationCase.findUnique({ where: { id: caseId } });
     if (!c || c.status !== 'OPEN') throw notFound('CASE_NOT_FOUND', 'No open case');
+    if (c.kind === 'APPEAL') { // anti-manipulation: an appeal is decided by someone other than the person who made the first decision
+      const first = await this.prisma.moderationCase.findFirst({ where: { reviewId: c.reviewId, status: 'RESOLVED', kind: { not: 'APPEAL' } }, orderBy: { resolvedAt: 'desc' }, select: { resolvedBy: true } });
+      if (first?.resolvedBy && first.resolvedBy === actor) throw forbidden('SECOND_REVIEWER_REQUIRED', 'An appeal must be decided by a different moderator');
+    }
     const reason = (b.reason ?? '').trim();
     if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'A reason is required');
     const r = await this.prisma.review.findUnique({ where: { id: c.reviewId } });

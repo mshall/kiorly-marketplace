@@ -39,6 +39,7 @@ export function ResultsMap({ items, params, apply }: { items: DoctorSummary[]; p
       <div className="kx-card grid gap-0 overflow-hidden p-0 md:grid-cols-[1.6fr_1fr]">
         <LazyMap
           label={t("map.label")} className="min-h-[320px] rounded-none border-0 md:min-h-[420px]" points={points} selectedId={selected} onSelect={setSelected}
+          areaOptions={AREAS.map((a) => ({ value: a, label: areaLabel(a, lang) }))} onPickArea={(a) => apply({ ...params, area: a, lat: undefined, lng: undefined, page: 1 })}
           onLocate={({ lat, lng }) => apply({ ...params, lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)), sort: "distance", page: 1 })}
           fallback={<div className="flex min-h-[320px] flex-col justify-center bg-accent"><p className="px-4 pt-4 text-sm text-muted-foreground" role="status">{t("map.unsupportedBrowser")}</p>{areaChips}</div>}
         />

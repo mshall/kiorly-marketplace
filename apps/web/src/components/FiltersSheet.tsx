@@ -38,6 +38,12 @@ export function FiltersSheet({ value, onApply, activeCount }: { value: SearchPar
         <div className="flex-1 space-y-6 py-4">
           <div className="space-y-2"><Label>{t("filters.area")}</Label>
             <Seg label={t("filters.area")} value={draft.area ?? ""} onChange={(v) => set({ area: v })} options={[{ v: "", label: t("filters.any") }, ...AREAS.map((a) => ({ v: a, label: ar ? areaAr[a] : a }))]} /></div>
+          <div className="space-y-2"><Label>{t("sr.governorate")}</Label>
+            <Seg label={t("sr.governorate")} value={draft.governorate ?? ""} onChange={(v) => set({ governorate: v || undefined })} options={[{ v: "", label: t("filters.any") }, { v: "Cairo", label: t("sr.gov.Cairo") }, { v: "Giza", label: t("sr.gov.Giza") }, { v: "Alexandria", label: t("sr.gov.Alexandria") }]} /></div>
+          <div className="space-y-2"><Label htmlFor="subSpecialty">{t("sr.subSpecialty")}</Label>
+            <Input id="subSpecialty" maxLength={60} value={draft.subSpecialty ?? ""} onChange={(e) => set({ subSpecialty: e.target.value.replace(/[^A-Za-z0-9 _-]/g, "") || undefined })} placeholder={t("sr.subSpecialtyHint")} dir="ltr" /></div>
+          <div className="space-y-2"><Label htmlFor="minFee">{t("sr.minFee")}</Label>
+            <Input id="minFee" inputMode="numeric" type="number" min={0} step={50} value={draft.minFee ?? ""} onChange={(e) => set({ minFee: e.target.value ? Number(e.target.value) : undefined })} placeholder={t("filters.anyFee")} /></div>
           <div className="space-y-2"><Label htmlFor="maxFee">{t("filters.maxFee")}</Label>
             <Input id="maxFee" inputMode="numeric" type="number" min={0} step={50} value={draft.maxFee ?? ""} onChange={(e) => set({ maxFee: e.target.value ? Number(e.target.value) : undefined })} placeholder={t("filters.anyFee")} /></div>
           <div className="space-y-2"><Label>{t("filters.gender")}</Label>

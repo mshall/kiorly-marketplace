@@ -152,6 +152,7 @@
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/search/providers` | KXM-DS-01..04/06 search; emergency keywords return 123 guidance and no results |
+| POST | `/api/v1/search/providers/query` | Same as GET search/providers with the filters in the body (private search terms stay out of URLs and access logs) |
 | GET | `/api/v1/specialties` | Specialty codes with AR/EN labels; with ?market=<cc> the subset that market chose in its onboarding wizard (the whole catalogue when it chose none) |
 | GET | `/api/v1/providers/{id}` | KXM-PR-01/02/04 provider profile |
 | GET | `/api/v1/providers/{id}/slots` | KXM-BK-01 slots from Kiorly (60 s cache) |
@@ -333,6 +334,7 @@
 |---|---|---|
 | GET | `/api/v1/feedback/services/{kind}/{id}` | The review form of one completed Kiorly booking or order (kind booking | pharmacy | lab | imaging | surgery | travel): provider type and name, dimensions and tags, the existing review |
 | POST | `/api/v1/feedback/services/{kind}/{id}` | Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED |
+| POST | `/api/v1/feedback/reviews/{id}/appeal` | Appeal a hidden or edited review of mine, once; a different moderator decides. 404 REVIEW_NOT_FOUND, 409 NOTHING_TO_APPEAL | ALREADY_APPEALED |
 | GET | `/api/v1/feedback/me` | My reviews |
 | GET | `/api/v1/feedback/invite/{token}` | The review form behind a product review invitation (signed sv1 link). 404 SURVEY_INVALID, 410 SURVEY_EXPIRED |
 | POST | `/api/v1/feedback/invite/{token}` | Review from the invitation (once; inside the edit window the same link changes it). The 0-10 recommend answer also reaches the product survey |
@@ -1334,8 +1336,11 @@
 | POST | `/api/v1/admin/availability/{market}/drafts` | Draft a mode change with an optional effective date. A different super administrator must approve it |
 | POST | `/api/v1/admin/availability/{market}/versions/{version}/decision` |  |
 | POST | `/api/v1/admin/availability/{market}/rollback` | Restore an earlier approved version as a new version. Narrowing applies at once; widening needs a second approver |
+| POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
+| POST | `/api/v1/admin/provider-signals/{providerId}/dispute` | Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited. |
+| POST | `/api/v1/admin/provider-signals/{providerId}/dispute/resolve` | Resolve a dispute; the figures show again if the sample is sufficient |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |

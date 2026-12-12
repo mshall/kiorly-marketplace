@@ -14,7 +14,8 @@
     "done": "Done. We will tell you as soon as booking opens in {{country}}.",
     "invalid": "Enter a valid Egyptian mobile number or an email address.",
     "failed": "We could not sign you up. Your entry is kept, please try again.",
-    "withdraw": "You can withdraw your consent from the preferences page."
+    "withdraw": "You can withdraw your consent from the preferences page.",
+    "marketing": "I also agree to receive offers and news from Kiorly (optional, and I can stop at any time). Proposed wording."
   },
   "intent": {
     "label": "Here is how we read your request",
@@ -81,5 +82,25 @@
     "organic": "Ordered by your \"Sort by\" choice. Default: earliest appointment, then verified rating. Ads appear separately, labelled \"Sponsored\", and never change the order of results.",
     "sponsoredSection": "Sponsored"
   },
-  "paused": "New bookings are paused for now. You can still browse doctors, and your existing bookings and records are unchanged."
+  "paused": "New bookings are paused for now. You can still browse doctors, and your existing bookings and records are unchanged.",
+  "governorate": "Governorate",
+  "subSpecialty": "Sub-specialty",
+  "subSpecialtyHint": "e.g. retina",
+  "minFee": "Minimum fee (EGP)",
+  "gov": {
+    "Cairo": "Cairo",
+    "Giza": "Giza",
+    "Alexandria": "Alexandria"
+  },
+  "cardReviews": "{{count}} verified reviews after completed visits",
+  "cardConfirm": "Usually confirms within {{minutes}} min",
+  "cardCancel": "{{pct}}% of confirmed bookings were cancelled by the facility",
+  "cardSlot": "{{pct}}% of requests found the slot available",
+  "cardNote": "Operational figures observed by Kiorly over the last {{days}} days (updated {{date}}). Not a medical rating. The facility can dispute them.",
+  "recentTitle": "Recent searches",
+  "recentOptIn": "Remember my recent searches on this device",
+  "recentClear": "Clear",
+  "suggestPlaceholder": "Suggestions",
+  "chooseArea": "Choose your area manually",
+  "chooseAreaAny": "Choose an area"
 }

@@ -41,7 +41,7 @@ describe("search page, closed then open market (T01)", () => {
     await u.click(screen.getByTestId("prelaunch-submit"));
     expect(await screen.findByTestId("prelaunch-done")).toBeInTheDocument();
     expect(body).toMatchObject({ market: "EG", consent: true, contact: "01012345678", kind: "LAUNCH" });
-    expect(Object.keys(body!).sort()).toEqual(["consent", "contact", "kind", "locale", "market", "service"]); // only what is necessary
+    expect(Object.keys(body!).sort()).toEqual(["consent", "contact", "kind", "locale", "market", "marketingConsent", "service"]); // only what is necessary; marketing is a separate tick, false unless chosen
   });
 
   it("open: the count, cards and booking promise appear; no prelaunch panel", async () => {

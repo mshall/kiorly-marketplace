@@ -14,6 +14,8 @@ export interface MapViewProps {
   onSelect?: (id: string | null) => void;
   /** Show the "near me" control; called with the patient's position once the browser grants it. */
   onLocate?: (pos: { lat: number; lng: number }) => void;
+  /** When the browser refuses or has no location, the person can still choose where they are by hand. */
+  areaOptions?: { value: string; label: string }[]; onPickArea?: (value: string) => void;
   className?: string;
   label: string;
   /** Shown instead of the map when WebGL is unavailable or the map failed to start. */
@@ -34,7 +36,7 @@ export const webglAvailable = (): boolean => {
  * screen-reader reachable), selection, "near me" via the browser Geolocation API, and RTL-safe chrome (zoom control and near-me button
  * flip to the logical end side; labels use the RTL text plugin when the style provides one). Loaded lazily by its callers.
  */
-export default function MapView({ points, selectedId, onSelect, onLocate, className, label, fallback, config }: MapViewProps) {
+export default function MapView({ points, selectedId, onSelect, onLocate, areaOptions, onPickArea, className, label, fallback, config }: MapViewProps) {
   const { t, i18n } = useTranslation();
   const rtl = i18n.dir() === "rtl";
   const host = useRef<HTMLDivElement>(null);
@@ -193,6 +195,12 @@ export default function MapView({ points, selectedId, onSelect, onLocate, classN
         </div>
       )}
       <p className="sr-only" role="status" aria-live="polite" data-testid="map-geo-status">{geo === "denied" ? t("map.denied") : geo === "unsupported" ? t("map.unsupported") : geo === "unavailable" ? t("map.unavailable") : geo === "locating" ? t("map.locating") : ""}</p>
+      {(geo === "denied" || geo === "unsupported" || geo === "unavailable") && areaOptions && onPickArea && (
+        <label className="absolute inset-s-3 bottom-8 z-10 flex flex-col gap-1 rounded-lg border bg-card px-3 py-2 text-xs shadow-card">{t("sr.chooseArea")}
+          <select className="h-10 rounded-md border bg-card px-2" data-testid="map-manual-area" defaultValue="" onChange={(e) => e.target.value && onPickArea(e.target.value)}>
+            <option value="">{t("sr.chooseAreaAny")}</option>{areaOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select></label>
+      )}
       {(geo === "denied" || geo === "unsupported" || geo === "unavailable") && (
         <p className="absolute inset-s-3 top-3 z-10 max-w-[70%] rounded-lg border border-warning/50 bg-warning-soft px-3 py-2 text-xs text-warning" aria-hidden="true">{geo === "denied" ? t("map.denied") : geo === "unsupported" ? t("map.unsupported") : t("map.unavailable")}</p>
       )}
