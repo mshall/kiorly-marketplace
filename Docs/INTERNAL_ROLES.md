@@ -21,7 +21,7 @@ Founder request, 3 Dec 2026: every internal department of Kiorex and Kiorly has 
 | `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 11 |
 | `sales` | kiorex | marketplace | sales | yes | no | sales | 10 |
 | `legal` | kiorex | global | legal | yes | yes | legal | 6 |
-| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 8 |
+| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 9 |
 | `identity_provider_steward` | kiorex | global | operations | yes | no |  | 36 |
 | `identity_org_steward` | kiorex | global | operations | yes | no |  | 36 |
 | `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 36 |
@@ -31,8 +31,8 @@ Founder request, 3 Dec 2026: every internal department of Kiorex and Kiorly has 
 | `kiorly_sales` | kiorly | business | sales | yes | no | sales | 8 |
 | `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 5 |
 | `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 4 |
-| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 8 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 4 |
+| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 9 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 8 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.
@@ -63,10 +63,10 @@ Cross-console mutations return `403 FORBIDDEN_CONSOLE_SCOPE`. Flag/gate admin ro
 - **Deny by default.** The new department roles (`marketing`, `sales`, `legal`, `hr` and every `kiorly_*` role) reach only the routes in their allow-list. Their allow-list replaces `@Roles` for them, exactly like the Kiorly roles of ADR-062. A new route is closed to them until someone lists it, and the generated test sweeps the whole route table.
 - **Brands never mix.** `kiorly_*` roles are the Kiorly family: a token that holds one of them together with any Kiorex role is refused everywhere (`FORBIDDEN_MIXED_ROLES`).
 - **Existing roles unchanged.** `super_admin`, `ops_admin`, `finance`, `support` and `growth_admin` keep their `@Roles` behaviour.
-- **Dashboards.** `GET /api/v1/admin/internal/dashboards/:key?brand=` returns aggregates only: counts, sums and references. No dashboard returns a patient identifier. Every view is audited (`internal.dashboard_viewed`) and therefore sealed in the audit chain. A source that does not exist yet (support tickets, a DPA register, content, SEO settings until they ship) is shown as **not built**, never as zero.
-- **Step-up.** HR offboarding, access-review attestation and the legal seal verification need a fresh Passport MFA step-up: `acr=urn:kiorex:acr:mfa` and `auth_time` no older than 5 minutes. Without it the API answers `401 STEP_UP_REQUIRED`, and the console sends the person back through Passport sign-in with TOTP.
+- **Dashboards.** `GET /api/v1/admin/internal/dashboards/:key?brand=` returns aggregates only: counts, sums and references. No dashboard returns a patient identifier. Every view is audited (`internal.dashboard_viewed`) and therefore sealed in the audit chain. A source that does not exist yet (a DPA register until it ships) is shown as **not built**, never as zero.
+- **Step-up.** HR offboarding, access-review attestation, legal seal verification and Control Center JIT grant/revoke need a fresh Passport MFA step-up: `acr=urn:kiorex:acr:mfa` and `auth_time` no older than 5 minutes. Without it the API answers `401 STEP_UP_REQUIRED`, and the console sends the person back through Passport sign-in with TOTP.
 - **HR.** HR keeps the internal staff directory and access reviews of its own brand. HR never grants `super_admin`, and only a super admin grants an HR role. The actual `kx_roles` grant still happens in Passport.
-- **Support.** The safe lookup takes a booking, order, payment, join-request or partner reference and answers with a masked status card. It never returns a name, phone or national id, and every lookup is audited.
+- **Support.** The safe lookup takes a booking, order, payment, join-request or partner reference and answers with a masked status card. It never returns a name, phone or national id, and every lookup is audited. Masked Control Center support tickets (`admin/internal/control-center/support-tickets`) follow the same rule: subject/ref/status only, no PHI.
 - **SEO settings.** These routes belong to the SEO settings work, agreed with that session on 3 Dec 2026. Write access per surface is `marketing` for `kiorex-marketplace` and `kiorly_marketing` for `kiorly-site`. The routes are live on main since 3 Dec 2026 (kiorex-platform b211345c) and are checked by the drift test like every other entry.
 
 ## Demo users (local dev and kx-test, synthetic)

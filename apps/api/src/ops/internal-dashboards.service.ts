@@ -9,6 +9,7 @@ import {
 import { AuditIntegrityService } from './audit-integrity.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
+import { allowedMarketsForRoles } from './control-center-p12';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -64,6 +65,7 @@ export class InternalDashboardsService {
       },
       stepUpFresh: isFreshStepUp(u),
       controlCenter: controlCenterEnablement(),
+      allowedMarkets: allowedMarketsForRoles(u.roles),
     };
   }
 
@@ -96,6 +98,14 @@ export class InternalDashboardsService {
     try {
       const n = await this.prisma.lead.count({ where: { status: 'NEW' } });
       push('join-requests', 'New join requests', '/leads', n, 'business');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } });
+      push('seo-approvals', 'SEO settings awaiting approval', '/seo', n, 'global');
+    } catch { /* source unavailable */ }
+    try {
+      const n = await this.prisma.controlCenterSupportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
+      push('support-tickets', 'Open support tickets', '/control-center/support', n, 'global');
     } catch { /* source unavailable */ }
     await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
     return {

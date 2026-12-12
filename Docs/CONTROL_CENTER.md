@@ -44,8 +44,23 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 ## Effective permissions + approvals inbox (BUILT)
 
 - `GET /api/v1/admin/internal/me` — `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`, `controlCenter`.
-- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues.
+- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues (flags, partners, plan prices, outbox dead, join requests, SEO approvals, open support tickets).
 - Ops: `/control-center/approvals`, `/control-center/search`, `/control-center/permissions`, favorites, approvals badge.
+
+## P1 / P2 engineering depth (BUILT / FIXTURE_TESTED)
+
+Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or launch-locked money):
+
+| Item | Evidence |
+|---|---|
+| Masked support tickets | Prisma `ControlCenterSupportTicket`; `GET/POST/PATCH admin/internal/control-center/support-tickets`; ops `/control-center/support`; no PHI fields |
+| JIT break-glass elevation | Prisma `ControlCenterJitGrant`; grant/list/revoke (step-up); JWT merges active grants into effective roles |
+| Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
+| Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
+| CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
+| Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
+
+Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`. Migration: `20270921000000_control_center_p12` (additive).
 
 ## Founder holders (APPLIED in Passport seed)
 
@@ -60,5 +75,5 @@ See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first 
 
 ## Follow-ups
 
-- Full A–O E2E and P1/P2 depth — continue in parallel; do not block Egypt pilot on them.
+- Full A–O E2E against live holders — founder UAT; do not block Egypt pilot on it.
 - Drive docs refresh when OAuth available.

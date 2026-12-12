@@ -56,6 +56,10 @@
     "ccApprovals": "Approvals inbox",
     "ccSearch": "Admin search",
     "ccPermissions": "My permissions",
+    "ccSupport": "Support tickets",
+    "ccJit": "JIT elevation",
+    "ccContent": "Content hub",
+    "ccCommercial": "Commercial simulate",
     "ccMigration": "CC migration",
     "groupPeople": "People"
   },
@@ -1906,6 +1910,43 @@
     "favorites": {
       "group": "Favorites",
       "toggle": "Toggle favorite for this page"
+    },
+    "support": {
+      "title": "Support tickets",
+      "hint": "Masked ops tickets only — never store patient names, phones or national ids. Optional ref links to support lookup.",
+      "loading": "Loading tickets…",
+      "empty": "No support tickets yet.",
+      "subject": "Subject",
+      "ref": "Masked ref (optional)",
+      "create": "Create ticket",
+      "resolve": "Resolve"
+    },
+    "jit": {
+      "title": "JIT elevation",
+      "hint": "Time-boxed break-glass roles for another principal. Requires fresh MFA. You cannot elevate yourself.",
+      "loading": "Loading grants…",
+      "grantee": "Grantee Passport sub",
+      "roles": "Roles (comma-separated)",
+      "reason": "Reason",
+      "grant": "Grant",
+      "revoke": "Revoke"
+    },
+    "content": {
+      "title": "Content hub",
+      "hint": "One entry for existing SEO settings and Kiorly plan content — no second CMS.",
+      "seo": "SEO settings",
+      "seoHint": "Meta, robots, redirects and verification per surface.",
+      "plans": "Kiorly plans",
+      "plansHint": "Landing-page plan content and price proposals."
+    },
+    "commercial": {
+      "title": "Commercial simulation",
+      "hint": "Dry-run only (SIMULATED). Does not change prices, commissions or tenants. Live Pay remains Gate D.",
+      "currentMrr": "Current MRR (minor units)",
+      "proposedMrr": "Proposed MRR (minor units)",
+      "bps": "Commission (bps)",
+      "bookings": "Bookings per month",
+      "run": "Simulate"
     }
   }
 }
