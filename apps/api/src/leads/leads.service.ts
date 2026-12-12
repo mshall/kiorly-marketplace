@@ -8,8 +8,8 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common
 import { OPS_ROLES, type AuthUser } from '../common/auth';
 import { maskRecipient } from '../messaging/messaging-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { SitePlansService } from '../site-plans/site-plans.service';
-import { modulesAgree, resolveCommercial } from '../site-plans/commercial-selection';
+import { SitePlansService } from '../site-plans/site-plans-public';
+import { modulesAgree, resolveCommercial } from '../site-plans/site-plans-public';
 import { LeadConfigService } from './lead-config.service';
 import { LEAD_INTENTS, LEAD_STATUSES, LEAD_TRANSITIONS, LICENCE_FIELDS, REQUIRABLE_FIELDS, TYPE_FIELDS, type LeadConfig, type LeadStatus } from './lead-config';
 import { toCsv } from './lead-csv';
