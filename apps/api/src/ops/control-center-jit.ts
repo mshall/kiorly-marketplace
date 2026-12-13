@@ -215,6 +215,50 @@ export class JitGrantCache<T extends { expiresAt: Date }> {
 
 export type JitActiveGrant = { id: string; grantedRoles: string[]; expiresAt: Date; scopeProduct: string | null; scopeMarket: string | null; scopeVertical: string | null; scopeOrgId: string | null };
 
+/**
+ * Mock notification outbox types (R-09): durable record only — MessagingHub stays mock / no live WhatsApp or email.
+ * Registered as RECORD_ONLY_EVENTS so the outbox dispatcher no-ops them.
+ */
+export const JIT_OUTBOX_EXPIRED = 'ControlCenterJitExpired' as const;
+export const JIT_OUTBOX_EXPIRING_SOON = 'ControlCenterJitExpiringSoon' as const;
+/** T-15m warning window before ACTIVE grant expiry (stub notify via outbox). */
+export const JIT_EXPIRY_WARN_MS = 15 * 60_000;
+export type JitNotifyKind = 'EXPIRED' | 'EXPIRING_SOON';
+
+export interface JitNotifyRow {
+  id: string;
+  granteeSub: string;
+  grantedRoles: string[];
+  requestedRoles: string[];
+  expiresAt: Date;
+  scopeProduct?: string | null;
+  scopeMarket?: string | null;
+}
+
+/** Pure outbox shape for JIT expiry / T-15m warning (refs + roles only; delivery is always mock). */
+export function jitNotifyOutboxEvent(row: JitNotifyRow, kind: JitNotifyKind, now: Date = new Date()) {
+  const type = kind === 'EXPIRED' ? JIT_OUTBOX_EXPIRED : JIT_OUTBOX_EXPIRING_SOON;
+  const roles = (row.grantedRoles.length ? row.grantedRoles : row.requestedRoles).slice();
+  return {
+    type,
+    aggregateType: 'ControlCenterJitGrant' as const,
+    aggregateId: row.id,
+    target: 'INTERNAL' as const,
+    payload: {
+      kind,
+      grantId: row.id,
+      granteeSub: row.granteeSub,
+      roles,
+      expiresAt: row.expiresAt.toISOString(),
+      notifiedAt: now.toISOString(),
+      scopeProduct: row.scopeProduct ?? null,
+      scopeMarket: row.scopeMarket ?? null,
+      delivery: 'mock' as const,
+    },
+    dedupeKey: `cc:jit:${kind === 'EXPIRED' ? 'expired' : 'expiring'}:${row.id}`.slice(0, 190),
+  };
+}
+
 /** One cache per process, shared by the auth guard and ControlCenterJitService so a revoke on this instance is seen by the next request. */
 export const jitGrantCache = new JitGrantCache<JitActiveGrant>();
 

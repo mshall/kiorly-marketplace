@@ -5,9 +5,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { internalRole } from '../auth/auth-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
+import { Prisma } from '../prisma/generated/client';
 import {
-  JIT_DECISION_WINDOW_MS, JIT_OPEN_STATUSES, JIT_STATUSES, type JitRequestContext,
-  approvalDecision, brandOfJitRoles, effectiveJitStatus, jitActiveGrantQuery, jitGrantCache, mayCarryJit, planJitRequest, requestDecision,
+  JIT_DECISION_WINDOW_MS, JIT_EXPIRY_WARN_MS, JIT_OPEN_STATUSES, JIT_STATUSES, type JitNotifyKind, type JitRequestContext,
+  approvalDecision, brandOfJitRoles, effectiveJitStatus, jitActiveGrantQuery, jitGrantCache, jitNotifyOutboxEvent, mayCarryJit, planJitRequest, requestDecision,
   resolveActiveJitRoles,
 } from './control-center-jit';
 
@@ -52,14 +53,54 @@ export class ControlCenterJitService {
     return staff;
   }
 
-  /** Marks open rows past their window as EXPIRED. Safe to call often; the auth guard already ignores them via expiresAt. */
+  /** Best-effort mock notify: writes a record-only OutboxEvent (no live WhatsApp/email). Deduped per grant+kind. */
+  private async enqueueJitNotify(row: {
+    id: string; granteeSub: string; grantedRoles: string[]; requestedRoles: string[]; expiresAt: Date;
+    scopeProduct?: string | null; scopeMarket?: string | null;
+  }, kind: JitNotifyKind, now: Date) {
+    const e = jitNotifyOutboxEvent(row, kind, now);
+    try {
+      await this.prisma.outboxEvent.create({
+        data: {
+          type: e.type, aggregateType: e.aggregateType, aggregateId: e.aggregateId, target: e.target,
+          payload: e.payload as object, dedupeKey: e.dedupeKey,
+        },
+      });
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') return; // already notified
+      throw err;
+    }
+  }
+
+  /**
+   * Marks open rows past their window as EXPIRED, emits mock outbox notify per grant (R-09), and stubs a T-15m
+   * EXPIRING_SOON outbox for still-ACTIVE grants. Safe to call often; the auth guard already ignores expired via expiresAt.
+   */
   async sweepExpired(now = new Date()): Promise<number> {
-    const r = await this.prisma.controlCenterJitGrant.updateMany({
+    const due = await this.prisma.controlCenterJitGrant.findMany({
       where: { status: { in: OPEN }, revokedAt: null, expiresAt: { lte: now } },
-      data: { status: 'EXPIRED' },
+      take: 200,
     });
-    if (r.count) await this.audit('system', 'internal.jit_expired', null, { count: r.count });
-    return r.count;
+    let expired = 0;
+    if (due.length) {
+      const r = await this.prisma.controlCenterJitGrant.updateMany({
+        where: { id: { in: due.map((g) => g.id) }, status: { in: OPEN }, revokedAt: null, expiresAt: { lte: now } },
+        data: { status: 'EXPIRED' },
+      });
+      expired = r.count;
+      for (const g of due) {
+        this.cache.invalidate(g.granteeSub);
+        await this.enqueueJitNotify(g, 'EXPIRED', now);
+      }
+      if (expired) await this.audit('system', 'internal.jit_expired', null, { count: expired, grantIds: due.map((g) => g.id) });
+    }
+    const warnUntil = new Date(now.getTime() + JIT_EXPIRY_WARN_MS);
+    const soon = await this.prisma.controlCenterJitGrant.findMany({
+      where: { status: 'ACTIVE', revokedAt: null, expiresAt: { gt: now, lte: warnUntil } },
+      take: 200,
+    });
+    for (const g of soon) await this.enqueueJitNotify(g, 'EXPIRING_SOON', now);
+    return expired;
   }
 
   async list(u: AuthUser, status?: string) {
