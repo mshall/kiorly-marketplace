@@ -18,6 +18,8 @@ Code: `apps/api/src/ops/control-center-jit.ts` (pure rules), `control-center-jit
 
 Statuses: `PENDING_APPROVAL → APPROVED → ACTIVE → EXPIRED`, plus `REJECTED`, `CANCELLED`, `REVOKED`. A request must be decided within 24 h and an approval activated within 24 h; an active grant lasts 5 min to 8 h (default 60 min). Expiry is server-side: the guard reads only `ACTIVE` rows before `expiresAt`, the list sweeps open rows to `EXPIRED` (audited `internal.jit_expired`).
 
+**Expiry notify (R-09, mock path):** the same sweep writes a record-only `OutboxEvent` per grant — type `ControlCenterJitExpired` (and a T-15m stub `ControlCenterJitExpiringSoon` for still-`ACTIVE` grants inside the warning window). Payload is refs + roles only (`delivery: "mock"`); MessagingHub is not called (no live WhatsApp/email). Deduped on `cc:jit:expired|expiring:<grantId>`; registered in `RECORD_ONLY_EVENTS` so the dispatcher no-ops. BUILT + FIXTURE_TESTED (`control-center-jit.unit.spec.ts`).
+
 **Nothing elevates before activation:** `grantedRoles` stays empty until `ACTIVE`; the requested roles live in `requestedRoles`. Defence in depth: the guard also reads only `status = 'ACTIVE'` rows.
 
 ## Rules
@@ -46,3 +48,4 @@ Statuses: `PENDING_APPROVAL → APPROVED → ACTIVE → EXPIRED`, plus `REJECTED
 - Kiorly-only roles (`kiorly_*`) are deny-by-default in the guard (ADR-062), so a Business staff member cannot reach `jit/:id/activate` until the auth owner adds the JIT routes to the Kiorly allow-list.
 - `ControlCenterP12Service.grantJit/revokeJit/listJit/activeJitRoles` are no longer routed; delete them after #136 lands (left in place to avoid a merge conflict).
 - Ops UI (`apps/ops/src/pages/ControlCenterJitPage.tsx`) still shows the old grant form; it now files requests. Approve / activate buttons are a UI follow-up.
+- Live WhatsApp/email delivery for JIT expiry (R-09 mock outbox is BUILT); periodic JIT access review remains open.

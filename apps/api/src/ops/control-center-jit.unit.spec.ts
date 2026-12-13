@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import type { AuthUser } from '../common/auth';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
-  JIT_TTL_MAX_MIN, JitGrantCache, approvalDecision, effectiveJitStatus, grantAppliesTo, mayCarryJit, planJitRequest, requestDecision,
+  JIT_OUTBOX_EXPIRED, JIT_OUTBOX_EXPIRING_SOON, JIT_TTL_MAX_MIN, JitGrantCache, approvalDecision, effectiveJitStatus, grantAppliesTo,
+  jitNotifyOutboxEvent, mayCarryJit, planJitRequest, requestDecision,
 } from './control-center-jit';
 import { ControlCenterJitService } from './control-center-jit.service';
 
@@ -16,8 +17,14 @@ function matches(row: Rec, where: Rec = {}): boolean {
     if (cond === null) return v === null || v === undefined;
     if (cond instanceof Date || typeof cond !== 'object') return v === cond;
     if ('in' in cond) return (cond.in as unknown[]).includes(v);
-    if ('gt' in cond) return v instanceof Date && v.getTime() > (cond.gt as Date).getTime();
-    if ('lte' in cond) return v instanceof Date && v.getTime() <= (cond.lte as Date).getTime();
+    if ('gt' in cond || 'gte' in cond || 'lt' in cond || 'lte' in cond) {
+      if (!(v instanceof Date)) return false;
+      if ('gt' in cond && !(v.getTime() > (cond.gt as Date).getTime())) return false;
+      if ('gte' in cond && !(v.getTime() >= (cond.gte as Date).getTime())) return false;
+      if ('lt' in cond && !(v.getTime() < (cond.lt as Date).getTime())) return false;
+      if ('lte' in cond && !(v.getTime() <= (cond.lte as Date).getTime())) return false;
+      return true;
+    }
     if ('hasSome' in cond) return Array.isArray(v) && (cond.hasSome as unknown[]).some((x) => v.includes(x));
     return false;
   });
@@ -28,6 +35,7 @@ function fakePrisma() {
   const grants: Rec[] = [];
   const staff: Rec[] = [];
   const audit: Rec[] = [];
+  const outbox: Rec[] = [];
   let seq = 0;
   let findManyCalls = 0;
   const db = {
@@ -50,8 +58,17 @@ function fakePrisma() {
       findFirst: async ({ where, select }: Rec) => { const r = staff.find((s) => matches(s, where)); return r ? pick(r, select) : null; },
     },
     auditLog: { create: async ({ data }: Rec) => { audit.push(data); return data; } },
+    outboxEvent: {
+      create: async ({ data }: Rec) => {
+        // Deduped writes are no-ops in the fake (production uses Prisma P2002 on dedupeKey).
+        if (data.dedupeKey && outbox.some((o) => o.dedupeKey === data.dedupeKey)) return null;
+        const row = { id: `ob_${outbox.length + 1}`, status: 'PENDING', ...data };
+        outbox.push(row);
+        return row;
+      },
+    },
   };
-  return { db: db as unknown as PrismaService, grants, staff, audit, calls: () => findManyCalls };
+  return { db: db as unknown as PrismaService, grants, staff, audit, outbox, calls: () => findManyCalls };
 }
 
 const owner: AuthUser = { sub: 'owner_1', roles: ['platform_owner'] };
@@ -101,6 +118,32 @@ describe('Control Center JIT/PAM pure helpers', () => {
     expect(effectiveJitStatus({ status: 'PENDING_APPROVAL', expiresAt: past, revokedAt: null })).toBe('EXPIRED');
     expect(effectiveJitStatus({ status: 'ACTIVE', expiresAt: future, revokedAt: new Date() })).toBe('REVOKED');
     expect(effectiveJitStatus({ status: 'REJECTED', expiresAt: future, revokedAt: new Date() })).toBe('REJECTED');
+  });
+
+  it('jitNotifyOutboxEvent builds mock-delivery outbox shapes for EXPIRED and EXPIRING_SOON (R-09)', () => {
+    const expiresAt = new Date('2026-12-13T12:00:00.000Z');
+    const now = new Date('2026-12-13T11:45:00.000Z');
+    const row = {
+      id: 'jit_42', granteeSub: 'agent_1', grantedRoles: ['ops_admin'], requestedRoles: ['ops_admin'],
+      expiresAt, scopeProduct: 'marketplace', scopeMarket: 'EG',
+    };
+    const expired = jitNotifyOutboxEvent(row, 'EXPIRED', now);
+    expect(expired).toEqual({
+      type: JIT_OUTBOX_EXPIRED,
+      aggregateType: 'ControlCenterJitGrant',
+      aggregateId: 'jit_42',
+      target: 'INTERNAL',
+      dedupeKey: 'cc:jit:expired:jit_42',
+      payload: {
+        kind: 'EXPIRED', grantId: 'jit_42', granteeSub: 'agent_1', roles: ['ops_admin'],
+        expiresAt: '2026-12-13T12:00:00.000Z', notifiedAt: '2026-12-13T11:45:00.000Z',
+        scopeProduct: 'marketplace', scopeMarket: 'EG', delivery: 'mock',
+      },
+    });
+    const warn = jitNotifyOutboxEvent({ ...row, grantedRoles: [] }, 'EXPIRING_SOON', now);
+    expect(warn.type).toBe(JIT_OUTBOX_EXPIRING_SOON);
+    expect(warn.dedupeKey).toBe('cc:jit:expiring:jit_42');
+    expect(warn.payload).toMatchObject({ kind: 'EXPIRING_SOON', roles: ['ops_admin'], delivery: 'mock' });
   });
 
   it('scope filter fails closed for market, product workspace, vertical and organisation', () => {
@@ -201,6 +244,35 @@ describe('ControlCenterJitService lifecycle', () => {
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
     expect(await svc.sweepExpired()).toBe(2);
     expect(f.grants.map((g) => g.status)).toEqual(['EXPIRED', 'EXPIRED']);
+    // R-09: one mock outbox notify per expired grant (record-only; no live messaging)
+    expect(f.outbox).toHaveLength(2);
+    expect(f.outbox.every((o) => o.type === JIT_OUTBOX_EXPIRED && o.target === 'INTERNAL' && o.payload.delivery === 'mock')).toBe(true);
+    expect(f.outbox.map((o) => o.aggregateId).sort()).toEqual([req.id, req2.id].sort());
+    expect(f.outbox.map((o) => o.dedupeKey).sort()).toEqual([`cc:jit:expired:${req.id}`, `cc:jit:expired:${req2.id}`].sort());
+    expect(f.audit.some((a) => a.action === 'internal.jit_expired' && a.metadata?.count === 2)).toBe(true);
+    // Idempotent: a second sweep does not duplicate outbox rows
+    expect(await svc.sweepExpired()).toBe(0);
+    expect(f.outbox).toHaveLength(2);
+  });
+
+  it('sweep stubs a T-15m EXPIRING_SOON mock outbox for still-ACTIVE grants (R-09)', async () => {
+    const req = await svc.request(owner, forAgent);
+    await svc.approve(owner2, req.id, {});
+    await svc.activate(supportAgent, req.id);
+    const now = new Date();
+    f.grants[0]!.expiresAt = new Date(now.getTime() + 10 * 60_000); // 10 minutes left
+    expect(await svc.sweepExpired(now)).toBe(0);
+    expect(f.grants[0]!.status).toBe('ACTIVE');
+    expect(f.outbox).toHaveLength(1);
+    expect(f.outbox[0]).toMatchObject({
+      type: JIT_OUTBOX_EXPIRING_SOON,
+      aggregateId: req.id,
+      target: 'INTERNAL',
+      dedupeKey: `cc:jit:expiring:${req.id}`,
+      payload: { kind: 'EXPIRING_SOON', grantId: req.id, granteeSub: 'agent_1', roles: ['ops_admin'], delivery: 'mock' },
+    });
+    expect(await svc.sweepExpired(now)).toBe(0);
+    expect(f.outbox).toHaveLength(1);
   });
 
   it('reject and cancel close requests; only the right people may do them', async () => {
