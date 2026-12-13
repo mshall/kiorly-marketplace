@@ -271,20 +271,35 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
 
     it('M2: JIT elevation cannot mint clinical/patient roles, cannot self-elevate, and expires; product supers cannot grant', async () => {
       const owner = await staff(c, 'owner_1', ['platform_owner']);
-      const grant = (h: Auth, body: object) => c.http().post(`${CC}/jit`).set(h).send(body);
-      expect(code(await grant(owner, { granteeSub: 'ops_eg', roles: ['patient'], reason: 'scenario M' }))).toBe('ROLE_INVALID');
-      expect(code(await grant(owner, { granteeSub: 'ops_eg', roles: ['doctor'], reason: 'scenario M' }))).toBe('ROLE_INVALID');
-      expect(code(await grant(owner, { granteeSub: 'owner_1', roles: ['finance'], reason: 'scenario M' }))).toBe('SELF_JIT');
-      expect((await grant(await staff(c, 'mx_super', ['marketplace_super_admin']), { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M' })).status).toBe(403);
-      // a real grant widens the grantee only while it is active, then revocation removes it
+      const approver = await staff(c, 'owner_2', ['platform_owner']);
+      const request = (h: Auth, body: object) => c.http().post(`${CC}/jit`).set(h).send(body);
+      expect(code(await request(owner, { granteeSub: 'ops_eg', roles: ['patient'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
+      expect(code(await request(owner, { granteeSub: 'ops_eg', roles: ['doctor'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
+      expect(code(await request(owner, { granteeSub: 'owner_1', roles: ['finance'], reason: 'scenario M self elevate' }))).toBe('SELF_JIT');
+      expect((await request(await staff(c, 'mx_super', ['marketplace_super_admin']), { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M product super' })).status).toBe(403);
+      // PAM: request → approve (second person) → activate (grantee) widens access only while ACTIVE
+      await c.prisma.internalStaffMember.create({
+        data: {
+          brand: 'kiorex',
+          department: 'operations',
+          displayName: 'Ops EG',
+          workEmail: 'ops_eg@synthetic.invalid',
+          passportSub: 'ops_eg',
+          roles: ['ops_admin'],
+          status: 'ACTIVE',
+          onboardedBy: 'owner_1',
+        },
+      });
       const ops = await staff(c, 'ops_eg', ['ops_admin']);
       expect((await get(`${V1}/admin/payments/transactions`, ops)).status).toBe(403);
-      const g = await grant(owner, { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M finance cover', ttlMinutes: 5 });
+      const g = await request(owner, { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M finance cover', ttlMinutes: 5 });
       expect(g.status).toBeLessThan(300);
+      await c.http().post(`${CC}/jit/${g.body.id}/approve`).set(approver).send({ note: 'scenario M approve' }).expect(200);
+      await c.http().post(`${CC}/jit/${g.body.id}/activate`).set(ops).expect(200);
       await get(`${V1}/admin/payments/transactions`, ops).expect(200);
       await c.http().post(`${CC}/jit/${g.body.id}/revoke`).set(owner).send({ reason: 'cover over' }).expect(200);
       expect((await get(`${V1}/admin/payments/transactions`, ops)).status).toBe(403);
-      expect(await c.prisma.auditLog.count({ where: { action: { in: ['internal.jit_granted', 'internal.jit_revoked'] } } })).toBe(2);
+      expect(await c.prisma.auditLog.count({ where: { action: { in: ['internal.jit_requested', 'internal.jit_approved', 'internal.jit_activated', 'internal.jit_revoked'] } } })).toBeGreaterThanOrEqual(4);
     });
   });
 });

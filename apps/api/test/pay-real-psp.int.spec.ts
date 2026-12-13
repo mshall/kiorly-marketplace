@@ -79,7 +79,8 @@ describe('Kiorly Pay with real PSP adapters (PAY-READY)', () => {
     it('refunds: partial then rest, no over-refund, a refund callback after the API settled is a no-op, a wrong refund amount is refused, a payment is never refunded twice', async () => {
       const id = await book(); await checkout(id).expect(200); const p = await intent(id);
       await paymobHook(paymobTxn(p.id, { amount_cents: 50000, order: { id: Number(p.pspRef) } })).expect(200); await flush();
-      const ops = await c.as('sub_ops', { roles: ['ops_admin'] });
+      // @StepUp on admin/payments/refund — use a fresh MFA session (KA-10)
+      const ops = await stepUp(c, 'sub_ops', ['ops_admin']);
       vendor.calls.length = 0;
       const r1 = await c.http().post(`${BASE}/admin/payments/refund`).set(ops).send({ paymentId: p.id, reason: 'goodwill', amountMinor: 20000 }).expect(200); await flush();
       expect((await c.prisma.refund.findUniqueOrThrow({ where: { id: r1.body.id } })).status).toBe('SETTLED');
