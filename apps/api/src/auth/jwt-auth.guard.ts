@@ -10,14 +10,14 @@ import {
   scopedAllows,
 } from './internal-roles';
 import { workspaceForApiRoute } from './control-center-workspaces';
-import { classifyAdminRoute, missingRouteKeyDenialPath } from './admin-route-classification';
+import { classifyAdminRoute, isAdministrativeSurface, missingRouteKeyDenialPath } from './admin-route-classification';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
-import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled, isControlCenterKillSwitchPath } from '../ops/ops-public';
+import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled, isControlCenterKillSwitchPath, shouldEnforceCountryScope } from '../ops/ops-public';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -70,8 +70,14 @@ export class JwtAuthGuard implements CanActivate {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
       await this.sessions.touch(user.sub, user.sid, { clientId: user.clientId, device: String(req.headers['user-agent'] ?? '').slice(0, 200), ip: req.ip });
     }
+    req.user = user;
+    const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
+    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
+    const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
     // Country ABAC: deployment-supported markets ≠ seat authorization (allowedMarketsForRoles).
     // Conflicting legacy/new headers fail closed. Client headers never expand authority.
+    // Administrative surfaces always evaluate country (missing header ⇒ EG); patient traffic only when a header is sent.
     const kiorexMarket = req.headers['x-kiorex-market'];
     const kiorlyMarket = req.headers['x-kiorly-market'];
     if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
@@ -80,15 +86,17 @@ export class JwtAuthGuard implements CanActivate {
     const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
       ? kiorexMarket
       : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
-    if (typeof marketHdr === 'string' && marketHdr.trim()) {
-      const check = assertMarketAllowed(allowedMarketsForRoles(roles), marketHdr);
-      if (!check.ok) throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', { market: check.market, allowed: check.allowed });
+    const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
+    if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
+      const check = assertMarketAllowed(allowedMarketsForRoles(roles), typeof marketHdr === 'string' ? marketHdr : undefined);
+      if (!check.ok) {
+        throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', {
+          market: check.market,
+          allowed: check.allowed,
+        });
+      }
+      (req as { authorizedMarket?: string }).authorizedMarket = check.market;
     }
-    req.user = user;
-    const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
-    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
-    const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
-    const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
     // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables CC programme APIs (me stays up so the shell can show disabled).
     if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
       throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
