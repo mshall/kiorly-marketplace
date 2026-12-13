@@ -133,6 +133,7 @@ describe('ControlCenterJitService lifecycle', () => {
   beforeEach(() => {
     f = fakePrisma();
     svc = new ControlCenterJitService(f.db);
+    svc.cache.clear();
     f.staff.push({ id: 'staff_1', passportSub: 'agent_1', status: 'ACTIVE', brand: 'kiorex', roles: ['support'] });
   });
 

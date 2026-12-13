@@ -210,3 +210,42 @@ export class JitGrantCache<T extends { expiresAt: Date }> {
   invalidate(sub: string): void { this.entries.delete(sub); }
   clear(): void { this.entries.clear(); }
 }
+
+export type JitActiveGrant = { id: string; grantedRoles: string[]; expiresAt: Date; scopeProduct: string | null; scopeMarket: string | null; scopeVertical: string | null; scopeOrgId: string | null };
+
+/** One cache per process, shared by the auth guard and ControlCenterJitService so a revoke on this instance is seen by the next request. */
+export const jitGrantCache = new JitGrantCache<JitActiveGrant>();
+
+/** The only query for grants that are in force: ACTIVE, not revoked, not expired (pending / approved rows carry no grantedRoles anyway). */
+export function jitActiveGrantQuery(sub: string, now = new Date()) {
+  return {
+    where: { granteeSub: sub, status: 'ACTIVE', revokedAt: null, expiresAt: { gt: now } },
+    select: { id: true, grantedRoles: true, expiresAt: true, scopeProduct: true, scopeMarket: true, scopeVertical: true, scopeOrgId: true },
+    take: 20,
+  };
+}
+
+/**
+ * JIT roles in force for one request. `load` is never called for a token without an internal role (patients, clinicians, partners), so
+ * ordinary traffic pays no JIT query. Fails closed: a load error yields no JIT roles and is not cached.
+ */
+export async function resolveActiveJitRoles(
+  sub: string | undefined,
+  tokenRoles: readonly string[],
+  isInternalRole: (role: string) => boolean,
+  load: (sub: string) => Promise<JitActiveGrant[]>,
+  ctx: JitRequestContext = {},
+  cache: JitGrantCache<JitActiveGrant> = jitGrantCache,
+): Promise<string[]> {
+  if (!sub || !mayCarryJit(tokenRoles, isInternalRole)) return [];
+  let rows = cache.get(sub);
+  if (!rows) {
+    try {
+      rows = await load(sub);
+    } catch {
+      return [];
+    }
+    cache.set(sub, rows);
+  }
+  return [...new Set(rows.filter((g) => grantAppliesTo(g, ctx)).flatMap((g) => g.grantedRoles))];
+}

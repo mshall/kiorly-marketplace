@@ -5,11 +5,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { internalRole } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import {
-  JIT_DECISION_WINDOW_MS, JIT_OPEN_STATUSES, JIT_STATUSES, JitGrantCache, type JitRequestContext,
-  approvalDecision, brandOfJitRoles, effectiveJitStatus, grantAppliesTo, mayCarryJit, planJitRequest, requestDecision,
+  JIT_DECISION_WINDOW_MS, JIT_OPEN_STATUSES, JIT_STATUSES, type JitRequestContext,
+  approvalDecision, brandOfJitRoles, effectiveJitStatus, jitActiveGrantQuery, jitGrantCache, mayCarryJit, planJitRequest, requestDecision,
+  resolveActiveJitRoles,
 } from './control-center-jit';
 
-type ActiveGrant = { id: string; grantedRoles: string[]; expiresAt: Date; scopeProduct: string | null; scopeMarket: string | null; scopeVertical: string | null; scopeOrgId: string | null };
 type Row = Awaited<ReturnType<PrismaService['controlCenterJitGrant']['findUnique']>> & object;
 
 const isInternal = (r: string) => !!internalRole(r);
@@ -21,7 +21,7 @@ const OPEN = [...JIT_OPEN_STATUSES];
  */
 @Injectable()
 export class ControlCenterJitService {
-  readonly cache = new JitGrantCache<ActiveGrant>();
+  readonly cache = jitGrantCache;
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -197,21 +197,7 @@ export class ControlCenterJitService {
    * Effective JIT roles for one authenticated request. Admin principals only (patients and clinicians never reach the table),
    * ACTIVE rows only, filtered by scope, cached for at most `cache.ttlMs`. Fails closed (no JIT) when the table is unreachable.
    */
-  async resolveJitRoles(sub: string, tokenRoles: readonly string[], ctx: JitRequestContext = {}): Promise<string[]> {
-    if (!sub || !mayCarryJit(tokenRoles, isInternal)) return [];
-    let rows = this.cache.get(sub);
-    if (!rows) {
-      try {
-        rows = await this.prisma.controlCenterJitGrant.findMany({
-          where: { granteeSub: sub, status: 'ACTIVE', revokedAt: null, expiresAt: { gt: new Date() } },
-          select: { id: true, grantedRoles: true, expiresAt: true, scopeProduct: true, scopeMarket: true, scopeVertical: true, scopeOrgId: true },
-          take: 20,
-        });
-      } catch {
-        return [];
-      }
-      this.cache.set(sub, rows);
-    }
-    return [...new Set(rows.filter((g) => grantAppliesTo(g, ctx)).flatMap((g) => g.grantedRoles))];
+  resolveJitRoles(sub: string, tokenRoles: readonly string[], ctx: JitRequestContext = {}): Promise<string[]> {
+    return resolveActiveJitRoles(sub, tokenRoles, isInternal, (s) => this.prisma.controlCenterJitGrant.findMany(jitActiveGrantQuery(s)), ctx, this.cache);
   }
 }
