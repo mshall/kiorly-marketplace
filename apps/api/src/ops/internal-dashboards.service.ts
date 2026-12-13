@@ -20,7 +20,8 @@ import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-
 import { allowedMarketsForRoles } from './control-center-p12';
 import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
 import { shouldRevokePreviousHolder } from './control-center-offboard-access';
-import { marketScopeWhere, resolveResourceMarkets } from './control-center-resource-scope';
+import { RESOURCE_PRODUCT, marketScopeWhere, resolveResourceMarkets, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
+import { scopeTuplesWhere } from '../common/assignment-scoped-query';
 import {
   APPROVALS_INBOX_TAKE,
   campaignApprovalItem,
@@ -670,10 +671,20 @@ export class InternalDashboardsService {
       }
     }
 
+    // CC-SUP-002: partner / lead search is bounded by the caller's tuples for that product family (market only on these
+    // models, so org- / tenant-restricted seats match none). Legacy flat roles keep the role-derived market list.
+    const familyWhere = (family: ResourceFamily) => scopeTuplesWhere(resourceScopeTuplesFor({
+      roles: u.roles,
+      assignments: u.assignments,
+      family,
+      roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT[family]),
+    }).tuples, { country: 'market' });
+
     if (run('partners') && allowedCats.includes('partners')) {
       const rows = await this.prisma.partnerConnection.findMany({
         where: {
           market: { in: markets },
+          AND: [familyWhere('partner_connections')],
           OR: [
             { id: { contains: q, mode: 'insensitive' } },
             { name: { contains: q, mode: 'insensitive' } },
@@ -699,6 +710,7 @@ export class InternalDashboardsService {
       const rows = await this.prisma.lead.findMany({
         where: {
           market: { in: markets },
+          AND: [familyWhere('leads')],
           OR: [
             { ref: { contains: q, mode: 'insensitive' } },
             { id: { contains: q, mode: 'insensitive' } },

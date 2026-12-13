@@ -11,6 +11,15 @@
  * at the controller.
  */
 import { allowedMarketsForAssignments, type RoleAssignment } from '../auth/assignments-public';
+import {
+  SCOPE_ANY,
+  buildScopeTuples,
+  narrowScopeTuples,
+  scopeDimensionUnion,
+  scopeTuplesWhere,
+  type ScopeFieldMap,
+  type ScopeTuple,
+} from '../common/assignment-scoped-query';
 import { allowedMarketsForRoles, assertMarketAllowed, deploymentSupportedMarkets } from './control-center-p12';
 
 /** Sentinel used in Prisma `in: []` replacements so an empty allow-list matches nothing. */
@@ -134,4 +143,57 @@ export function resourceFamilyAllowedByRoles(
     return true;
   }
   return false;
+}
+
+/** Provider columns carrying scope dimensions. Providers have no organization column, so org-restricted seats match no provider. */
+export const PROVIDER_SCOPE_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'tenantId' };
+
+export type ResourceTupleScope = {
+  source: 'assignments' | 'legacy-roles';
+  /** Union of tuple markets — empty-scope short-circuit and display only; rows are filtered by `tuples`. */
+  markets: string[];
+  tuples: ScopeTuple[];
+};
+
+/**
+ * CC-SUP-002 for provider-backed resources (providers, bookings): one tuple per `AuthUser.assignments` seat whose
+ * role may open the resource's product family, carrying that seat's own countries and tenants. Seats are not
+ * filtered by their own product — `roleCanAccess` (controllers pass `canAccessWorkspace([role], family product)`)
+ * is the per-seat workspace gate, so LEGACY_BROAD seats keep their current reach. A bare role list (no seats)
+ * keeps the single market-only tuple from `resolveResourceMarkets`. A requested market only narrows; outside
+ * every tuple ⇒ empty.
+ */
+export function resourceScopeTuplesFor(opts: {
+  roles: readonly string[];
+  assignments?: readonly RoleAssignment[] | null;
+  family: ResourceFamily;
+  roleCanAccess: (role: string) => boolean;
+  requestedMarket?: string | undefined;
+  env?: NodeJS.ProcessEnv;
+}): ResourceTupleScope {
+  if (!opts.assignments?.length) {
+    const markets = resolveResourceMarkets({ roles: opts.roles, requestedMarket: opts.requestedMarket, env: opts.env });
+    const tuples: ScopeTuple[] = markets.length
+      ? [{ role: SCOPE_ANY, product: null, country: markets, organization: null, tenant: null, source: 'legacy-role' }]
+      : [];
+    return { source: 'legacy-roles', markets, tuples };
+  }
+  const deployment = deploymentSupportedMarkets(opts.env);
+  const seats = opts.assignments.filter((a) => opts.roleCanAccess(a.role));
+  let tuples = buildScopeTuples(seats, {
+    heldRoles: opts.roles,
+    products: () => null,
+    countries: (a) => {
+      const list = (a.countries ?? []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);
+      return list.includes(SCOPE_ANY) ? deployment : list.filter((c) => deployment.includes(c));
+    },
+  }).filter((t) => (t.country?.length ?? 1) > 0);
+  const requested = opts.requestedMarket == null ? '' : String(opts.requestedMarket).trim();
+  if (requested) tuples = narrowScopeTuples(tuples, 'country', requested);
+  return { source: 'assignments', markets: scopeDimensionUnion(tuples, 'country') ?? deployment, tuples };
+}
+
+/** Prisma `where` for Provider rows inside the tuple scope (OR of tuples; `{ OR: [] }` ⇒ no rows). */
+export function providerScopeWhere(scope: ResourceTupleScope): { OR: Record<string, unknown>[] } {
+  return scopeTuplesWhere(scope.tuples, PROVIDER_SCOPE_FIELDS);
 }
