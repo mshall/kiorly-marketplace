@@ -199,9 +199,16 @@ export function aoJ_killSwitchIndependent(env: NodeJS.ProcessEnv = { CONTROL_CEN
   return shellOff && finerDefaultOn && finerOff && productIndependent;
 }
 
-/** Scenario K: JIT cannot mint arbitrary clinical roles (licence/credential workflows stay outside JIT allow-list). */
+/** Scenario K: JIT cannot mint clinical/patient or legacy broad roles (licence workflows + R-01×R-09 residual). */
 export function aoK_jitCannotMintClinicalRoles(): boolean {
-  return 'invalid' in planJitRoles(['patient']) && 'invalid' in planJitRoles(['doctor']);
+  return (
+    'invalid' in planJitRoles(['patient']) &&
+    'invalid' in planJitRoles(['doctor']) &&
+    'invalid' in planJitRoles(['ops_admin']) &&
+    'invalid' in planJitRoles(['finance']) &&
+    'invalid' in planJitRoles(['support']) &&
+    'invalid' in planJitRoles(['growth_admin'])
+  );
 }
 
 /** Scenario L: multi-role mix refuse. */
