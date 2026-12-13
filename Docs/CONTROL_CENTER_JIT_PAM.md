@@ -25,7 +25,7 @@ Statuses: `PENDING_APPROVAL → APPROVED → ACTIVE → EXPIRED`, plus `REJECTED
 ## Rules
 
 - **Workforce first:** the grantee must be an `ACTIVE` `InternalStaffMember` with `passportSub = granteeSub` in the brand that owns the roles (`kiorex` for Marketplace roles, `kiorly` for `business_super_admin`). Re-checked at approval and activation.
-- **Allow-list only:** `marketplace_super_admin`, `business_super_admin`, `ops_admin`, `finance`, `support`, `growth_admin`. Never `platform_owner` / `super_admin`, patient or clinical roles. A request never mixes Marketplace and Business roles.
+- **Allow-list only:** `marketplace_super_admin`, `business_super_admin`. Never `platform_owner` / `super_admin`, patient, clinical, or **legacy broad** roles (`ops_admin`, `finance`, `support`, `growth_admin`) — refused at plan time with `ROLE_INVALID` (Wave 1 R-01×R-09 residual: JIT must not recreate all-workspace elevation while `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE` still exists). A request never mixes Marketplace and Business roles. **Do not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE` in this change.
 - **Scope:** `scope.product` (`marketplace` | `business` | `global`, role-checked), `scope.market` (must be in `allowedMarketsForRoles` — EG for every JIT role today), optional `scope.vertical` and `scope.orgId`. Reason 10–300 chars, optional masked `ticketRef`.
 - **Duplicates:** one open request/grant per person per role (`409 JIT_DUPLICATE`).
 - **Audit:** `internal.jit_requested|approved|rejected|cancelled|activated|revoked|revoked_all|expired` on `AuditLog` (sealed chain).

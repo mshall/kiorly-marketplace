@@ -11,7 +11,8 @@
  *   an approval can never elevate anyone. Terminal states set revokedAt (REVOKED/REJECTED/CANCELLED) or rely on expiresAt (EXPIRED).
  * - Workforce first: the grantee must be an ACTIVE InternalStaffMember (passportSub = grantee) of the brand that owns the requested roles.
  * - Maker-checker: the approver is neither the requester nor the grantee. Nobody approves or activates their own elevation on someone else's behalf.
- * - JIT never mints platform_owner / super_admin, patient or clinical roles (JIT_ALLOW_ROLES).
+ * - JIT never mints platform_owner / super_admin, patient, clinical, or legacy broad roles (JIT_ALLOW_ROLES).
+ *   Legacy ops_admin / finance / support / growth_admin are refused at plan time (R-01 × R-09 residual).
  */
 import { JIT_ALLOW_ROLES, allowedMarketsForRoles, planJitRoles } from './control-center-p12';
 
@@ -30,16 +31,13 @@ export const JIT_TTL_MAX_MIN = 8 * 60;
 /** A request must be decided within 24 h; an approval must be activated within 24 h. */
 export const JIT_DECISION_WINDOW_MS = 24 * 60 * 60_000;
 
-/** Which product scope may carry which JIT role, and which directory brand must vouch for the grantee. */
+/**
+ * Which product scope may carry which JIT role, and which directory brand must vouch for the grantee.
+ * Only product-super seats remain; legacy broad roles were scrubbed from JIT_ALLOW_ROLES (Wave 1 R-01×R-09).
+ */
 export const JIT_ROLE_POLICY: Record<(typeof JIT_ALLOW_ROLES)[number], { products: readonly JitProduct[]; brand: 'kiorex' | 'kiorly' }> = {
   marketplace_super_admin: { products: ['marketplace'], brand: 'kiorex' },
   business_super_admin: { products: ['business'], brand: 'kiorly' },
-  ops_admin: { products: ['marketplace', 'global'], brand: 'kiorex' },
-  // Default product is first: finance cover must reach Global Pay ledger routes (`admin/payments/*`).
-  // Marketplace-only finance elevation still works when the requester sets scope.product=marketplace.
-  finance: { products: ['global', 'marketplace'], brand: 'kiorex' },
-  support: { products: ['marketplace', 'global'], brand: 'kiorex' },
-  growth_admin: { products: ['marketplace'], brand: 'kiorex' },
 };
 
 /** Directory brand that must vouch for a grantee of these (already validated, single-brand) roles. */

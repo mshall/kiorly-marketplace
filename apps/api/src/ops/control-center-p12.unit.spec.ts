@@ -39,8 +39,13 @@ describe('Control Center P1/P2 helpers', () => {
     expect(shouldEnforceCountryScope({ marketHeader: 'SA', administrative: false })).toBe(true);
   });
 
-  it('JIT only allows the elevation allow-list', () => {
-    expect(planJitRoles(['ops_admin'])).toEqual({ roles: ['ops_admin'] });
+  it('JIT only allows product-super seats; legacy broad roles are refused (R-01×R-09)', () => {
+    expect(planJitRoles(['marketplace_super_admin'])).toEqual({ roles: ['marketplace_super_admin'] });
+    expect(planJitRoles(['business_super_admin'])).toEqual({ roles: ['business_super_admin'] });
+    expect(planJitRoles(['ops_admin'])).toHaveProperty('invalid');
+    expect(planJitRoles(['finance'])).toHaveProperty('invalid');
+    expect(planJitRoles(['support'])).toHaveProperty('invalid');
+    expect(planJitRoles(['growth_admin'])).toHaveProperty('invalid');
     expect(planJitRoles(['patient'])).toHaveProperty('invalid');
     expect(planJitRoles([])).toHaveProperty('invalid');
   });
