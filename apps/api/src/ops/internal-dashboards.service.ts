@@ -4,7 +4,7 @@ import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AuthSessionService,
-  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, flagConsoleOf,
+  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, financeScopesOf, flagConsoleOf,
   internalRole, normalizeBrandKey, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
@@ -65,6 +65,7 @@ export class InternalDashboardsService {
     const ticketScope = ticketScopeFor(u.roles);
     const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
     const flagConsole = flagConsoleOf(u.roles);
+    const financeScopes = financeScopesOf(u.roles);
     return {
       sub: u.sub, roles,
       roleInfo: roles.map((r) => {
@@ -77,11 +78,13 @@ export class InternalDashboardsService {
       ticketProductScopes: ticketScope.productScopes,
       workspaces,
       flagConsole,
+      financeScopes,
       effectivePermissions: {
         workspaces,
         productScopes,
         ticketProductScopes: ticketScope.productScopes,
         flagConsole,
+        financeScopes,
         canMutateFlags: roles.some((r) => CONTROL_SUPERS.has(r)),
         canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
         canSupportLookup: roles.some((r) => CONTROL_SUPERS.has(r) || r === 'support' || r === 'kiorly_support'),

@@ -43,6 +43,42 @@ Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>c
 
 Each role has a productScope of global, marketplace, or business. platform_owner (and legacy super_admin) is break-glass across workspaces. marketplace_super_admin and business_super_admin are product tops. API routes tagged in control-center-workspaces.ts return 403 FORBIDDEN_WORKSPACE on cross-scope access. See Docs/CONTROL_CENTER.md.
 
+## Financial permission scopes (BUILT / FIXTURE_TESTED, 13 Dec 2026)
+
+Which money a token may touch, on top of `@Roles` (department) and the workspace tag (console). **Source of truth:** `apps/api/src/auth/finance-scopes.ts`; console mirror `apps/ops/src/lib/financeScopes.ts`; `apps/api/src/auth/finance-scopes.unit.spec.ts` fails when the mirror or this table drifts.
+
+| Scope | Covers (API route prefixes) |
+|---|---|
+| `MARKETPLACE_FINANCE` | `admin/commissions/marketplace` (rules, accruals, publish), `ops/growth/finance`, `admin/growth/rewards/finance(.csv)`, `admin/growth/corporate/accounts/:id/statement`, `revenue-assurance/*` staff routes |
+| `BUSINESS_FINANCE` | `admin/fee-statements` |
+| `GLOBAL_FINANCIAL_GOVERNANCE` | the one Pay ledger and rails: `admin/payments/*` (PSP settings, settlement, reconciliation, payouts, disputes, matching, links, control plane / control center), `admin/payouts`, `admin/reconciliation`; platform commission governance `admin/commissions/*` (COM-1 ledger, COM-2 rates, COM-3 policy, invoices) |
+
+Carve-outs (not finance permissions): `admin/payments/fraud/*` (support decides), `revenue-assurance/{partner,agency,clinician,my}/*` (RaPolicyGuard, own records only).
+
+<!-- finance-scopes:begin -->
+| Role | MARKETPLACE_FINANCE | BUSINESS_FINANCE | GLOBAL_FINANCIAL_GOVERNANCE |
+|---|---|---|---|
+| `platform_owner` | write | write | write |
+| `super_admin` | write | write | write |
+| `ops_admin` | write | write | write |
+| `finance` | write | — | write |
+| `marketplace_super_admin` | write | — | read |
+| `business_super_admin` | — | write | read |
+| `kiorly_finance` | — | write | read |
+| `kiorly_ops` | — | read | read |
+| `kiorly_admin` | — | read | read |
+| `marketing` | write | — | read |
+| `growth_admin` | write | — | read |
+| `sales` | — | — | read |
+<!-- finance-scopes:end -->
+
+Regenerate with `npx tsx -e "import('./src/auth/finance-scopes.ts').then(m=>console.log(m.financeScopeTable()))"` in `apps/api`.
+
+- `read` = GET/HEAD, `write` = every method. A role not listed holds no finance scope. Refusal: `403 FORBIDDEN_FINANCE_SCOPE {financeScope, access, path}` from `FinanceScopeGuard` (registered after `JwtAuthGuard`; it only refuses, never grants).
+- `finance` is the Marketplace-brand finance department: governance + marketplace money, never Business money. Held next to a Business-family role (JIT elevation of `business_super_admin`) it contributes governance only.
+- `ops_admin` keeps every scope only while it keeps cross-workspace access (`LEGACY_BROAD_WORKSPACE_EXCEPTION`); retire both together.
+- `GET admin/internal/me` returns `financeScopes` (e.g. `MARKETPLACE_FINANCE:write`); the console hides money pages whose scope the token does not hold.
+
 ## Flag console ownership
 
 <!-- flag-console:begin -->
