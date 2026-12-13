@@ -16,7 +16,7 @@ describe("V5 pre-launch demand copy", () => {
     expect(srAr.prelaunch.notify).toBe("أبلغني عند التوفر");
     expect(srAr.prelaunch.explore).toBe("استكشف الخدمات");
     expect(srAr.coverage.body).toBe(PRELAUNCH_AR);
-    expect(srAr.coverage.notify).toBe("أبلغني عند التوفر");
+    expect(srAr.coverage.notify).toBe("أبلغني عند توفر التغطية");
     expect(srAr.coverage.explore).toBe("استكشف الخدمات");
   });
 
@@ -25,7 +25,7 @@ describe("V5 pre-launch demand copy", () => {
     expect(srEn.prelaunch.notify).toBe("Notify me when available");
     expect(srEn.prelaunch.explore).toBe("Explore services");
     expect(srEn.coverage.body).toBe(PRELAUNCH_EN);
-    expect(srEn.coverage.notify).toBe("Notify me when available");
+    expect(srEn.coverage.notify).toBe("Notify me when coverage is available");
     expect(srEn.coverage.explore).toBe("Explore services");
   });
 
