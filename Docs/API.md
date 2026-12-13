@@ -945,7 +945,8 @@
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 | GET | `/api/v1/admin/internal/control-center/queue-board` | Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route |
-| GET | `/api/v1/admin/internal/control-center/executive` | Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission, business commission claims). Subscription MRR/ARR marked unavailable when no local billing SoR. Filters period, product, market from server-authorized scopes — never invents missing sources. GLOBAL workspace. |
+| GET | `/api/v1/admin/internal/control-center/executive` | Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission/refunds/settlement liabilities, business commission claims, SaaS cash + optional Pharmacy/Lab estimated contracted MRR). Clinic recognized MRR stays unavailable until a product billing read API exists. Filters period, product, market from AuthUser.assignments scopes — never invents missing sources. GLOBAL workspace. |
+| GET | `/api/v1/admin/internal/control-center/executive/export.csv` | Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET …/executive; audited. |
 
 ## kiorly-pay
 

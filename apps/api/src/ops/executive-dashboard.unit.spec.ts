@@ -100,9 +100,25 @@ describe('executive-dashboard pure rules', () => {
   });
 
   it('unavailable metrics keep null value (never coerce to 0)', () => {
-    const m = metricUnavailable('subscription.mrrMinor', 'business', 'NO_LOCAL_SUBSCRIPTION_SOR', { unit: 'minor', currency: 'EGP' });
+    const m = metricUnavailable('subscription.mrrMinor', 'business', 'BILLING_PROJECTION_DISABLED', { unit: 'minor', currency: 'EGP', revenueKind: 'unavailable' });
     expect(m.value).toBeNull();
     expect(m.state).toBe('unavailable');
     expect(m.provenance).toBe('unavailable');
+    expect(m.revenueKind).toBe('unavailable');
+  });
+
+  it('assignment markets override flat role markets when provided', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
+    const seat = (countries: string[]) => ({
+      role: 'ops_admin',
+      productScope: 'marketplace' as const,
+      countries,
+      verticals: ['*'] as const,
+      status: 'ACTIVE' as const,
+    });
+    // Flat ops_admin stays EG-only even when the deployment advertises SA.
+    expect(resolveMarketFilter('SA', ['ops_admin'], env)).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], env, [seat(['SA', 'EG'])])).toEqual({ ok: true, value: 'SA' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], env, [seat(['EG'])])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
   });
 });

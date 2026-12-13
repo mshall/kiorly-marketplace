@@ -1838,7 +1838,7 @@
     "exec": {
       "title": "Executive overview",
       "hint": "Authoritative aggregates for authorized product and country scopes. Missing sources stay unavailable — never invented.",
-      "disclaimer": "Marketplace GBV is not revenue. Business subscription MRR/ARR is unavailable until product billing SoRs are projected. Marketplace and Business money are never summed. No clinical PHI. Gate D live Pay stays separate.",
+      "disclaimer": "Marketplace GBV is not revenue. Subscription MRR/ARR: Pharmacy/Lab estimated contracted when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true; Clinic recognized MRR stays out of process. Cash SaaS is Pay ledger only. Marketplace and Business money are never summed. No clinical PHI. Gate D live Pay stays separate.",
       "noScopes": "Your roles do not open any workspace metrics.",
       "loadFailed": "Could not load the executive dashboard.",
       "period": "Period",
@@ -1848,8 +1848,17 @@
       "doubleCountWarn": "Money double-count guard flagged an offender — review API payload.",
       "notRevenue": "Not revenue.",
       "estimatedSuffix": "(estimated)",
-      "periods": { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", "mtd": "Month to date (Cairo)" },
-      "products": { "all": "All authorized", "marketplace": "Marketplace", "business": "Business" },
+      "periods": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "mtd": "Month to date (Cairo)"
+      },
+      "products": {
+        "all": "All authorized",
+        "marketplace": "Marketplace",
+        "business": "Business"
+      },
       "kpi": {
         "patients": "Patients (Passport)",
         "providers": "Providers (LIVE)",
@@ -1872,7 +1881,21 @@
         "subscription.arrMinor": "Subscription ARR",
         "business.commissionClaimsMinor": "Clinic commission claims",
         "ops.outboxDead": "Outbox dead",
-        "ops.flagRequestsPending": "Flag requests"
+        "ops.flagRequestsPending": "Flag requests",
+        "marketplace.refundsSettledMinor": "Refunds settled",
+        "marketplace.refundsSettledCount": "Refunds (count)",
+        "marketplace.settlementLiabilityPayableMinor": "Open PAYABLE liabilities",
+        "marketplace.settlementUnmatchedMinor": "Unmatched settlement",
+        "marketplace.settlementUnmatchedCount": "Unmatched settlement (count)",
+        "subscription.cashSaasMinor": "SaaS cash (ledger)",
+        "subscription.mrrRecognizedMinor": "Subscription MRR (recognized)",
+        "subscription.activePaidCount": "Active paid subscriptions",
+        "subscription.trialCount": "Trial subscriptions",
+        "subscription.expansionMrrMinor": "Expansion MRR",
+        "subscription.contractionMrrMinor": "Contraction MRR",
+        "subscription.churnedMrrMinor": "Churned MRR",
+        "subscription.nrrPct": "NRR",
+        "subscription.grrPct": "GRR"
       },
       "outboxDead": "Outbox dead",
       "flagRequests": "Flag requests",
@@ -1885,7 +1908,10 @@
         "unavailable": "unavailable",
         "forbidden": "forbidden",
         "estimated": "estimated"
-      }
+      },
+      "exportCsv": "Export CSV",
+      "billingProjectionOn": "Pharmacy/Lab estimated contracted MRR projection is ON.",
+      "billingProjectionOff": "SaaS contracted MRR projection is OFF (safe default). Cash SaaS and marketplace ledgers still show when available."
     },
     "queues": {
       "title": "Operations work queues",

@@ -48,6 +48,8 @@ export interface ExecMetric {
   currency?: string;
   /** True only for marketplace GBV — never treat as Kiorex revenue. */
   isRevenue?: false;
+  /** SaaS / money classification when present (never blend kinds). */
+  revenueKind?: 'contracted_estimated' | 'recognized' | 'cash' | 'unavailable';
   note?: string;
   limitation?: string;
 }
@@ -127,7 +129,7 @@ export function metricOk(
   key: string,
   product: ExecMetric['product'],
   value: number,
-  opts: Partial<Pick<ExecMetric, 'unit' | 'currency' | 'isRevenue' | 'note' | 'limitation' | 'provenance' | 'state'>> = {},
+  opts: Partial<Pick<ExecMetric, 'unit' | 'currency' | 'isRevenue' | 'note' | 'limitation' | 'provenance' | 'state' | 'revenueKind'>> = {},
 ): ExecMetric {
   const provenance = opts.provenance ?? 'measured';
   return {
@@ -137,6 +139,7 @@ export function metricOk(
     unit: opts.unit ?? 'count',
     ...(opts.currency ? { currency: opts.currency } : {}),
     ...(opts.isRevenue === false ? { isRevenue: false } : {}),
+    ...(opts.revenueKind ? { revenueKind: opts.revenueKind } : {}),
     ...(opts.note ? { note: opts.note } : {}),
     ...(opts.limitation ? { limitation: opts.limitation } : {}),
   };
@@ -146,14 +149,15 @@ export function metricUnavailable(
   key: string,
   product: ExecMetric['product'],
   reason: string,
-  opts: Partial<Pick<ExecMetric, 'unit' | 'currency' | 'isRevenue' | 'limitation'>> = {},
+  opts: Partial<Pick<ExecMetric, 'unit' | 'currency' | 'isRevenue' | 'limitation' | 'revenueKind' | 'note'>> = {},
 ): ExecMetric {
   return {
     key, product, value: null, state: 'unavailable', provenance: 'unavailable',
-    note: reason,
+    note: opts.note ?? reason,
     unit: opts.unit,
     ...(opts.currency ? { currency: opts.currency } : {}),
     ...(opts.isRevenue === false ? { isRevenue: false } : {}),
+    ...(opts.revenueKind ? { revenueKind: opts.revenueKind } : {}),
     ...(opts.limitation ? { limitation: opts.limitation } : {}),
   };
 }

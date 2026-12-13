@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, Figures, num } from "@/components/dash/Dash";
-import { rawApi } from "@/api/client";
+import { rawApi, rawText } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 import { canAccessWorkspace, defaultWorkspace, type ControlWorkspace } from "@/lib/workspaces";
 import { OPS_EDITION } from "@/lib/edition";
@@ -27,6 +27,8 @@ type ExecResponse = {
   window: { from: string; to: string; timeZone: string };
   currencyDefault: string;
   doubleCountGuard: { moneyCrossProductForbidden: boolean; ok: boolean };
+  billingProjection?: { enabled: boolean; enableWith?: string; defaultSafe?: boolean };
+  drilldowns?: Array<{ key: string; href: string; labelEn: string; labelAr: string; product: string }>;
   metrics: Metric[];
   byProduct: { marketplace: Metric[]; business: Metric[]; shared: Metric[] };
 };
@@ -126,6 +128,21 @@ export default function ControlCenterExecutivePage() {
     );
   };
 
+  const langAr = (typeof document !== "undefined" ? document.documentElement.lang : "").startsWith("ar");
+
+  const exportCsv = async () => {
+    const path = `/admin/internal/control-center/executive/export.csv?period=${encodeURIComponent(period)}&product=${encodeURIComponent(product)}&market=${encodeURIComponent(market)}`;
+    const text = await rawText(path);
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `executive-${product}-${market}-${period}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5_000);
+  };
+
   return (
     <div data-testid="control-center-executive" data-workspace={ws}>
       <PageHeader title={t("controlCenter.exec.title")} hint={t("controlCenter.exec.hint")} />
@@ -171,6 +188,14 @@ export default function ControlCenterExecutivePage() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center rounded-lg border bg-background px-3 text-sm"
+          onClick={() => void exportCsv()}
+          data-testid="exec-export-csv"
+        >
+          {t("controlCenter.exec.exportCsv")}
+        </button>
       </div>
 
       {q.isLoading && <p className="text-sm text-muted-foreground" role="status">{t("states.loading")}</p>}
@@ -190,11 +215,29 @@ export default function ControlCenterExecutivePage() {
             })}
             {!q.data.doubleCountGuard.ok ? ` · ${t("controlCenter.exec.doubleCountWarn")}` : ""}
           </p>
+          {q.data.billingProjection && (
+            <p className="mb-3 text-xs text-muted-foreground" data-testid="exec-billing-projection">
+              {q.data.billingProjection.enabled
+                ? t("controlCenter.exec.billingProjectionOn")
+                : t("controlCenter.exec.billingProjectionOff")}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {section("marketplace", q.data.byProduct.marketplace)}
             {section("business", q.data.byProduct.business)}
             {section("shared", q.data.byProduct.shared)}
           </div>
+          {!!q.data.drilldowns?.length && (
+            <ul className="mt-4 flex flex-wrap gap-3 text-sm" data-testid="exec-drilldowns">
+              {q.data.drilldowns.map((d) => (
+                <li key={d.key}>
+                  <a className="underline underline-offset-2" href={d.href}>
+                    {langAr ? d.labelAr : d.labelEn}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           {!q.data.metrics.length && (
             <p className="text-sm text-muted-foreground" data-testid="exec-empty">{t("controlCenter.exec.noScopes")}</p>
           )}

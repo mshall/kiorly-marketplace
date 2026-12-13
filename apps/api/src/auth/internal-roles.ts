@@ -72,7 +72,7 @@ const patch = (path: string, pending = false): AllowRoute => ({ m: 'PATCH', path
 /** Every internal role may read who it is and open the dashboards the service grants it. */
 const BASE: readonly AllowRoute[] = [
   g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
-  g('admin/internal/control-center/executive'), g('admin/internal/control-center/markets'),
+  g('admin/internal/control-center/executive'), g('admin/internal/control-center/executive/export.csv'), g('admin/internal/control-center/markets'),
   // Shared shell search: categories are role-gated inside the service (never returns PHI).
   g('admin/internal/control-center/admin-search'),
 ];

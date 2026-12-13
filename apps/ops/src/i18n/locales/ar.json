@@ -1838,7 +1838,7 @@
     "exec": {
       "title": "نظرة تنفيذية",
       "hint": "مجاميع موثوقة ضمن نطاقات المنتج والدولة المصرّح بها. المصادر الناقصة تُعرض كغير متاحة — دون اختراع أرقام.",
-      "disclaimer": "قيمة الحجوزات الإجمالية في السوق ليست إيراداً. MRR/ARR للاشتراكات غير متاح حتى تُعرض أنظمة فوترة المنتجات. لا تُجمع أموال السوق مع أعمال كيورلي. بلا بيانات سريرية. مسار Gate D للمدفوعات الحية منفصل.",
+      "disclaimer": "إجمالي حجوزات السوق ليس إيراداً. إيراد الاشتراك الشهري/السنوي: تقدير تعاقدي للصيدلية/المختبر عند تفعيل CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED؛ إيراد العيادة المعترف به يبقى خارج العملية. نقد SaaS من دفتر الدفع فقط. لا يُجمع مال السوق والأعمال. لا بيانات طبية. بوابة الدفع الحية منفصلة.",
       "noScopes": "أدوارك لا تفتح أي مؤشرات لمساحات العمل.",
       "loadFailed": "تعذّر تحميل لوحة التنفيذ.",
       "period": "الفترة",
@@ -1848,8 +1848,17 @@
       "doubleCountWarn": "حارس العدّ المزدوج للأموال أبلغ عن مخالفة — راجع الحمولة.",
       "notRevenue": "ليست إيراداً.",
       "estimatedSuffix": "(تقديري)",
-      "periods": { "7d": "آخر 7 أيام", "30d": "آخر 30 يوماً", "90d": "آخر 90 يوماً", "mtd": "منذ بداية الشهر (القاهرة)" },
-      "products": { "all": "كل المصرّح", "marketplace": "السوق", "business": "للأعمال" },
+      "periods": {
+        "7d": "آخر 7 أيام",
+        "30d": "آخر 30 يوماً",
+        "90d": "آخر 90 يوماً",
+        "mtd": "منذ بداية الشهر (القاهرة)"
+      },
+      "products": {
+        "all": "كل المصرّح",
+        "marketplace": "السوق",
+        "business": "للأعمال"
+      },
       "kpi": {
         "patients": "المرضى (جواز)",
         "providers": "المزوّدون (مباشر)",
@@ -1872,7 +1881,21 @@
         "subscription.arrMinor": "ARR الاشتراك",
         "business.commissionClaimsMinor": "مطالبات عمولة العيادة",
         "ops.outboxDead": "أحداث ميتة",
-        "ops.flagRequestsPending": "طلبات المفاتيح"
+        "ops.flagRequestsPending": "طلبات المفاتيح",
+        "marketplace.refundsSettledMinor": "المبالغ المستردة المسوّاة",
+        "marketplace.refundsSettledCount": "عدد المبالغ المستردة",
+        "marketplace.settlementLiabilityPayableMinor": "التزامات الدفع المفتوحة",
+        "marketplace.settlementUnmatchedMinor": "تسويات غير مطابقة",
+        "marketplace.settlementUnmatchedCount": "عدد التسويات غير المطابقة",
+        "subscription.cashSaasMinor": "نقد SaaS (دفتر)",
+        "subscription.mrrRecognizedMinor": "إيراد الاشتراك الشهري (معترف به)",
+        "subscription.activePaidCount": "اشتراكات مدفوعة نشطة",
+        "subscription.trialCount": "اشتراكات تجريبية",
+        "subscription.expansionMrrMinor": "توسع إيراد الاشتراك",
+        "subscription.contractionMrrMinor": "انكماش إيراد الاشتراك",
+        "subscription.churnedMrrMinor": "إيراد الاشتراك المتسرب",
+        "subscription.nrrPct": "صافي الاحتفاظ بالإيراد",
+        "subscription.grrPct": "إجمالي الاحتفاظ بالإيراد"
       },
       "outboxDead": "أحداث ميتة",
       "flagRequests": "طلبات المفاتيح",
@@ -1885,7 +1908,10 @@
         "unavailable": "غير متاح",
         "forbidden": "مرفوض",
         "estimated": "تقديري"
-      }
+      },
+      "exportCsv": "تصدير CSV",
+      "billingProjectionOn": "إسقاط إيراد الاشتراك التقديري للصيدلية/المختبر مفعّل.",
+      "billingProjectionOff": "إسقاط إيراد الاشتراك التعاقدي متوقف (افتراضي آمن). نقد SaaS ودفاتر السوق تظهر عند التوفر."
     },
     "queues": {
       "title": "طوابير عمل العمليات",
