@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   assertTicketInScope,
   parseTicketProductScope,
+  supportTicketFreeTextBlocked,
   supportTicketFreeTextWarnings,
   ticketProductScopesForRoles,
   ticketScopeFor,
@@ -46,11 +47,13 @@ describe('Control Center support ticket isolation', () => {
     expect(parseTicketProductScope('marketplace', scope.productScopes)).toBe('marketplace');
   });
 
-  it('emits free-text warnings without claiming PHI detection', () => {
+  it('emits free-text findings and hard-blocks sensitive paste (not PHI detection)', () => {
     const w = supportTicketFreeTextWarnings('Call +201012345678 about prescription', 'email me at a@b.com');
     expect(w.some((x) => /phone/i.test(x))).toBe(true);
     expect(w.some((x) => /email/i.test(x))).toBe(true);
     expect(w.some((x) => /clinical/i.test(x))).toBe(true);
+    expect(supportTicketFreeTextBlocked('Call +201012345678 about prescription', 'email me at a@b.com')).toBe(true);
     expect(supportTicketFreeTextWarnings('Payment failed for booking', null)).toEqual([]);
+    expect(supportTicketFreeTextBlocked('Payment failed for booking', null)).toBe(false);
   });
 });

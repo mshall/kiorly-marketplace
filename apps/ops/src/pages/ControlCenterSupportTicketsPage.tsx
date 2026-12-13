@@ -23,6 +23,17 @@ type Ticket = {
 
 type MeShell = { productScopes?: string[]; ticketProductScopes?: string[] };
 
+/** Mirror API heuristics for UX gate — server still hard-blocks (R-11). Not PHI detection. */
+function subjectLooksSensitive(subject: string): boolean {
+  const blob = subject;
+  return (
+    /\b\d{10,}\b/.test(blob) ||
+    /\+20\d{8,}/.test(blob) ||
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(blob) ||
+    /\b(MRN|diagnosis|prescription|lab result|radiology|تشخيص|روشته)\b/i.test(blob)
+  );
+}
+
 export default function ControlCenterSupportTicketsPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -41,6 +52,7 @@ export default function ControlCenterSupportTicketsPage() {
       ? me.data.productScopes
       : ["marketplace"];
   const effectiveScope = productScope || (allowedScopes.length === 1 ? allowedScopes[0]! : "");
+  const subjectBlocked = subjectLooksSensitive(subject);
   const q = useQuery({
     queryKey: ["cc-support-tickets"],
     queryFn: () => rawApi<Ticket[]>("GET", "/admin/internal/control-center/support-tickets"),
@@ -66,6 +78,7 @@ export default function ControlCenterSupportTicketsPage() {
   });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (subjectBlocked) return;
     if (subject.trim().length >= 3 && effectiveScope) create.mutate();
   };
 
@@ -111,15 +124,20 @@ export default function ControlCenterSupportTicketsPage() {
         </select>
         <Button
           type="submit"
-          disabled={create.isPending || subject.trim().length < 3 || !effectiveScope}
+          disabled={create.isPending || subject.trim().length < 3 || !effectiveScope || subjectBlocked}
           data-testid="cc-support-create"
         >
           {t("controlCenter.support.create")}
         </Button>
       </form>
-      {create.data && Array.isArray((create.data as Ticket).freeTextWarnings) && (create.data as Ticket).freeTextWarnings!.length > 0 ? (
-        <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="cc-support-create-warnings">
-          {(create.data as Ticket).freeTextWarnings!.join(" · ")}
+      {subjectBlocked ? (
+        <p className="text-xs text-destructive" data-testid="cc-support-create-blocked">
+          {t("controlCenter.support.freeTextBlocked")}
+        </p>
+      ) : null}
+      {create.isError ? (
+        <p className="text-xs text-destructive" data-testid="cc-support-create-error">
+          {(create.error as Error)?.message || t("controlCenter.support.freeTextBlocked")}
         </p>
       ) : null}
       <ul className="divide-y rounded-xl border">

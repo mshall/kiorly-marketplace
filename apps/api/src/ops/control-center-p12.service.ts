@@ -9,6 +9,7 @@ import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCo
 import {
   assertTicketInScope,
   parseTicketProductScope,
+  supportTicketFreeTextBlocked,
   supportTicketFreeTextWarnings,
   ticketScopeFor,
   ticketScopeWhere,
@@ -128,6 +129,16 @@ export class ControlCenterP12Service {
       throw badRequest('TENANT_SCOPE', 'tenantId is only valid for business productScope tickets');
     }
     const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);
+    if (supportTicketFreeTextBlocked(subject, note)) {
+      await this.audit(u, 'internal.support_ticket_free_text_blocked', null, {
+        market,
+        productScope,
+        freeTextWarnings,
+      });
+      throw badRequest('FREE_TEXT_SENSITIVE', 'Free text looks sensitive — use masked refs; do not paste phones, emails or clinical content', {
+        freeTextWarnings,
+      });
+    }
     const row = await this.prisma.controlCenterSupportTicket.create({
       data: {
         subject,
@@ -180,6 +191,16 @@ export class ControlCenterP12Service {
     if (body?.note !== undefined) {
       data.note = body.note == null ? null : String(body.note).slice(0, 1000);
       freeTextWarnings = supportTicketFreeTextWarnings(row.subject, data.note);
+      if (supportTicketFreeTextBlocked(row.subject, data.note)) {
+        await this.audit(u, 'internal.support_ticket_free_text_blocked', id, {
+          productScope: row.productScope,
+          market: row.market,
+          freeTextWarnings,
+        });
+        throw badRequest('FREE_TEXT_SENSITIVE', 'Free text looks sensitive — use masked refs; do not paste phones, emails or clinical content', {
+          freeTextWarnings,
+        });
+      }
     }
     if (body?.assigneeSub !== undefined) {
       data.assigneeSub = body.assigneeSub == null ? null : String(body.assigneeSub).trim().slice(0, 128) || null;

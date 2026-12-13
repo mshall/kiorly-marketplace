@@ -90,8 +90,9 @@ export function parseTicketProductScope(
 }
 
 /**
- * Heuristic free-text warnings only — not PHI detection.
+ * Heuristic free-text findings — not PHI detection.
  * Prefer structured ref / organizationId fields over free text.
+ * Create/patch refuse when any finding is present (R-11 hard-block).
  */
 export function supportTicketFreeTextWarnings(subject: string, note: string | null): string[] {
   const warnings: string[] = [];
@@ -106,4 +107,9 @@ export function supportTicketFreeTextWarnings(subject: string, note: string | nu
     warnings.push('Possible clinical wording in free text — do not paste clinical content into tickets');
   }
   return warnings;
+}
+
+/** True when free text should be refused (same heuristics as warnings). */
+export function supportTicketFreeTextBlocked(subject: string, note: string | null): boolean {
+  return supportTicketFreeTextWarnings(subject, note).length > 0;
 }
