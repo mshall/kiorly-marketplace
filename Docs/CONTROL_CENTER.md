@@ -176,7 +176,7 @@ The pure predicates above are the FIXTURE_TESTED layer. The business acceptance 
 | C Marketplace suspension | LOCAL_E2E_TESTED | product C1, C2 | — |
 | D Scoped ops (EG) | LOCAL_E2E_TESTED | access D1–D4, D4b | Kill-switch proven: `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` refuses `ops_admin` Business console reads with `FORBIDDEN_WORKSPACE`. Product default still leaves the exception ON until Passport seat migration |
 | E Pricing config | LOCAL_E2E_TESTED | money E1/N1; `plan-price-proposals.int.spec.ts` | — |
-| F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1 | live PSP refund **BLOCKED** on Gate D; `STEP_UP_REQUIRED` assertion blocked on #158 (`@StepUp` on refund) — this gap branch does not merge #158 |
+| F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1, F2 | live PSP refund **BLOCKED** on Gate D (unchanged). F2 asserts `401 STEP_UP_REQUIRED` without/stale MFA on `POST admin/payments/refund`, then sandbox refund after fresh step-up (#158) |
 | G Executive view | LOCAL_E2E_TESTED | money G1 | — |
 | H Clinical data access | LOCAL_E2E_TESTED | access H1, H2 | no purpose-of-use route exists (denial is structural) |
 | I Regional isolation | LOCAL_E2E_TESTED | access I1–I3 | non-governance seats are Egypt-only until scoped country assignments exist |

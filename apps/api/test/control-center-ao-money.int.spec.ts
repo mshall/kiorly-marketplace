@@ -23,8 +23,8 @@ describe('Control Center A–O acceptance: money and exports (real API, sandbox 
   const refund = (h: Auth, paymentId: string, amountMinor: number | undefined, reason: string) => c.http().post(`${PAY}/refund`).set(h).send({ paymentId, reason, ...(amountMinor ? { amountMinor } : {}) });
 
   describe('Scenario F — Financial refund (sandbox; Gate D stays closed)', () => {
-    // STEP_UP_REQUIRED for stale MFA is intentionally not asserted here: @StepUp on POST admin/payments/refund lands in #158.
-    // This AO gap branch stays on #140 tip and does not merge/cherry-pick #158. Gate D / live PSP remain untouched.
+    // #158 landed @StepUp on POST admin/payments/refund. F2 asserts STEP_UP_REQUIRED for missing/stale MFA.
+    // Live PSP / Gate D remains closed (PSP_MODE=sandbox-fake); Control Center does not flip Gate D.
     it('F1: only authorized ops roles execute a refund; it is idempotent, capped at the capture, audited, ledger-balanced, and visible to finance', async () => {
       expect(process.env.PSP_MODE).toBe('sandbox-fake');
       const { providerId, patient } = await marketplaceFixture(c, { depositAmount: 150 });
@@ -70,6 +70,31 @@ describe('Control Center A–O acceptance: money and exports (real API, sandbox 
       const det = (await c.http().get(`${PAY}/transactions/${paymentId}`).set(fin).expect(200)).body;
       expect(det.payment).toMatchObject({ refundedMinor: 15000 });
       expect(JSON.stringify({ list, det })).not.toMatch(/sub_ao_patient|Synthetic Patient/);
+    });
+
+    it('F2: POST admin/payments/refund requires a fresh MFA step-up; missing or stale MFA yields 401 STEP_UP_REQUIRED and moves no money (sandbox only)', async () => {
+      expect(process.env.PSP_MODE).toBe('sandbox-fake');
+      const { providerId, patient } = await marketplaceFixture(c, { depositAmount: 150 });
+      const { paymentId, checkoutUrl } = await capturedDeposit(c, patient, providerId);
+      expect(checkoutUrl).toContain('/pay/fake-checkout/');
+
+      const noMfa = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG', mfa: false });
+      const deniedNoMfa = await refund(noMfa, paymentId, 5000, 'scenario F no step-up');
+      expect({ status: deniedNoMfa.status, code: deniedNoMfa.body?.code }).toEqual({ status: 401, code: 'STEP_UP_REQUIRED' });
+
+      // auth_time older than STEP_UP_MAX_AGE_S (300s) — still MFA-shaped, but not fresh
+      const stale = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG', authAgeSeconds: 900 });
+      const deniedStale = await refund(stale, paymentId, 5000, 'scenario F stale step-up');
+      expect({ status: deniedStale.status, code: deniedStale.body?.code }).toEqual({ status: 401, code: 'STEP_UP_REQUIRED' });
+
+      expect(await c.prisma.refund.count({ where: { paymentId } })).toBe(0);
+      expect((await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: paymentId } })).refundedMinor).toBe(0);
+
+      const fresh = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG' });
+      await refund(fresh, paymentId, 5000, 'scenario F after step-up').expect(200);
+      expect(await c.prisma.refund.count({ where: { paymentId } })).toBe(1);
+      expect((await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: paymentId } })).refundedMinor).toBe(5000);
+      expect(await unbalanced()).toEqual([]);
     });
   });
 
