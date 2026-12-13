@@ -2,7 +2,8 @@
  * Control Center programme enablement and emergency switches (founder 12 Dec 2026).
  *
  * Shell (`CONTROL_CENTER_ENABLED`) is ON by default in every environment.
- * Set it to false only as an emergency kill of the Control Center programme APIs / ops shell nav.
+ * Set it to false only as an emergency kill of Control Center APIs under `admin/internal/*`
+ * (except `me`) and the ops shell nav. Product `admin/bookings` / Pay stay independently gated.
  *
  * Finer switches (also default ON) let operators freeze risky surfaces without taking the whole
  * shell down — and without touching Gate-independent product paths (patient bookings, standalone

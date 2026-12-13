@@ -208,7 +208,7 @@ export class JwtAuthGuard implements CanActivate {
       }
       (req as { authorizedMarket?: string }).authorizedMarket = check.market;
     }
-    // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables CC programme APIs (me stays up so the shell can show disabled).
+    // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables admin/internal/* (me stays up so the shell can show disabled).
     if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
       throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
     }

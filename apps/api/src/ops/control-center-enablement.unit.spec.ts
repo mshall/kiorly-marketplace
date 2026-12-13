@@ -23,6 +23,8 @@ describe('controlCenterEnablement', () => {
     expect(controlCenterEnabled({ CONTROL_CENTER_ENABLED: '0' })).toBe(false);
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/jit')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/me')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/internal/dashboards/finance')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/bookings')).toBe(false);
     const e = controlCenterEnablement({});
     expect(e.enabled).toBe(true);
     expect(e.defaultOn).toBe(true);
