@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { ApiError } from '../common/errors';
 import {
   CONTROL_CENTER_CAPABILITY_ENV,
   controlCenterCapabilityDenial,
@@ -6,6 +7,7 @@ import {
   controlCenterEnabled,
   controlCenterEnablement,
 } from './control-center-enablement';
+import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
   isControlCenterAdminWriteAction,
   isControlCenterElevationAction,
@@ -96,5 +98,26 @@ describe('controlCenterEnablement', () => {
     expect(isControlCenterFinancialMutationAction('POST', 'admin/internal/control-center/commercial/apply')).toBe(true);
     expect(isControlCenterFinancialMutationAction('POST', 'admin/bookings')).toBe(false);
     expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans')).toBe(false);
+  });
+
+  it('assertControlCenterCapability throws FEATURE_DISABLED for finer switches (R-13 call sites)', () => {
+    const expectDenied = (capability: 'adminWrites' | 'elevation' | 'financialMutations', env: NodeJS.ProcessEnv) => {
+      try {
+        assertControlCenterCapability(capability, env);
+        throw new Error(`expected ${capability} denial`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ApiError);
+        const err = e as ApiError;
+        expect(err.getStatus()).toBe(403);
+        expect(err.getResponse()).toEqual(
+          expect.objectContaining({ code: 'FEATURE_DISABLED', capability, scope: 'env' }),
+        );
+      }
+    };
+    expectDenied('adminWrites', { CONTROL_CENTER_ADMIN_WRITES_ENABLED: 'false' });
+    expectDenied('elevation', { CONTROL_CENTER_ELEVATION_ENABLED: 'false' });
+    expectDenied('financialMutations', { CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED: 'false' });
+    // Simulate path is not a financial mutation classifier target.
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/internal/control-center/commercial-simulate')).toBe(false);
   });
 });

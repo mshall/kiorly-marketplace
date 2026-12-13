@@ -925,6 +925,7 @@
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/activate` | PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/commercial-simulate` | Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes) |
+| POST | `/api/v1/admin/internal/control-center/commercial/apply` | R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D |
 | GET | `/api/v1/admin/internal/control-center/markets` | P2 shell: allowed markets for this principal (EG pilot default) |
 | GET | `/api/v1/admin/internal/control-center/clinical/encounters/{id}` | Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane |
 | GET | `/api/v1/admin/internal/control-center/clinical/prescriptions/{id}` | Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |

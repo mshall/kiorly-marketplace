@@ -33617,6 +33617,34 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/commercial/apply": {
+      "post": {
+        "operationId": "InternalDashboardsController_commercialApplyStub",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/markets": {
       "get": {
         "operationId": "InternalDashboardsController_markets",
