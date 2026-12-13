@@ -52,3 +52,46 @@ export function resolveSearchView(i: SearchViewInput): SearchView {
   if (i.itemHasSlot.length > 0 && i.itemHasSlot.every((x) => !x)) return view("full_schedule", { showFilters: true, showCount: true, showCards: true, bookingPromise: false });
   return view("results", { showFilters: true, showCount: true, showCards: true, bookingPromise: true });
 }
+
+/** The same availability decision the search page and GET /markets carry, narrowed to what the guest home may show. */
+export type MarketAvailabilitySlice = {
+  state?: string;
+  bookingOpen?: boolean;
+  cta?: string;
+  publicNotice?: string | null;
+};
+
+export type LandingNoticeKind = "pending" | "closed" | "limited_pilot" | "live";
+/** Primary home CTA: closed → launch notification; limited pilot → coverage discovery; live → booking. */
+export type LandingPrimaryCta = "notify" | "coverage" | "booking" | "none";
+
+export interface LandingNotice {
+  kind: LandingNoticeKind;
+  cta: LandingPrimaryCta;
+  /** Guest home owns its notice: the global market strip must not also paint. */
+  ownsNotice: boolean;
+}
+
+/**
+ * ONE home notice from the same availability decision as search. Never returns a pilot chip and a pause strip together:
+ * closed → notify; limited pilot (coverage CTA / unsupported area) → coverage; live booking → booking badge only.
+ */
+export function resolveLandingNotice(i: {
+  known: boolean;
+  marketLive?: boolean;
+  availability?: MarketAvailabilitySlice | null;
+}): LandingNotice {
+  if (!i.known) return { kind: "pending", cta: "none", ownsNotice: true };
+  const a = i.availability;
+  if (a?.cta === "COVERAGE_REQUEST" || a?.state === "UNSUPPORTED_AREA") {
+    return { kind: "limited_pilot", cta: "coverage", ownsNotice: true };
+  }
+  const bookingOpen = a?.bookingOpen ?? i.marketLive === true;
+  const closed =
+    i.marketLive === false ||
+    a?.state === "PRELAUNCH" ||
+    a?.cta === "NOTIFY" ||
+    bookingOpen === false;
+  if (closed) return { kind: "closed", cta: "notify", ownsNotice: true };
+  return { kind: "live", cta: "booking", ownsNotice: true };
+}

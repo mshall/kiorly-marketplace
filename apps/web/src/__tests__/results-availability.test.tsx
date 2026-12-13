@@ -23,7 +23,7 @@ describe("search page, closed then open market (T01)", () => {
     expect(screen.queryByTestId("no-market-live")).toBeNull(); // the in-page duplicate banner is gone: the strip above is the only notice
     expect(screen.getAllByRole("status").filter((n) => /الحجز متوقف حتى الإطلاق/.test(n.textContent ?? "")).length).toBe(1);
     expect(screen.getByTestId("prelaunch-notify")).toBeInTheDocument();
-    expect(screen.getByTestId("prelaunch-explore")).toHaveAttribute("href", "/services");
+    expect(screen.getByTestId("prelaunch-explore")).toHaveAttribute("href", "/discover");
   });
 
   it("closed: the launch notification needs explicit consent and a valid contact, then confirms once", async () => {

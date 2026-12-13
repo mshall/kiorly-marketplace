@@ -25,8 +25,10 @@ import { Scene } from "@/components/landing/Scene";
 import { HeroSearch } from "@/components/landing/HeroSearch";
 import { HeroJourney, HeroNearby, useHomeVariant, useNearbySlots } from "@/components/landing/HeroVariants";
 import { useMarkets } from "@/api/services";
+import { PrelaunchPanel } from "@/components/search/PrelaunchPanel";
 import { useMarket } from "@/components/MarketSelector";
 import { useReveal } from "@/hooks/useReveal";
+import { resolveLandingNotice, type MarketAvailabilitySlice } from "@/lib/availability";
 import { cn } from "@/lib/utils";
 import { formatMinutes, useHoldMinutes } from "@/hooks/useHoldMinutes";
 import { kiorlyBusinessUrl, kiorlyJoinUrl } from "@/lib/hosts";
@@ -85,28 +87,27 @@ export default function LandingPage() {
   const row = markets.data?.find((m) => m.code === market);
   const live = !!(row && row.live);
   const known = !!markets.data;
+  const availability = (row as { availability?: MarketAvailabilitySlice } | undefined)?.availability;
+  const notice = resolveLandingNotice({ known, marketLive: known ? live : undefined, availability });
 
   return (
-    <div className="kx-lp relative" data-testid="landing">
+    <div className="kx-lp relative" data-testid="landing" data-notice={notice.kind} data-cta={notice.cta}>
       {/* One composition: what Kiorex is, the care search, and a person at the centre */}
       <section aria-labelledby="hero-title">
         <div className="grid items-center gap-6 pb-10 pt-3 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-16 lg:pt-8">
           <div className="min-w-0 space-y-5 sm:space-y-7">
             <div className="kx-rise-soft space-y-3 sm:space-y-5" style={{ ["--i" as string]: 0 }}>
-              {known && (
-                <p
-                  className={cn(
-                    "inline-flex max-w-xl items-start gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm",
-                    live ? "border-success/35 bg-success-soft/90" : "border-border bg-card/80",
-                  )}
-                  data-testid="hero-status"
-                >
-                  <span
-                    className={cn("mt-1 h-2 w-2 shrink-0 rounded-full sm:mt-1.5", live ? "animate-pulse bg-success motion-reduce:animate-none" : "bg-muted-foreground")}
-                    aria-hidden="true"
-                  />
-                  {live ? t("lp.hero.badgeLive") : t("lp.hero.badgeSoon")}
+              {/* ONE status: live badge, or launch/coverage notice. Never a pilot chip beside the global pause strip. */}
+              {notice.kind === "live" && (
+                <p className="inline-flex max-w-xl items-start gap-2 rounded-lg border border-success/35 bg-success-soft/90 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm" data-testid="hero-status">
+                  <span className="mt-1 h-2 w-2 shrink-0 animate-pulse rounded-full bg-success motion-reduce:animate-none sm:mt-1.5" aria-hidden="true" />
+                  {t("lp.hero.badgeLive")}
                 </p>
+              )}
+              {(notice.cta === "notify" || notice.cta === "coverage") && (
+                <div className="max-w-xl" data-testid="hero-launch-notice">
+                  <PrelaunchPanel variant="inline" kind={notice.cta === "coverage" ? "COVERAGE" : "LAUNCH"} />
+                </div>
               )}
               <h1 id="hero-title" className="kx-lp-display max-w-[16ch] text-balance text-[2rem] leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
                 {t("lp.hero.title")}
@@ -118,18 +119,6 @@ export default function LandingPage() {
               <HeroSearch />
             </div>
 
-            <p className="kx-rise-soft flex flex-wrap items-center gap-x-6 text-sm" style={{ ["--i" as string]: 2 }}>
-              <Link to="/join" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline underline-offset-4" data-testid="hero-join">
-                {t("lp.hero.joinUs")}
-                <ArrowRight className="rtl-flip h-4 w-4" aria-hidden="true" />
-              </Link>
-              <span className="text-muted-foreground">
-                {t("lp.hero.haveAccount")}{" "}
-                <Link to="/signin" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-signin">
-                  {t("lp.hero.signIn")}
-                </Link>
-              </span>
-            </p>
             <p className="text-sm text-muted-foreground">
               {t("lp.business.ask")}{" "}
               <a href={kiorlyBusinessUrl(i18n.language)} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4" data-testid="hero-business">
@@ -342,7 +331,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Closing CTA */}
+        {/* Closing CTA — primary follows the same availability decision as the hero */}
         <section className="kx-gradient-brand kx-lp-cta relative overflow-hidden rounded-[1.75rem] px-6 py-16 text-center text-white shadow-float md:py-20" aria-labelledby="cta-title">
           <Scene name="beam" className="kxm-backdrop kxm-on-dark" />
           <div className="relative space-y-5">
@@ -351,18 +340,30 @@ export default function LandingPage() {
             </h2>
             <p className="mx-auto max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">{t("lp.cta.body")}</p>
             <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:items-center">
-              <Link to="/join" className={cn(buttonVariants({ size: "lg", variant: "pulse" }), "kxm-glow sm:w-auto")} data-testid="cta-join">
-                {t("lp.hero.joinUs")}
-              </Link>
-              <Link
-                to="/search"
-                className={cn(
-                  buttonVariants({ size: "lg", variant: "outline" }),
-                  "border-white/55 bg-transparent text-white hover:bg-white/10 hover:text-white sm:w-auto",
-                )}
-              >
-                {t("lp.cta.browse")}
-              </Link>
+              {notice.cta === "booking" ? (
+                <>
+                  <Link to="/search" className={cn(buttonVariants({ size: "lg", variant: "pulse" }), "kxm-glow sm:w-auto")} data-testid="cta-book">
+                    {t("lp.cta.browse")}
+                  </Link>
+                  <Link to="/join" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-white/55 bg-transparent text-white hover:bg-white/10 hover:text-white sm:w-auto")} data-testid="cta-join">
+                    {t("lp.hero.joinUs")}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to={notice.cta === "coverage" ? "/search?serviceLocation=HOME" : "/#hero-title"} className={cn(buttonVariants({ size: "lg", variant: "pulse" }), "kxm-glow sm:w-auto")} data-testid="cta-primary" onClick={(e) => {
+                    if (notice.cta === "notify" || notice.cta === "coverage") {
+                      e.preventDefault();
+                      document.querySelector<HTMLElement>("[data-testid=prelaunch-notify]")?.click();
+                    }
+                  }}>
+                    {notice.cta === "coverage" ? t("sr.coverage.notify") : t("sr.prelaunch.notify")}
+                  </Link>
+                  <Link to="/discover" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-white/55 bg-transparent text-white hover:bg-white/10 hover:text-white sm:w-auto")} data-testid="cta-explore">
+                    {t("sr.prelaunch.explore")}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </section>
