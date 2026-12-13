@@ -14,8 +14,11 @@ export {
   resolveResourceMarkets,
   resourceFamilyAllowedByRoles,
   resourceScopeFor,
+  resourceScopeTuplesFor,
+  providerScopeWhere,
+  PROVIDER_SCOPE_FIELDS,
 } from './control-center-resource-scope';
-export type { ResourceFamily, ResourceProductScope, ResourceScope } from './control-center-resource-scope';
+export type { ResourceFamily, ResourceProductScope, ResourceScope, ResourceTupleScope } from './control-center-resource-scope';
 export {
   CONTROL_CENTER_EXPORT_TTL_HOURS,
   CONTROL_CENTER_EXPORT_TTL_MS,

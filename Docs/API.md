@@ -915,6 +915,7 @@
 | GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited |
 | GET | `/api/v1/admin/internal/control-center/support-tickets` | P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow) |
 | POST | `/api/v1/admin/internal/control-center/support-tickets` | P1: create a masked support ticket with explicit productScope + market (scoped) |
+| GET | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404) |
 | PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note (out-of-scope → 404) |
 | GET | `/api/v1/admin/internal/control-center/jit` | PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED |
 | POST | `/api/v1/admin/internal/control-center/jit` | PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests |

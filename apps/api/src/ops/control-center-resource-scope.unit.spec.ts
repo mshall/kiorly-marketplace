@@ -9,7 +9,10 @@ import {
   resolveResourceMarkets,
   resourceFamilyAllowedByRoles,
   resourceScopeFor,
+  providerScopeWhere,
+  resourceScopeTuplesFor,
 } from './control-center-resource-scope';
+import type { AuthRoleAssignment } from '../common/auth';
 
 describe('Control Center resource-level ABAC (MP-P0-02)', () => {
   const multi = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
@@ -91,5 +94,57 @@ describe('Control Center resource-level ABAC (MP-P0-02)', () => {
   it('resourceScopeFor reuses allowedMarketsForRoles when assignments omitted', () => {
     expect(resourceScopeFor(['marketplace_super_admin'], multi).markets).toEqual(['EG']);
     expect(resourceScopeFor(['platform_owner'], multi).markets).toEqual(['EG', 'SA', 'AE']);
+  });
+});
+
+describe('CC-SUP-002 provider-backed resources use assignment tuples', () => {
+  const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
+  const business = (role: string) => role === 'business_super_admin' || role.startsWith('kiorly_');
+  const seat = (o: Partial<AuthRoleAssignment>): AuthRoleAssignment => ({ role: 'kiorly_support', productScope: 'business', countries: ['EG'], verticals: ['*'], status: 'ACTIVE', ...o });
+
+  it('legacy flat roles keep the single market-only scope', () => {
+    const s = resourceScopeTuplesFor({ roles: ['business_super_admin'], family: 'providers', roleCanAccess: business, env });
+    expect(s.source).toBe('legacy-roles');
+    expect(providerScopeWhere(s)).toEqual({ OR: [{ market: { in: ['EG'] } }] });
+  });
+
+  it('EG × tn_a and SA × tn_b never become SA × tn_a (CC-SUP-SEC-017/018 providers)', () => {
+    const s = resourceScopeTuplesFor({
+      roles: ['kiorly_support'],
+      assignments: [seat({ countries: ['EG'], tenants: ['tn_a'] }), seat({ countries: ['SA'], tenants: ['tn_b'] })],
+      family: 'providers', roleCanAccess: business, env,
+    });
+    expect(s.markets).toEqual(['EG', 'SA']);
+    expect(providerScopeWhere(s)).toEqual({
+      OR: [{ market: { in: ['EG'] }, tenantId: { in: ['tn_a'] } }, { market: { in: ['SA'] }, tenantId: { in: ['tn_b'] } }],
+    });
+    const sa = resourceScopeTuplesFor({
+      roles: ['kiorly_support'],
+      assignments: [seat({ countries: ['EG'], tenants: ['tn_a'] }), seat({ countries: ['SA'], tenants: ['tn_b'] })],
+      family: 'providers', roleCanAccess: business, requestedMarket: 'SA', env,
+    });
+    expect(providerScopeWhere(sa)).toEqual({ OR: [{ market: { in: ['SA'] }, tenantId: { in: ['tn_b'] } }] });
+  });
+
+  it('roles that cannot open the family, roles not held, or org-only restrictions add nothing (fail closed)', () => {
+    const s = resourceScopeTuplesFor({
+      roles: ['kiorly_support', 'marketing'],
+      assignments: [
+        seat({ role: 'marketing', productScope: 'marketplace' }),
+        seat({ role: 'business_super_admin' }),
+        seat({ organizations: ['org_a'] }),
+      ],
+      family: 'providers', roleCanAccess: business, env,
+    });
+    expect(providerScopeWhere(s)).toEqual({ OR: [] });
+  });
+
+  it('gates seats by role workspace access, not seat product (LEGACY_BROAD synthesized seats keep their reach)', () => {
+    const s = resourceScopeTuplesFor({
+      roles: ['ops_admin'],
+      assignments: [seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'] })],
+      family: 'providers', roleCanAccess: (r) => r === 'ops_admin', env,
+    });
+    expect(providerScopeWhere(s)).toEqual({ OR: [{ market: { in: ['EG'] } }] });
   });
 });

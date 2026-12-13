@@ -44,6 +44,8 @@ export interface AuthUser {
    * Prefer this for country / product ABAC over the flat `roles` union.
    */
   assignments?: RoleAssignment[];
+  /** True when `assignments` came from a Passport `kx_role_assignments` claim (false ⇒ synthesized from flat `kx_roles`). */
+  assignmentsFromClaim?: boolean;
   phone?: string;
   email?: string;
   /** `email_verified` claim of the Passport token, true only when explicitly true. */

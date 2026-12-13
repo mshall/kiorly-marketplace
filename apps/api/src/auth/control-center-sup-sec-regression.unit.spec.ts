@@ -106,8 +106,15 @@ function ticketHarness(seed: { orgs?: string[]; tenants?: string[]; tickets?: Re
   const audits: Rec[] = [];
   let n = 0;
   const prisma = {
-    masterOrganization: { findUnique: async ({ where }: Rec) => (seed.orgs?.includes(where.id) ? { id: where.id } : null) },
-    provider: { findFirst: async ({ where }: Rec) => (seed.tenants?.includes(where.tenantId) ? { id: `lst_${where.tenantId}` } : null) },
+    // createTicket selects { id, market } and compares market — seed orgs are EG.
+    masterOrganization: {
+      findUnique: async ({ where }: Rec) => (seed.orgs?.includes(where.id) ? { id: where.id, market: 'EG' } : null),
+    },
+    provider: {
+      findFirst: async ({ where }: Rec) => (seed.tenants?.includes(where.tenantId) ? { id: `lst_${where.tenantId}` } : null),
+      count: async ({ where }: Rec) =>
+        seed.tenants?.includes(where.tenantId) && (!where.market || String(where.market).toUpperCase() === 'EG') ? 1 : 0,
+    },
     controlCenterSupportTicket: {
       create: async ({ data }: Rec) => {
         const row = { id: `tk_${++n}`, status: 'OPEN', ...data };
@@ -123,7 +130,8 @@ function ticketHarness(seed: { orgs?: string[]; tenants?: string[]; tickets?: Re
     },
     auditLog: { create: async ({ data }: Rec) => (audits.push(data), data) },
     internalStaffMember: { findFirst: async () => null },
-    opsStaffContact: { findUnique: async () => null },
+    // patchTicket → recordAssignmentSnapshot uses updateMany (not findUnique).
+    opsStaffContact: { findUnique: async () => null, updateMany: async () => ({ count: 0 }) },
   } as unknown as PrismaService;
   return { svc: new ControlCenterP12Service(prisma), tickets, audits };
 }
@@ -247,10 +255,18 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
   });
 
   sec('CC-SUP-SEC-010', 'list filter is server-side: role-less principal matches nothing; org/tenant filters always applied; query cannot widen', 'ok', () => {
+    // CC-SUP-002: fail-closed empty OR (no enforceable tuples) — never a widenable filter.
     const none = ticketScopeWhere(ticketScopeFor(['patient']));
-    expect(none).toMatchObject({ productScope: { in: ['__none__'] }, market: { in: ['EG'] } });
+    expect(none).toEqual({ OR: [] });
     const scoped = ticketScopeWhere(ticketScopeFor(user('cc_org_a', ['support'], [orgSeat(['org_a'], { tenants: ['tn_a'] })])));
-    expect(scoped).toMatchObject({ productScope: { in: ['marketplace'] }, organizationId: { in: ['org_a'] }, tenantId: { in: ['tn_a'] } });
+    expect(scoped).toEqual({
+      OR: [{
+        productScope: { in: ['marketplace'] },
+        market: { in: ['EG'] },
+        organizationId: { in: ['org_a'] },
+        tenantId: { in: ['tn_a'] },
+      }],
+    });
     expect(parseTicketProductScope('business', ['marketplace'])).toBeNull();
     expect(parseTicketProductScope('everything', ['marketplace', 'business', 'global'])).toBeNull();
   });
@@ -311,14 +327,15 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
   });
 
   sec('CC-SUP-SEC-014', 'expired / not-yet-effective assignments never widen ticket org ownership', 'ok', () => {
-    const scope = ticketScopeFor(
-      user('cc_org_a', ['support'], [
-        orgSeat(['org_a']),
-        orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }),
-        orgSeat(['org_future'], { effectiveFrom: '2999-01-01T00:00:00Z' }),
-      ]),
-    );
-    expect(scope.organizationIds).toEqual(['org_a']);
+    const seats = [
+      orgSeat(['org_a']),
+      orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }),
+      orgSeat(['org_future'], { effectiveFrom: '2999-01-01T00:00:00Z' }),
+    ];
+    const scope = ticketScopeFor(user('cc_org_a', ['support'], seats));
+    // Tuple scope: only the effective org_a seat contributes; ownership helper matches.
+    expect(scope.tuples.every((t) => !t.organization || t.organization.includes('org_a'))).toBe(true);
+    expect(ownershipIdsFromAssignments(seats)).toEqual({ organizationIds: ['org_a'], tenantIds: [] });
     expect(ownershipIdsFromAssignments([orgSeat(['org_a'], { tenants: ['tn_a'] }), orgSeat([], { effectiveFrom: '2999-01-01T00:00:00Z' })])).toEqual({
       organizationIds: ['org_a'],
       tenantIds: ['tn_a'],
@@ -326,7 +343,8 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
 
     const lapsed = ticketScopeFor(user('cc_lapsed', ['support'], [orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }), orgSeat([], { status: 'SUSPENDED' })]));
     expect(lapsed.productScopes).toEqual([]);
-    expect(ticketScopeWhere(lapsed)).toMatchObject({ productScope: { in: ['__none__'] } });
+    expect(lapsed.tuples).toEqual([]);
+    expect(ticketScopeWhere(lapsed)).toEqual({ OR: [] });
   });
 
   // ── JIT scrub / PAM (#184) ─────────────────────────────────────────────────────────────────────────────────────────────────────

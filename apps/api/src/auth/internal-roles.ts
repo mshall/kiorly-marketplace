@@ -92,7 +92,7 @@ const SEAL_VERIFY: readonly AllowRoute[] = [g('admin/audit-integrity/verify'), g
 const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), p('admin/internal/staff/:id/reassign'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
 const CC_SUPPORT: readonly AllowRoute[] = [
   g('admin/internal/control-center/support-tickets'), p('admin/internal/control-center/support-tickets'),
-  patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
+  g('admin/internal/control-center/support-tickets/:id'), patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
 ];
 /** Unified Audit Center (scoped AuditLog search; redacted). */
 const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];

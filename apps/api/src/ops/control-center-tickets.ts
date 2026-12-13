@@ -1,31 +1,50 @@
 /**
  * Control Center support ticket isolation helpers (product + country + optional org/tenant scopes).
- * Authorization prefers `assignments` / allowedMarketsForAssignments when present;
- * otherwise falls back to flat roles / allowedMarketsForRoles — never from client headers alone.
+ * Authorization is derived from roles / structured assignments — never from client headers alone.
  *
- * R-10 ownership: prefer `AuthUser.roleAssignments` / `assignments` (from Passport via the guard).
- * When org/tenant lists are empty, treat as unrestricted (synthesized seats). Kept Nest-free so unit tests stay pure.
+ * CC-SUP-002: scope is a set of complete tuples (one per assignment, or one per flat role on the legacy
+ * path), evaluated with `common/assignment-scoped-query`. Lists / counts / search use an OR of tuples and
+ * row checks need ONE tuple covering product + market + organization + tenant together — separate seats are
+ * never cross-multiplied, and a wildcard on one seat never lifts another seat's restriction.
+ *
+ * Seats come from `AuthUser.assignments` (R-06: Passport `kx_role_assignments`, or seats synthesized from flat
+ * `kx_roles` by the guard, plus scoped JIT rows). A bare role list (no seats) becomes one tuple per role: its
+ * ticket product scopes × its role-derived markets, no org/tenant restriction. Kept Nest-free so unit tests stay pure.
  */
 import type { AuthRoleAssignment, AuthUser } from '../common/auth';
-import { allowedMarketsForAssignments, isAssignmentEffective, type RoleAssignment } from '../auth/assignments-public';
-import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
+import {
+  SCOPE_ANY,
+  buildScopeTuples,
+  isAssignmentEffective,
+  matchScopeTuple,
+  narrowScopeTuples,
+  scopeDimensionUnion,
+  scopeTuplesWhere,
+  tupleMatchesRow,
+  type ScopeFieldMap,
+  type ScopeTuple,
+} from '../common/assignment-scoped-query';
+import { GLOBAL_MARKET_GOVERNANCE_ROLES, allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 
 export const TICKET_PRODUCT_SCOPES = ['marketplace', 'business', 'global'] as const;
 export type TicketProductScope = (typeof TICKET_PRODUCT_SCOPES)[number];
 
+/** Ticket columns carrying each scope dimension. */
+export const TICKET_SCOPE_FIELDS: ScopeFieldMap = {
+  product: 'productScope',
+  country: 'market',
+  organization: 'organizationId',
+  tenant: 'tenantId',
+};
+
 export type TicketScope = {
+  /** Union of tuple products — display and query-param validation only, never a row filter. */
   productScopes: TicketProductScope[];
+  /** Union of tuple markets — display and coarse create validation only, never a row filter. */
   markets: string[];
-  /**
-   * R-10: when non-empty, the seat is organization-restricted (list/assert filter).
-   * Empty / omitted ⇒ unrestricted (legacy flat roles and assignments without org lists).
-   */
-  organizationIds?: string[];
-  /**
-   * R-10: when non-empty, the seat is tenant-restricted.
-   * Empty / omitted ⇒ unrestricted.
-   */
-  tenantIds?: string[];
+  /** Authoritative: one complete tuple per assignment (or per flat role on the legacy path). */
+  tuples: ScopeTuple[];
+  source: 'assignments' | 'legacy-roles';
 };
 
 /**
@@ -65,8 +84,10 @@ export function ticketProductScopesForRoles(roles: readonly string[]): TicketPro
 
 type TicketScopePrincipalObject = {
   roles: readonly string[];
-  roleAssignments?: readonly AuthRoleAssignment[] | null;
+  /** R-06 canonical seats (`AuthUser.assignments`). */
   assignments?: readonly AuthRoleAssignment[] | null;
+  /** @deprecated mirror of `assignments`; read only when `assignments` is absent. */
+  roleAssignments?: readonly AuthRoleAssignment[] | null;
 };
 
 type TicketScopePrincipal =
@@ -82,9 +103,6 @@ function rolesOf(principal: TicketScopePrincipal): readonly string[] {
   return isPrincipalObject(principal) ? principal.roles : principal;
 }
 
-/**
- * Structured assignments for ownership / markets, or empty (legacy flat fallback).
- */
 function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssignment[] {
   if (!isPrincipalObject(principal)) return [];
   if (principal.assignments?.length) return principal.assignments;
@@ -92,44 +110,44 @@ function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssign
 }
 
 /**
- * Collect org/tenant ownership from structured assignments.
- * - Only effective assignments count: ACTIVE and inside [effectiveFrom, effectiveUntil]. Expired, not-yet-effective
- *   or non-ACTIVE seats never widen (or narrow) ownership.
- * - Any effective assignment without an org (or with `*`) ⇒ org unrestricted (empty list).
- * - Same for tenants.
- * Empty input (legacy flat roles / resolveRoleAssignments fallback) ⇒ unrestricted.
+ * Ticket products of ONE seat: its role's ticket scopes, narrowed to the seat's productScope.
+ * `*` / `global` / missing seat product ⇒ the role's scopes (same rule as `evaluateAssignmentAccess`).
+ */
+export function ticketProductsForAssignment(a: AuthRoleAssignment): TicketProductScope[] {
+  const fromRole = ticketProductScopesForRoles([a.role]);
+  const seat = String(a.productScope ?? '').trim().toLowerCase();
+  if (!seat || seat === SCOPE_ANY || seat === 'global') return fromRole;
+  return fromRole.filter((p) => p === seat);
+}
+
+/**
+ * Collect org/tenant ownership ids from structured assignments (CS / SUP-SEC helpers).
+ * Tuple-scoped TicketScope is authoritative for tickets; this remains a coarse union for
+ * Customer Success and regression assertions that need flat id lists.
+ * - Only effective assignments count (ACTIVE + inside [effectiveFrom, effectiveUntil]).
+ * - Any effective seat without an org (or with `*`) ⇒ org unrestricted (empty list). Same for tenants.
+ * - Empty input ⇒ unrestricted.
  */
 export function ownershipIdsFromAssignments(
   assignments: readonly AuthRoleAssignment[],
   now: Date = new Date(),
-): {
-  organizationIds: string[];
-  tenantIds: string[];
-} {
-  if (!assignments.length) {
-    return { organizationIds: [], tenantIds: [] };
-  }
+): { organizationIds: string[]; tenantIds: string[] } {
+  if (!assignments.length) return { organizationIds: [], tenantIds: [] };
   let orgUnrestricted = false;
   let tenantUnrestricted = false;
   const orgs = new Set<string>();
   const tenants = new Set<string>();
   for (const a of assignments) {
     if (!isAssignmentEffective(a, now)) continue;
-    if (!a.organizations?.length || a.organizations.some((x) => x === '*')) {
-      orgUnrestricted = true;
-    } else {
-      for (const o of a.organizations) {
-        const id = String(o).trim();
-        if (id) orgs.add(id);
-      }
+    if (!a.organizations?.length || a.organizations.some((x) => x === '*')) orgUnrestricted = true;
+    else for (const o of a.organizations) {
+      const id = String(o).trim();
+      if (id) orgs.add(id);
     }
-    if (!a.tenants?.length || a.tenants.some((x) => x === '*')) {
-      tenantUnrestricted = true;
-    } else {
-      for (const t of a.tenants) {
-        const id = String(t).trim();
-        if (id) tenants.add(id);
-      }
+    if (!a.tenants?.length || a.tenants.some((x) => x === '*')) tenantUnrestricted = true;
+    else for (const t of a.tenants) {
+      const id = String(t).trim();
+      if (id) tenants.add(id);
     }
   }
   return {
@@ -138,65 +156,136 @@ export function ownershipIdsFromAssignments(
   };
 }
 
+/** Markets of ONE seat ∩ deployment-supported markets. `*` ⇒ every deployment market; no countries ⇒ none. */
+export function ticketMarketsForAssignment(a: AuthRoleAssignment, deployment: readonly string[]): string[] {
+  const list = (a.countries ?? []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);
+  if (list.includes(SCOPE_ANY)) return [...deployment];
+  return list.filter((c) => deployment.includes(c));
+}
+
 /**
  * Build ticket scope from flat roles (legacy) or AuthUser with optional structured assignments.
  * `ticketScopeFor(roles)` and `ticketScopeFor(authUser)` are both supported.
+ * With structured assignments, seats whose role the principal does not hold are ignored.
  */
 export function ticketScopeFor(
   principal: TicketScopePrincipal,
   env: NodeJS.ProcessEnv = process.env,
-  assignments?: readonly RoleAssignment[] | null,
+  explicitAssignments?: readonly AuthRoleAssignment[] | null,
 ): TicketScope {
   const roles = rolesOf(principal);
-  const seatAssignments = assignments?.length ? assignments : assignmentsOf(principal);
-  const now = new Date();
-  // Seats that are all expired / not yet effective / non-ACTIVE grant no ticket access at all;
-  // falling through to the empty-ownership branch would read as "unrestricted".
-  const noEffectiveSeat = seatAssignments.length > 0 && !seatAssignments.some((a) => isAssignmentEffective(a, now));
-  const ownership = ownershipIdsFromAssignments(seatAssignments, now);
-  const markets = seatAssignments.length
-    ? allowedMarketsForAssignments(seatAssignments, { deploymentMarkets: deploymentSupportedMarkets(env) })
-    : allowedMarketsForRoles(roles, env);
+  const assignments = explicitAssignments?.length ? explicitAssignments : assignmentsOf(principal);
+  let tuples: ScopeTuple[];
+  let source: TicketScope['source'];
+  if (assignments.length) {
+    const deployment = deploymentSupportedMarkets(env);
+    tuples = buildScopeTuples(assignments, {
+      heldRoles: roles,
+      products: ticketProductsForAssignment,
+      countries: (a) => ticketMarketsForAssignment(a, deployment),
+    });
+    source = 'assignments';
+    // CC-SUP-SEC-014 / tip #192: seats present but all expired/inactive/out-of-window must fail closed
+    // (empty union must not fall through to "all products / all markets").
+    tuples = tuples.filter((t) => (t.product?.length ?? 1) > 0 && (t.country?.length ?? 1) > 0);
+    if (!tuples.length) {
+      return { productScopes: [], markets: [], tuples: [], source };
+    }
+  } else {
+    tuples = [...new Set(roles)].map((role) => ({
+      role,
+      product: ticketProductScopesForRoles([role]),
+      country: allowedMarketsForRoles([role], env),
+      organization: null,
+      tenant: null,
+      source: 'legacy-role' as const,
+    }));
+    source = 'legacy-roles';
+  }
+  tuples = tuples.filter((t) => (t.product?.length ?? 1) > 0 && (t.country?.length ?? 1) > 0);
+  if (!tuples.length) {
+    return { productScopes: [], markets: [], tuples: [], source };
+  }
+  const products = scopeDimensionUnion(tuples, 'product') ?? [...TICKET_PRODUCT_SCOPES];
+  const markets = scopeDimensionUnion(tuples, 'country') ?? deploymentSupportedMarkets(env);
   return {
-    productScopes: noEffectiveSeat ? [] : ticketProductScopesForRoles(roles),
+    productScopes: TICKET_PRODUCT_SCOPES.filter((p) => products.includes(p)),
     markets,
-    ...(ownership.organizationIds.length ? { organizationIds: ownership.organizationIds } : {}),
-    ...(ownership.tenantIds.length ? { tenantIds: ownership.tenantIds } : {}),
+    tuples,
+    source,
   };
 }
 
-/** Prisma `where` fragment for ticket list/count — always applied server-side. */
-export function ticketScopeWhere(scope: TicketScope): Record<string, unknown> {
-  const where: Record<string, unknown> = {
-    productScope: { in: scope.productScopes.length ? scope.productScopes : (['__none__'] as unknown as TicketProductScope[]) },
-    market: { in: scope.markets.length ? scope.markets : ['__none__'] },
+/** Same scope with every tuple narrowed to one product (a query filter may only shrink scope). */
+export function narrowTicketScope(scope: TicketScope, productScope: TicketProductScope): TicketScope {
+  const tuples = narrowScopeTuples(scope.tuples, 'product', productScope);
+  return {
+    ...scope,
+    tuples,
+    productScopes: tuples.length ? [productScope] : [],
+    markets: scopeDimensionUnion(tuples, 'country') ?? scope.markets,
   };
-  if (scope.organizationIds?.length) {
-    where.organizationId = { in: scope.organizationIds };
-  }
-  if (scope.tenantIds?.length) {
-    where.tenantId = { in: scope.tenantIds };
-  }
-  return where;
 }
 
-export function assertTicketInScope(
+/**
+ * Prisma `where` fragment for ticket list/count/search — an OR of complete tuples, always applied server-side.
+ * Combine with other filters through `AND` (it carries its own `OR`).
+ */
+export function ticketScopeWhere(scope: TicketScope): { OR: Record<string, unknown>[] } {
+  return scopeTuplesWhere(scope.tuples, TICKET_SCOPE_FIELDS);
+}
+
+type TicketRow = { productScope: string; market: string; organizationId?: string | null; tenantId?: string | null };
+
+/** True when ONE tuple covers the row's product, market, organization and tenant together. */
+export function assertTicketInScope(scope: TicketScope, row: TicketRow): boolean {
+  return matchScopeTuple(scope.tuples, TICKET_SCOPE_FIELDS, row) !== null;
+}
+
+export type TicketScopeDenyCode =
+  | 'FORBIDDEN_SCOPE_TUPLE'
+  | 'ORGANIZATION_REQUIRED'
+  | 'TENANT_REQUIRED'
+  | 'FORBIDDEN_ORGANIZATION'
+  | 'FORBIDDEN_TENANT';
+
+/**
+ * CC-SUP-005 create: the new ticket must sit inside ONE tuple. When it does not, say why — an org-restricted
+ * seat that omits organizationId gets ORGANIZATION_REQUIRED (likewise tenants), a seat that does not cover the
+ * product × market combination gets FORBIDDEN_SCOPE_TUPLE.
+ */
+export function decideTicketCreateScope(
   scope: TicketScope,
-  row: { productScope: string; market: string; organizationId?: string | null; tenantId?: string | null },
-): boolean {
-  if (
-    !scope.productScopes.includes(row.productScope as TicketProductScope) ||
-    !scope.markets.includes(row.market.toUpperCase())
-  ) {
-    return false;
-  }
-  if (scope.organizationIds?.length) {
-    if (!row.organizationId || !scope.organizationIds.includes(row.organizationId)) return false;
-  }
-  if (scope.tenantIds?.length) {
-    if (!row.tenantId || !scope.tenantIds.includes(row.tenantId)) return false;
-  }
-  return true;
+  row: TicketRow,
+): { ok: true; tuple: ScopeTuple } | { ok: false; code: TicketScopeDenyCode } {
+  const hit = matchScopeTuple(scope.tuples, TICKET_SCOPE_FIELDS, row);
+  if (hit) return { ok: true, tuple: hit };
+  const productMarket = scope.tuples.filter((t) =>
+    tupleMatchesRow({ ...t, organization: null, tenant: null }, TICKET_SCOPE_FIELDS, row));
+  if (!productMarket.length) return { ok: false, code: 'FORBIDDEN_SCOPE_TUPLE' };
+  const org = row.organizationId ?? null;
+  const orgOk = productMarket.filter((t) => t.organization == null || (!!org && t.organization.includes(org)));
+  if (!orgOk.length) return { ok: false, code: org ? 'FORBIDDEN_ORGANIZATION' : 'ORGANIZATION_REQUIRED' };
+  return { ok: false, code: row.tenantId ? 'FORBIDDEN_TENANT' : 'TENANT_REQUIRED' };
+}
+
+/**
+ * CC-SUP-005 assignee: authorized for the exact ticket scope, evaluated with the same tuples the assignee would
+ * get on their own request. An organization- or tenant-owned ticket needs assignment evidence (Passport-issued
+ * seats recorded from the assignee's own sign-in, never seats synthesized from flat roles); flat directory roles
+ * alone only reach unowned tickets, except platform governance (platform_owner / legacy super_admin).
+ */
+export function decideTicketAssignee(
+  assignee: { roles: readonly string[]; assignments?: readonly AuthRoleAssignment[] | null },
+  row: TicketRow,
+  env: NodeJS.ProcessEnv = process.env,
+): { ok: true } | { ok: false; reason: 'NO_ROLES' | 'ASSIGNMENT_EVIDENCE_REQUIRED' | 'OUT_OF_SCOPE' } {
+  if (!assignee.roles.length) return { ok: false, reason: 'NO_ROLES' };
+  const scope = ticketScopeFor(assignee, env);
+  const owned = !!(row.organizationId || row.tenantId);
+  const governance = assignee.roles.some((r) => (GLOBAL_MARKET_GOVERNANCE_ROLES as readonly string[]).includes(r));
+  if (owned && scope.source === 'legacy-roles' && !governance) return { ok: false, reason: 'ASSIGNMENT_EVIDENCE_REQUIRED' };
+  return assertTicketInScope(scope, row) ? { ok: true } : { ok: false, reason: 'OUT_OF_SCOPE' };
 }
 
 export function parseTicketProductScope(

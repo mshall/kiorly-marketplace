@@ -5,11 +5,14 @@ import {
 } from '../auth/assignments-public';
 import {
   assertTicketInScope,
-  ownershipIdsFromAssignments,
+  decideTicketAssignee,
+  decideTicketCreateScope,
+  narrowTicketScope,
   parseTicketProductScope,
   supportTicketFreeTextBlocked,
   supportTicketFreeTextWarnings,
   ticketProductScopesForRoles,
+  ticketProductsForAssignment,
   ticketScopeFor,
   ticketScopeWhere,
 } from './control-center-tickets';
@@ -28,20 +31,16 @@ describe('Control Center support ticket isolation', () => {
   it('fails closed for roles without a ticket scope', () => {
     expect(ticketProductScopesForRoles([])).toEqual([]);
     expect(ticketProductScopesForRoles(['patient'])).toEqual([]);
-    expect((ticketScopeWhere(ticketScopeFor(['patient'])).productScope as { in: string[] }).in).toEqual(['__none__']);
+    expect(ticketScopeWhere(ticketScopeFor(['patient']))).toEqual({ OR: [] });
   });
 
-  it('builds where clauses from role-derived scope (EG-only for non-owners)', () => {
+  it('builds one tuple per legacy flat role (EG-only for non-owners)', () => {
     const env = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
     const mx = ticketScopeFor(['support'], env);
+    expect(mx.source).toBe('legacy-roles');
     expect(mx.markets).toEqual(['EG']);
     expect(mx.productScopes).toEqual(['marketplace']);
-    expect(mx.organizationIds).toBeUndefined();
-    expect(mx.tenantIds).toBeUndefined();
-    expect(ticketScopeWhere(mx)).toEqual({
-      productScope: { in: ['marketplace'] },
-      market: { in: ['EG'] },
-    });
+    expect(ticketScopeWhere(mx)).toEqual({ OR: [{ productScope: { in: ['marketplace'] }, market: { in: ['EG'] } }] });
     const owner = ticketScopeFor(['platform_owner'], env);
     expect(owner.markets).toEqual(['EG', 'SA', 'AE']);
   });
@@ -105,99 +104,96 @@ describe('Control Center support ticket isolation', () => {
     expect(supportTicketFreeTextBlocked('Payment failed for booking', null)).toBe(false);
   });
 
-  describe('R-10 organization / tenant ownership', () => {
+  describe('CC-SUP-002 assignment tuples (org / tenant ownership)', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
     const orgSeat: AuthRoleAssignment = {
-      role: 'support',
-      productScope: 'marketplace',
-      countries: ['EG'],
-      verticals: ['*'],
-      organizations: ['org_a'],
-      status: 'ACTIVE',
+      role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], organizations: ['org_a'], status: 'ACTIVE',
     };
     const tenantSeat: AuthRoleAssignment = {
-      role: 'kiorly_support',
-      productScope: 'business',
-      countries: ['EG'],
-      verticals: ['*'],
-      tenants: ['tn_a'],
-      status: 'ACTIVE',
+      role: 'kiorly_support', productScope: 'business', countries: ['SA'], verticals: ['*'], tenants: ['tn_b'], status: 'ACTIVE',
     };
 
-    it('derives organizationIds/tenantIds from structured assignments on AuthUser', () => {
-      const scope = ticketScopeFor({
-        roles: ['support'],
-        roleAssignments: [orgSeat],
-      });
-      expect(scope.organizationIds).toEqual(['org_a']);
-      expect(scope.tenantIds).toBeUndefined();
+    it('org-restricted seat: one tuple, unowned and foreign-org rows denied', () => {
+      const scope = ticketScopeFor({ roles: ['support'], assignments: [orgSeat] }, env);
+      expect(scope.source).toBe('assignments');
       expect(ticketScopeWhere(scope)).toEqual({
-        productScope: { in: ['marketplace'] },
-        market: { in: ['EG'] },
-        organizationId: { in: ['org_a'] },
+        OR: [{ productScope: { in: ['marketplace'] }, market: { in: ['EG'] }, organizationId: { in: ['org_a'] } }],
       });
-      expect(assertTicketInScope(scope, {
-        productScope: 'marketplace', market: 'EG', organizationId: 'org_a',
-      })).toBe(true);
-      expect(assertTicketInScope(scope, {
-        productScope: 'marketplace', market: 'EG', organizationId: 'org_other',
-      })).toBe(false);
-      expect(assertTicketInScope(scope, {
-        productScope: 'marketplace', market: 'EG', organizationId: null,
-      })).toBe(false);
+      expect(assertTicketInScope(scope, { productScope: 'marketplace', market: 'EG', organizationId: 'org_a' })).toBe(true);
+      expect(assertTicketInScope(scope, { productScope: 'marketplace', market: 'EG', organizationId: 'org_other' })).toBe(false);
+      expect(assertTicketInScope(scope, { productScope: 'marketplace', market: 'EG', organizationId: null })).toBe(false);
     });
 
-    it('derives tenantIds and asserts tenant-restricted seats', () => {
-      const scope = ticketScopeFor({
-        roles: ['kiorly_support'],
-        roleAssignments: [tenantSeat],
-      });
-      expect(scope.tenantIds).toEqual(['tn_a']);
-      expect(ticketScopeWhere(scope).tenantId).toEqual({ in: ['tn_a'] });
-      expect(assertTicketInScope(scope, {
-        productScope: 'business', market: 'EG', tenantId: 'tn_a',
-      })).toBe(true);
-      expect(assertTicketInScope(scope, {
-        productScope: 'business', market: 'EG', tenantId: 'tn_other',
-      })).toBe(false);
+    it('two seats never cross-multiply product × market × org × tenant', () => {
+      // Seats from one principal (mixed-family tokens are refused by the guard; the builder must still be tuple-safe).
+      const scope = ticketScopeFor({ roles: ['support', 'kiorly_support'], assignments: [orgSeat, tenantSeat] }, env);
+      expect(scope.productScopes).toEqual(['marketplace', 'business']);
+      expect(scope.markets).toEqual(['EG', 'SA']);
+      expect(ticketScopeWhere(scope).OR).toHaveLength(2);
+      expect(assertTicketInScope(scope, { productScope: 'business', market: 'SA', tenantId: 'tn_b' })).toBe(true);
+      expect(assertTicketInScope(scope, { productScope: 'business', market: 'EG', tenantId: 'tn_b' })).toBe(false);
+      expect(assertTicketInScope(scope, { productScope: 'marketplace', market: 'SA', organizationId: 'org_a' })).toBe(false);
+      expect(assertTicketInScope(scope, { productScope: 'business', market: 'SA', organizationId: 'org_a' })).toBe(false);
     });
 
-    it('keeps legacy flat roles unrestricted (empty org/tenant lists via resolveRoleAssignments fallback)', () => {
-      const flat = ticketScopeFor(['support', 'ops_admin']);
-      expect(flat.organizationIds).toBeUndefined();
-      expect(flat.tenantIds).toBeUndefined();
-      expect(ticketScopeWhere(flat)).toEqual({
-        productScope: { in: ['marketplace'] },
-        market: { in: ['EG'] },
-      });
-      expect(assertTicketInScope(flat, {
-        productScope: 'marketplace', market: 'EG', organizationId: 'any_org', tenantId: 'any_tn',
-      })).toBe(true);
-      const fromFallback = ownershipIdsFromAssignments([]);
-      expect(fromFallback).toEqual({ organizationIds: [], tenantIds: [] });
+    it('a wildcard org on one seat does not lift another seat org restriction', () => {
+      const wildMx: AuthRoleAssignment = { role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE' };
+      const bzOrg: AuthRoleAssignment = { role: 'kiorly_support', productScope: 'business', countries: ['EG'], verticals: ['*'], organizations: ['org_b'], status: 'ACTIVE' };
+      const scope = ticketScopeFor({ roles: ['ops_admin', 'kiorly_support'], assignments: [wildMx, bzOrg] }, env);
+      expect(assertTicketInScope(scope, { productScope: 'marketplace', market: 'EG', organizationId: 'org_any' })).toBe(true);
+      expect(assertTicketInScope(scope, { productScope: 'business', market: 'EG', organizationId: 'org_any' })).toBe(false);
+      expect(assertTicketInScope(scope, { productScope: 'business', market: 'EG', organizationId: 'org_b' })).toBe(true);
     });
 
-    it('treats wildcard / missing org lists as unrestricted even when claim is present', () => {
-      const wild: AuthRoleAssignment = {
-        role: 'support',
-        productScope: 'marketplace',
-        countries: ['EG'],
-        verticals: ['*'],
-        organizations: ['*'],
-        status: 'ACTIVE',
-      };
-      expect(ticketScopeFor({ roles: ['support'], roleAssignments: [wild] }).organizationIds).toBeUndefined();
-      const mixed: AuthRoleAssignment[] = [
-        orgSeat,
-        {
-          role: 'ops_admin',
-          productScope: 'marketplace',
-          countries: ['EG'],
-          verticals: ['*'],
-          status: 'ACTIVE',
-        },
-      ];
-      // One unrestricted assignment ⇒ seat stays unrestricted for org ownership.
-      expect(ticketScopeFor({ roles: ['support', 'ops_admin'], roleAssignments: mixed }).organizationIds).toBeUndefined();
+    it('seat product narrows the role scopes; seats for roles not held are ignored', () => {
+      expect(ticketProductsForAssignment({ role: 'platform_owner', productScope: 'business', countries: ['EG'], verticals: ['*'] })).toEqual(['business']);
+      expect(ticketProductsForAssignment({ role: 'platform_owner', productScope: 'global', countries: ['EG'], verticals: ['*'] })).toEqual(['marketplace', 'business', 'global']);
+      expect(ticketProductsForAssignment({ role: 'support', productScope: 'business', countries: ['EG'], verticals: ['*'] })).toEqual([]);
+      const ghost = ticketScopeFor({ roles: ['support'], assignments: [{ ...orgSeat, role: 'platform_owner', organizations: undefined }] }, env);
+      expect(ghost.tuples).toEqual([]);
+      expect(ticketScopeWhere(ghost)).toEqual({ OR: [] });
+    });
+
+    it('productScope filter narrows tuples only', () => {
+      const scope = ticketScopeFor({ roles: ['support', 'kiorly_support'], assignments: [orgSeat, tenantSeat] }, env);
+      const bz = narrowTicketScope(scope, 'business');
+      expect(bz.tuples.map((t) => t.role)).toEqual(['kiorly_support']);
+      expect(bz.markets).toEqual(['SA']);
+    });
+  });
+
+  describe('CC-SUP-005 create + assignee decisions', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
+    const orgSeat: AuthRoleAssignment = { role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], organizations: ['org_a'], status: 'ACTIVE' };
+    const tenantSeat: AuthRoleAssignment = { role: 'kiorly_support', productScope: 'business', countries: ['EG'], verticals: ['*'], tenants: ['tn_a'], status: 'ACTIVE' };
+
+    it('org-restricted staff cannot omit organizationId; tenant-restricted staff cannot omit tenantId', () => {
+      const org = ticketScopeFor({ roles: ['support'], assignments: [orgSeat] }, env);
+      expect(decideTicketCreateScope(org, { productScope: 'marketplace', market: 'EG' })).toEqual({ ok: false, code: 'ORGANIZATION_REQUIRED' });
+      expect(decideTicketCreateScope(org, { productScope: 'marketplace', market: 'EG', organizationId: 'org_x' })).toEqual({ ok: false, code: 'FORBIDDEN_ORGANIZATION' });
+      expect(decideTicketCreateScope(org, { productScope: 'marketplace', market: 'EG', organizationId: 'org_a' })).toMatchObject({ ok: true });
+      expect(decideTicketCreateScope(org, { productScope: 'marketplace', market: 'SA', organizationId: 'org_a' })).toEqual({ ok: false, code: 'FORBIDDEN_SCOPE_TUPLE' });
+      const tn = ticketScopeFor({ roles: ['kiorly_support'], assignments: [tenantSeat] }, env);
+      expect(decideTicketCreateScope(tn, { productScope: 'business', market: 'EG' })).toEqual({ ok: false, code: 'TENANT_REQUIRED' });
+      expect(decideTicketCreateScope(tn, { productScope: 'business', market: 'EG', tenantId: 'tn_x' })).toEqual({ ok: false, code: 'FORBIDDEN_TENANT' });
+      expect(decideTicketCreateScope(tn, { productScope: 'business', market: 'EG', tenantId: 'tn_a' })).toMatchObject({ ok: true });
+    });
+
+    it('legacy flat roles may still create unowned tickets', () => {
+      expect(decideTicketCreateScope(ticketScopeFor(['support'], env), { productScope: 'marketplace', market: 'EG' })).toMatchObject({ ok: true });
+    });
+
+    it('assignee must cover the exact ticket scope; owned tickets need assignment evidence (CC-SUP-SEC-016)', () => {
+      const owned = { productScope: 'marketplace', market: 'EG', organizationId: 'org_a', tenantId: null };
+      const unowned = { productScope: 'marketplace', market: 'EG', organizationId: null, tenantId: null };
+      expect(decideTicketAssignee({ roles: [] }, unowned, env)).toEqual({ ok: false, reason: 'NO_ROLES' });
+      expect(decideTicketAssignee({ roles: ['support'] }, unowned, env)).toEqual({ ok: true });
+      expect(decideTicketAssignee({ roles: ['support'] }, owned, env)).toEqual({ ok: false, reason: 'ASSIGNMENT_EVIDENCE_REQUIRED' });
+      expect(decideTicketAssignee({ roles: ['support'], assignments: [orgSeat] }, owned, env)).toEqual({ ok: true });
+      expect(decideTicketAssignee({ roles: ['support'], assignments: [{ ...orgSeat, organizations: ['org_b'] }] }, owned, env))
+        .toEqual({ ok: false, reason: 'OUT_OF_SCOPE' });
+      expect(decideTicketAssignee({ roles: ['kiorly_support'] }, unowned, env)).toEqual({ ok: false, reason: 'OUT_OF_SCOPE' });
+      expect(decideTicketAssignee({ roles: ['platform_owner'] }, owned, env)).toEqual({ ok: true });
     });
   });
 });

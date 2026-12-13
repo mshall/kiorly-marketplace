@@ -57,7 +57,7 @@ export class ControlCenterCustomerSuccessService {
   }
 
   private scopeOf(u: AuthUser): Scope {
-    const own = ownershipIdsFromAssignments(u.roleAssignments ?? []);
+    const own = ownershipIdsFromAssignments(u.assignments ?? []);
     return { markets: allowedMarketsForRoles(u.roles), organizationIds: own.organizationIds, tenantIds: own.tenantIds };
   }
 

@@ -17,7 +17,21 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { TrustService } from '../trust/trust-public';
-import { RESOURCE_PRODUCT, resolveResourceMarkets } from './control-center-resource-scope';
+import { RESOURCE_PRODUCT, providerScopeWhere, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
+
+/**
+ * CC-SUP-002: assignment-tuple scope for provider-backed resources from `AuthUser.assignments`. No seat-product
+ * filter — the per-seat workspace check isolates Business vs Marketplace (LEGACY_BROAD ops_admin seats are
+ * marketplace-scoped but may still enter Business while the exception is ON).
+ */
+const tupleScopeOf = (u: AuthUser, family: ResourceFamily, requestedMarket?: string) =>
+  resourceScopeTuplesFor({
+    roles: u.roles,
+    assignments: u.assignments,
+    family,
+    roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT[family]),
+    requestedMarket,
+  });
 
 class RefundBody { @IsString() paymentId!: string; @IsString() @MinLength(3) @MaxLength(300) reason!: string; @IsOptional() @IsInt() @Min(1) @Max(2_147_483_647) amountMinor?: number }
 class PaymentReviewBody { @IsString() reason!: string }
@@ -55,15 +69,8 @@ export class OpsController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.providers)) return { total: 0, items: [] };
-    // Prefer AuthUser.assignments for country scope; omit product filter — workspace gate above
-    // already isolates Business vs Marketplace (LEGACY_BROAD ops_admin seats are marketplace-scoped
-    // but may still enter Business while the exception is ON).
-    const markets = resolveResourceMarkets({
-      roles: u.roles,
-      assignments: u.assignments,
-      requestedMarket: market,
-    });
-    return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets });
+    const scope = tupleScopeOf(u, 'providers', market);
+    return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets: scope.markets, scopeWhere: providerScopeWhere(scope) });
   }
   @ApiOkResponse({ type: SyncResultDto })
   @Post('providers/sync') @HttpCode(200) syncProviders(@Query('full') full?: string) { return this.catalog.syncOnce({ full: full === 'true' }); }
@@ -79,21 +86,15 @@ export class OpsController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return [];
-    const markets = resolveResourceMarkets({
-      roles: u.roles,
-      assignments: u.assignments,
-      requestedMarket: market,
-    });
-    return this.bookings.opsList({ status, clinicId, sub, markets });
+    const scope = tupleScopeOf(u, 'bookings', market);
+    return this.bookings.opsList({ status, clinicId, sub, markets: scope.markets, providerScopeWhere: providerScopeWhere(scope) });
   }
   @ApiOkResponse({ type: BookingTimelineOpsDto })
   @Get('bookings/:id/timeline') @ApiOperation({ summary: 'KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments' })
   timeline(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return this.bookings.opsTimeline(id, []);
-    return this.bookings.opsTimeline(id, resolveResourceMarkets({
-      roles: u.roles,
-      assignments: u.assignments,
-    }));
+    const scope = tupleScopeOf(u, 'bookings');
+    return this.bookings.opsTimeline(id, scope.markets, providerScopeWhere(scope));
   }
 
   @ApiOkResponse({ type: OutboxListDto })
@@ -176,11 +177,7 @@ export class OpsController {
         slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)',
       };
     }
-    const markets = resolveResourceMarkets({
-      roles: u.roles,
-      assignments: u.assignments,
-      requestedMarket: market,
-    });
+    const markets = tupleScopeOf(u, 'liquidity', market).markets;
     return this.bookings.liquidity(days ? Number(days) : 30, markets);
   }
   @ApiOkResponse({ type: CircuitDto, isArray: true })

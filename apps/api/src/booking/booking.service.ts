@@ -948,10 +948,14 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
    * BookingIntent has no market column — ownership is resolved via Provider.market (server-side).
    * Empty `markets` ⇒ no rows (fail closed).
    */
-  async opsList(q: { status?: string; clinicId?: string; sub?: string; take?: number; markets?: string[] }) {
+  async opsList(q: { status?: string; clinicId?: string; sub?: string; take?: number; markets?: string[]; providerScopeWhere?: Prisma.ProviderWhereInput }) {
     const markets = q.markets ?? [];
     if (!markets.length) return [];
-    const providers = await this.prisma.provider.findMany({ where: { market: { in: markets } }, select: { id: true }, take: 50_000 });
+    const providers = await this.prisma.provider.findMany({
+      where: { market: { in: markets }, ...(q.providerScopeWhere ? { AND: [q.providerScopeWhere] } : {}) },
+      select: { id: true },
+      take: 50_000,
+    });
     const providerIds = providers.map((p) => p.id);
     if (!providerIds.length) return [];
     return this.prisma.bookingIntent.findMany({
@@ -966,13 +970,16 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       select: { id: true, status: true, clinicId: true, providerId: true, startsAt: true, depositStatus: true, callState: true, failureCode: true, createdAt: true, updatedAt: true },
     });
   }
-  async opsTimeline(id: string, markets?: string[]) {
+  async opsTimeline(id: string, markets?: string[], providerScopeWhere?: Prisma.ProviderWhereInput) {
     const b = await this.prisma.bookingIntent.findUnique({ where: { id } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
-    // Resource ABAC: resolve country from provider row, not client headers.
+    // Resource ABAC: resolve country (and tenant, via the caller's assignment tuples) from the provider row, not client headers.
     if (markets) {
       if (!markets.length) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
-      const prov = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } });
+      const prov = await this.prisma.provider.findFirst({
+        where: { id: b.providerId, ...(providerScopeWhere ? { AND: [providerScopeWhere] } : {}) },
+        select: { market: true },
+      });
       if (!prov || !markets.includes(prov.market.toUpperCase())) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
     }
     const [events, payments, messages, webhooks, outbox] = await Promise.all([
