@@ -30,13 +30,13 @@ export {
   rolesFromAssignments,
   rolesInContext,
   unauthorizedCartesianMixes,
-} from './scoped-role-assignments';
+} from './assignments-public';
 export type {
   AssignmentEvalContext,
   AssignmentEvalResult,
   AssignmentStatus,
   ControlCenterVertical,
   RoleAssignment,
-} from './scoped-role-assignments';
+} from './assignments-public';
 export { FINANCE_SCOPES, canFinance, financeDecision, financeGrantOf, financeScopeForApiRoute, financeScopesOf } from './finance-scopes';
 export type { FinanceAccess, FinanceGrant, FinanceScope } from './finance-scopes';

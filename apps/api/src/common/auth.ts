@@ -1,4 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+/** Type-only: erased at emit — avoids a runtime common↔auth cycle while unifying with RoleAssignment. */
+import type { RoleAssignment } from '../auth/assignments-public';
 
 export const IS_PUBLIC = 'kx:public';
 export const ROLES_KEY = 'kx:roles';
@@ -30,26 +32,18 @@ export function isFreshStepUp(user: Pick<AuthUser, 'acr' | 'amr' | 'authTime'>, 
   return age <= STEP_UP_MAX_AGE_S && age >= -STEP_UP_CLOCK_SKEW_S;
 }
 
-/**
- * Structured Control Center seat assignment (Passport `kx_role_assignments`).
- * Kept structural here so `common/auth` does not import the auth module.
- * Prefer `RoleAssignment` from auth-public at call sites.
- */
-export type AuthRoleAssignment = {
-  role: string;
-  productScope?: string;
-  countries?: readonly string[];
-  verticals?: readonly string[];
-  organizations?: readonly string[];
-  tenants?: readonly string[];
-  status?: string;
-  effectiveFrom?: Date | string | null;
-  effectiveUntil?: Date | string | null;
-};
+/** @deprecated Alias kept for any external references; prefer RoleAssignment. */
+export type AuthRoleAssignment = RoleAssignment;
 
 export interface AuthUser {
   sub: string;
   roles: string[];
+  /**
+   * R-06: authoritative scoped seats from `kx_role_assignments` (or synthesized from flat
+   * `kx_roles` when the claim is absent) plus active JIT rows mapped via assignmentFromJitScope.
+   * Prefer this for country / product ABAC over the flat `roles` union.
+   */
+  assignments?: RoleAssignment[];
   phone?: string;
   email?: string;
   /** `email_verified` claim of the Passport token, true only when explicitly true. */

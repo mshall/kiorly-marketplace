@@ -10,8 +10,9 @@
  * - Passport may emit optional claim `kx_role_assignments` (structured).
  * - Until then, `assignmentsFromLegacyRoles` synthesizes one assignment per
  *   flat `kx_roles` entry (EG + unrestricted vertical within the role's product).
- * - `jwt-auth.guard` prefers `allowedMarketsForAssignments(resolveRoleAssignments(...))`
- *   when the claim is present; otherwise keeps flat `allowedMarketsForRoles`.
+ * - `jwt-auth.guard` always resolves assignments onto `AuthUser.assignments` and
+ *   evaluates country via `allowedMarketsForAssignmentsEnv` (claim when present;
+ *   else synthesize from flat `kx_roles` — same EG pilot behavior as before).
  * - Guards/services also call `evaluateAssignmentAccess` / `marketsForProductVertical`
  *   via auth-public (and ops-public re-exports for market helpers).
  * - Stacks with #138 (country always), #157 (resource ABAC filters), #139 (JIT

@@ -121,6 +121,27 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
     else process.env.CONTROL_CENTER_MARKETS = prevMarkets;
   });
 
+  it('attaches resolved assignments on AuthUser (claim path)', async () => {
+    const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([]);
+    const h = harness(
+      {
+        sub: 'ops-attach',
+        kx_roles: ['ops_admin'],
+        kx_role_assignments: [{
+          role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE',
+        }],
+      },
+      findMany,
+      { 'x-kiorex-market': 'EG' },
+    );
+    await expect(h.run()).resolves.toBe(true);
+    const user = h.req.user as { roles: string[]; assignments?: Array<{ role: string; countries: string[] }> };
+    expect(user.roles).toEqual(['ops_admin']);
+    expect(user.assignments).toEqual([
+      expect.objectContaining({ role: 'ops_admin', countries: ['EG'], productScope: 'marketplace' }),
+    ]);
+  });
+
   it('EG-only fixture claim denies SA even when deployment lists SA', async () => {
     const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([]);
     const h = harness(
@@ -139,7 +160,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
 
   it('prefers assignments claim over flat kx_roles governance expansion', async () => {
     const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([]);
-    // Flat platform_owner would allow SA via allowedMarketsForRoles; EG-only claim must win.
+    // Flat platform_owner would allow SA via synthesized governance seats; EG-only claim must win.
     const h = harness(
       {
         sub: 'owner-claim',
@@ -157,13 +178,38 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
       {
         sub: 'owner-flat',
         kx_roles: ['platform_owner'],
-        // no kx_role_assignments → flat path keeps deployment markets for governance
+        // no kx_role_assignments → synthesize governance seats from flat roles (deployment markets)
       },
       findMany,
       { 'x-kiorex-market': 'SA' },
     );
     await expect(ok.run()).resolves.toBe(true);
     expect(ok.req.authorizedMarket).toBe('SA');
+    const user = ok.req.user as { assignments?: Array<{ role: string; countries: string[] }> };
+    expect(user.assignments?.some((a) => a.role === 'platform_owner')).toBe(true);
+    expect(user.assignments?.[0]?.countries).toEqual(expect.arrayContaining(['EG', 'SA', 'AE']));
+  });
+
+  it('legacy flat department token stays EG-only (synthesized assignments)', async () => {
+    const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([]);
+    const deny = harness(
+      { sub: 'ops-flat-sa', kx_roles: ['ops_admin'] },
+      findMany,
+      { 'x-kiorex-market': 'SA' },
+    );
+    await expectForbiddenCountry(deny.run);
+
+    const ok = harness(
+      { sub: 'ops-flat-eg', kx_roles: ['ops_admin'] },
+      findMany,
+      { 'x-kiorex-market': 'EG' },
+    );
+    await expect(ok.run()).resolves.toBe(true);
+    expect(ok.req.authorizedMarket).toBe('EG');
+    const user = ok.req.user as { assignments?: Array<{ role: string; countries: string[] }> };
+    expect(user.assignments).toEqual([
+      expect.objectContaining({ role: 'ops_admin', countries: ['EG'] }),
+    ]);
   });
 
   it('allows EG for EG-only seat claim', async () => {

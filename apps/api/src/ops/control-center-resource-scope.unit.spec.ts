@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { resolveRoleAssignments } from '../auth/assignments-public';
 import {
   RESOURCE_PRODUCT,
   SCOPE_NONE,
@@ -20,6 +21,38 @@ describe('Control Center resource-level ABAC (MP-P0-02)', () => {
     expect(assertRowMarketInScope(['EG'], 'SA')).toBe(false);
     expect(assertRowMarketInScope(['EG'], 'EG')).toBe(true);
     expect(assertRowMarketInScope([], 'EG')).toBe(false);
+  });
+
+  it('R-06: prefers assignments over flat roles and stays product-bound', () => {
+    const assignments = resolveRoleAssignments({
+      kxRoles: ['ops_admin', 'kiorly_finance'],
+      kxRoleAssignments: [
+        { role: 'ops_admin', product: 'marketplace', countries: ['EG'], vertical: '*' },
+        { role: 'kiorly_finance', productScope: 'business', countries: ['AE'], verticals: ['*'] },
+      ],
+      deploymentMarkets: ['EG', 'SA', 'AE'],
+    });
+    expect(resolveResourceMarkets({
+      roles: ['ops_admin', 'kiorly_finance'],
+      assignments,
+      product: RESOURCE_PRODUCT.bookings,
+      env: multi,
+    })).toEqual(['EG']);
+    expect(resolveResourceMarkets({
+      roles: ['ops_admin', 'kiorly_finance'],
+      assignments,
+      product: RESOURCE_PRODUCT.providers,
+      env: multi,
+    })).toEqual(['AE']);
+    expect(resolveResourceMarkets({
+      roles: ['ops_admin', 'kiorly_finance'],
+      assignments,
+      product: RESOURCE_PRODUCT.bookings,
+      requestedMarket: 'SA',
+      env: multi,
+    })).toEqual([]);
+    // Legacy flat (no assignments) unchanged.
+    expect(resolveResourceMarkets({ roles: ['ops_admin'], env: multi })).toEqual(['EG']);
   });
 
   it('missing/invalid country does not expand access (fail closed empty)', () => {
@@ -55,7 +88,7 @@ describe('Control Center resource-level ABAC (MP-P0-02)', () => {
     expect(resourceFamilyAllowedByRoles(['business_super_admin'], 'liquidity', { legacyBroadEnabled: false })).toBe(false);
   });
 
-  it('resourceScopeFor reuses allowedMarketsForRoles', () => {
+  it('resourceScopeFor reuses allowedMarketsForRoles when assignments omitted', () => {
     expect(resourceScopeFor(['marketplace_super_admin'], multi).markets).toEqual(['EG']);
     expect(resourceScopeFor(['platform_owner'], multi).markets).toEqual(['EG', 'SA', 'AE']);
   });

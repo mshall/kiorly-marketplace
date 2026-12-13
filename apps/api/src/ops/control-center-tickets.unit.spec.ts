@@ -1,5 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  resolveRoleAssignments,
+  unauthorizedCartesianMixes,
+} from '../auth/assignments-public';
+import {
   assertTicketInScope,
   ownershipIdsFromAssignments,
   parseTicketProductScope,
@@ -40,6 +44,46 @@ describe('Control Center support ticket isolation', () => {
     });
     const owner = ticketScopeFor(['platform_owner'], env);
     expect(owner.markets).toEqual(['EG', 'SA', 'AE']);
+  });
+
+  it('R-06: synthetic kx_role_assignments deny SA; legacy flat token still EG-only', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
+    const claim = resolveRoleAssignments({
+      kxRoles: ['support', 'platform_owner'],
+      kxRoleAssignments: [{
+        role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE',
+      }],
+      deploymentMarkets: ['EG', 'SA', 'AE'],
+    });
+    const scoped = ticketScopeFor(['support', 'platform_owner'], env, claim);
+    expect(scoped.markets).toEqual(['EG']);
+    expect(assertTicketInScope(scoped, { productScope: 'marketplace', market: 'SA' })).toBe(false);
+    expect(assertTicketInScope(scoped, { productScope: 'marketplace', market: 'EG' })).toBe(true);
+
+    // Legacy flat (no assignments arg) keeps today's EG pilot for department seats.
+    const legacy = ticketScopeFor(['support'], env);
+    expect(legacy.markets).toEqual(['EG']);
+    expect(assertTicketInScope(legacy, { productScope: 'marketplace', market: 'SA' })).toBe(false);
+  });
+
+  it('R-06: assignments do not form a cross-product Cartesian market union for tickets', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
+    const assignments = resolveRoleAssignments({
+      kxRoles: ['ops_admin', 'kiorly_finance'],
+      kxRoleAssignments: [
+        { role: 'ops_admin', product: 'marketplace', countries: ['EG'], vertical: 'pharmacy' },
+        { role: 'kiorly_finance', productScope: 'business', countries: ['AE'], verticals: ['clinic'] },
+      ],
+      deploymentMarkets: ['EG', 'SA', 'AE'],
+    });
+    // ticketScopeFor uses the flat assignment-market union (no product filter) — still no SA invented.
+    const scope = ticketScopeFor(['ops_admin', 'kiorly_finance'], env, assignments);
+    expect(scope.markets.sort()).toEqual(['AE', 'EG']);
+    expect(scope.markets).not.toContain('SA');
+    expect(unauthorizedCartesianMixes(assignments).map((m) => m.label)).toEqual(expect.arrayContaining([
+      'ops_admin @ marketplace/AE/pharmacy',
+      'kiorly_finance @ business/EG/clinic',
+    ]));
   });
 
   it('rejects out-of-scope rows and unauthorized productScope filters', () => {

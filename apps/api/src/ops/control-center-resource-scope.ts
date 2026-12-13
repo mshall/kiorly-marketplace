@@ -2,14 +2,16 @@
  * Control Center resource-level ABAC helpers (MP-P0-02 / master prompt §7.3–7.4).
  *
  * Country scopes for admin list/search/count/export paths.
- * Authorization is derived from roles via allowedMarketsForRoles —
- * never from client headers as authority. Missing/invalid country → fail closed (empty),
- * never expand access (coord with #136 ticket ABAC + #138 country patterns).
+ * Authorization prefers `assignments` / allowedMarketsForAssignments when present;
+ * otherwise roles via allowedMarketsForRoles — never from client headers as authority.
+ * Missing/invalid country → fail closed (empty), never expand access
+ * (coord with #136 ticket ABAC + #138 country patterns).
  *
  * Product-family defence-in-depth uses RESOURCE_PRODUCT + canAccessWorkspace (auth-public)
- * at the controller — keep this module free of auth-public so unit tests stay Nest-free.
+ * at the controller.
  */
-import { allowedMarketsForRoles, assertMarketAllowed } from './control-center-p12';
+import { allowedMarketsForAssignments, type RoleAssignment } from '../auth/assignments-public';
+import { allowedMarketsForRoles, assertMarketAllowed, deploymentSupportedMarkets } from './control-center-p12';
 
 /** Sentinel used in Prisma `in: []` replacements so an empty allow-list matches nothing. */
 export const SCOPE_NONE = '__none__';
@@ -37,23 +39,41 @@ export type ResourceScope = {
 export function resourceScopeFor(
   roles: readonly string[],
   env: NodeJS.ProcessEnv = process.env,
+  assignments?: readonly RoleAssignment[] | null,
+  product?: string,
 ): ResourceScope {
-  return { markets: allowedMarketsForRoles(roles, env) };
+  const markets = assignments?.length
+    ? allowedMarketsForAssignments(assignments, {
+      product,
+      deploymentMarkets: deploymentSupportedMarkets(env),
+    })
+    : allowedMarketsForRoles(roles, env);
+  return { markets };
 }
 
 /**
  * Resolve the market set a list/count may return.
- * - Base = allowedMarketsForRoles (server-side; never trust client).
+ * - Base = assignments (preferred) or allowedMarketsForRoles (server-side; never trust client).
+ * - Optional `product` binds markets to a workspace (no product×country Cartesian).
  * - Optional client `requestedMarket` may only *narrow* to one allowed market.
  * - Unknown / out-of-scope requested market ⇒ empty (fail closed; do not fall back to all allowed).
  */
 export function resolveResourceMarkets(opts: {
   roles: readonly string[];
+  /** R-06 structured seats from AuthUser.assignments when the guard attached them. */
+  assignments?: readonly RoleAssignment[] | null;
+  /** Product workspace for assignment-bound market lists (e.g. RESOURCE_PRODUCT.bookings). */
+  product?: string;
   /** Query/header hint — advisory only; must intersect with role allow-list. */
   requestedMarket?: string | undefined;
   env?: NodeJS.ProcessEnv;
 }): string[] {
-  const allowed = allowedMarketsForRoles(opts.roles, opts.env);
+  const allowed = opts.assignments?.length
+    ? allowedMarketsForAssignments(opts.assignments, {
+      product: opts.product,
+      deploymentMarkets: deploymentSupportedMarkets(opts.env),
+    })
+    : allowedMarketsForRoles(opts.roles, opts.env);
   if (!allowed.length) return [];
   if (opts.requestedMarket === undefined || opts.requestedMarket === null || String(opts.requestedMarket).trim() === '') {
     return allowed;

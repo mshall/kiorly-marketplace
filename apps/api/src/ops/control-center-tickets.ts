@@ -1,13 +1,14 @@
 /**
  * Control Center support ticket isolation helpers (product + country + optional org/tenant scopes).
- * Authorization is derived from roles / structured assignments — never from client headers alone.
+ * Authorization prefers `assignments` / allowedMarketsForAssignments when present;
+ * otherwise falls back to flat roles / allowedMarketsForRoles — never from client headers alone.
  *
- * R-10 ownership: prefer `AuthUser.roleAssignments` (from Passport `kx_role_assignments` via the guard).
- * When absent, treat org/tenant as unrestricted — same outcome as `resolveRoleAssignments` on flat
- * `kx_roles` (synthesized seats carry empty organization/tenant lists). Kept Nest-free so unit tests stay pure.
+ * R-10 ownership: prefer `AuthUser.roleAssignments` / `assignments` (from Passport via the guard).
+ * When org/tenant lists are empty, treat as unrestricted (synthesized seats). Kept Nest-free so unit tests stay pure.
  */
 import type { AuthRoleAssignment, AuthUser } from '../common/auth';
-import { allowedMarketsForRoles } from './control-center-p12';
+import { allowedMarketsForAssignments, type RoleAssignment } from '../auth/assignments-public';
+import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 
 export const TICKET_PRODUCT_SCOPES = ['marketplace', 'business', 'global'] as const;
 export type TicketProductScope = (typeof TICKET_PRODUCT_SCOPES)[number];
@@ -65,9 +66,13 @@ export function ticketProductScopesForRoles(roles: readonly string[]): TicketPro
 type TicketScopePrincipalObject = {
   roles: readonly string[];
   roleAssignments?: readonly AuthRoleAssignment[] | null;
+  assignments?: readonly AuthRoleAssignment[] | null;
 };
 
-type TicketScopePrincipal = readonly string[] | TicketScopePrincipalObject | Pick<AuthUser, 'roles' | 'roleAssignments'>;
+type TicketScopePrincipal =
+  | readonly string[]
+  | TicketScopePrincipalObject
+  | Pick<AuthUser, 'roles' | 'roleAssignments' | 'assignments'>;
 
 function isPrincipalObject(principal: TicketScopePrincipal): principal is TicketScopePrincipalObject {
   return typeof principal === 'object' && principal !== null && !Array.isArray(principal) && 'roles' in principal;
@@ -78,10 +83,11 @@ function rolesOf(principal: TicketScopePrincipal): readonly string[] {
 }
 
 /**
- * Structured assignments for ownership, or empty (legacy / resolveRoleAssignments flat fallback).
+ * Structured assignments for ownership / markets, or empty (legacy flat fallback).
  */
 function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssignment[] {
   if (!isPrincipalObject(principal)) return [];
+  if (principal.assignments?.length) return principal.assignments;
   return principal.roleAssignments?.length ? principal.roleAssignments : [];
 }
 
@@ -135,12 +141,17 @@ export function ownershipIdsFromAssignments(assignments: readonly AuthRoleAssign
 export function ticketScopeFor(
   principal: TicketScopePrincipal,
   env: NodeJS.ProcessEnv = process.env,
+  assignments?: readonly RoleAssignment[] | null,
 ): TicketScope {
   const roles = rolesOf(principal);
-  const ownership = ownershipIdsFromAssignments(assignmentsOf(principal));
+  const seatAssignments = assignments?.length ? assignments : assignmentsOf(principal);
+  const ownership = ownershipIdsFromAssignments(seatAssignments);
+  const markets = seatAssignments.length
+    ? allowedMarketsForAssignments(seatAssignments, { deploymentMarkets: deploymentSupportedMarkets(env) })
+    : allowedMarketsForRoles(roles, env);
   return {
     productScopes: ticketProductScopesForRoles(roles),
-    markets: allowedMarketsForRoles(roles, env),
+    markets,
     ...(ownership.organizationIds.length ? { organizationIds: ownership.organizationIds } : {}),
     ...(ownership.tenantIds.length ? { tenantIds: ownership.tenantIds } : {}),
   };
