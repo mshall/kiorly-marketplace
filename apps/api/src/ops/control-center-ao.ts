@@ -72,7 +72,7 @@ export const AO_API_EVIDENCE: Readonly<Record<AoLetter, AoApiEvidence>> = {
   F: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} F1`, `${MONEY} F2`], gaps: ['Sandbox PSP only (PSP_MODE=sandbox-fake); live PSP refund stays BLOCKED on Gate D (not flipped by Control Center)'] },
   G: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} G1`] },
   H: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} H1`, `${ACCESS} H2`], gaps: ['No purpose-of-use break-glass route exists; denial is structural (owner-only vault)'] },
-  I: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} I1`, `${ACCESS} I2`, `${ACCESS} I3`], gaps: ['No scoped per-seat country assignments yet: every non-governance seat is Egypt-only; only platform_owner / super_admin see the full deployment list'] },
+  I: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} I1`, `${ACCESS} I2`, `${ACCESS} I3`], gaps: ['R-06 claim path BUILT (Passport EG-only fixtures + jwt-auth prefers kx_role_assignments); second-market seats still founder-gated; Cognito claim emission not applied'] },
   J: { status: 'LOCAL_E2E_TESTED', tests: [`${PRODUCT} J1`] },
   K: { status: 'LOCAL_E2E_TESTED', tests: ['test/qualification/q-surgical.int.spec.ts [S-010]'] },
   L: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} L1`, `${ACCESS} L2`] },

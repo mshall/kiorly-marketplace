@@ -40,9 +40,10 @@ Multiple role assignments are evaluated as **atomic** (role + product + country 
 | Claim seam | optional Passport `kx_role_assignments` | Falls back to synthesizing one EG/`*` assignment per flat `kx_roles` entry |
 | JIT seam | `assignmentFromJitScope` | Maps #139 PAM scope `{product,market,vertical,orgId}` into an assignment |
 | Markets | `allowedMarketsForAssignments` (+ `allowedMarketsForAssignmentsEnv` on ops-public) | Product/vertical-bound; stacks with #157 resource ABAC |
-| Tests | `scoped-role-assignments.unit.spec.ts` | Founder §7.2 denial matrix |
+| Guard (R-06) | `jwt-auth.guard.ts` country ABAC | Prefers `allowedMarketsForAssignments(resolveRoleAssignments(...))` when claim present; else flat `allowedMarketsForRoles` |
+| Tests | `scoped-role-assignments.unit.spec.ts`, `jwt-auth.guard.unit.spec.ts` | Founder §7.2 denial matrix + claim-preferred EG-only |
 
-`jwt-auth.guard.ts` is **not** modified here (owned by Wave-1 #139/#141). Wire the evaluator at the guard/service call sites after that merge chain lands.
+Passport seat catalog (kiorly-account) defaults **EG only**; do not invent SA/AE seat assignments without founder. Cognito claim emission remains a separate Cognito-apply step.
 
 ## Hosts
 
