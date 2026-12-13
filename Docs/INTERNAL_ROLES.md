@@ -19,22 +19,22 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 32 |
-| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 11 |
-| `sales` | kiorex | marketplace | sales | yes | no | sales | 10 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 6 |
-| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 9 |
-| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 36 |
-| `identity_org_steward` | kiorex | global | operations | yes | no |  | 36 |
-| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 36 |
-| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 3 |
-| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 3 |
-| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 17 |
-| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 8 |
-| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 5 |
-| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 4 |
-| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 9 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 8 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 33 |
+| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 12 |
+| `sales` | kiorex | marketplace | sales | yes | no | sales | 11 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 7 |
+| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 10 |
+| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 37 |
+| `identity_org_steward` | kiorex | global | operations | yes | no |  | 37 |
+| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 37 |
+| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 4 |
+| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 4 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 18 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 9 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 6 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 5 |
+| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 10 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 9 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.
@@ -116,6 +116,7 @@ Cross-console mutations return `403 FORBIDDEN_CONSOLE_SCOPE`. Flag/gate admin ro
 - **Step-up.** HR offboarding, access-review attestation, legal seal verification and Control Center JIT grant/revoke need a fresh Passport MFA step-up: `acr=urn:kiorex:acr:mfa` and `auth_time` no older than 5 minutes. Without it the API answers `401 STEP_UP_REQUIRED`, and the console sends the person back through Passport sign-in with TOTP.
 - **HR.** HR keeps the internal staff directory and access reviews of its own brand. HR never grants `super_admin`, and only a super admin grants an HR role. The actual `kx_roles` grant still happens in Passport.
 - **Support.** The safe lookup takes a booking, order, payment, join-request or partner reference and answers with a masked status card. It never returns a name, phone or national id, and every lookup is audited. Masked Control Center support tickets (`admin/internal/control-center/support-tickets`) follow the same rule: subject/ref/status only, no PHI. Ticket list/create/patch are filtered by role-derived `productScope` + authorized markets (`control-center-tickets.ts`); out-of-scope ids return 404.
+- **Admin search.** `GET admin/internal/control-center/admin-search` is SHARED shell (every internal seat via BASE allow / `@Roles`). Categories are role-gated server-side; ticket hits use `ticketScopeWhere`; phone-shaped queries are refused; results are capped and audited (`internal.admin_search`).
 - **SEO settings.** These routes belong to the SEO settings work, agreed with that session on 3 Dec 2026. Write access per surface is `marketing` for `kiorex-marketplace` and `kiorly_marketing` for `kiorly-site`. The routes are live on main since 3 Dec 2026 (kiorex-platform b211345c) and are checked by the drift test like every other entry.
 
 ## Demo users (local dev and kx-test, synthetic)

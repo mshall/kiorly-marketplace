@@ -30,6 +30,12 @@ import {
   seoVersionItem,
   type ActionableApprovalItem,
 } from './control-center-approvals';
+import {
+  adminSearchCategoriesForRoles,
+  assertAdminSearchCategory,
+  normalizeAdminSearchQuery,
+  type AdminSearchCategory,
+} from './control-center-admin-search';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -102,6 +108,7 @@ export class InternalDashboardsService {
         canMutateFlags: roles.some((r) => CONTROL_SUPERS.has(r)),
         canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
         canSupportLookup: roles.some((r) => CONTROL_SUPERS.has(r) || r === 'support' || r === 'kiorly_support'),
+        adminSearchCategories: adminSearchCategoriesForRoles(roles),
         breakGlass: isControlCenterBreakGlass(u.roles),
         /** §35: why this principal has access (role attribution; no Cartesian expansion). */
         explanation: explainEffectiveAccess(u.roles),
@@ -594,19 +601,200 @@ export class InternalDashboardsService {
   async lookup(u: AuthUser, refQ: string) {
     const ref = String(refQ ?? '').trim();
     if (!/^[A-Za-z0-9_-]{4,64}$/.test(ref)) throw badRequest('REF_INVALID', 'Use a booking, order, payment, join-request or partner reference');
-    const kiorlyOnly = u.roles.some((r) => r.startsWith('kiorly_') || r === 'business_super_admin') && !isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin');
-    let card: Record<string, unknown> | null = null;
-    if (!kiorlyOnly && ref.startsWith('kx_bk_')) { const r = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } }); if (r) card = { kind: 'booking', status: r.status, channel: r.channel, date: r.startsAt.toISOString().slice(0, 10) }; }
-    else if (!kiorlyOnly && ref.startsWith('kx_ph_')) { const r = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { status: true, createdAt: true } }); if (r) card = { kind: 'pharmacy_order', status: r.status, date: r.createdAt.toISOString().slice(0, 10) }; }
-    else if (!kiorlyOnly && ref.startsWith('pay_')) { const r = await this.prisma.paymentIntent.findUnique({ where: { id: ref }, select: { status: true, amountMinor: true, currency: true } }); if (r) card = { kind: 'payment', status: r.status, amountMinor: r.amountMinor, currency: r.currency }; }
-    else {
-      const l = await this.prisma.lead.findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
-      if (l) card = { kind: 'join_request', status: l.status, providerType: l.providerType, market: l.market };
-      else { const c = await this.prisma.partnerConnection.findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } }); if (c) card = { kind: 'partner', status: c.status, partnerKind: c.kind, market: c.market }; }
-    }
+    const card = await this.maskedReferenceCard(u, ref);
     await this.audit(u, 'internal.support_lookup', ref, { found: !!card });
     if (!card) throw notFound('REF_NOT_FOUND', 'No record with this reference');
     // Defense in depth: allow-list strip (Scenario H / MP-P0-07) — never clinical fields.
     return stripClinicalFieldsFromAdminResponse({ ref, ...card, masked: true });
+  }
+
+  private async maskedReferenceCard(u: AuthUser, ref: string): Promise<Record<string, unknown> | null> {
+    const kiorlyOnly = u.roles.some((r) => r.startsWith('kiorly_') || r === 'business_super_admin') && !isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin');
+    if (!kiorlyOnly && ref.startsWith('kx_bk_')) {
+      const r = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } });
+      if (r) return { kind: 'booking', status: r.status, channel: r.channel, date: r.startsAt.toISOString().slice(0, 10) };
+      return null;
+    }
+    if (!kiorlyOnly && ref.startsWith('kx_ph_')) {
+      const r = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { status: true, createdAt: true } });
+      if (r) return { kind: 'pharmacy_order', status: r.status, date: r.createdAt.toISOString().slice(0, 10) };
+      return null;
+    }
+    if (!kiorlyOnly && ref.startsWith('pay_')) {
+      const r = await this.prisma.paymentIntent.findUnique({ where: { id: ref }, select: { status: true, amountMinor: true, currency: true } });
+      if (r) return { kind: 'payment', status: r.status, amountMinor: r.amountMinor, currency: r.currency };
+      return null;
+    }
+    const l = await this.prisma.lead.findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
+    if (l) return { kind: 'join_request', status: l.status, providerType: l.providerType, market: l.market };
+    const c = await this.prisma.partnerConnection.findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } });
+    if (c) return { kind: 'partner', status: c.status, partnerKind: c.kind, market: c.market };
+    return null;
+  }
+
+  /**
+   * Permission-aware Control Center admin search (Wave 3).
+   * Categories are decided from roles before any query; markets from seat ABAC; results capped and masked.
+   * Never accepts phone/national-id shaped queries; never returns clinical fields or encrypted contact blobs.
+   */
+  async adminSearch(u: AuthUser, qRaw: string, categoryRaw?: string) {
+    const normalized = normalizeAdminSearchQuery(qRaw);
+    if (!normalized.ok) throw badRequest(normalized.reason, 'Use a short alphanumeric query; never a phone or national id');
+    let category: AdminSearchCategory | 'all';
+    try {
+      category = assertAdminSearchCategory(u.roles, categoryRaw);
+    } catch (e) {
+      const err = e as { code?: string; allowed?: string[]; requested?: string };
+      throw forbidden(err.code ?? 'FORBIDDEN_SEARCH_CATEGORY', 'Category not permitted for this seat', {
+        allowed: err.allowed, requested: err.requested,
+      });
+    }
+    const allowedCats = adminSearchCategoriesForRoles(u.roles);
+    const markets = allowedMarketsForRoles(u.roles);
+    const ticketScope = ticketScopeFor(u.roles);
+    const run = (c: AdminSearchCategory) => category === 'all' || category === c;
+    const take = 8;
+    const q = normalized.q;
+    const results: Array<{ category: AdminSearchCategory; id: string; title: string; subtitle?: string; meta?: Record<string, string> }> = [];
+
+    if (run('reference') && allowedCats.includes('reference') && /^[A-Za-z0-9_-]{4,64}$/.test(q)) {
+      const card = await this.maskedReferenceCard(u, q);
+      if (card) {
+        results.push({
+          category: 'reference',
+          id: q,
+          title: String(card.kind ?? 'reference'),
+          subtitle: String(card.status ?? ''),
+          meta: Object.fromEntries(Object.entries(card).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, String(v)])),
+        });
+      }
+    }
+
+    if (run('partners') && allowedCats.includes('partners')) {
+      const rows = await this.prisma.partnerConnection.findMany({
+        where: {
+          market: { in: markets },
+          OR: [
+            { id: { contains: q, mode: 'insensitive' } },
+            { name: { contains: q, mode: 'insensitive' } },
+            { orgRef: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, name: true, kind: true, status: true, market: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'partners',
+          id: r.id,
+          title: r.name,
+          subtitle: `${r.kind} · ${r.status}`,
+          meta: { market: r.market, kind: r.kind, status: r.status },
+        });
+      }
+    }
+
+    if (run('leads') && allowedCats.includes('leads')) {
+      const rows = await this.prisma.lead.findMany({
+        where: {
+          market: { in: markets },
+          OR: [
+            { ref: { contains: q, mode: 'insensitive' } },
+            { id: { contains: q, mode: 'insensitive' } },
+            { legalName: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, ref: true, status: true, providerType: true, market: true, legalName: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        // legalName is an org/trade name on join requests — not a patient identifier.
+        results.push({
+          category: 'leads',
+          id: r.id,
+          title: r.ref,
+          subtitle: `${r.providerType} · ${r.status}`,
+          meta: { market: r.market, legalName: r.legalName.slice(0, 80), status: r.status },
+        });
+      }
+    }
+
+    if (run('tickets') && allowedCats.includes('tickets')) {
+      const rows = await this.prisma.controlCenterSupportTicket.findMany({
+        where: {
+          ...ticketScopeWhere(ticketScope),
+          OR: [
+            { id: { contains: q, mode: 'insensitive' } },
+            { subject: { contains: q, mode: 'insensitive' } },
+            { ref: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, subject: true, status: true, market: true, ref: true, priority: true, productScope: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'tickets',
+          id: r.id,
+          title: r.subject.slice(0, 120),
+          subtitle: `${r.status} · ${r.priority}`,
+          meta: { market: r.market, ...(r.ref ? { ref: r.ref } : {}), status: r.status },
+        });
+      }
+    }
+
+    if (run('staff') && allowedCats.includes('staff')) {
+      const brands: Brand[] = isControlCenterBreakGlass(u.roles)
+        ? ['kiorex', 'kiorly']
+        : u.roles.some((r) => r === 'business_super_admin' || r.startsWith('kiorly_'))
+          ? ['kiorly']
+          : ['kiorex'];
+      const rows = await this.prisma.internalStaffMember.findMany({
+        where: {
+          brand: { in: brands },
+          OR: [
+            { displayName: { contains: q, mode: 'insensitive' } },
+            { workEmail: { contains: q, mode: 'insensitive' } },
+            { id: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, displayName: true, workEmail: true, brand: true, department: true, status: true },
+        take,
+        orderBy: { displayName: 'asc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'staff',
+          id: r.id,
+          title: r.displayName,
+          subtitle: `${r.brand} · ${r.department} · ${r.status}`,
+          meta: { workEmail: r.workEmail, brand: r.brand, status: r.status },
+        });
+      }
+    }
+
+    await this.audit(u, 'internal.admin_search', null, {
+      qLen: q.length,
+      category,
+      allowedCats,
+      markets,
+      ticketProductScopes: ticketScope.productScopes,
+      resultCount: results.length,
+      // Never log the raw query when it might contain free text — only length + category.
+    });
+
+    return {
+      q,
+      category,
+      allowedCategories: allowedCats,
+      markets,
+      ticketProductScopes: ticketScope.productScopes,
+      // Cap total payload; never expose unrestricted totals (no facet counts).
+      results: results.slice(0, 24),
+      masked: true,
+    };
   }
 }

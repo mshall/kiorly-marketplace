@@ -64,6 +64,7 @@ const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/commissions/capabilities', 'caller\'s own commission capability flags; @Roles / allow-lists decide'],
   // Longest-prefix SHARED before admin/internal/control-center → GLOBAL
   ['admin/internal/control-center/audit-events', 'Audit Center search; scoped by product/country; allow-list redaction'],
+  ['admin/internal/control-center/admin-search', 'permission-aware admin search; categories gated by role; ticketScope ABAC; no PHI'],
 ];
 
 function barePath(routePath: string): string {
