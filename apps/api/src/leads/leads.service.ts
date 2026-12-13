@@ -30,7 +30,11 @@ let limiter: RateLimiter = new SlidingWindowLimiter();
 export const resetLeadSubmissionLimits = async () => { await limiter.reset(); };
 
 type Row = NonNullable<Awaited<ReturnType<PrismaService['lead']['findUnique']>>>;
-interface Filters { intent?: string; status?: string; type?: string; market?: string; mode?: string; from?: string; to?: string; q?: string; owner?: string; test?: string; duplicates?: string; sla?: string; page?: string; pageSize?: string }
+interface Filters {
+  intent?: string; status?: string; type?: string; market?: string; mode?: string; from?: string; to?: string; q?: string; owner?: string; test?: string; duplicates?: string; sla?: string; page?: string; pageSize?: string;
+  /** Server-derived allowed markets (Control Center resource ABAC). Empty ⇒ no rows. */
+  markets?: string[];
+}
 
 /** Plain text and licence numbers never reach a log line: only ids and counts. */
 @Injectable()
@@ -153,7 +157,9 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     const w: Record<string, unknown> = {};
     if (f.status) { if (!(LEAD_STATUSES as readonly string[]).includes(f.status)) throw badRequest('INVALID_STATUS', 'Unknown status'); w.status = f.status; }
     if (f.type) w.providerType = f.type;
-    if (f.market) w.market = f.market.toUpperCase();
+    // Resource ABAC: markets from roles are authoritative. Client `market` may only appear already intersected in `markets`.
+    if (f.markets) w.market = { in: f.markets.length ? f.markets : ['__none__'] };
+    else if (f.market) w.market = f.market.toUpperCase();
     if (f.intent) { if (!(LEAD_INTENTS as readonly string[]).includes(f.intent)) throw badRequest('INVALID_INTENT', 'Unknown intent'); w.intent = f.intent; }
     if (f.mode) { if (!['STANDALONE', 'CONNECTED'].includes(f.mode)) throw badRequest('INVALID_MODE', 'Unknown mode'); w.mode = f.mode; }
     if (f.owner) w.ownerSub = f.owner === 'none' ? null : f.owner;
@@ -173,6 +179,11 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async list(f: Filters) {
+    if (f.markets && !f.markets.length) {
+      const pageSize = Math.min(Math.max(parseInt(f.pageSize ?? '25', 10) || 25, 1), PAGE_MAX);
+      const page = Math.max(parseInt(f.page ?? '1', 10) || 1, 1);
+      return { total: 0, page, pageSize, items: [] };
+    }
     const where = this.where(f); const rc = await this.routing.current();
     const pageSize = Math.min(Math.max(parseInt(f.pageSize ?? '25', 10) || 25, 1), PAGE_MAX);
     const page = Math.max(parseInt(f.page ?? '1', 10) || 1, 1);
@@ -188,12 +199,13 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     return { total, page, pageSize, items: rows.map((r) => this.summary(r, rc)) };
   }
 
-  async summaryCounts(sub?: string) {
+  async summaryCounts(sub?: string, markets?: string[]) {
+    const marketWhere = markets ? { market: { in: markets.length ? markets : ['__none__'] } } : {};
     const [groups, newWeek, unassigned, tests] = await Promise.all([
-      this.prisma.lead.groupBy({ by: ['status'], where: { isTest: false }, _count: { _all: true } }),
-      this.prisma.lead.count({ where: { isTest: false, createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) } } }),
-      this.prisma.lead.count({ where: { isTest: false, ownerSub: null, status: { in: ['NEW', 'CONTACTED', 'QUALIFIED'] } } }),
-      this.prisma.lead.count({ where: { isTest: true } }),
+      this.prisma.lead.groupBy({ by: ['status'], where: { isTest: false, ...marketWhere }, _count: { _all: true } }),
+      this.prisma.lead.count({ where: { isTest: false, createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) }, ...marketWhere } }),
+      this.prisma.lead.count({ where: { isTest: false, ownerSub: null, status: { in: ['NEW', 'CONTACTED', 'QUALIFIED'] }, ...marketWhere } }),
+      this.prisma.lead.count({ where: { isTest: true, ...marketWhere } }),
     ]);
     const byStatus = Object.fromEntries(LEAD_STATUSES.map((s) => [s, groups.find((g) => g.status === s)?._count._all ?? 0]));
     return { byStatus, newLastSevenDays: newWeek, unassignedOpen: unassigned, testLeads: tests, reminders: await this.routing.counts(sub) };
@@ -201,8 +213,11 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
 
   private async row(id: string) { const r = await this.prisma.lead.findUnique({ where: { id } }); if (!r) throw notFound('LEAD_NOT_FOUND', 'Join request not found'); return r; }
 
-  async detail(u: AuthUser, id: string) {
+  async detail(u: AuthUser, id: string, markets?: string[]) {
     const r = await this.row(id);
+    if (markets) {
+      if (!markets.length || !markets.includes(r.market.toUpperCase())) throw notFound('LEAD_NOT_FOUND', 'Join request not found');
+    }
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'lead.viewed', resource: 'Lead', resourceId: id } }).catch(() => undefined);
     const events = await this.prisma.leadEvent.findMany({ where: { leadId: id }, orderBy: { createdAt: 'asc' }, take: 300 });
     const dupRoot = r.duplicateOfId ?? r.id;
@@ -304,6 +319,10 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async exportCsv(u: AuthUser, f: Filters) {
+    if (f.markets && !f.markets.length) {
+      await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'lead.exported', resource: 'Lead', metadata: { rows: 0, truncated: false, filters: { markets: [] } } as never } });
+      return { csv: toCsv(['reference'], []), rows: 0, truncated: false };
+    }
     const rows = await this.prisma.lead.findMany({ where: this.where(f) as never, orderBy: { createdAt: 'desc' }, take: MAX_EXPORT + 1 });
     const truncated = rows.length > MAX_EXPORT; const list = rows.slice(0, MAX_EXPORT);
     const headers = ['reference', 'created_at', 'status', 'intent', 'mode', 'provider_type', 'legal_name', 'trade_name', 'contact_name', 'contact_role', 'phone', 'email', 'market', 'governorate', 'city', 'branches', 'staff_count', 'specialties', 'services', 'current_software', 'facility_licence', 'professional_licence', 'commercial_register', 'tax_card', 'modules', 'go_live', 'language', 'contact_channel', 'contact_time', 'note', 'owner', 'tags', 'test', 'duplicate_of', 'answers'];

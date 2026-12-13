@@ -193,9 +193,24 @@ Marketplace PAM offboard path (`POST /api/v1/admin/internal/staff/:id/offboard`)
 
 Operators must still run Passport seat reassign / IdP revoke for Cognito refresh tokens. Marketplace revoke alone is not IdP-wide.
 
+## Resource-level + country/product scope filters (MP-P0-02)
+
+**BUILT / FIXTURE_TESTED** (additive helpers; does not edit JWT guard — see #139 for PAM).
+
+| Surface | Filter |
+|---|---|
+| `GET admin/bookings` (+ timeline) | Provider.market ∈ `allowedMarketsForRoles`; Marketplace product family only |
+| `GET admin/liquidity` | Provider + analytics market scope |
+| `GET admin/providers` | `Provider.market` ∈ allow-list; Business product family |
+| `GET admin/onboarding/partners` (+ get) | `PartnerConnection.market`; out-of-scope id → 404 |
+| `GET admin/leads` (+ summary / export / detail) | `Lead.market`; client `?market=` may only narrow |
+| Approvals inbox partner + lead counts | Same market allow-list; workspace product filter unchanged |
+
+Helpers: `apps/api/src/ops/control-center-resource-scope.ts` (`resolveResourceMarkets`, `marketScopeWhere`, `RESOURCE_PRODUCT` + `canAccessWorkspace`). Missing/invalid country ⇒ empty result (fail closed), never expands to all markets. Ticket row ABAC remains #136; country header always-on remains #138. Does **not** edit `jwt-auth.guard.ts` (#139).
 
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
 - Gate D / live Pay (Scenario F money path) — not flipped by Control Center.
 - Drive docs refresh when OAuth available.
+- Remaining aggregates (finance dashboards, growth list paths) may still need market filters beyond the P0 surfaces above.

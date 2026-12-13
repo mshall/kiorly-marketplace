@@ -2,6 +2,8 @@ import { Body, Controller, Get, Header, Headers, HttpCode, Param, Patch, Post, P
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, OpsOnly, Public, type AuthUser } from '../common/auth';
 import { ApiError } from '../common/errors';
+import { canAccessWorkspace } from '../auth/auth-public';
+import { RESOURCE_PRODUCT, resolveResourceMarkets } from '../ops/ops-public';
 import { LeadsService } from './leads.service';
 import { LeadOnboardingService } from './lead-onboarding.service';
 import { LeadRoutingService } from './lead-routing.service';
@@ -35,11 +37,23 @@ export class LeadsPublicController {
 export class LeadsAdminController {
   constructor(private readonly svc: LeadsService, private readonly routing: LeadRoutingService) {}
 
-  @Get() @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag' })
-  async list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { await this.svc.registerStaff(u); return this.svc.list(q); }
+  @Get() @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag. Market filter is intersected with caller allowedMarkets (never expands).' })
+  async list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
+    await this.svc.registerStaff(u);
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) return { total: 0, page: 1, pageSize: 25, items: [] };
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: q.market });
+    const { market: _ignored, ...rest } = q;
+    return this.svc.list({ ...rest, markets });
+  }
 
   @Get('summary') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: counts per status (test data excluded), new in the last 7 days, unassigned open requests, and the reminder counts (untouched NEW, reminder due, escalated, due on my own requests, no eligible owner)' })
-  async summary(@CurrentUser() u: AuthUser) { await this.svc.registerStaff(u); return this.svc.summaryCounts(u.sub); }
+  async summary(@CurrentUser() u: AuthUser) {
+    await this.svc.registerStaff(u);
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) {
+      return { byStatus: {}, newLastSevenDays: 0, unassignedOpen: 0, testLeads: 0, reminders: {} };
+    }
+    return this.svc.summaryCounts(u.sub, resolveResourceMarkets({ roles: u.roles }));
+  }
 
   @Get('routing') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: round-robin owner and reminder settings (version), the console users who could own requests and why one is not eligible, the state of the rotation' })
   routingSettings() { return this.routing.view(); }
@@ -58,7 +72,14 @@ export class LeadsAdminController {
 
   @Get('export.csv') @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Cache-Control', 'no-store') @ApiOkResponse({ description: 'UTF-8 CSV with a BOM, one row per request', content: { 'text/csv': { schema: { type: 'string' } } } }) @ApiOperation({ summary: 'OP: CSV export of the filtered requests (decrypted contact details, audited; max 5000 rows)' })
   async export(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>, @Res({ passthrough: true }) res: { setHeader(k: string, v: string): void }) {
-    const r = await this.svc.exportCsv(u, q);
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) {
+      res.setHeader('Content-Disposition', `attachment; filename="kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv"`);
+      res.setHeader('X-Export-Rows', '0'); res.setHeader('X-Export-Truncated', 'false');
+      return '';
+    }
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: q.market });
+    const { market: _ignored, ...rest } = q;
+    const r = await this.svc.exportCsv(u, { ...rest, markets });
     res.setHeader('Content-Disposition', `attachment; filename="kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv"`);
     res.setHeader('X-Export-Rows', String(r.rows)); res.setHeader('X-Export-Truncated', String(r.truncated));
     return r.csv;
@@ -68,7 +89,11 @@ export class LeadsAdminController {
   removeTest(@CurrentUser() u: AuthUser, @Body() b: { confirm?: boolean }) { superOnly(u); return this.svc.removeTestLeads(u, b?.confirm === true); }
 
   @Get(':id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: one request with decrypted contact details, trail and possible duplicates (the read is audited)' })
-  async detail(@CurrentUser() u: AuthUser, @Param('id') id: string) { await this.svc.registerStaff(u); return this.svc.detail(u, id); }
+  async detail(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    await this.svc.registerStaff(u);
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) return this.svc.detail(u, id, []);
+    return this.svc.detail(u, id, resolveResourceMarkets({ roles: u.roles }));
+  }
 
   @Patch(':id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: change status (allowed transitions only), lost reason, owner, tags; isTest is super admin only' })
   patch(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: { intent?: string; status?: string; lostReason?: string | null; ownerSub?: string | null; isTest?: boolean; addTags?: string[]; removeTags?: string[] }) { return this.svc.update(u, id, b ?? {}); }

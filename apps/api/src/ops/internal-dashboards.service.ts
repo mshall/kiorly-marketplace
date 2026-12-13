@@ -15,6 +15,7 @@ import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-
 import { allowedMarketsForRoles } from './control-center-p12';
 import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
 import { shouldRevokePreviousHolder } from './control-center-offboard-access';
+import { marketScopeWhere, resolveResourceMarkets } from './control-center-resource-scope';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -100,7 +101,10 @@ export class InternalDashboardsService {
    */
   async approvalsInbox(u: AuthUser) {
     const items: Array<{ id: string; label: string; to: string; count: number; workspace: ProductScope }> = [];
+    const markets = resolveResourceMarkets({ roles: u.roles });
+    const marketWhere = marketScopeWhere(markets);
     const push = (id: string, label: string, to: string, count: number, workspace: ProductScope) => {
+      // Product workspace filter: Marketplace seats never see Business-only inbox rows (and vice versa).
       if (!canAccessWorkspace(u.roles, workspace) && !isControlCenterBreakGlass(u.roles)) return;
       items.push({ id, label, to, count, workspace });
     };
@@ -109,7 +113,8 @@ export class InternalDashboardsService {
       push('flag-requests', 'Flag change requests', '/flags', n, 'global');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.partnerConnection.count({ where: { status: 'AWAITING_APPROVAL' } });
+      // Org registry counts are market-scoped (EG-only admin must not see SA awaiting rows).
+      const n = await this.prisma.partnerConnection.count({ where: { status: 'AWAITING_APPROVAL', ...marketWhere } });
       push('partner-approvals', 'Partner onboarding awaiting approval', '/partner-onboarding', n, 'business');
     } catch { /* source unavailable */ }
     try {
@@ -121,7 +126,7 @@ export class InternalDashboardsService {
       push('outbox-dead', 'Outbox dead letters', '/outbox', n, 'global');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.lead.count({ where: { status: 'NEW' } });
+      const n = await this.prisma.lead.count({ where: { status: 'NEW', ...marketWhere } });
       push('join-requests', 'New join requests', '/leads', n, 'business');
     } catch { /* source unavailable */ }
     try {
@@ -141,7 +146,7 @@ export class InternalDashboardsService {
           : 'global';
       push('support-tickets', 'Open support tickets', '/control-center/support', n, pushWs);
     } catch { /* source unavailable */ }
-    await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
+    await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0), markets });
     return {
       generatedAt: new Date().toISOString(),
       totalPending: items.reduce((a, x) => a + x.count, 0),
