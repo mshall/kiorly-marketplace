@@ -6,8 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { canAccessWorkspace } from '../auth/auth-public';
 import { allowedMarketsForPrincipal, resolveResourceMarkets } from './control-center-resource-scope';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
-import { isControlCenterBreakGlass } from './control-center-migration';
-import { assertNotSelfJitGrant, planJitRoles, simulateCommercial, type CommercialSimInput } from './control-center-p12';
+import { simulateCommercial, type CommercialSimInput } from './control-center-p12';
 import {
   assertTicketInScope,
   decideTicketAssignee,
@@ -343,58 +342,9 @@ export class ControlCenterP12Service {
     }
   }
 
-  async activeJitRoles(sub: string): Promise<string[]> {
-    const now = new Date();
-    const rows = await this.prisma.controlCenterJitGrant.findMany({
-      where: { granteeSub: sub, revokedAt: null, expiresAt: { gt: now } },
-      select: { grantedRoles: true },
-      take: 20,
-    });
-    return [...new Set(rows.flatMap((r) => r.grantedRoles))];
-  }
-
-  async listJit(u: AuthUser) {
-    if (!isControlCenterBreakGlass(u.roles)) throw forbidden('FORBIDDEN', 'Only platform owner / legacy super admin lists JIT grants');
-    const rows = await this.prisma.controlCenterJitGrant.findMany({ orderBy: { createdAt: 'desc' }, take: 50 });
-    return rows;
-  }
-
-  async grantJit(u: AuthUser, body: Record<string, unknown>) {
-    assertControlCenterCapability('elevation');
-    if (!isControlCenterBreakGlass(u.roles)) throw forbidden('FORBIDDEN', 'Only platform owner / legacy super admin grants JIT elevation');
-    const granteeSub = String(body?.granteeSub ?? '').trim();
-    if (!granteeSub) throw badRequest('GRANTEE_REQUIRED', 'granteeSub is required');
-    const self = assertNotSelfJitGrant(u.sub, granteeSub);
-    if (!self.ok) throw forbidden(self.code, self.message);
-    const rolesIn = Array.isArray(body?.roles) ? body.roles.map(String) : [];
-    const plan = planJitRoles(rolesIn);
-    if ('invalid' in plan) throw badRequest('ROLE_INVALID', 'JIT roles invalid', { invalid: plan.invalid });
-    const reason = String(body?.reason ?? '').trim();
-    if (reason.length < 3 || reason.length > 300) throw badRequest('REASON_REQUIRED', 'reason of 3 to 300 characters is required');
-    const ttl = Math.min(24 * 60, Math.max(5, Number(body?.ttlMinutes ?? 60) || 60));
-    const expiresAt = new Date(Date.now() + ttl * 60_000);
-    const row = await this.prisma.controlCenterJitGrant.create({
-      data: { granteeSub, grantedRoles: plan.roles, reason, grantedBy: u.sub, expiresAt },
-    });
-    await this.audit(u, 'internal.jit_granted', row.id, { granteeSub, roles: plan.roles, ttlMinutes: ttl });
-    return row;
-  }
-
-  async revokeJit(u: AuthUser, id: string, body: Record<string, unknown>) {
-    if (!isControlCenterBreakGlass(u.roles)) throw forbidden('FORBIDDEN', 'Only platform owner / legacy super admin revokes JIT');
-    const reason = String(body?.reason ?? '').trim();
-    if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'reason required');
-    const row = await this.prisma.controlCenterJitGrant.findUnique({ where: { id } });
-    if (!row) throw notFound('JIT_NOT_FOUND', 'Not found');
-    if (row.revokedAt) return row;
-    const out = await this.prisma.controlCenterJitGrant.update({
-      where: { id },
-      data: { revokedAt: new Date(), revokedBy: u.sub },
-    });
-    await this.audit(u, 'internal.jit_revoked', id, { granteeSub: row.granteeSub, reason });
-    return out;
-  }
-
+  // Direct-grant JIT writers (activeJitRoles / listJit / grantJit / revokeJit) removed — PAM path is
+  // ControlCenterJitService via internal-dashboards.controller (request → approve → activate → revoke).
+  // R-09: those methods minted ACTIVE grants with a 24h TTL and bypassed maker-checker.
 
   commercialSimulate(u: AuthUser, body: Record<string, unknown>) {
     // SIMULATED-only: does not require financialMutations (that switch freezes live writers only).

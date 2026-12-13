@@ -58,15 +58,14 @@ describe('Control Center P1/P2 helpers', () => {
     expect(assertJitSecondPerson('approver', 'maker', 'grantee').ok).toBe(true);
   });
 
-  it('JIT grant path: only break-glass may grant, and never to self', () => {
-    // Mirrors ControlCenterP12Service.grantJit without Nest/Prisma (permission helpers stay real).
+  it('JIT helpers: break-glass detection + never self-grant (PAM path uses these)', () => {
+    // Direct P12 grantJit writers removed — ControlCenterJitService owns minting after approve/activate.
     const owner = { sub: 'owner_1', roles: ['platform_owner'] };
     const support = { sub: 'agent_1', roles: ['support'] };
     expect(isControlCenterBreakGlass(owner.roles)).toBe(true);
     expect(isControlCenterBreakGlass(support.roles)).toBe(false);
     expect(assertNotSelfJitGrant(owner.sub, owner.sub).ok).toBe(false);
     expect(assertNotSelfJitGrant(owner.sub, 'agent_2').ok).toBe(true);
-    // Non-break-glass never reaches self-check in production (FORBIDDEN first); both denials still hold.
     expect(assertNotSelfJitGrant(support.sub, support.sub).ok).toBe(false);
   });
 

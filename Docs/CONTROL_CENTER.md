@@ -230,7 +230,7 @@ Helpers (extend, do not invent parallel infra):
 - Nest assert (`403 FEATURE_DISABLED`): `control-center-enablement-guard.ts`
 - **High-risk mutation inventory (CC-SUP-007):** `apps/api/src/ops/control-center-emergency-gates.ts` — one route-keyed table (`CONTROL_CENTER_EMERGENCY_GATES`) of gated routes + `CONTROL_CENTER_EMERGENCY_UNGATED` (high-risk routes deliberately left up, with reasons)
 - Boundary enforcement: `ControlCenterEmergencyGuard` (`control-center-emergency.guard.ts`), global `APP_GUARD` in `OpsModule`, runs after `JwtAuthGuard` + `FinanceScopeGuard`. A listed route whose switch is off answers `403 FEATURE_DISABLED` `{ key, capability, category, route }` before the handler runs, writes `internal.emergency_gate_refused` to `AuditLog` and logs `CONTROL_CENTER_EMERGENCY_REFUSED`. Fails closed without a user. Unlisted routes are untouched
-- Service-entry asserts kept as defence in depth: `control-center-p12.service.ts` (tickets, legacy `grantJit`, `commercial/apply`); `ControlCenterJitService` (request / approve / activate); `PlanPriceProposalService` (approve / reject)
+- Service-entry asserts kept as defence in depth: `control-center-p12.service.ts` (tickets, `commercial/apply`); `ControlCenterJitService` (request / approve / activate); `PlanPriceProposalService` (approve / reject)
 - Migration apply hook: `validateMigrationApplyRequest` (`control-center-migration.ts`) returns `FEATURE_DISABLED` while elevation is frozen (role migration is a privilege change; Passport stays the SoR and no marketplace apply route exists)
 - Path / action classifiers + Scenario J: `control-center-ao.ts` (read the same inventory)
 
