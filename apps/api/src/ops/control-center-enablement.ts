@@ -8,12 +8,15 @@
  * shell down — and without touching Gate-independent product paths (patient bookings, standalone
  * Business clinical ops, live Pay / Gate D):
  *
- * - CONTROL_CENTER_ADMIN_WRITES_ENABLED=false → refuse CC admin mutations (tickets, etc.)
- * - CONTROL_CENTER_ELEVATION_ENABLED=false → refuse new JIT request / approve / activate
- *   (reject / cancel / revoke stay allowed so open elevations can still be ended)
- * - CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false → refuse CC financial mutations
- *   (commercial simulate stays allowed — SIMULATED-only; plan proposal approve/reject
- *   are gated at service entry; catalogue/propose/withdraw stay up; Gate D untouched)
+ * - CONTROL_CENTER_ADMIN_WRITES_ENABLED=false → refuse CC admin writers, provider/org suspension,
+ *   migration apply, sensitive exports and high-risk bulk ops
+ * - CONTROL_CENTER_ELEVATION_ENABLED=false → refuse new JIT request / approve / activate and staff role grants
+ *   (reject / cancel / revoke / offboard stay allowed so open elevations can still be ended)
+ * - CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false → refuse pricing / commission publication, refunds,
+ *   settlement initiation and financial adjustments (commercial simulate stays allowed — SIMULATED-only;
+ *   propose / withdraw stay up; Gate D untouched)
+ *
+ * The route inventory lives in `control-center-emergency-gates.ts`; `ControlCenterEmergencyGuard` enforces it.
  *
  * This does NOT turn on live Pay, AI, or other launch-locked catalogue flags —
  * those stay gated by their own evidence rules.
