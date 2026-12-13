@@ -60,7 +60,7 @@ export default function IdentityProvidersPage() {
       <PageHeader title={t("identityProviders.title")} hint={t("identityProviders.hint")} />
       <nav className="flex flex-wrap gap-2 border-b pb-2" aria-label={t("identityProviders.tabsLabel")}>
         {TABS.map((tab) => {
-          const active = tab.end ? isOverview : pathname.startsWith(tab.to);
+          const active = 'end' in tab && tab.end ? isOverview : pathname.startsWith(tab.to);
           return (
             <Link
               key={tab.key}

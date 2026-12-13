@@ -36,12 +36,13 @@ import {
 import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
 import { CONTROL_CENTER_CAPABILITY_ENV } from './control-center-enablement';
 import { validateMigrationApplyRequest } from './control-center-migration';
+import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { InternalDashboardsController } from './internal-dashboards.controller';
 import { OpsController } from './ops.controller';
 import { OpsModule } from './ops.module';
 
 const CONTROLLERS = [
-  InternalDashboardsController, OpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
+  InternalDashboardsController, OpsController, IdpProviderOpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
   MarketplaceCommissionController, PayOpsController, PayFinanceController, PayControlPlaneController, RevenueAssuranceController, RewardsAdminController,
   IdentityController, PartnerOnboardingController, EmpiController, LeadsAdminController, OnboardingImportController, ProvidersController,
   ReliabilityOpsController, ControlPlaneController,
