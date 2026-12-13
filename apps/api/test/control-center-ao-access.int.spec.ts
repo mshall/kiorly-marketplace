@@ -151,7 +151,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
     });
   });
 
-  describe('Scenario I — Regional isolation (deployment market scope EG)', () => {
+  describe('Scenario I — Regional isolation (role-based country scope)', () => {
     it('I1: every internal role is refused SA at the guard; EG is answered (product supers stay out of Global CC routes even in EG)', async () => {
       for (const roles of [['platform_owner'], ['marketplace_super_admin'], ['business_super_admin'], ['ops_admin'], ['support'], ['finance']]) {
         const h = await staff(c, `i_${roles[0]}`, roles);
@@ -182,12 +182,22 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       expect(await c.prisma.auditLog.count({ where: { action: 'internal.support_ticket_created', actor: 'sup_1' } })).toBe(1);
     });
 
-    it('I3: the country scope is the deployment market list — adding SA to CONTROL_CENTER_MARKETS opens it for everyone (no per-principal country yet)', async () => {
+    it('I3: a deployment serving EG and SA still keeps Egypt seats in Egypt; only global governance sees SA; unsupported countries and conflicting headers fail closed', async () => {
       process.env.CONTROL_CENTER_MARKETS = 'EG,SA';
-      const ops = await staff(c, 'ops_eg', ['ops_admin']);
-      await get(`${V1}/admin/bookings`, { ...ops, 'X-Kiorex-Market': 'SA' }).expect(200);
-      const ae = await get(`${V1}/admin/bookings`, { ...ops, 'X-Kiorex-Market': 'AE' });
-      expect(code(ae)).toBe('FORBIDDEN_COUNTRY');
+      for (const roles of [['ops_admin'], ['support'], ['finance'], ['marketplace_super_admin']]) {
+        const h = await staff(c, `eg_${roles[0]}`, roles);
+        const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorex-Market': 'SA' });
+        expect({ roles, status: sa.status, code: code(sa) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_COUNTRY' });
+      }
+      const owner = await staff(c, 'owner_1', ['platform_owner']);
+      await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'SA' }).expect(200);
+      expect((await get(`${CC}/markets`, { ...owner, 'X-Kiorex-Market': 'SA' }).expect(200)).body.allowedMarkets).toEqual(['EG', 'SA']);
+      expect(code(await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'AE' }))).toBe('FORBIDDEN_COUNTRY');
+      const conflict = await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'EG', 'X-Kiorly-Market': 'SA' });
+      expect({ status: conflict.status, code: code(conflict) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
+      const sup = await staff(c, 'sup_1', ['support']);
+      expect(code(await c.http().post(`${CC}/support-tickets`).set(sup).send({ subject: 'Saudi issue', market: 'SA' }))).toBe('FORBIDDEN_COUNTRY');
+      expect(await c.prisma.controlCenterSupportTicket.count()).toBe(0);
     });
   });
 
@@ -226,7 +236,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
 
     it('M2: JIT elevation cannot mint clinical/patient roles, cannot self-elevate, and expires; product supers cannot grant', async () => {
       const owner = await staff(c, 'owner_1', ['platform_owner']);
-      const grant = (h: Auth, body: unknown) => c.http().post(`${CC}/jit`).set(h).send(body);
+      const grant = (h: Auth, body: object) => c.http().post(`${CC}/jit`).set(h).send(body);
       expect(code(await grant(owner, { granteeSub: 'ops_eg', roles: ['patient'], reason: 'scenario M' }))).toBe('ROLE_INVALID');
       expect(code(await grant(owner, { granteeSub: 'ops_eg', roles: ['doctor'], reason: 'scenario M' }))).toBe('ROLE_INVALID');
       expect(code(await grant(owner, { granteeSub: 'owner_1', roles: ['finance'], reason: 'scenario M' }))).toBe('SELF_JIT');

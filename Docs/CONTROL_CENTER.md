@@ -84,6 +84,30 @@ Codified founder scenarios A–O: `apps/api/src/ops/control-center-ao.ts` + unit
 
 `CONTROL_CENTER_ENABLED=false` now **enforces** kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up.
 
+### Real-API business acceptance (master prompt §38)
+
+The pure predicates above are the FIXTURE_TESTED layer. The business acceptance layer drives each scenario over HTTP through the full `AppModule` (guard, workspace and country ABAC, controllers, services) on a private per-run Postgres with synthetic tenants: `apps/api/test/control-center-ao-{access,product,money}.int.spec.ts`. Money runs only on the sandbox (`PSP_MODE=sandbox-fake`, synthetic orchestration adapter). The machine-readable map is `AO_API_EVIDENCE` in `control-center-ao.ts`, and a unit drift test checks that every referenced suite exists.
+
+| Scenario | Status | Real-API tests | Open gap |
+|---|---|---|---|
+| A Standalone Clinic | LOCAL_E2E_TESTED | access A1, A2 | — |
+| B Dual-product Pharmacy | PARTIAL | money B1/O2; `pharmacy.int.spec.ts` | one combined order→settlement walk-through |
+| C Marketplace suspension | LOCAL_E2E_TESTED | product C1, C2 | — |
+| D Scoped ops (EG) | PARTIAL | access D1–D3 | Marketplace `ops_admin` still **reads** Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports) |
+| E Pricing config | LOCAL_E2E_TESTED | money E1/N1; `plan-price-proposals.int.spec.ts` | — |
+| F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1 | live PSP refund **BLOCKED** on Gate D; refund executor is OpsOnly (finance-only seat reads, cannot execute); no `@StepUp` on the route |
+| G Executive view | LOCAL_E2E_TESTED | money G1 | — |
+| H Clinical data access | LOCAL_E2E_TESTED | access H1, H2 | no purpose-of-use route exists (denial is structural) |
+| I Regional isolation | LOCAL_E2E_TESTED | access I1–I3 | non-governance seats are Egypt-only until scoped country assignments exist |
+| J CC outage | LOCAL_E2E_TESTED | product J1 | — |
+| K Licence expiry | PARTIAL | `qualification/q-surgical.int.spec.ts` [S-010] | historical-transaction preservation not asserted |
+| L Multi-role admin | LOCAL_E2E_TESTED | access L1, L2 | — |
+| M Legacy migration | LOCAL_E2E_TESTED | access M1, M2 | — |
+| N Config rollback | PARTIAL | money E1/N1 | commercial-config rollback with confirmed historical terms not exercised |
+| O Provider data export | LOCAL_E2E_TESTED | money O1, B1/O2 | — |
+
+LOCAL_E2E_TESTED here means API-level: real HTTP and Postgres on a private local stack, not the ops SPA. GitHub Actions remains the CI of record.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
