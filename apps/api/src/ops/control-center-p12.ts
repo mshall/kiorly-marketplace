@@ -1,6 +1,10 @@
 /**
  * Control Center P1/P2 pure helpers (country ABAC shell, JIT elevation, commercial simulation).
  * Founder ask 12 Dec 2026: deliver P1 & P2 engineering depth without enabling live Pay/AI.
+ *
+ * P0 §7.1–7.2: when structured assignments exist, prefer `allowedMarketsForAssignments` from
+ * ops-public / auth `scoped-role-assignments` (product×vertical bound — no Cartesian seats).
+ * This file stays Nest-free so unit tests do not load auth-public's session façade.
  */
 
 export const PILOT_MARKETS = ['EG'] as const;
@@ -25,10 +29,12 @@ export function deploymentSupportedMarkets(env: NodeJS.ProcessEnv = process.env)
 }
 
 /**
- * Administrator-authorized markets for the token's roles.
+ * Administrator-authorized markets for the token's *flat* roles (legacy `kx_roles`).
  * - platform_owner / legacy super_admin → intersection with deployment-supported markets
  * - all other roles → EG only (pilot default; no Cartesian expansion from env)
- * Future: replace with per-assignment country scopes from Passport/workforce (never trust client headers).
+ *
+ * When Passport emits `kx_role_assignments`, callers must use `allowedMarketsForAssignments`
+ * (and product/vertical-bound `marketsForProductVertical`) instead of this flat union.
  */
 export function allowedMarketsForRoles(
   roles: readonly string[],
