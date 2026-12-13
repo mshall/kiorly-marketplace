@@ -118,7 +118,13 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/support-tickets')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/jit')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/me')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/internal/dashboards/operations')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/staff')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/access-reviews')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/support/lookup')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/bookings')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/providers')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/payments/refund')).toBe(false);
   });
 
   it('Scenario J finer switches do not classify product booking / non-decide Business plan paths', () => {

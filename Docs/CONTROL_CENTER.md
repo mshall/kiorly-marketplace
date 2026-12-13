@@ -238,7 +238,7 @@ Helpers (extend, do not invent parallel infra):
 
 | Switch | Env | Intended scope | What stays up |
 |---|---|---|---|
-| **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/control-center/*` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops. **Not widened** by CC-SUP-007 | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; non-CC admin modules |
+| **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/*` except `GET …/me` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops. Includes dashboards, staff, access-reviews, support lookup, legal seal, and `control-center/*`. **Not** product `admin/bookings` / `admin/providers` / Pay (those stay on the finer emergency capabilities). | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; marketplace ops modules outside `admin/internal` |
 | **Admin writes** | `CONTROL_CENTER_ADMIN_WRITES_ENABLED` | CC admin writers, provider/org suspension, migration apply, sensitive export generation/download, high-risk bulk ops (table below) | Reads / lists (other than the listed exports); shell nav; elevation revoke; commercial **simulate** |
 | **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New privilege grants: JIT request / approve / activate, legacy break-glass request, internal staff role grants (onboard / seat reassign), migration apply hook | JIT list + **reject / cancel / revoke**; staff **offboard** (ending access must stay possible); shell |
 | **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Pricing + commission publication, refund execution, settlement initiation, financial adjustments, `commercial/apply` stub (table below). Not Gate D / live PSP | `POST …/commercial-simulate` (SIMULATED only); plan / commission **propose / draft / withdraw** (maker steps); Pay control-plane kill switches; payment void; reconciliation imports; patient bookings; Gate D |
@@ -329,7 +329,7 @@ Not-yet-CC-governed beyond the table: standing break-glass **use** by `platform_
 **Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are enforced by `ControlCenterEmergencyGuard` + service asserts (not by expanding the shell path matcher).  
 **Legacy admin freeze** (flags/bookings/providers outside the CC prefix) remains a **founder** decision — expanding the shell kill to those routes would break Scenario J product independence.
 
-`CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up so the shell can show disabled.
+`CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/*` except `GET …/me` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops (`/control-center/*`, `/executive`, `/queues`, `/staff`, `/access-review`, `/support-lookup`); `me` stays up so the shell can show disabled. Product ops (`admin/bookings`, Pay, providers, flags) are not this switch.
 
 ### Real-API business acceptance (master prompt §38)
 
