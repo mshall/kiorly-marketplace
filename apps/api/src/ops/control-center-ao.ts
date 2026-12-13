@@ -6,7 +6,11 @@
  * when exercised against a running local stack (Playwright). Live Cognito / Gate D remain separate.
  */
 import { canAccessWorkspace, hasForbiddenScopeMix, ownsFlagProduct, rolesSatisfyNeed, workspaceForApiRoute, workspaceForOpsPath } from '../auth/auth-public';
-import { controlCenterEnabled, controlCenterEnablement } from './control-center-enablement';
+import {
+  controlCenterCapabilityEnabled,
+  controlCenterEnabled,
+  controlCenterEnablement,
+} from './control-center-enablement';
 import {
   CLINICAL_ADMIN_READ_KINDS,
   denyUnrestrictedClinicalAdminRead,
@@ -169,9 +173,28 @@ export function aoI_regionalIsolation(): boolean {
   return assertMarketAllowed(['EG'], 'SA').ok === false && assertMarketAllowed(['EG'], 'eg').ok === true;
 }
 
-/** Scenario J: kill switch can disable CC APIs without implying product API coupling (enablement is env-only). */
+/**
+ * Scenario J: emergency switches disable CC surfaces without coupling product APIs.
+ * Shell / admin-writes / elevation / financial-mutations are independent env flags;
+ * patient bookings and standalone Business clinical ops are never kill-switch paths.
+ */
 export function aoJ_killSwitchIndependent(env: NodeJS.ProcessEnv = { CONTROL_CENTER_ENABLED: 'false' }): boolean {
-  return controlCenterEnabled(env) === false && controlCenterEnabled({ CONTROL_CENTER_ENABLED: 'true' }) === true;
+  const shellOff = controlCenterEnabled(env) === false && controlCenterEnabled({ CONTROL_CENTER_ENABLED: 'true' }) === true;
+  const finerDefaultOn =
+    controlCenterCapabilityEnabled('adminWrites', {}) &&
+    controlCenterCapabilityEnabled('elevation', {}) &&
+    controlCenterCapabilityEnabled('financialMutations', {});
+  const finerOff =
+    !controlCenterCapabilityEnabled('adminWrites', { CONTROL_CENTER_ADMIN_WRITES_ENABLED: 'false' }) &&
+    !controlCenterCapabilityEnabled('elevation', { CONTROL_CENTER_ELEVATION_ENABLED: 'false' }) &&
+    !controlCenterCapabilityEnabled('financialMutations', { CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED: 'false' });
+  const productIndependent =
+    !isControlCenterKillSwitchPath('admin/bookings') &&
+    !isControlCenterAdminWriteAction('POST', 'admin/bookings') &&
+    !isControlCenterElevationAction('POST', 'admin/bookings') &&
+    !isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans') &&
+    controlCenterEnablement({}).excludes.some((x) => /patient bookings/i.test(x));
+  return shellOff && finerDefaultOn && finerOff && productIndependent;
 }
 
 /** Scenario K: JIT cannot mint arbitrary clinical roles (licence/credential workflows stay outside JIT allow-list). */
@@ -227,7 +250,7 @@ export function evaluateAllAo(): Record<AoLetter, boolean> {
   };
 }
 
-/** Paths that the CONTROL_CENTER_ENABLED kill switch gates on the API. `me` stays reachable. */
+/** Paths that the CONTROL_CENTER_ENABLED (shell) kill switch gates on the API. `me` stays reachable. */
 export function isControlCenterKillSwitchPath(routePath: string | undefined): boolean {
   if (!routePath) return false;
   const p = routePath.replace(/^\//, '');
@@ -236,4 +259,53 @@ export function isControlCenterKillSwitchPath(routePath: string | undefined): bo
     p.endsWith('admin/internal/control-center') ||
     p.includes('control-center/')
   );
+}
+
+function normalizeRoute(routePath: string | undefined): string {
+  return (routePath ?? '').replace(/^\//, '').replace(/\/+$/, '');
+}
+
+function isMutatingMethod(method: string | undefined): boolean {
+  const m = (method ?? '').toUpperCase();
+  return m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE';
+}
+
+/**
+ * CC admin-write actions (tickets and similar). Reads stay up when ADMIN_WRITES is off.
+ * Elevation and financial mutations have their own switches and are excluded here.
+ */
+export function isControlCenterAdminWriteAction(method: string | undefined, routePath: string | undefined): boolean {
+  if (!isMutatingMethod(method)) return false;
+  const p = normalizeRoute(routePath);
+  if (!isControlCenterKillSwitchPath(p)) return false;
+  if (isControlCenterElevationAction(method, p)) return false;
+  if (isControlCenterFinancialMutationAction(method, p)) return false;
+  // commercial-simulate is SIMULATED-only (no write) — not an admin-write freeze target.
+  if (p.includes('control-center/commercial-simulate')) return false;
+  return (
+    /control-center\/support-tickets(\/|$)/.test(p) ||
+    // future mutating CC admin surfaces under the programme prefix
+    (/control-center\//.test(p) && !/control-center\/(jit|markets|approvals-inbox|migration-preview|commercial-simulate)(\/|$)/.test(p))
+  );
+}
+
+/** New privileged elevation grants (JIT). Revoke stays available when elevation is frozen. */
+export function isControlCenterElevationAction(method: string | undefined, routePath: string | undefined): boolean {
+  if ((method ?? '').toUpperCase() !== 'POST') return false;
+  const p = normalizeRoute(routePath);
+  // grant: …/jit ; revoke: …/jit/:id/revoke must stay possible during freeze
+  if (/control-center\/jit\/[^/]+\/revoke$/.test(p)) return false;
+  return /control-center\/jit$/.test(p) || p.endsWith('control-center/jit');
+}
+
+/**
+ * Live CC financial mutations. Commercial simulate is intentionally excluded (SIMULATED, no ledger write).
+ * Patient bookings / Business clinical / Gate D Pay stay outside this classifier.
+ */
+export function isControlCenterFinancialMutationAction(method: string | undefined, routePath: string | undefined): boolean {
+  if (!isMutatingMethod(method)) return false;
+  const p = normalizeRoute(routePath);
+  if (p.includes('control-center/commercial-simulate')) return false;
+  // Reserved for live CC commercial/finance writers when shipped; none under control-center today.
+  return /control-center\/(commercial|finance|pricing)(\/|$)/.test(p) && !p.includes('simulate');
 }

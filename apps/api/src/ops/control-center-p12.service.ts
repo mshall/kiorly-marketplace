@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import { allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
 import {
@@ -73,6 +74,7 @@ export class ControlCenterP12Service {
   }
 
   async createTicket(u: AuthUser, body: Record<string, unknown>) {
+    assertControlCenterCapability('adminWrites');
     const scope = ticketScopeFor(u.roles);
     if (!scope.productScopes.length) {
       throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'No support-ticket product scope for this principal', { allowed: [] });
@@ -144,6 +146,7 @@ export class ControlCenterP12Service {
   }
 
   async patchTicket(u: AuthUser, id: string, body: Record<string, unknown>) {
+    assertControlCenterCapability('adminWrites');
     const scope = ticketScopeFor(u.roles);
     const row = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id } });
     // Out-of-scope → 404 (do not leak existence across product/country boundaries).
@@ -215,6 +218,7 @@ export class ControlCenterP12Service {
   }
 
   async grantJit(u: AuthUser, body: Record<string, unknown>) {
+    assertControlCenterCapability('elevation');
     if (!isControlCenterBreakGlass(u.roles)) throw forbidden('FORBIDDEN', 'Only platform owner / legacy super admin grants JIT elevation');
     const granteeSub = String(body?.granteeSub ?? '').trim();
     if (!granteeSub) throw badRequest('GRANTEE_REQUIRED', 'granteeSub is required');
@@ -250,6 +254,7 @@ export class ControlCenterP12Service {
 
 
   commercialSimulate(u: AuthUser, body: Record<string, unknown>) {
+    // SIMULATED-only: does not require financialMutations (that switch freezes live writers only).
     const out = simulateCommercial({
       currentMrrMinor: Number(body?.currentMrrMinor ?? 0),
       proposedMrrMinor: Number(body?.proposedMrrMinor ?? 0),
@@ -258,5 +263,13 @@ export class ControlCenterP12Service {
     });
     void this.audit(u, 'internal.commercial_simulate', null, out as unknown as Record<string, unknown>);
     return out;
+  }
+
+  /**
+   * Gate for live Control Center financial writers (plans/pricing/commission mutations under CC).
+   * Call before any non-simulate commercial write; commercialSimulate must not use this.
+   */
+  assertFinancialMutationsAllowed(): void {
+    assertControlCenterCapability('financialMutations');
   }
 }

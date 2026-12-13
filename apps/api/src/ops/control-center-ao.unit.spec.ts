@@ -20,6 +20,9 @@ import {
   aoN_simulateDoesNotMutate,
   aoO_exportRespectsMarketBoundary,
   evaluateAllAo,
+  isControlCenterAdminWriteAction,
+  isControlCenterElevationAction,
+  isControlCenterFinancialMutationAction,
   isControlCenterKillSwitchPath,
 } from './control-center-ao';
 
@@ -116,5 +119,12 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/jit')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/me')).toBe(false);
     expect(isControlCenterKillSwitchPath('admin/bookings')).toBe(false);
+  });
+
+  it('Scenario J finer switches do not classify product booking / Business plan paths', () => {
+    expect(aoJ_killSwitchIndependent({ CONTROL_CENTER_ENABLED: 'false' })).toBe(true);
+    expect(isControlCenterAdminWriteAction('POST', 'admin/bookings')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/bookings')).toBe(false);
+    expect(isControlCenterFinancialMutationAction('PATCH', 'admin/kiorly-plans')).toBe(false);
   });
 });
