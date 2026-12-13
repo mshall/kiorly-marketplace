@@ -1913,11 +1913,13 @@
     },
     "support": {
       "title": "Support tickets",
-      "hint": "Masked ops tickets only — never store patient names, phones or national ids. Optional ref links to support lookup.",
+      "hint": "Masked ops tickets only — never store patient names, phones or national ids. Optional ref links to support lookup. Lists are filtered by your product scope and authorized countries.",
       "loading": "Loading tickets…",
       "empty": "No support tickets yet.",
       "subject": "Subject",
       "ref": "Masked ref (optional)",
+      "productScope": "Product scope",
+      "freeTextWarn": "Do not paste phones, emails, national ids or clinical content into free text. Prefer masked refs and structured fields.",
       "create": "Create ticket",
       "resolve": "Resolve"
     },

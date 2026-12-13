@@ -9,7 +9,12 @@ const ARR = { schema: { type: 'array', items: { type: 'object', additionalProper
 /** Every internal role reaches `me` and its own dashboards (scoped roles through their allow-list, auth/internal-roles.ts); the service decides which dashboard. */
 const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin'];
 const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their allow-lists (deny by default)
-const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin'];
+/**
+ * Support tickets: every product's support seat reaches the routes; isolation is row ABAC on ticket.productScope + market (control-center-tickets.ts).
+ * SUPER_ADMIN_ROLES = platform_owner, legacy super_admin, marketplace_super_admin, business_super_admin. kiorly_support is listed for clarity;
+ * as a Kiorly role the guard decides it by its CC_SUPPORT allow-list.
+ */
+const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin', 'kiorly_support'];
 
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -55,13 +60,19 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 
-  @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets (no PHI)' })
-  listTickets(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.p12.listTickets(u, status); }
+  @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow)' })
+  listTickets(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('productScope') productScope?: string,
+  ) {
+    return this.p12.listTickets(u, status, productScope);
+  }
 
-  @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket' })
+  @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket with explicit productScope + market (scoped)' })
   createTicket(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.createTicket(u, body); }
 
-  @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note' })
+  @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note (out-of-scope → 404)' })
   patchTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.p12.patchTicket(u, id, body); }
 
   @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/jit') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list JIT break-glass elevations' })

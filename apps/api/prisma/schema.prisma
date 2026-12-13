@@ -5233,21 +5233,27 @@ model InternalAccessReview {
 
 /// Control Center P1: masked support tickets (no PHI / clinical 360). Optional `ref` links to support-lookup.
 model ControlCenterSupportTicket {
-  id          String    @id @default(cuid())
-  ref         String?
-  subject     String
-  status      String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
-  priority    String    @default("NORMAL") // LOW | NORMAL | HIGH
-  market      String    @default("EG")
-  assigneeSub String?
-  createdBy   String
-  note        String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  resolvedAt  DateTime?
+  id             String    @id @default(cuid())
+  ref            String?
+  subject        String
+  status         String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  priority       String    @default("NORMAL") // LOW | NORMAL | HIGH
+  market         String    @default("EG")
+  /// marketplace | business | global — authoritative product scope for list/read/mutate isolation.
+  /// The service always writes it; the default only covers rows from before scoping (global = break-glass only).
+  productScope   String    @default("global")
+  organizationId String?
+  tenantId       String?
+  assigneeSub    String?
+  createdBy      String
+  note           String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  resolvedAt     DateTime?
 
   @@index([status, updatedAt])
   @@index([market, status])
+  @@index([productScope, market, status])
 }
 
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.

@@ -4,6 +4,14 @@ import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import { allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
+import {
+  assertTicketInScope,
+  parseTicketProductScope,
+  supportTicketFreeTextWarnings,
+  ticketScopeFor,
+  ticketScopeWhere,
+  type TicketProductScope,
+} from './control-center-tickets';
 
 const TICKET_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
 const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
@@ -22,38 +30,134 @@ export class ControlCenterP12Service {
     return { allowedMarkets: allowedMarketsForRoles(u.roles), defaultMarket: 'EG', depth: 'P2-shell' as const };
   }
 
-  async listTickets(u: AuthUser, status?: string) {
-    const where: { status?: string } = {};
+  /**
+   * List support tickets scoped by the caller's product scopes + authorized markets.
+   * Status / productScope query params only narrow within that scope — never expand it.
+   */
+  async listTickets(u: AuthUser, status?: string, productScopeQ?: string) {
+    const scope = ticketScopeFor(u.roles);
+    const where: Record<string, unknown> = { ...ticketScopeWhere(scope) };
     if (status && TICKET_STATUSES.has(status)) where.status = status;
+    if (productScopeQ) {
+      const ps = parseTicketProductScope(productScopeQ, scope.productScopes);
+      if (!ps) throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'Product scope not allowed for this principal', {
+        productScope: productScopeQ,
+        allowed: scope.productScopes,
+      });
+      where.productScope = ps;
+    }
     const rows = await this.prisma.controlCenterSupportTicket.findMany({
-      where, orderBy: { updatedAt: 'desc' }, take: 50,
+      where,
+      orderBy: { updatedAt: 'desc' },
+      take: 50,
     });
-    await this.audit(u, 'internal.support_tickets_listed', null, { count: rows.length, status: status ?? null });
+    await this.audit(u, 'internal.support_tickets_listed', null, {
+      count: rows.length,
+      status: status ?? null,
+      productScope: productScopeQ ?? null,
+      productScopes: scope.productScopes,
+      markets: scope.markets,
+    });
     return rows;
   }
 
+  /** Open/in-progress count for approvals inbox — same scope as listTickets. */
+  async countOpenTickets(u: AuthUser): Promise<number> {
+    const scope = ticketScopeFor(u.roles);
+    return this.prisma.controlCenterSupportTicket.count({
+      where: {
+        ...ticketScopeWhere(scope),
+        status: { in: ['OPEN', 'IN_PROGRESS'] },
+      },
+    });
+  }
+
   async createTicket(u: AuthUser, body: Record<string, unknown>) {
+    const scope = ticketScopeFor(u.roles);
+    if (!scope.productScopes.length) {
+      throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'No support-ticket product scope for this principal', { allowed: [] });
+    }
     const subject = String(body?.subject ?? '').trim().slice(0, 200);
     if (subject.length < 3) throw badRequest('SUBJECT_REQUIRED', 'subject of at least 3 characters is required');
     const priority = String(body?.priority ?? 'NORMAL').toUpperCase();
     if (!TICKET_PRIORITIES.has(priority)) throw badRequest('PRIORITY_INVALID', 'priority must be LOW, NORMAL or HIGH');
-    const markets = allowedMarketsForRoles(u.roles);
     const market = String(body?.market ?? 'EG').toUpperCase();
-    if (!markets.includes(market)) throw forbidden('FORBIDDEN_COUNTRY', 'Market not allowed for this principal', { market, allowed: markets });
+    if (!scope.markets.includes(market)) {
+      throw forbidden('FORBIDDEN_COUNTRY', 'Market not allowed for this principal', { market, allowed: scope.markets });
+    }
+    let productScope: TicketProductScope;
+    if (body?.productScope !== undefined && body?.productScope !== null && String(body.productScope).trim() !== '') {
+      const parsed = parseTicketProductScope(body.productScope, scope.productScopes);
+      if (!parsed) {
+        throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'Product scope not allowed for this principal', {
+          productScope: body.productScope,
+          allowed: scope.productScopes,
+        });
+      }
+      productScope = parsed;
+    } else if (scope.productScopes.length === 1) {
+      productScope = scope.productScopes[0]!;
+    } else {
+      throw badRequest('PRODUCT_SCOPE_REQUIRED', 'productScope is required when the principal holds more than one product scope', {
+        allowed: scope.productScopes,
+      });
+    }
     const refRaw = typeof body?.ref === 'string' ? body.ref.trim() : '';
     const ref = refRaw || null;
     if (ref && !/^[A-Za-z0-9_-]{4,64}$/.test(ref)) throw badRequest('REF_INVALID', 'ref must be a masked lookup reference');
     const note = body?.note != null ? String(body.note).slice(0, 1000) : null;
+    const organizationId =
+      typeof body?.organizationId === 'string' && body.organizationId.trim()
+        ? body.organizationId.trim().slice(0, 64)
+        : null;
+    const tenantId =
+      typeof body?.tenantId === 'string' && body.tenantId.trim()
+        ? body.tenantId.trim().slice(0, 64)
+        : null;
+    if (tenantId && productScope !== 'business') {
+      throw badRequest('TENANT_SCOPE', 'tenantId is only valid for business productScope tickets');
+    }
+    const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);
     const row = await this.prisma.controlCenterSupportTicket.create({
-      data: { subject, ref, priority, market, createdBy: u.sub, note },
+      data: {
+        subject,
+        ref,
+        priority,
+        market,
+        productScope,
+        organizationId,
+        tenantId,
+        createdBy: u.sub,
+        note,
+      },
     });
-    await this.audit(u, 'internal.support_ticket_created', row.id, { market, priority, ref });
-    return row;
+    await this.audit(u, 'internal.support_ticket_created', row.id, {
+      market,
+      productScope,
+      priority,
+      ref,
+      organizationId,
+      tenantId,
+      freeTextWarnings,
+    });
+    return { ...row, freeTextWarnings };
   }
 
   async patchTicket(u: AuthUser, id: string, body: Record<string, unknown>) {
+    const scope = ticketScopeFor(u.roles);
     const row = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id } });
-    if (!row) throw notFound('TICKET_NOT_FOUND', 'Not found');
+    // Out-of-scope → 404 (do not leak existence across product/country boundaries).
+    if (!row || !assertTicketInScope(scope, row)) {
+      await this.audit(u, 'internal.support_ticket_denied', id.slice(0, 64), {
+        productScopes: scope.productScopes,
+        markets: scope.markets,
+      });
+      throw notFound('TICKET_NOT_FOUND', 'Not found');
+    }
+    // Ownership fields are immutable after create (prevents scope expansion via patch).
+    if (body?.productScope !== undefined || body?.market !== undefined || body?.organizationId !== undefined || body?.tenantId !== undefined) {
+      throw badRequest('SCOPE_IMMUTABLE', 'productScope, market, organizationId and tenantId cannot be changed after create');
+    }
     const data: { status?: string; note?: string | null; assigneeSub?: string | null; resolvedAt?: Date | null } = {};
     if (body?.status !== undefined) {
       const status = String(body.status).toUpperCase();
@@ -61,13 +165,37 @@ export class ControlCenterP12Service {
       data.status = status;
       data.resolvedAt = status === 'RESOLVED' || status === 'CLOSED' ? new Date() : null;
     }
-    if (body?.note !== undefined) data.note = body.note == null ? null : String(body.note).slice(0, 1000);
+    let freeTextWarnings: string[] = [];
+    if (body?.note !== undefined) {
+      data.note = body.note == null ? null : String(body.note).slice(0, 1000);
+      freeTextWarnings = supportTicketFreeTextWarnings(row.subject, data.note);
+    }
     if (body?.assigneeSub !== undefined) {
-      data.assigneeSub = body.assigneeSub == null ? null : String(body.assigneeSub).trim() || null;
+      data.assigneeSub = body.assigneeSub == null ? null : String(body.assigneeSub).trim().slice(0, 128) || null;
+      if (data.assigneeSub) await this.assertAssigneeInScope(u, row, data.assigneeSub);
     }
     const out = await this.prisma.controlCenterSupportTicket.update({ where: { id }, data });
-    await this.audit(u, 'internal.support_ticket_updated', id, { status: out.status });
-    return out;
+    await this.audit(u, 'internal.support_ticket_updated', id, {
+      status: out.status,
+      productScope: out.productScope,
+      market: out.market,
+      freeTextWarnings,
+    });
+    return { ...out, freeTextWarnings };
+  }
+
+  /** The assignee's roles come from the staff directory / signed-in contacts (DB), never from the request. */
+  private async assertAssigneeInScope(u: AuthUser, row: { productScope: string; market: string }, assigneeSub: string): Promise<void> {
+    if (assigneeSub === u.sub) return;
+    const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: assigneeSub, status: 'ACTIVE' }, select: { roles: true } });
+    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub: assigneeSub }, select: { roles: true } });
+    const roles = staff?.roles ?? contact?.roles ?? [];
+    if (!roles.length || !assertTicketInScope(ticketScopeFor(roles), row)) {
+      throw badRequest('ASSIGNEE_OUT_OF_SCOPE', 'The assignee does not hold a support role for this product and country', {
+        productScope: row.productScope,
+        market: row.market,
+      });
+    }
   }
 
   async activeJitRoles(sub: string): Promise<string[]> {

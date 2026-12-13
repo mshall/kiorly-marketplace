@@ -58,14 +58,14 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 
 | Item | Evidence |
 |---|---|
-| Masked support tickets | Prisma `ControlCenterSupportTicket`; `GET/POST/PATCH admin/internal/control-center/support-tickets`; ops `/control-center/support`; no PHI fields |
+| Masked support tickets | Prisma `ControlCenterSupportTicket` (+ `productScope` / `organizationId` / `tenantId`); list/create/patch filter by role-derived product + country scope (`control-center-tickets.ts`); route class SHARED with row ABAC; free-text warnings; ops `/control-center/support` |
 | JIT break-glass elevation | Prisma `ControlCenterJitGrant`; grant/list/revoke (step-up); JWT merges active grants into effective roles |
 | Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
 
-Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`. Migration: `20270921000000_control_center_p12` (additive).
+Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
 ## Founder holders (APPLIED in Passport seed)
 

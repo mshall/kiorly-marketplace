@@ -53,6 +53,10 @@ const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/feature-flags', 'flagOwner console'],
   ['admin/internal/me', 'shell bootstrap for every Control Center seat'],
   ['admin/internal/dashboards', 'shell dashboard catalogue; filtered by role allow-lists'],
+  // Support desk is cross-product; row-level productScope + market filters enforce isolation (control-center-tickets.ts).
+  ['admin/internal/control-center/support-tickets', 'support tickets: SHARED shell; productScope+market ABAC on each row'],
+  // Masked ref lookup is used by marketplace support and Business kiorly_support (allow-list); never PHI.
+  ['admin/internal/support/lookup', 'masked support lookup; product family via roles/allow-list; no PHI'],
 ];
 
 function barePath(routePath: string): string {

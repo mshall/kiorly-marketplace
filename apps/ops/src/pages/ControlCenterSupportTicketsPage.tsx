@@ -7,29 +7,67 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 
 type Ticket = {
-  id: string; subject: string; status: string; priority: string; market: string;
-  ref?: string | null; note?: string | null; updatedAt: string;
+  id: string;
+  subject: string;
+  status: string;
+  priority: string;
+  market: string;
+  productScope?: string;
+  organizationId?: string | null;
+  tenantId?: string | null;
+  ref?: string | null;
+  note?: string | null;
+  updatedAt: string;
+  freeTextWarnings?: string[];
 };
+
+type MeShell = { productScopes?: string[]; ticketProductScopes?: string[] };
 
 export default function ControlCenterSupportTicketsPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [subject, setSubject] = useState("");
   const [ref, setRef] = useState("");
+  const [productScope, setProductScope] = useState("");
+  const me = useQuery({
+    queryKey: ["cc-me-shell"],
+    queryFn: () => rawApi<MeShell>("GET", "/admin/internal/me"),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const allowedScopes = me.data?.ticketProductScopes?.length
+    ? me.data.ticketProductScopes
+    : me.data?.productScopes?.length
+      ? me.data.productScopes
+      : ["marketplace"];
+  const effectiveScope = productScope || (allowedScopes.length === 1 ? allowedScopes[0]! : "");
   const q = useQuery({
     queryKey: ["cc-support-tickets"],
     queryFn: () => rawApi<Ticket[]>("GET", "/admin/internal/control-center/support-tickets"),
     retry: false,
   });
   const create = useMutation({
-    mutationFn: () => rawApi("POST", "/admin/internal/control-center/support-tickets", { subject, ref: ref || undefined }),
-    onSuccess: () => { setSubject(""); setRef(""); void qc.invalidateQueries({ queryKey: ["cc-support-tickets"] }); },
+    mutationFn: () =>
+      rawApi("POST", "/admin/internal/control-center/support-tickets", {
+        subject,
+        ref: ref || undefined,
+        productScope: effectiveScope || undefined,
+      }),
+    onSuccess: () => {
+      setSubject("");
+      setRef("");
+      void qc.invalidateQueries({ queryKey: ["cc-support-tickets"] });
+    },
   });
   const patch = useMutation({
-    mutationFn: (p: { id: string; status: string }) => rawApi("PATCH", `/admin/internal/control-center/support-tickets/${p.id}`, { status: p.status }),
+    mutationFn: (p: { id: string; status: string }) =>
+      rawApi("PATCH", `/admin/internal/control-center/support-tickets/${p.id}`, { status: p.status }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["cc-support-tickets"] }),
   });
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); if (subject.trim().length >= 3) create.mutate(); };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (subject.trim().length >= 3 && effectiveScope) create.mutate();
+  };
 
   if (q.isLoading) return <LoadingState label={t("controlCenter.support.loading")} />;
   if (q.error) return <ErrorState error={q.error as Error} onRetry={() => void q.refetch()} />;
@@ -37,19 +75,70 @@ export default function ControlCenterSupportTicketsPage() {
   return (
     <div className="space-y-4" data-testid="cc-support-page">
       <PageHeader title={t("controlCenter.support.title")} hint={t("controlCenter.support.hint")} />
+      <p className="text-xs text-muted-foreground" data-testid="cc-support-phi-warn">
+        {t("controlCenter.support.freeTextWarn")}
+      </p>
       <form className="flex flex-wrap gap-2" onSubmit={onSubmit}>
-        <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t("controlCenter.support.subject")} className="min-h-11 min-w-[16rem] flex-1 rounded-lg border bg-background px-3 text-sm" data-testid="cc-support-subject" />
-        <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={t("controlCenter.support.ref")} className="min-h-11 w-48 rounded-lg border bg-background px-3 text-sm" data-testid="cc-support-ref" />
-        <Button type="submit" disabled={create.isPending || subject.trim().length < 3} data-testid="cc-support-create">{t("controlCenter.support.create")}</Button>
+        <input
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder={t("controlCenter.support.subject")}
+          className="min-h-11 min-w-[16rem] flex-1 rounded-lg border bg-background px-3 text-sm"
+          data-testid="cc-support-subject"
+        />
+        <input
+          value={ref}
+          onChange={(e) => setRef(e.target.value)}
+          placeholder={t("controlCenter.support.ref")}
+          className="min-h-11 w-48 rounded-lg border bg-background px-3 text-sm"
+          data-testid="cc-support-ref"
+        />
+        <select
+          value={effectiveScope}
+          onChange={(e) => setProductScope(e.target.value)}
+          className="min-h-11 rounded-lg border bg-background px-3 text-sm"
+          data-testid="cc-support-product-scope"
+          disabled={allowedScopes.length === 1}
+        >
+          {allowedScopes.length > 1 ? (
+            <option value="">{t("controlCenter.support.productScope")}</option>
+          ) : null}
+          {allowedScopes.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <Button
+          type="submit"
+          disabled={create.isPending || subject.trim().length < 3 || !effectiveScope}
+          data-testid="cc-support-create"
+        >
+          {t("controlCenter.support.create")}
+        </Button>
       </form>
+      {create.data && Array.isArray((create.data as Ticket).freeTextWarnings) && (create.data as Ticket).freeTextWarnings!.length > 0 ? (
+        <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="cc-support-create-warnings">
+          {(create.data as Ticket).freeTextWarnings!.join(" · ")}
+        </p>
+      ) : null}
       <ul className="divide-y rounded-xl border">
         {(q.data ?? []).map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm" data-testid={`cc-support-row-${row.id}`}>
             <span className="font-medium">{row.subject}</span>
-            <span className="text-muted-foreground">{row.status} · {row.priority} · {row.market}</span>
+            <span className="text-muted-foreground">
+              {row.status} · {row.priority} · {row.market} · {row.productScope ?? "—"}
+            </span>
             {row.ref ? <span className="text-xs text-muted-foreground">ref {row.ref}</span> : null}
             {row.status === "OPEN" || row.status === "IN_PROGRESS" ? (
-              <Button size="sm" variant="outline" className="ms-auto" onClick={() => patch.mutate({ id: row.id, status: "RESOLVED" })}>{t("controlCenter.support.resolve")}</Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="ms-auto"
+                onClick={() => patch.mutate({ id: row.id, status: "RESOLVED" })}
+              >
+                {t("controlCenter.support.resolve")}
+              </Button>
             ) : null}
           </li>
         ))}
