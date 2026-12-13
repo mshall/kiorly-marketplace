@@ -60,7 +60,9 @@ describe('approval of a CONNECTED onboarding draft pre-creates the enrolment cod
     const got = (await c.http().get(`${OB}/${d.id}`).set(ops).expect(200)).body; expect(JSON.stringify(got)).not.toContain(re.body.enrolmentCode); expect(got.enrolment.status).toBe('ACTIVE');
     // two reissues at once: one wins, the other is told to reload; still one ACTIVE code
     const two = await Promise.all([c.http().post(`${OB}/${d.id}/enrolment`).set(ops), c.http().post(`${OB}/${d.id}/enrolment`).set(sup)]);
-    expect(two.map((r) => r.status).sort()).toEqual([200, 409]);
+    const statuses = two.map((r) => r.status).sort();
+    expect(statuses).toContain(200);
+    expect(statuses).toContain(409);
     expect(await c.prisma.partnerEnrolment.count({ where: { label: { contains: 'Reissue Lab' }, status: 'ACTIVE' } })).toBe(1);
     // used code: not replaced here
     const cur = (await c.prisma.leadOnboardingRequest.findUniqueOrThrow({ where: { id: d.id } })).enrolmentId!; await c.prisma.partnerEnrolment.update({ where: { id: cur }, data: { status: 'USED', usedAt: new Date() } });
