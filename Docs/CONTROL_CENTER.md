@@ -29,6 +29,21 @@
 - **Effective access explainability (§35):** `GET admin/internal/me` → `effectivePermissions.explanation` attributes each workspace/dashboard/step-up to the granting role(s), and flags when `NX-CC-LEGACY-BROAD-WORKSPACE` is the only reason for cross-workspace access (no Cartesian product narrative).
 - Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`).
 
+## Assignment-scoped authorization (P0 §7.1–7.2) — BUILT / FIXTURE_TESTED
+
+Multiple role assignments are evaluated as **atomic** (role + product + country + vertical [+ org/tenant/resource]) tuples. A request is allowed only when **one** assignment covers every dimension present in the context. Independently scoped seats must **not** form a Cartesian product (e.g. Marketplace Ops×EG×Pharmacy + Business Finance×AE×Clinic must not grant Marketplace Finance EG, Business Ops AE, Marketplace Ops AE, Business Finance EG, Pharmacy in AE, or Clinic in EG).
+
+| Piece | Location | Notes |
+|---|---|---|
+| Evaluator | `apps/api/src/auth/scoped-role-assignments.ts` | `evaluateAssignmentAccess`, `marketsForProductVertical`, `rolesInContext` |
+| Façade | `auth-public.ts` (+ `ops-public` re-exports) | Guard/services import façades only |
+| Claim seam | optional Passport `kx_role_assignments` | Falls back to synthesizing one EG/`*` assignment per flat `kx_roles` entry |
+| JIT seam | `assignmentFromJitScope` | Maps #139 PAM scope `{product,market,vertical,orgId}` into an assignment |
+| Markets | `allowedMarketsForAssignments` (+ `allowedMarketsForAssignmentsEnv` on ops-public) | Product/vertical-bound; stacks with #157 resource ABAC |
+| Tests | `scoped-role-assignments.unit.spec.ts` | Founder §7.2 denial matrix |
+
+`jwt-auth.guard.ts` is **not** modified here (owned by Wave-1 #139/#141). Wire the evaluator at the guard/service call sites after that merge chain lands.
+
 ## Hosts
 
 Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). Host edition only sets the default workspace. Preferred long-term entry: `admin.kiorly.com`.

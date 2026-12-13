@@ -1,4 +1,10 @@
-export { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, shouldEnforceCountryScope } from './control-center-p12';
+export {
+  allowedMarketsForRoles,
+  assertMarketAllowed,
+  conflictingMarketHeaders,
+  deploymentSupportedMarkets,
+  shouldEnforceCountryScope,
+} from './control-center-p12';
 export {
   RESOURCE_PRODUCT,
   SCOPE_NONE,
@@ -35,3 +41,34 @@ export type {
 export { controlCenterEnabled } from './control-center-enablement';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
 export { jitActiveGrantQuery, resolveActiveJitRoles } from './control-center-jit';
+
+/**
+ * Assignment-scoped evaluators (P0 §7.1–7.2). Authority lives in auth; ops re-exports for
+ * services that already depend on ops-public. Prefer product/vertical-bound market helpers.
+ */
+export {
+  allowedMarketsForAssignments,
+  assignmentAllows,
+  assignmentFromJitScope,
+  evaluateAssignmentAccess,
+  marketsForProductVertical,
+  resolveRoleAssignments,
+} from '../auth/auth-public';
+export type { RoleAssignment, AssignmentEvalContext } from '../auth/auth-public';
+
+import { allowedMarketsForAssignments as assignmentMarkets } from '../auth/auth-public';
+import type { RoleAssignment } from '../auth/auth-public';
+import { deploymentSupportedMarkets } from './control-center-p12';
+
+/** Env-aware wrapper: intersects assignment markets with CONTROL_CENTER_MARKETS. */
+export function allowedMarketsForAssignmentsEnv(
+  assignments: readonly RoleAssignment[],
+  opts: { product?: string; vertical?: string | null; env?: NodeJS.ProcessEnv; now?: Date } = {},
+): string[] {
+  return assignmentMarkets(assignments, {
+    product: opts.product,
+    vertical: opts.vertical,
+    deploymentMarkets: deploymentSupportedMarkets(opts.env),
+    now: opts.now,
+  });
+}

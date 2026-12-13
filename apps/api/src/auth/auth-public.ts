@@ -12,3 +12,28 @@ export { explainEffectiveAccess } from './explain-effective-access';
 export type { EffectiveAccessExplanation, WorkspaceGrant } from './explain-effective-access';
 export { workspaceForApiRoute, workspaceForOpsPath } from './control-center-workspaces';
 export type { Brand, DashboardKey, InternalRole, FlagConsole, ProductScope } from './internal-roles';
+/** P0 §7.1–7.2 assignment-scoped evaluation (no product×country×vertical Cartesian expansion). */
+export {
+  CONTROL_CENTER_VERTICALS,
+  SCOPE_WILDCARD,
+  allowedMarketsForAssignments,
+  assignmentAllows,
+  assignmentFromJitScope,
+  assignmentsFromLegacyRoles,
+  evaluateAssignmentAccess,
+  isAssignmentEffective,
+  marketsForProductVertical,
+  marketsFromAnyAssignment,
+  parseRoleAssignmentClaims,
+  resolveRoleAssignments,
+  rolesFromAssignments,
+  rolesInContext,
+  unauthorizedCartesianMixes,
+} from './scoped-role-assignments';
+export type {
+  AssignmentEvalContext,
+  AssignmentEvalResult,
+  AssignmentStatus,
+  ControlCenterVertical,
+  RoleAssignment,
+} from './scoped-role-assignments';
