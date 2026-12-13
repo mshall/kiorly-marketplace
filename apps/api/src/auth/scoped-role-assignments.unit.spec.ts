@@ -172,4 +172,60 @@ describe('scoped role assignments (P0 §7.1–7.2)', () => {
       role: 'ops_admin', product: 'marketplace', country: 'EG', vertical: 'pharmacy',
     })).toBe(false);
   });
+
+  it('SEC-01: vertical-restricted seats deny when the client omits vertical', () => {
+    expect(evaluateAssignmentAccess(FOUNDER_EXAMPLE, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG',
+    })).toMatchObject({ allowed: false, reason: 'VERTICAL_REQUIRED' });
+    // Explicit vertical still matches the atomic seat.
+    expect(assignmentAllows(FOUNDER_EXAMPLE, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG', vertical: 'pharmacy',
+    })).toBe(true);
+    // Opt-out for coarse probes that intentionally ignore vertical.
+    expect(assignmentAllows(FOUNDER_EXAMPLE, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG', enforceVerticalRestriction: false,
+    })).toBe(true);
+  });
+
+  it('SEC-01: legalEntity / facility / branch / resourceType stay on the same atomic seat', () => {
+    const seats: RoleAssignment[] = [
+      {
+        role: 'ops_admin',
+        productScope: 'marketplace',
+        countries: ['EG'],
+        verticals: ['pharmacy'],
+        legalEntities: ['le_eg'],
+        facilities: ['fac_a'],
+        branches: ['br_1'],
+        resourceTypes: ['booking'],
+        status: 'ACTIVE',
+        source: 'claim',
+      },
+      {
+        role: 'kiorly_finance',
+        productScope: 'business',
+        countries: ['AE'],
+        verticals: ['clinic'],
+        legalEntities: ['le_ae'],
+        facilities: ['fac_b'],
+        branches: ['br_2'],
+        resourceTypes: ['invoice'],
+        status: 'ACTIVE',
+        source: 'claim',
+      },
+    ];
+    expect(assignmentAllows(seats, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG', vertical: 'pharmacy',
+      legalEntity: 'le_eg', facility: 'fac_a', branch: 'br_1', resourceType: 'booking',
+    })).toBe(true);
+    // Cross-seat facility / legalEntity mixes fail (no Cartesian).
+    expect(assignmentAllows(seats, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG', vertical: 'pharmacy',
+      legalEntity: 'le_ae', facility: 'fac_a',
+    })).toBe(false);
+    expect(assignmentAllows(seats, {
+      role: 'ops_admin', product: 'marketplace', country: 'EG', vertical: 'pharmacy',
+      facility: 'fac_b',
+    })).toBe(false);
+  });
 });

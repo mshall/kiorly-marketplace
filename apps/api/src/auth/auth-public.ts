@@ -41,6 +41,19 @@ export type {
   AssignmentStatus,
   ControlCenterVertical,
   RoleAssignment,
+  AbacActionContext,
+  AbacDecision,
+  ScopeDimension,
+  SessionObligation,
+} from './assignments-public';
+export {
+  ALL_ABAC_DIMENSIONS,
+  QUERY_SCOPE_DIMENSIONS,
+  OBLIGATION_DIMENSIONS,
+  assertDimensionCatalogIntegrity,
+  assertNoSilentRestrictionDrop,
+  evaluateAbacAccess,
+  unauthorizedExtendedCartesianMixes,
 } from './assignments-public';
 export { routeKeyOf } from './kiorly-roles';
 export {

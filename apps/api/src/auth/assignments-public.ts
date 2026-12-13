@@ -39,3 +39,31 @@ export type {
   ResolvedRoleAssignments,
   RoleAssignment,
 } from './scoped-role-assignments';
+
+/** SEC-01 full-dimensional ABAC catalog + action/obligation helpers (Nest-free). */
+export {
+  ALL_ABAC_DIMENSIONS,
+  DIMENSION_PLANE,
+  META_EVAL_DIMENSIONS,
+  OBLIGATION_DIMENSIONS,
+  QUERY_SCOPE_DIMENSIONS,
+  SCOPE_DIMENSIONS,
+  assertDimensionCatalogIntegrity,
+  assertNoSilentRestrictionDrop,
+  assignmentToQueryTuple,
+  evaluateAbacAccess,
+  isRestrictedList,
+  obligationsFromAssignment,
+  unauthorizedExtendedCartesianMixes,
+  unenforceableRestrictedDimensions,
+} from '../common/abac-dimensions';
+export type {
+  AbacActionContext,
+  AbacDecision,
+  AbacDenyReason,
+  DimensionPlane,
+  ObligationDimension,
+  QueryScopeDimension,
+  ScopeDimension,
+  SessionObligation,
+} from '../common/abac-dimensions';
