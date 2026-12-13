@@ -3,7 +3,10 @@
  * ONE table for the guard, the dashboards API, the console (apps/ops/src/lib/roleAccess.ts mirrors it) and the role-matrix test (test/internal-roles.int.spec.ts),
  * so they cannot drift: the test fails when the console table, the snapshot in Docs/INTERNAL_ROLES.md or the live route table disagree with this file.
  *
- *   brand         kiorex = marketplace back office host family; kiorly = Kiorly for Business back office host family
+ *   brand         Wire key for host-family / staff-directory rows (NX-CC-BRAND-KIORX-ALIAS):
+ *                 `kiorex` = Marketplace Control Center host family (legacy key — not the patient product brand);
+ *                 `kiorly` = Kiorly for Business host family.
+ *                 Prefer productScope for authorization. Prefer brandProductLabel() / normalizeBrandKey() for UI and query params.
  *   productScope  Control Center workspace: global | marketplace | business (authorization; host edition is presentation only)
  *   scoped        DENY BY DEFAULT: the token reaches only the routes listed in `allow` (the list REPLACES `@Roles` for it, like the Kiorly roles of ADR-062).
  *                 Broad roles (platform_owner, marketplace_super_admin, business_super_admin, legacy super_admin, ops_admin, finance, support, growth_admin) keep `@Roles` behaviour.
@@ -15,6 +18,33 @@
  * Control Center top roles (13 Dec 2026): marketplace_super_admin, business_super_admin, platform_owner (break-glass). Legacy `super_admin` is a compatibility alias of platform_owner.
  */
 export type Brand = 'kiorex' | 'kiorly';
+
+/**
+ * NX-CC-BRAND-KIORX-ALIAS (Control Center §37 naming closure).
+ * Owner: Control Center Workstream I. Consumers: dashboard ?brand=, HR staff directory brand column,
+ * ops ROLE_BRAND / edition hosts, Docs/INTERNAL_ROLES.md matrix.
+ * Removal: after staff-directory rows + Passport seeds + ops hosts migrate to productScope-only keys
+ * and no client still sends `brand=kiorex` (tracked in CONTROL_CENTER.md naming section).
+ */
+export const BRAND_WIRE_ALIASES = {
+  /** Canonical product labels → legacy wire Brand keys. */
+  marketplace: 'kiorex',
+  business: 'kiorly',
+} as const satisfies Record<string, Brand>;
+
+/** Map UI / query aliases (`marketplace`|`business`|legacy wire) onto the Brand wire key. */
+export function normalizeBrandKey(input: unknown): Brand | undefined {
+  if (typeof input !== 'string') return undefined;
+  const s = input.trim().toLowerCase();
+  if (s === 'kiorex' || s === 'marketplace' || s === BRAND_WIRE_ALIASES.marketplace) return 'kiorex';
+  if (s === 'kiorly' || s === 'business' || s === BRAND_WIRE_ALIASES.business) return 'kiorly';
+  return undefined;
+}
+
+/** Human product label for Control Center UI chips (never show legacy "kiorex" to operators). */
+export function brandProductLabel(brand: Brand): 'Marketplace' | 'Business' {
+  return brand === 'kiorly' ? 'Business' : 'Marketplace';
+}
 export type ProductScope = 'global' | 'marketplace' | 'business';
 export type Department = 'super' | 'operations' | 'marketing' | 'sales' | 'finance' | 'legal' | 'hr' | 'support' | 'growth';
 export const DASHBOARDS = ['operations', 'marketing', 'sales', 'finance', 'legal', 'hr', 'support', 'access-review'] as const;
