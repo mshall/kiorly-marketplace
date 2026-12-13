@@ -45,7 +45,7 @@ export const AO_SCENARIOS: readonly AoScenario[] = [
   { letter: 'L', name: 'Multi-Role Administrator', acceptance: 'Business perms for one country + Marketplace perms for another must not combine into unrestricted cross-product access.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'M', name: 'Legacy Migration', acceptance: 'Migrated admin keeps valid perms with no privilege expansion; migration-preview is dry-run only.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'N', name: 'Configuration Rollback', acceptance: 'Commercial config rollback preserves historical confirmed terms; CC simulate does not mutate.', harnessEvidence: 'PARTIAL' },
-  { letter: 'O', name: 'Provider Data Export', acceptance: 'Org data export respects authorized fields and tenant/country boundaries with audit.', harnessEvidence: 'PARTIAL', notes: 'Existing CSV/export modules REUSE; no single CC org-export SoR claimed complete.' },
+  { letter: 'O', name: 'Provider Data Export', acceptance: 'Org data export respects authorized fields and tenant/country boundaries with audit.', harnessEvidence: 'FIXTURE_TESTED', notes: 'Leads CSV export REUSE + export TTL/download audit (control-center-export-ttl); no single CC org-export warehouse. Country boundary via assertMarketAllowed + resource scope.' },
 ] as const;
 
 /**

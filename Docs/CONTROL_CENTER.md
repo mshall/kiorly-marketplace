@@ -208,6 +208,20 @@ Operators must still run Passport seat reassign / IdP revoke for Cognito refresh
 
 Helpers: `apps/api/src/ops/control-center-resource-scope.ts` (`resolveResourceMarkets`, `marketScopeWhere`, `RESOURCE_PRODUCT` + `canAccessWorkspace`). Missing/invalid country ⇒ empty result (fail closed), never expands to all markets. Ticket row ABAC remains #136; country header always-on remains #138. Does **not** edit `jwt-auth.guard.ts` (#139).
 
+## Export download TTL + download auditing (P0 §24 / §38-O residual)
+
+**BUILT / FIXTURE_TESTED** (extends existing leads CSV export; no new search cluster or warehouse).
+
+| Rule | Detail |
+|---|---|
+| TTL | `CONTROL_CENTER_EXPORT_TTL_HOURS = 4` (hours, not days). Response headers: `X-Export-Expires-At`, `X-Export-Ttl-Hours`, `X-Export-Id`, `X-Export-Size-Class`, `X-Export-Download-Token`. |
+| Artifact | Process-local in-memory body keyed by export id; expired entries swept on read/write. |
+| Signed re-download | `GET admin/leads/exports/download?token=…` — HMAC token bound to actor + export id + expiry; every attempt audited. |
+| Audit | Generation → `lead.exported` (`outcome: GENERATED`); each download attempt → `lead.export_download` (`DOWNLOADED` / `EXPIRED` / `DENIED` / `BAD_TOKEN`). Metadata: actor (AuditLog.actor), scope, rows, sizeClass, byteLength, markets, expiresAt — **never** PHI/CSV payload. |
+| ABAC | Unchanged: workspace + `#157` market scope still gate generation; unauthorized callers do not receive bodies. |
+
+Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `.unit.spec.ts`.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).

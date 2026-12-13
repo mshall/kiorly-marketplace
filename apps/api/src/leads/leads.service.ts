@@ -17,6 +17,13 @@ import { LeadRoutingService } from './lead-routing.service';
 import { ROUTING_ROLES, type RoutingConfig } from './lead-routing';
 import { draftStatuses } from './lead-onboarding';
 import { looksLikeTest, parseSubmission, payloadHashOf, type ParsedLead } from './lead-validation';
+import {
+  buildExportAuditMetadata,
+  getExportArtifact,
+  issueExportDownloadToken,
+  putExportArtifact,
+  verifyExportDownloadToken,
+} from '../ops/ops-public';
 
 const lim = (name: string, def: number) => { const n = Number(process.env[name]); return Number.isFinite(n) && n > 0 ? n : def; };
 const tooMany = (retryAfterSec: number) => new ApiError(429, 'RATE_LIMITED', 'Too many requests, try again later', { retryAfterSec });
@@ -318,17 +325,180 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     return this.detail(u, id);
   }
 
+  /**
+   * CSV export of join requests (decrypted contact details). ABAC market scope is applied by the caller.
+   * The CSV body is held in a short-TTL in-memory artifact with a signed re-download token (hours, not days).
+   * Audits generation and the immediate download separately — metadata is scope/rows/size-class only (no PHI).
+   */
   async exportCsv(u: AuthUser, f: Filters) {
+    const markets = f.markets ?? [];
     if (f.markets && !f.markets.length) {
-      await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'lead.exported', resource: 'Lead', metadata: { rows: 0, truncated: false, filters: { markets: [] } } as never } });
-      return { csv: toCsv(['reference'], []), rows: 0, truncated: false };
+      const empty = toCsv(['reference'], []);
+      return this.sealAndAuditExport(u, empty, { rows: 0, truncated: false, markets });
     }
     const rows = await this.prisma.lead.findMany({ where: this.where(f) as never, orderBy: { createdAt: 'desc' }, take: MAX_EXPORT + 1 });
     const truncated = rows.length > MAX_EXPORT; const list = rows.slice(0, MAX_EXPORT);
     const headers = ['reference', 'created_at', 'status', 'intent', 'mode', 'provider_type', 'legal_name', 'trade_name', 'contact_name', 'contact_role', 'phone', 'email', 'market', 'governorate', 'city', 'branches', 'staff_count', 'specialties', 'services', 'current_software', 'facility_licence', 'professional_licence', 'commercial_register', 'tax_card', 'modules', 'go_live', 'language', 'contact_channel', 'contact_time', 'note', 'owner', 'tags', 'test', 'duplicate_of', 'answers'];
     const body = list.map((r) => { const l = this.licences(r); return [r.ref, r.createdAt, r.status, r.intent, r.mode, r.providerType, r.legalName, r.tradeName, this.dec(r.contactNameEnc), r.contactRole, this.dec(r.phoneEnc), this.dec(r.emailEnc), r.market, r.governorate, r.city, r.branches, r.staffCount, r.specialties, r.services, r.currentSoftware, ...LICENCE_FIELDS.map((k) => l[k]), r.modules, r.goLive, r.locale, r.contactChannel, r.contactTime, this.dec(r.noteEnc), r.ownerName, r.tags, r.isTest, r.duplicateOfId, JSON.stringify(r.extra)]; });
-    await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'lead.exported', resource: 'Lead', metadata: { rows: list.length, truncated, filters: Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== 'q')) } as never } });
-    return { csv: toCsv(headers, body), rows: list.length, truncated };
+    return this.sealAndAuditExport(u, toCsv(headers, body), { rows: list.length, truncated, markets });
+  }
+
+  /** Re-download a previously generated leads export via signed token. Every attempt is audited (ok / expired / denied). */
+  async downloadExport(u: AuthUser, token: unknown) {
+    const check = verifyExportDownloadToken(token);
+    if (!check.ok) {
+      await this.prisma.auditLog.create({
+        data: {
+          actor: u.sub,
+          action: 'lead.export_download',
+          resource: 'LeadExport',
+          metadata: buildExportAuditMetadata({
+            exportId: 'unknown',
+            scope: 'leads',
+            rows: 0,
+            byteLength: 0,
+            expiresAt: new Date(0),
+            outcome: check.reason === 'EXPIRED' ? 'EXPIRED' : 'BAD_TOKEN',
+            markets: [],
+          }) as never,
+        },
+      });
+      throw new ApiError(check.reason === 'EXPIRED' ? 410 : 400, check.reason === 'EXPIRED' ? 'EXPORT_EXPIRED' : 'EXPORT_TOKEN_INVALID', check.reason === 'EXPIRED' ? 'This export download link has expired' : 'Invalid export download token');
+    }
+    const { claims } = check;
+    if (claims.scope !== 'leads' || claims.actor !== u.sub) {
+      await this.prisma.auditLog.create({
+        data: {
+          actor: u.sub,
+          action: 'lead.export_download',
+          resource: 'LeadExport',
+          resourceId: claims.eid,
+          metadata: buildExportAuditMetadata({
+            exportId: claims.eid,
+            scope: claims.scope,
+            rows: 0,
+            byteLength: 0,
+            expiresAt: new Date(claims.exp * 1000),
+            outcome: 'DENIED',
+          }) as never,
+        },
+      });
+      throw new ApiError(403, 'EXPORT_DENIED', 'This export download is not available for this account');
+    }
+    const art = getExportArtifact(claims.eid);
+    if (!art) {
+      await this.prisma.auditLog.create({
+        data: {
+          actor: u.sub,
+          action: 'lead.export_download',
+          resource: 'LeadExport',
+          resourceId: claims.eid,
+          metadata: buildExportAuditMetadata({
+            exportId: claims.eid,
+            scope: 'leads',
+            rows: 0,
+            byteLength: 0,
+            expiresAt: new Date(claims.exp * 1000),
+            outcome: 'EXPIRED',
+            markets: [],
+          }) as never,
+        },
+      });
+      throw new ApiError(410, 'EXPORT_EXPIRED', 'This export download link has expired');
+    }
+    await this.prisma.auditLog.create({
+      data: {
+        actor: u.sub,
+        action: 'lead.export_download',
+        resource: 'LeadExport',
+        resourceId: art.id,
+        metadata: buildExportAuditMetadata({
+          exportId: art.id,
+          scope: art.scope,
+          rows: art.rows,
+          byteLength: art.byteLength,
+          expiresAt: art.expiresAt,
+          outcome: 'DOWNLOADED',
+          truncated: art.truncated,
+          markets: art.markets,
+        }) as never,
+      },
+    });
+    return {
+      csv: art.body,
+      rows: art.rows,
+      truncated: art.truncated,
+      filename: art.filename,
+      exportId: art.id,
+      expiresAt: art.expiresAt.toISOString(),
+      sizeClass: art.sizeClass,
+      downloadToken: typeof token === 'string' ? token : '',
+    };
+  }
+
+  private async sealAndAuditExport(
+    u: AuthUser,
+    csv: string,
+    opts: { rows: number; truncated: boolean; markets: string[] },
+  ) {
+    const filename = `kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+    const art = putExportArtifact({
+      scope: 'leads',
+      actor: u.sub,
+      filename,
+      contentType: 'text/csv; charset=utf-8',
+      body: csv,
+      rows: opts.rows,
+      truncated: opts.truncated,
+      markets: opts.markets,
+    });
+    const { token } = issueExportDownloadToken({
+      exportId: art.id,
+      scope: art.scope,
+      actor: u.sub,
+      expiresAt: art.expiresAt,
+    });
+    const baseMeta = {
+      exportId: art.id,
+      scope: art.scope,
+      rows: art.rows,
+      byteLength: art.byteLength,
+      expiresAt: art.expiresAt,
+      truncated: art.truncated,
+      markets: art.markets,
+    };
+    // Generation audit (legacy action name kept for existing int tests) + download audit for the immediate stream.
+    await this.prisma.auditLog.create({
+      data: {
+        actor: u.sub,
+        action: 'lead.exported',
+        resource: 'Lead',
+        resourceId: art.id,
+        metadata: {
+          ...buildExportAuditMetadata({ ...baseMeta, outcome: 'GENERATED' }),
+          filters: { markets: opts.markets },
+        } as never,
+      },
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        actor: u.sub,
+        action: 'lead.export_download',
+        resource: 'LeadExport',
+        resourceId: art.id,
+        metadata: buildExportAuditMetadata({ ...baseMeta, outcome: 'DOWNLOADED' }) as never,
+      },
+    });
+    return {
+      csv,
+      rows: art.rows,
+      truncated: art.truncated,
+      filename,
+      exportId: art.id,
+      expiresAt: art.expiresAt.toISOString(),
+      sizeClass: art.sizeClass,
+      downloadToken: token,
+    };
   }
 
   /** Super admin: remove the leads tagged as test data. Dry run unless `confirm`. Events cascade. Returns the count. */
