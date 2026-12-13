@@ -55,8 +55,8 @@ import {
 } from '../ops/control-center-jit';
 import {
   MAX_MIGRATION_APPLY_MAPPINGS,
+  MIGRATION_APPROVAL_ID_PATTERN,
   computeMigrationMappingsDigest,
-  founderApprovalRefFromDigest,
   validateMigrationApplyRequest,
   type MigrationApplyMapping,
 } from '../ops/control-center-migration';
@@ -406,41 +406,76 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     expect(evt.target).toBe('INTERNAL');
   });
 
-  // ── R-17 migration apply digest (#185) ─────────────────────────────────────────────────────────────────────────────────────────
+  // ── R-17 / CC-SUP-001 migration apply (trusted MAPR approvalId + digest) ───────────────────────────────────────────────────────
 
+  const approvalId = 'MAPR-01JF0000000000000000000000';
   const mappings = (): MigrationApplyMapping[] => [
     { passportSub: 'sub_b', fromRoles: ['super_admin'], toRoles: ['platform_owner'] },
-    { passportSub: 'sub_a', fromRoles: ['ops_admin'], toRoles: ['ops_admin'] },
+    { passportSub: 'sub_a', fromRoles: ['super_admin', 'ops_admin'], toRoles: ['platform_owner', 'ops_admin'] },
   ];
 
-  sec('CC-SUP-SEC-019', 'migration digest is canonical (order-insensitive) and tamper-evident against a reused approval ref', 'ok', () => {
+  sec('CC-SUP-SEC-019', 'migration digest is canonical (order-insensitive) and tamper-evident against a trusted approvalId', 'ok', () => {
     const digest = computeMigrationMappingsDigest(mappings());
     expect(computeMigrationMappingsDigest([...mappings()].reverse())).toBe(digest);
-    const ref = founderApprovalRefFromDigest(digest);
-    expect(validateMigrationApplyRequest({ founderApprovalRef: ref, mappings: mappings() }).ok).toBe(true);
+    expect(MIGRATION_APPROVAL_ID_PATTERN.test(approvalId)).toBe(true);
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: mappings() }).ok).toBe(true);
 
     const swapped = mappings().map((m) => (m.passportSub === 'sub_a' ? { ...m, passportSub: 'sub_attacker' } : m));
-    expect(validateMigrationApplyRequest({ founderApprovalRef: ref, mappings: swapped })).toMatchObject({ ok: false, code: 'APPROVAL_DIGEST_MISMATCH' });
-    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-approved-by-chat', mappingsDigest: 'deadbeef', mappings: mappings() })).toMatchObject({
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: swapped })).toMatchObject({
       ok: false,
       code: 'APPROVAL_DIGEST_MISMATCH',
     });
+    // Digest-only / chat FOUNDER refs are not approvals (CC-SUP-001) — refuse before digest compare.
+    expect(
+      validateMigrationApplyRequest({
+        founderApprovalRef: 'FOUNDER-approved-by-chat',
+        mappingsDigest: digest,
+        mappings: mappings(),
+      }),
+    ).toMatchObject({ ok: false, code: 'TRUSTED_APPROVAL_REQUIRED' });
   });
 
-  sec('CC-SUP-SEC-020', 'migration apply refuses product-super minting, oversize batches, off-proposal roles and missing approval', 'ok', () => {
-    const digestRef = (m: MigrationApplyMapping[]) => founderApprovalRefFromDigest(computeMigrationMappingsDigest(m));
+  sec('CC-SUP-SEC-020', 'migration apply refuses product-super minting, oversize batches, off-proposal roles and missing approvalId', 'ok', () => {
+    const withApproval = (m: MigrationApplyMapping[]) => ({
+      approvalId,
+      mappingsDigest: computeMigrationMappingsDigest(m),
+      mappings: m,
+    });
     const mint = [{ passportSub: 'sub_a', fromRoles: ['ops_admin'], toRoles: ['marketplace_super_admin'] }];
-    expect(validateMigrationApplyRequest({ founderApprovalRef: digestRef(mint), mappings: mint })).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
+    expect(validateMigrationApplyRequest(withApproval(mint))).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
     const widen = [{ passportSub: 'sub_a', fromRoles: ['ops_admin'], toRoles: ['ops_admin', 'growth_admin'] }];
-    expect(validateMigrationApplyRequest({ founderApprovalRef: digestRef(widen), mappings: widen })).toMatchObject({ ok: false, code: 'MAPPING_MISMATCH' });
-    const big = Array.from({ length: MAX_MIGRATION_APPLY_MAPPINGS + 1 }, (_, i) => ({ passportSub: `sub_${i}`, fromRoles: ['ops_admin'], toRoles: ['ops_admin'] }));
-    expect(validateMigrationApplyRequest({ founderApprovalRef: digestRef(big), mappings: big })).toMatchObject({ ok: false, code: 'MAPPINGS_TOO_LARGE' });
-    expect(validateMigrationApplyRequest({ founderApprovalRef: 'short', mappings: mappings() })).toMatchObject({ ok: false, code: 'FOUNDER_APPROVAL_REQUIRED' });
+    expect(validateMigrationApplyRequest(withApproval(widen))).toMatchObject({ ok: false, code: 'MAPPING_MISMATCH' });
+    const big = Array.from({ length: MAX_MIGRATION_APPLY_MAPPINGS + 1 }, (_, i) => ({
+      passportSub: `sub_${i}`,
+      fromRoles: ['super_admin'],
+      toRoles: ['platform_owner'],
+    }));
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: computeMigrationMappingsDigest(mappings()), mappings: big })).toMatchObject({
+      ok: false,
+      code: 'MAPPINGS_TOO_LARGE',
+    });
+    expect(validateMigrationApplyRequest({ founderApprovalRef: 'short', mappings: mappings() })).toMatchObject({
+      ok: false,
+      code: 'TRUSTED_APPROVAL_REQUIRED',
+    });
   });
 
-  // TODO: `FOUNDER-<first16hex>` is derivable by any caller from the body itself, so it proves integrity, not approval. Needs a
-  // server-held founder approval record (approver identity, step-up, expiry, single use) that the apply path looks up. Not on tip.
-  sec('CC-SUP-SEC-021', 'migration apply requires a trusted, server-held founder approval record (not a body-derivable ref)', 'todo');
+  sec('CC-SUP-SEC-021', 'migration apply requires a Passport MigrationApproval id (MAPR-…), not a body-derivable FOUNDER digest ref', 'ok', () => {
+    const digest = computeMigrationMappingsDigest(mappings());
+    expect(validateMigrationApplyRequest({ founderApprovalRef: `FOUNDER-${digest.slice(0, 16)}`, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+      ok: false,
+      code: 'TRUSTED_APPROVAL_REQUIRED',
+    });
+    expect(validateMigrationApplyRequest({ approvalId: `FOUNDER-${digest}`, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+      ok: false,
+      code: 'APPROVAL_UNKNOWN',
+    });
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+      ok: true,
+      approvalId,
+      mappingsDigest: digest,
+    });
+  });
 
   // ── Export TTL, audit redaction, clinical deny, lookup / search (merged Wave 1–2) ──────────────────────────────────────────────
 
@@ -534,6 +569,7 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     const ids = REGISTRY.map((r) => r.id);
     expect(ids).toEqual(Array.from({ length: 25 }, (_, i) => `CC-SUP-SEC-${String(i + 1).padStart(3, '0')}`));
     expect(REGISTRY.filter((r) => r.mode === 'failing').map((r) => r.id)).toEqual([]);
-    expect(REGISTRY.filter((r) => r.mode === 'todo').map((r) => r.id)).toEqual(['CC-SUP-SEC-021']);
+    // CC-SUP-SEC-021 closed by CC-SUP-001 (trusted MAPR approvalId); no remaining todos in this suite.
+    expect(REGISTRY.filter((r) => r.mode === 'todo').map((r) => r.id)).toEqual([]);
   });
 });
