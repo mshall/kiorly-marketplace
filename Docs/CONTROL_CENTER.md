@@ -22,6 +22,7 @@
 - Guard: `403 FORBIDDEN_WORKSPACE` when a workspace-bound route is not allowed for the token. **Hard isolation** for `marketplace_super_admin` / `business_super_admin`.
 - **Legacy broad roles** (`ops_admin`, `finance`, `support`, `growth_admin`): temporary exception `NX-CC-LEGACY-BROAD-WORKSPACE` (kill with `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false`). Retire after Passport seat migration.
 - Product supers do **not** satisfy `@Roles('super_admin')` when workspace context is undefined.
+- **Privileged MFA (KA-10):** `@StepUp()` on ops refunds / held-deposit review / payouts, commission approve/decide paths, and payment kill-switch engage+lift. Stale or missing MFA → `401 STEP_UP_REQUIRED` (server-side; not UI-only). Live PSP refunds remain Gate D blocked independently.
 - Console: workspace switcher filters nav; never treats UI hide as auth.
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
 - Enablement payload: `GET admin/internal/me` → `controlCenter` (`enabled`, `environments`, `excludes`).

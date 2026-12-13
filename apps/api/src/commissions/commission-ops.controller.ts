@@ -2,7 +2,7 @@ import { CommissionSettlementService } from './commission-settlement.service';
 import { Body, Controller, ForbiddenException, Get, Header, HttpCode, Param, Post, Put, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
 import { badRequest } from '../common/errors';
 import { COMMISSION_ACCESS, canCommission, commissionCapabilitiesOf, commissionRolesFor, type CommissionCapability } from './commission-access';
 import { CommissionCollectionService } from './commission-collection.service';
@@ -84,7 +84,7 @@ export class CommissionOpsController {
 
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('proposeConfig')) @Post('config') @HttpCode(200)
   propose(@CurrentUser() u: AuthUser, @Body() b: CommissionProposeBody) { return this.cfg.propose({ ...b, actor: u.sub }); }
-  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveConfig')) @Post('config/:id/decide') @HttpCode(200)
+  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveConfig')) @StepUp() @Post('config/:id/decide') @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: CommissionDecideBody) { return this.cfg.decide({ id, approve: b.approve, note: b.note, actor: u.sub }); }
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('chooseProvider')) @Put('orgs/:orgRef/provider')
   provider(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() b: CommissionProviderBody) { return this.cfg.chooseProvider({ orgRef, market: b.market, provider: b.provider, actor: u.sub }); }

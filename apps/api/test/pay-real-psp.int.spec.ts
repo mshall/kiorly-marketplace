@@ -1,6 +1,7 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { DAY, setRewardRules, unlockAll } from './growth-rewards-helpers';
 import { CARDGW_ENV, PAYMOB_ENV, cardgwEvent, cardgwSigned, fakeVendor, fixture, fixtureText, paymobCallback, paymobTxn } from './pay-fixtures';
+import { stepUp } from './pay-orchestration-fixtures';
 import { OutboxService } from '../src/outbox/outbox-public';
 import { PayService, PspConfigService } from '../src/pay/pay-public';
 import { __setPspAdapterOverride } from '../src/pay/psp';
@@ -120,7 +121,7 @@ describe('Kiorly Pay with real PSP adapters (PAY-READY)', () => {
       expect((await cardHook(open).expect(200)).body.status).toBe('DISPUTE_OPENED');
       expect((await cardHook(open).expect(200)).body.status).toBe('DUPLICATE');
       expect(await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: p.id } })).toMatchObject({ disputeState: 'OPEN' });
-      const ops = await c.as('sub_ops', { roles: ['ops_admin'] });
+      const ops = await stepUp(c, 'sub_ops', ['ops_admin']);
       expect((await c.http().post(`${BASE}/admin/payments/refund`).set(ops).send({ paymentId: p.id, reason: 'xxx' }).expect(409)).body.code).toBe('DISPUTE_OPEN');
       await c.prisma.paymentIntent.update({ where: { id: p.id }, data: { releasedAt: new Date(), releaseKind: 'COMPLETED' } });
       expect((await pay().runPayouts()).payouts).toHaveLength(0); // never paid out while disputed
