@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { canAccessWorkspace } from '../auth/auth-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
-import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial } from './control-center-p12';
+import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial, type CommercialSimInput } from './control-center-p12';
 import {
   assertTicketInScope,
   parseTicketProductScope,
@@ -264,13 +264,28 @@ export class ControlCenterP12Service {
 
   commercialSimulate(u: AuthUser, body: Record<string, unknown>) {
     // SIMULATED-only: does not require financialMutations (that switch freezes live writers only).
-    const out = simulateCommercial({
-      currentMrrMinor: Number(body?.currentMrrMinor ?? 0),
-      proposedMrrMinor: Number(body?.proposedMrrMinor ?? 0),
-      commissionBps: Number(body?.commissionBps ?? 0),
-      bookingsPerMonth: Number(body?.bookingsPerMonth ?? 0),
+    // Nested saas / marketplace blocks preferred; legacy flat fields for older clients.
+    // Never writes prices, commissions, subscriptions, or ledgers.
+    const input: CommercialSimInput = {
+      currency: typeof body?.currency === 'string' ? body.currency : undefined,
+      currentMrrMinor: body?.currentMrrMinor != null ? Number(body.currentMrrMinor) : undefined,
+      proposedMrrMinor: body?.proposedMrrMinor != null ? Number(body.proposedMrrMinor) : undefined,
+      commissionBps: body?.commissionBps != null ? Number(body.commissionBps) : undefined,
+      bookingsPerMonth: body?.bookingsPerMonth != null ? Number(body.bookingsPerMonth) : undefined,
+      saas: body?.saas && typeof body.saas === 'object' && !Array.isArray(body.saas)
+        ? (body.saas as CommercialSimInput['saas'])
+        : undefined,
+      marketplace: body?.marketplace && typeof body.marketplace === 'object' && !Array.isArray(body.marketplace)
+        ? (body.marketplace as CommercialSimInput['marketplace'])
+        : undefined,
+    };
+    const out = simulateCommercial(input);
+    void this.audit(u, 'internal.commercial_simulate', null, {
+      mode: out.mode,
+      currency: out.currency,
+      deltaMrrMinor: out.deltaMrrMinor,
+      estimatedCommissionMinor: out.estimatedCommissionMinor,
     });
-    void this.audit(u, 'internal.commercial_simulate', null, out as unknown as Record<string, unknown>);
     return out;
   }
 

@@ -120,31 +120,13 @@ export function assertJitSecondPerson(
   return { ok: true };
 }
 
-/** Dry-run commercial impact — never writes; labels are SIMULATED only. */
-export function simulateCommercial(input: {
-  currentMrrMinor?: number;
-  proposedMrrMinor?: number;
-  commissionBps?: number;
-  bookingsPerMonth?: number;
-}): {
-  mode: 'SIMULATED';
-  deltaMrrMinor: number;
-  estimatedCommissionMinor: number;
-  notes: string[];
-} {
-  const cur = Math.max(0, Number(input.currentMrrMinor ?? 0) || 0);
-  const next = Math.max(0, Number(input.proposedMrrMinor ?? cur) || 0);
-  const bps = Math.min(10_000, Math.max(0, Number(input.commissionBps ?? 0) || 0));
-  const bookings = Math.max(0, Number(input.bookingsPerMonth ?? 0) || 0);
-  const delta = next - cur;
-  const est = Math.round((bookings * next * bps) / 10_000 / 100); // rough: bps of proposed MRR × volume factor
-  return {
-    mode: 'SIMULATED',
-    deltaMrrMinor: delta,
-    estimatedCommissionMinor: est,
-    notes: [
-      'SIMULATED only — no prices, commissions or tenants changed',
-      'Not a live Pay path; Gate D remains separate',
-    ],
-  };
-}
+/** Dry-run commercial impact — never writes; labels are SIMULATED only. Delegates to Workstream D math. */
+export {
+  simulateCommercial,
+  simulateSaas,
+  simulateMarketplace,
+  simulateEcosystem,
+  freezeSimInput,
+  type CommercialSimInput,
+  type CommercialSimResult,
+} from './control-center-commercial-sim';

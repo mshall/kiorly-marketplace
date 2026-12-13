@@ -106,7 +106,7 @@ export class InternalDashboardsController {
   @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit/:id/revoke') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA)' })
   revokeJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.jit.revoke(u, id, body); }
 
-  @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2: dry-run commercial simulation (SIMULATED only; no writes)' })
+  @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes)' })
   commercialSimulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.commercialSimulate(u, body); }
 
   @Roles(...ANY_INTERNAL) @Get('control-center/markets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2 shell: allowed markets for this principal (EG pilot default)' })
