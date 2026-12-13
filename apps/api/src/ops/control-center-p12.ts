@@ -12,12 +12,10 @@ export type PilotMarket = (typeof PILOT_MARKETS)[number];
 
 /**
  * JIT may only add product-super roles (never patient, clinical, platform_owner, or legacy broad seats).
- * R-01 × R-09 residual: ops_admin / finance / support / growth_admin stay off the allow-list so JIT
- * cannot recreate all-workspace elevation while NX-CC-LEGACY-BROAD-WORKSPACE still exists.
+ * Canonical definition lives in auth `break-glass` so use-time `elevatingRolesOf` and write-time PAM share one list (R-09).
  */
-export const JIT_ALLOW_ROLES = [
-  'marketplace_super_admin', 'business_super_admin',
-] as const;
+import { JIT_ALLOW_ROLES } from '../auth/break-glass';
+export { JIT_ALLOW_ROLES };
 
 /**
  * Roles that may see the full *deployment-supported* market list (CONTROL_CENTER_MARKETS).
