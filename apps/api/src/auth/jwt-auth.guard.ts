@@ -138,6 +138,7 @@ export class JwtAuthGuard implements CanActivate {
       sub: String(payload.sub),
       roles,
       assignments,
+      assignmentsFromClaim: assignmentClaimPresent,
       phone: payload.phone_number as string | undefined,
       email: typeof payload.email === 'string' ? payload.email : undefined,
       emailVerified: payload.email_verified === true, // GRW-P4-C: only an explicit true claim; Passport issues it only after the person verified the address with a code (gap closure; the web and app request the email scope)

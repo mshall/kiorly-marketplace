@@ -219,7 +219,7 @@ export class InternalDashboardsService {
     try {
       const scope = ticketScopeFor(u);
       const n = await this.prisma.controlCenterSupportTicket.count({
-        where: { ...ticketScopeWhere(scope), status: { in: ['OPEN', 'IN_PROGRESS'] } },
+        where: { AND: [ticketScopeWhere(scope), { status: { in: ['OPEN', 'IN_PROGRESS'] } }] },
       });
       // Tickets are SHARED (row ABAC); inbox workspace tag must be one the seat can open.
       const pushWs: ProductScope = scope.productScopes.includes('marketplace')
@@ -724,11 +724,15 @@ export class InternalDashboardsService {
     if (run('tickets') && allowedCats.includes('tickets')) {
       const rows = await this.prisma.controlCenterSupportTicket.findMany({
         where: {
-          ...ticketScopeWhere(ticketScope),
-          OR: [
-            { id: { contains: q, mode: 'insensitive' } },
-            { subject: { contains: q, mode: 'insensitive' } },
-            { ref: { contains: q, mode: 'insensitive' } },
+          AND: [
+            ticketScopeWhere(ticketScope),
+            {
+              OR: [
+                { id: { contains: q, mode: 'insensitive' } },
+                { subject: { contains: q, mode: 'insensitive' } },
+                { ref: { contains: q, mode: 'insensitive' } },
+              ],
+            },
           ],
         },
         select: { id: true, subject: true, status: true, market: true, ref: true, priority: true, productScope: true },

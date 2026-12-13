@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { AuthUser } from '../common/auth';
+import type { AuthRoleAssignment, AuthUser } from '../common/auth';
+import { Prisma } from '../prisma/generated/client';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { canAccessWorkspace } from '../auth/auth-public';
@@ -8,13 +9,19 @@ import { isControlCenterBreakGlass } from './control-center-migration';
 import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial, type CommercialSimInput } from './control-center-p12';
 import {
   assertTicketInScope,
+  decideTicketAssignee,
+  decideTicketCreateScope,
+  narrowTicketScope,
   parseTicketProductScope,
   supportTicketFreeTextBlocked,
   supportTicketFreeTextWarnings,
   ticketScopeFor,
   ticketScopeWhere,
   type TicketProductScope,
+  type TicketScope,
 } from './control-center-tickets';
+import { describeScopeTuples } from '../common/assignment-scoped-query';
+import { tenantBelongsToOrganization } from './control-center-ticket-ownership';
 import {
   CC_AUDIT_RESOURCES,
   eventVisibleToCaller,
@@ -41,23 +48,27 @@ export class ControlCenterP12Service {
   }
 
   /**
-   * List support tickets scoped by the caller's product scopes + authorized markets.
-   * Status / productScope query params only narrow within that scope — never expand it.
+   * List support tickets inside the caller's scope tuples (CC-SUP-002: OR of complete tuples, never a
+   * product × market × org × tenant cross-product). Status / productScope query params only narrow.
    */
   async listTickets(u: AuthUser, status?: string, productScopeQ?: string) {
-    const scope = ticketScopeFor(u);
-    const where: Record<string, unknown> = { ...ticketScopeWhere(scope) };
-    if (status && TICKET_STATUSES.has(status)) where.status = status;
+    let scope = ticketScopeFor(u);
     if (productScopeQ) {
       const ps = parseTicketProductScope(productScopeQ, scope.productScopes);
       if (!ps) throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'Product scope not allowed for this principal', {
         productScope: productScopeQ,
         allowed: scope.productScopes,
       });
-      where.productScope = ps;
+      scope = narrowTicketScope(scope, ps);
     }
+    await this.recordAssignmentSnapshot(u);
     const rows = await this.prisma.controlCenterSupportTicket.findMany({
-      where,
+      where: {
+        AND: [
+          ticketScopeWhere(scope),
+          ...(status && TICKET_STATUSES.has(status) ? [{ status }] : []),
+        ],
+      },
       orderBy: { updatedAt: 'desc' },
       take: 50,
     });
@@ -67,19 +78,52 @@ export class ControlCenterP12Service {
       productScope: productScopeQ ?? null,
       productScopes: scope.productScopes,
       markets: scope.markets,
+      scopeSource: scope.source,
+      scopeTuples: describeScopeTuples(scope.tuples),
     });
     return rows;
   }
 
-  /** Open/in-progress count for approvals inbox — same scope as listTickets. */
+  /** One ticket inside the caller's scope tuples; out of scope ⇒ 404 (existence not leaked) and audited. */
+  async getTicket(u: AuthUser, id: string) {
+    const scope = ticketScopeFor(u);
+    const row = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id } });
+    if (!row || !assertTicketInScope(scope, row)) {
+      await this.auditTicketDenied(u, id, scope);
+      throw notFound('TICKET_NOT_FOUND', 'Not found');
+    }
+    await this.recordAssignmentSnapshot(u);
+    return row;
+  }
+
+  /** Open/in-progress count for approvals inbox — same tuples as listTickets. */
   async countOpenTickets(u: AuthUser): Promise<number> {
     const scope = ticketScopeFor(u);
     return this.prisma.controlCenterSupportTicket.count({
-      where: {
-        ...ticketScopeWhere(scope),
-        status: { in: ['OPEN', 'IN_PROGRESS'] },
-      },
+      where: { AND: [ticketScopeWhere(scope), { status: { in: ['OPEN', 'IN_PROGRESS'] } }] },
     });
+  }
+
+  private auditTicketDenied(u: AuthUser, id: string, scope: TicketScope) {
+    return this.audit(u, 'internal.support_ticket_denied', id.slice(0, 64), {
+      productScopes: scope.productScopes,
+      markets: scope.markets,
+      scopeSource: scope.source,
+      scopeTuples: describeScopeTuples(scope.tuples),
+    });
+  }
+
+  /**
+   * Keep the signed-in seat's Passport-issued assignments next to their staff contact so an assignee can later be
+   * checked against the exact ticket scope (CC-SUP-005). Updates existing contacts only — never creates a
+   * routing contact — and clears the snapshot when the token carries no `kx_role_assignments` claim (seats the
+   * guard synthesizes from flat roles are not assignment evidence).
+   */
+  private async recordAssignmentSnapshot(u: AuthUser): Promise<void> {
+    const snapshot = u.assignmentsFromClaim && u.assignments?.length ? (u.assignments as unknown as object) : null;
+    await this.prisma.opsStaffContact
+      .updateMany({ where: { sub: u.sub }, data: { roleAssignments: snapshot ?? Prisma.DbNull } })
+      .catch(() => undefined);
   }
 
   async createTicket(u: AuthUser, body: Record<string, unknown>) {
@@ -128,28 +172,37 @@ export class ControlCenterP12Service {
     if (tenantId && productScope !== 'business') {
       throw badRequest('TENANT_SCOPE', 'tenantId is only valid for business productScope tickets');
     }
-    // R-10: scope first, registry second. An org/tenant-restricted seat gets the same 403 for an out-of-scope id whether or not
-    // it exists, so the registry lookup cannot be used as an existence oracle. Only ids inside the seat's own scope (or any id
-    // for an unrestricted seat) reach the spoof check against MasterOrganization / Provider.tenantId.
-    if (organizationId && scope.organizationIds?.length && !scope.organizationIds.includes(organizationId)) {
-      throw forbidden('FORBIDDEN_ORGANIZATION', 'Organization not allowed for this principal', {
+    // CC-SUP-002 / CC-SUP-005: ONE scope tuple must cover product × market × organization × tenant together.
+    // Decided before registry lookups so an out-of-scope caller cannot probe which ids exist.
+    const decision = decideTicketCreateScope(scope, { productScope, market, organizationId, tenantId });
+    if (!decision.ok) {
+      await this.audit(u, 'internal.support_ticket_create_denied', null, {
+        code: decision.code,
+        productScope,
+        market,
         organizationId,
-        allowed: scope.organizationIds,
-      });
-    }
-    if (tenantId && scope.tenantIds?.length && !scope.tenantIds.includes(tenantId)) {
-      throw forbidden('FORBIDDEN_TENANT', 'Tenant not allowed for this principal', {
         tenantId,
-        allowed: scope.tenantIds,
+        scopeSource: scope.source,
       });
+      const required = decision.code === 'ORGANIZATION_REQUIRED' || decision.code === 'TENANT_REQUIRED';
+      const details = { productScope, market, organizationId, tenantId };
+      throw required
+        ? badRequest(decision.code, decision.code === 'ORGANIZATION_REQUIRED'
+          ? 'organizationId is required for an organization-restricted seat'
+          : 'tenantId is required for a tenant-restricted seat', details)
+        : forbidden(decision.code, 'No single assignment covers this ticket scope', details);
     }
+    // R-10: refuse spoofed ownership strings — must exist in MasterOrganization / Provider.tenantId registry.
     if (organizationId) {
       const org = await this.prisma.masterOrganization.findUnique({
         where: { id: organizationId },
-        select: { id: true },
+        select: { id: true, market: true },
       });
       if (!org) {
         throw badRequest('ORG_UNKNOWN', 'organizationId is not a known MasterOrganization', { organizationId });
+      }
+      if (org.market.toUpperCase() !== market) {
+        throw badRequest('ORG_MARKET_MISMATCH', 'organizationId belongs to another market', { organizationId, market });
       }
     }
     if (tenantId) {
@@ -160,6 +213,14 @@ export class ControlCenterP12Service {
       if (!listing) {
         throw badRequest('TENANT_UNKNOWN', 'tenantId is not a known Provider.tenantId', { tenantId });
       }
+      const inMarket = await this.prisma.provider.count({ where: { tenantId, market } });
+      if (!inMarket) {
+        throw badRequest('TENANT_MARKET_MISMATCH', 'tenantId has no listing in this market', { tenantId, market });
+      }
+    }
+    // CC-SUP-005: both exist is not enough — the tenant must belong to the organization.
+    if (organizationId && tenantId && !(await tenantBelongsToOrganization(this.prisma, organizationId, tenantId))) {
+      throw badRequest('TENANT_ORG_MISMATCH', 'tenantId does not belong to organizationId', { organizationId, tenantId });
     }
     const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);
     if (supportTicketFreeTextBlocked(subject, note)) {
@@ -203,14 +264,10 @@ export class ControlCenterP12Service {
     const row = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id } });
     // Out-of-scope → 404 (do not leak existence across product/country/org/tenant boundaries).
     if (!row || !assertTicketInScope(scope, row)) {
-      await this.audit(u, 'internal.support_ticket_denied', id.slice(0, 64), {
-        productScopes: scope.productScopes,
-        markets: scope.markets,
-        organizationIds: scope.organizationIds ?? [],
-        tenantIds: scope.tenantIds ?? [],
-      });
+      await this.auditTicketDenied(u, id, scope);
       throw notFound('TICKET_NOT_FOUND', 'Not found');
     }
+    await this.recordAssignmentSnapshot(u);
     // Ownership fields are immutable after create (prevents scope expansion via patch).
     if (body?.productScope !== undefined || body?.market !== undefined || body?.organizationId !== undefined || body?.tenantId !== undefined) {
       throw badRequest('SCOPE_IMMUTABLE', 'productScope, market, organizationId and tenantId cannot be changed after create');
@@ -251,16 +308,36 @@ export class ControlCenterP12Service {
     return { ...out, freeTextWarnings };
   }
 
-  /** The assignee's roles come from the staff directory / signed-in contacts (DB), never from the request. */
-  private async assertAssigneeInScope(u: AuthUser, row: { productScope: string; market: string }, assigneeSub: string): Promise<void> {
+  /**
+   * CC-SUP-005: the assignee must be authorized for the exact ticket scope (product × market × org × tenant in
+   * ONE tuple). Roles come from the staff directory / signed-in contacts (DB), structured seats from the
+   * contact's last signed-in assignment snapshot — never from the request.
+   */
+  private async assertAssigneeInScope(
+    u: AuthUser,
+    row: { productScope: string; market: string; organizationId: string | null; tenantId: string | null },
+    assigneeSub: string,
+  ): Promise<void> {
     if (assigneeSub === u.sub) return;
     const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: assigneeSub, status: 'ACTIVE' }, select: { roles: true } });
-    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub: assigneeSub }, select: { roles: true } });
+    const contact = await this.prisma.opsStaffContact.findUnique({ where: { sub: assigneeSub }, select: { roles: true, roleAssignments: true } });
     const roles = staff?.roles ?? contact?.roles ?? [];
-    if (!roles.length || !assertTicketInScope(ticketScopeFor(roles), row)) {
-      throw badRequest('ASSIGNEE_OUT_OF_SCOPE', 'The assignee does not hold a support role for this product and country', {
+    const snapshot = Array.isArray(contact?.roleAssignments) ? (contact!.roleAssignments as unknown as AuthRoleAssignment[]) : null;
+    const decision = decideTicketAssignee({ roles, assignments: snapshot }, row);
+    if (!decision.ok) {
+      await this.audit(u, 'internal.support_ticket_assignee_denied', null, {
+        reason: decision.reason,
         productScope: row.productScope,
         market: row.market,
+        organizationId: row.organizationId,
+        tenantId: row.tenantId,
+      });
+      throw badRequest('ASSIGNEE_OUT_OF_SCOPE', 'The assignee is not authorized for this ticket scope', {
+        reason: decision.reason,
+        productScope: row.productScope,
+        market: row.market,
+        organizationId: row.organizationId,
+        tenantId: row.tenantId,
       });
     }
   }

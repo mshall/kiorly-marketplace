@@ -33274,6 +33274,41 @@
       }
     },
     "/api/v1/admin/internal/control-center/support-tickets/{id}": {
+      "get": {
+        "operationId": "InternalDashboardsController_getTicket",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)",
+        "tags": [
+          "internal back office"
+        ]
+      },
       "patch": {
         "operationId": "InternalDashboardsController_patchTicket",
         "parameters": [

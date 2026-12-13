@@ -87,6 +87,9 @@ private readonly patientAdmin: ControlCenterPatientAdminService,
     return this.p12.listTickets(u, status, productScope);
   }
 
+  @Roles(...SUPPORT) @Get('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)' })
+  getTicket(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.p12.getTicket(u, id); }
+
   @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket with explicit productScope + market (scoped)' })
   createTicket(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.createTicket(u, body); }
 

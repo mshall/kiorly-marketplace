@@ -2009,6 +2009,9 @@ model OpsStaffContact {
   leadsSeenAt DateTime?
   lastSeenAt  DateTime  @default(now())
   createdAt   DateTime  @default(now())
+  /// CC-SUP-005: structured kx_role_assignments seen on the contact's last Control Center ticket request (NULL = flat roles only).
+  /// Used to check a ticket assignee against the exact ticket scope; never a source of roles by itself.
+  roleAssignments Json?
 }
 
 /// Singleton ("global"): the ops switch for lead alerts and which channels may be used at all.

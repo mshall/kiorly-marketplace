@@ -16,7 +16,7 @@ import {
 } from './assignment-scoped-query';
 
 const FIELDS: ScopeFieldMap = { product: 'productScope', country: 'market', organization: 'organizationId', tenant: 'tenantId' };
-const seat = (o: Partial<AuthRoleAssignment> & { role: string }): AuthRoleAssignment => ({ countries: ['EG'], verticals: ['*'], status: 'ACTIVE', ...o });
+const seat = (o: Partial<AuthRoleAssignment> & { role: string }): AuthRoleAssignment => ({ productScope: '*', countries: ['EG'], verticals: ['*'], status: 'ACTIVE', ...o });
 const build = (assignments: AuthRoleAssignment[], heldRoles?: string[]) =>
   buildScopeTuples(assignments, {
     heldRoles,
