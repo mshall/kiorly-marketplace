@@ -237,7 +237,8 @@ jobs:
   playwright-hermetic:
     needs: [gate]
     name: deep links + widget (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) can 403 on Playwright --with-deps Microsoft apt feeds; pin 24.04 until upstream is stable.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
