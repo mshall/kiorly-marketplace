@@ -62,20 +62,26 @@ export function ticketProductScopesForRoles(roles: readonly string[]): TicketPro
   return [...out];
 }
 
-type TicketScopePrincipal =
-  | readonly string[]
-  | Pick<AuthUser, 'roles' | 'roleAssignments'>
-  | { roles: readonly string[]; roleAssignments?: readonly AuthRoleAssignment[] | null };
+type TicketScopePrincipalObject = {
+  roles: readonly string[];
+  roleAssignments?: readonly AuthRoleAssignment[] | null;
+};
+
+type TicketScopePrincipal = readonly string[] | TicketScopePrincipalObject | Pick<AuthUser, 'roles' | 'roleAssignments'>;
+
+function isPrincipalObject(principal: TicketScopePrincipal): principal is TicketScopePrincipalObject {
+  return typeof principal === 'object' && principal !== null && !Array.isArray(principal) && 'roles' in principal;
+}
 
 function rolesOf(principal: TicketScopePrincipal): readonly string[] {
-  return Array.isArray(principal) ? principal : principal.roles;
+  return isPrincipalObject(principal) ? principal.roles : principal;
 }
 
 /**
  * Structured assignments for ownership, or empty (legacy / resolveRoleAssignments flat fallback).
  */
 function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssignment[] {
-  if (Array.isArray(principal)) return [];
+  if (!isPrincipalObject(principal)) return [];
   return principal.roleAssignments?.length ? principal.roleAssignments : [];
 }
 

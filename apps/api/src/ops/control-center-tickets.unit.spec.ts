@@ -24,7 +24,7 @@ describe('Control Center support ticket isolation', () => {
   it('fails closed for roles without a ticket scope', () => {
     expect(ticketProductScopesForRoles([])).toEqual([]);
     expect(ticketProductScopesForRoles(['patient'])).toEqual([]);
-    expect(ticketScopeWhere(ticketScopeFor(['patient'])).productScope.in).toEqual(['__none__']);
+    expect((ticketScopeWhere(ticketScopeFor(['patient'])).productScope as { in: string[] }).in).toEqual(['__none__']);
   });
 
   it('builds where clauses from role-derived scope (EG-only for non-owners)', () => {
