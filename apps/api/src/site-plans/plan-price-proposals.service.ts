@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import type { AuthUser } from '../common/auth';
+import { assertControlCenterCapability } from '../ops/ops-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { catalogueWarnings, priceWarnings, type PriceInterval, type PriceProduct, type PriceRow, type PriceWarning } from './price-checks';
 import { parsePriceInput, type PriceInput } from './price-input';
@@ -187,6 +188,9 @@ export class PlanPriceProposalService {
   }
 
   async reject(u: AuthUser, id: string, noteRaw?: unknown) {
+    // CC-governed commercial decide (approvals inbox); freeze with CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false.
+    // Propose / preview / withdraw / catalogue reads stay available. Not Gate D / live PSP.
+    assertControlCenterCapability('financialMutations');
     if (!canPublish(u)) throw forbidden('FORBIDDEN', 'Publish permission required (super_admin or pricing_publisher)');
     const row = await this.get(id);
     if (row.status !== 'PENDING') throw conflict('ALREADY_DECIDED', 'This proposal was already decided');
@@ -200,6 +204,9 @@ export class PlanPriceProposalService {
 
   /** Approve and publish. The product publish is idempotent per proposal (Pharmacy, Lab) or adopted when the same version already exists (Clinic), so a retry after a timeout never doubles a version. */
   async approve(u: AuthUser, id: string, noteRaw?: unknown) {
+    // CC-governed commercial decide (approvals inbox); freeze with CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false.
+    // Propose / preview / withdraw / catalogue reads stay available. Not Gate D / live PSP.
+    assertControlCenterCapability('financialMutations');
     if (!canPublish(u)) throw forbidden('FORBIDDEN', 'Publish permission required (super_admin or pricing_publisher)');
     const row = await this.get(id);
     if (row.status !== 'PENDING') throw conflict('ALREADY_DECIDED', 'This proposal was already decided');

@@ -111,6 +111,26 @@ describe('Kiorly plan price proposals: maker-checker for Clinic, Pharmacy and La
     await decide(sa2, p.id, 'approve', 409); // decided once
   });
 
+  it('R-13: CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false refuses plan approve/reject; propose/withdraw stay up', async () => {
+    const p = await propose(ops);
+    const prev = process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED;
+    process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED = 'false';
+    try {
+      const deniedApprove = await c.http().post(`${ADMIN}/proposals/${p.id}/approve`).set(await sa1()).send({}).expect(403);
+      expect(deniedApprove.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED', capability: 'financialMutations' });
+      const deniedReject = await c.http().post(`${ADMIN}/proposals/${p.id}/reject`).set(await sa2()).send({ note: 'freeze' }).expect(403);
+      expect(deniedReject.body.code).toBe('FEATURE_DISABLED');
+      expect(fake.prices).toHaveLength(0);
+      // Catalogue / propose / withdraw remain available (not Gate D; not shell expansion).
+      await c.http().get(ADMIN).set(await ops()).expect(200);
+      await propose(ops, { planRef: 'CHAIN', amount: '400' });
+      expect((await decide(ops, p.id, 'withdraw')).status).toBe('WITHDRAWN');
+    } finally {
+      if (prev === undefined) delete process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED;
+      else process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED = prev;
+    }
+  });
+
   it('a super admin can propose but never approves or rejects their own; they can withdraw it; the history keeps every outcome', async () => {
     const own = await propose(sa1, { planRef: 'CHAIN' });
     expect((await c.http().post(`${ADMIN}/proposals/${own.id}/approve`).set(await sa1()).send({}).expect(403)).body.code).toBe('TWO_PERSON_RULE');

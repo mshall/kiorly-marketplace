@@ -239,6 +239,22 @@ describe('ControlCenterJitService lifecycle', () => {
     expect((await svc.approve(owner2, req.id, {})).status).toBe('APPROVED');
   });
 
+  it('R-13: CONTROL_CENTER_ELEVATION_ENABLED=false refuses approve (and request/activate) while reject stays available', async () => {
+    const req = await svc.request(owner, forAgent);
+    const prev = process.env.CONTROL_CENTER_ELEVATION_ENABLED;
+    process.env.CONTROL_CENTER_ELEVATION_ENABLED = 'false';
+    try {
+      expect(await rejects(svc.approve(owner2, req.id, {}))).toBe('FEATURE_DISABLED');
+      expect(await rejects(svc.request(owner, { ...forAgent, roles: ['finance'] }))).toBe('FEATURE_DISABLED');
+      expect(await rejects(svc.activate(supportAgent, req.id))).toBe('FEATURE_DISABLED');
+      // Ending an elevation/request must remain possible during the freeze.
+      expect((await svc.reject(owner2, req.id, { note: 'freeze refuse' })).status).toBe('REJECTED');
+    } finally {
+      if (prev === undefined) delete process.env.CONTROL_CENTER_ELEVATION_ENABLED;
+      else process.env.CONTROL_CENTER_ELEVATION_ENABLED = prev;
+    }
+  });
+
   it('expiry is enforced server-side: expired approvals cannot activate, expired grants stop resolving and are swept', async () => {
     const req = await svc.request(owner, forAgent);
     await svc.approve(owner2, req.id, {});

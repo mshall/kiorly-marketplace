@@ -228,7 +228,7 @@ Helpers (extend, do not invent parallel infra):
 - Pure flags / payload: `apps/api/src/ops/control-center-enablement.ts`
 - Nest assert (`403 FEATURE_DISABLED`): `control-center-enablement-guard.ts`
 - Path / action classifiers + Scenario J: `control-center-ao.ts`
-- Enforcement call sites: `control-center-p12.service.ts` (admin writes, elevation grant, `assertFinancialMutationsAllowed`)
+- Enforcement call sites: `control-center-p12.service.ts` (admin writes, elevation grant, `assertFinancialMutationsAllowed`); `ControlCenterJitService` (request / approve / activate); `PlanPriceProposalService` (approve / reject)
 
 `GET admin/internal/me` → `controlCenter` reports `enabled` / `shell` / `adminWrites` / `elevation` / `financialMutations` and `killSwitches`.
 
@@ -236,13 +236,13 @@ Helpers (extend, do not invent parallel infra):
 |---|---|---|---|
 | **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/control-center/*` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; non-CC admin modules |
 | **Admin writes** | `CONTROL_CENTER_ADMIN_WRITES_ENABLED` | Mutating CC admin actions (support tickets create/patch, similar programme writers). Enforced in P12 via `assertControlCenterCapability('adminWrites')` | Reads / lists; shell nav; elevation revoke; commercial **simulate** |
-| **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New JIT / break-glass **grants** (`POST …/control-center/jit`). Enforced in P12 `grantJit` | JIT list + **revoke** (ending elevation must stay possible); shell |
-| **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Live CC commercial/finance **writers** (`assertFinancialMutationsAllowed`). Today: gated stub `POST …/control-center/commercial/apply` (no ledger write) | `POST …/commercial-simulate` (SIMULATED only, no ledger write); Pay control-plane kill switches (separate); Business `/kiorly-plans` outside CC prefix |
+| **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New JIT PAM grant steps: `POST …/jit` (legacy request), `…/jit/requests`, `…/jit/:id/approve`, `…/jit/:id/activate`. Enforced in `ControlCenterJitService` (+ P12 `grantJit`) | JIT list + **reject / cancel / revoke** (ending elevation must stay possible); shell |
+| **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Live CC commercial/finance **writers** and CC-governed commercial **decides** that are not Gate D / live PSP: gated stub `POST …/control-center/commercial/apply` (no ledger write); `POST …/kiorly-plans/proposals/:id/approve\|reject` (approvals-inbox binding). Enforced via `assertControlCenterCapability('financialMutations')` | `POST …/commercial-simulate` (SIMULATED only, no ledger write); plan catalogue / propose / preview / withdraw / reads; Pay control-plane kill switches (separate); patient bookings; Gate D |
 
 **Do not use shell OFF to freeze only money or only elevation** — prefer the finer switch so operators keep read/search/approvals visibility.  
 **Do not expect any of these to stop patient bookings or Clinic/Business clinical SoR** — those paths are intentionally outside the classifiers (Scenario J).  
-**Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are asserted in the enablement guard + P12 / JIT services.  
-**Legacy admin freeze** (flags/bookings/providers outside the CC prefix) remains a **founder** decision — expanding the shell kill to those routes would break Scenario J product independence.
+**Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are asserted in the enablement guard + P12 / JIT / plan-proposal services (not by expanding the shell path matcher).  
+**Legacy admin freeze** (flags/bookings/providers outside the CC prefix) remains a **founder** decision — expanding the shell kill to those routes would break Scenario J product independence. Commission config decide is **not** asserted here (not clearly CC-governed via the approvals inbox); Gate D live Pay stays off this switch.
 
 `CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up so the shell can show disabled.
 

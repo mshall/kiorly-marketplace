@@ -9,9 +9,11 @@
  * Business clinical ops, live Pay / Gate D):
  *
  * - CONTROL_CENTER_ADMIN_WRITES_ENABLED=false → refuse CC admin mutations (tickets, etc.)
- * - CONTROL_CENTER_ELEVATION_ENABLED=false → refuse new JIT / privileged elevation grants
+ * - CONTROL_CENTER_ELEVATION_ENABLED=false → refuse new JIT request / approve / activate
+ *   (reject / cancel / revoke stay allowed so open elevations can still be ended)
  * - CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false → refuse CC financial mutations
- *   (commercial simulate stays allowed — it is SIMULATED-only and writes nothing)
+ *   (commercial simulate stays allowed — SIMULATED-only; plan proposal approve/reject
+ *   are gated at service entry; catalogue/propose/withdraw stay up; Gate D untouched)
  *
  * This does NOT turn on live Pay, AI, or other launch-locked catalogue flags —
  * those stay gated by their own evidence rules.

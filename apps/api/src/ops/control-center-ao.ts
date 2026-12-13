@@ -298,23 +298,31 @@ export function isControlCenterAdminWriteAction(method: string | undefined, rout
   );
 }
 
-/** New privileged elevation grants (JIT). Revoke stays available when elevation is frozen. */
+/**
+ * New privileged elevation grants (JIT PAM).
+ * Matches request (`…/jit`, `…/jit/requests`), approve (`…/jit/:id/approve`), activate (`…/jit/:id/activate`).
+ * Reject / cancel / revoke stay available when elevation is frozen.
+ */
 export function isControlCenterElevationAction(method: string | undefined, routePath: string | undefined): boolean {
   if ((method ?? '').toUpperCase() !== 'POST') return false;
   const p = normalizeRoute(routePath);
-  // grant: …/jit ; revoke: …/jit/:id/revoke must stay possible during freeze
-  if (/control-center\/jit\/[^/]+\/revoke$/.test(p)) return false;
-  return /control-center\/jit$/.test(p) || p.endsWith('control-center/jit');
+  if (/control-center\/jit\/[^/]+\/(revoke|reject|cancel)$/.test(p)) return false;
+  if (/control-center\/jit$/.test(p) || p.endsWith('control-center/jit')) return true;
+  if (/control-center\/jit\/requests$/.test(p)) return true;
+  return /control-center\/jit\/[^/]+\/(approve|activate)$/.test(p);
 }
 
 /**
  * Live CC financial mutations. Commercial simulate is intentionally excluded (SIMULATED, no ledger write).
- * Patient bookings / Business clinical / Gate D Pay stay outside this classifier.
+ * Patient bookings / Gate D Pay stay outside this classifier.
+ * CC-governed commercial decides also include Business plan proposal approve/reject
+ * (approvals-inbox binds those domain paths; catalogue/propose/withdraw stay ungated here).
  */
 export function isControlCenterFinancialMutationAction(method: string | undefined, routePath: string | undefined): boolean {
   if (!isMutatingMethod(method)) return false;
   const p = normalizeRoute(routePath);
   if (p.includes('control-center/commercial-simulate')) return false;
-  // Reserved for live CC commercial/finance writers when shipped; none under control-center today.
-  return /control-center\/(commercial|finance|pricing)(\/|$)/.test(p) && !p.includes('simulate');
+  if (/control-center\/(commercial|finance|pricing)(\/|$)/.test(p) && !p.includes('simulate')) return true;
+  // Approvals-inbox commercial decides outside the programme prefix (not Gate D / live PSP).
+  return /kiorly-plans\/proposals\/[^/]+\/(approve|reject)$/.test(p);
 }

@@ -39,6 +39,7 @@ export type {
   SignedExportClaims,
 } from './control-center-export-ttl';
 export { controlCenterEnabled } from './control-center-enablement';
+export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
 export { jitActiveGrantQuery, resolveActiveJitRoles } from './control-center-jit';
 
