@@ -43,7 +43,7 @@ export function ticketProductScopesForRoles(roles: readonly string[]): TicketPro
   if (roles.some((r) => r === 'finance' || r === 'legal' || r === 'hr')) {
     out.add('global');
   }
-  if (!out.size) out.add('marketplace');
+  // No ticket-bearing role → no scope (fail closed; never default to a product).
   return [...out];
 }
 
@@ -63,7 +63,7 @@ export function ticketScopeWhere(scope: TicketScope): {
   market: { in: string[] };
 } {
   return {
-    productScope: { in: scope.productScopes },
+    productScope: { in: scope.productScopes.length ? scope.productScopes : (['__none__'] as unknown as TicketProductScope[]) },
     market: { in: scope.markets.length ? scope.markets : ['__none__'] },
   };
 }

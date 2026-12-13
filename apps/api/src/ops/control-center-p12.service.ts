@@ -74,6 +74,9 @@ export class ControlCenterP12Service {
 
   async createTicket(u: AuthUser, body: Record<string, unknown>) {
     const scope = ticketScopeFor(u.roles);
+    if (!scope.productScopes.length) {
+      throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'No support-ticket product scope for this principal', { allowed: [] });
+    }
     const subject = String(body?.subject ?? '').trim().slice(0, 200);
     if (subject.length < 3) throw badRequest('SUBJECT_REQUIRED', 'subject of at least 3 characters is required');
     const priority = String(body?.priority ?? 'NORMAL').toUpperCase();
@@ -168,7 +171,8 @@ export class ControlCenterP12Service {
       freeTextWarnings = supportTicketFreeTextWarnings(row.subject, data.note);
     }
     if (body?.assigneeSub !== undefined) {
-      data.assigneeSub = body.assigneeSub == null ? null : String(body.assigneeSub).trim() || null;
+      data.assigneeSub = body.assigneeSub == null ? null : String(body.assigneeSub).trim().slice(0, 128) || null;
+      if (data.assigneeSub) await this.assertAssigneeInScope(u, row, data.assigneeSub);
     }
     const out = await this.prisma.controlCenterSupportTicket.update({ where: { id }, data });
     await this.audit(u, 'internal.support_ticket_updated', id, {
@@ -178,6 +182,20 @@ export class ControlCenterP12Service {
       freeTextWarnings,
     });
     return { ...out, freeTextWarnings };
+  }
+
+  /** The assignee's roles come from the staff directory / signed-in contacts (DB), never from the request. */
+  private async assertAssigneeInScope(u: AuthUser, row: { productScope: string; market: string }, assigneeSub: string): Promise<void> {
+    if (assigneeSub === u.sub) return;
+    const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: assigneeSub, status: 'ACTIVE' }, select: { roles: true } });
+    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub: assigneeSub }, select: { roles: true } });
+    const roles = staff?.roles ?? contact?.roles ?? [];
+    if (!roles.length || !assertTicketInScope(ticketScopeFor(roles), row)) {
+      throw badRequest('ASSIGNEE_OUT_OF_SCOPE', 'The assignee does not hold a support role for this product and country', {
+        productScope: row.productScope,
+        market: row.market,
+      });
+    }
   }
 
   async activeJitRoles(sub: string): Promise<string[]> {

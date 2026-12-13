@@ -9,7 +9,12 @@ const ARR = { schema: { type: 'array', items: { type: 'object', additionalProper
 /** Every internal role reaches `me` and its own dashboards (scoped roles through their allow-list, auth/internal-roles.ts); the service decides which dashboard. */
 const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin'];
 const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their allow-lists (deny by default)
-const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin'];
+/**
+ * Support tickets: every product's support seat reaches the routes; isolation is row ABAC on ticket.productScope + market (control-center-tickets.ts).
+ * SUPER_ADMIN_ROLES = platform_owner, legacy super_admin, marketplace_super_admin, business_super_admin. kiorly_support is listed for clarity;
+ * as a Kiorly role the guard decides it by its CC_SUPPORT allow-list.
+ */
+const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin', 'kiorly_support'];
 
 @ApiTags('internal back office')
 @ApiBearerAuth()

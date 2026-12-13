@@ -18,6 +18,12 @@ describe('Control Center support ticket isolation', () => {
     expect(ticketProductScopesForRoles(['finance'])).toEqual(['global']);
   });
 
+  it('fails closed for roles without a ticket scope', () => {
+    expect(ticketProductScopesForRoles([])).toEqual([]);
+    expect(ticketProductScopesForRoles(['patient'])).toEqual([]);
+    expect(ticketScopeWhere(ticketScopeFor(['patient'])).productScope.in).toEqual(['__none__']);
+  });
+
   it('builds where clauses from role-derived scope (EG-only for non-owners)', () => {
     const env = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
     const mx = ticketScopeFor(['support'], env);
