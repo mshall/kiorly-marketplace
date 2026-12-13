@@ -24,6 +24,15 @@ describe('onboarding safety: document fixture fencing, Kiorex-only advice, Whats
   const doc = (id: string) => c.http().post(`/api/v1/admin/onboarding/partners/${id}/document-intelligence`).set(ops).send({ documentRef: 'doc-1', mimeType: 'application/pdf', byteLength: 40_000, label: 'licence.pdf' });
   const view = async (id: string) => (await c.http().get(`/api/v1/admin/onboarding/partners/${id}`).set(ops).expect(200)).body;
   const whatsapps = () => c.prisma.messageLog.findMany({ where: { channel: 'WHATSAPP' } });
+  /** The guided send is fire-and-forget after the response; under CI load a fixed 200 ms sleep was not enough. */
+  const whatsappsAtLeast = async (count: number, timeoutMs = 10_000) => {
+    const until = Date.now() + timeoutMs;
+    for (;;) {
+      const rows = await whatsapps();
+      if (rows.length >= count || Date.now() > until) return rows;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  };
 
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
@@ -89,8 +98,7 @@ describe('onboarding safety: document fixture fencing, Kiorex-only advice, Whats
     expect(await whatsapps()).toHaveLength(0);
     for (const lang of ['en', 'ar']) await c.prisma.whatsappTemplate.create({ data: { key: 'partner.onboarding.guide.changes_requested', language: lang, metaName: `kx_onb_changes_${lang}`, category: 'UTILITY', status: 'APPROVED' } });
     await c.http().post(`/api/v1/admin/onboarding/partners/${id}/request-changes`).set(ops).send({ reason: 'please upload the licence again' }).expect(200);
-    await new Promise((r) => setTimeout(r, 200));
-    const sent = await whatsapps();
+    const sent = await whatsappsAtLeast(1);
     expect(sent.map((m) => m.recipient)).toEqual(['+201000000013']);
     expect(sent[0]!.templateId).toBe('partner.onboarding.guide.changes_requested');
   });
