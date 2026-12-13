@@ -55,7 +55,12 @@ export async function mockStack(page: Page, s: MockState) {
       }
       return json(route, prefsView(s));
     }
-    if (p.endsWith("/markets")) return json(route, [{ code: "EG", live: s.marketLive, flag: "market.eg.live", state: s.marketLive ? "LIVE" : "AWAITING_GATE" }]);
+    if (p.endsWith("/markets")) return json(route, [{
+      code: "EG", live: s.marketLive, flag: "market.eg.live", state: s.marketLive ? "LIVE" : "AWAITING_GATE",
+      availability: s.marketLive
+        ? { state: "LIVE", bookingOpen: true, showProviderCount: true, publicNotice: null, cta: "NONE" }
+        : { state: "PRELAUNCH", bookingOpen: false, showProviderCount: false, publicNotice: "prelaunch", cta: "NOTIFY" },
+    }]);
     if (p.endsWith("/flags/effective")) return json(route, { flags: {} });
     if (p.endsWith("/me/dependants") || p.endsWith("/me/notifications") || p.endsWith("/specialties") || p.endsWith("/care-types")) return json(route, []);
     if (p.endsWith("/bookings") && m === "GET") return json(route, []);
