@@ -55,13 +55,19 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 
-  @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets (no PHI)' })
-  listTickets(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.p12.listTickets(u, status); }
+  @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow)' })
+  listTickets(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('productScope') productScope?: string,
+  ) {
+    return this.p12.listTickets(u, status, productScope);
+  }
 
-  @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket' })
+  @Roles(...SUPPORT) @Post('control-center/support-tickets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: create a masked support ticket with explicit productScope + market (scoped)' })
   createTicket(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.createTicket(u, body); }
 
-  @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note' })
+  @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note (out-of-scope → 404)' })
   patchTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.p12.patchTicket(u, id, body); }
 
   @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/jit') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list JIT break-glass elevations' })

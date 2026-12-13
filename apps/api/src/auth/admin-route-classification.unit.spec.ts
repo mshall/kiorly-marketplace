@@ -31,6 +31,11 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('identity/ops/queue')?.class).toBe('GLOBAL');
     expect(classifyAdminRoute('admin/internal/me')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/dashboards')?.class).toBe('SHARED');
+    const tickets = classifyAdminRoute('admin/internal/control-center/support-tickets');
+    expect(tickets?.class).toBe('SHARED');
+    expect(tickets?.policy).toMatch(/productScope/i);
+    // Sibling CC routes remain GLOBAL (workspace isolation).
+    expect(classifyAdminRoute('admin/internal/control-center/jit')?.class).toBe('GLOBAL');
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {

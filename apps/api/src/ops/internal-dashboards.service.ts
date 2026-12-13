@@ -10,6 +10,7 @@ import { AuditIntegrityService } from './audit-integrity.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
 import { allowedMarketsForRoles } from './control-center-p12';
+import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -42,6 +43,7 @@ export class InternalDashboardsService {
   me(u: AuthUser) {
     const roles = u.roles.filter((r) => internalRole(r));
     const productScopes = scopesOf(u.roles);
+    const ticketScope = ticketScopeFor(u.roles);
     const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
     const flagConsole = flagConsoleOf(u.roles);
     return {
@@ -52,11 +54,14 @@ export class InternalDashboardsService {
       }),
       dashboards: dashboardsOf(u.roles),
       productScopes,
+      /** Support-ticket product scopes (may be broader than workspace scopes for platform_owner). */
+      ticketProductScopes: ticketScope.productScopes,
       workspaces,
       flagConsole,
       effectivePermissions: {
         workspaces,
         productScopes,
+        ticketProductScopes: ticketScope.productScopes,
         flagConsole,
         canMutateFlags: roles.some((r) => CONTROL_SUPERS.has(r)),
         canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
@@ -104,8 +109,17 @@ export class InternalDashboardsService {
       push('seo-approvals', 'SEO settings awaiting approval', '/seo', n, 'global');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.controlCenterSupportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
-      push('support-tickets', 'Open support tickets', '/control-center/support', n, 'global');
+      const scope = ticketScopeFor(u.roles);
+      const n = await this.prisma.controlCenterSupportTicket.count({
+        where: { ...ticketScopeWhere(scope), status: { in: ['OPEN', 'IN_PROGRESS'] } },
+      });
+      // Tickets are SHARED (row ABAC); inbox workspace tag must be one the seat can open.
+      const pushWs: ProductScope = scope.productScopes.includes('marketplace')
+        ? 'marketplace'
+        : scope.productScopes.includes('business')
+          ? 'business'
+          : 'global';
+      push('support-tickets', 'Open support tickets', '/control-center/support', n, pushWs);
     } catch { /* source unavailable */ }
     await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
     return {
