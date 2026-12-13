@@ -15,6 +15,7 @@ import type { AuthRoleAssignment, AuthUser } from '../common/auth';
 import {
   SCOPE_ANY,
   buildScopeTuples,
+  isAssignmentEffective,
   matchScopeTuple,
   narrowScopeTuples,
   scopeDimensionUnion,
@@ -117,6 +118,42 @@ export function ticketProductsForAssignment(a: AuthRoleAssignment): TicketProduc
   const seat = String(a.productScope ?? '').trim().toLowerCase();
   if (!seat || seat === SCOPE_ANY || seat === 'global') return fromRole;
   return fromRole.filter((p) => p === seat);
+}
+
+/**
+ * Collect org/tenant ownership ids from structured assignments (CS / SUP-SEC helpers).
+ * Tuple-scoped TicketScope is authoritative for tickets; this remains a coarse union for
+ * Customer Success and regression assertions that need flat id lists.
+ * - Only effective assignments count (ACTIVE + inside [effectiveFrom, effectiveUntil]).
+ * - Any effective seat without an org (or with `*`) ⇒ org unrestricted (empty list). Same for tenants.
+ * - Empty input ⇒ unrestricted.
+ */
+export function ownershipIdsFromAssignments(
+  assignments: readonly AuthRoleAssignment[],
+  now: Date = new Date(),
+): { organizationIds: string[]; tenantIds: string[] } {
+  if (!assignments.length) return { organizationIds: [], tenantIds: [] };
+  let orgUnrestricted = false;
+  let tenantUnrestricted = false;
+  const orgs = new Set<string>();
+  const tenants = new Set<string>();
+  for (const a of assignments) {
+    if (!isAssignmentEffective(a, now)) continue;
+    if (!a.organizations?.length || a.organizations.some((x) => x === '*')) orgUnrestricted = true;
+    else for (const o of a.organizations) {
+      const id = String(o).trim();
+      if (id) orgs.add(id);
+    }
+    if (!a.tenants?.length || a.tenants.some((x) => x === '*')) tenantUnrestricted = true;
+    else for (const t of a.tenants) {
+      const id = String(t).trim();
+      if (id) tenants.add(id);
+    }
+  }
+  return {
+    organizationIds: orgUnrestricted ? [] : [...orgs],
+    tenantIds: tenantUnrestricted ? [] : [...tenants],
+  };
 }
 
 /** Markets of ONE seat ∩ deployment-supported markets. `*` ⇒ every deployment market; no countries ⇒ none. */

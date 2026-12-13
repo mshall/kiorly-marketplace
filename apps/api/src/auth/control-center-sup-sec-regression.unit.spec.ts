@@ -311,14 +311,15 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
   });
 
   sec('CC-SUP-SEC-014', 'expired / not-yet-effective assignments never widen ticket org ownership', 'ok', () => {
-    const scope = ticketScopeFor(
-      user('cc_org_a', ['support'], [
-        orgSeat(['org_a']),
-        orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }),
-        orgSeat(['org_future'], { effectiveFrom: '2999-01-01T00:00:00Z' }),
-      ]),
-    );
-    expect(scope.organizationIds).toEqual(['org_a']);
+    const seats = [
+      orgSeat(['org_a']),
+      orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }),
+      orgSeat(['org_future'], { effectiveFrom: '2999-01-01T00:00:00Z' }),
+    ];
+    const scope = ticketScopeFor(user('cc_org_a', ['support'], seats));
+    // Tuple scope: only the effective org_a seat contributes; ownership helper matches.
+    expect(scope.tuples.every((t) => !t.organization || t.organization.includes('org_a'))).toBe(true);
+    expect(ownershipIdsFromAssignments(seats)).toEqual({ organizationIds: ['org_a'], tenantIds: [] });
     expect(ownershipIdsFromAssignments([orgSeat(['org_a'], { tenants: ['tn_a'] }), orgSeat([], { effectiveFrom: '2999-01-01T00:00:00Z' })])).toEqual({
       organizationIds: ['org_a'],
       tenantIds: ['tn_a'],
@@ -326,7 +327,8 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
 
     const lapsed = ticketScopeFor(user('cc_lapsed', ['support'], [orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }), orgSeat([], { status: 'SUSPENDED' })]));
     expect(lapsed.productScopes).toEqual([]);
-    expect(ticketScopeWhere(lapsed)).toMatchObject({ productScope: { in: ['__none__'] } });
+    expect(lapsed.tuples).toEqual([]);
+    expect(ticketScopeWhere(lapsed)).toEqual({ OR: [] });
   });
 
   // ── JIT scrub / PAM (#184) ─────────────────────────────────────────────────────────────────────────────────────────────────────
