@@ -180,7 +180,10 @@ describe('CC-SUP-007 emergency gates: decisions (CC-SUP-SEC-021..028)', () => {
   it('CC-SUP-SEC-030: migration apply hook refuses with FEATURE_DISABLED while elevation is frozen', () => {
     const r = validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF', mappings: [] }, off('elevation'));
     expect(r).toMatchObject({ ok: false, code: 'FEATURE_DISABLED', details: { capability: 'elevation', category: 'migration_apply' } });
-    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF', mappings: [] }, {})).toMatchObject({ ok: false, code: 'MAPPINGS_REQUIRED' });
+    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF', mappings: [] }, {})).toMatchObject({
+      ok: false,
+      code: 'TRUSTED_APPROVAL_REQUIRED',
+    });
   });
 });
 
