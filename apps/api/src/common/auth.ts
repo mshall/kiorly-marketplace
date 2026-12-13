@@ -1,4 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+/** Type-only: erased at emit — avoids a runtime common↔auth cycle while unifying with RoleAssignment. */
+import type { RoleAssignment } from '../auth/assignments-public';
 
 export const IS_PUBLIC = 'kx:public';
 export const ROLES_KEY = 'kx:roles';
@@ -30,25 +32,8 @@ export function isFreshStepUp(user: Pick<AuthUser, 'acr' | 'amr' | 'authTime'>, 
   return age <= STEP_UP_MAX_AGE_S && age >= -STEP_UP_CLOCK_SKEW_S;
 }
 
-/**
- * Structural seat tuple on the request user (mirrors auth `RoleAssignment` without importing
- * the auth module — keeps `common` ↔ `auth` free of a runtime cycle).
- */
-export type AuthRoleAssignment = {
-  id?: string;
-  role: string;
-  productScope: string;
-  countries: readonly string[];
-  verticals: readonly string[];
-  organizations?: readonly string[];
-  tenants?: readonly string[];
-  resources?: readonly string[];
-  effectiveFrom?: Date | string | null;
-  effectiveUntil?: Date | string | null;
-  status?: string;
-  approvalRef?: string | null;
-  grantedBy?: string | null;
-};
+/** @deprecated Alias kept for any external references; prefer RoleAssignment. */
+export type AuthRoleAssignment = RoleAssignment;
 
 export interface AuthUser {
   sub: string;
@@ -58,7 +43,7 @@ export interface AuthUser {
    * `kx_roles` when the claim is absent) plus active JIT rows mapped via assignmentFromJitScope.
    * Prefer this for country / product ABAC over the flat `roles` union.
    */
-  assignments?: AuthRoleAssignment[];
+  assignments?: RoleAssignment[];
   phone?: string;
   email?: string;
   /** `email_verified` claim of the Passport token, true only when explicitly true. */

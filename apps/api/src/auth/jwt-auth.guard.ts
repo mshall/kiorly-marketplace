@@ -25,6 +25,7 @@ import {
   controlCenterEnabled, deploymentSupportedMarkets, isControlCenterKillSwitchPath, jitActiveGrantQuery,
   resolveActiveJitRoles, resolveRoleAssignments, shouldEnforceCountryScope,
 } from '../ops/ops-public';
+import type { RoleAssignment } from './scoped-role-assignments';
 
 const isInternalRoleName = (role: string): boolean => !!internalRole(role);
 
