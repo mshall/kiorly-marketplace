@@ -1995,13 +1995,15 @@
       "reasonRequired": "A reason is required to reject this item.",
       "decided": "Decision recorded.",
       "decideFailed": "Could not record the decision.",
+      "stepUp": "Fresh MFA is required to decide this approval. Completing step-up, then retry.",
       "openQueue": "Open domain queue",
       "type": {
         "flag_request": "Flag change",
         "partner": "Partner onboarding",
         "plan_proposal": "Plan price",
         "seo_version": "SEO settings",
-        "campaign_approval": "Campaign"
+        "campaign_approval": "Campaign",
+        "jit": "JIT elevation"
       }
     },
     "search": {

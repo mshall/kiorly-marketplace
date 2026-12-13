@@ -26,6 +26,7 @@ import {
   APPROVALS_INBOX_TAKE,
   campaignApprovalItem,
   flagItem,
+  jitItem,
   partnerItem,
   planProposalItem,
   seoVersionItem,
@@ -216,6 +217,25 @@ export class InternalDashboardsService {
       ]);
       push('campaign-approvals', 'Growth campaign approvals', '/growth/approvals', n, 'marketplace');
       for (const r of rows) pending.push(campaignApprovalItem(r, now));
+    } catch { /* source unavailable */ }
+    try {
+      // JIT approve/reject is break-glass-only; still show the queue count under global for owners.
+      await this.jit?.sweepExpired?.();
+      const jitWhere = { status: 'PENDING_APPROVAL' as const, revokedAt: null, expiresAt: { gt: now } };
+      const [n, rows] = await Promise.all([
+        this.prisma.controlCenterJitGrant.count({ where: jitWhere }),
+        allow('global') && isControlCenterBreakGlass(u.roles)
+          ? this.prisma.controlCenterJitGrant.findMany({
+            where: jitWhere, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: {
+              id: true, granteeSub: true, requestedBy: true, requestedRoles: true, reason: true,
+              scopeMarket: true, scopeProduct: true, createdAt: true,
+            },
+          })
+          : Promise.resolve([]),
+      ]);
+      push('jit-approvals', 'JIT elevation requests', '/control-center/jit', n, 'global');
+      for (const r of rows) pending.push(jitItem(r, now));
     } catch { /* source unavailable */ }
     try {
       const scope = ticketScopeFor(u);
