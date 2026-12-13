@@ -2022,7 +2022,8 @@
       "subject": "Subject",
       "ref": "Masked ref (optional)",
       "productScope": "Product scope",
-      "freeTextWarn": "Do not paste phones, emails, national ids or clinical content into free text. Prefer masked refs and structured fields.",
+      "freeTextWarn": "Do not paste phones, emails, national ids or clinical content into free text. Prefer masked refs and structured fields. Sensitive paste is refused.",
+      "freeTextBlocked": "Subject looks sensitive (phone, email, or clinical wording). Clear it or use a masked ref — create is blocked.",
       "create": "Create ticket",
       "resolve": "Resolve"
     },
