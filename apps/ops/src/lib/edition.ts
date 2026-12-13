@@ -30,6 +30,7 @@ export const KIORLY_ROUTES = [
   "/home", "/providers", "/orders", "/fees", "/commissions", "/commission-policy", "/finance", "/reconciliation", "/pay-ops", "/payments-connection", "/channels-config",
   "/messaging", "/integrations", "/onboarding", "/partner-onboarding", "/partner-leads", "/leads", "/kiorly-markets", "/kiorly-plans", "/reference-catalogues", "/lab-facilities", "/flags", "/operations", "/outbox",
   "/staff", "/access-review", "/support-lookup", // internal back office of the Kiorly brand (HR, access review, support lookup)
+  "/control-center/customer-success", // OPS-01 Customer Success Center (Business workspace)
 ] as const;
 export const KIORLY_HOME_ROUTE = "/home";
 
