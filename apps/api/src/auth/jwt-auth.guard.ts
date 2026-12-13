@@ -59,9 +59,10 @@ export class JwtAuthGuard implements CanActivate {
     const workspace = workspaceForApiRoute(routePath);
     const kiorexMarket = req.headers['x-kiorex-market'];
     const kiorlyMarket = req.headers['x-kiorly-market'];
-    const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
-      ? kiorexMarket
-      : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
+    // Prefer X-Kiorly-Market (R-18); legacy X-Kiorex-Market remains accepted when the preferred header is absent.
+    const marketHdr = typeof kiorlyMarket === 'string' && kiorlyMarket.trim()
+      ? kiorlyMarket
+      : (typeof kiorexMarket === 'string' ? kiorexMarket : undefined);
     // Control Center JIT (governed PAM + break-glass use-time policy):
     // resolveActiveJitRoles gates the lookup to internal principals and scopes ACTIVE grants to this route's workspace/market.
     // elevatingRolesOf then re-validates every grant at use time (live, not self-granted, justified, elevatable roles only).

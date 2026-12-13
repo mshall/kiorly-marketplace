@@ -1,6 +1,7 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
 import { toApiError } from "./errors";
+import { OPS_MARKET_HEADER, OPS_MARKET_HEADER_LEGACY, getOpsMarket, withOpsMarketHeaders } from "@/lib/opsMarket";
 
 type TokenGetter = () => Promise<string | null>;
 let getToken: TokenGetter = async () => null;
@@ -15,6 +16,10 @@ const auth: Middleware = {
   async onRequest({ request }) {
     const token = await getToken();
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
+    // R-18: prefer X-Kiorly-Market; leave a caller-supplied legacy X-Kiorex-Market alone.
+    if (!request.headers.has(OPS_MARKET_HEADER) && !request.headers.has(OPS_MARKET_HEADER_LEGACY)) {
+      request.headers.set(OPS_MARKET_HEADER, getOpsMarket());
+    }
     return request;
   },
   async onResponse({ response }) {
@@ -26,7 +31,7 @@ const auth: Middleware = {
 /** Authenticated fetch for endpoints not (yet) in the generated OpenAPI schema (org onboarding). Throws ApiError like unwrap(). */
 export async function rawApi<T = unknown>(method: string, path: string, body?: unknown, opts: { binary?: boolean } = {}): Promise<T> {
   const token = await getToken();
-  const headers: Record<string, string> = { accept: "application/json" };
+  const headers = withOpsMarketHeaders({ accept: "application/json" });
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined && !opts.binary) headers["content-type"] = "application/json";
   if (opts.binary) headers["content-type"] = "application/octet-stream";
@@ -40,7 +45,8 @@ export async function rawApi<T = unknown>(method: string, path: string, body?: u
 /** Authenticated GET that returns the body as text (CSV exports). The token travels in a header, never in a URL. */
 export async function rawText(path: string): Promise<string> {
   const token = await getToken();
-  const res = await globalThis.fetch(`/api/v1${path}`, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), accept: "text/csv" } });
+  const headers = withOpsMarketHeaders({ ...(token ? { Authorization: `Bearer ${token}` } : {}), accept: "text/csv" });
+  const res = await globalThis.fetch(`/api/v1${path}`, { headers });
   if (res.status === 401) onUnauthorized();
   const text = await res.text();
   if (!res.ok) { let data: unknown; try { data = JSON.parse(text); } catch { /* not json */ } throw toApiError(res.status, data); }
@@ -50,7 +56,8 @@ export async function rawText(path: string): Promise<string> {
 /** Authenticated GET that returns the body as a Blob (PDF statements). The token travels in a header, never in a URL. */
 export async function rawBlob(path: string): Promise<Blob> {
   const token = await getToken();
-  const res = await globalThis.fetch(`/api/v1${path}`, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), accept: "application/pdf" } });
+  const headers = withOpsMarketHeaders({ ...(token ? { Authorization: `Bearer ${token}` } : {}), accept: "application/pdf" });
+  const res = await globalThis.fetch(`/api/v1${path}`, { headers });
   if (res.status === 401) onUnauthorized();
   if (!res.ok) { let data: unknown; try { data = JSON.parse(await res.text()); } catch { /* not json */ } throw toApiError(res.status, data); }
   return res.blob();
@@ -65,4 +72,3 @@ export async function unwrap<T>(p: Promise<{ data?: T; error?: unknown; response
   if (!response.ok) throw toApiError(response.status, error);
   return data as T;
 }
-

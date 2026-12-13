@@ -104,7 +104,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 |---|---|
 | Masked support tickets | Prisma `ControlCenterSupportTicket` (+ `productScope` / `organizationId` / `tenantId`); list/create/patch filter by role-derived product + country scope (`control-center-tickets.ts`); route class SHARED with row ABAC; free-text warnings; ops `/control-center/support` |
 | JIT break-glass elevation → governed PAM | Prisma `ControlCenterJitGrant`; request → approve (second platform owner, step-up) → activate (grantee, step-up) → expire / revoke; workforce-verified, scoped (product/country/vertical/org), offboarding revokes. BUILT + FIXTURE_TESTED — see [`CONTROL_CENTER_JIT_PAM.md`](CONTROL_CENTER_JIT_PAM.md) (guard: admin principals only, ACTIVE + scoped, 15 s shared cache) |
-| Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
+| Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); prefer `X-Kiorly-Market` (legacy `X-Kiorex-Market` accepted) → `403 FORBIDDEN_COUNTRY` on conflict/out-of-scope; `GET …/control-center/markets` |
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
