@@ -34,7 +34,7 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 8 |
 | `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 8 |
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 12 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 17 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 18 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.
