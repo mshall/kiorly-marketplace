@@ -16,6 +16,15 @@ import { allowedMarketsForRoles } from './control-center-p12';
 import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
 import { shouldRevokePreviousHolder } from './control-center-offboard-access';
 import { marketScopeWhere, resolveResourceMarkets } from './control-center-resource-scope';
+import {
+  APPROVALS_INBOX_TAKE,
+  campaignApprovalItem,
+  flagItem,
+  partnerItem,
+  planProposalItem,
+  seoVersionItem,
+  type ActionableApprovalItem,
+} from './control-center-approvals';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -99,30 +108,63 @@ export class InternalDashboardsService {
   }
 
   /**
-   * Unified pending-approvals inbox: counts from existing maker-checker queues only.
+   * Unified pending-approvals inbox (Master Prompt §27): queue counts + actionable rows from
+   * existing maker-checker SoR only. Decisions stay on domain APIs (paths on each row).
    * Never invents GMV or PHI; failed sources are omitted (state unavailable).
    */
   async approvalsInbox(u: AuthUser) {
     const items: Array<{ id: string; label: string; to: string; count: number; workspace: ProductScope }> = [];
+    const pending: ActionableApprovalItem[] = [];
+    const now = new Date();
+    // Wave-1 resource ABAC: partner/lead (and nested campaign market) stay country-scoped.
     const markets = resolveResourceMarkets({ roles: u.roles });
     const marketWhere = marketScopeWhere(markets);
+    const allow = (workspace: ProductScope) => canAccessWorkspace(u.roles, workspace) || isControlCenterBreakGlass(u.roles);
     const push = (id: string, label: string, to: string, count: number, workspace: ProductScope) => {
       // Product workspace filter: Marketplace seats never see Business-only inbox rows (and vice versa).
-      if (!canAccessWorkspace(u.roles, workspace) && !isControlCenterBreakGlass(u.roles)) return;
+      if (!allow(workspace)) return;
       items.push({ id, label, to, count, workspace });
     };
     try {
-      const n = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } }),
+        allow('global')
+          ? this.prisma.flagChangeRequest.findMany({
+            where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, flagKey: true, scope: true, scopeId: true, requestedBy: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('flag-requests', 'Flag change requests', '/flags', n, 'global');
+      for (const r of rows) pending.push(flagItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      // Org registry counts are market-scoped (EG-only admin must not see SA awaiting rows).
-      const n = await this.prisma.partnerConnection.count({ where: { status: 'AWAITING_APPROVAL', ...marketWhere } });
+      // Org registry counts/rows are market-scoped (EG-only admin must not see SA awaiting rows).
+      const partnerWhere = { status: 'AWAITING_APPROVAL' as const, ...marketWhere };
+      const [n, rows] = await Promise.all([
+        this.prisma.partnerConnection.count({ where: partnerWhere }),
+        allow('business')
+          ? this.prisma.partnerConnection.findMany({
+            where: partnerWhere, orderBy: { updatedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, kind: true, name: true, market: true, requestedBy: true, updatedAt: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('partner-approvals', 'Partner onboarding awaiting approval', '/partner-onboarding', n, 'business');
+      for (const r of rows) pending.push(partnerItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } }),
+        allow('business')
+          ? this.prisma.kiorlyPlanPriceProposal.findMany({
+            where: { status: 'PENDING' }, orderBy: { proposedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, product: true, planKey: true, marketCode: true, interval: true, amount: true, currency: true, proposedBy: true, proposedAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('plan-proposals', 'Plan price proposals', '/kiorly-plans', n, 'business');
+      for (const r of rows) pending.push(planProposalItem(r, now));
     } catch { /* source unavailable */ }
     try {
       const n = await this.prisma.outboxEvent.count({ where: { status: 'DEAD' } });
@@ -133,8 +175,34 @@ export class InternalDashboardsService {
       push('join-requests', 'New join requests', '/leads', n, 'business');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } }),
+        allow('global')
+          ? this.prisma.seoSettingVersion.findMany({
+            where: { status: 'PENDING_APPROVAL' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, surface: true, section: true, version: true, createdBy: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('seo-approvals', 'SEO settings awaiting approval', '/seo', n, 'global');
+      for (const r of rows) pending.push(seoVersionItem(r, now));
+    } catch { /* source unavailable */ }
+    try {
+      const campaignWhere = { decision: null, campaign: marketWhere };
+      const [n, rows] = await Promise.all([
+        this.prisma.growthCampaignApproval.count({ where: campaignWhere }),
+        allow('marketplace')
+          ? this.prisma.growthCampaignApproval.findMany({
+            where: campaignWhere, orderBy: { requestedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: {
+              id: true, campaignId: true, kind: true, requestedBy: true, requestedAt: true, snapshotHash: true,
+              campaign: { select: { name: true, market: true, key: true } },
+            },
+          })
+          : Promise.resolve([]),
+      ]);
+      push('campaign-approvals', 'Growth campaign approvals', '/growth/approvals', n, 'marketplace');
+      for (const r of rows) pending.push(campaignApprovalItem(r, now));
     } catch { /* source unavailable */ }
     try {
       const scope = ticketScopeFor(u.roles);
@@ -149,11 +217,20 @@ export class InternalDashboardsService {
           : 'global';
       push('support-tickets', 'Open support tickets', '/control-center/support', n, pushWs);
     } catch { /* source unavailable */ }
-    await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0), markets });
+    pending.sort((a, b) => b.ageSeconds - a.ageSeconds);
+    await this.audit(u, 'internal.approvals_inbox_viewed', null, {
+      itemCount: items.length,
+      total: items.reduce((a, x) => a + x.count, 0),
+      actionable: pending.length,
+      markets,
+    });
     return {
       generatedAt: new Date().toISOString(),
       totalPending: items.reduce((a, x) => a + x.count, 0),
       items,
+      /** Actionable maker-checker rows; decide via `decide.paths` on each domain API (no second SoR). */
+      pending,
+      viewerSub: u.sub,
     };
   }
 

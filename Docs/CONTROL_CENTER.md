@@ -87,11 +87,12 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 - Ops console hides cross-product money pages (`/fees` for Marketplace; `/revenue-assurance`, `/growth/finance`, `/growth/rewards/finance` for Business) and Pay rails desks from anyone without governance write.
 - Workspace placement (after #134 made product supers non-Global): commission policy / rates / capabilities reads are SHARED, so both product supers and `kiorly_finance` read them while writes stay `super_admin` maker-checker; `admin/commissions/marketplace` is tagged MARKETPLACE; Pay rails (`admin/payments/*`, incl. `matching/queue`) stay Global-only and product supers get `403` there by design. Table: [INTERNAL_ROLES.md § Financial permission scopes](INTERNAL_ROLES.md#financial-permission-scopes-built--fixture_tested-13-dec-2026).
 
-## Effective permissions + approvals inbox (BUILT)
+## Effective permissions + approvals inbox (BUILT / FIXTURE_TESTED)
 
 - `GET /api/v1/admin/internal/me` — `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`, `controlCenter`.
-- `GET /api/v1/admin/internal/control-center/approvals-inbox` — pending counts from existing maker-checker queues (flags, partners, plan prices, outbox dead, join requests, SEO approvals, open support tickets).
-- Ops: `/control-center/approvals`, `/control-center/search`, `/control-center/permissions`, favorites, approvals badge.
+- `GET /api/v1/admin/internal/control-center/approvals-inbox` — **actionable** inbox (Master Prompt §27): queue counts **plus** pending rows with type, scope, resource, requester, age, deep-link, and **domain decide path bindings**. No second approval SoR. Sources: flag change requests, partner onboarding, plan price proposals, SEO versions, growth campaign approvals; counts-only for outbox dead, join requests, support tickets.
+- Ops `/control-center/approvals` lists actionable rows with Approve / Reject / Withdraw that **POST the existing domain APIs** (`admin/flags/requests/…`, `admin/onboarding/partners/…`, `admin/kiorly-plans/proposals/…`, `admin/seo-settings/…/versions/…`, `admin/growth/campaigns/approvals/…/decide`). Self-approval is hidden in UI and refused by domain services (flags, partners, plans, SEO, campaigns).
+- Helpers/tests: `apps/api/src/ops/control-center-approvals.ts` + `.unit.spec.ts`.
 
 ## P1 / P2 engineering depth (BUILT / FIXTURE_TESTED)
 
@@ -103,6 +104,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | JIT break-glass elevation → governed PAM | Prisma `ControlCenterJitGrant`; request → approve (second platform owner, step-up) → activate (grantee, step-up) → expire / revoke; workforce-verified, scoped (product/country/vertical/org), offboarding revokes. BUILT + FIXTURE_TESTED — see [`CONTROL_CENTER_JIT_PAM.md`](CONTROL_CENTER_JIT_PAM.md) (guard: admin principals only, ACTIVE + scoped, 15 s shared cache) |
 | Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
+| Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
 
