@@ -22,7 +22,7 @@ export class ExecutiveDashboardController {
       'Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission, business commission claims). Subscription MRR/ARR marked unavailable when no local billing SoR. Filters period, product, market from server-authorized scopes — never invents missing sources. GLOBAL workspace.',
   })
   overview(@CurrentUser() u: AuthUser, @Query() q: Record<string, unknown>) {
-    const parsed = parseExecutiveQuery(q ?? {}, u.roles);
+    const parsed = parseExecutiveQuery(q ?? {}, u.roles, process.env, u.assignments);
     if (!parsed.ok) throw new ApiError(parsed.status, parsed.code, parsed.message, parsed.extra ?? {});
     return this.svc.overview(u, parsed.value);
   }

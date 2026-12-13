@@ -86,14 +86,12 @@ type TicketScopePrincipalObject = {
   roles: readonly string[];
   /** R-06 canonical seats (`AuthUser.assignments`). */
   assignments?: readonly AuthRoleAssignment[] | null;
-  /** @deprecated mirror of `assignments`; read only when `assignments` is absent. */
-  roleAssignments?: readonly AuthRoleAssignment[] | null;
 };
 
 type TicketScopePrincipal =
   | readonly string[]
   | TicketScopePrincipalObject
-  | Pick<AuthUser, 'roles' | 'roleAssignments' | 'assignments'>;
+  | Pick<AuthUser, 'roles' | 'assignments'>;
 
 function isPrincipalObject(principal: TicketScopePrincipal): principal is TicketScopePrincipalObject {
   return typeof principal === 'object' && principal !== null && !Array.isArray(principal) && 'roles' in principal;
@@ -105,8 +103,7 @@ function rolesOf(principal: TicketScopePrincipal): readonly string[] {
 
 function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssignment[] {
   if (!isPrincipalObject(principal)) return [];
-  if (principal.assignments?.length) return principal.assignments;
-  return principal.roleAssignments?.length ? principal.roleAssignments : [];
+  return principal.assignments?.length ? principal.assignments : [];
 }
 
 /**

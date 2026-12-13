@@ -15,6 +15,7 @@ export {
   resourceFamilyAllowedByRoles,
   resourceScopeFor,
   resourceScopeTuplesFor,
+  allowedMarketsForPrincipal,
   providerScopeWhere,
   PROVIDER_SCOPE_FIELDS,
 } from './control-center-resource-scope';

@@ -7,7 +7,8 @@ import { badRequest, forbidden } from '../common/errors';
 import { OPS_ROLES, SUPER_ADMIN_ROLES } from '../common/auth';
 import { canAccessWorkspace, isPlatformOwner, type ProductScope } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
-import { allowedMarketsForRoles } from './control-center-p12';
+import type { RoleAssignment } from '../auth/assignments-public';
+import { allowedMarketsForPrincipal } from './control-center-resource-scope';
 
 export const QUEUE_IDS = ['partners', 'leads', 'flags', 'outbox', 'safety', 'labHolds', 'support', 'resolution', 'identity'] as const;
 export type QueueId = (typeof QUEUE_IDS)[number];
@@ -66,7 +67,12 @@ export interface QueueFilters {
 const WORKSPACES: readonly ProductScope[] = ['global', 'marketplace', 'business'];
 
 /** Strict query parsing: an unknown value is refused rather than silently ignored, and a market outside the principal's allowed markets is forbidden. */
-export function parseFilters(q: Record<string, unknown>, roles: readonly string[], env: NodeJS.ProcessEnv = process.env): QueueFilters {
+export function parseFilters(
+  q: Record<string, unknown>,
+  roles: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+  assignments?: readonly RoleAssignment[] | null,
+): QueueFilters {
   const out: QueueFilters = {};
   const s = (k: string) => (typeof q[k] === 'string' && (q[k] as string).trim() ? (q[k] as string).trim() : undefined);
   const ws = s('workspace');
@@ -86,7 +92,7 @@ export function parseFilters(q: Record<string, unknown>, roles: readonly string[
   }
   const market = s('market')?.toUpperCase();
   if (market !== undefined) {
-    const allowed = allowedMarketsForRoles(roles, env);
+    const allowed = allowedMarketsForPrincipal({ roles, assignments }, env);
     if (!allowed.includes(market)) throw forbidden('FORBIDDEN_COUNTRY', 'Market not allowed for this principal', { market, allowed });
     out.market = market;
   }

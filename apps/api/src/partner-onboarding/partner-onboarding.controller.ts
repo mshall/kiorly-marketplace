@@ -69,7 +69,7 @@ export class PartnerOnboardingController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) return [];
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    const markets = resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.partner_connections, requestedMarket: market });
     return this.svc.list({ status, kind, markets });
   }
   @Post('enterprise-policy') @HttpCode(200) @ApiOperation({ summary: 'OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true, description: 'Advisory policy from @kiorly/engines providerOnboarding (decisionRequired; never activates anything)' } }) enterprisePolicy(@Body() b: EnterprisePolicyBody) { return this.svc.enterprisePolicyAdvice({ verticals: b.verticals as any, organizationType: b.organizationType, operatingMode: b.operatingMode }); }
@@ -78,7 +78,7 @@ export class PartnerOnboardingController {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) {
       return this.svc.get(id, []);
     }
-    return this.svc.get(id, resolveResourceMarkets({ roles: u.roles }));
+    return this.svc.get(id, resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.partner_connections }));
   }
   @Get(':id/audit') @ApiOperation({ summary: 'OP: audit trail of the request' }) @ApiOkResponse({ type: PartnerAuditLineDto, isArray: true }) audit(@Param('id') id: string) { return this.svc.auditTrail(id); }
   @Post(':id/run-checks') @HttpCode(200) @ApiOperation({ summary: 'OP: run the automatic checks now' }) @ApiOkResponse({ type: PartnerConnectionDto }) run(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.runChecks(u.sub, id); }

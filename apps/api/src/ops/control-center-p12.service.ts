@@ -4,9 +4,10 @@ import { Prisma } from '../prisma/generated/client';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { canAccessWorkspace } from '../auth/auth-public';
+import { allowedMarketsForPrincipal, resolveResourceMarkets } from './control-center-resource-scope';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
-import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial, type CommercialSimInput } from './control-center-p12';
+import { assertNotSelfJitGrant, planJitRoles, simulateCommercial, type CommercialSimInput } from './control-center-p12';
 import {
   assertTicketInScope,
   decideTicketAssignee,
@@ -44,7 +45,7 @@ export class ControlCenterP12Service {
   }
 
   marketsOf(u: AuthUser) {
-    return { allowedMarkets: allowedMarketsForRoles(u.roles), defaultMarket: 'EG', depth: 'P2-shell' as const };
+    return { allowedMarkets: allowedMarketsForPrincipal(u), defaultMarket: 'EG', depth: 'P2-shell' as const };
   }
 
   /**
@@ -451,7 +452,7 @@ export class ControlCenterP12Service {
   async searchAuditEvents(u: AuthUser, filters: AuditCenterFilters) {
     const f = normalizeAuditCenterFilters(filters);
     const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
-    const markets = allowedMarketsForRoles(u.roles);
+    const markets = resolveResourceMarkets({ roles: u.roles, assignments: u.assignments });
 
     const createdAt: { gte?: Date; lte?: Date } = {};
     if (f.from) createdAt.gte = f.from;

@@ -91,6 +91,18 @@ export function resolveResourceMarkets(opts: {
   return check.ok ? [check.market] : [];
 }
 
+/**
+ * Authorized markets for a principal across every seat in force (header pre-checks, market pickers).
+ * An attached but empty seat list (fail-closed claim) yields no markets — never the flat-role fallback.
+ */
+export function allowedMarketsForPrincipal(
+  principal: { roles: readonly string[]; assignments?: readonly RoleAssignment[] | null },
+  env: NodeJS.ProcessEnv = process.env,
+): string[] {
+  if (!principal.assignments) return allowedMarketsForRoles(principal.roles, env);
+  return allowedMarketsForAssignments(principal.assignments, { deploymentMarkets: deploymentSupportedMarkets(env) });
+}
+
 /** Prisma `where` fragment for models with a `market` column. Empty ⇒ matches nothing. */
 export function marketScopeWhere(markets: readonly string[]): { market: { in: string[] } } {
   return { market: { in: markets.length ? [...markets] : [SCOPE_NONE] } };
