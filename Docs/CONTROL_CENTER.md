@@ -130,6 +130,18 @@ Hard rules (enforced in unit tests):
 
 Ops UI: `/control-center/commercial` (EN+AR). Legacy flat body fields (`currentMrrMinor` / `proposedMrrMinor` / `commissionBps` / `bookingsPerMonth`) still map for Scenario E/N; without ATV, marketplace commission stays 0 rather than inventing MRR×volume.
 
+## Account migration dry-run (BUILT / FIXTURE_TESTED)
+
+`GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`.
+
+Per directory / signed-in ops contact:
+
+- **mapping** — `current` / `proposed` / `added` / `removed` / `notes` / `privilegeExpansion` (auto-map never mints product supers).
+- **workspaceAccess** — workspaces with `NX-CC-LEGACY-BROAD-WORKSPACE` ON vs OFF.
+- Payload also includes **legacyBroadRetirement** (owner, kill env, removal condition, rollback) and **breakGlass** constraints (step-up, max 8h exceptional access; cannot bypass residency/tenant/clinical/contractual boundaries).
+
+Does **not** write Passport. Founder applies seats via Passport / `passport:apply-cc-holders` after review.
+
 ## Founder holders (APPLIED in Passport seed)
 
 See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.

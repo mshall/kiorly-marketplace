@@ -9,7 +9,12 @@ import {
 } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
 import { ControlCenterJitService } from './control-center-jit.service';
-import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
+import {
+  breakGlassConstraints,
+  enrichMigrationAccount,
+  isControlCenterBreakGlass,
+  legacyBroadRetirementPlan,
+} from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
 import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-deny';
 import { allowedMarketsForRoles } from './control-center-p12';
@@ -446,31 +451,49 @@ export class InternalDashboardsService {
     if (!isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin') && !u.roles.includes('business_super_admin')) {
       throw forbidden('FORBIDDEN_ROLE', 'Control Center migration preview needs a Control Center super');
     }
+    const legacyRoles = ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin', 'finance', 'support', 'growth_admin'];
     const [staff, contacts] = await Promise.all([
       this.prisma.internalStaffMember.findMany({
-        where: { status: 'ACTIVE', roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
+        where: { status: 'ACTIVE', roles: { hasSome: legacyRoles } },
         select: { id: true, brand: true, displayName: true, workEmail: true, roles: true, passportSub: true, status: true },
         take: 500,
       }),
       this.prisma.opsStaffContact.findMany({
-        where: { roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
+        where: { roles: { hasSome: legacyRoles } },
         select: { sub: true, roles: true, lastSeenAt: true },
         take: 500,
       }),
     ]);
-    const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, mapping: proposeControlCenterRoles(s.roles) }));
-    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.lastSeenAt, mapping: proposeControlCenterRoles(c.roles) }));
-    await this.audit(u, 'internal.control_center_migration_preview', null, { directory: directory.length, signedIn: signedIn.length });
+    const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, ...enrichMigrationAccount(s.roles) }));
+    const signedIn = contacts.map((c) => ({
+      source: 'opsStaffContact' as const,
+      passportSub: c.sub,
+      roles: c.roles,
+      updatedAt: c.lastSeenAt,
+      ...enrichMigrationAccount(c.roles),
+    }));
+    const expansions = [...directory, ...signedIn].filter((r) => r.mapping.privilegeExpansion).length;
+    await this.audit(u, 'internal.control_center_migration_preview', null, {
+      directory: directory.length,
+      signedIn: signedIn.length,
+      privilegeExpansions: expansions,
+    });
     return {
       evidence: 'BUILT: dry-run only; Passport role grants stay in Passport until founder applies the mapping',
       generatedAt: new Date().toISOString(),
       directory,
       signedIn,
+      privilegeExpansionBlockedCount: expansions,
+      legacyBroadRetirement: legacyBroadRetirementPlan(),
+      breakGlass: breakGlassConstraints(),
       policy: {
         legacySuperAdmin: 'map to platform_owner (break-glass); do not grant for day-to-day work',
         marketplaceSuper: 'founder-named Marketplace operators only',
         businessSuper: 'founder-named Business operators only',
-        opsAdmin: 'keep; multi-workspace during migration',
+        opsAdmin: 'keep scoped to marketplace after NX-CC-LEGACY-BROAD-WORKSPACE retirement; do not auto-promote',
+        noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin',
+        apply: 'founder applies Passport seats after reviewing this preview; API never writes Passport here',
+        rollback: 're-grant prior roles in Passport; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary rollback',
       },
     };
   }
