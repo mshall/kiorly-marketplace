@@ -5,7 +5,7 @@ import {
   assertNoMoneyDoubleCount, bookingRates, commissionNetFromFacts, metricForbidden, metricOk, metricUnavailable,
   periodWindow, slicesFor, type ExecFilters, type ExecMetric,
 } from './executive-dashboard';
-import { canAccessWorkspace } from '../auth/internal-roles';
+import { canAccessWorkspace } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
 
 const GBV_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'] as const;
