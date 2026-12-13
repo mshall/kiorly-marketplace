@@ -20,7 +20,7 @@
   "coverage": {
     "title": "Booking is limited in your area",
     "body": "Booking in Egypt will be available soon. You can explore services or request a notice when the service is available in your area.",
-    "notify": "Notify me when available",
+    "notify": "Notify me when coverage is available",
     "explore": "Explore services",
     "contact": "Your mobile number or email",
     "contactHint": "Used only to tell you when coverage opens. We ask for no medical details.",
