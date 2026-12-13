@@ -5,6 +5,7 @@ import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
 import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
+import { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
@@ -27,6 +28,7 @@ export class InternalDashboardsController {
     private readonly p12: ControlCenterP12Service,
     private readonly jit: ControlCenterJitService,
     private readonly clinicalDeny: ControlCenterClinicalDenyService,
+private readonly patientAdmin: ControlCenterPatientAdminService,
   ) {}
 
   @Roles(...ANY_INTERNAL) @Get('me') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh' })
@@ -67,6 +69,8 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 
+@Roles(...SUPPORT) @Get('control-center/patient-accounts/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2 C: governed masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; audited' })
+  patientAccountLookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.patientAdmin.lookup(u, ref); }
   @Roles(...ANY_INTERNAL) @Get('control-center/admin-search') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited' })
   adminSearch(@CurrentUser() u: AuthUser, @Query('q') q: string, @Query('category') category?: string) {
     return this.svc.adminSearch(u, q, category);

@@ -93,6 +93,7 @@ const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/intern
 const CC_SUPPORT: readonly AllowRoute[] = [
   g('admin/internal/control-center/support-tickets'), p('admin/internal/control-center/support-tickets'),
   patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
+  g('admin/internal/control-center/patient-accounts/lookup'),
 ];
 /** Unified Audit Center (scoped AuditLog search; redacted). */
 const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];

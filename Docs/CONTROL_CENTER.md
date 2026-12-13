@@ -348,6 +348,20 @@ Unified Audit Center over the **existing** `AuditLog` (no second store; integrit
 
 Helpers/tests: `apps/api/src/ops/control-center-audit-center.ts` + `.unit.spec.ts`. Does **not** flip Gate D, AI, secrets, or live Pay.
 
+## Wave 2 C — patient account administration (BUILT / FIXTURE_TESTED)
+
+Governed expansion of masked support lookup — **no clinical 360**, **no unrestricted PHI**, no AI, no Gate D:
+
+| Surface | Evidence |
+|---|---|
+| API | `GET admin/internal/control-center/patient-accounts/lookup?ref=` — booking (`kx_bk_`), pharmacy order (`kx_ph_`), payment (`pay_`) or opaque `PatientProfile.id`; rejects phone/email/name/national id |
+| Masking | Status, contact presence + masked phone/email, restriction summaries (kind/status/id only), recovery flags, booking/order ref summaries, support-ticket refs; `masked: true`, `clinical: false` |
+| Suspension / restore | Documented `needs_domain_api` — case-based reliability conduct / appeal-decision remains the domain path; no direct CC suspend/restore write |
+| Ops UI | `/control-center/patient-accounts` (EN+AR); roles: support / ops_admin / supers / kiorly_support |
+| Tests | `apps/api/src/ops/control-center-patient-admin.unit.spec.ts` (masking + unauthorized denial) |
+
+Audit action: `internal.patient_account_lookup`.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
@@ -358,3 +372,4 @@ Helpers/tests: `apps/api/src/ops/control-center-audit-center.ts` + `.unit.spec.t
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
 - Project measured SaaS MRR/ARR into Control Center only when a product billing read API exists (keep unavailable until then).
 - OpenAPI regenerate for `audit-events` when the next full `openapi:export` lands (sibling PRs defer the same way).
+- Dedicated patient-account suspend/restore domain API (today: `needs_domain_api`).

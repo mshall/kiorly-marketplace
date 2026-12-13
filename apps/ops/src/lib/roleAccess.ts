@@ -75,6 +75,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/search", [...SUPERS, "support", "kiorly_support"]],
   ["/control-center/permissions", ALL],
   ["/control-center/support", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
+  ["/control-center/patient-accounts", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
   ["/control-center/jit", SUPERS],
   ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
