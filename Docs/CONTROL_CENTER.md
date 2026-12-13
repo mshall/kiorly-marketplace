@@ -93,6 +93,8 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 - `GET /api/v1/admin/internal/control-center/approvals-inbox` — **actionable** inbox (Master Prompt §27): queue counts **plus** pending rows with type, scope, resource, requester, age, deep-link, and **domain decide path bindings**. No second approval SoR. Sources: flag change requests, partner onboarding, plan price proposals, SEO versions, growth campaign approvals; counts-only for outbox dead, join requests, support tickets.
 - Ops `/control-center/approvals` lists actionable rows with Approve / Reject / Withdraw that **POST the existing domain APIs** (`admin/flags/requests/…`, `admin/onboarding/partners/…`, `admin/kiorly-plans/proposals/…`, `admin/seo-settings/…/versions/…`, `admin/growth/campaigns/approvals/…/decide`). Self-approval is hidden in UI and refused by domain services (flags, partners, plans, SEO, campaigns).
 - Helpers/tests: `apps/api/src/ops/control-center-approvals.ts` + `.unit.spec.ts`.
+- Ops: `/control-center/approvals`, `/control-center/search`, `/control-center/permissions`, favorites, approvals badge.
+- **Admin search (Wave 3):** `GET admin/internal/control-center/admin-search?q=&category=` — SHARED shell route; categories (`reference` / `partners` / `leads` / `tickets` / `staff`) gated by role before query; ticket rows use `ticketScopeFor`/`ticketScopeWhere` (productScope + markets); capped masked results; phone-shaped queries refused; audited. UI: `/control-center/search`.
 
 ## P1 / P2 engineering depth (BUILT / FIXTURE_TESTED)
 

@@ -46,6 +46,8 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('admin/internal/control-center/jit')?.class).toBe('GLOBAL');
     expect(classifyAdminRoute('admin/internal/control-center/audit-events')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/audit-events')?.policy).toMatch(/Audit Center/i);
+    expect(classifyAdminRoute('admin/internal/control-center/admin-search')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/admin-search')?.policy).toMatch(/admin search/i);
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {

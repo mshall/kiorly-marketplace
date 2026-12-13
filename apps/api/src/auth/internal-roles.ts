@@ -73,6 +73,8 @@ const patch = (path: string, pending = false): AllowRoute => ({ m: 'PATCH', path
 const BASE: readonly AllowRoute[] = [
   g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
   g('admin/internal/control-center/executive'), g('admin/internal/control-center/markets'),
+  // Shared shell search: categories are role-gated inside the service (never returns PHI).
+  g('admin/internal/control-center/admin-search'),
 ];
 
 /** SEO settings (src/seo-settings, agreed with the SEO work on 3 Dec 2026): per-surface access is checked in that service (kiorex-marketplace: marketing; kiorly-site: kiorly_marketing; robots and redirects maker-checker). */

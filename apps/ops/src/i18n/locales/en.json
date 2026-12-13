@@ -1947,10 +1947,23 @@
     },
     "search": {
       "title": "Admin search",
-      "hint": "Masked status lookup by booking, order, payment, join-request or partner reference. Never enter a patient name, phone or national id.",
+      "hint": "Permission-aware search across authorized references, partners, join requests, support tickets and staff. Never enter a patient name, phone or national id.",
       "ref": "Reference",
-      "placeholder": "e.g. kx_bk_… or pay_…",
-      "go": "Look up"
+      "query": "Query",
+      "category": "Category",
+      "placeholder": "e.g. kx_bk_…, partner name, ticket subject",
+      "go": "Search",
+      "phiWarning": "Do not enter patient names, phone numbers or national ids. Phone-shaped queries are refused.",
+      "empty": "No authorized matches.",
+      "resultMeta": "{{count}} results · markets {{markets}}",
+      "categories": {
+        "all": "All allowed",
+        "reference": "References",
+        "partners": "Partners",
+        "leads": "Join requests",
+        "tickets": "Support tickets",
+        "staff": "Internal staff"
+      }
     },
     "permissions": {
       "title": "Effective permissions",

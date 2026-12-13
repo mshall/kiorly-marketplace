@@ -67,6 +67,11 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 
+  @Roles(...ANY_INTERNAL) @Get('control-center/admin-search') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited' })
+  adminSearch(@CurrentUser() u: AuthUser, @Query('q') q: string, @Query('category') category?: string) {
+    return this.svc.adminSearch(u, q, category);
+  }
+
   @Roles(...SUPPORT) @Get('control-center/support-tickets') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow)' })
   listTickets(
     @CurrentUser() u: AuthUser,
