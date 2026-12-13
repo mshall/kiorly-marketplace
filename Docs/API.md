@@ -204,7 +204,7 @@
 |---|---|---|
 | GET | `/api/v1/control/v1/flags/snapshot` | Signed flag snapshot per product (ETag, poll every 30 s) |
 | GET | `/api/v1/flags/effective` | Effective state of every Kiorly flag (for web/mobile to hide entry points) |
-| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07) |
+| GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07); filtered to the caller flag console |
 | GET | `/api/v1/admin/organisations/release-cohorts` | Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter |
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |
@@ -902,11 +902,27 @@
 | GET | `/api/v1/admin/internal/dashboards/{key}` | One role dashboard (operations, marketing, sales, finance, legal, hr, support, access-review): aggregates only, no patient data; every view is audited |
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
+| GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate) |
+| GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
+| POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
 | POST | `/api/v1/admin/internal/legal/seal-verify` | Legal: verify the audit-log seal chain (fresh MFA step-up; audited) |
 | GET | `/api/v1/admin/internal/support/lookup` | Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited |
+| GET | `/api/v1/admin/internal/control-center/support-tickets` | P1: list masked support tickets (no PHI) |
+| POST | `/api/v1/admin/internal/control-center/support-tickets` | P1: create a masked support ticket |
+| PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note |
+| GET | `/api/v1/admin/internal/control-center/jit` | P1: list JIT break-glass elevations |
+| POST | `/api/v1/admin/internal/control-center/jit` | P1: grant time-boxed JIT elevation (fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | P1: revoke JIT elevation (fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/commercial-simulate` | P2: dry-run commercial simulation (SIMULATED only; no writes) |
+| GET | `/api/v1/admin/internal/control-center/markets` | P2 shell: allowed markets for this principal (EG pilot default) |
+| GET | `/api/v1/admin/internal/control-center/clinical/encounters/{id}` | Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane |
+| GET | `/api/v1/admin/internal/control-center/clinical/prescriptions/{id}` | Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
+| GET | `/api/v1/admin/internal/control-center/clinical/lab-results/{id}` | Scenario H: lab result content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
+| GET | `/api/v1/admin/internal/control-center/clinical/radiology-reports/{id}` | Scenario H: radiology report content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
+| GET | `/api/v1/admin/internal/control-center/clinical/attachments/{id}` | Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 

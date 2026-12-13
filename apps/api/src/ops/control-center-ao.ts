@@ -7,6 +7,12 @@
  */
 import { canAccessWorkspace, hasForbiddenScopeMix, ownsFlagProduct, rolesSatisfyNeed, workspaceForApiRoute, workspaceForOpsPath } from '../auth/auth-public';
 import { controlCenterEnabled, controlCenterEnablement } from './control-center-enablement';
+import {
+  CLINICAL_ADMIN_READ_KINDS,
+  denyUnrestrictedClinicalAdminRead,
+  inventoryClinicalAdminInternalRoutes,
+  stripClinicalFieldsFromAdminResponse,
+} from './control-center-clinical-deny';
 import { assertMarketAllowed, allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
 
 export type AoLetter = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O';
@@ -129,13 +135,33 @@ export function aoG_executiveIsGlobalAggregate(): boolean {
   return workspaceForOpsPath('/executive') === 'global' && workspaceForOpsPath('/queues') === 'global';
 }
 
-/** Scenario H: support lookup / tickets stay under support paths; clinical chart routes are not Control Center API. */
+/** Scenario H: support lookup / tickets stay under support paths; clinical chart routes are denied in Control Center. */
 export function aoH_noClinicalInControlCenterApis(): boolean {
-  // Masked support is tagged Global; no patient/encounter admin route is registered as a CC workspace path.
-  return (
-    workspaceForApiRoute('admin/internal/support/lookup') === undefined ||
-    workspaceForOpsPath('/support-lookup') === 'global'
-  ) && workspaceForOpsPath('/control-center/support') === 'global';
+  // Masked support is tagged Global; clinical Data Plane is closed (inventory empty + explicit deny).
+  const supportOk =
+    (workspaceForApiRoute('admin/internal/support/lookup') === undefined ||
+      workspaceForOpsPath('/support-lookup') === 'global') &&
+    workspaceForOpsPath('/control-center/support') === 'global';
+  if (!supportOk) return false;
+  if (inventoryClinicalAdminInternalRoutes().underAdminInternal.length > 0) return false;
+  // Global admin without purpose is denied for every clinical kind (service-layer).
+  for (const kind of CLINICAL_ADMIN_READ_KINDS) {
+    try {
+      denyUnrestrictedClinicalAdminRead({ roles: ['platform_owner'], kind, purpose: null });
+      return false;
+    } catch {
+      /* expected 403 */
+    }
+  }
+  // Support-style card remains masked after allow-list strip.
+  const cleaned = stripClinicalFieldsFromAdminResponse({
+    ref: 'kx_bk_fixture',
+    kind: 'booking',
+    status: 'HELD',
+    masked: true,
+    soap: { subjective: 'should-strip' },
+  });
+  return cleaned.masked === true && cleaned.soap === undefined && typeof cleaned.ref === 'string';
 }
 
 /** Scenario I: regional isolation via market header. */
