@@ -10,9 +10,13 @@
 export const PILOT_MARKETS = ['EG'] as const;
 export type PilotMarket = (typeof PILOT_MARKETS)[number];
 
-/** JIT may only add these product-super / ops roles (never patient or arbitrary strings). */
+/**
+ * JIT may only add product-super roles (never patient, clinical, platform_owner, or legacy broad seats).
+ * R-01 × R-09 residual: ops_admin / finance / support / growth_admin stay off the allow-list so JIT
+ * cannot recreate all-workspace elevation while NX-CC-LEGACY-BROAD-WORKSPACE still exists.
+ */
 export const JIT_ALLOW_ROLES = [
-  'marketplace_super_admin', 'business_super_admin', 'ops_admin', 'finance', 'support', 'growth_admin',
+  'marketplace_super_admin', 'business_super_admin',
 ] as const;
 
 /**

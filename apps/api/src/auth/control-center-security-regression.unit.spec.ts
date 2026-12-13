@@ -233,13 +233,19 @@ const MATRIX: readonly Case[] = [
   {
     id: 'CC-SEC-J3',
     owasp: 'A01:2021-Broken Access Control (JIT role minting)',
-    title: 'JIT cannot mint patient, clinical, or platform_owner roles',
+    title: 'JIT cannot mint patient, clinical, platform_owner, or legacy broad roles',
     deny: () =>
       'invalid' in planJitRoles(['patient']) &&
       'invalid' in planJitRoles(['platform_owner']) &&
       'invalid' in planJitRoles(['super_admin']) &&
       'invalid' in planJitRoles(['doctor']) &&
-      !('invalid' in planJitRoles(['ops_admin', 'support'])),
+      // R-01×R-09: legacy broad seats must not be recreatable via JIT while NX-CC-LEGACY-BROAD-WORKSPACE exists
+      'invalid' in planJitRoles(['ops_admin']) &&
+      'invalid' in planJitRoles(['finance']) &&
+      'invalid' in planJitRoles(['support']) &&
+      'invalid' in planJitRoles(['growth_admin']) &&
+      !('invalid' in planJitRoles(['marketplace_super_admin'])) &&
+      !('invalid' in planJitRoles(['business_super_admin'])),
   },
 
   // ── A07 Identification and Authentication Failures: missing MFA ──

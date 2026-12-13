@@ -271,44 +271,55 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       expect(mx.status).toBe(403);
     });
 
-    it('M2: JIT elevation cannot mint clinical/patient roles, cannot self-elevate, and expires; product supers cannot grant', async () => {
+    it('M2: JIT refuses clinical/patient/legacy broad roles; cannot self-elevate; product supers cannot grant; product-super PAM elevates then revokes', async () => {
       const owner = await staff(c, 'owner_1', ['platform_owner']);
       const approver = await staff(c, 'owner_2', ['platform_owner']);
       const request = (h: Auth, body: object) => c.http().post(`${CC}/jit`).set(h).send(body);
-      expect(code(await request(owner, { granteeSub: 'ops_eg', roles: ['patient'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
-      expect(code(await request(owner, { granteeSub: 'ops_eg', roles: ['doctor'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
-      expect(code(await request(owner, { granteeSub: 'owner_1', roles: ['finance'], reason: 'scenario M self elevate' }))).toBe('SELF_JIT');
-      expect((await request(await staff(c, 'mx_super', ['marketplace_super_admin']), { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M product super' })).status).toBe(403);
-      // PAM: request → approve (second person) → activate (grantee) widens access only while ACTIVE
+      expect(code(await request(owner, { granteeSub: 'agent_1', roles: ['patient'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
+      expect(code(await request(owner, { granteeSub: 'agent_1', roles: ['doctor'], reason: 'scenario M clinical deny' }))).toBe('ROLE_INVALID');
+      // R-01×R-09 residual: legacy broad seats must not be recreatable via JIT while NX-CC-LEGACY-BROAD-WORKSPACE exists
+      for (const role of ['ops_admin', 'finance', 'support', 'growth_admin'] as const) {
+        expect(code(await request(owner, { granteeSub: 'agent_1', roles: [role], reason: 'scenario M legacy broad deny' }))).toBe('ROLE_INVALID');
+      }
+      expect(code(await request(owner, { granteeSub: 'owner_1', roles: ['marketplace_super_admin'], reason: 'scenario M self elevate' }))).toBe('SELF_JIT');
+      expect((await request(await staff(c, 'mx_super', ['marketplace_super_admin']), {
+        granteeSub: 'agent_1',
+        roles: ['marketplace_super_admin'],
+        reason: 'scenario M product super',
+        scope: { product: 'marketplace', market: 'EG' },
+      })).status).toBe(403);
+      // PAM: request → approve (second person) → activate (grantee) widens OpsOnly access only while ACTIVE
       await c.prisma.internalStaffMember.create({
         data: {
           brand: 'kiorex',
-          department: 'operations',
-          displayName: 'Ops EG',
-          workEmail: 'ops_eg@synthetic.invalid',
-          passportSub: 'ops_eg',
-          roles: ['ops_admin'],
+          department: 'support',
+          displayName: 'Support Agent',
+          workEmail: 'agent_1@synthetic.invalid',
+          passportSub: 'agent_1',
+          roles: ['support'],
           status: 'ACTIVE',
           onboardedBy: 'owner_1',
         },
       });
-      const ops = await staff(c, 'ops_eg', ['ops_admin']);
-      expect((await get(`${V1}/admin/payments/transactions`, ops)).status).toBe(403);
-      // Pay ledger routes are Global-tagged; marketplace-scoped finance JIT correctly does not elevate there.
+      const agent = await staff(c, 'agent_1', ['support']);
+      // support is not in OpsOnly (ops_admin / product-super / break-glass) — bookings stay closed until JIT
+      expect((await get(`${V1}/admin/bookings`, agent)).status).toBe(403);
       const g = await request(owner, {
-        granteeSub: 'ops_eg',
-        roles: ['finance'],
-        reason: 'scenario M finance cover',
+        granteeSub: 'agent_1',
+        roles: ['marketplace_super_admin'],
+        reason: 'scenario M product-super cover',
         ttlMinutes: 5,
-        scope: { product: 'global', market: 'EG' },
+        scope: { product: 'marketplace', market: 'EG' },
       });
       expect(g.status).toBeLessThan(300);
-      expect(g.body.scopeProduct).toBe('global');
+      expect(g.body.scopeProduct).toBe('marketplace');
       await c.http().post(`${CC}/jit/${g.body.id}/approve`).set(approver).send({ note: 'scenario M approve' }).expect(200);
-      await c.http().post(`${CC}/jit/${g.body.id}/activate`).set(ops).expect(200);
-      await get(`${V1}/admin/payments/transactions`, ops).expect(200);
+      await c.http().post(`${CC}/jit/${g.body.id}/activate`).set(agent).expect(200);
+      await get(`${V1}/admin/bookings`, agent).expect(200);
+      // Pay ledger stays Global-only — product-super JIT must not recreate finance/global elevation
+      expect((await get(`${V1}/admin/payments/transactions`, agent)).status).toBe(403);
       await c.http().post(`${CC}/jit/${g.body.id}/revoke`).set(owner).send({ reason: 'cover over' }).expect(200);
-      expect((await get(`${V1}/admin/payments/transactions`, ops)).status).toBe(403);
+      expect((await get(`${V1}/admin/bookings`, agent)).status).toBe(403);
       expect(await c.prisma.auditLog.count({ where: { action: { in: ['internal.jit_requested', 'internal.jit_approved', 'internal.jit_activated', 'internal.jit_revoked'] } } })).toBeGreaterThanOrEqual(4);
     });
   });

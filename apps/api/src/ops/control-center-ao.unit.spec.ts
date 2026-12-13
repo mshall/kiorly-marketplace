@@ -75,7 +75,7 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     expect(aoJ_killSwitchIndependent()).toBe(true);
   });
 
-  it('Scenario K: JIT cannot mint clinical/patient roles', () => {
+  it('Scenario K: JIT cannot mint clinical/patient or legacy broad roles', () => {
     expect(aoK_jitCannotMintClinicalRoles()).toBe(true);
   });
 

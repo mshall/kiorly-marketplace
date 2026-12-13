@@ -82,26 +82,28 @@ async function rejects(p: Promise<unknown>): Promise<string> {
 }
 
 describe('Control Center JIT/PAM pure helpers', () => {
-  it('plans a scoped request and refuses invalid roles, mixed families, wrong product, foreign country and short reasons', () => {
-    const ok = planJitRequest({ roles: ['ops_admin'], reason: 'Incident INC-42 queue drain', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: 99999 });
-    expect(ok.ok && ok.plan).toMatchObject({ roles: ['ops_admin'], brand: 'kiorex', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
-    // finance defaults to global so Pay ledger routes (`admin/payments/*`) receive the elevation
-    const financeDefault = planJitRequest({ roles: ['finance'], reason: 'Incident INC-42 finance cover' });
-    expect(financeDefault.ok && financeDefault.plan.scope.product).toBe('global');
+  it('plans a scoped product-super request and refuses legacy broad / invalid roles, mixed families, wrong product, foreign country and short reasons', () => {
+    const ok = planJitRequest({ roles: ['marketplace_super_admin'], reason: 'Incident INC-42 queue drain', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: 99999 });
+    expect(ok.ok && ok.plan).toMatchObject({ roles: ['marketplace_super_admin'], brand: 'kiorex', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
     const code = (b: Rec) => { const r = planJitRequest(b); return r.ok ? 'OK' : r.error.code; };
     const reason = 'Incident INC-42 queue drain';
+    // R-01×R-09: legacy broad seats cannot be requested/activated via JIT
+    expect(code({ roles: ['ops_admin'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['finance'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['support'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['growth_admin'], reason })).toBe('ROLE_INVALID');
     expect(code({ roles: ['patient'], reason })).toBe('ROLE_INVALID');
     expect(code({ roles: ['super_admin'], reason })).toBe('ROLE_INVALID');
     expect(code({ roles: ['platform_owner'], reason })).toBe('ROLE_INVALID');
-    expect(code({ roles: ['ops_admin', 'business_super_admin'], reason })).toBe('MIXED_ROLES');
+    expect(code({ roles: ['marketplace_super_admin', 'business_super_admin'], reason })).toBe('MIXED_ROLES');
     expect(code({ roles: ['business_super_admin'], reason, scope: { product: 'marketplace' } })).toBe('SCOPE_ROLE_MISMATCH');
-    expect(code({ roles: ['ops_admin'], reason, scope: { market: 'SA' } })).toBe('FORBIDDEN_COUNTRY');
-    expect(code({ roles: ['ops_admin'], reason, scope: { vertical: 'casino' } })).toBe('SCOPE_INVALID');
-    expect(code({ roles: ['ops_admin'], reason: 'short' })).toBe('REASON_REQUIRED');
+    expect(code({ roles: ['marketplace_super_admin'], reason, scope: { market: 'SA' } })).toBe('FORBIDDEN_COUNTRY');
+    expect(code({ roles: ['marketplace_super_admin'], reason, scope: { vertical: 'casino' } })).toBe('SCOPE_INVALID');
+    expect(code({ roles: ['marketplace_super_admin'], reason: 'short' })).toBe('REASON_REQUIRED');
   });
 
   it('maker-checker: the approver is a break-glass holder who is neither requester nor grantee', () => {
-    const row = { granteeSub: 'agent_1', requestedBy: 'owner_1', grantedBy: 'owner_1', requestedRoles: ['ops_admin'] };
+    const row = { granteeSub: 'agent_1', requestedBy: 'owner_1', grantedBy: 'owner_1', requestedRoles: ['marketplace_super_admin'] };
     expect(approvalDecision(owner2, row)).toEqual({ ok: true });
     expect(approvalDecision({ sub: 'agent_1', roles: ['platform_owner'] }, row)).toMatchObject({ ok: false, code: 'SELF_APPROVAL' });
     expect(approvalDecision(owner, row)).toMatchObject({ ok: false, code: 'SECOND_PERSON_REQUIRED' });
@@ -124,7 +126,7 @@ describe('Control Center JIT/PAM pure helpers', () => {
     const expiresAt = new Date('2026-12-13T12:00:00.000Z');
     const now = new Date('2026-12-13T11:45:00.000Z');
     const row = {
-      id: 'jit_42', granteeSub: 'agent_1', grantedRoles: ['ops_admin'], requestedRoles: ['ops_admin'],
+      id: 'jit_42', granteeSub: 'agent_1', grantedRoles: ['marketplace_super_admin'], requestedRoles: ['marketplace_super_admin'],
       expiresAt, scopeProduct: 'marketplace', scopeMarket: 'EG',
     };
     const expired = jitNotifyOutboxEvent(row, 'EXPIRED', now);
@@ -135,7 +137,7 @@ describe('Control Center JIT/PAM pure helpers', () => {
       target: 'INTERNAL',
       dedupeKey: 'cc:jit:expired:jit_42',
       payload: {
-        kind: 'EXPIRED', grantId: 'jit_42', granteeSub: 'agent_1', roles: ['ops_admin'],
+        kind: 'EXPIRED', grantId: 'jit_42', granteeSub: 'agent_1', roles: ['marketplace_super_admin'],
         expiresAt: '2026-12-13T12:00:00.000Z', notifiedAt: '2026-12-13T11:45:00.000Z',
         scopeProduct: 'marketplace', scopeMarket: 'EG', delivery: 'mock',
       },
@@ -143,7 +145,7 @@ describe('Control Center JIT/PAM pure helpers', () => {
     const warn = jitNotifyOutboxEvent({ ...row, grantedRoles: [] }, 'EXPIRING_SOON', now);
     expect(warn.type).toBe(JIT_OUTBOX_EXPIRING_SOON);
     expect(warn.dedupeKey).toBe('cc:jit:expiring:jit_42');
-    expect(warn.payload).toMatchObject({ kind: 'EXPIRING_SOON', roles: ['ops_admin'], delivery: 'mock' });
+    expect(warn.payload).toMatchObject({ kind: 'EXPIRING_SOON', roles: ['marketplace_super_admin'], delivery: 'mock' });
   });
 
   it('scope filter fails closed for market, product workspace, vertical and organisation', () => {
@@ -160,7 +162,7 @@ describe('Control Center JIT/PAM pure helpers', () => {
   });
 
   it('only internal-role tokens may carry JIT; the cache is bounded by TTL and the earliest expiry', () => {
-    const internal = (r: string) => ['support', 'ops_admin'].includes(r);
+    const internal = (r: string) => ['support', 'marketplace_super_admin'].includes(r);
     expect(mayCarryJit(['patient'], internal)).toBe(false);
     expect(mayCarryJit(['doctor', 'support'], internal)).toBe(true);
     const c = new JitGrantCache<{ expiresAt: Date }>(10_000);
@@ -175,7 +177,7 @@ describe('Control Center JIT/PAM pure helpers', () => {
 describe('ControlCenterJitService lifecycle', () => {
   let f: ReturnType<typeof fakePrisma>;
   let svc: ControlCenterJitService;
-  const body = { roles: ['ops_admin'], reason: 'Incident INC-42: drain stuck booking queue', scope: { product: 'marketplace', market: 'EG' }, ttlMinutes: 30, ticketRef: 'INC-42' };
+  const body = { roles: ['marketplace_super_admin'], reason: 'Incident INC-42: drain stuck booking queue', scope: { product: 'marketplace', market: 'EG' }, ttlMinutes: 30, ticketRef: 'INC-42' };
   /** Break-glass files the request for a verified workforce member (self-JIT is refused). */
   const forAgent = { ...body, granteeSub: 'agent_1' };
 
@@ -186,10 +188,17 @@ describe('ControlCenterJitService lifecycle', () => {
     f.staff.push({ id: 'staff_1', passportSub: 'agent_1', status: 'ACTIVE', brand: 'kiorex', roles: ['support'] });
   });
 
+  it('refuses legacy broad roles at request time (R-01×R-09 residual)', async () => {
+    for (const role of ['ops_admin', 'finance', 'support', 'growth_admin'] as const) {
+      expect(await rejects(svc.request(owner, { ...forAgent, roles: [role] }))).toBe('ROLE_INVALID');
+    }
+    expect(f.grants).toHaveLength(0);
+  });
+
   it('request → approve → activate → resolve → revoke, with nothing elevated before activation', async () => {
     expect(await rejects(svc.request(supportAgent, body))).toBe('SELF_JIT');
     const req = await svc.request(owner, forAgent);
-    expect(req).toMatchObject({ status: 'PENDING_APPROVAL', grantedRoles: [], requestedRoles: ['ops_admin'], staffMemberId: 'staff_1', scopeMarket: 'EG' });
+    expect(req).toMatchObject({ status: 'PENDING_APPROVAL', grantedRoles: [], requestedRoles: ['marketplace_super_admin'], staffMemberId: 'staff_1', scopeMarket: 'EG' });
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
     expect(await rejects(svc.request(owner, forAgent))).toBe('JIT_DUPLICATE');
 
@@ -202,11 +211,11 @@ describe('ControlCenterJitService lifecycle', () => {
     expect(await rejects(svc.activate(owner, req.id))).toBe('FORBIDDEN');
     const act = await svc.activate(supportAgent, req.id);
     expect(act.status).toBe('ACTIVE');
-    expect(act.grantedRoles).toEqual(['ops_admin']);
+    expect(act.grantedRoles).toEqual(['marketplace_super_admin']);
     const ttlMs = act.expiresAt.getTime() - act.activatedAt!.getTime();
     expect(ttlMs).toBe(30 * 60_000);
 
-    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace', market: 'EG' })).toEqual(['ops_admin']);
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace', market: 'EG' })).toEqual(['marketplace_super_admin']);
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'global' })).toEqual([]);
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace', market: 'SA' })).toEqual([]);
 
@@ -236,7 +245,8 @@ describe('ControlCenterJitService lifecycle', () => {
     f.grants[0]!.expiresAt = new Date(Date.now() - 1);
     expect(await rejects(svc.activate(supportAgent, req.id))).toBe('JIT_NOT_APPROVED');
 
-    const req2 = await svc.request(owner, { ...forAgent, roles: ['finance'] });
+    // Second grant uses the same product-super role (legacy finance is no longer JIT-grantable)
+    const req2 = await svc.request(owner, { ...forAgent, ticketRef: 'INC-43' });
     await svc.approve(owner2, req2.id, {});
     await svc.activate(supportAgent, req2.id);
     svc.cache.clear();
@@ -269,7 +279,7 @@ describe('ControlCenterJitService lifecycle', () => {
       aggregateId: req.id,
       target: 'INTERNAL',
       dedupeKey: `cc:jit:expiring:${req.id}`,
-      payload: { kind: 'EXPIRING_SOON', grantId: req.id, granteeSub: 'agent_1', roles: ['ops_admin'], delivery: 'mock' },
+      payload: { kind: 'EXPIRING_SOON', grantId: req.id, granteeSub: 'agent_1', roles: ['marketplace_super_admin'], delivery: 'mock' },
     });
     expect(await svc.sweepExpired(now)).toBe(0);
     expect(f.outbox).toHaveLength(1);
@@ -289,8 +299,15 @@ describe('ControlCenterJitService lifecycle', () => {
     const a = await svc.request(owner, forAgent);
     await svc.approve(owner2, a.id, {});
     await svc.activate(supportAgent, a.id);
-    await svc.request(owner, { ...forAgent, roles: ['finance'] });
-    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual(['ops_admin']);
+    // Second open row uses the other product-super (legacy finance is no longer JIT-grantable)
+    f.staff.push({ id: 'staff_k', passportSub: 'agent_1', status: 'ACTIVE', brand: 'kiorly', roles: ['kiorly_support'] });
+    await svc.request(owner, {
+      ...forAgent,
+      roles: ['business_super_admin'],
+      scope: { product: 'business', market: 'EG' },
+      ticketRef: 'INC-44',
+    });
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual(['marketplace_super_admin']);
     expect(await svc.revokeAllForGrantee('hr_1', 'agent_1', 'offboarded: left')).toBe(2);
     expect(f.grants.every((g) => g.status === 'REVOKED' && g.revokedAt)).toBe(true);
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
