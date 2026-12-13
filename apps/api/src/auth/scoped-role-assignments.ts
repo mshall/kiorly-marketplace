@@ -18,6 +18,7 @@
  * - Stacks with #138 (country always), #157 (resource ABAC filters), #139 (JIT
  *   scopes already carry product/market/vertical — map via `assignmentFromJitScope`).
  */
+import { isAssignmentEffective as isEffective } from '../common/assignment-scoped-query';
 import { internalRole, productScopeOf, type ProductScope } from './internal-roles';
 
 /** Vertical codes used by Control Center / JIT scopes (align with control-center-jit when merged). */
@@ -94,13 +95,6 @@ export interface AssignmentEvalResult {
 
 const GLOBAL_GOVERNANCE = new Set(['platform_owner', 'super_admin']);
 
-function asDate(v: Date | string | null | undefined): Date | null {
-  if (v == null || v === '') return null;
-  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
 function normCountry(c: string): string {
   return c.trim().toUpperCase();
 }
@@ -120,16 +114,8 @@ function listIncludes(list: readonly string[] | undefined, value: string, normal
   return list.some((x) => normalize(String(x)) === want);
 }
 
-/** True when the assignment is ACTIVE (default) and inside its effective window. */
-export function isAssignmentEffective(a: RoleAssignment, now: Date = new Date()): boolean {
-  const status = a.status ?? 'ACTIVE';
-  if (status !== 'ACTIVE') return false;
-  const from = asDate(a.effectiveFrom ?? null);
-  const until = asDate(a.effectiveUntil ?? null);
-  if (from && now < from) return false;
-  if (until && now > until) return false;
-  return true;
-}
+/** True when the assignment is ACTIVE (default) and inside its effective window (shared with row-scope queries). */
+export const isAssignmentEffective: (a: RoleAssignment, now?: Date) => boolean = isEffective;
 
 function resolvedProduct(a: RoleAssignment): ProductScope | typeof SCOPE_WILDCARD {
   if (a.productScope) return a.productScope;
