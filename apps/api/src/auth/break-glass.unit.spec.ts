@@ -18,7 +18,7 @@ const inMinutes = (m: number) => new Date(NOW.getTime() + m * 60_000);
 const grant = (over: Partial<Parameters<typeof elevatingRolesOf>[0]> = {}) => ({
   granteeSub: 'staff_1',
   grantedBy: 'owner_1',
-  grantedRoles: ['ops_admin'],
+  grantedRoles: ['marketplace_super_admin'],
   reason: 'Incident INC-42: provider sync outage',
   expiresAt: inMinutes(30),
   revokedAt: null,
@@ -43,13 +43,18 @@ describe('break-glass: standing platform_owner vs emergency elevation', () => {
     expect(mayCarryElevation(['kiorly_support'])).toBe(true);
   });
 
-  it('role allow-list: elevation never mints the break-glass seat, patient or clinical roles', () => {
+  it('role allow-list: elevation only adds product supers (parity with write-time JIT_ALLOW_ROLES); never break-glass, legacy broad, patient or clinical', () => {
     for (const r of NEVER_ELEVATABLE_ROLES) expect(isElevatableRole(r)).toBe(false);
     expect(isElevatableRole('patient')).toBe(false);
     expect(isElevatableRole('clinician')).toBe(false);
     expect(isElevatableRole('arbitrary')).toBe(false);
     expect(isElevatableRole('marketplace_super_admin')).toBe(true);
-    expect(isElevatableRole('finance')).toBe(true);
+    expect(isElevatableRole('business_super_admin')).toBe(true);
+    // Use-time scrub: legacy broad seats stay off even if a stale grant row lists them (#184 write-time + R-09 use-time).
+    expect(isElevatableRole('finance')).toBe(false);
+    expect(isElevatableRole('ops_admin')).toBe(false);
+    expect(isElevatableRole('support')).toBe(false);
+    expect(isElevatableRole('growth_admin')).toBe(false);
   });
 });
 
@@ -63,24 +68,30 @@ describe('break-glass: use-time grant policy (elevatingRolesOf)', () => {
     expect(elevatingRolesOf(grant({ revokedAt: inMinutes(-1) }), NOW)).toEqual({ roles: [], rejected: ['NOT_LIVE'] });
   });
 
-  it('a live, justified, second-person grant adds its roles', () => {
-    expect(elevatingRolesOf(grant({ grantedRoles: ['ops_admin', 'ops_admin', 'support'] }), NOW)).toEqual({ roles: ['ops_admin', 'support'], rejected: [] });
+  it('a live, justified, second-person grant adds only allow-listed product-super roles', () => {
+    expect(elevatingRolesOf(grant({ grantedRoles: ['marketplace_super_admin', 'marketplace_super_admin', 'business_super_admin'] }), NOW)).toEqual({
+      roles: ['marketplace_super_admin', 'business_super_admin'],
+      rejected: [],
+    });
   });
 
   it('self-granted rows never elevate', () => {
-    expect(elevatingRolesOf(grant({ grantedBy: 'staff_1' }), NOW)).toEqual({ roles: [], rejected: ['SELF_GRANTED'] });
-    expect(elevatingRolesOf(grant({ grantedBy: '' }), NOW)).toEqual({ roles: [], rejected: ['SELF_GRANTED'] });
+    expect(elevatingRolesOf(grant({ grantedBy: 'staff_1', grantedRoles: ['marketplace_super_admin'] }), NOW)).toEqual({ roles: [], rejected: ['SELF_GRANTED'] });
+    expect(elevatingRolesOf(grant({ grantedBy: '', grantedRoles: ['marketplace_super_admin'] }), NOW)).toEqual({ roles: [], rejected: ['SELF_GRANTED'] });
   });
 
   it('justification is required', () => {
-    expect(elevatingRolesOf(grant({ reason: '' }), NOW)).toEqual({ roles: [], rejected: ['NO_JUSTIFICATION'] });
-    expect(elevatingRolesOf(grant({ reason: ' '.repeat(10) }), NOW)).toEqual({ roles: [], rejected: ['NO_JUSTIFICATION'] });
-    expect(elevatingRolesOf(grant({ reason: 'x'.repeat(ELEVATION_REASON_MIN) }), NOW).roles).toEqual(['ops_admin']);
+    expect(elevatingRolesOf(grant({ reason: '', grantedRoles: ['marketplace_super_admin'] }), NOW)).toEqual({ roles: [], rejected: ['NO_JUSTIFICATION'] });
+    expect(elevatingRolesOf(grant({ reason: ' '.repeat(10), grantedRoles: ['marketplace_super_admin'] }), NOW)).toEqual({ roles: [], rejected: ['NO_JUSTIFICATION'] });
+    expect(elevatingRolesOf(grant({ reason: 'x'.repeat(ELEVATION_REASON_MIN), grantedRoles: ['marketplace_super_admin'] }), NOW).roles).toEqual(['marketplace_super_admin']);
   });
 
-  it('ineligible roles are dropped one by one; the rest still apply', () => {
-    expect(elevatingRolesOf(grant({ grantedRoles: ['platform_owner', 'finance'] }), NOW)).toEqual({ roles: ['finance'], rejected: ['INELIGIBLE_ROLE'] });
-    expect(elevatingRolesOf(grant({ grantedRoles: ['super_admin', 'patient'] }), NOW)).toEqual({ roles: [], rejected: ['INELIGIBLE_ROLE'] });
+  it('ineligible roles (break-glass, legacy broad, patient) are dropped; allow-listed supers still apply', () => {
+    expect(elevatingRolesOf(grant({ grantedRoles: ['platform_owner', 'marketplace_super_admin', 'finance', 'ops_admin'] }), NOW)).toEqual({
+      roles: ['marketplace_super_admin'],
+      rejected: ['INELIGIBLE_ROLE'],
+    });
+    expect(elevatingRolesOf(grant({ grantedRoles: ['super_admin', 'patient', 'support'] }), NOW)).toEqual({ roles: [], rejected: ['INELIGIBLE_ROLE'] });
   });
 
   it('PAM rows before activation (empty grantedRoles) add nothing', () => {

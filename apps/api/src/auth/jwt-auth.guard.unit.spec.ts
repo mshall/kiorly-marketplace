@@ -14,7 +14,7 @@ import {
 const IN_ONE_HOUR = () => new Date(Date.now() + 3_600_000);
 const grant = (over: Record<string, unknown> = {}) => ({
   id: 'g1',
-  grantedRoles: ['finance'],
+  grantedRoles: ['marketplace_super_admin'],
   expiresAt: IN_ONE_HOUR(),
   revokedAt: null,
   scopeProduct: null,
@@ -75,7 +75,7 @@ describe('JwtAuthGuard Control Center JIT lookup (P0 §9.6)', () => {
     const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([grant({ granteeSub: 'admin-merge' })]);
     const h = harness({ sub: 'admin-merge', kx_roles: ['ops_admin'] }, findMany);
     await h.run();
-    expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin', 'finance']);
+    expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin', 'marketplace_super_admin']);
     // resolveActiveJitRoles + use-time elevatingRolesOf re-read
     expect(findMany).toHaveBeenCalledTimes(2);
     expect((findMany.mock.calls[0][0] as { where: unknown }).where).toMatchObject({
@@ -95,7 +95,7 @@ describe('JwtAuthGuard Control Center JIT lookup (P0 §9.6)', () => {
     expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin']);
     findMany.mockResolvedValue([grant({ granteeSub: 'admin-dbdown' })]);
     await h.run();
-    expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin', 'finance']);
+    expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin', 'marketplace_super_admin']);
   });
 
   it('does not apply a grant scoped to another market', async () => {

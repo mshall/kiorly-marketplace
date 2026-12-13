@@ -22,6 +22,13 @@ export const LEGACY_BREAK_GLASS_ALIAS = 'super_admin';
 /** Roles an emergency elevation may never add, whatever a write path's allow-list says. */
 export const NEVER_ELEVATABLE_ROLES: readonly string[] = [...STANDING_BREAK_GLASS_ROLES];
 
+/**
+ * Roles an emergency elevation may add at use time — shared with write-time PAM via `common/jit-allow-roles` (R-09).
+ * R-01 × R-09: product supers only; legacy broad seats never elevate even if a stale grant row still lists them.
+ */
+export { JIT_ALLOW_ROLES } from '../common/jit-allow-roles';
+import { JIT_ALLOW_ROLES } from '../common/jit-allow-roles';
+
 /** Use-time floor for a grant's justification; the oldest write path (direct P1 grant) accepts 3 characters, PAM requests need 10. */
 export const ELEVATION_REASON_MIN = 3;
 
@@ -34,8 +41,9 @@ export const usesLegacyBreakGlassAlias = (tokenRoles: readonly string[]): boolea
  */
 export const mayCarryElevation = (tokenRoles: readonly string[]): boolean => tokenRoles.some((r) => internalRole(r) !== undefined);
 
-/** An elevation may only add internal Control Center roles, never the standing break-glass seat (nor patient / clinical roles). */
-export const isElevatableRole = (role: string): boolean => internalRole(role) !== undefined && !NEVER_ELEVATABLE_ROLES.includes(role);
+/** An elevation may only add JIT allow-listed product-super roles — never standing break-glass, legacy broad, patient or clinical. */
+export const isElevatableRole = (role: string): boolean =>
+  (JIT_ALLOW_ROLES as readonly string[]).includes(role) && !NEVER_ELEVATABLE_ROLES.includes(role);
 
 export interface GrantWindow { expiresAt: Date; revokedAt: Date | null }
 
