@@ -11,6 +11,7 @@ import { AuditIntegrityService } from './audit-integrity.service';
 import { ControlCenterJitService } from './control-center-jit.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
+import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-deny';
 import { allowedMarketsForRoles } from './control-center-p12';
 import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
 
@@ -487,6 +488,7 @@ export class InternalDashboardsService {
     }
     await this.audit(u, 'internal.support_lookup', ref, { found: !!card });
     if (!card) throw notFound('REF_NOT_FOUND', 'No record with this reference');
-    return { ref, ...card, masked: true };
+    // Defense in depth: allow-list strip (Scenario H / MP-P0-07) — never clinical fields.
+    return stripClinicalFieldsFromAdminResponse({ ref, ...card, masked: true });
   }
 }

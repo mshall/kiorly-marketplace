@@ -108,6 +108,22 @@ The pure predicates above are the FIXTURE_TESTED layer. The business acceptance 
 
 LOCAL_E2E_TESTED here means API-level: real HTTP and Postgres on a private local stack, not the ops SPA. GitHub Actions remains the CI of record.
 
+## Healthcare data protection (BUILT / FIXTURE_TESTED)
+
+**Control Plane ≠ Data Plane** (MP-P0-07 / Scenario H). Global / platform admins must not obtain unrestricted clinical healthcare data through Control Center admin APIs. No clinical 360 dashboard.
+
+| Control | Evidence |
+|---|---|
+| Response allow-list | `apps/api/src/ops/control-center-clinical-deny.ts` — account status, masked contact, booking/order refs OK; clinical notes / results / attachments / raw phone·email DENIED by default |
+| Support lookup stays masked | `GET admin/internal/support/lookup` runs through `stripClinicalFieldsFromAdminResponse` (REUSE + defense in depth) |
+| Explicit clinical deny paths | `GET admin/internal/control-center/clinical/{encounters\|prescriptions\|lab-results\|radiology-reports\|attachments}/:id` → always `403 FORBIDDEN_CLINICAL_DATA` (audited `internal.clinical_deny`; no chart content) |
+| Inventory | No encounter / prescription content / lab-result payload / radiology-report routes under `admin/internal` on main tip (clinical Data Plane stays in product SoRs + patient vault) |
+| Scenario H harness | `aoH_noClinicalInControlCenterApis` + `control-center-clinical-deny.unit.spec.ts` (FIXTURE_TESTED) |
+| Overlap with #150 | Patient-account admin (`cursor/cc-patient-admin-1a69`) already ships masked cards (`masked: true`, `clinical: false`). This change is additive helpers + deny routes; does not rebuild patient admin |
+
+Out of scope (unchanged): AI, secrets, Gate D / live Pay, PHI in logs.
+
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).

@@ -6,11 +6,12 @@ import { InternalDashboardsController } from './internal-dashboards.controller';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
+import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 
 @Module({
   controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, DashboardLayoutController, PatientDashboardLayoutController],
-  providers: [AuditIntegrityService, InternalDashboardsService, ControlCenterP12Service, ControlCenterJitService],
-  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterJitService],
+  providers: [AuditIntegrityService, InternalDashboardsService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService],
+  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService],
 })
 export class OpsModule {}

@@ -4,6 +4,7 @@ import { AuthUser, CurrentUser, Roles, StepUp, SUPER_ADMIN_ROLES } from '../comm
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
+import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
@@ -21,7 +22,12 @@ const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin', 'kiorly_support']
 @ApiBearerAuth()
 @Controller('admin/internal')
 export class InternalDashboardsController {
-  constructor(private readonly svc: InternalDashboardsService, private readonly p12: ControlCenterP12Service, private readonly jit: ControlCenterJitService) {}
+  constructor(
+    private readonly svc: InternalDashboardsService,
+    private readonly p12: ControlCenterP12Service,
+    private readonly jit: ControlCenterJitService,
+    private readonly clinicalDeny: ControlCenterClinicalDenyService,
+  ) {}
 
   @Roles(...ANY_INTERNAL) @Get('me') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh' })
   me(@CurrentUser() u: AuthUser) { return this.svc.me(u); }
@@ -105,4 +111,35 @@ export class InternalDashboardsController {
 
   @Roles(...ANY_INTERNAL) @Get('control-center/markets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2 shell: allowed markets for this principal (EG pilot default)' })
   markets(@CurrentUser() u: AuthUser) { return this.p12.marketsOf(u); }
+
+  // ── Scenario H / MP-P0-07: explicit clinical Data Plane denial (always 403; audited; no chart content) ──
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'support') @Get('control-center/clinical/encounters/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane' })
+  denyEncounter(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
+    return this.clinicalDeny.denyRead(u, 'encounter', id, purpose);
+  }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'support') @Get('control-center/clinical/prescriptions/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA)' })
+  denyPrescription(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
+    return this.clinicalDeny.denyRead(u, 'prescription', id, purpose);
+  }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'support') @Get('control-center/clinical/lab-results/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Scenario H: lab result content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA)' })
+  denyLabResult(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
+    return this.clinicalDeny.denyRead(u, 'lab_result', id, purpose);
+  }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'support') @Get('control-center/clinical/radiology-reports/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Scenario H: radiology report content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA)' })
+  denyRadiology(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
+    return this.clinicalDeny.denyRead(u, 'radiology_report', id, purpose);
+  }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'support') @Get('control-center/clinical/attachments/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA)' })
+  denyAttachment(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
+    return this.clinicalDeny.denyRead(u, 'clinical_attachment', id, purpose);
+  }
 }
