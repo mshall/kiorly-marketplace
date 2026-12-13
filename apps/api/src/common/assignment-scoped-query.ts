@@ -43,11 +43,14 @@ function asDate(v: Date | string | null | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** ACTIVE (default) and inside its effective window. */
+const hasBound = (v: Date | string | null | undefined): boolean => v != null && v !== '';
+
+/** ACTIVE (default) and inside its effective window. A bound that is set but unparseable fails closed (never "no bound"). */
 export function isAssignmentEffective(a: Effectivity, now: Date = new Date()): boolean {
   if ((a.status ?? 'ACTIVE') !== 'ACTIVE') return false;
   const from = asDate(a.effectiveFrom ?? null);
   const until = asDate(a.effectiveUntil ?? null);
+  if ((hasBound(a.effectiveFrom) && !from) || (hasBound(a.effectiveUntil) && !until)) return false;
   if (from && now < from) return false;
   if (until && now > until) return false;
   return true;

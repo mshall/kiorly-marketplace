@@ -13,6 +13,8 @@ const SAFE_DETAIL_KEYS = new Set([
   'allowed',
   'kiorexMarket',
   'kiorlyMarket',
+  'claimState',
+  'claimError',
 ]);
 
 export function sanitizeDenialDetail(detail: Record<string, unknown> | undefined): Record<string, unknown> {
@@ -39,7 +41,7 @@ export async function auditAuthDenial(
   prisma: PrismaService | undefined,
   input: {
     actor: string;
-    code: 'FORBIDDEN_WORKSPACE' | 'FORBIDDEN_COUNTRY' | 'FORBIDDEN_ROLE' | 'FORBIDDEN_MIXED_ROLES';
+    code: 'FORBIDDEN_WORKSPACE' | 'FORBIDDEN_COUNTRY' | 'FORBIDDEN_ROLE' | 'FORBIDDEN_MIXED_ROLES' | 'FORBIDDEN_ASSIGNMENT_CLAIM';
     path?: string;
     roles?: readonly string[];
     detail?: Record<string, unknown>;

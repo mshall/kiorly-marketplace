@@ -21,11 +21,14 @@ import { mfaClaims } from './mfa-claims';
 import { PrivilegedUse, PrivilegedUseLedger, elevatingRolesOf, mayCarryElevation, privilegedUseOf, requiresBreakGlassStepUp } from './break-glass';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  allowedMarketsForAssignmentsEnv, assertMarketAllowed, assignmentFromJitScope, conflictingMarketHeaders,
+  allowedMarketsForAssignmentsEnv, assertMarketAllowed, conflictingMarketHeaders,
   controlCenterEnabled, deploymentSupportedMarkets, isControlCenterKillSwitchPath, jitActiveGrantQuery,
-  resolveActiveJitRoles, resolveRoleAssignments, shouldEnforceCountryScope,
+  resolveActiveJitRoles, shouldEnforceCountryScope,
 } from '../ops/ops-public';
-import type { RoleAssignment } from './scoped-role-assignments';
+import {
+  assignmentFromJitScope, effectiveRolesForClaimState, isFailClosedClaimState, resolveRoleAssignmentsDetailed,
+  type RoleAssignment,
+} from './assignments-public';
 
 const isInternalRoleName = (role: string): boolean => !!internalRole(role);
 
@@ -52,7 +55,17 @@ export class JwtAuthGuard implements CanActivate {
     } catch {
       throw new ApiError(401, 'INVALID_TOKEN', 'Invalid or expired token');
     }
-    let roles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as string[]) : [];
+    const flatRoles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as unknown[]).filter((r): r is string => typeof r === 'string') : [];
+    const deployment = deploymentSupportedMarkets();
+    // CC-SUP-003: classify `kx_role_assignments` before JIT and every role check. Only an absent claim keeps flat kx_roles
+    // (governed compatibility); EMPTY / INVALID / EXPIRED / REVOKED strip every internal role, and under STRUCTURED_VALID the
+    // internal roles are exactly the seats in force — a flat kx_roles entry can never override a structured denial.
+    const claim = resolveRoleAssignmentsDetailed({
+      kxRoles: flatRoles,
+      kxRoleAssignments: payload.kx_role_assignments,
+      deploymentMarkets: deployment,
+    });
+    let roles = effectiveRolesForClaimState(flatRoles, claim);
     const tokenRoles = [...roles];
     const jitGrantIds: string[] = [];
     const jitExtras: RoleAssignment[] = [];
@@ -66,6 +79,7 @@ export class JwtAuthGuard implements CanActivate {
     const marketHdr = typeof kiorlyMarket === 'string' && kiorlyMarket.trim()
       ? kiorlyMarket
       : (typeof kiorexMarket === 'string' ? kiorexMarket : undefined);
+    const requestMarket = (typeof marketHdr === 'string' && marketHdr.trim() ? marketHdr : 'EG').trim().toUpperCase();
     // Control Center JIT (governed PAM + break-glass use-time policy):
     // resolveActiveJitRoles gates the lookup to internal principals and scopes ACTIVE grants to this route's workspace/market.
     // elevatingRolesOf then re-validates every grant at use time (live, not self-granted, justified, elevatable roles only).
@@ -98,10 +112,12 @@ export class JwtAuthGuard implements CanActivate {
             if (!scoped.length) continue;
             for (const r of scoped) {
               allowed.add(r);
+              // CC-SUP-004: the JIT seat keeps the grant's own scope. A pre-PAM row without a market is pinned to the market
+              // grantAppliesTo just matched (never '*'), and without a product to the role's own product.
               jitExtras.push(assignmentFromJitScope({
                 role: r,
                 product: g.scopeProduct ?? internalRole(r)?.productScope ?? 'global',
-                market: g.scopeMarket ?? '*',
+                market: g.scopeMarket ?? requestMarket,
                 vertical: g.scopeVertical,
                 orgId: g.scopeOrgId,
                 effectiveUntil: g.expiresAt,
@@ -116,24 +132,22 @@ export class JwtAuthGuard implements CanActivate {
             jitExtras.length = 0;
           }
         } catch {
-          // mid-migrate / audit fields unavailable: keep PAM-scoped roles, skip grant-id audit / JIT assignment extras
+          // mid-migrate / audit fields unavailable: keep PAM-scoped roles (already filtered to this workspace + market), skip
+          // grant-id audit, and seat them on this request's market only so they never fall back to a broad synthesized seat.
           roles = [...new Set([...roles, ...jit])];
+          jitExtras.length = 0;
+          for (const r of jit) {
+            jitExtras.push(assignmentFromJitScope({ role: r, product: internalRole(r)?.productScope ?? 'global', market: requestMarket }));
+          }
         }
       }
     }
     req.controlCenterElevation = { tokenRoles, jitGrantIds };
-    // R-06 Gap A: always resolve assignments (claim when present; else synthesize from flat kx_roles —
-    // same EG pilot behavior as today's allowedMarketsForRoles). JIT seats append via assignmentFromJitScope.
-    // R-10: mirror onto roleAssignments so ticket org/tenant ownership keeps working.
-    const assignmentClaimPresent =
-      Array.isArray(payload.kx_role_assignments) && (payload.kx_role_assignments as unknown[]).length > 0;
-    const deployment = deploymentSupportedMarkets();
-    const assignments = resolveRoleAssignments({
-      kxRoles: roles,
-      kxRoleAssignments: payload.kx_role_assignments,
-      deploymentMarkets: deployment,
-      extra: jitExtras,
-    });
+    // Legacy seats are synthesized from the pre-JIT token roles (inside resolveRoleAssignmentsDetailed), so a JIT role is
+    // represented only by its scoped JIT seat — never flattened into an unrestricted synthesized seat.
+    const assignments: RoleAssignment[] = claim.state === 'LEGACY_ABSENT' || claim.state === 'STRUCTURED_VALID'
+      ? [...claim.assignments, ...jitExtras]
+      : claim.assignments;
     const user: AuthUser = {
       sub: String(payload.sub),
       roles,
@@ -148,7 +162,7 @@ export class JwtAuthGuard implements CanActivate {
       clientId: (payload.azp as string | undefined) ?? (payload.client_id as string | undefined),
       ...mfaClaims(payload),
       authTime: typeof payload.auth_time === 'number' ? payload.auth_time : undefined,
-      roleAssignments: assignments,
+      assignmentClaimState: claim.state,
     };
     if (user.sid) {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
@@ -156,6 +170,17 @@ export class JwtAuthGuard implements CanActivate {
     }
     req.user = user;
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
+    const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
+    // CC-SUP-003: a structured claim that is empty, malformed, or has no seat in force never reaches an administrative surface.
+    if (isFailClosedClaimState(claim.state) && adminPath) {
+      await auditAuthDenial(this.prisma, {
+        actor: user.sub, code: 'FORBIDDEN_ASSIGNMENT_CLAIM', path: routePath ?? rawRequestPath, roles: flatRoles,
+        detail: { claimState: claim.state, claimError: claim.error ?? null },
+      });
+      throw forbidden('FORBIDDEN_ASSIGNMENT_CLAIM', 'Control Center role assignments are empty, invalid, expired or revoked (fail closed)', {
+        claimState: claim.state,
+      });
+    }
     // Country ABAC: deployment-supported markets ≠ seat authorization.
     // R-06: always evaluate via allowedMarketsForAssignmentsEnv(user.assignments) — never a
     // product×country Cartesian expansion beyond the seat tuples. Absent claim ⇒ synthesized EG seats.
@@ -168,15 +193,13 @@ export class JwtAuthGuard implements CanActivate {
       });
       throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
     }
-    const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
-      const claimPresent = assignmentClaimPresent;
       const allowedMarkets = allowedMarketsForAssignmentsEnv(assignments);
       const check = assertMarketAllowed(allowedMarkets, typeof marketHdr === 'string' ? marketHdr : undefined);
       if (!check.ok) {
         await auditAuthDenial(this.prisma, {
           actor: user.sub, code: 'FORBIDDEN_COUNTRY', roles,
-          detail: { market: check.market, allowed: check.allowed, viaAssignments: true, claimPresent },
+          detail: { market: check.market, allowed: check.allowed, claimState: claim.state },
         });
         throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', {
           market: check.market,
