@@ -266,6 +266,40 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 
 Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JIT helpers in `control-center-p12.ts` / service). No Gate D / live PSP.
 
+## Executive dashboard (Wave 2/3 Workstream F — BUILT / FIXTURE_TESTED)
+
+Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`.
+
+| Surface | Detail |
+|---|---|
+| API | `GET /api/v1/admin/internal/control-center/executive?period=7d\|30d\|90d\|mtd&product=marketplace\|business\|all&market=EG` — GLOBAL workspace; product/country resolved from **server auth context** (roles + `allowedMarketsForRoles`), not client headers as authority |
+| Ops | `/executive` — KPI cards, period / product / country filters (EN+AR); empty and unavailable states |
+| Pure rules | `apps/api/src/ops/executive-dashboard.ts` + `.unit.spec.ts` (rates, commission net, isolation, no money double-count) |
+| Service | `executive-dashboard.service.ts` — isolated Prisma sources; failing source → unavailable, never zero |
+
+### KPI definitions (implemented only)
+
+Timezone for period windows: **Africa/Cairo**. Money: integer **minor units** (piastres); default currency **EGP**.
+
+| KPI key | Formula / inclusion | Source of truth | Exclusions / limitations | Provenance |
+|---|---|---|---|---|
+| `patients` | `count(PatientProfile)` where `deletedAt IS NULL` and `market` | Passport `PatientProfile` | Soft-deleted excluded; **not** Clinic charts; no PHI in payload | measured |
+| `providers` | `count(Provider)` where `status = LIVE` and `market` | Mirrored Provider catalogue | Non-LIVE excluded | measured |
+| `bookings.*` | Bookings with `createdAt` in window whose `providerId` is in market providers; rates = completed/cancelled/no-show ÷ total | `BookingIntent` | Rate KPIs are `unavailable` when total = 0 (not 0%) | measured |
+| `marketplace.gmvMinor` | `sum(feeMinor)` for statuses `CONFIRMED\|CHECKED_IN\|COMPLETED` in window | `BookingIntent.feeMinor` | **Not revenue** (`isRevenue: false`); null fees excluded; deposits/Pay captures separate | measured |
+| `marketplace.commissionNetMinor` | CONFIRMED/BILLED charges − reversals (`kiorlyRevenue`) | `GrowthRevenueFact` | Pending/disputed/waived excluded; not SaaS MRR | measured |
+| `marketplace.commissionPendingMinor` | PENDING charge sum | `GrowthRevenueFact` | Not revenue yet | measured |
+| `marketplace.ledgerFeesNetMinor` | credits − debits on account `MARKETPLACE_FEES` | Pay `LedgerEntry` | Vertical-order take only; not clinic commission; not Gate D | measured |
+| `orgs.partnerLive` / `orgs.partnerInOnboarding` / `orgs.wentLiveInPeriod` | PartnerConnection counts by status / `liveAt` | `PartnerConnection` | Business product; do not merge with identity org count into one “revenue orgs” figure | measured |
+| `orgs.identityActive` | MasterOrganization not MERGED/CLOSED | Identity registry | May exist without LIVE partner link | measured |
+| `business.commissionClaimsMinor` | Sum of CONFIRMED/BILLED claims with `confirmedAt` in window | `CommissionClaim` | Clinic visit claims; **do not add** to marketplace GBV or subscription | measured |
+| `subscription.mrrMinor` / `subscription.arrMinor` | — | — | **Unavailable** (`NO_LOCAL_SUBSCRIPTION_SOR`): Clinic/Pharmacy/Lab own billing; price proposals are not a billing projection | unavailable |
+| `ops.outboxDead` / `ops.flagRequestsPending` | Shared ops health counts | Outbox / flag requests | Not money | measured |
+
+### Double-counting rule
+
+Marketplace GBV / commission / ledger fees and Business commission claims / (future) subscription MRR are **separate product families**. The API never emits a blended `totalRevenue` / `combinedCommerceMinor`. `doubleCountGuard.moneyCrossProductForbidden` stays true; unit tests lock the guard.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
@@ -274,3 +308,4 @@ Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JI
 - Remaining aggregates (finance dashboards, growth list paths) may still need market filters beyond the P0 surfaces above.
 - Commercial simulate (`simulateCommercial`, `control-center-p12.ts`) still estimates commission as `bookings × proposed MRR × bps` — MRR is subscription revenue, not a commission basis. Replace with the existing helpers: take an eligible service amount per booking and the active rule (`calculateMarketplaceCommission` / `mxAmountMinor` with cap for marketplace rules; `computeCommissionMinor` + `resolveRate` for COM-2 org rates) via `commissions-public`, keep `mode: SIMULATED`, and update the A–O harness and the ops page. Tracked in PR #144 (not part of workstream D).
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
+- Project measured SaaS MRR/ARR into Control Center only when a product billing read API exists (keep unavailable until then).

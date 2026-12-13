@@ -136,7 +136,9 @@ export function aoF_refundStaysGateD(env: NodeJS.ProcessEnv = process.env): bool
 
 /** Scenario G: executive + queues ops paths are Global-tagged (aggregate shell). */
 export function aoG_executiveIsGlobalAggregate(): boolean {
-  return workspaceForOpsPath('/executive') === 'global' && workspaceForOpsPath('/queues') === 'global';
+  return workspaceForOpsPath('/executive') === 'global'
+    && workspaceForOpsPath('/queues') === 'global'
+    && workspaceForApiRoute('admin/internal/control-center/executive') === 'global';
 }
 
 /** Scenario H: support lookup / tickets stay under support paths; clinical chart routes are denied in Control Center. */

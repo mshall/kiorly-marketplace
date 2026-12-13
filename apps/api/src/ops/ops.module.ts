@@ -11,11 +11,13 @@ import { ControlCenterClinicalDenyService } from './control-center-clinical-deny
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
+import { ExecutiveDashboardController } from './executive-dashboard.controller';
+import { ExecutiveDashboardService } from './executive-dashboard.service';
 
 @Module({
   imports: [AuthModule],
-  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController],
-  providers: [AuditIntegrityService, InternalDashboardsService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService, OpsQueueBoardService],
+  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController],
+  providers: [AuditIntegrityService, InternalDashboardsService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService, OpsQueueBoardService, ExecutiveDashboardService],
   exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService],
 })
 export class OpsModule {}
