@@ -10,6 +10,7 @@ import {
   scopedAllows,
 } from './internal-roles';
 import { workspaceForApiRoute } from './control-center-workspaces';
+import { classifyAdminRoute } from './admin-route-classification';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
@@ -124,14 +125,24 @@ export class JwtAuthGuard implements CanActivate {
   }
 
   /**
-   * Workspace isolation via canAccessWorkspace: product supers are hard-isolated; legacy broad ops roles
-   * keep cross-workspace OpsOnly access during migration. Untagged routes skip this check.
+   * Fail-closed admin classification + workspace isolation.
+   * PUBLIC / SHARED skip workspace deny; unclassified administrative surfaces → 403.
+   * Legacy broad roles remain gated by LEGACY_BROAD_WORKSPACE_EXCEPTION (env-killable).
    */
   private assertWorkspace(roles: string[], routeKey: string | undefined, workspace: ReturnType<typeof workspaceForApiRoute>): void {
+    // Without a route key we cannot classify; fitness CI requires admin handlers to expose routeKeyOf.
+    // Do not fail-open for known admin paths when a key exists but classification is missing.
     if (!routeKey) return;
     const path = routeKey.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
-    const ws = workspace ?? workspaceForApiRoute(path);
-    if (!ws) return;
+    const classified = classifyAdminRoute(path);
+    if (!classified) {
+      throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route is not classified (fail closed)', { path });
+    }
+    if (classified.class === 'PUBLIC' || classified.class === 'SHARED') return;
+    const ws = classified.workspace ?? workspace ?? workspaceForApiRoute(path);
+    if (!ws) {
+      throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks workspace binding', { path, class: classified.class });
+    }
     if (!canAccessWorkspace(roles, ws)) {
       throw forbidden('FORBIDDEN_WORKSPACE', 'Insufficient Control Center workspace scope', { workspace: ws, path });
     }
