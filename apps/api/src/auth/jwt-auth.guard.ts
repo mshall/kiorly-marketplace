@@ -17,9 +17,7 @@ import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
-import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders } from '../ops/control-center-p12';
-import { controlCenterEnabled } from '../ops/control-center-enablement';
-import { isControlCenterKillSwitchPath } from '../ops/control-center-ao';
+import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled, isControlCenterKillSwitchPath } from '../ops/ops-public';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

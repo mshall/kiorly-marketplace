@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { KIORLY_ROUTES, parseHosts, pathInEdition, resolveEdition } from "@/lib/edition";
+import { workspaceForOpsPath } from "@/lib/workspaces";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/mocks/server";
 
@@ -35,7 +36,7 @@ async function load(env: Record<string, string>) {
   const [{ OpsLayout }, { EditionHead }, edition, { renderOps }] = await Promise.all([import("@/components/OpsLayout"), import("@/components/EditionHead"), import("@/lib/edition"), import("@/test/utils")]);
   return { OpsLayout, EditionHead, edition, renderOps };
 }
-beforeEach(() => { server.use(http.get("*/api/v1/admin/partner-leads/unread", () => HttpResponse.json({ count: 0 })), http.get("*/api/v1/admin/leads/summary", () => HttpResponse.json({ byStatus: { NEW: 2 }, newLastSevenDays: 2, unassignedOpen: 2, testLeads: 0 }))); });
+beforeEach(() => { sessionStorage.clear(); server.use(http.get("*/api/v1/admin/partner-leads/unread", () => HttpResponse.json({ count: 0 })), http.get("*/api/v1/admin/leads/summary", () => HttpResponse.json({ byStatus: { NEW: 2 }, newLastSevenDays: 2, unassignedOpen: 2, testLeads: 0 }))); });
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe("layout per edition", () => {
@@ -46,16 +47,20 @@ describe("layout per edition", () => {
     const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "kiorex" });
     renderOps(shell(OpsLayout), { route: "/providers" });
     const nav = screen.getByTestId("sidebar-nav");
-    expect(nav.querySelectorAll("a").length).toBeGreaterThan(20);
-    expect(screen.getByTestId("growth-nav")).toBeInTheDocument();
-    expect(screen.queryByTestId("kiorly-logo")).toBeNull();
+    // Control Center: the nav is filtered by workspace, so the whole console is the union over the three workspaces.
+    expect(screen.getByTestId("kiorly-logo")).toBeInTheDocument(); // one brand in both editions
+    const seen = new Set<string>();
+    for (const w of ["global", "business", "marketplace"]) { fireEvent.click(screen.getByTestId(`workspace-${w}`)); screen.getByTestId("sidebar-nav").querySelectorAll("a").forEach((a) => seen.add(a.getAttribute("href") ?? "")); }
+    expect(seen.size).toBeGreaterThan(20); expect(nav).toBeTruthy();
+    expect(screen.getByTestId("growth-nav")).toBeInTheDocument(); // Growth belongs to the Marketplace workspace (the last one opened)
   });
   it("Kiorly admin: only provider views, no Growth group, Kiorly lockup (Arabic lockup in Arabic), no Kiorex logo", async () => {
     const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });
     const { unmount } = renderOps(shell(OpsLayout), { route: "/providers" });
     const links = [...screen.getByTestId("sidebar-nav").querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(links.length).toBeGreaterThan(5);
-    for (const href of links) expect(["/home", "/seo", "/providers", "/orders", "/fees", "/commissions", "/commission-policy", "/finance", "/reconciliation", "/pay-ops", "/payments-connection", "/messaging", "/integrations", "/onboarding", "/partner-onboarding", "/partner-leads", "/leads", "/kiorly-markets", "/kiorly-plans", "/reference-catalogues", "/lab-facilities", "/flags", "/operations", "/outbox", "/staff", "/access-review", "/support-lookup"], String(href)).toContain(href);
+    // Business workspace: never a Marketplace-only route.
+    for (const href of links) expect(workspaceForOpsPath(String(href)), String(href)).not.toBe("marketplace");
     expect(links).not.toContain("/bookings"); expect(links).not.toContain("/safety"); expect(links).not.toContain("/growth-analytics");
     expect(screen.queryByTestId("growth-nav")).toBeNull(); expect(screen.queryByTestId("mobile-growth-link")).toBeNull();
     const logo = screen.getByTestId("kiorly-logo"); expect(logo.querySelector("svg[data-product=business]")).not.toBeNull();
@@ -63,7 +68,7 @@ describe("layout per edition", () => {
     unmount();
     renderOps(shell(OpsLayout), { route: "/providers", lang: "ar" });
     expect(screen.getByTestId("kiorly-logo").querySelector("svg")?.getAttribute("aria-label")).toBe("كيورلي");
-    expect(screen.getByText("إدارة كيورلي")).toBeInTheDocument();
+    expect(screen.getByText("مركز تحكم كيورلي")).toBeInTheDocument();
   });
   it("Kiorly admin sets the tab title, the Kiorly icon and noindex; the Kiorex edition leaves the head alone", async () => {
     document.head.innerHTML = '<title>Kiorex Ops</title><meta name="description" content="x"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">';
@@ -71,7 +76,7 @@ describe("layout per edition", () => {
     expect(document.title).toBe("Kiorex Ops");
     const { EditionHead, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });
     renderOps(<EditionHead />);
-    expect(document.title).toBe("Kiorly Admin");
+    expect(document.title).toBe("Kiorly Control Center");
     expect(document.head.querySelector('link[rel="icon"]')?.getAttribute("href")).toBe("/favicon.svg");
     expect(document.head.querySelector('link[rel="manifest"]')).toBeNull();
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex,nofollow");

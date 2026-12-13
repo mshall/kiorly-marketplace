@@ -5,8 +5,7 @@
  * Evidence labels: evaluations here are FIXTURE_TESTED when unit-covered; LOCAL_E2E_TESTED
  * when exercised against a running local stack (Playwright). Live Cognito / Gate D remain separate.
  */
-import { canAccessWorkspace, hasForbiddenScopeMix, ownsFlagProduct, rolesSatisfyNeed } from '../auth/internal-roles';
-import { workspaceForApiRoute, workspaceForOpsPath } from '../auth/control-center-workspaces';
+import { canAccessWorkspace, hasForbiddenScopeMix, ownsFlagProduct, rolesSatisfyNeed, workspaceForApiRoute, workspaceForOpsPath } from '../auth/auth-public';
 import { controlCenterEnabled, controlCenterEnablement } from './control-center-enablement';
 import { assertMarketAllowed, allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
 
