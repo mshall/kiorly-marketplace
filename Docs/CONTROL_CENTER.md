@@ -345,6 +345,23 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 
 Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JIT helpers in `control-center-p12.ts` / service). No Gate D / live PSP.
 
+### Supplementary regression suite CC-SUP-SEC-001..025 (CC-SUP-009 — FIXTURE_TESTED)
+
+Unit: `apps/api/src/auth/control-center-sup-sec-regression.unit.spec.ts` (real helpers + real `ControlCenterP12Service` over an in-memory Prisma stand-in). HTTP: `apps/api/test/control-center-sup-sec.int.spec.ts` (real guard + controller, private Postgres). `it.failing` = required property tip does not meet yet; CI stays green and the case must be flipped to `it` together with the fix. No case is `it.failing` today.
+
+| IDs | Area | Status on tip |
+|---|---|---|
+| 001–004, 007 | R-11 free-text block (#182): phone / email / English clinical words refused on create + patch; warnings and audit never echo the value | GREEN |
+| 005 | Arabic clinical words (`تشخيص`, `روشته`/`روشتة`, `وصفة طبية`, `نتيجة تحليل`, `أشعة`) matched as substrings (clitics like `ال`/`ب` allowed), tatweel and harakat stripped first | GREEN (fixed in CC-SUP-SEC reds) |
+| 006 | Grouped / dashed / bracketed / `+20`-grouped phones and Arabic-Indic (U+0660/U+06F0) digits blocked; grouped dates and amounts stay allowed | GREEN (fixed in CC-SUP-SEC reds) |
+| 008–012 | R-10 ticket ownership (#187): ACTIVE-only assignments, row ABAC, server-side where, `ORG_UNKNOWN` / `TENANT_UNKNOWN` / `FORBIDDEN_ORGANIZATION` / `FORBIDDEN_TENANT` / `TENANT_SCOPE`, 404 + audit on out-of-scope patch, `SCOPE_IMMUTABLE` | GREEN |
+| 013 | Create checks org/tenant scope before the registry: an out-of-scope id answers 403 `FORBIDDEN_ORGANIZATION` / `FORBIDDEN_TENANT` whether or not it exists; `ORG_UNKNOWN` / `TENANT_UNKNOWN` only for ids inside the seat's own scope (or unrestricted seats) | GREEN (unit + HTTP) |
+| 014 | `ownershipIdsFromAssignments` uses `isAssignmentEffective` (ACTIVE + inside `effectiveFrom`/`effectiveUntil`); a claim whose seats are all ineffective gets no ticket product scope (fail closed, not "unrestricted") | GREEN (unit + HTTP) |
+| 015–018 | JIT scrub / PAM (#184): legacy broad → `ROLE_INVALID`, `MIXED_ROLES`, `SCOPE_ROLE_MISMATCH`, `FORBIDDEN_COUNTRY`, maker-checker, fail-closed grant scope + load errors, 8 h cap, PHI-free expiry outbox | GREEN |
+| 019–020 | R-17 migration digest (#185): canonical + tamper-evident, `PRIVILEGE_EXPANSION`, `MAPPING_MISMATCH`, `MAPPINGS_TOO_LARGE`, `FOUNDER_APPROVAL_REQUIRED` | GREEN |
+| 021 | Trusted server-held founder approval record (the `FOUNDER-<digest16>` ref is body-derivable) | TODO — not on tip |
+| 022–025 | Export token forgery / expiry / TTL, audit-center redaction + cross-scope hiding, clinical deny (even `platform_owner`), raw-identifier lookup / search refusal, elevation kill switch | GREEN |
+
 ## Executive dashboard (Wave 2/3 Workstream F — BUILT / FIXTURE_TESTED)
 
 Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`.

@@ -128,7 +128,21 @@ export class ControlCenterP12Service {
     if (tenantId && productScope !== 'business') {
       throw badRequest('TENANT_SCOPE', 'tenantId is only valid for business productScope tickets');
     }
-    // R-10: refuse spoofed ownership strings — must exist in MasterOrganization / Provider.tenantId registry.
+    // R-10: scope first, registry second. An org/tenant-restricted seat gets the same 403 for an out-of-scope id whether or not
+    // it exists, so the registry lookup cannot be used as an existence oracle. Only ids inside the seat's own scope (or any id
+    // for an unrestricted seat) reach the spoof check against MasterOrganization / Provider.tenantId.
+    if (organizationId && scope.organizationIds?.length && !scope.organizationIds.includes(organizationId)) {
+      throw forbidden('FORBIDDEN_ORGANIZATION', 'Organization not allowed for this principal', {
+        organizationId,
+        allowed: scope.organizationIds,
+      });
+    }
+    if (tenantId && scope.tenantIds?.length && !scope.tenantIds.includes(tenantId)) {
+      throw forbidden('FORBIDDEN_TENANT', 'Tenant not allowed for this principal', {
+        tenantId,
+        allowed: scope.tenantIds,
+      });
+    }
     if (organizationId) {
       const org = await this.prisma.masterOrganization.findUnique({
         where: { id: organizationId },
@@ -136,12 +150,6 @@ export class ControlCenterP12Service {
       });
       if (!org) {
         throw badRequest('ORG_UNKNOWN', 'organizationId is not a known MasterOrganization', { organizationId });
-      }
-      if (scope.organizationIds?.length && !scope.organizationIds.includes(organizationId)) {
-        throw forbidden('FORBIDDEN_ORGANIZATION', 'Organization not allowed for this principal', {
-          organizationId,
-          allowed: scope.organizationIds,
-        });
       }
     }
     if (tenantId) {
@@ -151,12 +159,6 @@ export class ControlCenterP12Service {
       });
       if (!listing) {
         throw badRequest('TENANT_UNKNOWN', 'tenantId is not a known Provider.tenantId', { tenantId });
-      }
-      if (scope.tenantIds?.length && !scope.tenantIds.includes(tenantId)) {
-        throw forbidden('FORBIDDEN_TENANT', 'Tenant not allowed for this principal', {
-          tenantId,
-          allowed: scope.tenantIds,
-        });
       }
     }
     const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);

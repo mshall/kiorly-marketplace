@@ -7,7 +7,7 @@
  * When org/tenant lists are empty, treat as unrestricted (synthesized seats). Kept Nest-free so unit tests stay pure.
  */
 import type { AuthRoleAssignment, AuthUser } from '../common/auth';
-import { allowedMarketsForAssignments, type RoleAssignment } from '../auth/assignments-public';
+import { allowedMarketsForAssignments, isAssignmentEffective, type RoleAssignment } from '../auth/assignments-public';
 import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 
 export const TICKET_PRODUCT_SCOPES = ['marketplace', 'business', 'global'] as const;
@@ -93,11 +93,16 @@ function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssign
 
 /**
  * Collect org/tenant ownership from structured assignments.
+ * - Only effective assignments count: ACTIVE and inside [effectiveFrom, effectiveUntil]. Expired, not-yet-effective
+ *   or non-ACTIVE seats never widen (or narrow) ownership.
  * - Any effective assignment without an org (or with `*`) ⇒ org unrestricted (empty list).
  * - Same for tenants.
  * Empty input (legacy flat roles / resolveRoleAssignments fallback) ⇒ unrestricted.
  */
-export function ownershipIdsFromAssignments(assignments: readonly AuthRoleAssignment[]): {
+export function ownershipIdsFromAssignments(
+  assignments: readonly AuthRoleAssignment[],
+  now: Date = new Date(),
+): {
   organizationIds: string[];
   tenantIds: string[];
 } {
@@ -109,8 +114,7 @@ export function ownershipIdsFromAssignments(assignments: readonly AuthRoleAssign
   const orgs = new Set<string>();
   const tenants = new Set<string>();
   for (const a of assignments) {
-    const status = a.status ?? 'ACTIVE';
-    if (status !== 'ACTIVE') continue;
+    if (!isAssignmentEffective(a, now)) continue;
     if (!a.organizations?.length || a.organizations.some((x) => x === '*')) {
       orgUnrestricted = true;
     } else {
@@ -145,12 +149,16 @@ export function ticketScopeFor(
 ): TicketScope {
   const roles = rolesOf(principal);
   const seatAssignments = assignments?.length ? assignments : assignmentsOf(principal);
-  const ownership = ownershipIdsFromAssignments(seatAssignments);
+  const now = new Date();
+  // Seats that are all expired / not yet effective / non-ACTIVE grant no ticket access at all;
+  // falling through to the empty-ownership branch would read as "unrestricted".
+  const noEffectiveSeat = seatAssignments.length > 0 && !seatAssignments.some((a) => isAssignmentEffective(a, now));
+  const ownership = ownershipIdsFromAssignments(seatAssignments, now);
   const markets = seatAssignments.length
     ? allowedMarketsForAssignments(seatAssignments, { deploymentMarkets: deploymentSupportedMarkets(env) })
     : allowedMarketsForRoles(roles, env);
   return {
-    productScopes: ticketProductScopesForRoles(roles),
+    productScopes: noEffectiveSeat ? [] : ticketProductScopesForRoles(roles),
     markets,
     ...(ownership.organizationIds.length ? { organizationIds: ownership.organizationIds } : {}),
     ...(ownership.tenantIds.length ? { tenantIds: ownership.tenantIds } : {}),
@@ -209,17 +217,43 @@ export function parseTicketProductScope(
  */
 export function supportTicketFreeTextWarnings(subject: string, note: string | null): string[] {
   const warnings: string[] = [];
-  const blob = `${subject}\n${note ?? ''}`;
-  if (/\b\d{10,}\b/.test(blob) || /\+20\d{8,}/.test(blob)) {
+  const blob = normalizeFreeText(`${subject}\n${note ?? ''}`);
+  if (/\b\d{10,}\b/.test(blob) || /\+20\d{8,}/.test(blob) || GROUPED_PHONE.test(blob)) {
     warnings.push('Possible phone or long numeric identifier in free text — prefer masked ref fields');
   }
   if (/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(blob)) {
     warnings.push('Possible email address in free text — prefer account lookup refs');
   }
-  if (/\b(MRN|diagnosis|prescription|lab result|radiology|تشخيص|روشته)\b/i.test(blob)) {
+  if (CLINICAL_EN.test(blob) || CLINICAL_AR.test(blob)) {
     warnings.push('Possible clinical wording in free text — do not paste clinical content into tickets');
   }
   return warnings;
+}
+
+/**
+ * Phone written in groups (`010 1234 5678`, `010-1234-5678`, `+20 101 234 5678`, `(010) 1234.5678`): a `+` or leading `0`, then at
+ * least 10 digits in total with single separators. Requiring `+`/`0` keeps grouped dates and amounts (`2026-12-13 10:30`) out.
+ */
+const GROUPED_PHONE = /(?<![\w+])(?:\+[ (]?\d(?:[ .\-()]{0,2}\d){9,}|\(?0\d(?:[ .\-()]{0,2}\d){8,})(?!\w)/;
+
+/** ASCII word boundaries are fine for the English terms. */
+const CLINICAL_EN = /\b(MRN|diagnosis|prescription|lab result|radiology)\b/i;
+
+/**
+ * Arabic terms are matched as substrings: `\b` is ASCII-only (never fires between Arabic letters) and Arabic attaches clitics
+ * (ال / و / ب / لل…) to the word, so a boundary-anchored match would miss `التشخيص` or `بالروشتة`.
+ */
+const CLINICAL_AR = /(تشخيص|روشت[هة]|وصف[هة] طبي[هة]|نتيج[هة] (?:ال)?تحليل|نتائج (?:ال)?تحاليل|[اأإ]شع[هة])/;
+
+/**
+ * Arabic-Indic (U+0660–0669) and Extended Arabic-Indic (U+06F0–06F9) digits → ASCII, and tatweel / harakat stripped,
+ * so `٠١٠١٢٣٤٥٦٧٨` or `تـشـخـيـص` cannot slip past the ASCII patterns.
+ */
+function normalizeFreeText(s: string): string {
+  return s
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0640\u064B-\u065F\u0670]/g, '');
 }
 
 /** True when free text should be refused (same heuristics as warnings). */
