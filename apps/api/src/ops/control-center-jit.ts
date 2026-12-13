@@ -35,7 +35,9 @@ export const JIT_ROLE_POLICY: Record<(typeof JIT_ALLOW_ROLES)[number], { product
   marketplace_super_admin: { products: ['marketplace'], brand: 'kiorex' },
   business_super_admin: { products: ['business'], brand: 'kiorly' },
   ops_admin: { products: ['marketplace', 'global'], brand: 'kiorex' },
-  finance: { products: ['marketplace', 'global'], brand: 'kiorex' },
+  // Default product is first: finance cover must reach Global Pay ledger routes (`admin/payments/*`).
+  // Marketplace-only finance elevation still works when the requester sets scope.product=marketplace.
+  finance: { products: ['global', 'marketplace'], brand: 'kiorex' },
   support: { products: ['marketplace', 'global'], brand: 'kiorex' },
   growth_admin: { products: ['marketplace'], brand: 'kiorex' },
 };

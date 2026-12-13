@@ -68,6 +68,9 @@ describe('Control Center JIT/PAM pure helpers', () => {
   it('plans a scoped request and refuses invalid roles, mixed families, wrong product, foreign country and short reasons', () => {
     const ok = planJitRequest({ roles: ['ops_admin'], reason: 'Incident INC-42 queue drain', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: 99999 });
     expect(ok.ok && ok.plan).toMatchObject({ roles: ['ops_admin'], brand: 'kiorex', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
+    // finance defaults to global so Pay ledger routes (`admin/payments/*`) receive the elevation
+    const financeDefault = planJitRequest({ roles: ['finance'], reason: 'Incident INC-42 finance cover' });
+    expect(financeDefault.ok && financeDefault.plan.scope.product).toBe('global');
     const code = (b: Rec) => { const r = planJitRequest(b); return r.ok ? 'OK' : r.error.code; };
     const reason = 'Incident INC-42 queue drain';
     expect(code({ roles: ['patient'], reason })).toBe('ROLE_INVALID');
