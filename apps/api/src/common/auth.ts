@@ -30,6 +30,23 @@ export function isFreshStepUp(user: Pick<AuthUser, 'acr' | 'amr' | 'authTime'>, 
   return age <= STEP_UP_MAX_AGE_S && age >= -STEP_UP_CLOCK_SKEW_S;
 }
 
+/**
+ * Structured Control Center seat assignment (Passport `kx_role_assignments`).
+ * Kept structural here so `common/auth` does not import the auth module.
+ * Prefer `RoleAssignment` from auth-public at call sites.
+ */
+export type AuthRoleAssignment = {
+  role: string;
+  productScope?: string;
+  countries?: readonly string[];
+  verticals?: readonly string[];
+  organizations?: readonly string[];
+  tenants?: readonly string[];
+  status?: string;
+  effectiveFrom?: Date | string | null;
+  effectiveUntil?: Date | string | null;
+};
+
 export interface AuthUser {
   sub: string;
   roles: string[];
@@ -45,6 +62,11 @@ export interface AuthUser {
   acr?: string;
   amr?: string[];
   authTime?: number;
+  /**
+   * R-06 / R-10: structured assignments when Passport emits `kx_role_assignments`.
+   * Absent ⇒ callers fall back to `resolveRoleAssignments` from flat `roles` (legacy unrestricted org/tenant).
+   */
+  roleAssignments?: AuthRoleAssignment[];
 }
 
 export const CurrentUser = createParamDecorator((_d: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user);

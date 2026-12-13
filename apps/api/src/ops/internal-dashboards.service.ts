@@ -82,7 +82,7 @@ export class InternalDashboardsService {
   me(u: AuthUser) {
     const roles = u.roles.filter((r) => internalRole(r));
     const productScopes = scopesOf(u.roles);
-    const ticketScope = ticketScopeFor(u.roles);
+    const ticketScope = ticketScopeFor(u);
     const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
     const flagConsole = flagConsoleOf(u.roles);
     const financeScopes = financeScopesOf(u.roles);
@@ -217,7 +217,7 @@ export class InternalDashboardsService {
       for (const r of rows) pending.push(campaignApprovalItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      const scope = ticketScopeFor(u.roles);
+      const scope = ticketScopeFor(u);
       const n = await this.prisma.controlCenterSupportTicket.count({
         where: { ...ticketScopeWhere(scope), status: { in: ['OPEN', 'IN_PROGRESS'] } },
       });
@@ -651,7 +651,7 @@ export class InternalDashboardsService {
     }
     const allowedCats = adminSearchCategoriesForRoles(u.roles);
     const markets = allowedMarketsForRoles(u.roles);
-    const ticketScope = ticketScopeFor(u.roles);
+    const ticketScope = ticketScopeFor(u);
     const run = (c: AdminSearchCategory) => category === 'all' || category === c;
     const take = 8;
     const q = normalized.q;
