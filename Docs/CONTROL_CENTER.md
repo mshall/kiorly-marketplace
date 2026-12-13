@@ -107,7 +107,9 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
-| CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` (no second CMS) |
+| CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` + growth landing pages + growth SEO (no second CMS) |
+| Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
+| Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
