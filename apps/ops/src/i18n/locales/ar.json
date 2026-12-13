@@ -1995,13 +1995,15 @@
       "reasonRequired": "يلزم سبب لرفض هذا العنصر.",
       "decided": "تم تسجيل القرار.",
       "decideFailed": "تعذّر تسجيل القرار.",
+      "stepUp": "يلزم تحقق MFA حديث لهذا القرار. جارٍ إكمال الخطوة ثم أعد المحاولة.",
       "openQueue": "افتح طابور النطاق",
       "type": {
         "flag_request": "تغيير علم",
         "partner": "ربط شريك",
         "plan_proposal": "سعر خطة",
         "seo_version": "إعدادات SEO",
-        "campaign_approval": "حملة"
+        "campaign_approval": "حملة",
+        "jit": "رفع صلاحية مؤقت"
       }
     },
     "search": {

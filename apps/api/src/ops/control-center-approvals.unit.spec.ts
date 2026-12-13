@@ -5,6 +5,7 @@ import {
   campaignApprovalItem,
   flagItem,
   isSelfApprover,
+  jitItem,
   partnerItem,
   planProposalItem,
   seoVersionItem,
@@ -62,5 +63,23 @@ describe('Control Center actionable approvals helpers', () => {
     expect(camp.to).toBe('/growth/approvals');
     expect(camp.decide.body).toEqual({ snapshotHash: 'abc' });
     expect(camp.decide.paths.approve).toBe('admin/growth/campaigns/approvals/ga1/decide');
+
+    const jit = jitItem({
+      id: 'jit_1',
+      granteeSub: 'staff_2',
+      requestedBy: 'owner_1',
+      requestedRoles: ['marketplace_super_admin'],
+      reason: 'incident response cover',
+      scopeMarket: 'EG',
+      scopeProduct: 'marketplace',
+      createdAt: '2026-12-13T00:20:00.000Z',
+    }, now);
+    expect(jit.type).toBe('jit');
+    expect(jit.workspace).toBe('global');
+    expect(jit.to).toBe('/control-center/jit');
+    expect(jit.decide.rejectNeedsReason).toBe(true);
+    expect(jit.decide.paths.approve).toBe('admin/internal/control-center/jit/jit_1/approve');
+    expect(jit.decide.paths.reject).toBe('admin/internal/control-center/jit/jit_1/reject');
+    expect(jit.decide.paths.withdraw).toBe('admin/internal/control-center/jit/jit_1/cancel');
   });
 });

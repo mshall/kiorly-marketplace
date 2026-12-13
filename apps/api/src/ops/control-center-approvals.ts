@@ -11,7 +11,8 @@ export type ApprovalType =
   | 'partner'
   | 'plan_proposal'
   | 'seo_version'
-  | 'campaign_approval';
+  | 'campaign_approval'
+  | 'jit';
 
 export interface ApprovalDecideBinding {
   /** Domain HTTP method (always POST for current maker-checker decides). */
@@ -231,6 +232,44 @@ export function campaignApprovalItem(row: {
         reject: `admin/growth/campaigns/approvals/${row.id}/decide`,
       },
       body: { snapshotHash: row.snapshotHash },
+      rejectNeedsReason: true,
+    },
+  };
+}
+
+/** Pending JIT elevation — decide paths bind to ControlCenterJitService (PAM). Activate stays on the JIT page. */
+export function jitItem(row: {
+  id: string;
+  granteeSub: string;
+  requestedBy: string | null;
+  requestedRoles: string[];
+  reason: string;
+  scopeMarket?: string | null;
+  scopeProduct?: string | null;
+  createdAt: Date | string;
+}, now = new Date()): ActionableApprovalItem {
+  const roles = (row.requestedRoles ?? []).join(', ') || '—';
+  const scopeParts = [row.scopeProduct, row.scopeMarket].filter(Boolean);
+  return {
+    id: `jit:${row.id}`,
+    type: 'jit',
+    label: `JIT ${roles} → ${row.granteeSub}`,
+    scope: scopeParts.length ? scopeParts.join(':') : 'global',
+    resource: row.id,
+    resourceDetail: row.reason?.slice(0, 80) || undefined,
+    requester: row.requestedBy,
+    requestedAt: iso(row.createdAt),
+    ageSeconds: ageSeconds(row.createdAt, now),
+    workspace: 'global',
+    to: '/control-center/jit',
+    actions: ['approve', 'reject', 'withdraw'],
+    decide: {
+      method: 'POST',
+      paths: {
+        approve: `admin/internal/control-center/jit/${row.id}/approve`,
+        reject: `admin/internal/control-center/jit/${row.id}/reject`,
+        withdraw: `admin/internal/control-center/jit/${row.id}/cancel`,
+      },
       rejectNeedsReason: true,
     },
   };

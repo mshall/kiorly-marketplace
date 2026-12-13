@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { rawApi } from "@/api/client";
+import { ApiError } from "@/api/errors";
 import { LoadingState, ErrorState, EmptyState } from "@/components/states";
 import { Figures } from "@/components/dash/Dash";
 import { useAuth } from "@/auth/AuthProvider";
@@ -70,7 +71,7 @@ function decideBody(item: PendingItem, action: Decision, reason: string): Record
 /** Unified pending-approvals inbox — actionable rows bound to existing maker-checker domain APIs. */
 export default function ControlCenterApprovalsInboxPage() {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, stepUp } = useAuth();
   const qc = useQueryClient();
   const [reason, setReason] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -100,6 +101,11 @@ export default function ControlCenterApprovalsInboxPage() {
       void qc.invalidateQueries({ queryKey: ["control-center-approvals-inbox-badge"] });
     },
     onError: (e: unknown) => {
+      if (e instanceof ApiError && e.code === "STEP_UP_REQUIRED") {
+        toast.message(t("controlCenter.approvals.stepUp"));
+        void stepUp?.("/control-center/approvals");
+        return;
+      }
       const msg = e instanceof Error && e.message === "REASON_REQUIRED"
         ? t("controlCenter.approvals.reasonRequired")
         : (e as { message?: string })?.message ?? t("controlCenter.approvals.decideFailed");
