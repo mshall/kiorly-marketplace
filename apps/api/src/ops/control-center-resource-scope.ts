@@ -51,7 +51,7 @@ export function resourceScopeFor(
   assignments?: readonly RoleAssignment[] | null,
   product?: string,
 ): ResourceScope {
-  const markets = assignments?.length
+  const markets = assignments
     ? allowedMarketsForAssignments(assignments, {
       product,
       deploymentMarkets: deploymentSupportedMarkets(env),
@@ -62,7 +62,7 @@ export function resourceScopeFor(
 
 /**
  * Resolve the market set a list/count may return.
- * - Base = assignments (preferred) or allowedMarketsForRoles (server-side; never trust client).
+ * - Base = attached assignments (preferred; an empty list ⇒ no markets) or allowedMarketsForRoles when none attached.
  * - Optional `product` binds markets to a workspace (no product×country Cartesian).
  * - Optional client `requestedMarket` may only *narrow* to one allowed market.
  * - Unknown / out-of-scope requested market ⇒ empty (fail closed; do not fall back to all allowed).
@@ -77,7 +77,7 @@ export function resolveResourceMarkets(opts: {
   requestedMarket?: string | undefined;
   env?: NodeJS.ProcessEnv;
 }): string[] {
-  const allowed = opts.assignments?.length
+  const allowed = opts.assignments
     ? allowedMarketsForAssignments(opts.assignments, {
       product: opts.product,
       deploymentMarkets: deploymentSupportedMarkets(opts.env),
@@ -171,8 +171,9 @@ export type ResourceTupleScope = {
  * CC-SUP-002 for provider-backed resources (providers, bookings): one tuple per `AuthUser.assignments` seat whose
  * role may open the resource's product family, carrying that seat's own countries and tenants. Seats are not
  * filtered by their own product — `roleCanAccess` (controllers pass `canAccessWorkspace([role], family product)`)
- * is the per-seat workspace gate, so LEGACY_BROAD seats keep their current reach. A bare role list (no seats)
- * keeps the single market-only tuple from `resolveResourceMarkets`. A requested market only narrows; outside
+ * is the per-seat workspace gate, so LEGACY_BROAD seats keep their current reach. A bare role list (no seat list
+ * attached) keeps the single market-only tuple from `resolveResourceMarkets`; an attached but empty seat list
+ * (fail-closed claim, or no internal role) yields no tuples. A requested market only narrows; outside
  * every tuple ⇒ empty.
  */
 export function resourceScopeTuplesFor(opts: {
@@ -183,7 +184,7 @@ export function resourceScopeTuplesFor(opts: {
   requestedMarket?: string | undefined;
   env?: NodeJS.ProcessEnv;
 }): ResourceTupleScope {
-  if (!opts.assignments?.length) {
+  if (!opts.assignments) {
     const markets = resolveResourceMarkets({ roles: opts.roles, requestedMarket: opts.requestedMarket, env: opts.env });
     const tuples: ScopeTuple[] = markets.length
       ? [{ role: SCOPE_ANY, product: null, country: markets, organization: null, tenant: null, source: 'legacy-role' }]
