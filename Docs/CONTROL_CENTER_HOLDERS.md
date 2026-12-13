@@ -28,4 +28,6 @@ Mandatory for every seat role. First login: phone OTP succeeds, then **forced TO
 
 `GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** (no Passport writes).
 
+Apply validation helper (`validateMigrationApplyRequest`) mirrors Passport R-17: **digest-bound** `founderApprovalRef` (`FOUNDER-<first16hex>` of canonical mappings SHA-256) or matching `mappingsDigest`; `MAPPINGS_TOO_LARGE` at 200. Passport SoR apply is in kiorly-account — do not Cognito-apply from Marketplace.
+
 **Evidence:** BUILT seed + seat reassign API. Local Passport seed APPLIED (roles + work emails). P12 migration APPLIED locally (`ControlCenterSupportTicket` / `ControlCenterJitGrant`). Deploy stacks set `CONTROL_CENTER_ENABLED=true` (test/staging/pilot/prod). Live Pay / AI remain separately gated.
