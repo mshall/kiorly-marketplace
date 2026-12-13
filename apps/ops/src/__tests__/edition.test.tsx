@@ -70,10 +70,11 @@ describe("layout per edition", () => {
     expect(screen.getByTestId("kiorly-logo").querySelector("svg")?.getAttribute("aria-label")).toBe("كيورلي");
     expect(screen.getByText("مركز تحكم كيورلي")).toBeInTheDocument();
   });
-  it("Kiorly admin sets the tab title, the Kiorly icon and noindex; the Kiorex edition leaves the head alone", async () => {
+  it("Marketplace edition replaces legacy Ops title; Business edition sets Control Center title, icon and noindex", async () => {
     document.head.innerHTML = '<title>Kiorex Ops</title><meta name="description" content="x"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">';
     const k = await load({ VITE_OPS_EDITION: "kiorex" }); k.renderOps(<k.EditionHead />);
-    expect(document.title).toBe("Kiorex Ops");
+    expect(document.title).toBe("Kiorly Control Center (Marketplace)");
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Kiorly Control Center for the marketplace host");
     const { EditionHead, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });
     renderOps(<EditionHead />);
     expect(document.title).toBe("Kiorly Control Center");

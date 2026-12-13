@@ -19,6 +19,8 @@
   "edition": {
     "kiorlyTitle": "Kiorly Control Center",
     "kiorlyDescription": "Kiorly admin console for the provider products",
+    "marketplaceTitle": "Kiorly Control Center (Marketplace)",
+    "marketplaceDescription": "Kiorly Control Center for the marketplace host",
     "console": "Control Center"
   },
   "nav": {

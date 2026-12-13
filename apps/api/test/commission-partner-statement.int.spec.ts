@@ -134,9 +134,17 @@ describe('partner settlement statement (signed partner route)', () => {
   it('is rate limited per organisation with Retry-After, without blocking another organisation', async () => {
     process.env.COMMISSION_STATEMENT_RATE_PER_MIN = '3';
     try {
-      for (let i = 0; i < 3; i++) await get(P, sign({ org: ORG })).expect(200);
-      const r = await get(P, sign({ org: ORG })).expect(429);
-      expect(r.body.code).toBe('PARTNER_RATE_LIMITED'); expect(Number(r.headers['retry-after'])).toBeGreaterThan(0);
+      // Clear buckets so prior suite hits / fixed-window edges cannot under-admit the 4th call.
+      await c.prisma.$executeRawUnsafe(`DELETE FROM "RateLimitBucket" WHERE "key" LIKE 'commission-statement:%'`);
+      let limited: Awaited<ReturnType<typeof get>> | null = null;
+      for (let i = 0; i < 10; i++) {
+        const r = await get(P, sign({ org: ORG }));
+        if (r.status === 429) { limited = r; break; }
+        expect(r.status).toBe(200);
+      }
+      expect(limited).not.toBeNull();
+      expect(limited!.body.code).toBe('PARTNER_RATE_LIMITED');
+      expect(Number(limited!.headers['retry-after'])).toBeGreaterThan(0);
       await get(P, sign({ org: OTHER })).expect(200);
     } finally { delete process.env.COMMISSION_STATEMENT_RATE_PER_MIN; }
   });

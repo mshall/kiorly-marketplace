@@ -62,7 +62,8 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
     it('D1: reaches its own Marketplace work in EG, is refused in SA', async () => {
       const opsEg = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG' });
       await get(`${V1}/admin/bookings`, opsEg).expect(200);
-      const sa = await get(`${V1}/admin/bookings`, { ...opsEg, 'X-Kiorex-Market': 'SA' });
+      // R-18: override preferred X-Kiorly-Market (do not also set legacy X-Kiorex-Market — conflicting values fail closed).
+      const sa = await get(`${V1}/admin/bookings`, { ...opsEg, 'X-Kiorly-Market': 'SA' });
       expect({ status: sa.status, code: code(sa) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       expect(sa.body.details ?? sa.body).toMatchObject({ market: 'SA', allowed: ['EG'] });
     });
@@ -113,7 +114,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
         for (const roles of [['ops_admin'], ['marketplace_super_admin']]) {
           const h = await staff(c, `mx_${roles[0]}`, roles, { market: 'EG' });
           await get(`${V1}/admin/bookings`, h).expect(200);
-          const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorex-Market': 'SA' });
+          const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorly-Market': 'SA' });
           expect({ roles, status: sa.status, code: code(sa) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_COUNTRY' });
           for (const path of BUSINESS_READS) {
             const r = await get(`${V1}/${path}`, h);
@@ -190,9 +191,9 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
     it('I1: every internal role is refused SA at the guard; EG is answered (product supers stay out of Global CC routes even in EG)', async () => {
       for (const roles of [['platform_owner'], ['marketplace_super_admin'], ['business_super_admin'], ['ops_admin'], ['support'], ['finance']]) {
         const h = await staff(c, `i_${roles[0]}`, roles);
-        const sa = await get(`${CC}/markets`, { ...h, 'X-Kiorex-Market': 'SA' });
+        const sa = await get(`${CC}/markets`, { ...h, 'X-Kiorly-Market': 'SA' });
         expect({ roles, status: sa.status, code: code(sa) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_COUNTRY' });
-        const eg = await get(`${CC}/markets`, { ...h, 'X-Kiorex-Market': 'EG' });
+        const eg = await get(`${CC}/markets`, { ...h, 'X-Kiorly-Market': 'EG' });
         if (roles[0].endsWith('_super_admin')) {
           expect({ roles, status: eg.status, code: code(eg) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_WORKSPACE' });
           continue;
@@ -202,8 +203,8 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       }
       // product supers are country-scoped on their own workspace too
       const mx = await staff(c, 'mx_super', ['marketplace_super_admin']);
-      await get(`${V1}/admin/bookings`, { ...mx, 'X-Kiorex-Market': 'EG' }).expect(200);
-      expect(code(await get(`${V1}/admin/bookings`, { ...mx, 'X-Kiorex-Market': 'SA' }))).toBe('FORBIDDEN_COUNTRY');
+      await get(`${V1}/admin/bookings`, { ...mx, 'X-Kiorly-Market': 'EG' }).expect(200);
+      expect(code(await get(`${V1}/admin/bookings`, { ...mx, 'X-Kiorly-Market': 'SA' }))).toBe('FORBIDDEN_COUNTRY');
     });
 
     it('I2: a support ticket for an out-of-scope country is refused and nothing is written; EG is written and audited', async () => {
@@ -221,13 +222,14 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       process.env.CONTROL_CENTER_MARKETS = 'EG,SA';
       for (const roles of [['ops_admin'], ['support'], ['finance'], ['marketplace_super_admin']]) {
         const h = await staff(c, `eg_${roles[0]}`, roles);
-        const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorex-Market': 'SA' });
+        const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorly-Market': 'SA' });
         expect({ roles, status: sa.status, code: code(sa) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_COUNTRY' });
       }
       const owner = await staff(c, 'owner_1', ['platform_owner']);
-      await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'SA' }).expect(200);
-      expect((await get(`${CC}/markets`, { ...owner, 'X-Kiorex-Market': 'SA' }).expect(200)).body.allowedMarkets).toEqual(['EG', 'SA']);
-      expect(code(await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'AE' }))).toBe('FORBIDDEN_COUNTRY');
+      await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200);
+      expect((await get(`${CC}/markets`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200)).body.allowedMarkets).toEqual(['EG', 'SA']);
+      expect(code(await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'AE' }))).toBe('FORBIDDEN_COUNTRY');
+      // Intentional dual-header conflict: legacy vs preferred disagree → fail closed.
       const conflict = await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'EG', 'X-Kiorly-Market': 'SA' });
       expect({ status: conflict.status, code: code(conflict) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       const sup = await staff(c, 'sup_1', ['support']);

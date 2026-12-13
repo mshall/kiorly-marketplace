@@ -362,7 +362,7 @@ Decision (27 Nov 2026, ADR-059 service `kiorly.admin`): **the Kiorly admin is th
 | | Kiorex super admin (`kiorex.admin`) | Kiorly admin (`kiorly.admin`) |
 |---|---|---|
 | Hosts (registry) | `admin.test.kiorex.com`, ... | `admin.test.kiorly.com`, ... |
-| Brand | Kiorex logo, "Kiorex Ops" | Kiorly lockup (Arabic lockup in Arabic), mark on phones, tab title "Kiorly Admin", Kiorly favicon, `noindex` |
+| Brand | Kiorly lockup, tab title "Kiorly Control Center (Marketplace)" | Kiorly lockup (Arabic lockup in Arabic), mark on phones, tab title "Kiorly Control Center", Kiorly favicon, `noindex` |
 | Views | everything | provider-product views: **Market launch (Kiorly markets, `/kiorly-markets`; see below)**, providers, onboarding, partner onboarding and leads, **join requests from the Kiorly site (`/leads`, `/leads/:id`, `/leads/settings`; see `PRODUCT_AREAS.md`)**, orders, fees, commissions and commission policy, finance, reconciliation, Kiorly Pay ops, payments connection, messaging, integrations, feature flags, operations, outbox |
 | Not offered (nor routed; a direct URL redirects to `/providers`) | | bookings, moderation, liquidity, safety, held deposits, home-visit gate, market policy, growth and acquisition |
 | Sign-in | Passport, client `kiorex-ops`, roles `ops_admin`, `super_admin`, `growth_admin`, `finance` | the same client and roles (an extra redirect URI is registered on `kiorex-ops`) |

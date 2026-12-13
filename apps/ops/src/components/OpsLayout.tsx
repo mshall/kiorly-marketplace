@@ -121,7 +121,8 @@ function isControlCenterShellPath(path: string): boolean {
 
 export function OpsLayout() {
   const { t, i18n } = useTranslation();
-  usePageTitle(t("controlCenter.title"));
+  // R-18: marketplace host uses an explicit Control Center product title (not legacy "Kiorex Ops").
+  usePageTitle(isKiorly ? t("edition.kiorlyTitle") : t("edition.marketplaceTitle"));
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();

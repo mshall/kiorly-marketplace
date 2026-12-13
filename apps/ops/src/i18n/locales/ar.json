@@ -19,6 +19,8 @@
   "edition": {
     "kiorlyTitle": "مركز تحكم كيورلي",
     "kiorlyDescription": "وحدة إدارة كيورلي لمنتجات مقدمي الرعاية",
+    "marketplaceTitle": "مركز تحكم كيورلي (السوق)",
+    "marketplaceDescription": "مركز تحكم كيورلي لمضيف السوق الإلكتروني",
     "console": "مركز التحكم"
   },
   "nav": {

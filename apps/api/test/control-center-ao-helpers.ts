@@ -12,7 +12,7 @@ export const CC = `${V1}/admin/internal/control-center`;
 export const PHI_MARKER = 'AO-SYNTHETIC-PHI-7f3a';
 
 /**
- * A staff token optionally pinned to a market through X-Kiorex-Market.
+ * A staff token optionally pinned to a market through X-Kiorly-Market (legacy X-Kiorex-Market still accepted by the API).
  * Default: fresh MFA step-up (acr + auth_time). Pass `mfa: false` for a session without step-up,
  * or `authAgeSeconds` to mint a stale MFA claim (still has acr/amr, but older than STEP_UP_MAX_AGE_S).
  */
@@ -21,7 +21,7 @@ export async function staff(c: TestCtx, sub: string, roles: string[], o: { marke
     ? { noStepUp: true }
     : { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - (o.authAgeSeconds ?? 0) };
   const h: Auth = { Authorization: `Bearer ${await c.token({ sub, roles, email: `${sub}@synthetic.invalid`, claims: mfa })}` };
-  if (o.market) h['X-Kiorex-Market'] = o.market;
+  if (o.market) h['X-Kiorly-Market'] = o.market;
   return h;
 }
 
