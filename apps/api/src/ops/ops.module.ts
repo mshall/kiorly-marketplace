@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from '../auth/auth-public';
+import { SitePlansModule } from '../site-plans/site-plans-public';
 import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
+
 import { OpsController } from './ops.controller';
 import { AuditIntegrityController } from './audit-integrity.controller';
 import { AuditIntegrityService } from './audit-integrity.service';
@@ -20,7 +22,7 @@ import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, SitePlansModule],
   controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController],
   providers: [
     AuditIntegrityService,

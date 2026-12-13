@@ -100,9 +100,15 @@ describe('executive-dashboard pure rules', () => {
   });
 
   it('unavailable metrics keep null value (never coerce to 0)', () => {
-    const m = metricUnavailable('subscription.mrrMinor', 'business', 'NO_LOCAL_SUBSCRIPTION_SOR', { unit: 'minor', currency: 'EGP' });
+    const m = metricUnavailable('subscription.mrrMinor', 'business', 'BILLING_PROJECTION_DISABLED', { unit: 'minor', currency: 'EGP', revenueKind: 'unavailable' });
     expect(m.value).toBeNull();
     expect(m.state).toBe('unavailable');
     expect(m.provenance).toBe('unavailable');
+    expect(m.revenueKind).toBe('unavailable');
+  });
+
+  it('assignment markets override flat role markets when provided', () => {
+    expect(resolveMarketFilter('SA', ['ops_admin'], {}, ['SA', 'EG'])).toEqual({ ok: true, value: 'SA' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], {}, ['EG'])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
   });
 });
