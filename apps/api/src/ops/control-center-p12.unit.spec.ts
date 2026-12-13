@@ -70,5 +70,7 @@ describe('Control Center P1/P2 helpers', () => {
     expect(r.mode).toBe('SIMULATED');
     expect(r.deltaMrrMinor).toBe(500);
     expect(r.notes.some((n) => n.includes('SIMULATED'))).toBe(true);
+    expect(r.ecosystem).toBeDefined();
+    expect(r.currency).toBe('EGP');
   });
 });

@@ -110,6 +110,26 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
+## Commercial simulation Wave 2 (BUILT / FIXTURE_TESTED)
+
+Workstream D enhances the dry-run beyond simplified MRR×bps math. Pure helpers live in `apps/api/src/ops/control-center-commercial-sim.ts` (re-exported from `control-center-p12`).
+
+| Lane | Inputs | Engine reused | Output |
+|---|---|---|---|
+| SaaS | plan price, interval, seats / extra seat, add-ons, trial days, tenant count | Integer minor-unit MRR (annual ÷ 12 half-up; trial prorated on a 30-day month) | `saas.grossMrrMinor` / `recognizedMrrMinor` / `deltaMrrMinor` |
+| Marketplace | bookings + orders, ATV, COM-2 policy (PERCENT/FLAT + min/max) or marketplace percent+cap | `computeCommissionMinor` / `mxAmountMinor` | GMV + accrued / refund-reversed / **net** commission |
+| Ecosystem | both lanes | Sum of labelled parts | `combinedPlatformTakeMinor` = SaaS recognized MRR + marketplace **net** commission (GMV labelled separately) |
+
+Hard rules (enforced in unit tests):
+
+- Response always `mode: SIMULATED`; notes state no live writes.
+- Marketplace commission is **never** derived from SaaS MRR (ATV is an explicit input).
+- Currency is explicit (ISO 4217); amounts are integer minor units.
+- Simulation does **not** mutate prices, commission policies, subscriptions, or ledgers (input freeze + pure function invariant).
+- Gate D / live Pay / tax authority remain untouched.
+
+Ops UI: `/control-center/commercial` (EN+AR). Legacy flat body fields (`currentMrrMinor` / `proposedMrrMinor` / `commissionBps` / `bookingsPerMonth`) still map for Scenario E/N; without ATV, marketplace commission stays 0 rather than inventing MRR×volume.
+
 ## Founder holders (APPLIED in Passport seed)
 
 See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.
