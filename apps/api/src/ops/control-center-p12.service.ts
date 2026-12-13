@@ -4,7 +4,7 @@ import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
-import { allowedMarketsForRoles, planJitRoles, simulateCommercial } from './control-center-p12';
+import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial } from './control-center-p12';
 import {
   assertTicketInScope,
   parseTicketProductScope,
@@ -222,7 +222,8 @@ export class ControlCenterP12Service {
     if (!isControlCenterBreakGlass(u.roles)) throw forbidden('FORBIDDEN', 'Only platform owner / legacy super admin grants JIT elevation');
     const granteeSub = String(body?.granteeSub ?? '').trim();
     if (!granteeSub) throw badRequest('GRANTEE_REQUIRED', 'granteeSub is required');
-    if (granteeSub === u.sub) throw forbidden('SELF_JIT', 'You cannot JIT-elevate yourself');
+    const self = assertNotSelfJitGrant(u.sub, granteeSub);
+    if (!self.ok) throw forbidden(self.code, self.message);
     const rolesIn = Array.isArray(body?.roles) ? body.roles.map(String) : [];
     const plan = planJitRoles(rolesIn);
     if ('invalid' in plan) throw badRequest('ROLE_INVALID', 'JIT roles invalid', { invalid: plan.invalid });

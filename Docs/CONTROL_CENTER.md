@@ -247,6 +247,23 @@ Helpers: `apps/api/src/ops/control-center-resource-scope.ts` (`resolveResourceMa
 
 Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `.unit.spec.ts`.
 
+## Security regression matrix (BUILT / FIXTURE_TESTED)
+
+Workstream H pins OWASP-style Control Center auth denials without mocking the permission system:
+
+| Case family | IDs | Coverage |
+|---|---|---|
+| Vertical escalation | `CC-SEC-V*` | Department / product-super cannot satisfy Global `super_admin` needs |
+| Horizontal / cross-product | `CC-SEC-H*` | Marketplace ↔ Business isolation, mixed families, cross-console flags |
+| Cross-country / org shell | `CC-SEC-C*` / `CC-SEC-T*` | Egypt-only seats, out-of-market deny, scoped brand dashboards |
+| Fail-closed routes | `CC-SEC-F*` | Unclassified `admin/*` / `identity/*` → null classification |
+| Unauthorized search/export | `CC-SEC-S*` | `/control-center/search` + finance paths stay Global-gated |
+| JIT self-grant / self-approval | `CC-SEC-J*` | `SELF_JIT`, second-person approval, no clinical/`platform_owner` mint |
+| Missing MFA | `CC-SEC-M1` | Fresh step-up requires MFA acr/amr + recent `auth_time` |
+| Legacy broad kill | `CC-SEC-L1` | `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` |
+
+Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JIT helpers in `control-center-p12.ts` / service). No Gate D / live PSP.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
