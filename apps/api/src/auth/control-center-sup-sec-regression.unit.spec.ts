@@ -180,18 +180,27 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     expect(supportTicketFreeTextBlocked('Payment failed for booking ref_ab12', 'Retried twice, still pending')).toBe(false);
   });
 
-  // RED: the Arabic alternatives sit inside an ASCII `\b…\b` pattern, which never matches between Arabic letters.
-  sec('CC-SUP-SEC-005', 'Arabic clinical wording is blocked like the English terms (تشخيص / روشته)', 'failing', () => {
+  sec('CC-SUP-SEC-005', 'Arabic clinical wording is blocked like the English terms (تشخيص / روشته)', 'ok', () => {
     expect(supportTicketFreeTextBlocked('المريض يسأل عن تشخيص', null)).toBe(true);
     expect(supportTicketFreeTextBlocked('مشكلة', 'روشته')).toBe(true);
+    for (const text of ['التشخيص مرفق', 'بالروشتة', 'وصفة طبية', 'نتيجة التحليل', 'تـشـخـيـص', 'تَشْخِيص']) {
+      expect([text, supportTicketFreeTextBlocked('مشكلة', text)]).toEqual([text, true]);
+    }
+    expect(supportTicketFreeTextBlocked('الحجز معلق', 'تم الدفع مرتين')).toBe(false);
   });
 
-  // RED: only contiguous ASCII digits are matched; grouped or Arabic-Indic numerals pass through.
-  sec('CC-SUP-SEC-006', 'formatted phone numbers (spaces, dashes, Arabic-Indic digits) are blocked', 'failing', () => {
+  sec('CC-SUP-SEC-006', 'formatted phone numbers (spaces, dashes, Arabic-Indic digits) are blocked', 'ok', () => {
     expect(supportTicketFreeTextBlocked('Call 010 1234 5678', null)).toBe(true);
     expect(supportTicketFreeTextBlocked('Call 010-1234-5678', null)).toBe(true);
     expect(supportTicketFreeTextBlocked('Call +20 101 234 5678', null)).toBe(true);
     expect(supportTicketFreeTextBlocked('اتصل ٠١٠١٢٣٤٥٦٧٨', null)).toBe(true);
+    expect(supportTicketFreeTextBlocked('اتصل ۰۱۰ ۱۲۳۴ ۵۶۷۸', null)).toBe(true);
+    expect(supportTicketFreeTextBlocked('Call (010) 1234.5678', null)).toBe(true);
+    const blob = supportTicketFreeTextWarnings('Call 010 1234 5678', null).join('\n');
+    expect(blob).not.toContain('1234');
+    for (const benign of ['Booking on 2026-12-13 10:30 failed', 'Refund EGP 1 250.00 pending', 'Order ref_ab12 retried 3 times']) {
+      expect([benign, supportTicketFreeTextBlocked(benign, null)]).toEqual([benign, false]);
+    }
   });
 
   sec('CC-SUP-SEC-007', 'service refuses sensitive free text on create and patch; nothing persisted; audit carries warnings, not the value', 'ok', async () => {
@@ -285,19 +294,23 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     expect(h.tickets.get('tk_a')!.organizationId).toBe('org_a');
   });
 
-  // RED: create checks registry existence (400 ORG_UNKNOWN) before scope (403 FORBIDDEN_ORGANIZATION), so a seat restricted to org_a can
-  // enumerate which other organisation ids exist. Required: an out-of-scope id answers the same whether or not it exists.
-  sec('CC-SUP-SEC-013', 'org-restricted seat cannot probe organisation existence (unknown vs out-of-scope answer identically)', 'failing', async () => {
+  sec('CC-SUP-SEC-013', 'org-restricted seat cannot probe organisation existence (unknown vs out-of-scope answer identically)', 'ok', async () => {
     const h = ticketHarness({ orgs: ['org_a', 'org_b'], tenants: ['tn_a', 'tn_b'] });
     const orgA = user('cc_org_a', ['support'], [orgSeat(['org_a'])]);
     const exists = await apiErr(h.svc.createTicket(orgA, { subject: 'Probe existing', organizationId: 'org_b' }));
     const ghost = await apiErr(h.svc.createTicket(orgA, { subject: 'Probe ghost', organizationId: 'org_ghost' }));
     expect(ghost).toEqual(exists);
+    expect(exists).toEqual({ status: 403, code: 'FORBIDDEN_ORGANIZATION' });
+
+    const tnA = user('cc_tn_a', ['kiorly_support'], [{ ...orgSeat(['*'], { tenants: ['tn_a'] }), role: 'kiorly_support', productScope: 'business' }]);
+    const tnExists = await apiErr(h.svc.createTicket(tnA, { subject: 'Probe tenant', tenantId: 'tn_b' }));
+    const tnGhost = await apiErr(h.svc.createTicket(tnA, { subject: 'Probe tenant', tenantId: 'tn_ghost' }));
+    expect(tnGhost).toEqual(tnExists);
+    expect(tnExists).toEqual({ status: 403, code: 'FORBIDDEN_TENANT' });
+    expect(h.tickets.size).toBe(0);
   });
 
-  // RED: the guard attaches kx_role_assignments without effective-date filtering and ownershipIdsFromAssignments checks status only, so an
-  // expired (or not-yet-effective) seat without an organisation list makes the ticket scope org-unrestricted.
-  sec('CC-SUP-SEC-014', 'expired / not-yet-effective assignments never widen ticket org ownership', 'failing', () => {
+  sec('CC-SUP-SEC-014', 'expired / not-yet-effective assignments never widen ticket org ownership', 'ok', () => {
     const scope = ticketScopeFor(
       user('cc_org_a', ['support'], [
         orgSeat(['org_a']),
@@ -306,6 +319,14 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
       ]),
     );
     expect(scope.organizationIds).toEqual(['org_a']);
+    expect(ownershipIdsFromAssignments([orgSeat(['org_a'], { tenants: ['tn_a'] }), orgSeat([], { effectiveFrom: '2999-01-01T00:00:00Z' })])).toEqual({
+      organizationIds: ['org_a'],
+      tenantIds: ['tn_a'],
+    });
+
+    const lapsed = ticketScopeFor(user('cc_lapsed', ['support'], [orgSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' }), orgSeat([], { status: 'SUSPENDED' })]));
+    expect(lapsed.productScopes).toEqual([]);
+    expect(ticketScopeWhere(lapsed)).toMatchObject({ productScope: { in: ['__none__'] } });
   });
 
   // ── JIT scrub / PAM (#184) ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -512,7 +533,7 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
   it('registers CC-SUP-SEC-001..025 exactly once, and records which cases are red (it.failing) or not on tip (todo)', () => {
     const ids = REGISTRY.map((r) => r.id);
     expect(ids).toEqual(Array.from({ length: 25 }, (_, i) => `CC-SUP-SEC-${String(i + 1).padStart(3, '0')}`));
-    expect(REGISTRY.filter((r) => r.mode === 'failing').map((r) => r.id)).toEqual(['CC-SUP-SEC-005', 'CC-SUP-SEC-006', 'CC-SUP-SEC-013', 'CC-SUP-SEC-014']);
+    expect(REGISTRY.filter((r) => r.mode === 'failing').map((r) => r.id)).toEqual([]);
     expect(REGISTRY.filter((r) => r.mode === 'todo').map((r) => r.id)).toEqual(['CC-SUP-SEC-021']);
   });
 });

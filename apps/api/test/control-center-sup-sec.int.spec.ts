@@ -3,7 +3,6 @@ import { createCtx, TestCtx } from './harness';
 /**
  * CC-SUP-009 — HTTP proofs for the supplementary security cases in `src/auth/control-center-sup-sec-regression.unit.spec.ts`.
  * Real JWT guard, real ticket controller/service, private Postgres, synthetic organisations and values only.
- * `it.failing` cases encode a required property tip does not meet yet (flip to `it` with the fix).
  */
 const B = '/api/v1/admin/internal/control-center/support-tickets';
 const SYN_PHONE = '01012345678';
@@ -92,14 +91,16 @@ describe('CC-SUP-009 supplementary Control Center security (HTTP)', () => {
     expect(await c.prisma.controlCenterSupportTicket.count()).toBe(1);
   });
 
-  it.failing('CC-SUP-SEC-013 (HTTP): org-restricted seat gets the same answer for an unknown and an out-of-scope organisation', async () => {
+  it('CC-SUP-SEC-013 (HTTP): org-restricted seat gets the same answer for an unknown and an out-of-scope organisation', async () => {
     const orgA = await tok({ roles: ['support'], sub: 'cc_sup_http_probe', assignments: [supportSeat(['org_a'])] });
     const exists = await c.http().post(B).set(orgA).send({ subject: 'Probe existing org', productScope: 'marketplace', organizationId: 'org_b' });
     const ghost = await c.http().post(B).set(orgA).send({ subject: 'Probe ghost org', productScope: 'marketplace', organizationId: 'org_ghost' });
     expect([ghost.status, ghost.body.code]).toEqual([exists.status, exists.body.code]);
+    expect([exists.status, exists.body.code]).toEqual([403, 'FORBIDDEN_ORGANIZATION']);
+    expect(await c.prisma.controlCenterSupportTicket.count()).toBe(0);
   });
 
-  it.failing('CC-SUP-SEC-014 (HTTP): an expired assignment without an organisation list does not widen the ticket list', async () => {
+  it('CC-SUP-SEC-014 (HTTP): an expired assignment without an organisation list does not widen the ticket list', async () => {
     const owner = await tok({ roles: ['platform_owner'], sub: 'cc_sup_http_owner' });
     for (const organizationId of ['org_a', 'org_b']) {
       const r = await c.http().post(B).set(owner).send({ subject: `Ticket ${organizationId}`, productScope: 'marketplace', market: 'EG', organizationId, ref: `ref_${organizationId}` });
