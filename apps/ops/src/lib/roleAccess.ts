@@ -13,9 +13,24 @@ export const CONSOLE_ROLES = [
 ] as const;
 export type ConsoleRole = (typeof CONSOLE_ROLES)[number];
 export const KIORLY_ONLY_ROLES: readonly string[] = CONSOLE_ROLES.filter((r) => r.startsWith("kiorly_") || r === "business_super_admin");
+/** Wire Brand keys (NX-CC-BRAND-KIORX-ALIAS): `kiorex` = Marketplace host family, `kiorly` = Business. Prefer brandProductLabel for UI. */
 export const ROLE_BRAND: Record<string, "kiorex" | "kiorly"> = Object.fromEntries(
   CONSOLE_ROLES.map((r) => [r, r.startsWith("kiorly_") || r === "business_super_admin" ? "kiorly" : "kiorex"]),
 );
+
+/** Operator-facing product label for a wire Brand key (Control Center §37). */
+export function brandProductLabel(brand: "kiorex" | "kiorly"): "Marketplace" | "Business" {
+  return brand === "kiorly" ? "Business" : "Marketplace";
+}
+
+/** Accept `marketplace`|`business` query aliases alongside legacy wire keys. */
+export function normalizeBrandKey(input: string | null | undefined): "kiorex" | "kiorly" | undefined {
+  if (!input) return undefined;
+  const s = input.trim().toLowerCase();
+  if (s === "kiorex" || s === "marketplace") return "kiorex";
+  if (s === "kiorly" || s === "business") return "kiorly";
+  return undefined;
+}
 const ALL_DASH = ["operations", "marketing", "sales", "finance", "legal", "hr", "support", "access-review"];
 export const DASHBOARDS_BY_ROLE: Record<string, readonly string[]> = {
   platform_owner: ALL_DASH, super_admin: ALL_DASH, marketplace_super_admin: ALL_DASH, business_super_admin: ALL_DASH,

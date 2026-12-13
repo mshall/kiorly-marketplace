@@ -1,8 +1,10 @@
 # Internal back-office roles and dashboards
 
-Founder request, 3 Dec 2026: every internal department of Kiorex and Kiorly has its own least-privilege role and its own dashboard as the landing page of the ops console (`admin.<env>.kiorex.com` for the Kiorex marketplace, `admin.<env>.kiorly.com` for the Kiorly products).
+Founder request, 3 Dec 2026: every internal department has its own least-privilege role and its own dashboard as the landing page of the ops console (`admin.<env>.…` Marketplace host family, `admin.<env>.kiorly.com` for Kiorly for Business).
 
 **Source of truth:** `apps/api/src/auth/internal-roles.ts`. The console table `apps/ops/src/lib/roleAccess.ts` mirrors it, and `apps/api/test/internal-roles.int.spec.ts` fails when either table or this document drifts.
+
+**Brand column (NX-CC-BRAND-KIORX-ALIAS):** matrix `Brand` values `kiorex` / `kiorly` are **host-family wire keys**, not the public patient brand. Operator UI shows Marketplace / Business via `brandProductLabel`. Query aliases `marketplace` / `business` normalize to those wire keys. See Docs/CONTROL_CENTER.md naming section.
 
 ## Matrix (generated; do not edit by hand)
 

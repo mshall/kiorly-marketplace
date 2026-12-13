@@ -4,7 +4,7 @@ import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, flagConsoleOf,
-  internalRole, scopesOf, type Brand, type DashboardKey, type ProductScope,
+  internalRole, normalizeBrandKey, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
 import { AuthSessionService } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
@@ -147,7 +147,7 @@ export class InternalDashboardsService {
   async dashboard(u: AuthUser, key: string, brandQ?: string): Promise<Dashboard> {
     if (!(DASHBOARDS as readonly string[]).includes(key)) throw notFound('DASHBOARD_NOT_FOUND', 'Unknown dashboard');
     const mine = dashboardsOf(u.roles).filter((d) => d.key === key);
-    const brand = (brandQ === 'kiorex' || brandQ === 'kiorly' ? brandQ : mine[0]?.brand) as Brand | undefined;
+    const brand = (normalizeBrandKey(brandQ) ?? mine[0]?.brand) as Brand | undefined;
     if (!brand || !canOpenDashboard(u.roles, key, brand)) throw forbidden('FORBIDDEN_DASHBOARD', 'This dashboard is not part of your role', { key, brand: brand ?? null });
     const k = key as DashboardKey;
     const sections = await this.build(k, brand);

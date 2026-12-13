@@ -31,6 +31,20 @@
 
 Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). Host edition only sets the default workspace. Preferred long-term entry: `admin.kiorly.com`.
 
+## Naming — brand wire keys (NX-CC-BRAND-KIORX-ALIAS)
+
+Unified product brand is **Kiorly**. Wire `Brand` values `kiorex` / `kiorly` remain host-family keys for staff directory, dashboard `?brand=`, and ops edition (not the patient “Kiorex” product).
+
+| Alias | Wire key | Operator label |
+|---|---|---|
+| `marketplace` | `kiorex` | Marketplace |
+| `business` | `kiorly` | Business |
+
+- Helpers: `normalizeBrandKey` / `brandProductLabel` (`apps/api/src/auth/internal-roles.ts`, mirrored in `apps/ops/src/lib/roleAccess.ts`).
+- Dashboard queries accept `?brand=marketplace|business` as well as legacy wire keys.
+- **Owner:** Control Center Workstream I. **Removal:** after staff-directory + Passport seeds + ops hosts migrate off the `kiorex` wire key and no client still sends it.
+- Authorization continues to use `productScope` / workspace classification — brand keys are presentation + host-family grouping only.
+
 ## Reused modules
 
 Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, Identity governance — unchanged domain logic, surfaced under the matching workspace.
