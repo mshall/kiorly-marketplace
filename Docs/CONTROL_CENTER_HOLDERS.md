@@ -28,6 +28,8 @@ Mandatory for every seat role. First login: phone OTP succeeds, then **forced TO
 
 `GET /api/v1/admin/internal/control-center/migration-preview` remains a **dry-run** (no Passport writes).
 
-Apply validation helper (`validateMigrationApplyRequest`) mirrors Passport R-17: **digest-bound** `founderApprovalRef` (`FOUNDER-<first16hex>` of canonical mappings SHA-256) or matching `mappingsDigest`; `MAPPINGS_TOO_LARGE` at 200. Passport SoR apply is in kiorly-account — do not Cognito-apply from Marketplace.
+Apply validation helper (`validateMigrationApplyRequest`) mirrors Passport R-17 + **CC-SUP-001 trusted approval** (kiorly-account): the payload must carry a Passport-issued `approvalId` (`MAPR-<ulid>`), the **full** 64-hex canonical mappings SHA-256 as `mappingsDigest`, and the mappings it covers; duplicate / no-op rows, product-super minting and more than 200 rows are refused. A digest-only `founderApprovalRef` (`FOUNDER-<digest>`) is refused with `TRUSTED_APPROVAL_REQUIRED`: whoever can submit mappings can recompute a digest, so it is **not** an approval. The helper is a pre-flight shape check only — authorisation is Passport's server-side `migration_approvals` record (request → a second `platform_owner` approves the exact digest → apply consumes it once, bound to environment, identity realm, policy version and expiry; founder-listed approver and executor in pilot/prod). Shared digest test vector in both repos. Passport SoR apply is in kiorly-account — do not Cognito-apply from Marketplace; no live R-17 execution.
+
+**Evidence (CC-SUP-001):** BUILT + FIXTURE_TESTED (`control-center-migration.unit.spec.ts`).
 
 **Evidence:** BUILT seed + seat reassign API. Local Passport seed APPLIED (roles + work emails). P12 migration APPLIED locally (`ControlCenterSupportTicket` / `ControlCenterJitGrant`). Deploy stacks set `CONTROL_CENTER_ENABLED=true` (test/staging/pilot/prod). Live Pay / AI remain separately gated.

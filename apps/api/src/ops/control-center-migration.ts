@@ -2,8 +2,9 @@
  * Control Center account migration helpers (dry-run). Pure functions — no Nest/Prisma.
  * Passport role grants remain the system of record; this only proposes mappings for founder review.
  *
- * Apply payload validation (R-17) stays in parity with Passport `planMigrationApply`:
- * digest-bound founderApprovalRef + MAPPINGS_TOO_LARGE cap.
+ * Apply payload validation (R-17, CC-SUP-001) stays in parity with Passport `planMigrationApply`: a Passport-issued
+ * MigrationApproval id + full mappings digest + mappings, MAPPINGS_TOO_LARGE cap. Authorisation itself is the
+ * server-side approval record in Passport; a digest alone (the old FOUNDER-<digest> ref) is refused.
  */
 
 import { createHash } from 'node:crypto';
@@ -174,33 +175,33 @@ export function computeMigrationMappingsDigest(mappings: readonly MigrationApply
   return createHash('sha256').update(JSON.stringify(canonical), 'utf8').digest('hex');
 }
 
-export function founderApprovalRefFromDigest(digest: string): string {
-  return `FOUNDER-${digest.slice(0, 16)}`;
-}
-
-function approvalDigestBound(
-  founderApprovalRef: string,
-  mappingsDigestField: string | undefined,
-  digest: string,
-): boolean {
-  const expectedRef = founderApprovalRefFromDigest(digest);
-  if (founderApprovalRef === expectedRef) return true;
-  if (!mappingsDigestField) return false;
-  const d = mappingsDigestField.trim();
-  return d === digest || d === digest.slice(0, 16) || d === expectedRef;
-}
+/** Passport MigrationApproval ids (`MAPR-<ulid>`); parity with Passport `MIGRATION_APPROVAL_ID_PATTERN`. */
+export const MIGRATION_APPROVAL_ID_PATTERN = /^MAPR-[0-9A-HJKMNP-TV-Z]{26}$/;
+const DIGEST_PATTERN = /^[0-9a-f]{64}$/;
+const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin']);
 
 /**
- * Validate a founder-gated apply payload (Passport SoR writes the roles).
- * Marketplace keeps this pure helper so Ops UI / future coordinator can refuse before calling Passport.
- * founderApprovalRef is digest-bound (FOUNDER-<first16hex>) or mappingsDigest must match body digest.
+ * Pre-flight shape check for a Passport apply payload, so Ops UI / a future coordinator can refuse before calling Passport.
+ * Requires `approvalId` (Passport-issued), the full 64-hex `mappingsDigest` and the `mappings` it covers. This is NOT authorisation:
+ * Passport loads its trusted MigrationApproval record and refuses anything that does not match it (CC-SUP-001).
  */
 export function validateMigrationApplyRequest(body: Record<string, unknown>):
-  | { ok: true; founderApprovalRef: string; mappingsDigest: string; mappings: MigrationApplyMapping[] }
+  | { ok: true; approvalId: string; mappingsDigest: string; mappings: MigrationApplyMapping[] }
   | { ok: false; code: string; message: string; details?: Record<string, unknown> } {
-  const ref = typeof body?.founderApprovalRef === 'string' ? body.founderApprovalRef.trim() : '';
-  if (ref.length < 8 || ref.length > 128) {
-    return { ok: false, code: 'FOUNDER_APPROVAL_REQUIRED', message: 'founderApprovalRef of 8 to 128 characters is required' };
+  const approvalId = typeof body?.approvalId === 'string' ? body.approvalId.trim() : '';
+  if (!approvalId) {
+    return {
+      ok: false,
+      code: 'TRUSTED_APPROVAL_REQUIRED',
+      message: 'approvalId of a Passport MigrationApproval is required; a mappings digest or founderApprovalRef alone does not authorise execution',
+    };
+  }
+  if (!MIGRATION_APPROVAL_ID_PATTERN.test(approvalId)) {
+    return { ok: false, code: 'APPROVAL_UNKNOWN', message: 'approvalId is not a Passport-issued MigrationApproval id' };
+  }
+  const digestField = typeof body?.mappingsDigest === 'string' ? body.mappingsDigest.trim() : '';
+  if (!DIGEST_PATTERN.test(digestField)) {
+    return { ok: false, code: 'MAPPINGS_DIGEST_REQUIRED', message: 'mappingsDigest must be the full 64-hex SHA-256 of the canonical mappings' };
   }
   if (!Array.isArray(body?.mappings) || body.mappings.length === 0) {
     return { ok: false, code: 'MAPPINGS_REQUIRED', message: 'mappings[] of explicit passportSub/fromRoles/toRoles is required' };
@@ -209,16 +210,18 @@ export function validateMigrationApplyRequest(body: Record<string, unknown>):
     return { ok: false, code: 'MAPPINGS_TOO_LARGE', message: `at most ${MAX_MIGRATION_APPLY_MAPPINGS} mappings per apply` };
   }
   const mappings: MigrationApplyMapping[] = [];
+  const seen = new Set<string>();
   for (const raw of body.mappings) {
     if (!raw || typeof raw !== 'object') return { ok: false, code: 'MAPPING_INVALID', message: 'each mapping must be an object' };
     const row = raw as Record<string, unknown>;
     const passportSub = typeof row.passportSub === 'string' ? row.passportSub.trim() : '';
-    const fromRoles = Array.isArray(row.fromRoles) ? row.fromRoles.map(String) : null;
-    const toRoles = Array.isArray(row.toRoles) ? row.toRoles.map(String) : null;
-    if (!passportSub || !fromRoles || !toRoles) {
+    const fromRoles = Array.isArray(row.fromRoles) ? [...new Set(row.fromRoles.map(String))] : null;
+    const toRoles = Array.isArray(row.toRoles) ? [...new Set(row.toRoles.map(String))] : null;
+    if (!passportSub || passportSub.length > 128 || !fromRoles || !toRoles) {
       return { ok: false, code: 'MAPPING_INVALID', message: 'passportSub, fromRoles and toRoles are required' };
     }
-    const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin']);
+    if (seen.has(passportSub)) return { ok: false, code: 'MAPPING_DUPLICATE', message: 'each passportSub may appear once', details: { passportSub } };
+    seen.add(passportSub);
     if (toRoles.some((r) => PRODUCT_SUPERS.has(r) && !fromRoles.includes(r))) {
       return { ok: false, code: 'PRIVILEGE_EXPANSION', message: 'migration apply must not mint product supers', details: { passportSub, toRoles } };
     }
@@ -226,24 +229,19 @@ export function validateMigrationApplyRequest(body: Record<string, unknown>):
     if (proposed.privilegeExpansion) {
       return { ok: false, code: 'PRIVILEGE_EXPANSION', message: 'proposed mapping expands product-super privileges', details: { passportSub } };
     }
-    const normalized = [...new Set(toRoles)];
     const expected = new Set(proposed.proposed);
-    if (normalized.length !== expected.size || normalized.some((r) => !expected.has(r))) {
-      return { ok: false, code: 'MAPPING_MISMATCH', message: 'toRoles must match dry-run proposal', details: { passportSub, expected: proposed.proposed, toRoles: normalized } };
+    if (toRoles.length !== expected.size || toRoles.some((r) => !expected.has(r))) {
+      return { ok: false, code: 'MAPPING_MISMATCH', message: 'toRoles must match dry-run proposal', details: { passportSub, expected: proposed.proposed, toRoles } };
     }
-    mappings.push({ passportSub, fromRoles: [...fromRoles], toRoles: normalized });
+    if (fromRoles.length === toRoles.length && fromRoles.every((r) => toRoles.includes(r))) {
+      return { ok: false, code: 'MAPPING_NO_CHANGE', message: 'a mapping must change roles; leave unchanged accounts out', details: { passportSub } };
+    }
+    mappings.push({ passportSub, fromRoles, toRoles });
   }
 
   const mappingsDigest = computeMigrationMappingsDigest(mappings);
-  const mappingsDigestField = typeof body?.mappingsDigest === 'string' ? body.mappingsDigest : undefined;
-  if (!approvalDigestBound(ref, mappingsDigestField, mappingsDigest)) {
-    return {
-      ok: false,
-      code: 'APPROVAL_DIGEST_MISMATCH',
-      message: 'founderApprovalRef must be FOUNDER-<first16hex of mappings digest>, or mappingsDigest must match the canonical mappings SHA-256',
-      details: { expectedRef: founderApprovalRefFromDigest(mappingsDigest), mappingsDigest },
-    };
+  if (mappingsDigest !== digestField) {
+    return { ok: false, code: 'APPROVAL_DIGEST_MISMATCH', message: 'mappingsDigest does not match the canonical SHA-256 of the submitted mappings' };
   }
-
-  return { ok: true, founderApprovalRef: ref, mappingsDigest, mappings };
+  return { ok: true, approvalId, mappingsDigest, mappings: canonicalizeMigrationMappings(mappings) };
 }

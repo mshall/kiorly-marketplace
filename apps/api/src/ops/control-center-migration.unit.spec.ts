@@ -3,9 +3,9 @@ import {
   breakGlassConstraints,
   computeMigrationMappingsDigest,
   enrichMigrationAccount,
-  founderApprovalRefFromDigest,
   legacyBroadRetirementPlan,
   MAX_MIGRATION_APPLY_MAPPINGS,
+  MIGRATION_APPROVAL_ID_PATTERN,
   proposeControlCenterRoles,
   previewWorkspaceAccess,
   validateMigrationApplyRequest,
@@ -87,63 +87,65 @@ describe('enrichMigrationAccount', () => {
   });
 });
 
-describe('validateMigrationApplyRequest (founder-gated)', () => {
+describe('validateMigrationApplyRequest (CC-SUP-001 trusted approval parity)', () => {
   const sample = {
     passportSub: 'user_1',
     fromRoles: ['super_admin', 'ops_admin'],
     toRoles: ['platform_owner', 'ops_admin'],
   };
+  const approvalId = 'MAPR-01JF0000000000000000000000';
+  const digest = computeMigrationMappingsDigest([sample]);
 
-  it('refuses without founderApprovalRef or mappings', () => {
+  it('refuses a digest-only FOUNDER-<digest> ref: a digest is not an approval', () => {
     expect(validateMigrationApplyRequest({}).ok).toBe(false);
-    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF', mappings: [] }).ok).toBe(false);
+    expect(validateMigrationApplyRequest({ founderApprovalRef: `FOUNDER-${digest.slice(0, 16)}`, mappings: [sample] }))
+      .toMatchObject({ ok: false, code: 'TRUSTED_APPROVAL_REQUIRED' });
+    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-TICKET-2026-12-13', mappingsDigest: digest, mappings: [sample] }))
+      .toMatchObject({ ok: false, code: 'TRUSTED_APPROVAL_REQUIRED' });
   });
 
-  it('accepts digest-bound FOUNDER-<first16> matching canonical mappings', () => {
-    const digest = computeMigrationMappingsDigest([sample]);
-    const r = validateMigrationApplyRequest({
-      founderApprovalRef: founderApprovalRefFromDigest(digest),
-      mappings: [sample],
-    });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.mappingsDigest).toBe(digest);
+  it('refuses caller-made approval ids and short digests', () => {
+    expect(MIGRATION_APPROVAL_ID_PATTERN.test(approvalId)).toBe(true);
+    expect(validateMigrationApplyRequest({ approvalId: `FOUNDER-${digest}`, mappingsDigest: digest, mappings: [sample] }))
+      .toMatchObject({ ok: false, code: 'APPROVAL_UNKNOWN' });
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest.slice(0, 16), mappings: [sample] }))
+      .toMatchObject({ ok: false, code: 'MAPPINGS_DIGEST_REQUIRED' });
   });
 
-  it('accepts opaque founderApprovalRef when mappingsDigest matches', () => {
-    const digest = computeMigrationMappingsDigest([sample]);
-    const r = validateMigrationApplyRequest({
-      founderApprovalRef: 'FOUNDER-TICKET-2026-12-13',
-      mappingsDigest: digest,
-      mappings: [sample],
-    });
-    expect(r.ok).toBe(true);
+  it('accepts a Passport approval id + full digest matching the canonical mappings', () => {
+    const r = validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: [sample] });
+    expect(r).toMatchObject({ ok: true, approvalId, mappingsDigest: digest });
   });
 
-  it('rejects mismatched / modified mappings (digest binding)', () => {
-    const digest = computeMigrationMappingsDigest([sample]);
+  it('rejects modified mappings (digest binding)', () => {
     expect(validateMigrationApplyRequest({
-      founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF',
-      mappings: [sample],
-    })).toMatchObject({ ok: false, code: 'APPROVAL_DIGEST_MISMATCH' });
-    expect(validateMigrationApplyRequest({
-      founderApprovalRef: founderApprovalRefFromDigest(digest),
+      approvalId, mappingsDigest: digest,
       mappings: [{ passportSub: 'user_1', fromRoles: ['super_admin'], toRoles: ['platform_owner'] }],
     })).toMatchObject({ ok: false, code: 'APPROVAL_DIGEST_MISMATCH' });
   });
 
-  it('refuses privilege expansion and oversized batches (cap parity with Passport)', () => {
+  it('refuses privilege expansion, duplicate / no-op rows and oversized batches (parity with Passport)', () => {
     expect(validateMigrationApplyRequest({
-      founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF',
+      approvalId, mappingsDigest: digest,
       mappings: [{ passportSub: 'u1', fromRoles: ['ops_admin'], toRoles: ['ops_admin', 'marketplace_super_admin'] }],
     })).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: [sample, sample] }))
+      .toMatchObject({ ok: false, code: 'MAPPING_DUPLICATE' });
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: [{ passportSub: 'u1', fromRoles: ['ops_admin'], toRoles: ['ops_admin'] }] }))
+      .toMatchObject({ ok: false, code: 'MAPPING_NO_CHANGE' });
     const huge = Array.from({ length: MAX_MIGRATION_APPLY_MAPPINGS + 1 }, (_, i) => ({
       passportSub: `u${i}`,
       fromRoles: ['super_admin'],
       toRoles: ['platform_owner'],
     }));
-    expect(validateMigrationApplyRequest({
-      founderApprovalRef: 'FOUNDER-DEADBEEFDEADBEEF',
-      mappings: huge,
-    })).toMatchObject({ ok: false, code: 'MAPPINGS_TOO_LARGE' });
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: huge }))
+      .toMatchObject({ ok: false, code: 'MAPPINGS_TOO_LARGE' });
+  });
+
+  it('digest parity with Passport canonicalisation (shared vector; role and row order do not matter)', () => {
+    expect(digest).toBe('6837955b14e1f11ddd3ce40ef2ab91bad63903309d8c18f793570d6b58fabfa3');
+    const a = { passportSub: 'b', fromRoles: ['ops_admin', 'super_admin'], toRoles: ['platform_owner', 'ops_admin'] };
+    const b = { passportSub: 'a', fromRoles: ['super_admin'], toRoles: ['platform_owner'] };
+    expect(computeMigrationMappingsDigest([a, b])).toBe(computeMigrationMappingsDigest([b, { ...a, fromRoles: ['super_admin', 'ops_admin'] }]));
   });
 });

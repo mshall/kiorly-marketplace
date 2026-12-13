@@ -499,7 +499,7 @@ export class InternalDashboardsService {
         businessSuper: 'founder-named Business operators only',
         opsAdmin: 'keep scoped to marketplace after NX-CC-LEGACY-BROAD-WORKSPACE retirement; do not auto-promote',
         noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin',
-        apply: 'founder applies Passport seats after reviewing this preview; API never writes Passport here',
+        apply: 'Passport applies only through its trusted MigrationApproval record (request, second platform_owner approves, apply consumes once; founder-listed in pilot/prod); a mappings digest alone is not an approval; API never writes Passport here',
         rollback: 're-grant prior roles in Passport; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary rollback',
       },
     };
