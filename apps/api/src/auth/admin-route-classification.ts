@@ -114,3 +114,28 @@ export function adminClassToWorkspace(c: AdminRouteClass): ControlWorkspace | un
   if (c === 'BUSINESS') return 'business';
   return undefined;
 }
+
+/**
+ * Normalize an Express/Fastify request path to the same bare shape as routeKeyOf
+ * (no leading slash, no `api/v1` prefix, no query string).
+ */
+export function bareAdminPathFromRequest(raw: string | undefined | null): string {
+  if (!raw) return '';
+  let p = String(raw).split('?')[0] ?? '';
+  p = p.replace(/^\/+/, '');
+  if (p.startsWith('api/v1/')) p = p.slice('api/v1/'.length);
+  else if (p === 'api/v1') p = '';
+  return p.replace(/^\/+/, '');
+}
+
+/**
+ * When Nest metadata has no routeKey, still fail closed for administrative HTTP paths.
+ * Non-admin / empty paths remain open (patient/product traffic must not break).
+ * Returns the bare path that should be denied, or null when the request may proceed.
+ */
+export function missingRouteKeyDenialPath(rawRequestPath: string | undefined | null): string | null {
+  const bare = bareAdminPathFromRequest(rawRequestPath);
+  if (!bare) return null;
+  if (!isAdministrativeSurface(bare)) return null;
+  return bare;
+}
