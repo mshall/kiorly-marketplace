@@ -3,7 +3,7 @@
  * Aggregates are privacy-preserving counts/sums only. Money from Marketplace and Business must never be summed into one figure.
  * Unavailable sources stay unavailable; zeros are never invented for a missing source.
  */
-import { canAccessWorkspace, type ProductScope } from '../auth/internal-roles';
+import { canAccessWorkspace, type ProductScope } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import { allowedMarketsForRoles } from './control-center-p12';
 

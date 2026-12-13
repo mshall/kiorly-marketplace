@@ -7,6 +7,7 @@ export {
   BUSINESS_FLAG_PRODUCTS, flagOwner, flagConsoleOf, ownsFlagProduct, flagConsoleTable,
   scopesOf, canAccessWorkspace, isPlatformOwner, productScopeOf, rolesSatisfyNeed, hasForbiddenScopeMix,
   BRAND_WIRE_ALIASES, normalizeBrandKey, brandProductLabel,
+  LEGACY_BROAD_WORKSPACE_EXCEPTION, LEGACY_BROAD_WORKSPACE_ROLES, legacyBroadWorkspaceEnabled,
 } from './internal-roles';
 export { explainEffectiveAccess } from './explain-effective-access';
 export type { EffectiveAccessExplanation, WorkspaceGrant } from './explain-effective-access';

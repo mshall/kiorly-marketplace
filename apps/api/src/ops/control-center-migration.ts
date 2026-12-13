@@ -8,7 +8,7 @@ import {
   LEGACY_BROAD_WORKSPACE_EXCEPTION,
   legacyBroadWorkspaceEnabled,
   type ProductScope,
-} from '../auth/internal-roles';
+} from '../auth/auth-public';
 
 type ControlWorkspace = ProductScope;
 
