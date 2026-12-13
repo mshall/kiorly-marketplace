@@ -104,6 +104,13 @@ describe('Control Center support ticket isolation', () => {
     expect(supportTicketFreeTextBlocked('Payment failed for booking', null)).toBe(false);
   });
 
+  it('hard-blocks Arabic-Indic phones, tatweel-split clinical Arabic, and grouped +20 (not NLP)', () => {
+    expect(supportTicketFreeTextBlocked('اتصل على ٠١٠١٢٣٤٥٦٧٨', null)).toBe(true);
+    expect(supportTicketFreeTextBlocked('تـشـخـيـص المريض', null)).toBe(true);
+    expect(supportTicketFreeTextBlocked('Call +20 101 234 5678 about payment', null)).toBe(true);
+    expect(supportTicketFreeTextBlocked('Booking 2026-12-13 10:30 failed', null)).toBe(false);
+  });
+
   describe('CC-SUP-002 assignment tuples (org / tenant ownership)', () => {
     const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
     const orgSeat: AuthRoleAssignment = {
