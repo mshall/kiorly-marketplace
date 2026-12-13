@@ -5,6 +5,7 @@ import {
   conflictingMarketHeaders,
   deploymentSupportedMarkets,
   planJitRoles,
+  shouldEnforceCountryScope,
   simulateCommercial,
 } from './control-center-p12';
 
@@ -26,6 +27,13 @@ describe('Control Center P1/P2 helpers', () => {
     expect(conflictingMarketHeaders('EG', 'SA')).toBe(true);
     expect(conflictingMarketHeaders('eg', 'EG')).toBe(false);
     expect(conflictingMarketHeaders('EG', undefined)).toBe(false);
+  });
+
+  it('country scope runs on admin surfaces even without a market header', () => {
+    expect(shouldEnforceCountryScope({ marketHeader: undefined, administrative: true })).toBe(true);
+    expect(shouldEnforceCountryScope({ marketHeader: '', administrative: true })).toBe(true);
+    expect(shouldEnforceCountryScope({ marketHeader: undefined, administrative: false })).toBe(false);
+    expect(shouldEnforceCountryScope({ marketHeader: 'SA', administrative: false })).toBe(true);
   });
 
   it('JIT only allows the elevation allow-list', () => {

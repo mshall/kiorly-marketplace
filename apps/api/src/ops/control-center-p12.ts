@@ -51,6 +51,20 @@ export function assertMarketAllowed(
   return { ok: true, market };
 }
 
+/**
+ * When to run country ABAC on a request.
+ * - Any non-empty market header → always (client claimed a country).
+ * - Administrative surfaces → always, even with no header (missing ⇒ EG via assertMarketAllowed).
+ * - Patient / public traffic with no header → skip (do not surprise non-admin clients).
+ */
+export function shouldEnforceCountryScope(opts: {
+  marketHeader: string | undefined;
+  administrative: boolean;
+}): boolean {
+  if (typeof opts.marketHeader === 'string' && opts.marketHeader.trim()) return true;
+  return opts.administrative;
+}
+
 /** True when two market header values disagree (legacy X-Kiorex-Market vs X-Kiorly-Market). */
 export function conflictingMarketHeaders(a: unknown, b: unknown): boolean {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
