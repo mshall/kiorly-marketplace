@@ -108,6 +108,7 @@ describe('executive-dashboard pure rules', () => {
   });
 
   it('assignment markets override flat role markets when provided', () => {
+    const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
     const seat = (countries: string[]) => ({
       role: 'ops_admin',
       productScope: 'marketplace' as const,
@@ -115,7 +116,9 @@ describe('executive-dashboard pure rules', () => {
       verticals: ['*'] as const,
       status: 'ACTIVE' as const,
     });
-    expect(resolveMarketFilter('SA', ['ops_admin'], {}, [seat(['SA', 'EG'])])).toEqual({ ok: true, value: 'SA' });
-    expect(resolveMarketFilter('SA', ['ops_admin'], {}, [seat(['EG'])])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
+    // Flat ops_admin stays EG-only even when the deployment advertises SA.
+    expect(resolveMarketFilter('SA', ['ops_admin'], env)).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], env, [seat(['SA', 'EG'])])).toEqual({ ok: true, value: 'SA' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], env, [seat(['EG'])])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
   });
 });
