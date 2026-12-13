@@ -1,5 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
+  AO_API_EVIDENCE,
   AO_SCENARIOS,
   aoA_standaloneClinicIsolation,
   aoB_dualProductOrgPaths,
@@ -93,6 +96,18 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     const r = evaluateAllAo();
     for (const letter of Object.keys(r) as Array<keyof typeof r>) {
       expect({ letter, ok: r[letter] }).toEqual({ letter, ok: true });
+    }
+  });
+
+  it('every letter has real-API evidence pointing at an existing suite (drift guard)', () => {
+    expect(Object.keys(AO_API_EVIDENCE).sort().join('')).toBe('ABCDEFGHIJKLMNO');
+    for (const [letter, ev] of Object.entries(AO_API_EVIDENCE)) {
+      expect({ letter, tests: ev.tests.length > 0 }).toEqual({ letter, tests: true });
+      if (ev.status !== 'LOCAL_E2E_TESTED') expect({ letter, gaps: (ev.gaps ?? []).length > 0 }).toEqual({ letter, gaps: true });
+      for (const t of ev.tests) {
+        const file = t.split(' ')[0];
+        expect({ letter, file, exists: existsSync(join(__dirname, '..', '..', file)) }).toEqual({ letter, file, exists: true });
+      }
     }
   });
 

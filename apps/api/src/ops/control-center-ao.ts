@@ -26,7 +26,7 @@ export const AO_SCENARIOS: readonly AoScenario[] = [
   { letter: 'C', name: 'Marketplace Suspension', acceptance: 'Provider suspended from Marketplace keeps independent Business functionality unless separately restricted.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'D', name: 'Scoped Operations Employee', acceptance: 'Marketplace Pharmacy Ops in Egypt cannot reach Business subscription admin, other countries, unrelated verticals, clinical PHI, or financial policy.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'E', name: 'Pricing Configuration', acceptance: 'Authorized commercial admin changes future subscription prices with versioning; existing contracts intact; commercial CC path is SIMULATED only.', harnessEvidence: 'PARTIAL', notes: 'Live plan writes remain on /kiorly-plans; CC commercial endpoint never writes.' },
-  { letter: 'F', name: 'Financial Refund', acceptance: 'Refund via authorized finance with idempotency + audit; live PSP remains Gate D.', harnessEvidence: 'BLOCKED', notes: 'Pay Control Center REUSE; Gate D / live Pay not flipped by CC.' },
+  { letter: 'F', name: 'Financial Refund', acceptance: 'Refund via authorized finance with idempotency + audit; live PSP remains Gate D.', harnessEvidence: 'BLOCKED', notes: 'Fixture layer only checks the Gate D exclusion; the refund itself is exercised on the sandbox PSP in AO_API_EVIDENCE.F. Gate D / live Pay not flipped by CC.' },
   { letter: 'G', name: 'Global Executive View', acceptance: 'Executive sees combined Marketplace + Business aggregates without double-counted revenue or clinical records.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'H', name: 'Unauthorized Data Access', acceptance: 'Global admin attempting medical-record access without purpose is denied; support paths stay masked.', harnessEvidence: 'FIXTURE_TESTED' },
   { letter: 'I', name: 'Regional Isolation', acceptance: 'Egypt admin denied for out-of-scope country (e.g. SA) at Control Center market boundary.', harnessEvidence: 'FIXTURE_TESTED' },
@@ -37,6 +37,39 @@ export const AO_SCENARIOS: readonly AoScenario[] = [
   { letter: 'N', name: 'Configuration Rollback', acceptance: 'Commercial config rollback preserves historical confirmed terms; CC simulate does not mutate.', harnessEvidence: 'PARTIAL' },
   { letter: 'O', name: 'Provider Data Export', acceptance: 'Org data export respects authorized fields and tenant/country boundaries with audit.', harnessEvidence: 'PARTIAL', notes: 'Existing CSV/export modules REUSE; no single CC org-export SoR claimed complete.' },
 ] as const;
+
+/**
+ * Real-API acceptance evidence (master prompt §38), alongside the fixture predicates below. Each entry names the integration suite that drives
+ * the scenario through the full AppModule over HTTP on a private Postgres with synthetic tenants. `status` is the engineering label for that layer;
+ * gaps are listed so the matrix never overclaims. The drift test (control-center-ao.unit.spec.ts) fails when a referenced file disappears.
+ */
+export type AoApiEvidence = {
+  status: 'LOCAL_E2E_TESTED' | 'PARTIAL' | 'BLOCKED';
+  tests: readonly string[];
+  gaps?: readonly string[];
+};
+
+const ACCESS = 'test/control-center-ao-access.int.spec.ts';
+const PRODUCT = 'test/control-center-ao-product.int.spec.ts';
+const MONEY = 'test/control-center-ao-money.int.spec.ts';
+
+export const AO_API_EVIDENCE: Readonly<Record<AoLetter, AoApiEvidence>> = {
+  A: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} A1`, `${ACCESS} A2`] },
+  B: { status: 'PARTIAL', tests: [`${MONEY} B1/O2`, 'test/pharmacy.int.spec.ts OTC golden path'], gaps: ['Single registration proven for Business settlement + partner export; one combined pharmacy order→settlement walk-through not yet in one suite'] },
+  C: { status: 'LOCAL_E2E_TESTED', tests: [`${PRODUCT} C1`, `${PRODUCT} C2`] },
+  D: { status: 'PARTIAL', tests: [`${ACCESS} D1`, `${ACCESS} D2`, `${ACCESS} D3`], gaps: ['Marketplace ops_admin still READS Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports): legacy-broad canAccessWorkspace (auth workstream)'] },
+  E: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} E1/N1`, 'test/plan-price-proposals.int.spec.ts'] },
+  F: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} F1`], gaps: ['Sandbox PSP only (PSP_MODE=sandbox-fake); live PSP refund stays BLOCKED on Gate D', 'Refund execution is OpsOnly (ops_admin / supers); a finance-only seat reads refunds but cannot execute them, and the route has no @StepUp'] },
+  G: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} G1`] },
+  H: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} H1`, `${ACCESS} H2`], gaps: ['No purpose-of-use break-glass route exists; denial is structural (owner-only vault)'] },
+  I: { status: 'PARTIAL', tests: [`${ACCESS} I1`, `${ACCESS} I2`, `${ACCESS} I3`], gaps: ['Country scope is the deployment list CONTROL_CENTER_MARKETS, not per principal: an EG-only admin cannot be isolated once a deployment serves EG and SA'] },
+  J: { status: 'LOCAL_E2E_TESTED', tests: [`${PRODUCT} J1`] },
+  K: { status: 'PARTIAL', tests: ['test/qualification/q-surgical.int.spec.ts [S-010]', 'src/provider-ops/provider-ops.unit.spec.ts'], gaps: ['Historical-transaction preservation after licence expiry not asserted'] },
+  L: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} L1`, `${ACCESS} L2`] },
+  M: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} M1`, `${ACCESS} M2`] },
+  N: { status: 'PARTIAL', tests: [`${MONEY} E1/N1`], gaps: ['CC simulate proven non-mutating; a commercial-config rollback with confirmed historical terms is not exercised'] },
+  O: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} O1`, `${MONEY} B1/O2`] },
+};
 
 /** Scenario A: Business-only clinic routes are Business-tagged; Marketplace super cannot open them. */
 export function aoA_standaloneClinicIsolation(): boolean {
