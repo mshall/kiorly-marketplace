@@ -1,5 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
-import { classifyAdminRoute, isAdministrativeSurface } from './admin-route-classification';
+import {
+  bareAdminPathFromRequest,
+  classifyAdminRoute,
+  isAdministrativeSurface,
+  missingRouteKeyDenialPath,
+} from './admin-route-classification';
 import { canAccessWorkspace, legacyBroadWorkspaceEnabled, LEGACY_BROAD_WORKSPACE_EXCEPTION } from './internal-roles';
 
 describe('admin route classification (fail closed)', () => {
@@ -44,6 +49,16 @@ describe('admin route classification (fail closed)', () => {
   it('returns null for unclassified admin prefixes (fail closed)', () => {
     expect(classifyAdminRoute('admin/totally-unknown-surface-xyz')).toBeNull();
     expect(isAdministrativeSurface('admin/totally-unknown-surface-xyz')).toBe(true);
+  });
+
+  it('missing route key denies administrative HTTP paths only', () => {
+    expect(bareAdminPathFromRequest('/api/v1/admin/bookings?x=1')).toBe('admin/bookings');
+    expect(bareAdminPathFromRequest('/patient/appointments')).toBe('patient/appointments');
+    expect(missingRouteKeyDenialPath('/api/v1/admin/bookings')).toBe('admin/bookings');
+    expect(missingRouteKeyDenialPath('/api/v1/identity/governance/queues')).toBe('identity/governance/queues');
+    expect(missingRouteKeyDenialPath('/api/v1/patient/appointments')).toBeNull();
+    expect(missingRouteKeyDenialPath('/api/v1/auth/me')).toBeNull();
+    expect(missingRouteKeyDenialPath('')).toBeNull();
   });
 });
 

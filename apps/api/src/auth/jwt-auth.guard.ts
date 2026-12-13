@@ -10,7 +10,7 @@ import {
   scopedAllows,
 } from './internal-roles';
 import { workspaceForApiRoute } from './control-center-workspaces';
-import { classifyAdminRoute } from './admin-route-classification';
+import { classifyAdminRoute, missingRouteKeyDenialPath } from './admin-route-classification';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
@@ -88,6 +88,7 @@ export class JwtAuthGuard implements CanActivate {
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
     const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
     const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
     // Emergency kill switch: CONTROL_CENTER_ENABLED=false disables CC programme APIs (me stays up so the shell can show disabled).
     if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
       throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
@@ -102,7 +103,7 @@ export class JwtAuthGuard implements CanActivate {
     if (hasKiorlyRole(roles)) {
       const d = kiorlyDecision(roles, routeKey);
       if (d.ok) {
-        this.assertWorkspace(roles, routeKey, workspace);
+        this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
         return this.stepUp(ctx, user);
       }
       if (d.reason === 'MIXED') throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
@@ -114,11 +115,11 @@ export class JwtAuthGuard implements CanActivate {
       const listed = scopedAllows(roles, routeKey);
       const byRoles = hasBroadRole(roles) && rolesSatisfyNeed(roles, need, workspace);
       if (!listed && !byRoles) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
-      this.assertWorkspace(roles, routeKey, workspace);
+      this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
       return this.stepUp(ctx, user);
     }
     if (need?.length && !rolesSatisfyNeed(roles, need, workspace)) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
-    this.assertWorkspace(roles, routeKey, workspace);
+    this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
     return this.stepUp(ctx, user);
   }
 
@@ -127,10 +128,21 @@ export class JwtAuthGuard implements CanActivate {
    * PUBLIC / SHARED skip workspace deny; unclassified administrative surfaces → 403.
    * Legacy broad roles remain gated by LEGACY_BROAD_WORKSPACE_EXCEPTION (env-killable).
    */
-  private assertWorkspace(roles: string[], routeKey: string | undefined, workspace: ReturnType<typeof workspaceForApiRoute>): void {
-    // Without a route key we cannot classify; fitness CI requires admin handlers to expose routeKeyOf.
-    // Do not fail-open for known admin paths when a key exists but classification is missing.
-    if (!routeKey) return;
+  private assertWorkspace(
+    roles: string[],
+    routeKey: string | undefined,
+    workspace: ReturnType<typeof workspaceForApiRoute>,
+    rawRequestPath?: string,
+  ): void {
+    // Missing Nest route key: fail closed for administrative HTTP paths (R-02 residual).
+    // Non-admin traffic (no admin/identity steward surface) may proceed — fitness CI still requires routeKeyOf on admin handlers.
+    if (!routeKey) {
+      const denied = missingRouteKeyDenialPath(rawRequestPath);
+      if (denied) {
+        throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks route key (fail closed)', { path: denied });
+      }
+      return;
+    }
     const path = routeKey.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
     const classified = classifyAdminRoute(path);
     if (!classified) {
