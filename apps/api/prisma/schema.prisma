@@ -5257,18 +5257,39 @@ model ControlCenterSupportTicket {
 }
 
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
+/// PAM (13 Dec 2026): request → approve (a second person) → activate (grantee, fresh MFA) → expire / revoke. `grantedRoles` stays EMPTY until
+/// activation (the auth guard merges grantedRoles of every non-revoked, non-expired row), the asked-for roles live in `requestedRoles`.
+/// Pre-PAM rows keep status ACTIVE (they were single-step grants). See apps/api/src/ops/control-center-jit.ts.
 model ControlCenterJitGrant {
-  id           String    @id @default(cuid())
-  granteeSub   String
-  grantedRoles String[]
-  reason       String
-  grantedBy    String
-  expiresAt    DateTime
-  revokedAt    DateTime?
-  revokedBy    String?
-  createdAt    DateTime  @default(now())
+  id             String    @id @default(cuid())
+  granteeSub     String
+  grantedRoles   String[]
+  reason         String
+  grantedBy      String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  revokedBy      String?
+  createdAt      DateTime  @default(now())
+  status         String    @default("ACTIVE") // PENDING_APPROVAL | APPROVED | ACTIVE | EXPIRED | REVOKED | REJECTED | CANCELLED
+  requestedRoles String[]  @default([])
+  requestedBy    String?
+  approvedBy     String?
+  approvedAt     DateTime?
+  rejectedBy     String?
+  rejectedAt     DateTime?
+  decisionNote   String?
+  activatedAt    DateTime?
+  ttlMinutes     Int?
+  scopeProduct   String? // marketplace | business | global
+  scopeMarket    String?
+  scopeVertical  String?
+  scopeOrgId     String?
+  staffMemberId  String?
+  ticketRef      String?
+  revokeReason   String?
 
   @@index([granteeSub, expiresAt])
+  @@index([status, createdAt])
 }
 
 /// Marketing-editable SEO settings (3 Dec 2026): one row per version of a section of a surface. Append-only history; rollback writes a new version.

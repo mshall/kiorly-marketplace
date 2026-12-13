@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -6,7 +6,9 @@ import {
   DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, flagConsoleOf,
   internalRole, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
+import { AuthSessionService } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
+import { ControlCenterJitService } from './control-center-jit.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
 import { allowedMarketsForRoles } from './control-center-p12';
@@ -34,7 +36,20 @@ const REG_CHECKLIST = ['pdpl_registration', 'dpo_appointed', 'cross_border_trans
 
 @Injectable()
 export class InternalDashboardsService {
-  constructor(private readonly prisma: PrismaService, private readonly integrity: AuditIntegrityService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly integrity: AuditIntegrityService,
+    @Optional() private readonly jit?: ControlCenterJitService,
+    @Optional() private readonly sessions?: AuthSessionService,
+  ) {}
+
+  /** Offboarding / seat move: a person who leaves a seat keeps no JIT elevation and no live marketplace session. */
+  private async endAccessOf(actor: string, passportSub: string | null, reason: string): Promise<{ jitRevoked: number; sessionsRevoked: number }> {
+    if (!passportSub) return { jitRevoked: 0, sessionsRevoked: 0 };
+    const jitRevoked = this.jit ? await this.jit.revokeAllForGrantee(actor, passportSub, reason) : 0;
+    const sessionsRevoked = this.sessions ? (await this.sessions.revokeAllForSub(passportSub)).count : 0;
+    return { jitRevoked, sessionsRevoked };
+  }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({ data: { actor: u.sub, action, resource: 'InternalBackOffice', resourceId: resourceId ?? undefined, metadata: { roles: u.roles, ...metadata } as object } });
@@ -397,8 +412,9 @@ export class InternalDashboardsService {
     if (row.passportSub && row.passportSub === u.sub) throw forbidden('SELF_OFFBOARD', 'You cannot offboard yourself');
     if (row.status === 'OFFBOARDED') return row;
     const out = await this.prisma.internalStaffMember.update({ where: { id }, data: { status: 'OFFBOARDED', offboardedBy: u.sub, offboardedAt: new Date(), offboardReason: reason } });
-    await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles });
-    return out;
+    const ended = await this.endAccessOf(u.sub, row.passportSub, `offboarded: ${reason}`);
+    await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles, ...ended });
+    return { ...out, ...ended };
   }
 
   /**
@@ -425,11 +441,14 @@ export class InternalDashboardsService {
       where: { id },
       data: { displayName, passportSub },
     });
+    const ended = row.passportSub && row.passportSub !== passportSub
+      ? await this.endAccessOf(u.sub, row.passportSub, `seat reassigned: ${reason}`)
+      : { jitRevoked: 0, sessionsRevoked: 0 };
     await this.audit(u, 'internal.staff_seat_reassigned', id, {
-      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason,
+      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason, previousHolder: ended,
       passportHint: 'Also run Passport POST /api/ops/control-center-seats/reassign for the seat e-mail',
     });
-    return { ...out, previous, passportReassignRequired: true };
+    return { ...out, previous, previousHolder: ended, passportReassignRequired: true };
   }
   listReviews(u: AuthUser, brand: string) {
     const b = this.hrBrandOf(u, brand);
