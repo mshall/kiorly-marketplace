@@ -21,6 +21,16 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('auth/me')?.class).toBe('PUBLIC');
     expect(isAdministrativeSurface('auth/me')).toBe(false);
     expect(classifyAdminRoute('patient/appointments')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('identity/me')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('identity/claims')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('identity/authorize/product')?.class).toBe('PUBLIC');
+  });
+
+  it('keeps identity steward surfaces GLOBAL and shell bootstrap SHARED', () => {
+    expect(classifyAdminRoute('identity/governance/queues')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('identity/ops/queue')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('admin/internal/me')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/dashboards')?.class).toBe('SHARED');
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {

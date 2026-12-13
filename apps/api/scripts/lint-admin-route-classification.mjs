@@ -25,8 +25,10 @@ async function loadTsClassifier() {
 const PUBLIC_PREFIXES = [
   'auth/', 'auth/me', 'health', 'ready', 'live', 'markets', 'search', 'providers/public',
   'bookings/holds', 'patient', 'patients', 'webhooks/', 'widget', 'public', 'growth/public', 'site',
+  'identity/me', 'identity/claims', 'identity/contexts', 'identity/notices', 'identity/relationships',
+  'identity/credentials', 'identity/account-disputes', 'identity/authorize',
 ];
-const SHARED_PREFIXES = ['admin/flags', 'admin/gates', 'admin/feature-flags'];
+const SHARED_PREFIXES = ['admin/flags', 'admin/gates', 'admin/feature-flags', 'admin/internal/me', 'admin/internal/dashboards'];
 
 // Keep in sync with API_PREFIX in control-center-workspaces.ts (read source for prefixes).
 const wsSrc = fs.readFileSync(path.join(apiRoot, 'src/auth/control-center-workspaces.ts'), 'utf8');

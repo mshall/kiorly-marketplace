@@ -32,16 +32,27 @@ const PUBLIC_PREFIXES = [
   'public',
   'growth/public',
   'site',
+  // Patient / professional self-service identity (not Control Center workspace-bound)
+  'identity/me',
+  'identity/claims',
+  'identity/contexts',
+  'identity/notices',
+  'identity/relationships',
+  'identity/credentials',
+  'identity/account-disputes',
+  'identity/authorize',
 ] as const;
 
 /**
  * Explicit SHARED admin surfaces: classified but not workspace-isolated
- * (ownership uses flagOwner / other domain policies).
+ * (ownership uses flagOwner / @Roles / allow-lists — product supers must reach shell bootstrap).
  */
 const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
   ['admin/gates', 'flagOwner / launch-gate console'],
   ['admin/feature-flags', 'flagOwner console'],
+  ['admin/internal/me', 'shell bootstrap for every Control Center seat'],
+  ['admin/internal/dashboards', 'shell dashboard catalogue; filtered by role allow-lists'],
 ];
 
 function barePath(routePath: string): string {
