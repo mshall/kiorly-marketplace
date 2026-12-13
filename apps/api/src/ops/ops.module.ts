@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth-public';
 import { OpsController } from './ops.controller';
 import { AuditIntegrityController } from './audit-integrity.controller';
 import { AuditIntegrityService } from './audit-integrity.service';
@@ -10,6 +11,7 @@ import { ControlCenterClinicalDenyService } from './control-center-clinical-deny
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 
 @Module({
+  imports: [AuthModule],
   controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, DashboardLayoutController, PatientDashboardLayoutController],
   providers: [AuditIntegrityService, InternalDashboardsService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService],
   exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterJitService, ControlCenterClinicalDenyService],

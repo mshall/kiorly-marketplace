@@ -248,6 +248,7 @@ export class ControlCenterP12Service {
     return out;
   }
 
+
   commercialSimulate(u: AuthUser, body: Record<string, unknown>) {
     const out = simulateCommercial({
       currentMrrMinor: Number(body?.currentMrrMinor ?? 0),
