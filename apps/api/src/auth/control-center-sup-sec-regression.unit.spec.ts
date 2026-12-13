@@ -446,11 +446,25 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     expect(MIGRATION_APPROVAL_ID_PATTERN.test(approvalId)).toBe(true);
     expect(validateMigrationApplyRequest(approvedBody()).ok).toBe(true);
 
+    // Tamper passportSub while still founder-naming the attacker so SEC-04 naming does not
+    // short-circuit before the digest integrity check (CC-SUP-SEC-019 intent).
     const swapped = mappings().map((m) => (m.passportSub === 'sub_a' ? { ...m, passportSub: 'sub_attacker' } : m));
-    expect(validateMigrationApplyRequest({ ...approvedBody(swapped), mappingsDigest: digest })).toMatchObject({
+    expect(validateMigrationApplyRequest({
+      approvalId,
+      mappingsDigest: digest,
+      mappings: swapped,
+      namedPlatformOwnerSubs: ['sub_attacker', 'sub_b'],
+    })).toMatchObject({
       ok: false,
       code: 'APPROVAL_DIGEST_MISMATCH',
     });
+    // Unnamed conversion of the same tampered body is refused as privilege expansion (SEC-04).
+    expect(validateMigrationApplyRequest({
+      approvalId,
+      mappingsDigest: digest,
+      mappings: swapped,
+      namedPlatformOwnerSubs: ['sub_b'],
+    })).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
     // Digest-only / chat FOUNDER refs are not approvals (CC-SUP-001) — refuse before digest compare.
     expect(
       validateMigrationApplyRequest({

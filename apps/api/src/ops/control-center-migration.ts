@@ -20,13 +20,13 @@ import { createHash } from 'node:crypto';
 import {
   canAccessWorkspace,
   dashboardsOf,
+  financeScopesOf,
   internalRole,
   LEGACY_BROAD_WORKSPACE_EXCEPTION,
   legacyBroadWorkspaceEnabled,
   productScopeOf,
   type ProductScope,
-} from '../auth/internal-roles';
-import { financeScopesOf } from '../auth/finance-scopes';
+} from '../auth/auth-public';
 import { endMarketplaceAccess, type AccessEndResult } from './control-center-offboard-access';
 import { controlCenterCapabilityDenial } from './control-center-enablement';
 
