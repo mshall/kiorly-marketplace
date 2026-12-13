@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { canAccessWorkspace } from '../auth/auth-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import { allowedMarketsForRoles, assertNotSelfJitGrant, planJitRoles, simulateCommercial } from './control-center-p12';
@@ -13,6 +14,13 @@ import {
   ticketScopeWhere,
   type TicketProductScope,
 } from './control-center-tickets';
+import {
+  CC_AUDIT_RESOURCES,
+  eventVisibleToCaller,
+  normalizeAuditCenterFilters,
+  projectAuditEvent,
+  type AuditCenterFilters,
+} from './control-center-audit-center';
 
 const TICKET_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
 const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
@@ -272,5 +280,63 @@ export class ControlCenterP12Service {
    */
   assertFinancialMutationsAllowed(): void {
     assertControlCenterCapability('financialMutations');
+  }
+
+  /**
+   * Unified Audit Center: list/search existing AuditLog rows that are Control Center-relevant.
+   * Scoped by caller workspace + market; payloads are allow-list redacted (no PHI / clinical free text).
+   */
+  async searchAuditEvents(u: AuthUser, filters: AuditCenterFilters) {
+    const f = normalizeAuditCenterFilters(filters);
+    const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
+    const markets = allowedMarketsForRoles(u.roles);
+
+    const createdAt: { gte?: Date; lte?: Date } = {};
+    if (f.from) createdAt.gte = f.from;
+    if (f.to) createdAt.lte = f.to;
+
+    const rows = await this.prisma.auditLog.findMany({
+      where: {
+        AND: [
+          {
+            OR: [
+              { action: { startsWith: 'auth.denied.' } },
+              { action: { startsWith: 'internal.' } },
+              { action: { startsWith: 'audit.' } },
+              { resource: { in: [...CC_AUDIT_RESOURCES] } },
+            ],
+          },
+          ...(f.actionPrefix ? [{ action: { startsWith: f.actionPrefix } }] : []),
+          ...(f.actor ? [{ actor: { contains: f.actor, mode: 'insensitive' as const } }] : []),
+          ...(Object.keys(createdAt).length ? [{ createdAt }] : []),
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      // Over-fetch then filter by scope so cross-product rows never leak.
+      take: Math.min(500, f.take * 4),
+    });
+
+    const events = rows
+      .filter((r) => eventVisibleToCaller(r, workspaces, markets))
+      .slice(0, f.take)
+      .map(projectAuditEvent);
+
+    await this.audit(u, 'internal.audit_center_searched', null, {
+      count: events.length,
+      action: f.actionPrefix ?? null,
+      actor: f.actor ?? null,
+      markets,
+      workspaces,
+    });
+
+    return {
+      generatedAt: new Date().toISOString(),
+      markets,
+      workspaces,
+      take: f.take,
+      count: events.length,
+      events,
+      redacted: true as const,
+    };
   }
 }

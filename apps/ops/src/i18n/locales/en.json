@@ -60,6 +60,7 @@
     "ccJit": "JIT elevation",
     "ccContent": "Content hub",
     "ccCommercial": "Commercial simulate",
+    "ccAudit": "Audit Center",
     "ccMigration": "CC migration",
     "groupPeople": "People"
   },
@@ -2009,6 +2010,28 @@
       "bps": "Commission (bps)",
       "bookings": "Bookings per month",
       "run": "Simulate"
+    },
+    "audit": {
+      "title": "Audit Center",
+      "hint": "Search Control Center audit events from the existing AuditLog. Results are scoped to your product and country and redacted — no clinical payloads.",
+      "action": "Action prefix",
+      "actionPlaceholder": "e.g. auth.denied. or internal.",
+      "actor": "Actor",
+      "actorPlaceholder": "Passport sub (optional)",
+      "from": "From",
+      "to": "To",
+      "go": "Search",
+      "loading": "Loading audit events…",
+      "empty": "No matching audit events in your scope.",
+      "count": "{{count}} events",
+      "scope": "Markets: {{markets}}",
+      "phiWarning": "Never expect patient names, phones or clinical text here — Audit Center strips them.",
+      "colWhen": "When",
+      "colActor": "Actor",
+      "colAction": "Action",
+      "colOutcome": "Outcome",
+      "colRoute": "Route / resource",
+      "colCorrelation": "Correlation"
     }
   }
 }

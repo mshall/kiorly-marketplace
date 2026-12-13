@@ -142,4 +142,17 @@ export class InternalDashboardsController {
   denyAttachment(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('purpose') purpose?: string) {
     return this.clinicalDeny.denyRead(u, 'clinical_attachment', id, purpose);
   }
+
+  @Roles(...SUPER_ADMIN_ROLES, 'ops_admin', 'legal', 'finance', 'support') @Get('control-center/audit-events') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Control Center Audit Center: scoped search over existing AuditLog (auth.denied.*, internal.*, audit.*); redacted metadata; no PHI; audited as internal.audit_center_searched' })
+  auditEvents(
+    @CurrentUser() u: AuthUser,
+    @Query('action') action?: string,
+    @Query('actor') actor?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('take') take?: string,
+  ) {
+    return this.p12.searchAuditEvents(u, { action, actor, from, to, take: take ? Number(take) : undefined });
+  }
 }

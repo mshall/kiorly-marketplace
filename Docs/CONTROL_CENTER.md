@@ -300,6 +300,20 @@ Timezone for period windows: **Africa/Cairo**. Money: integer **minor units** (p
 
 Marketplace GBV / commission / ledger fees and Business commission claims / (future) subscription MRR are **separate product families**. The API never emits a blended `totalRevenue` / `combinedCommerceMinor`. `doubleCountGuard.moneyCrossProductForbidden` stays true; unit tests lock the guard.
 
+## Audit Center (BUILT / FIXTURE_TESTED)
+
+Unified Audit Center over the **existing** `AuditLog` (no second store; integrity seal path unchanged).
+
+| Item | Evidence |
+|---|---|
+| Scoped search API | `GET /api/v1/admin/internal/control-center/audit-events` — filters `action` / `actor` / `from` / `to`; caller workspace + `allowedMarkets` deny cross-scope |
+| Redaction | Allow-list metadata only (`control-center-audit-center.ts`); strips clinical / free-text keys; response fields: actor, action, outcome, route/resource ids, correlation |
+| Action naming | Reads `auth.denied.*` (denial audit), `internal.*`, `audit.*`; search itself audited as `internal.audit_center_searched` |
+| Classification | Route classified **SHARED** (longest-prefix before GLOBAL `control-center`); lint mirror synced |
+| Ops UI | `/control-center/audit` — filters + table; EN+AR i18n |
+
+Helpers/tests: `apps/api/src/ops/control-center-audit-center.ts` + `.unit.spec.ts`. Does **not** flip Gate D, AI, secrets, or live Pay.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
@@ -309,3 +323,4 @@ Marketplace GBV / commission / ledger fees and Business commission claims / (fut
 - Commercial simulate (`simulateCommercial`, `control-center-p12.ts`) still estimates commission as `bookings × proposed MRR × bps` — MRR is subscription revenue, not a commission basis. Replace with the existing helpers: take an eligible service amount per booking and the active rule (`calculateMarketplaceCommission` / `mxAmountMinor` with cap for marketplace rules; `computeCommissionMinor` + `resolveRate` for COM-2 org rates) via `commissions-public`, keep `mode: SIMULATED`, and update the A–O harness and the ops page. Tracked in PR #144 (not part of workstream D).
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
 - Project measured SaaS MRR/ARR into Control Center only when a product billing read API exists (keep unavailable until then).
+- OpenAPI regenerate for `audit-events` when the next full `openapi:export` lands (sibling PRs defer the same way).
