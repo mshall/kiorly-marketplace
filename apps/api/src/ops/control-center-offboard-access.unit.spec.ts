@@ -7,8 +7,10 @@ import {
 
 describe('control-center-offboard-access', () => {
   it('endMarketplaceAccess revokes sessions then JIT when passportSub is set', async () => {
-    const revokeSessions = jest.fn(async () => ({ count: 3 }));
-    const revokeJit = jest.fn(async () => ({ revoked: 2, grantIds: ['a', 'b'] }));
+    const revokeSessions = jest.fn<(sub: string) => Promise<{ count: number }>>().mockResolvedValue({ count: 3 });
+    const revokeJit = jest
+      .fn<(sub: string) => Promise<{ revoked: number; grantIds: string[] }>>()
+      .mockResolvedValue({ revoked: 2, grantIds: ['a', 'b'] });
     const out = await endMarketplaceAccess('sub_x', { revokeSessions, revokeJit });
     expect(revokeSessions).toHaveBeenCalledWith('sub_x');
     expect(revokeJit).toHaveBeenCalledWith('sub_x');
@@ -16,8 +18,10 @@ describe('control-center-offboard-access', () => {
   });
 
   it('endMarketplaceAccess skips revoke when passportSub is missing', async () => {
-    const revokeSessions = jest.fn(async () => ({ count: 1 }));
-    const revokeJit = jest.fn(async () => ({ revoked: 1, grantIds: ['a'] }));
+    const revokeSessions = jest.fn<(sub: string) => Promise<{ count: number }>>().mockResolvedValue({ count: 1 });
+    const revokeJit = jest
+      .fn<(sub: string) => Promise<{ revoked: number; grantIds: string[] }>>()
+      .mockResolvedValue({ revoked: 1, grantIds: ['a'] });
     for (const sub of [null, undefined, '']) {
       await expect(endMarketplaceAccess(sub as never, { revokeSessions, revokeJit })).resolves.toEqual({
         sessionsRevoked: 0,
@@ -29,8 +33,12 @@ describe('control-center-offboard-access', () => {
   });
 
   it('endMarketplaceAccess fails closed when session revoke throws', async () => {
-    const revokeSessions = jest.fn(async () => { throw new Error('session store down'); });
-    const revokeJit = jest.fn(async () => ({ revoked: 0, grantIds: [] }));
+    const revokeSessions = jest
+      .fn<(sub: string) => Promise<{ count: number }>>()
+      .mockRejectedValue(new Error('session store down'));
+    const revokeJit = jest
+      .fn<(sub: string) => Promise<{ revoked: number; grantIds: string[] }>>()
+      .mockResolvedValue({ revoked: 0, grantIds: [] });
     await expect(endMarketplaceAccess('sub_x', { revokeSessions, revokeJit })).rejects.toThrow('session store down');
     expect(revokeJit).not.toHaveBeenCalled();
   });
@@ -44,9 +52,11 @@ describe('control-center-offboard-access', () => {
   });
 
   it('revokeActiveJitGrantsForSub updates revokedAt/revokedBy on main schema', async () => {
-    const findMany = jest.fn(async () => [{ id: 'g1' }, { id: 'g2' }]);
-    const updateMany = jest.fn(async () => ({ count: 2 }));
-    const auditCreate = jest.fn(async () => ({}));
+    const findMany = jest.fn<(args: unknown) => Promise<Array<{ id: string }>>>().mockResolvedValue([{ id: 'g1' }, { id: 'g2' }]);
+    const updateMany = jest.fn<(args: unknown) => Promise<{ count: number }>>().mockResolvedValue({ count: 2 });
+    const auditCreate = jest
+      .fn<(data: { actor: string; action: string; resource: string; resourceId: string; metadata: object }) => Promise<object>>()
+      .mockResolvedValue({});
     const out = await revokeActiveJitGrantsForSub(
       { findMany, updateMany },
       auditCreate,
@@ -62,7 +72,9 @@ describe('control-center-offboard-access', () => {
   });
 
   it('revokeActiveJitGrantsForSub no-ops without a Prisma delegate', async () => {
-    const auditCreate = jest.fn(async () => ({}));
+    const auditCreate = jest
+      .fn<(data: { actor: string; action: string; resource: string; resourceId: string; metadata: object }) => Promise<object>>()
+      .mockResolvedValue({});
     await expect(revokeActiveJitGrantsForSub(undefined, auditCreate, 'a', 's', 'r')).resolves.toEqual({
       revoked: 0,
       grantIds: [],
