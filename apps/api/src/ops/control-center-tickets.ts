@@ -1,7 +1,12 @@
 /**
- * Control Center support ticket isolation helpers (product + country scopes).
- * Authorization is derived from roles / allowedMarketsForRoles — never from client headers alone.
+ * Control Center support ticket isolation helpers (product + country + optional org/tenant scopes).
+ * Authorization is derived from roles / structured assignments — never from client headers alone.
+ *
+ * R-10 ownership: prefer `AuthUser.roleAssignments` (from Passport `kx_role_assignments` via the guard).
+ * When absent, treat org/tenant as unrestricted — same outcome as `resolveRoleAssignments` on flat
+ * `kx_roles` (synthesized seats carry empty organization/tenant lists). Kept Nest-free so unit tests stay pure.
  */
+import type { AuthRoleAssignment, AuthUser } from '../common/auth';
 import { allowedMarketsForRoles } from './control-center-p12';
 
 export const TICKET_PRODUCT_SCOPES = ['marketplace', 'business', 'global'] as const;
@@ -10,6 +15,16 @@ export type TicketProductScope = (typeof TICKET_PRODUCT_SCOPES)[number];
 export type TicketScope = {
   productScopes: TicketProductScope[];
   markets: string[];
+  /**
+   * R-10: when non-empty, the seat is organization-restricted (list/assert filter).
+   * Empty / omitted ⇒ unrestricted (legacy flat roles and assignments without org lists).
+   */
+  organizationIds?: string[];
+  /**
+   * R-10: when non-empty, the seat is tenant-restricted.
+   * Empty / omitted ⇒ unrestricted.
+   */
+  tenantIds?: string[];
 };
 
 /**
@@ -47,35 +62,116 @@ export function ticketProductScopesForRoles(roles: readonly string[]): TicketPro
   return [...out];
 }
 
+type TicketScopePrincipal =
+  | readonly string[]
+  | Pick<AuthUser, 'roles' | 'roleAssignments'>
+  | { roles: readonly string[]; roleAssignments?: readonly AuthRoleAssignment[] | null };
+
+function rolesOf(principal: TicketScopePrincipal): readonly string[] {
+  return Array.isArray(principal) ? principal : principal.roles;
+}
+
+/**
+ * Structured assignments for ownership, or empty (legacy / resolveRoleAssignments flat fallback).
+ */
+function assignmentsOf(principal: TicketScopePrincipal): readonly AuthRoleAssignment[] {
+  if (Array.isArray(principal)) return [];
+  return principal.roleAssignments?.length ? principal.roleAssignments : [];
+}
+
+/**
+ * Collect org/tenant ownership from structured assignments.
+ * - Any effective assignment without an org (or with `*`) ⇒ org unrestricted (empty list).
+ * - Same for tenants.
+ * Empty input (legacy flat roles / resolveRoleAssignments fallback) ⇒ unrestricted.
+ */
+export function ownershipIdsFromAssignments(assignments: readonly AuthRoleAssignment[]): {
+  organizationIds: string[];
+  tenantIds: string[];
+} {
+  if (!assignments.length) {
+    return { organizationIds: [], tenantIds: [] };
+  }
+  let orgUnrestricted = false;
+  let tenantUnrestricted = false;
+  const orgs = new Set<string>();
+  const tenants = new Set<string>();
+  for (const a of assignments) {
+    const status = a.status ?? 'ACTIVE';
+    if (status !== 'ACTIVE') continue;
+    if (!a.organizations?.length || a.organizations.some((x) => x === '*')) {
+      orgUnrestricted = true;
+    } else {
+      for (const o of a.organizations) {
+        const id = String(o).trim();
+        if (id) orgs.add(id);
+      }
+    }
+    if (!a.tenants?.length || a.tenants.some((x) => x === '*')) {
+      tenantUnrestricted = true;
+    } else {
+      for (const t of a.tenants) {
+        const id = String(t).trim();
+        if (id) tenants.add(id);
+      }
+    }
+  }
+  return {
+    organizationIds: orgUnrestricted ? [] : [...orgs],
+    tenantIds: tenantUnrestricted ? [] : [...tenants],
+  };
+}
+
+/**
+ * Build ticket scope from flat roles (legacy) or AuthUser with optional structured assignments.
+ * `ticketScopeFor(roles)` and `ticketScopeFor(authUser)` are both supported.
+ */
 export function ticketScopeFor(
-  roles: readonly string[],
+  principal: TicketScopePrincipal,
   env: NodeJS.ProcessEnv = process.env,
 ): TicketScope {
+  const roles = rolesOf(principal);
+  const ownership = ownershipIdsFromAssignments(assignmentsOf(principal));
   return {
     productScopes: ticketProductScopesForRoles(roles),
     markets: allowedMarketsForRoles(roles, env),
+    ...(ownership.organizationIds.length ? { organizationIds: ownership.organizationIds } : {}),
+    ...(ownership.tenantIds.length ? { tenantIds: ownership.tenantIds } : {}),
   };
 }
 
 /** Prisma `where` fragment for ticket list/count — always applied server-side. */
-export function ticketScopeWhere(scope: TicketScope): {
-  productScope: { in: TicketProductScope[] };
-  market: { in: string[] };
-} {
-  return {
+export function ticketScopeWhere(scope: TicketScope): Record<string, unknown> {
+  const where: Record<string, unknown> = {
     productScope: { in: scope.productScopes.length ? scope.productScopes : (['__none__'] as unknown as TicketProductScope[]) },
     market: { in: scope.markets.length ? scope.markets : ['__none__'] },
   };
+  if (scope.organizationIds?.length) {
+    where.organizationId = { in: scope.organizationIds };
+  }
+  if (scope.tenantIds?.length) {
+    where.tenantId = { in: scope.tenantIds };
+  }
+  return where;
 }
 
 export function assertTicketInScope(
   scope: TicketScope,
-  row: { productScope: string; market: string },
+  row: { productScope: string; market: string; organizationId?: string | null; tenantId?: string | null },
 ): boolean {
-  return (
-    scope.productScopes.includes(row.productScope as TicketProductScope) &&
-    scope.markets.includes(row.market.toUpperCase())
-  );
+  if (
+    !scope.productScopes.includes(row.productScope as TicketProductScope) ||
+    !scope.markets.includes(row.market.toUpperCase())
+  ) {
+    return false;
+  }
+  if (scope.organizationIds?.length) {
+    if (!row.organizationId || !scope.organizationIds.includes(row.organizationId)) return false;
+  }
+  if (scope.tenantIds?.length) {
+    if (!row.tenantId || !scope.tenantIds.includes(row.tenantId)) return false;
+  }
+  return true;
 }
 
 export function parseTicketProductScope(

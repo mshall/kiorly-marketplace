@@ -107,3 +107,159 @@ describe('Control Center support tickets: product + country isolation', () => {
     expect(await count(['platform_owner'])).toBe(5);
   });
 });
+
+/**
+ * R-10: organization / tenant ownership on support tickets.
+ * Structured kx_role_assignments with organizations/tenants restrict list + assert;
+ * create refuses unknown MasterOrganization / Provider.tenantId; legacy flat roles stay product+country only.
+ */
+describe('Control Center support tickets: R-10 org/tenant ownership', () => {
+  let c: TestCtx;
+  const prevMarkets = process.env.CONTROL_CENTER_MARKETS;
+  const B = '/api/v1/admin/internal/control-center/support-tickets';
+
+  const tok = async (o: {
+    roles: string[];
+    sub?: string;
+    assignments?: Array<Record<string, unknown>>;
+  }) => ({
+    Authorization: `Bearer ${await c.token({
+      sub: o.sub ?? `cc_r10_${o.roles.join('_')}`,
+      roles: o.roles,
+      claims: o.assignments?.length ? { kx_role_assignments: o.assignments } : undefined,
+    })}`,
+  });
+
+  beforeAll(async () => {
+    process.env.CONTROL_CENTER_MARKETS = 'EG,SA';
+    c = await createCtx();
+  });
+  afterAll(async () => {
+    if (prevMarkets === undefined) delete process.env.CONTROL_CENTER_MARKETS;
+    else process.env.CONTROL_CENTER_MARKETS = prevMarkets;
+    await c.close();
+  });
+  beforeEach(async () => {
+    await c.reset();
+    await c.prisma.masterOrganization.create({
+      data: {
+        id: 'org_a',
+        legalName: 'Synthetic Org A',
+        legalNameAr: 'منظمة أ',
+        registrationAuthority: 'SYN',
+        registrationNumber: 'R-ORG-A',
+        status: 'VERIFIED',
+        createdBy: 'seed',
+      },
+    });
+    await c.prisma.masterOrganization.create({
+      data: {
+        id: 'org_b',
+        legalName: 'Synthetic Org B',
+        legalNameAr: 'منظمة ب',
+        registrationAuthority: 'SYN',
+        registrationNumber: 'R-ORG-B',
+        status: 'VERIFIED',
+        createdBy: 'seed',
+      },
+    });
+    await c.prisma.provider.create({
+      data: {
+        id: 'lst_tn_a',
+        clinicId: 'cl_a',
+        clinicianId: 'dr_a',
+        tenantId: 'tn_a',
+        status: 'LIVE',
+        sourceVersion: '1',
+        raw: {},
+        subSpecialties: [],
+        languages: [],
+        searchText: 'synthetic',
+      } as never,
+    });
+  });
+
+  it('org-restricted seat lists and asserts only its organization tickets', async () => {
+    const owner = await tok({ roles: ['platform_owner'], sub: 'cc_r10_owner' });
+    const a = await c.http().post(B).set(owner).send({
+      subject: 'Org A marketplace ticket',
+      productScope: 'marketplace',
+      market: 'EG',
+      organizationId: 'org_a',
+      ref: 'ref_org_a',
+    });
+    const b = await c.http().post(B).set(owner).send({
+      subject: 'Org B marketplace ticket',
+      productScope: 'marketplace',
+      market: 'EG',
+      organizationId: 'org_b',
+      ref: 'ref_org_b',
+    });
+    expect([a.status, b.status]).toEqual([201, 201]);
+
+    const restricted = await tok({
+      roles: ['support'],
+      sub: 'cc_r10_org_a',
+      assignments: [{
+        role: 'support',
+        productScope: 'marketplace',
+        countries: ['EG'],
+        verticals: ['*'],
+        organizations: ['org_a'],
+        status: 'ACTIVE',
+      }],
+    });
+    const list = await c.http().get(B).set(restricted);
+    expect(list.status).toBe(200);
+    const ids = (list.body as Array<{ id: string; organizationId: string }>).map((t) => t.id);
+    expect(ids).toEqual([a.body.id]);
+    expect(ids).not.toContain(b.body.id);
+
+    const deny = await c.http().patch(`${B}/${b.body.id}`).set(restricted).send({ status: 'RESOLVED' });
+    expect([deny.status, deny.body.code]).toEqual([404, 'TICKET_NOT_FOUND']);
+    const ok = await c.http().patch(`${B}/${a.body.id}`).set(restricted).send({ status: 'IN_PROGRESS' });
+    expect([ok.status, ok.body.status]).toEqual([200, 'IN_PROGRESS']);
+  });
+
+  it('create with unknown organizationId or tenantId fails; spoof strings are refused', async () => {
+    const mx = await tok({ roles: ['support'], sub: 'cc_r10_create' });
+    const unknownOrg = await c.http().post(B).set(mx).send({
+      subject: 'Spoofed org ticket',
+      productScope: 'marketplace',
+      organizationId: 'org_does_not_exist',
+    });
+    expect([unknownOrg.status, unknownOrg.body.code]).toEqual([400, 'ORG_UNKNOWN']);
+
+    const bz = await tok({ roles: ['kiorly_support'], sub: 'cc_r10_tn' });
+    const unknownTn = await c.http().post(B).set(bz).send({
+      subject: 'Spoofed tenant ticket',
+      productScope: 'business',
+      tenantId: 'tn_does_not_exist',
+    });
+    expect([unknownTn.status, unknownTn.body.code]).toEqual([400, 'TENANT_UNKNOWN']);
+
+    const known = await c.http().post(B).set(mx).send({
+      subject: 'Known org ticket ok',
+      productScope: 'marketplace',
+      organizationId: 'org_a',
+      ref: 'ref_known_org',
+    });
+    expect([known.status, known.body.organizationId]).toEqual([201, 'org_a']);
+  });
+
+  it('legacy flat roles stay product+country only (see tickets without matching org filter)', async () => {
+    const owner = await tok({ roles: ['platform_owner'], sub: 'cc_r10_owner2' });
+    const seeded = await c.http().post(B).set(owner).send({
+      subject: 'Org tagged marketplace ticket',
+      productScope: 'marketplace',
+      market: 'EG',
+      organizationId: 'org_b',
+      ref: 'ref_legacy_see',
+    });
+    expect(seeded.status).toBe(201);
+    const legacy = await tok({ roles: ['support'], sub: 'cc_r10_legacy' });
+    const list = await c.http().get(B).set(legacy);
+    expect(list.status).toBe(200);
+    expect((list.body as Array<{ id: string }>).map((t) => t.id)).toContain(seeded.body.id);
+  });
+});

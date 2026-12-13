@@ -101,6 +101,16 @@ export class JwtAuthGuard implements CanActivate {
       }
     }
     req.controlCenterElevation = { tokenRoles, jitGrantIds };
+    // R-06 / R-10: attach structured assignments when Passport emits kx_role_assignments (ticket org/tenant ownership).
+    const assignmentClaimPresent =
+      Array.isArray(payload.kx_role_assignments) && (payload.kx_role_assignments as unknown[]).length > 0;
+    const structuredAssignments = assignmentClaimPresent
+      ? resolveRoleAssignments({
+          kxRoles: roles,
+          kxRoleAssignments: payload.kx_role_assignments,
+          deploymentMarkets: deploymentSupportedMarkets(),
+        })
+      : undefined;
     const user: AuthUser = {
       sub: String(payload.sub),
       roles,
@@ -113,6 +123,7 @@ export class JwtAuthGuard implements CanActivate {
       clientId: (payload.azp as string | undefined) ?? (payload.client_id as string | undefined),
       ...mfaClaims(payload),
       authTime: typeof payload.auth_time === 'number' ? payload.auth_time : undefined,
+      ...(structuredAssignments?.length ? { roleAssignments: structuredAssignments } : {}),
     };
     if (user.sid) {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
@@ -136,14 +147,15 @@ export class JwtAuthGuard implements CanActivate {
     const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
       const deployment = deploymentSupportedMarkets();
-      const claimPresent = Array.isArray(payload.kx_role_assignments) && (payload.kx_role_assignments as unknown[]).length > 0;
+      const claimPresent = assignmentClaimPresent;
       const allowedMarkets = claimPresent
         ? allowedMarketsForAssignments(
-          resolveRoleAssignments({
-            kxRoles: roles,
-            kxRoleAssignments: payload.kx_role_assignments,
-            deploymentMarkets: deployment,
-          }),
+          structuredAssignments ??
+            resolveRoleAssignments({
+              kxRoles: roles,
+              kxRoleAssignments: payload.kx_role_assignments,
+              deploymentMarkets: deployment,
+            }),
           { deploymentMarkets: deployment },
         )
         : allowedMarketsForRoles(roles);

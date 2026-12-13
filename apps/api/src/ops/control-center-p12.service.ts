@@ -45,7 +45,7 @@ export class ControlCenterP12Service {
    * Status / productScope query params only narrow within that scope — never expand it.
    */
   async listTickets(u: AuthUser, status?: string, productScopeQ?: string) {
-    const scope = ticketScopeFor(u.roles);
+    const scope = ticketScopeFor(u);
     const where: Record<string, unknown> = { ...ticketScopeWhere(scope) };
     if (status && TICKET_STATUSES.has(status)) where.status = status;
     if (productScopeQ) {
@@ -73,7 +73,7 @@ export class ControlCenterP12Service {
 
   /** Open/in-progress count for approvals inbox — same scope as listTickets. */
   async countOpenTickets(u: AuthUser): Promise<number> {
-    const scope = ticketScopeFor(u.roles);
+    const scope = ticketScopeFor(u);
     return this.prisma.controlCenterSupportTicket.count({
       where: {
         ...ticketScopeWhere(scope),
@@ -84,7 +84,7 @@ export class ControlCenterP12Service {
 
   async createTicket(u: AuthUser, body: Record<string, unknown>) {
     assertControlCenterCapability('adminWrites');
-    const scope = ticketScopeFor(u.roles);
+    const scope = ticketScopeFor(u);
     if (!scope.productScopes.length) {
       throw forbidden('FORBIDDEN_PRODUCT_SCOPE', 'No support-ticket product scope for this principal', { allowed: [] });
     }
@@ -128,6 +128,37 @@ export class ControlCenterP12Service {
     if (tenantId && productScope !== 'business') {
       throw badRequest('TENANT_SCOPE', 'tenantId is only valid for business productScope tickets');
     }
+    // R-10: refuse spoofed ownership strings — must exist in MasterOrganization / Provider.tenantId registry.
+    if (organizationId) {
+      const org = await this.prisma.masterOrganization.findUnique({
+        where: { id: organizationId },
+        select: { id: true },
+      });
+      if (!org) {
+        throw badRequest('ORG_UNKNOWN', 'organizationId is not a known MasterOrganization', { organizationId });
+      }
+      if (scope.organizationIds?.length && !scope.organizationIds.includes(organizationId)) {
+        throw forbidden('FORBIDDEN_ORGANIZATION', 'Organization not allowed for this principal', {
+          organizationId,
+          allowed: scope.organizationIds,
+        });
+      }
+    }
+    if (tenantId) {
+      const listing = await this.prisma.provider.findFirst({
+        where: { tenantId },
+        select: { id: true },
+      });
+      if (!listing) {
+        throw badRequest('TENANT_UNKNOWN', 'tenantId is not a known Provider.tenantId', { tenantId });
+      }
+      if (scope.tenantIds?.length && !scope.tenantIds.includes(tenantId)) {
+        throw forbidden('FORBIDDEN_TENANT', 'Tenant not allowed for this principal', {
+          tenantId,
+          allowed: scope.tenantIds,
+        });
+      }
+    }
     const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);
     if (supportTicketFreeTextBlocked(subject, note)) {
       await this.audit(u, 'internal.support_ticket_free_text_blocked', null, {
@@ -166,13 +197,15 @@ export class ControlCenterP12Service {
 
   async patchTicket(u: AuthUser, id: string, body: Record<string, unknown>) {
     assertControlCenterCapability('adminWrites');
-    const scope = ticketScopeFor(u.roles);
+    const scope = ticketScopeFor(u);
     const row = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id } });
-    // Out-of-scope → 404 (do not leak existence across product/country boundaries).
+    // Out-of-scope → 404 (do not leak existence across product/country/org/tenant boundaries).
     if (!row || !assertTicketInScope(scope, row)) {
       await this.audit(u, 'internal.support_ticket_denied', id.slice(0, 64), {
         productScopes: scope.productScopes,
         markets: scope.markets,
+        organizationIds: scope.organizationIds ?? [],
+        tenantIds: scope.tenantIds ?? [],
       });
       throw notFound('TICKET_NOT_FOUND', 'Not found');
     }

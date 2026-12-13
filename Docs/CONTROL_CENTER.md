@@ -40,7 +40,7 @@ Multiple role assignments are evaluated as **atomic** (role + product + country 
 | Claim seam | optional Passport `kx_role_assignments` | Falls back to synthesizing one EG/`*` assignment per flat `kx_roles` entry |
 | JIT seam | `assignmentFromJitScope` | Maps #139 PAM scope `{product,market,vertical,orgId}` into an assignment |
 | Markets | `allowedMarketsForAssignments` (+ `allowedMarketsForAssignmentsEnv` on ops-public) | Product/vertical-bound; stacks with #157 resource ABAC |
-| Guard (R-06) | `jwt-auth.guard.ts` country ABAC | Prefers `allowedMarketsForAssignments(resolveRoleAssignments(...))` when claim present; else flat `allowedMarketsForRoles` |
+| Guard (R-06) | `jwt-auth.guard.ts` country ABAC | Prefers `allowedMarketsForAssignments(resolveRoleAssignments(...))` when claim present; else flat `allowedMarketsForRoles`; attaches `AuthUser.roleAssignments` for **R-10** ticket org/tenant ownership |
 | Tests | `scoped-role-assignments.unit.spec.ts`, `jwt-auth.guard.unit.spec.ts` | Founder §7.2 denial matrix + claim-preferred EG-only |
 
 Passport seat catalog (kiorly-account) defaults **EG only**; do not invent SA/AE seat assignments without founder. Cognito claim emission remains a separate Cognito-apply step.
@@ -103,7 +103,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 
 | Item | Evidence |
 |---|---|
-| Masked support tickets | Prisma `ControlCenterSupportTicket` (+ `productScope` / `organizationId` / `tenantId`); list/create/patch filter by role-derived product + country scope (`control-center-tickets.ts`); route class SHARED with row ABAC; free-text warnings; ops `/control-center/support` |
+| Masked support tickets | Prisma `ControlCenterSupportTicket` (+ `productScope` / `organizationId` / `tenantId`); list/create/patch filter by role-derived product + country scope (`control-center-tickets.ts`); **R-10** optional `organizationIds` / `tenantIds` from structured `kx_role_assignments` (non-empty ⇒ row ABAC); create validates `organizationId` → MasterOrganization / `tenantId` → Provider.tenantId (`ORG_UNKNOWN` / `TENANT_UNKNOWN`); legacy flat roles stay product+country only; route class SHARED; free-text warnings; ops `/control-center/support` |
 | JIT break-glass elevation → governed PAM | Prisma `ControlCenterJitGrant`; request → approve (second platform owner, step-up) → activate (grantee, step-up) → expire / revoke; workforce-verified, scoped (product/country/vertical/org), offboarding revokes. BUILT + FIXTURE_TESTED — see [`CONTROL_CENTER_JIT_PAM.md`](CONTROL_CENTER_JIT_PAM.md) (guard: admin principals only, ACTIVE + scoped, 15 s shared cache) |
 | Country ABAC shell | `CONTROL_CENTER_MARKETS` (default `EG`); `X-Kiorex-Market` / `X-Kiorly-Market` → `403 FORBIDDEN_COUNTRY`; `GET …/control-center/markets` |
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
