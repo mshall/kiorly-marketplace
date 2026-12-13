@@ -27,7 +27,7 @@
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
 - Enablement payload: `GET admin/internal/me` → `controlCenter` (`enabled`, `environments`, `excludes`).
 - **Effective access explainability (§35):** `GET admin/internal/me` → `effectivePermissions.explanation` attributes each workspace/dashboard/step-up to the granting role(s), and flags when `NX-CC-LEGACY-BROAD-WORKSPACE` is the only reason for cross-workspace access (no Cartesian product narrative).
-- Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`).
+- Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`) — classifies every OpenAPI `admin/*` + `identity/*` path, fails on SPA/API `OPS_PATH_WORKSPACE` drift, and writes machine-readable [`Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json`](CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json). Live Nest controller metadata is covered by `apps/api/test/admin-route-classification.int.spec.ts` (GENERATED from `ModulesContainer`, not a hand list).
 
 ## Assignment-scoped authorization (P0 §7.1–7.2) — BUILT / FIXTURE_TESTED
 
