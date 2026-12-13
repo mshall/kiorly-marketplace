@@ -21,8 +21,9 @@ import { mfaClaims } from './mfa-claims';
 import { PrivilegedUse, PrivilegedUseLedger, elevatingRolesOf, mayCarryElevation, privilegedUseOf, requiresBreakGlassStepUp } from './break-glass';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled,
-  isControlCenterKillSwitchPath, jitActiveGrantQuery, resolveActiveJitRoles, shouldEnforceCountryScope,
+  allowedMarketsForAssignments, allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders,
+  controlCenterEnabled, deploymentSupportedMarkets, isControlCenterKillSwitchPath, jitActiveGrantQuery,
+  resolveActiveJitRoles, resolveRoleAssignments, shouldEnforceCountryScope,
 } from '../ops/ops-public';
 
 const isInternalRoleName = (role: string): boolean => !!internalRole(role);
@@ -119,7 +120,10 @@ export class JwtAuthGuard implements CanActivate {
     }
     req.user = user;
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
-    // Country ABAC: deployment-supported markets ≠ seat authorization (allowedMarketsForRoles).
+    // Country ABAC: deployment-supported markets ≠ seat authorization.
+    // R-06: when Passport emits `kx_role_assignments`, prefer assignment-scoped markets
+    // (`allowedMarketsForAssignments`) over the flat `allowedMarketsForRoles` union — never a
+    // product×country Cartesian expansion beyond the seat tuples. Absent claim ⇒ legacy flat path.
     // Conflicting legacy/new headers fail closed. Client headers never expand authority.
     // Administrative surfaces always evaluate country (missing header ⇒ EG); patient traffic only when a header is sent.
     if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
@@ -131,11 +135,23 @@ export class JwtAuthGuard implements CanActivate {
     }
     const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
-      const check = assertMarketAllowed(allowedMarketsForRoles(roles), typeof marketHdr === 'string' ? marketHdr : undefined);
+      const deployment = deploymentSupportedMarkets();
+      const claimPresent = Array.isArray(payload.kx_role_assignments) && (payload.kx_role_assignments as unknown[]).length > 0;
+      const allowedMarkets = claimPresent
+        ? allowedMarketsForAssignments(
+          resolveRoleAssignments({
+            kxRoles: roles,
+            kxRoleAssignments: payload.kx_role_assignments,
+            deploymentMarkets: deployment,
+          }),
+          { deploymentMarkets: deployment },
+        )
+        : allowedMarketsForRoles(roles);
+      const check = assertMarketAllowed(allowedMarkets, typeof marketHdr === 'string' ? marketHdr : undefined);
       if (!check.ok) {
         await auditAuthDenial(this.prisma, {
           actor: user.sub, code: 'FORBIDDEN_COUNTRY', roles,
-          detail: { market: check.market, allowed: check.allowed },
+          detail: { market: check.market, allowed: check.allowed, viaAssignments: claimPresent },
         });
         throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', {
           market: check.market,

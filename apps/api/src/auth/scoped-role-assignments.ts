@@ -6,11 +6,13 @@
  * evaluated as an atomic tuple — a request is allowed only when ONE assignment
  * simultaneously satisfies every dimension present in the request context.
  *
- * Integration seam (do not edit jwt-auth.guard.ts — Wave-1 #139/#141):
+ * Integration seam (R-06 guard wiring):
  * - Passport may emit optional claim `kx_role_assignments` (structured).
  * - Until then, `assignmentsFromLegacyRoles` synthesizes one assignment per
  *   flat `kx_roles` entry (EG + unrestricted vertical within the role's product).
- * - Guards/services call `evaluateAssignmentAccess` / `marketsForProductVertical`
+ * - `jwt-auth.guard` prefers `allowedMarketsForAssignments(resolveRoleAssignments(...))`
+ *   when the claim is present; otherwise keeps flat `allowedMarketsForRoles`.
+ * - Guards/services also call `evaluateAssignmentAccess` / `marketsForProductVertical`
  *   via auth-public (and ops-public re-exports for market helpers).
  * - Stacks with #138 (country always), #157 (resource ABAC filters), #139 (JIT
  *   scopes already carry product/market/vertical — map via `assignmentFromJitScope`).
