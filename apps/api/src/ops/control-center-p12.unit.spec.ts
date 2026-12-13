@@ -1,13 +1,16 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   allowedMarketsForRoles,
+  assertJitSecondPerson,
   assertMarketAllowed,
+  assertNotSelfJitGrant,
   conflictingMarketHeaders,
   deploymentSupportedMarkets,
   planJitRoles,
   shouldEnforceCountryScope,
   simulateCommercial,
 } from './control-center-p12';
+import { isControlCenterBreakGlass } from './control-center-migration';
 
 describe('Control Center P1/P2 helpers', () => {
   it('country ABAC: deployment env ≠ seat authorization (ops stays EG-only)', () => {
@@ -40,6 +43,26 @@ describe('Control Center P1/P2 helpers', () => {
     expect(planJitRoles(['ops_admin'])).toEqual({ roles: ['ops_admin'] });
     expect(planJitRoles(['patient'])).toHaveProperty('invalid');
     expect(planJitRoles([])).toHaveProperty('invalid');
+  });
+
+  it('JIT self-grant and second-person approval denials', () => {
+    expect(assertNotSelfJitGrant('a', 'a').ok).toBe(false);
+    expect(assertNotSelfJitGrant('a', 'b').ok).toBe(true);
+    expect(assertJitSecondPerson('grantee', 'maker', 'grantee').ok).toBe(false);
+    expect(assertJitSecondPerson('maker', 'maker', 'grantee').ok).toBe(false);
+    expect(assertJitSecondPerson('approver', 'maker', 'grantee').ok).toBe(true);
+  });
+
+  it('JIT grant path: only break-glass may grant, and never to self', () => {
+    // Mirrors ControlCenterP12Service.grantJit without Nest/Prisma (permission helpers stay real).
+    const owner = { sub: 'owner_1', roles: ['platform_owner'] };
+    const support = { sub: 'agent_1', roles: ['support'] };
+    expect(isControlCenterBreakGlass(owner.roles)).toBe(true);
+    expect(isControlCenterBreakGlass(support.roles)).toBe(false);
+    expect(assertNotSelfJitGrant(owner.sub, owner.sub).ok).toBe(false);
+    expect(assertNotSelfJitGrant(owner.sub, 'agent_2').ok).toBe(true);
+    // Non-break-glass never reaches self-check in production (FORBIDDEN first); both denials still hold.
+    expect(assertNotSelfJitGrant(support.sub, support.sub).ok).toBe(false);
   });
 
   it('commercial simulation never claims live money', () => {

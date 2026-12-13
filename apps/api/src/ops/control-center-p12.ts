@@ -88,6 +88,38 @@ export function planJitRoles(requested: readonly string[]): { roles: string[] } 
   return { roles };
 }
 
+/**
+ * JIT self-grant denial (OWASP A01 broken access control).
+ * Break-glass holders may elevate someone else; nobody may JIT-elevate their own sub.
+ */
+export function assertNotSelfJitGrant(
+  actorSub: string,
+  granteeSub: string,
+): { ok: true } | { ok: false; code: 'SELF_JIT'; message: string } {
+  if (granteeSub === actorSub) {
+    return { ok: false, code: 'SELF_JIT', message: 'You cannot JIT-elevate yourself' };
+  }
+  return { ok: true };
+}
+
+/**
+ * Maker-checker for JIT approval / second-person activation (OWASP A01).
+ * Approver must be neither the requester nor the grantee — pins self-approval denial for PAM and grant paths.
+ */
+export function assertJitSecondPerson(
+  actorSub: string,
+  makerSub: string,
+  granteeSub: string,
+): { ok: true } | { ok: false; code: 'SELF_APPROVAL' | 'SECOND_PERSON_REQUIRED'; message: string } {
+  if (actorSub === granteeSub) {
+    return { ok: false, code: 'SELF_APPROVAL', message: 'You cannot approve your own elevation' };
+  }
+  if (actorSub === makerSub) {
+    return { ok: false, code: 'SECOND_PERSON_REQUIRED', message: 'A different person must approve this request' };
+  }
+  return { ok: true };
+}
+
 /** Dry-run commercial impact — never writes; labels are SIMULATED only. */
 export function simulateCommercial(input: {
   currentMrrMinor?: number;

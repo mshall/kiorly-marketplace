@@ -49,6 +49,13 @@ describe('admin route classification (fail closed)', () => {
   it('returns null for unclassified admin prefixes (fail closed)', () => {
     expect(classifyAdminRoute('admin/totally-unknown-surface-xyz')).toBeNull();
     expect(isAdministrativeSurface('admin/totally-unknown-surface-xyz')).toBe(true);
+    expect(classifyAdminRoute('admin/undocumented-export-tool')).toBeNull();
+    expect(classifyAdminRoute('identity/undocumented-steward-tool')).toBeNull();
+  });
+
+  it('keeps Control Center search under Global admin classification', () => {
+    expect(classifyAdminRoute('admin/internal/control-center/search')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('admin/internal/control-center')?.class).toBe('GLOBAL');
   });
 
   it('missing route key denies administrative HTTP paths only', () => {
@@ -74,5 +81,7 @@ describe('legacy broad workspace exception', () => {
     expect(canAccessWorkspace(['ops_admin'], 'business', env)).toBe(false);
     expect(canAccessWorkspace(['ops_admin'], 'marketplace', env)).toBe(true);
     expect(canAccessWorkspace(['finance'], 'global', env)).toBe(true); // finance productScope is global
+    expect(canAccessWorkspace(['support'], 'global', env)).toBe(false);
+    expect(canAccessWorkspace(['growth_admin'], 'business', env)).toBe(false);
   });
 });
