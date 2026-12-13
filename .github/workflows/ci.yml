@@ -3,6 +3,12 @@ on:
   push: { branches: [main] }
   pull_request:
 
+# One active CI run per PR (or per main tip). Newer pushes cancel superseded
+# queued/in-progress runs so tip CI is not starved behind depth/* / closed-PR leftovers.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   secrets:
     runs-on: ubuntu-latest
