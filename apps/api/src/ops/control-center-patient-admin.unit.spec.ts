@@ -91,11 +91,15 @@ describe('Control Center patient account admin (masking + authz)', () => {
     expect(blob).not.toMatch(/diagnos|prescription|chart|encounter|clinicalNote/i);
   });
 
-  it('denies unauthorized roles', () => {
+  it('allows marketplace support / ops / break-glass; denies Business-only seats', () => {
     expect(canAccessPatientAccountAdmin(['support'])).toBe(true);
     expect(canAccessPatientAccountAdmin(['ops_admin'])).toBe(true);
-    expect(canAccessPatientAccountAdmin(['kiorly_support'])).toBe(true);
+    expect(canAccessPatientAccountAdmin(['marketplace_super_admin'])).toBe(true);
     expect(canAccessPatientAccountAdmin(['platform_owner'])).toBe(true);
+    expect(canAccessPatientAccountAdmin(['super_admin'])).toBe(true);
+    // Business family — marketplace patient-account surface stays isolated (needs_product_api)
+    expect(canAccessPatientAccountAdmin(['kiorly_support'])).toBe(false);
+    expect(canAccessPatientAccountAdmin(['business_super_admin'])).toBe(false);
     expect(canAccessPatientAccountAdmin(['marketing'])).toBe(false);
     expect(canAccessPatientAccountAdmin(['finance'])).toBe(false);
     expect(canAccessPatientAccountAdmin(['hr'])).toBe(false);

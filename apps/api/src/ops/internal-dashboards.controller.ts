@@ -18,6 +18,8 @@ const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their a
  * as a Kiorly role the guard decides it by its CC_SUPPORT allow-list.
  */
 const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin', 'kiorly_support'];
+/** Marketplace patient-account admin — excludes Business seats (business_super_admin / kiorly_support). */
+const PATIENT_ACCOUNT_ADMIN = ['platform_owner', 'super_admin', 'marketplace_super_admin', 'support', 'ops_admin'] as const;
 
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -69,7 +71,7 @@ private readonly patientAdmin: ControlCenterPatientAdminService,
   @Roles(...SUPER_ADMIN_ROLES, 'support') @Get('support/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited' })
   lookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.svc.lookup(u, ref); }
 
-@Roles(...SUPPORT) @Get('control-center/patient-accounts/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2 C: governed masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; audited' })
+  @Roles(...PATIENT_ACCOUNT_ADMIN) @Get('control-center/patient-accounts/lookup') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited' })
   patientAccountLookup(@CurrentUser() u: AuthUser, @Query('ref') ref: string) { return this.patientAdmin.lookup(u, ref); }
   @Roles(...ANY_INTERNAL) @Get('control-center/admin-search') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited' })
   adminSearch(@CurrentUser() u: AuthUser, @Query('q') q: string, @Query('category') category?: string) {

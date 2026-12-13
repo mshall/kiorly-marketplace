@@ -3,10 +3,14 @@
  * Masked by default; no clinical 360; no unrestricted PHI. Pure functions for unit tests.
  */
 
-/** Roles that may open patient-account admin (mirrors support lookup + ops). */
+/**
+ * Marketplace patient-account admin only (Wave 2 C).
+ * Business seats (`kiorly_support`, `business_super_admin`) are excluded — Business patient admin is needs_product_api.
+ * Break-glass: platform_owner / legacy super_admin.
+ */
 export const PATIENT_ACCOUNT_ADMIN_ROLES = [
-  'platform_owner', 'super_admin', 'marketplace_super_admin', 'business_super_admin',
-  'support', 'ops_admin', 'kiorly_support',
+  'platform_owner', 'super_admin', 'marketplace_super_admin',
+  'support', 'ops_admin',
 ] as const;
 
 export function canAccessPatientAccountAdmin(roles: readonly string[]): boolean {

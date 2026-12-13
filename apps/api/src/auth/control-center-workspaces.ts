@@ -25,8 +25,11 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/internal/staff', 'global'],
   ['admin/internal/access-reviews', 'global'],
   ['admin/internal/legal', 'global'],
+  // Longer prefix wins over admin/internal/control-center (global): marketplace patient accounts stay Marketplace-scoped.
+  ['admin/internal/control-center/patient-accounts', 'marketplace'],
   ['admin/internal/control-center', 'global'],
   // Identity steward surfaces only — patient/self identity routes are PUBLIC (admin-route-classification).
+
   ['identity/governance', 'global'],
   ['identity/migration', 'global'],
   ['identity/ops', 'global'],
@@ -146,7 +149,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/control-center/search', 'global'],
   ['/control-center/permissions', 'global'],
   ['/control-center/support', 'global'],
-  ['/control-center/patient-accounts', 'global'],
+  ['/control-center/patient-accounts', 'marketplace'],
   ['/control-center/jit', 'global'],
   ['/control-center/content', 'global'],
   ['/control-center/commercial', 'global'],

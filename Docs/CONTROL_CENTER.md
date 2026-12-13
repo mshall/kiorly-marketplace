@@ -357,8 +357,9 @@ Governed expansion of masked support lookup — **no clinical 360**, **no unrest
 | API | `GET admin/internal/control-center/patient-accounts/lookup?ref=` — booking (`kx_bk_`), pharmacy order (`kx_ph_`), payment (`pay_`) or opaque `PatientProfile.id`; rejects phone/email/name/national id |
 | Masking | Status, contact presence + masked phone/email, restriction summaries (kind/status/id only), recovery flags, booking/order ref summaries, support-ticket refs; `masked: true`, `clinical: false` |
 | Suspension / restore | Documented `needs_domain_api` — case-based reliability conduct / appeal-decision remains the domain path; no direct CC suspend/restore write |
-| Ops UI | `/control-center/patient-accounts` (EN+AR); roles: support / ops_admin / supers / kiorly_support |
-| Tests | `apps/api/src/ops/control-center-patient-admin.unit.spec.ts` (masking + unauthorized denial) |
+| Ops UI | `/control-center/patient-accounts` (EN+AR); **Marketplace workspace** |
+| Authz | `support`, `ops_admin`, `marketplace_super_admin`, `platform_owner` / legacy `super_admin` (break-glass). **Not** `kiorly_support` / `business_super_admin` — Business patient admin is `needs_product_api` |
+| Tests | `apps/api/src/ops/control-center-patient-admin.unit.spec.ts` (masking + unauthorized / Business denial) |
 
 Audit action: `internal.patient_account_lookup`.
 
@@ -373,3 +374,4 @@ Audit action: `internal.patient_account_lookup`.
 - Project measured SaaS MRR/ARR into Control Center only when a product billing read API exists (keep unavailable until then).
 - OpenAPI regenerate for `audit-events` when the next full `openapi:export` lands (sibling PRs defer the same way).
 - Dedicated patient-account suspend/restore domain API (today: `needs_domain_api`).
+- Business-scoped patient account admin for `kiorly_support` / Business workspace (`needs_product_api`).
