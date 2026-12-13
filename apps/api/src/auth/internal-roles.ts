@@ -70,7 +70,10 @@ const p = (path: string, pending = false): AllowRoute => ({ m: 'POST', path, ...
 const patch = (path: string, pending = false): AllowRoute => ({ m: 'PATCH', path, ...(pending ? { pending } : {}) });
 
 /** Every internal role may read who it is and open the dashboards the service grants it. */
-const BASE: readonly AllowRoute[] = [g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key')];
+const BASE: readonly AllowRoute[] = [
+  g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
+  g('admin/internal/control-center/executive'), g('admin/internal/control-center/markets'),
+];
 
 /** SEO settings (src/seo-settings, agreed with the SEO work on 3 Dec 2026): per-surface access is checked in that service (kiorex-marketplace: marketing; kiorly-site: kiorly_marketing; robots and redirects maker-checker). */
 const SEO_SETTINGS: readonly AllowRoute[] = [
