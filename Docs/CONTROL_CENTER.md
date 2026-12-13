@@ -426,6 +426,7 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 | JIT self-grant / self-approval / legacy broad scrub | `CC-SEC-J*` | `SELF_JIT`, second-person approval, no clinical/`platform_owner` mint; legacy `ops_admin`/`finance`/`support`/`growth_admin` → `ROLE_INVALID` (R-01×R-09) |
 | Missing MFA | `CC-SEC-M1` | Fresh step-up requires MFA acr/amr + recent `auth_time` |
 | Legacy broad kill | `CC-SEC-L1` | `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` |
+| Emergency gates at mutation boundaries | `CC-SUP-SEC-021`..`030` | elevation / financialMutations / adminWrites refuse the [gated routes](#gated-routes-built--fixture_tested-real-http-cases-local_e2e_tested) with `403 FEATURE_DISABLED`; end-exposure actions + commercial-simulate stay up; Scenario J booking unaffected; inventory pinned to live controllers (`control-center-emergency-gates.unit.spec.ts`, `test/control-center-emergency-gates.int.spec.ts`) |
 
 Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JIT helpers in `control-center-p12.ts` / service). No Gate D / live PSP.
 
