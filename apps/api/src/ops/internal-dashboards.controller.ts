@@ -120,6 +120,15 @@ private readonly patientAdmin: ControlCenterPatientAdminService,
   @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes)' })
   commercialSimulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.commercialSimulate(u, body); }
 
+  @Roles(...SUPER_ADMIN_ROLES, 'finance') @Post('control-center/commercial/apply') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D',
+  })
+  commercialApplyStub(@CurrentUser() u: AuthUser) {
+    return this.p12.commercialApplyStub(u);
+  }
+
   @Roles(...ANY_INTERNAL) @Get('control-center/markets') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2 shell: allowed markets for this principal (EG pilot default)' })
   markets(@CurrentUser() u: AuthUser) { return this.p12.marketsOf(u); }
 

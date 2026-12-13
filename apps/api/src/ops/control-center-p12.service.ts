@@ -298,6 +298,20 @@ export class ControlCenterP12Service {
   }
 
   /**
+   * R-13: gated stub for a future live commercial writer under `/control-center/commercial/*`.
+   * Proves FINANCIAL_MUTATIONS kill switch without inventing ledger writes or touching Gate D.
+   */
+  commercialApplyStub(u: AuthUser) {
+    this.assertFinancialMutationsAllowed();
+    void this.audit(u, 'internal.commercial_apply_stub', null, { applied: false, mode: 'gated-stub' });
+    return {
+      applied: false as const,
+      mode: 'gated-stub' as const,
+      reason: 'No live Control Center commercial writer yet — financialMutations gate exercised only',
+    };
+  }
+
+  /**
    * Unified Audit Center: list/search existing AuditLog rows that are Control Center-relevant.
    * Scoped by caller workspace + market; payloads are allow-list redacted (no PHI / clinical free text).
    */
