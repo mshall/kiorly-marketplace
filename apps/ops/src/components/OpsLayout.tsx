@@ -93,6 +93,8 @@ const NAV = [
   { to: "/control-center/patient-accounts", icon: Users, key: "ccPatientAccounts" },
   { to: "/control-center/jit", icon: ShieldCheck, key: "ccJit" },
   { to: "/control-center/content", icon: Globe2, key: "ccContent" },
+  { to: "/control-center/health", icon: HeartPulse, key: "ccHealth" },
+  { to: "/control-center/compliance", icon: ScrollText, key: "ccCompliance" },
   { to: "/control-center/commercial", icon: Banknote, key: "ccCommercial" },
   { to: "/control-center/audit", icon: ClipboardCheck, key: "ccAudit" },
   { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
@@ -107,8 +109,8 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Sys
   partnerLeads: "Growth", siteLeads: "Growth", kiorlyPlans: "Growth", referenceCatalogues: "Operate", labFacilities: "Operate", rxRelay: "Operate", imagingLinks: "Operate", labHolds: "Operate", seoSettings: "Growth", comms: "Operate", acquisition: "Growth", onboarding: "Growth", partnerOnboarding: "Growth", kiorlyMarkets: "Growth", kiorlyPrices: "Growth",
   staff: "People", accessReview: "People", supportLookup: "Operate",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
-  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCommercial: "Money",
-  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccContent: "Growth",
+  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccHealth: "Operate", ccCommercial: "Money",
+  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccAudit: "People",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
 

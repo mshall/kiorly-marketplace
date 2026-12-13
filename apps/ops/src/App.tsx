@@ -64,6 +64,8 @@ const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenter
 const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
+const ControlCenterHealthPage = lazy(() => import("@/pages/ControlCenterHealthPage"));
+const ControlCenterCompliancePage = lazy(() => import("@/pages/ControlCenterCompliancePage"));
 const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
 const ControlCenterAuditPage = lazy(() => import("@/pages/ControlCenterAuditPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
@@ -176,6 +178,8 @@ export function AppRoutes() {
           <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
+          <Route path="control-center/health" element={<ControlCenterHealthPage />} />
+          <Route path="control-center/compliance" element={<ControlCenterCompliancePage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
           <Route path="control-center/audit" element={<ControlCenterAuditPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
