@@ -4,6 +4,8 @@ import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-va
 import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { ApiError } from '../common/errors';
+import { canAccessWorkspace } from '../auth/auth-public';
+import { RESOURCE_PRODUCT, resolveResourceMarkets } from '../ops/ops-public';
 import { PartnerEnrolmentService } from './partner-enrolment.service';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { VerificationUpdateService } from './verification-update.consumer';
@@ -59,9 +61,25 @@ export class PartnerConnectionPublicController {
 @Controller('admin/onboarding/partners')
 export class PartnerOnboardingController {
   constructor(private readonly svc: PartnerOnboardingService) {}
-  @Get() @ApiOperation({ summary: 'OP: connection requests (queue)' }) @ApiOkResponse({ type: PartnerConnectionRowDto, isArray: true }) list(@Query('status') status?: string, @Query('kind') kind?: string) { return this.svc.list({ status, kind }); }
+  @Get() @ApiOperation({ summary: 'OP: connection requests (queue; market-scoped to caller allowedMarkets)' }) @ApiOkResponse({ type: PartnerConnectionRowDto, isArray: true })
+  list(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('kind') kind?: string,
+    @Query('market') market?: string,
+  ) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) return [];
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    return this.svc.list({ status, kind, markets });
+  }
   @Post('enterprise-policy') @HttpCode(200) @ApiOperation({ summary: 'OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true, description: 'Advisory policy from @kiorly/engines providerOnboarding (decisionRequired; never activates anything)' } }) enterprisePolicy(@Body() b: EnterprisePolicyBody) { return this.svc.enterprisePolicyAdvice({ verticals: b.verticals as any, organizationType: b.organizationType, operatingMode: b.operatingMode }); }
-  @Get(':id') @ApiOperation({ summary: 'OP: one connection request with its computed steps and go-live blockers' }) @ApiOkResponse({ type: PartnerConnectionDto }) get(@Param('id') id: string) { return this.svc.get(id); }
+  @Get(':id') @ApiOperation({ summary: 'OP: one connection request with its computed steps and go-live blockers' }) @ApiOkResponse({ type: PartnerConnectionDto })
+  get(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) {
+      return this.svc.get(id, []);
+    }
+    return this.svc.get(id, resolveResourceMarkets({ roles: u.roles }));
+  }
   @Get(':id/audit') @ApiOperation({ summary: 'OP: audit trail of the request' }) @ApiOkResponse({ type: PartnerAuditLineDto, isArray: true }) audit(@Param('id') id: string) { return this.svc.auditTrail(id); }
   @Post(':id/run-checks') @HttpCode(200) @ApiOperation({ summary: 'OP: run the automatic checks now' }) @ApiOkResponse({ type: PartnerConnectionDto }) run(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.runChecks(u.sub, id); }
   @Post(':id/steps/review_documents') @HttpCode(200) @ApiOperation({ summary: 'OP: mark the documents reviewed' }) @ApiOkResponse({ type: PartnerConnectionDto }) docs(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PartnerNoteBody) { return this.svc.reviewDocuments(u.sub, id, b.note); }

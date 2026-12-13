@@ -943,12 +943,38 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   // ───────────── ops (KXM-OP-02/06) ─────────────
 
-  async opsList(q: { status?: string; clinicId?: string; sub?: string; take?: number }) {
-    return this.prisma.bookingIntent.findMany({ where: { ...(q.status ? { status: q.status } : {}), ...(q.clinicId ? { clinicId: q.clinicId } : {}), ...(q.sub ? { sub: q.sub } : {}) }, orderBy: { createdAt: 'desc' }, take: Math.min(q.take ?? 50, 200), select: { id: true, status: true, clinicId: true, providerId: true, startsAt: true, depositStatus: true, callState: true, failureCode: true, createdAt: true, updatedAt: true } });
+  /**
+   * Ops booking list. Market scope is mandatory (Control Center resource ABAC):
+   * BookingIntent has no market column — ownership is resolved via Provider.market (server-side).
+   * Empty `markets` ⇒ no rows (fail closed).
+   */
+  async opsList(q: { status?: string; clinicId?: string; sub?: string; take?: number; markets?: string[] }) {
+    const markets = q.markets ?? [];
+    if (!markets.length) return [];
+    const providers = await this.prisma.provider.findMany({ where: { market: { in: markets } }, select: { id: true }, take: 50_000 });
+    const providerIds = providers.map((p) => p.id);
+    if (!providerIds.length) return [];
+    return this.prisma.bookingIntent.findMany({
+      where: {
+        providerId: { in: providerIds },
+        ...(q.status ? { status: q.status } : {}),
+        ...(q.clinicId ? { clinicId: q.clinicId } : {}),
+        ...(q.sub ? { sub: q.sub } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(q.take ?? 50, 200),
+      select: { id: true, status: true, clinicId: true, providerId: true, startsAt: true, depositStatus: true, callState: true, failureCode: true, createdAt: true, updatedAt: true },
+    });
   }
-  async opsTimeline(id: string) {
+  async opsTimeline(id: string, markets?: string[]) {
     const b = await this.prisma.bookingIntent.findUnique({ where: { id } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
+    // Resource ABAC: resolve country from provider row, not client headers.
+    if (markets) {
+      if (!markets.length) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
+      const prov = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } });
+      if (!prov || !markets.includes(prov.market.toUpperCase())) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
+    }
     const [events, payments, messages, webhooks, outbox] = await Promise.all([
       this.prisma.bookingEvent.findMany({ where: { bookingId: id }, orderBy: { createdAt: 'asc' } }),
       this.prisma.paymentIntent.findMany({ where: { bookingId: id }, include: { refunds: true } }),
@@ -958,21 +984,35 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     ]);
     return { booking: { ...b, patientSnapshot: undefined }, events, payments, messages: messages.map((m) => ({ id: m.id, channel: m.channel, status: m.status, templateId: m.templateId, scheduledFor: m.scheduledFor })), webhooks: webhooks.map((w) => ({ eventId: w.eventId, type: w.type, status: w.status, at: w.receivedAt })), outbox: outbox.map((o) => ({ id: o.id, type: o.type, status: o.status, attempts: o.attempts })) };
   }
-  async liquidity(days = 30) {
+  /** Liquidity aggregate — always market-scoped when `markets` is provided (empty ⇒ zeros). */
+  async liquidity(days = 30, markets?: string[]) {
     const since = new Date(Date.now() - days * 86400_000);
+    const marketFilter = markets ? { market: { in: markets.length ? markets : ['__none__'] } } : {};
+    const scopedProviders = markets
+      ? await this.prisma.provider.findMany({ where: marketFilter, select: { id: true }, take: 50_000 })
+      : null;
+    const providerIds = scopedProviders?.map((p) => p.id) ?? null;
+    const bookingMarketWhere = providerIds
+      ? { providerId: { in: providerIds.length ? providerIds : ['__none__'] } }
+      : {};
     const [listed, live, byStatus, searches, booked, attended, noShow] = await Promise.all([
-      this.prisma.provider.count(), this.prisma.provider.count({ where: { status: 'LIVE' } }),
-      this.prisma.bookingIntent.groupBy({ by: ['status'], _count: true, where: { createdAt: { gte: since } } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'results_viewed', createdAt: { gte: since } } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'booking_confirmed', createdAt: { gte: since } } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'visit_attended', createdAt: { gte: since } } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'no_show', createdAt: { gte: since } } }),
+      this.prisma.provider.count({ where: marketFilter }),
+      this.prisma.provider.count({ where: { status: 'LIVE', ...marketFilter } }),
+      this.prisma.bookingIntent.groupBy({ by: ['status'], _count: true, where: { createdAt: { gte: since }, ...bookingMarketWhere } }),
+      this.prisma.analyticsEvent.count({ where: { name: 'results_viewed', createdAt: { gte: since }, ...marketFilter } }),
+      this.prisma.analyticsEvent.count({ where: { name: 'booking_confirmed', createdAt: { gte: since }, ...marketFilter } }),
+      this.prisma.analyticsEvent.count({ where: { name: 'visit_attended', createdAt: { gte: since }, ...marketFilter } }),
+      this.prisma.analyticsEvent.count({ where: { name: 'no_show', createdAt: { gte: since }, ...marketFilter } }),
     ]);
-    const ev = await this.prisma.analyticsEvent.groupBy({ by: ['name', 'careType', 'serviceLocation'], _count: true, where: { createdAt: { gte: since }, name: { in: ['results_viewed', 'booking_confirmed', 'visit_attended', 'no_show', 'aborted_unsafe', 'home_visit_safety_alert'] } } });
+    const ev = await this.prisma.analyticsEvent.groupBy({ by: ['name', 'careType', 'serviceLocation'], _count: true, where: { createdAt: { gte: since }, name: { in: ['results_viewed', 'booking_confirmed', 'visit_attended', 'no_show', 'aborted_unsafe', 'home_visit_safety_alert'] }, ...marketFilter } });
     const byCareType = ev.map((e) => ({ name: e.name, careType: e.careType, serviceLocation: e.serviceLocation, count: e._count }));
     const homeEnabledByDistrict = await this.catalog.homeDistricts();
     const alerts = await this.prisma.safetyAlert.groupBy({ by: ['kind'], _count: true, where: { raisedAt: { gte: since } } });
-    const safetyAlerts = { total: alerts.reduce((s, a) => s + a._count, 0), byKind: Object.fromEntries(alerts.map((a) => [a.kind, a._count])), unsafeAborts: await this.prisma.bookingIntent.count({ where: { homeState: 'ABORTED_UNSAFE', abortedAt: { gte: since } } }) };
+    const safetyAlerts = {
+      total: alerts.reduce((s, a) => s + a._count, 0),
+      byKind: Object.fromEntries(alerts.map((a) => [a.kind, a._count])),
+      unsafeAborts: await this.prisma.bookingIntent.count({ where: { homeState: 'ABORTED_UNSAFE', abortedAt: { gte: since }, ...bookingMarketWhere } }),
+    };
     return { byCareType, homeEnabledByDistrict, safetyAlerts, windowDays: days, listedDoctors: listed, liveDoctors: live, bookingsByStatus: byStatus.map((s) => ({ status: s.status, count: s._count })), searchToBook: searches ? booked / searches : null, searches, confirmedBookings: booked, attended, noShow, noShowRate: attended + noShow ? noShow / (attended + noShow) : null, slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)' };
   }
 }

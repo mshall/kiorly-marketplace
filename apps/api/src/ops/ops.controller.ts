@@ -5,6 +5,7 @@ import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsOptional, IsString,
 import { FlagsService } from '../control-plane/control-plane-public';
 import { SafetyService } from '../homecare/homecare-public';
 import { AuthUser, CurrentUser, OpsOnly, StepUp } from '../common/auth';
+import { canAccessWorkspace } from '../auth/auth-public';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { EngagementService } from '../engagement/engagement-public';
@@ -16,6 +17,7 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { TrustService } from '../trust/trust-public';
+import { RESOURCE_PRODUCT, resolveResourceMarkets } from './control-center-resource-scope';
 
 class RefundBody { @IsString() paymentId!: string; @IsString() @MinLength(3) @MaxLength(300) reason!: string; @IsOptional() @IsInt() @Min(1) @Max(2_147_483_647) amountMinor?: number }
 class PaymentReviewBody { @IsString() reason!: string }
@@ -44,18 +46,41 @@ export class OpsController {
 
   @ApiOkResponse({ type: OpsProviderListDto })
 
-  @Get('providers') @ApiOperation({ summary: 'KXM-OP-01 provider directory' })
-  providers(@Query('status') status?: string, @Query('q') q?: string, @Query('page') page?: string) { return this.catalog.opsList({ status, q, page: page ? Number(page) : 1 }); }
+  @Get('providers') @ApiOperation({ summary: 'KXM-OP-01 provider directory (market-scoped to caller allowedMarkets)' })
+  providers(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('q') q?: string,
+    @Query('page') page?: string,
+    @Query('market') market?: string,
+  ) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.providers)) return { total: 0, items: [] };
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets });
+  }
   @ApiOkResponse({ type: SyncResultDto })
   @Post('providers/sync') @HttpCode(200) syncProviders(@Query('full') full?: string) { return this.catalog.syncOnce({ full: full === 'true' }); }
 
   @ApiOkResponse({ type: OpsBookingDto, isArray: true })
 
-  @Get('bookings') @ApiOperation({ summary: 'KXM-OP-02 bookings' })
-  bookingsList(@Query('status') status?: string, @Query('clinicId') clinicId?: string, @Query('sub') sub?: string) { return this.bookings.opsList({ status, clinicId, sub }); }
+  @Get('bookings') @ApiOperation({ summary: 'KXM-OP-02 bookings (scoped by provider market / product workspace)' })
+  bookingsList(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('clinicId') clinicId?: string,
+    @Query('sub') sub?: string,
+    @Query('market') market?: string,
+  ) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return [];
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    return this.bookings.opsList({ status, clinicId, sub, markets });
+  }
   @ApiOkResponse({ type: BookingTimelineOpsDto })
   @Get('bookings/:id/timeline') @ApiOperation({ summary: 'KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments' })
-  timeline(@Param('id') id: string) { return this.bookings.opsTimeline(id); }
+  timeline(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return this.bookings.opsTimeline(id, []);
+    return this.bookings.opsTimeline(id, resolveResourceMarkets({ roles: u.roles }));
+  }
 
   @ApiOkResponse({ type: OutboxListDto })
 
@@ -127,7 +152,19 @@ export class OpsController {
 
   @ApiOkResponse({ type: LiquidityDto })
 
-  @Get('liquidity') @ApiOperation({ summary: 'KXM-OP-06 cluster liquidity metrics' }) liquidity(@Query('days') days?: string) { return this.bookings.liquidity(days ? Number(days) : 30); }
+  @Get('liquidity') @ApiOperation({ summary: 'KXM-OP-06 cluster liquidity metrics (market-scoped)' })
+  liquidity(@CurrentUser() u: AuthUser, @Query('days') days?: string, @Query('market') market?: string) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.liquidity)) {
+      return {
+        byCareType: [], homeEnabledByDistrict: [], safetyAlerts: { total: 0, byKind: {}, unsafeAborts: 0 },
+        windowDays: days ? Number(days) : 30, listedDoctors: 0, liveDoctors: 0, bookingsByStatus: [],
+        searchToBook: null, searches: 0, confirmedBookings: 0, attended: 0, noShow: 0, noShowRate: null,
+        slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)',
+      };
+    }
+    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    return this.bookings.liquidity(days ? Number(days) : 30, markets);
+  }
   @ApiOkResponse({ type: CircuitDto, isArray: true })
   @Get('circuits') circuits() { return this.kiorly.circuitStates(); }
   @ApiOkResponse({ type: OpsMessageDto, isArray: true })
