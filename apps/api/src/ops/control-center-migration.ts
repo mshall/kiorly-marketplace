@@ -147,3 +147,48 @@ export function enrichMigrationAccount(roles: readonly string[]) {
     workspaceAccessAfterProposed: previewWorkspaceAccess(mapping.proposed),
   };
 }
+
+export type MigrationApplyMapping = { passportSub: string; fromRoles: string[]; toRoles: string[] };
+
+/**
+ * Validate a founder-gated apply payload (Passport SoR writes the roles).
+ * Marketplace keeps this pure helper so Ops UI / future coordinator can refuse before calling Passport.
+ * Without founderApprovalRef + explicit mappings the request stays dry-run only.
+ */
+export function validateMigrationApplyRequest(body: Record<string, unknown>):
+  | { ok: true; founderApprovalRef: string; mappings: MigrationApplyMapping[] }
+  | { ok: false; code: string; message: string; details?: Record<string, unknown> } {
+  const ref = typeof body?.founderApprovalRef === 'string' ? body.founderApprovalRef.trim() : '';
+  if (ref.length < 8 || ref.length > 128) {
+    return { ok: false, code: 'FOUNDER_APPROVAL_REQUIRED', message: 'founderApprovalRef of 8 to 128 characters is required' };
+  }
+  if (!Array.isArray(body?.mappings) || body.mappings.length === 0) {
+    return { ok: false, code: 'MAPPINGS_REQUIRED', message: 'mappings[] of explicit passportSub/fromRoles/toRoles is required' };
+  }
+  const mappings: MigrationApplyMapping[] = [];
+  for (const raw of body.mappings) {
+    if (!raw || typeof raw !== 'object') return { ok: false, code: 'MAPPING_INVALID', message: 'each mapping must be an object' };
+    const row = raw as Record<string, unknown>;
+    const passportSub = typeof row.passportSub === 'string' ? row.passportSub.trim() : '';
+    const fromRoles = Array.isArray(row.fromRoles) ? row.fromRoles.map(String) : null;
+    const toRoles = Array.isArray(row.toRoles) ? row.toRoles.map(String) : null;
+    if (!passportSub || !fromRoles || !toRoles) {
+      return { ok: false, code: 'MAPPING_INVALID', message: 'passportSub, fromRoles and toRoles are required' };
+    }
+    const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin']);
+    if (toRoles.some((r) => PRODUCT_SUPERS.has(r) && !fromRoles.includes(r))) {
+      return { ok: false, code: 'PRIVILEGE_EXPANSION', message: 'migration apply must not mint product supers', details: { passportSub, toRoles } };
+    }
+    const proposed = proposeControlCenterRoles(fromRoles);
+    if (proposed.privilegeExpansion) {
+      return { ok: false, code: 'PRIVILEGE_EXPANSION', message: 'proposed mapping expands product-super privileges', details: { passportSub } };
+    }
+    const normalized = [...new Set(toRoles)];
+    const expected = new Set(proposed.proposed);
+    if (normalized.length !== expected.size || normalized.some((r) => !expected.has(r))) {
+      return { ok: false, code: 'MAPPING_MISMATCH', message: 'toRoles must match dry-run proposal', details: { passportSub, expected: proposed.proposed, toRoles: normalized } };
+    }
+    mappings.push({ passportSub, fromRoles: [...fromRoles], toRoles: normalized });
+  }
+  return { ok: true, founderApprovalRef: ref, mappings };
+}
