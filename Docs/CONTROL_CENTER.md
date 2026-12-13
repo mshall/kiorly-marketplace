@@ -87,6 +87,23 @@ Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticke
 
 See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.
 
+## Break Glass vs standing platform governance (Wave 1, Workstream B)
+
+Code: `apps/api/src/auth/break-glass.ts` (pure policy) + `break-glass.unit.spec.ts`; enforcement hooks in `apps/api/src/auth/jwt-auth.guard.ts`. Builds on the existing `ControlCenterJitGrant` (no schema change, no migration) and stays compatible with the PAM lifecycle in [#139](https://github.com/mshall/kiorly-marketplace/pull/139).
+
+| Privilege | What it is | Controls | Evidence |
+|---|---|---|---|
+| **Standing governance** (`platform_owner`, legacy alias `super_admin`) | Permanent seat of the founder-named holders ([CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md)); the only role crossing Global / Marketplace / Business. Not for day-to-day work (product supers and department roles do that). | Every authorized use on an administrative surface (`admin/*`, `identity/*` steward routes) writes `internal.break_glass_used` (route key, method, `legacyAlias`, `stepUpFresh`) and logs `CONTROL_CENTER_BREAK_GLASS_USED` for a metric-filter alarm. Writes are always audited; reads once per session per 15 min per instance. Opt-in `CONTROL_CENTER_BREAK_GLASS_STEP_UP=true` makes every break-glass write need a fresh MFA step-up (default off, see blockers). | BUILT / FIXTURE_TESTED |
+| **Emergency elevation** (JIT grant) | Time-boxed allow-listed roles added to an existing workforce member. Never mints `platform_owner` / `super_admin`, patient or clinical roles. | Write path (today `POST …/control-center/jit`; PAM request → approve → activate in #139): platform owner only, `SELF_JIT` refused, reason required, TTL 5 min–24 h (#139: 8 h), allow-list, `@StepUp` on grant and revoke, audited `internal.jit_granted` / `internal.jit_revoked`. **Use time (guard, every request):** a grant elevates only if it is live (not expired / revoked), granted by someone other than the grantee, has a written justification, and only for elevatable internal roles (`elevatingRolesOf`; refusals logged `CONTROL_CENTER_JIT_GRANT_REFUSED`). Each use on an administrative surface writes `internal.jit_elevation_used` with the grant ids. | BUILT / FIXTURE_TESTED |
+| **Lookup cost** | — | The guard reads `ControlCenterJitGrant` only for tokens that already hold an internal Control Center role (`mayCarryElevation`); patient, clinician and partner traffic never queries it. | BUILT / FIXTURE_TESTED |
+
+Not covered here (owned elsewhere): scoped JIT (market / workspace / org) and the per-sub cache are in #139's `resolveJitRoles` handoff; expiry notification and periodic JIT review are open (R-09).
+
+**EXTERNAL blockers (not closable by code):**
+- Cognito staff pool: holder MFA enrolment and `passport:apply-cc-holders` on the real pool are **UNVERIFIED** (needs founder AWS credentials; never from an agent host). Until each holder has a signed-in TOTP enrolment (`SIGNED_IN_VERIFIED`), `CONTROL_CENTER_BREAK_GLASS_STEP_UP` stays off.
+- Alarm wiring: a CloudWatch metric filter + alarm on `CONTROL_CENTER_BREAK_GLASS_USED` is an infra change (OpenTofu, founder apply). Not done.
+- Retiring the legacy `super_admin` alias from day-to-day seats (R-03 / MP-P0-11) needs the founder-reviewed migration; the audit marks alias use with `legacyAlias: true` so it can be measured first.
+
 ## Still separately gated (not flipped by Control Center enablement)
 
 - Live Pay / Gate D / PSP sandboxes
