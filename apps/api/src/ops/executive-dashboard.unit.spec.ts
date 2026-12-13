@@ -108,7 +108,14 @@ describe('executive-dashboard pure rules', () => {
   });
 
   it('assignment markets override flat role markets when provided', () => {
-    expect(resolveMarketFilter('SA', ['ops_admin'], {}, ['SA', 'EG'])).toEqual({ ok: true, value: 'SA' });
-    expect(resolveMarketFilter('SA', ['ops_admin'], {}, ['EG'])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
+    const seat = (countries: string[]) => ({
+      role: 'ops_admin',
+      productScope: 'marketplace' as const,
+      countries,
+      verticals: ['*'] as const,
+      status: 'ACTIVE' as const,
+    });
+    expect(resolveMarketFilter('SA', ['ops_admin'], {}, [seat(['SA', 'EG'])])).toEqual({ ok: true, value: 'SA' });
+    expect(resolveMarketFilter('SA', ['ops_admin'], {}, [seat(['EG'])])).toMatchObject({ ok: false, code: 'FORBIDDEN_COUNTRY' });
   });
 });
