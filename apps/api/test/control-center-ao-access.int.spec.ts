@@ -102,9 +102,10 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       expect(bookingsBody).not.toContain(PHI_MARKER);
     });
 
-    // Known gap (legacy-broad ops_admin, see canAccessWorkspace in src/auth/internal-roles.ts — owned by the auth workstream): ops_admin can still READ
-    // Business plan and market configuration. Recorded so the evidence matrix does not overclaim D; flip to an assertion once ops_admin is workspace-scoped.
-    it.todo('D-GAP: ops_admin is refused READ of admin/kiorly-plans and admin/kiorly-markets (needs ops_admin workspace scoping)');
+    // Known gap (legacy-broad ops_admin in canAccessWorkspace, src/auth/internal-roles.ts — owned by the auth workstream). Observed 13 Dec 2026 on this suite's
+    // stack: ops_admin + X-Kiorex-Market: EG gets 200 on GET admin/kiorly-plans, admin/kiorly-plans/proposals, admin/kiorly-markets, admin/providers,
+    // admin/pharmacy/orders and admin/onboarding/imports. Recorded so the evidence matrix does not overclaim D; turn into an assertion once ops_admin is workspace-scoped.
+    it.todo('D-GAP: Marketplace ops_admin is refused READ of Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports)');
   });
 
   describe('Scenario H — Unauthorized clinical data access', () => {
