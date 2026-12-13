@@ -923,6 +923,7 @@
 | GET | `/api/v1/admin/internal/control-center/clinical/lab-results/{id}` | Scenario H: lab result content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/radiology-reports/{id}` | Scenario H: radiology report content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/attachments/{id}` | Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
+| GET | `/api/v1/admin/internal/control-center/patient-accounts/lookup` | Wave 2 C: governed masked patient-account admin (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; audited |
 | GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (`q`, optional `category`); role-gated categories; never patient identifiers; audited |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |

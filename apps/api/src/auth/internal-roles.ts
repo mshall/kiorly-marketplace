@@ -96,6 +96,7 @@ const CC_SUPPORT: readonly AllowRoute[] = [
 ];
 /** Unified Audit Center (scoped AuditLog search; redacted). */
 const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];
+/** Marketplace-only patient account admin — not on kiorly_support / Business LOOKUP (needs_product_api for Business). */
 const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT];
 const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify'), ...CC_AUDIT];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */

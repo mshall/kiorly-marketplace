@@ -102,6 +102,9 @@ describe('Control Center workspace catalogue', () => {
     expect(workspaceForOpsPath('/bookings')).toBe('marketplace');
     expect(workspaceForOpsPath('/providers')).toBe('business');
     expect(workspaceForOpsPath('/growth/campaigns')).toBe('marketplace');
+    expect(workspaceForOpsPath('/control-center/patient-accounts')).toBe('marketplace');
+    expect(workspaceForApiRoute('admin/internal/control-center/patient-accounts/lookup')).toBe('marketplace');
+    expect(workspaceForApiRoute('admin/internal/control-center/support-tickets')).toBe('global');
   });
 
   it('lists required ops prefixes without duplicates', () => {

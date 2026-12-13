@@ -75,6 +75,8 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/search", [...SUPERS, "support", "kiorly_support"]],
   ["/control-center/permissions", ALL],
   ["/control-center/support", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
+  // Marketplace patient-account admin only — Business kiorly_support excluded (needs_product_api)
+  ["/control-center/patient-accounts", [...SUPERS.filter((r) => r !== "business_super_admin"), "support", "ops_admin"]],
   ["/control-center/jit", SUPERS],
   ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],

@@ -61,6 +61,7 @@ const ControlCenterApprovalsInboxPage = lazy(() => import("@/pages/ControlCenter
 const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdminSearchPage"));
 const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
 const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenterSupportTicketsPage"));
+const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
 const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
@@ -172,6 +173,7 @@ export function AppRoutes() {
           <Route path="control-center/search" element={<ControlCenterAdminSearchPage />} />
           <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
           <Route path="control-center/support" element={<ControlCenterSupportTicketsPage />} />
+          <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
