@@ -329,7 +329,7 @@ Not-yet-CC-governed beyond the table: standing break-glass **use** by `platform_
 **Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are enforced by `ControlCenterEmergencyGuard` + service asserts (not by expanding the shell path matcher).  
 **Legacy admin freeze** (flags/bookings/providers outside the CC prefix) remains a **founder** decision — expanding the shell kill to those routes would break Scenario J product independence.
 
-`CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/*` except `GET …/me` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `me` stays up so the shell can show disabled. Product ops (`admin/bookings`, Pay, providers) are not this switch.
+`CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/*` except `GET …/me` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops (`/control-center/*`, `/executive`, `/queues`, `/staff`, `/access-review`, `/support-lookup`); `me` stays up so the shell can show disabled. Product ops (`admin/bookings`, Pay, providers, flags) are not this switch.
 
 ### Real-API business acceptance (master prompt §38)
 

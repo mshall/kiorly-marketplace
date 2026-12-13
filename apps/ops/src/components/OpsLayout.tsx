@@ -18,6 +18,7 @@ import { CommandPalette, RailToggle, useDensity, useRail, type Command } from "@
 import { GROWTH_SECTIONS } from "@/components/growth/sections";
 import NoAccessPage from "@/pages/NoAccessPage";
 import { canAccessWorkspace, defaultWorkspace, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
+import { isControlCenterShellPath } from "@/lib/control-center-shell-paths";
 import { readFavorites, toggleFavorite } from "@/lib/favorites";
 import { useQuery } from "@tanstack/react-query";
 import { rawApi } from "@/api/client";
@@ -113,11 +114,6 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Sys
   ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccAudit: "People",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
-
-const CC_SHELL_PREFIXES = ["/control-center/", "/executive", "/queues"] as const;
-function isControlCenterShellPath(path: string): boolean {
-  return CC_SHELL_PREFIXES.some((p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`) || path.startsWith("/control-center/"));
-}
 
 export function OpsLayout() {
   const { t, i18n } = useTranslation();
