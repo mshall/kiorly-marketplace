@@ -44,6 +44,8 @@ describe('admin route classification (fail closed)', () => {
     expect(lookup?.policy).toMatch(/masked support lookup/i);
     // Sibling CC routes remain GLOBAL (workspace isolation).
     expect(classifyAdminRoute('admin/internal/control-center/jit')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('admin/internal/control-center/audit-events')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/audit-events')?.policy).toMatch(/Audit Center/i);
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {

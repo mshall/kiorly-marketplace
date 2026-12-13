@@ -92,8 +92,10 @@ const CC_SUPPORT: readonly AllowRoute[] = [
   g('admin/internal/control-center/support-tickets'), p('admin/internal/control-center/support-tickets'),
   patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
 ];
-const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT];
-const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify')];
+/** Unified Audit Center (scoped AuditLog search; redacted). */
+const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];
+const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT];
+const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify'), ...CC_AUDIT];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */
 const PLANS_PROPOSE: readonly AllowRoute[] = [
   g('admin/kiorly-plans'), p('admin/kiorly-plans/prices/preview'), g('admin/kiorly-plans/proposals'),

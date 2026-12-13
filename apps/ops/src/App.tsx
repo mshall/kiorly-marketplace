@@ -64,6 +64,7 @@ const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenter
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
 const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
+const ControlCenterAuditPage = lazy(() => import("@/pages/ControlCenterAuditPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -174,6 +175,7 @@ export function AppRoutes() {
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
+          <Route path="control-center/audit" element={<ControlCenterAuditPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />

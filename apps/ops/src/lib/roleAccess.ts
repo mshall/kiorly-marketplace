@@ -78,6 +78,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/jit", SUPERS],
   ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
+  ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],
   // internal back office (internal-roles.ts): HR directory and access review per brand, masked support lookup, SEO settings (owned by the SEO settings work)
   ["/staff", [...SUPERS, "hr", "kiorly_hr"]], ["/access-review", [...SUPERS, "hr", "kiorly_hr"]], ["/support-lookup", [...SUPERS, "support", "kiorly_support"]],
