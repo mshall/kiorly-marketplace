@@ -23,6 +23,8 @@ describe('Control Center A–O acceptance: money and exports (real API, sandbox 
   const refund = (h: Auth, paymentId: string, amountMinor: number | undefined, reason: string) => c.http().post(`${PAY}/refund`).set(h).send({ paymentId, reason, ...(amountMinor ? { amountMinor } : {}) });
 
   describe('Scenario F — Financial refund (sandbox; Gate D stays closed)', () => {
+    // STEP_UP_REQUIRED for stale MFA is intentionally not asserted here: @StepUp on POST admin/payments/refund lands in #158.
+    // This AO gap branch stays on #140 tip and does not merge/cherry-pick #158. Gate D / live PSP remain untouched.
     it('F1: only authorized ops roles execute a refund; it is idempotent, capped at the capture, audited, ledger-balanced, and visible to finance', async () => {
       expect(process.env.PSP_MODE).toBe('sandbox-fake');
       const { providerId, patient } = await marketplaceFixture(c, { depositAmount: 150 });
@@ -121,6 +123,62 @@ describe('Control Center A–O acceptance: money and exports (real API, sandbox 
       for (const roles of [['marketing'], ['support'], ['kiorly_finance'], ['marketplace_super_admin']]) {
         expect((await c.http().post(`${CC}/commercial-simulate`).set(await staff(c, 'x', roles)).send(body)).status).toBe(403);
       }
+    });
+
+    it('N2: approved commercial rate rollback restores live terms while historical confirmed claims keep their original snapshots', async () => {
+      const R = `${V1}/admin/commissions/rates`;
+      const ORG = 'org_ao_n2';
+      const PCT = { feeType: 'PERCENT', percentBps: 1000, minMinor: 500, maxMinor: 9000 };
+      const FLAT = { feeType: 'FLAT', flatMinor: 4000, mode: 'INVOICE_AND_COLLECT' };
+      const sa1 = await staff(c, 'sa1', ['super_admin', 'ops_admin']);
+      const sa2 = await staff(c, 'sa2', ['super_admin', 'ops_admin']);
+      const decide = (id: string) => c.http().post(`${R}/${id}/decide`).set(sa2).send({ approve: true });
+      const charge = async (n: number, amount = '100.00') => {
+        const r = await c.webhook('COMMISSION_CHARGE_CREATED', {
+          chargeId: `chg_ao_n2_${n}`, appointmentId: `apt_ao_n2_${n}`, amount, currency: 'EGP', status: 'PENDING',
+          tenantId: ORG, clinicId: ORG, feeBasisMinor: 100000,
+        }, { aggregateId: `apt_ao_n2_${n}`, eventId: `e_ao_n2_${n}` });
+        expect([200, 202]).toContain(r.status);
+        const conf = await c.webhook('COMMISSION_CHARGE_STATUS_CHANGED', {
+          chargeId: `chg_ao_n2_${n}`, appointmentId: `apt_ao_n2_${n}`, amount, currency: 'EGP', status: 'CONFIRMED',
+          tenantId: ORG, clinicId: ORG, decisionAmount: amount, confirmedAt: '2026-11-10T00:00:00Z',
+          disputeDeadline: '2026-11-20T00:00:00Z', feeBasisMinor: 100000, tender: 'CASH',
+        }, { aggregateId: `apt_ao_n2_${n}`, eventId: `e_ao_n2_${n}_b` });
+        expect([200, 202]).toContain(conf.status);
+      };
+
+      // v1 commercial terms (approved maker-checker)
+      const v1 = (await c.http().post(`${R}/defaults`).set(sa1).send({ product: 'CLINIC', spec: PCT }).expect(200)).body;
+      await decide(v1.id).expect(200);
+      await charge(1);
+      const hist = await c.prisma.commissionClaim.findUniqueOrThrow({ where: { chargeId: 'chg_ao_n2_1' } });
+      expect(hist).toMatchObject({
+        chargeStatus: 'CONFIRMED',
+        feeBasisMinor: 100000,
+        rateSource: 'DEFAULT',
+        rateSnapshot: { spec: { percentBps: 1000 }, expectedMinor: 9000 },
+      });
+      const histSnap = hist.rateSnapshot;
+
+      // v2 different live terms
+      const v2 = (await c.http().post(`${R}/defaults`).set(sa1).send({ product: 'CLINIC', spec: FLAT }).expect(200)).body;
+      await decide(v2.id).expect(200);
+      await charge(2);
+      const underV2 = await c.prisma.commissionClaim.findUniqueOrThrow({ where: { chargeId: 'chg_ao_n2_2' } });
+      expect(underV2.rateSnapshot).toMatchObject({ spec: { flatMinor: 4000 }, expectedMinor: 4000 });
+
+      // Approved rollback path: re-propose the original PCT terms through maker-checker (append-only; never edits prior rows)
+      const rb = (await c.http().post(`${R}/defaults`).set(sa1).send({ product: 'CLINIC', spec: PCT }).expect(200)).body;
+      await decide(rb.id).expect(200);
+      const live = (await c.http().get(`${R}/defaults`).set(sa1).expect(200)).body.find((x: { product: string }) => x.product === 'CLINIC');
+      expect(live.effective).toMatchObject({ state: 'SET', source: 'DEFAULT', spec: { percentBps: 1000 } });
+
+      // Historical confirmed claim retains the original snapshotted terms; v2 claim unchanged too
+      const histAfter = await c.prisma.commissionClaim.findUniqueOrThrow({ where: { chargeId: 'chg_ao_n2_1' } });
+      expect(histAfter.rateSnapshot).toEqual(histSnap);
+      expect(histAfter).toMatchObject({ amountMinor: hist.amountMinor, feeBasisMinor: hist.feeBasisMinor, chargeStatus: 'CONFIRMED', rateSource: 'DEFAULT' });
+      expect((await c.prisma.commissionClaim.findUniqueOrThrow({ where: { chargeId: 'chg_ao_n2_2' } })).rateSnapshot).toMatchObject({ spec: { flatMinor: 4000 } });
+      expect(await c.prisma.commissionRatePolicy.count({ where: { product: 'CLINIC', status: 'ACTIVE' } })).toBeGreaterThanOrEqual(3);
     });
   });
 

@@ -93,17 +93,17 @@ The pure predicates above are the FIXTURE_TESTED layer. The business acceptance 
 | A Standalone Clinic | LOCAL_E2E_TESTED | access A1, A2 | — |
 | B Dual-product Pharmacy | PARTIAL | money B1/O2; `pharmacy.int.spec.ts` | one combined order→settlement walk-through |
 | C Marketplace suspension | LOCAL_E2E_TESTED | product C1, C2 | — |
-| D Scoped ops (EG) | PARTIAL | access D1–D4 | D4 is the post-migration gate (`CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false`): `ops_admin` and `marketplace_super_admin` are refused every Business console read. While the `NX-CC-LEGACY-BROAD-WORKSPACE` exception is ON (default), legacy `ops_admin` still **reads** Business consoles until seat migration retires it |
+| D Scoped ops (EG) | LOCAL_E2E_TESTED | access D1–D4, D4b | Kill-switch proven: `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` refuses `ops_admin` Business console reads with `FORBIDDEN_WORKSPACE`. Product default still leaves the exception ON until Passport seat migration |
 | E Pricing config | LOCAL_E2E_TESTED | money E1/N1; `plan-price-proposals.int.spec.ts` | — |
-| F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1 | live PSP refund **BLOCKED** on Gate D; refund executor is OpsOnly (finance-only seat reads, cannot execute); no `@StepUp` on the route |
+| F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1 | live PSP refund **BLOCKED** on Gate D; `STEP_UP_REQUIRED` assertion blocked on #158 (`@StepUp` on refund) — this gap branch does not merge #158 |
 | G Executive view | LOCAL_E2E_TESTED | money G1 | — |
 | H Clinical data access | LOCAL_E2E_TESTED | access H1, H2 | no purpose-of-use route exists (denial is structural) |
 | I Regional isolation | LOCAL_E2E_TESTED | access I1–I3 | non-governance seats are Egypt-only until scoped country assignments exist |
 | J CC outage | LOCAL_E2E_TESTED | product J1 | — |
-| K Licence expiry | PARTIAL | `qualification/q-surgical.int.spec.ts` [S-010] | historical-transaction preservation not asserted |
+| K Licence expiry | LOCAL_E2E_TESTED | `qualification/q-surgical.int.spec.ts` [S-010] | historical surgical case + booking request retained after expiry processing |
 | L Multi-role admin | LOCAL_E2E_TESTED | access L1, L2 | — |
 | M Legacy migration | LOCAL_E2E_TESTED | access M1, M2 | — |
-| N Config rollback | PARTIAL | money E1/N1 | commercial-config rollback with confirmed historical terms not exercised |
+| N Config rollback | LOCAL_E2E_TESTED | money E1/N1, N2 | approved commission-rate rollback restores live terms; historical confirmed claims keep original `rateSnapshot` |
 | O Provider data export | LOCAL_E2E_TESTED | money O1, B1/O2 | — |
 
 LOCAL_E2E_TESTED here means API-level: real HTTP and Postgres on a private local stack, not the ops SPA. GitHub Actions remains the CI of record.
