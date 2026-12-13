@@ -158,19 +158,39 @@ export const scopesOf = (roles: readonly string[]): ProductScope[] => {
 };
 export const isPlatformOwner = (roles: readonly string[]): boolean => roles.some((r) => PLATFORM_OWNER_ROLES.includes(r));
 /**
+ * Temporary cross-workspace bypass for legacy OpsOnly seats (migration gate).
+ * Owner: platform Control Center. Retire when Passport seat migration maps these to scoped roles.
+ * Kill with CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false (then only productScope applies).
+ */
+export const LEGACY_BROAD_WORKSPACE_ROLES = ['ops_admin', 'finance', 'support', 'growth_admin'] as const;
+export const LEGACY_BROAD_WORKSPACE_EXCEPTION = {
+  id: 'NX-CC-LEGACY-BROAD-WORKSPACE',
+  roles: LEGACY_BROAD_WORKSPACE_ROLES,
+  owner: 'platform-control-center',
+  reason: 'OpsOnly catalogue historically spanned Global+Marketplace+Business; keep until seat migration',
+  retireWhen: 'Passport CC holders migrated off broad roles; migration dry-run applied',
+  envKill: 'CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false',
+} as const;
+
+export function legacyBroadWorkspaceEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const v = (env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE ?? 'true').trim().toLowerCase();
+  return !(v === 'false' || v === '0' || v === 'off' || v === 'no');
+}
+
+/**
  * Workspace access:
  * - platform_owner / legacy super_admin → all workspaces (break-glass).
  * - marketplace_super_admin / business_super_admin alone → hard product isolation.
- * - Legacy broad department roles (ops_admin, finance, support, growth_admin) → all workspaces during
- *   Control Center migration: their OpsOnly catalogue historically spanned Global + Marketplace + Business.
- *   SPA nav still filters by canOpen; API @Roles remain authoritative. Tighten when accounts migrate off ops_admin.
+ * - Legacy broad department roles → all workspaces only while LEGACY_BROAD_WORKSPACE_EXCEPTION is enabled.
  */
-export function canAccessWorkspace(roles: readonly string[], workspace: ProductScope): boolean {
+export function canAccessWorkspace(
+  roles: readonly string[],
+  workspace: ProductScope,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   if (isPlatformOwner(roles)) return true;
-  const legacyBroad = roles.some(
-    (r) => r === 'ops_admin' || r === 'finance' || r === 'support' || r === 'growth_admin',
-  );
-  if (legacyBroad) return true;
+  const legacyBroad = roles.some((r) => (LEGACY_BROAD_WORKSPACE_ROLES as readonly string[]).includes(r));
+  if (legacyBroad && legacyBroadWorkspaceEnabled(env)) return true;
   return scopesOf(roles).includes(workspace);
 }
 
@@ -197,8 +217,9 @@ export function rolesSatisfyNeed(roles: readonly string[], need: readonly string
   // (not on Global-tagged governance routes such as flags / Pay control plane).
   if (need.includes('super_admin')) {
     if (isPlatformOwner(roles)) return true;
-    if (roles.includes('marketplace_super_admin') && (!workspace || workspace === 'marketplace')) return true;
-    if (roles.includes('business_super_admin') && (!workspace || workspace === 'business')) return true;
+    // Product supers only when workspace is known and matches — undefined workspace must not expand privilege.
+    if (roles.includes('marketplace_super_admin') && workspace === 'marketplace') return true;
+    if (roles.includes('business_super_admin') && workspace === 'business') return true;
   }
   if (need.includes('ops_admin')) {
     if (roles.includes('marketplace_super_admin') || roles.includes('business_super_admin') || isPlatformOwner(roles)) return true;

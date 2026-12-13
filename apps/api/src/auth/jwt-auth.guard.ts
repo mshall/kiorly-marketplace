@@ -10,13 +10,14 @@ import {
   scopedAllows,
 } from './internal-roles';
 import { workspaceForApiRoute } from './control-center-workspaces';
+import { classifyAdminRoute } from './admin-route-classification';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
-import { allowedMarketsForRoles, assertMarketAllowed, controlCenterEnabled, isControlCenterKillSwitchPath } from '../ops/ops-public';
+import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled, isControlCenterKillSwitchPath } from '../ops/ops-public';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -69,8 +70,16 @@ export class JwtAuthGuard implements CanActivate {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
       await this.sessions.touch(user.sub, user.sid, { clientId: user.clientId, device: String(req.headers['user-agent'] ?? '').slice(0, 200), ip: req.ip });
     }
-    // P2 country ABAC shell: deny Cross-country admin when X-Kiorex-Market is outside allowedMarkets (default EG).
-    const marketHdr = req.headers['x-kiorex-market'] ?? req.headers['x-kiorly-market'];
+    // Country ABAC: deployment-supported markets ≠ seat authorization (allowedMarketsForRoles).
+    // Conflicting legacy/new headers fail closed. Client headers never expand authority.
+    const kiorexMarket = req.headers['x-kiorex-market'];
+    const kiorlyMarket = req.headers['x-kiorly-market'];
+    if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
+      throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
+    }
+    const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
+      ? kiorexMarket
+      : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
     if (typeof marketHdr === 'string' && marketHdr.trim()) {
       const check = assertMarketAllowed(allowedMarketsForRoles(roles), marketHdr);
       if (!check.ok) throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', { market: check.market, allowed: check.allowed });
@@ -114,14 +123,24 @@ export class JwtAuthGuard implements CanActivate {
   }
 
   /**
-   * Workspace isolation via canAccessWorkspace: product supers are hard-isolated; legacy broad ops roles
-   * keep cross-workspace OpsOnly access during migration. Untagged routes skip this check.
+   * Fail-closed admin classification + workspace isolation.
+   * PUBLIC / SHARED skip workspace deny; unclassified administrative surfaces → 403.
+   * Legacy broad roles remain gated by LEGACY_BROAD_WORKSPACE_EXCEPTION (env-killable).
    */
   private assertWorkspace(roles: string[], routeKey: string | undefined, workspace: ReturnType<typeof workspaceForApiRoute>): void {
+    // Without a route key we cannot classify; fitness CI requires admin handlers to expose routeKeyOf.
+    // Do not fail-open for known admin paths when a key exists but classification is missing.
     if (!routeKey) return;
     const path = routeKey.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
-    const ws = workspace ?? workspaceForApiRoute(path);
-    if (!ws) return;
+    const classified = classifyAdminRoute(path);
+    if (!classified) {
+      throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route is not classified (fail closed)', { path });
+    }
+    if (classified.class === 'PUBLIC' || classified.class === 'SHARED') return;
+    const ws = classified.workspace ?? workspace ?? workspaceForApiRoute(path);
+    if (!ws) {
+      throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks workspace binding', { path, class: classified.class });
+    }
     if (!canAccessWorkspace(roles, ws)) {
       throw forbidden('FORBIDDEN_WORKSPACE', 'Insufficient Control Center workspace scope', { workspace: ws, path });
     }
