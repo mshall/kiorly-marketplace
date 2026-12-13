@@ -126,11 +126,21 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
           expect({ path, status: r.status }).toEqual({ path, status: 200 });
         }
       });
+
+      // Explicit ops_admin-only kill-switch assertion (mission D): env flip is safe mid-suite because canAccessWorkspace reads process.env per request.
+      it('D4b: CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false refuses ops_admin on every Business console read with FORBIDDEN_WORKSPACE', async () => {
+        expect(process.env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE).toBe('false');
+        const ops = await staff(c, 'ops_eg_d4b', ['ops_admin'], { market: 'EG' });
+        await get(`${V1}/admin/bookings`, ops).expect(200);
+        for (const path of BUSINESS_READS) {
+          const r = await get(`${V1}/${path}`, ops);
+          expect({ path, status: r.status, code: code(r) }).toEqual({ path, status: 403, code: 'FORBIDDEN_WORKSPACE' });
+        }
+      });
     });
 
-    // NX-CC-LEGACY-BROAD-WORKSPACE (src/auth/internal-roles.ts) is ON by default: while it is, legacy broad ops_admin reaches every BUSINESS_READS route
-    // with 200 (observed 13 Dec 2026 on main 28003b41). Not closed by the workspace guard alone; becomes an assertion when seat migration retires the exception.
-    it.todo('D-GAP (legacy-broad ON): Marketplace ops_admin is refused READ of Business consoles until NX-CC-LEGACY-BROAD-WORKSPACE is retired');
+    // Product debt (not a missing test): default env leaves NX-CC-LEGACY-BROAD-WORKSPACE ON, so legacy ops_admin still READs Business consoles until seat migration retires the exception.
+    // The OFF gate is exercised above (D4 / D4b). Do not flip production defaults in this suite.
   });
 
   describe('Scenario H — Unauthorized clinical data access', () => {
