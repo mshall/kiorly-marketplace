@@ -31,25 +31,34 @@ export function isFreshStepUp(user: Pick<AuthUser, 'acr' | 'amr' | 'authTime'>, 
 }
 
 /**
- * Structured Control Center seat assignment (Passport `kx_role_assignments`).
- * Kept structural here so `common/auth` does not import the auth module.
- * Prefer `RoleAssignment` from auth-public at call sites.
+ * Structural seat tuple on the request user (mirrors auth `RoleAssignment` without importing
+ * the auth module — keeps `common` ↔ `auth` free of a runtime cycle).
  */
 export type AuthRoleAssignment = {
+  id?: string;
   role: string;
-  productScope?: string;
-  countries?: readonly string[];
-  verticals?: readonly string[];
+  productScope: string;
+  countries: readonly string[];
+  verticals: readonly string[];
   organizations?: readonly string[];
   tenants?: readonly string[];
-  status?: string;
+  resources?: readonly string[];
   effectiveFrom?: Date | string | null;
   effectiveUntil?: Date | string | null;
+  status?: string;
+  approvalRef?: string | null;
+  grantedBy?: string | null;
 };
 
 export interface AuthUser {
   sub: string;
   roles: string[];
+  /**
+   * R-06: authoritative scoped seats from `kx_role_assignments` (or synthesized from flat
+   * `kx_roles` when the claim is absent) plus active JIT rows mapped via assignmentFromJitScope.
+   * Prefer this for country / product ABAC over the flat `roles` union.
+   */
+  assignments?: AuthRoleAssignment[];
   phone?: string;
   email?: string;
   /** `email_verified` claim of the Passport token, true only when explicitly true. */

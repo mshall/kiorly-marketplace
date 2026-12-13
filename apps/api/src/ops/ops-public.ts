@@ -56,8 +56,8 @@ export {
 } from '../auth/auth-public';
 export type { RoleAssignment, AssignmentEvalContext } from '../auth/auth-public';
 
-import { allowedMarketsForAssignments as assignmentMarkets } from '../auth/auth-public';
-import type { RoleAssignment } from '../auth/auth-public';
+import { allowedMarketsForAssignments as assignmentMarkets } from '../auth/assignments-public';
+import type { RoleAssignment } from '../auth/assignments-public';
 import { deploymentSupportedMarkets } from './control-center-p12';
 
 /** Env-aware wrapper: intersects assignment markets with CONTROL_CENTER_MARKETS. */

@@ -55,7 +55,12 @@ export class OpsController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.providers)) return { total: 0, items: [] };
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    const markets = resolveResourceMarkets({
+      roles: u.roles,
+      assignments: u.assignments,
+      product: RESOURCE_PRODUCT.providers,
+      requestedMarket: market,
+    });
     return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets });
   }
   @ApiOkResponse({ type: SyncResultDto })
@@ -72,14 +77,23 @@ export class OpsController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return [];
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    const markets = resolveResourceMarkets({
+      roles: u.roles,
+      assignments: u.assignments,
+      product: RESOURCE_PRODUCT.bookings,
+      requestedMarket: market,
+    });
     return this.bookings.opsList({ status, clinicId, sub, markets });
   }
   @ApiOkResponse({ type: BookingTimelineOpsDto })
   @Get('bookings/:id/timeline') @ApiOperation({ summary: 'KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments' })
   timeline(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return this.bookings.opsTimeline(id, []);
-    return this.bookings.opsTimeline(id, resolveResourceMarkets({ roles: u.roles }));
+    return this.bookings.opsTimeline(id, resolveResourceMarkets({
+      roles: u.roles,
+      assignments: u.assignments,
+      product: RESOURCE_PRODUCT.bookings,
+    }));
   }
 
   @ApiOkResponse({ type: OutboxListDto })
@@ -162,7 +176,12 @@ export class OpsController {
         slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)',
       };
     }
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: market });
+    const markets = resolveResourceMarkets({
+      roles: u.roles,
+      assignments: u.assignments,
+      product: RESOURCE_PRODUCT.liquidity,
+      requestedMarket: market,
+    });
     return this.bookings.liquidity(days ? Number(days) : 30, markets);
   }
   @ApiOkResponse({ type: CircuitDto, isArray: true })
