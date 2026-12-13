@@ -12,6 +12,7 @@ import {
 } from './internal-roles';
 import { workspaceForApiRoute } from './control-center-workspaces';
 import { classifyAdminRoute, isAdministrativeSurface, missingRouteKeyDenialPath } from './admin-route-classification';
+import { auditAuthDenial } from './auth-denial-audit';
 import { ApiError, forbidden } from '../common/errors';
 import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
@@ -90,12 +91,20 @@ export class JwtAuthGuard implements CanActivate {
     // Conflicting legacy/new headers fail closed. Client headers never expand authority.
     // Administrative surfaces always evaluate country (missing header ⇒ EG); patient traffic only when a header is sent.
     if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
+      await auditAuthDenial(this.prisma, {
+        actor: user.sub, code: 'FORBIDDEN_COUNTRY', roles,
+        detail: { kiorexMarket: String(kiorexMarket), kiorlyMarket: String(kiorlyMarket) },
+      });
       throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
     }
     const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
       const check = assertMarketAllowed(allowedMarketsForRoles(roles), typeof marketHdr === 'string' ? marketHdr : undefined);
       if (!check.ok) {
+        await auditAuthDenial(this.prisma, {
+          actor: user.sub, code: 'FORBIDDEN_COUNTRY', roles,
+          detail: { market: check.market, allowed: check.allowed },
+        });
         throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', {
           market: check.market,
           allowed: check.allowed,
@@ -109,6 +118,7 @@ export class JwtAuthGuard implements CanActivate {
     }
     // Control Center: never mix marketplace-family and Business-family roles without break-glass (extends ADR-062).
     if (hasForbiddenScopeMix(roles)) {
+      await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_MIXED_ROLES', path: routePath, roles });
       throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
     }
     // Kiorly-only roles (ADR-062): deny by default. The explicit allow-list REPLACES the @Roles check for them (a route with no @Roles is refused too), and a token that
@@ -116,10 +126,14 @@ export class JwtAuthGuard implements CanActivate {
     if (hasKiorlyRole(roles)) {
       const d = kiorlyDecision(roles, routeKey);
       if (d.ok) {
-        this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
+        await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
         return this.stepUp(ctx, user);
       }
-      if (d.reason === 'MIXED') throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
+      if (d.reason === 'MIXED') {
+        await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_MIXED_ROLES', path: routePath, roles });
+        throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
+      }
+      await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_ROLE', path: routePath, roles });
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
     }
     // Internal department roles (internal-roles.ts): DENY BY DEFAULT. A token holding only scoped roles reaches only their allow-list; one that also holds a broad role
@@ -127,12 +141,18 @@ export class JwtAuthGuard implements CanActivate {
     if (hasKiorlyScopedRole(roles)) {
       const listed = scopedAllows(roles, routeKey);
       const byRoles = hasBroadRole(roles) && rolesSatisfyNeed(roles, need, workspace);
-      if (!listed && !byRoles) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
-      this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
+      if (!listed && !byRoles) {
+        await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_ROLE', path: routePath, roles });
+        throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
+      }
+      await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
       return this.stepUp(ctx, user);
     }
-    if (need?.length && !rolesSatisfyNeed(roles, need, workspace)) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
-    this.assertWorkspace(roles, routeKey, workspace, rawRequestPath);
+    if (need?.length && !rolesSatisfyNeed(roles, need, workspace)) {
+      await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_ROLE', path: routePath, roles });
+      throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
+    }
+    await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
     return this.stepUp(ctx, user);
   }
 
@@ -140,18 +160,21 @@ export class JwtAuthGuard implements CanActivate {
    * Fail-closed admin classification + workspace isolation.
    * PUBLIC / SHARED skip workspace deny; unclassified administrative surfaces → 403.
    * Legacy broad roles remain gated by LEGACY_BROAD_WORKSPACE_EXCEPTION (env-killable).
+   * Denials are audited (best-effort; never converts deny → allow).
    */
-  private assertWorkspace(
+  private async assertWorkspace(
+    actor: string,
     roles: string[],
     routeKey: string | undefined,
     workspace: ReturnType<typeof workspaceForApiRoute>,
     rawRequestPath?: string,
-  ): void {
+  ): Promise<void> {
     // Missing Nest route key: fail closed for administrative HTTP paths (R-02 residual).
     // Non-admin traffic (no admin/identity steward surface) may proceed — fitness CI still requires routeKeyOf on admin handlers.
     if (!routeKey) {
       const denied = missingRouteKeyDenialPath(rawRequestPath);
       if (denied) {
+        await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path: denied, roles });
         throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks route key (fail closed)', { path: denied });
       }
       return;
@@ -159,14 +182,17 @@ export class JwtAuthGuard implements CanActivate {
     const path = routeKey.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
     const classified = classifyAdminRoute(path);
     if (!classified) {
+      await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path, roles });
       throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route is not classified (fail closed)', { path });
     }
     if (classified.class === 'PUBLIC' || classified.class === 'SHARED') return;
     const ws = classified.workspace ?? workspace ?? workspaceForApiRoute(path);
     if (!ws) {
+      await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path, roles, detail: { class: classified.class } });
       throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks workspace binding', { path, class: classified.class });
     }
     if (!canAccessWorkspace(roles, ws)) {
+      await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path, roles, detail: { workspace: ws } });
       throw forbidden('FORBIDDEN_WORKSPACE', 'Insufficient Control Center workspace scope', { workspace: ws, path });
     }
   }
