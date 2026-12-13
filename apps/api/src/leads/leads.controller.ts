@@ -70,7 +70,7 @@ export class LeadsAdminController {
   @Put('settings') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP (super admin): save the configuration. Send { version, config }; 409 LEAD_CONFIG_STALE when someone saved first. Not a money, legal or safety setting: versioned and audited, no second approver' })
   saveSettings(@CurrentUser() u: AuthUser, @Body() b: { version?: number; config?: unknown }) { superOnly(u); return this.svc.saveConfig(u, b); }
 
-  @Get('export.csv') @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Cache-Control', 'no-store') @ApiOkResponse({ description: 'UTF-8 CSV with a BOM, one row per request', content: { 'text/csv': { schema: { type: 'string' } } } }) @ApiOperation({ summary: 'OP: CSV export of the filtered requests (decrypted contact details, audited; max 5000 rows)' })
+  @Get('export.csv') @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Cache-Control', 'no-store') @ApiOkResponse({ description: 'UTF-8 CSV with a BOM, one row per request', content: { 'text/csv': { schema: { type: 'string' } } } }) @ApiOperation({ summary: 'OP: CSV export of the filtered requests (decrypted contact details; generation + download audited; artifact/signed re-download TTL 4h; max 5000 rows)' })
   async export(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>, @Res({ passthrough: true }) res: { setHeader(k: string, v: string): void }) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) {
       res.setHeader('Content-Disposition', `attachment; filename="kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv"`);
@@ -80,8 +80,28 @@ export class LeadsAdminController {
     const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: q.market });
     const { market: _ignored, ...rest } = q;
     const r = await this.svc.exportCsv(u, { ...rest, markets });
-    res.setHeader('Content-Disposition', `attachment; filename="kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv"`);
-    res.setHeader('X-Export-Rows', String(r.rows)); res.setHeader('X-Export-Truncated', String(r.truncated));
+    res.setHeader('Content-Disposition', `attachment; filename="${r.filename}"`);
+    res.setHeader('X-Export-Rows', String(r.rows));
+    res.setHeader('X-Export-Truncated', String(r.truncated));
+    res.setHeader('X-Export-Id', r.exportId);
+    res.setHeader('X-Export-Expires-At', r.expiresAt);
+    res.setHeader('X-Export-Ttl-Hours', '4');
+    res.setHeader('X-Export-Size-Class', r.sizeClass);
+    res.setHeader('X-Export-Download-Token', r.downloadToken);
+    return r.csv;
+  }
+
+  @Get('exports/download') @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Cache-Control', 'no-store') @ApiOkResponse({ description: 'UTF-8 CSV re-download of a previously generated export (signed token; expires in hours)', content: { 'text/csv': { schema: { type: 'string' } } } }) @ApiOperation({ summary: 'OP: re-download a leads export via signed token (TTL hours; every attempt audited; actor-bound)' })
+  async downloadExport(@CurrentUser() u: AuthUser, @Query('token') token: string | undefined, @Res({ passthrough: true }) res: { setHeader(k: string, v: string): void }) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) throw new ApiError(403, 'FORBIDDEN_WORKSPACE', 'Leads workspace is not available for this account');
+    const r = await this.svc.downloadExport(u, token);
+    res.setHeader('Content-Disposition', `attachment; filename="${r.filename}"`);
+    res.setHeader('X-Export-Rows', String(r.rows));
+    res.setHeader('X-Export-Truncated', String(r.truncated));
+    res.setHeader('X-Export-Id', r.exportId);
+    res.setHeader('X-Export-Expires-At', r.expiresAt);
+    res.setHeader('X-Export-Ttl-Hours', '4');
+    res.setHeader('X-Export-Size-Class', r.sizeClass);
     return r.csv;
   }
 

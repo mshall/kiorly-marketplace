@@ -922,8 +922,7 @@
 | GET | `/api/v1/admin/internal/control-center/clinical/prescriptions/{id}` | Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/lab-results/{id}` | Scenario H: lab result content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/radiology-reports/{id}` | Scenario H: radiology report content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
-| GET | `/api/v1/admin/internal/control-center/clinical/attachments/{id}` | Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
-| GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
+| GET | `/api/v1/admin/internal/control-center/clinical/attachments/{id}` | Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) || GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 
 ## kiorly-pay
@@ -1280,9 +1279,9 @@
 | GET | `/api/v1/admin/comms/audit/verify` | E48: verify the hash chain over the communication audit records; names the first failing segment |
 | POST | `/api/v1/admin/comms/audit/seal` | E48: seal communication audit records older than one minute now (also runs hourly) |
 | GET | `/api/v1/admin/comms/shadow-parity` | Shadow mode (dryRun) report per purpose: would send vs suppressed by reason, for the cut-over decision |
-| GET | `/api/v1/admin/providers` | KXM-OP-01 provider directory |
+| GET | `/api/v1/admin/providers` | KXM-OP-01 provider directory (market-scoped to caller allowedMarkets) |
 | POST | `/api/v1/admin/providers/sync` |  |
-| GET | `/api/v1/admin/bookings` | KXM-OP-02 bookings |
+| GET | `/api/v1/admin/bookings` | KXM-OP-02 bookings (scoped by provider market / product workspace) |
 | GET | `/api/v1/admin/bookings/{id}/timeline` | KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments |
 | GET | `/api/v1/admin/outbox` | KXM-OP-03 outbox monitor |
 | POST | `/api/v1/admin/outbox/{id}/replay` | KXM-OP-03 replay a DEAD/FAILED event |
@@ -1302,7 +1301,7 @@
 | POST | `/api/v1/admin/moderation/{id}/resolve` |  |
 | GET | `/api/v1/admin/complaints` |  |
 | POST | `/api/v1/admin/complaints/{id}/resolve` |  |
-| GET | `/api/v1/admin/liquidity` | KXM-OP-06 cluster liquidity metrics |
+| GET | `/api/v1/admin/liquidity` | KXM-OP-06 cluster liquidity metrics (market-scoped) |
 | GET | `/api/v1/admin/circuits` |  |
 | GET | `/api/v1/admin/messages` |  |
 | GET | `/api/v1/admin/messaging/stats` | OP: unified messaging (email/whatsapp/sms/push) mode and counts per channel/status |
@@ -1383,14 +1382,15 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/admin/leads` | OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag |
+| GET | `/api/v1/admin/leads` | OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag. Market filter is intersected with caller allowedMarkets (never expands). |
 | GET | `/api/v1/admin/leads/summary` | OP: counts per status (test data excluded), new in the last 7 days, unassigned open requests, and the reminder counts (untouched NEW, reminder due, escalated, due on my own requests, no eligible owner) |
 | GET | `/api/v1/admin/leads/routing` | OP: round-robin owner and reminder settings (version), the console users who could own requests and why one is not eligible, the state of the rotation |
 | PUT | `/api/v1/admin/leads/routing` | OP (super admin): save the routing settings { version, config { roundRobin { enabled, eligibleSubs, activeWithinDays }, reminders { enabled, remindAfterWorkingHours, escalateAfterWorkingHours }, workWeek } }. 409 ROUTING_CONFIG_STALE; audited (lead.routing_changed); no second approver by design |
 | GET | `/api/v1/admin/leads/owners` | OP: team members a request can be assigned to |
 | GET | `/api/v1/admin/leads/settings` | OP: the join-flow configuration (picklists, required fields, test markers, notification switches) and its version |
 | PUT | `/api/v1/admin/leads/settings` | OP (super admin): save the configuration. Send { version, config }; 409 LEAD_CONFIG_STALE when someone saved first. Not a money, legal or safety setting: versioned and audited, no second approver |
-| GET | `/api/v1/admin/leads/export.csv` | OP: CSV export of the filtered requests (decrypted contact details, audited; max 5000 rows) |
+| GET | `/api/v1/admin/leads/export.csv` | OP: CSV export of the filtered requests (decrypted contact details; generation + download audited; artifact/signed re-download TTL 4h; max 5000 rows) |
+| GET | `/api/v1/admin/leads/exports/download` | OP: re-download a leads export via signed token (TTL hours; every attempt audited; actor-bound) |
 | POST | `/api/v1/admin/leads/test/remove` | OP (super admin): delete the requests tagged as test data. { confirm: false } (default) counts only |
 | GET | `/api/v1/admin/leads/{id}` | OP: one request with decrypted contact details, trail and possible duplicates (the read is audited) |
 | PATCH | `/api/v1/admin/leads/{id}` | OP: change status (allowed transitions only), lost reason, owner, tags; isTest is super admin only |
@@ -1414,7 +1414,7 @@
 | GET | `/api/v1/admin/onboarding/enrolments` | OP: enrolment codes (never the code itself) |
 | POST | `/api/v1/admin/onboarding/enrolments` | OP: create a one-time enrolment code; the code is in this response only |
 | DELETE | `/api/v1/admin/onboarding/enrolments/{id}` | OP: revoke an unused enrolment code |
-| GET | `/api/v1/admin/onboarding/partners` | OP: connection requests (queue) |
+| GET | `/api/v1/admin/onboarding/partners` | OP: connection requests (queue; market-scoped to caller allowedMarkets) |
 | POST | `/api/v1/admin/onboarding/partners/enterprise-policy` | OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification) |
 | GET | `/api/v1/admin/onboarding/partners/{id}` | OP: one connection request with its computed steps and go-live blockers |
 | GET | `/api/v1/admin/onboarding/partners/{id}/audit` | OP: audit trail of the request |

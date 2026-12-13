@@ -30383,6 +30383,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -30400,7 +30408,7 @@
             }
           }
         },
-        "summary": "OP: connection requests (queue)",
+        "summary": "OP: connection requests (queue; market-scoped to caller allowedMarkets)",
         "tags": [
           "ops-onboarding"
         ]
@@ -31678,6 +31686,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31692,7 +31708,7 @@
             }
           }
         },
-        "summary": "KXM-OP-01 provider directory",
+        "summary": "KXM-OP-01 provider directory (market-scoped to caller allowedMarkets)",
         "tags": [
           "ops"
         ]
@@ -31755,6 +31771,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -31772,7 +31796,7 @@
             }
           }
         },
-        "summary": "KXM-OP-02 bookings",
+        "summary": "KXM-OP-02 bookings (scoped by provider market / product workspace)",
         "tags": [
           "ops"
         ]
@@ -32376,6 +32400,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -32390,7 +32422,7 @@
             }
           }
         },
-        "summary": "KXM-OP-06 cluster liquidity metrics",
+        "summary": "KXM-OP-06 cluster liquidity metrics (market-scoped)",
         "tags": [
           "ops"
         ]
@@ -33528,8 +33560,7 @@
           "internal back office"
         ]
       }
-    },
-    "/api/v1/admin/dashboard-layouts/{dashboardId}": {
+    },    "/api/v1/admin/dashboard-layouts/{dashboardId}": {
       "get": {
         "operationId": "DashboardLayoutController_read",
         "parameters": [
@@ -36005,7 +36036,7 @@
             }
           }
         },
-        "summary": "OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag",
+        "summary": "OP: join requests, newest first, filters: status, type, market, mode, from, to (YYYY-MM-DD), q, owner, test (only|exclude), duplicates (only), sla (due|escalated: still NEW and past the reminder or escalation threshold), page, pageSize. Each row carries sla { state OK|REMIND|ESCALATED|OFF, since, remindAt, escalateAt }, assignedVia and routingFlag. Market filter is intersected with caller allowedMarkets (never expands).",
         "tags": [
           "ops-leads"
         ]
@@ -36161,7 +36192,29 @@
             }
           }
         },
-        "summary": "OP: CSV export of the filtered requests (decrypted contact details, audited; max 5000 rows)",
+        "summary": "OP: CSV export of the filtered requests (decrypted contact details; generation + download audited; artifact/signed re-download TTL 4h; max 5000 rows)",
+        "tags": [
+          "ops-leads"
+        ]
+      }
+    },
+    "/api/v1/admin/leads/exports/download": {
+      "get": {
+        "operationId": "LeadsAdminController_downloadExport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV re-download of a previously generated export (signed token; expires in hours)",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "OP: re-download a leads export via signed token (TTL hours; every attempt audited; actor-bound)",
         "tags": [
           "ops-leads"
         ]
