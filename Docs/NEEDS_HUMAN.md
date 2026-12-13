@@ -367,3 +367,11 @@ The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND
 - **Alarms:** create `ONBOARDING_METRICS_TOKEN`, install the `kx-onboarding-metrics` timer, apply the `onboarding_alarms` module, and choose the SNS recipients.
 - **Products:** emit a staff-invitation-accepted event (Clinic ON-06 and the others), so that staff activation can be measured.
 
+## Customer Success Center (CC-ENT-CS, 13 Dec 2026)
+
+The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center-cc-ent-cs).
+
+- **Founder or Business ops:** confirm the indicator thresholds (`CS_THRESHOLDS`: stale activity 7 days, onboarding stall 30 days, adoption window 30 days, setup score red below 60, support red at 3 open tickets, renewal red 30 / amber 90 days, trial red 7 / amber 14 days, report horizon 90 days). All are `PROPOSED_DEFAULT`.
+- **Founder or Business ops:** confirm the escalation SLA hours used when no due date is given (URGENT 4, HIGH 24, NORMAL 72, LOW 168). `PROPOSED_DEFAULT`.
+- **Products:** expose subscription / renewal state through a product API; until then renewal and trial dates are what Customer Success recorded (`datesSource: CS_RECORDED`, billing `needs_domain_api`).
+- **Ops:** set `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` per environment only after the above sign-off (default OFF).

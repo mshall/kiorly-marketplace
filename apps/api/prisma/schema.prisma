@@ -5256,6 +5256,55 @@ model ControlCenterSupportTicket {
   @@index([productScope, market, status])
 }
 
+/// Kiorly for Business Customer Success Center: CS ownership and CS-recorded commercial dates per Business organisation. `orgRef` is the product's own
+/// organisation id (same key as ProviderApplication, PartnerConnection and ProviderSuccessSignal). Billing stays in each product; these dates are what CS
+/// recorded, never a subscription projection.
+model CustomerSuccessAccount {
+  orgRef          String    @id
+  market          String
+  ownerSub        String?
+  ownerAssignedBy String?
+  ownerAssignedAt DateTime?
+  renewalDueAt    DateTime?
+  trialEndsAt     DateTime?
+  revision        Int       @default(0)
+  updatedBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([ownerSub])
+  @@index([market])
+}
+
+/// Customer Success Center tasks and escalations (persisted workflow state). Titles are refused when they look like PHI (same heuristic as support tickets).
+model CustomerSuccessTask {
+  id               String    @id // kx_cst_<id>
+  orgRef           String
+  market           String
+  kind             String    @default("TASK") // TASK | ESCALATION
+  category         String // ONBOARDING | ACTIVATION | ADOPTION | RENEWAL | TRIAL | SUPPORT | OTHER
+  title            String
+  status           String    @default("OPEN") // OPEN | IN_PROGRESS | BLOCKED | DONE | CANCELLED
+  priority         String    @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  /// 0 for a task; 1..3 escalation tier (raised only, never lowered).
+  escalationLevel  Int       @default(0)
+  escalationReason String? // CUSTOMER_AT_RISK | ONBOARDING_BLOCKED | PRODUCT_ISSUE | BILLING_QUESTION | RENEWAL_RISK | OTHER
+  supportTicketId  String?
+  assigneeSub      String?
+  dueAt            DateTime?
+  createdBy        String
+  updatedBy        String
+  revision         Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  closedAt         DateTime?
+
+  @@index([orgRef, status])
+  @@index([status, dueAt])
+  @@index([assigneeSub, status])
+  @@index([market, kind, status])
+}
+
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
 /// PAM (13 Dec 2026): request → approve (a second person) → activate (grantee, fresh MFA) → expire / revoke. `grantedRoles` stays EMPTY until
 /// activation (the auth guard merges grantedRoles of every non-revoked, non-expired row), the asked-for roles live in `requestedRoles`.
