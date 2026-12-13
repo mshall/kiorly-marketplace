@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveSearchView, type SearchViewInput } from "./availability";
+import { resolveLandingNotice, resolveSearchView, type SearchViewInput } from "./availability";
 
 const base: SearchViewInput = { marketLive: true, needsDistrict: false, loading: false, online: true, failed: false, hasData: true, total: 3, itemHasSlot: [true, true, false], homeSearchWithDistrict: false, specialtyUnavailable: false };
 
@@ -30,5 +30,25 @@ describe("one search view decision", () => {
   it("a zero count is only ever printed for an open market's genuine empty states", () => {
     for (const k of [{ homeSearchWithDistrict: true }, { specialtyUnavailable: true }, {}]) expect(resolveSearchView({ ...base, total: 0, itemHasSlot: [], ...k }).showCount).toBe(true);
     expect(resolveSearchView({ ...base, marketLive: false, total: 0, itemHasSlot: [] }).showCount).toBe(false);
+  });
+});
+
+describe("one landing notice from the same availability decision", () => {
+  it("T01: closed market → launch notification, owns the notice (no second strip/chip)", () => {
+    expect(resolveLandingNotice({ known: true, marketLive: false, availability: { state: "PRELAUNCH", bookingOpen: false, cta: "NOTIFY", publicNotice: "prelaunch" } }))
+      .toEqual({ kind: "closed", cta: "notify", ownsNotice: true });
+    expect(resolveLandingNotice({ known: true, marketLive: false })).toEqual({ kind: "closed", cta: "notify", ownsNotice: true });
+  });
+  it("limited pilot → coverage discovery", () => {
+    expect(resolveLandingNotice({ known: true, marketLive: true, availability: { state: "UNSUPPORTED_AREA", bookingOpen: false, cta: "COVERAGE_REQUEST" } }))
+      .toEqual({ kind: "limited_pilot", cta: "coverage", ownsNotice: true });
+  });
+  it("live → booking", () => {
+    expect(resolveLandingNotice({ known: true, marketLive: true, availability: { state: "LIVE", bookingOpen: true, cta: "NONE" } }))
+      .toEqual({ kind: "live", cta: "booking", ownsNotice: true });
+    expect(resolveLandingNotice({ known: true, marketLive: true })).toEqual({ kind: "live", cta: "booking", ownsNotice: true });
+  });
+  it("unknown markets stay pending with no CTA promise", () => {
+    expect(resolveLandingNotice({ known: false })).toEqual({ kind: "pending", cta: "none", ownsNotice: true });
   });
 });
