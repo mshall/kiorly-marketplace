@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,63 @@ function toDateInput(iso: string | null | undefined): string {
   return d.toISOString().slice(0, 10);
 }
 
+type AccountFormProps = {
+  orgRef: string;
+  revision: number | null;
+  initialOwnerSub: string;
+  initialRenewalDueAt: string;
+  initialTrialEndsAt: string;
+  onSaved: () => void;
+};
+
+/** Mounted with a key from server revision so fields re-init from props — no effect seeding. */
+function CsAccountForm({ orgRef, revision, initialOwnerSub, initialRenewalDueAt, initialTrialEndsAt, onSaved }: AccountFormProps) {
+  const { t } = useTranslation();
+  const [ownerSub, setOwnerSub] = useState(initialOwnerSub);
+  const [renewalDueAt, setRenewalDueAt] = useState(initialRenewalDueAt);
+  const [trialEndsAt, setTrialEndsAt] = useState(initialTrialEndsAt);
+
+  const saveAccount = useMutation({
+    mutationFn: () =>
+      rawApi("PUT", `${CS_API}/orgs/${encodeURIComponent(orgRef)}/account`, {
+        revision: revision ?? 0,
+        ownerSub: ownerSub.trim() || null,
+        renewalDueAt: renewalDueAt ? new Date(`${renewalDueAt}T00:00:00.000Z`).toISOString() : null,
+        trialEndsAt: trialEndsAt ? new Date(`${trialEndsAt}T00:00:00.000Z`).toISOString() : null,
+      }),
+    onSuccess: () => {
+      toast.success(t("controlCenter.cs.accountSaved"));
+      onSaved();
+    },
+    onError: (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("controlCenter.cs.actionFailed")),
+  });
+
+  const onSave = (e: FormEvent) => {
+    e.preventDefault();
+    saveAccount.mutate();
+  };
+
+  return (
+    <form className="flex flex-wrap gap-2 rounded-xl border p-3" onSubmit={onSave}>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-muted-foreground">{t("controlCenter.cs.ownerSub")}</span>
+        <input className="min-h-11 min-w-[14rem] rounded-lg border bg-background px-3 text-sm" value={ownerSub} onChange={(e) => setOwnerSub(e.target.value)} data-testid="cc-cs-owner" />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-muted-foreground">{t("controlCenter.cs.renewalDueAt")}</span>
+        <input type="date" className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={renewalDueAt} onChange={(e) => setRenewalDueAt(e.target.value)} data-testid="cc-cs-renewal" />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-muted-foreground">{t("controlCenter.cs.trialEndsAt")}</span>
+        <input type="date" className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={trialEndsAt} onChange={(e) => setTrialEndsAt(e.target.value)} data-testid="cc-cs-trial" />
+      </label>
+      <div className="flex items-end">
+        <Button type="submit" disabled={saveAccount.isPending} data-testid="cc-cs-account-save">{t("controlCenter.cs.saveAccount")}</Button>
+      </div>
+    </form>
+  );
+}
+
 /**
  * OPS-01 org profile: health with explanations, ownership, milestones, subscription summary,
  * support load, renewals, and CS tasks — persisted via existing CS APIs.
@@ -40,33 +97,6 @@ export default function ControlCenterCustomerSuccessOrgPage() {
     queryFn: () => rawApi<CsOrgDetail>("GET", `${CS_API}/orgs/${encodeURIComponent(orgRef)}`),
     retry: false,
     enabled: orgRef.length >= 2,
-  });
-
-  const [ownerSub, setOwnerSub] = useState("");
-  const [renewalDueAt, setRenewalDueAt] = useState("");
-  const [trialEndsAt, setTrialEndsAt] = useState("");
-
-  useEffect(() => {
-    if (!q.data) return;
-    setOwnerSub(q.data.account.ownerSub ?? "");
-    setRenewalDueAt(toDateInput(q.data.renewals.renewalDueAt));
-    setTrialEndsAt(toDateInput(q.data.renewals.trialEndsAt));
-  }, [q.data]);
-
-  const saveAccount = useMutation({
-    mutationFn: () =>
-      rawApi("PUT", `${CS_API}/orgs/${encodeURIComponent(orgRef)}/account`, {
-        revision: q.data?.account.revision ?? 0,
-        ownerSub: ownerSub.trim() || null,
-        renewalDueAt: renewalDueAt ? new Date(`${renewalDueAt}T00:00:00.000Z`).toISOString() : null,
-        trialEndsAt: trialEndsAt ? new Date(`${trialEndsAt}T00:00:00.000Z`).toISOString() : null,
-      }),
-    onSuccess: () => {
-      toast.success(t("controlCenter.cs.accountSaved"));
-      void qc.invalidateQueries({ queryKey: ["cc-cs-org", orgRef] });
-      void qc.invalidateQueries({ queryKey: ["cc-cs-overview"] });
-    },
-    onError: (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("controlCenter.cs.actionFailed")),
   });
 
   const patchTask = useMutation({
@@ -96,9 +126,9 @@ export default function ControlCenterCustomerSuccessOrgPage() {
   const d = q.data!;
   const caps = d.capabilities;
   const org = d.organisation;
-  const onSave = (e: FormEvent) => {
-    e.preventDefault();
-    saveAccount.mutate();
+  const invalidateOrg = () => {
+    void qc.invalidateQueries({ queryKey: ["cc-cs-org", orgRef] });
+    void qc.invalidateQueries({ queryKey: ["cc-cs-overview"] });
   };
 
   return (
@@ -179,23 +209,15 @@ export default function ControlCenterCustomerSuccessOrgPage() {
       <section className="space-y-2" data-testid="cc-cs-org-ownership">
         <h2 className="text-sm font-semibold">{t("controlCenter.cs.ownershipTitle")}</h2>
         {caps.manageAccounts ? (
-          <form className="flex flex-wrap gap-2 rounded-xl border p-3" onSubmit={onSave}>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{t("controlCenter.cs.ownerSub")}</span>
-              <input className="min-h-11 min-w-[14rem] rounded-lg border bg-background px-3 text-sm" value={ownerSub} onChange={(e) => setOwnerSub(e.target.value)} data-testid="cc-cs-owner" />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{t("controlCenter.cs.renewalDueAt")}</span>
-              <input type="date" className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={renewalDueAt} onChange={(e) => setRenewalDueAt(e.target.value)} data-testid="cc-cs-renewal" />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{t("controlCenter.cs.trialEndsAt")}</span>
-              <input type="date" className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={trialEndsAt} onChange={(e) => setTrialEndsAt(e.target.value)} data-testid="cc-cs-trial" />
-            </label>
-            <div className="flex items-end">
-              <Button type="submit" disabled={saveAccount.isPending} data-testid="cc-cs-account-save">{t("controlCenter.cs.saveAccount")}</Button>
-            </div>
-          </form>
+          <CsAccountForm
+            key={`${org.orgRef}:${d.account.revision ?? 0}:${d.renewals.renewalDueAt ?? ""}:${d.renewals.trialEndsAt ?? ""}`}
+            orgRef={org.orgRef}
+            revision={d.account.revision}
+            initialOwnerSub={d.account.ownerSub ?? ""}
+            initialRenewalDueAt={toDateInput(d.renewals.renewalDueAt)}
+            initialTrialEndsAt={toDateInput(d.renewals.trialEndsAt)}
+            onSaved={invalidateOrg}
+          />
         ) : (
           <dl className="rounded-xl border p-4 text-sm">
             <div className="flex justify-between gap-2 py-1"><dt className="text-muted-foreground">{t("controlCenter.cs.ownerSub")}</dt><dd className="font-mono text-xs">{d.account.ownerSub ?? "—"}</dd></div>
