@@ -8651,6 +8651,29 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/billing-subscriptions",
+      "openapiPath": "/api/v1/admin/internal/control-center/billing-subscriptions",
+      "operationId": "BillingReadController_snapshot",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/clinical/attachments/{id}",
       "openapiPath": "/api/v1/admin/internal/control-center/clinical/attachments/{id}",
       "operationId": "InternalDashboardsController_denyAttachment",
