@@ -26,6 +26,7 @@
 - Console: workspace switcher filters nav; never treats UI hide as auth.
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
 - Enablement payload: `GET admin/internal/me` → `controlCenter` (`enabled`, `environments`, `excludes`).
+- **Effective access explainability (§35):** `GET admin/internal/me` → `effectivePermissions.explanation` attributes each workspace/dashboard/step-up to the granting role(s), and flags when `NX-CC-LEGACY-BROAD-WORKSPACE` is the only reason for cross-workspace access (no Cartesian product narrative).
 - Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`).
 
 ## Hosts
