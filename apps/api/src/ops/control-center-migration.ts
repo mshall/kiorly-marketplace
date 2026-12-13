@@ -3,10 +3,32 @@
  * Passport role grants remain the system of record; this only proposes mappings for founder review.
  */
 
+import {
+  canAccessWorkspace,
+  LEGACY_BROAD_WORKSPACE_EXCEPTION,
+  legacyBroadWorkspaceEnabled,
+  type ProductScope,
+} from '../auth/internal-roles';
+
+type ControlWorkspace = ProductScope;
+
 const CONTROL_SUPERS = new Set(['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin']);
 
+/** Roles that currently receive NX-CC-LEGACY-BROAD-WORKSPACE cross-workspace access. */
+export const LEGACY_BROAD_ROLES = ['ops_admin', 'finance', 'support', 'growth_admin'] as const;
+
+export type RoleMigrationDiff = {
+  current: string[];
+  proposed: string[];
+  added: string[];
+  removed: string[];
+  notes: string[];
+  /** True when proposed set would grant a product super that current did not hold. */
+  privilegeExpansion: boolean;
+};
+
 /** Dry-run only: propose Control Center role mapping without mutating Passport or staff rows. */
-export function proposeControlCenterRoles(roles: readonly string[]): { current: string[]; proposed: string[]; notes: string[] } {
+export function proposeControlCenterRoles(roles: readonly string[]): RoleMigrationDiff {
   const current = [...roles];
   const notes: string[] = [];
   const proposed = new Set<string>();
@@ -24,8 +46,104 @@ export function proposeControlCenterRoles(roles: readonly string[]): { current: 
   if (current.some((r) => r.startsWith('kiorly_')) && !current.includes('business_super_admin')) {
     notes.push('Business department roles stay; business_super_admin is founder-granted only');
   }
-  return { current, proposed: [...proposed], notes };
+  for (const r of LEGACY_BROAD_ROLES) {
+    if (current.includes(r)) {
+      notes.push(
+        `${r}: under ${LEGACY_BROAD_WORKSPACE_EXCEPTION.id} may enter every workspace until CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false; map to scoped product seats before retirement`,
+      );
+    }
+  }
+
+  const proposedList = [...proposed];
+  const added = proposedList.filter((r) => !current.includes(r));
+  const removed = current.filter((r) => !proposed.has(r));
+  // Auto-mapping must never mint marketplace_super_admin / business_super_admin.
+  const privilegeExpansion = added.some((r) => r === 'marketplace_super_admin' || r === 'business_super_admin');
+  if (privilegeExpansion) {
+    notes.push('BLOCKED: proposed mapping expands product-super privileges — refuse apply');
+  }
+
+  return { current, proposed: proposedList, added, removed, notes, privilegeExpansion };
 }
 
 export const isControlCenterBreakGlass = (roles: readonly string[]): boolean =>
   roles.some((r) => r === 'super_admin' || r === 'platform_owner');
+
+export type WorkspaceAccessPreview = {
+  withLegacyBroad: ControlWorkspace[];
+  withoutLegacyBroad: ControlWorkspace[];
+  workspacesLostOnRetirement: ControlWorkspace[];
+};
+
+/** Preview which workspaces a role set can open before/after retiring NX-CC-LEGACY-BROAD-WORKSPACE. */
+export function previewWorkspaceAccess(roles: readonly string[]): WorkspaceAccessPreview {
+  const workspaces: ControlWorkspace[] = ['global', 'marketplace', 'business'];
+  const envOn = { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'true' };
+  const envOff = { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'false' };
+  const withLegacyBroad = workspaces.filter((ws) => canAccessWorkspace(roles, ws, envOn));
+  const withoutLegacyBroad = workspaces.filter((ws) => canAccessWorkspace(roles, ws, envOff));
+  const workspacesLostOnRetirement = withLegacyBroad.filter((ws) => !withoutLegacyBroad.includes(ws));
+  return { withLegacyBroad, withoutLegacyBroad, workspacesLostOnRetirement };
+}
+
+export type BreakGlassConstraints = {
+  role: 'platform_owner';
+  requiresStepUp: true;
+  dailyOpsShortcut: false;
+  /** Emergency elevation must stay time-bound and audited; permanent owner ≠ unrestricted every request. */
+  exceptionalAccess: {
+    justificationRequired: true;
+    maxDurationHours: number;
+    cannotBypass: readonly string[];
+  };
+  retirementOfLegacySuperAdmin: string;
+};
+
+/** Documented break-glass constraints (engineering policy; Passport MFA still authoritative). */
+export function breakGlassConstraints(): BreakGlassConstraints {
+  return {
+    role: 'platform_owner',
+    requiresStepUp: true,
+    dailyOpsShortcut: false,
+    exceptionalAccess: {
+      justificationRequired: true,
+      maxDurationHours: 8,
+      cannotBypass: ['data_residency', 'tenant_isolation', 'clinical_purpose', 'contractual_boundaries'],
+    },
+    retirementOfLegacySuperAdmin:
+      'After Passport seat migration, stop granting super_admin; treat remaining aliases as platform_owner break-glass only',
+  };
+}
+
+export type LegacyBroadRetirementPlan = {
+  exceptionId: string;
+  owner: string;
+  killEnv: string;
+  currentlyEnabled: boolean;
+  affectedRoles: readonly string[];
+  removalCondition: string;
+  rollback: string;
+};
+
+export function legacyBroadRetirementPlan(env: NodeJS.ProcessEnv = process.env): LegacyBroadRetirementPlan {
+  return {
+    exceptionId: LEGACY_BROAD_WORKSPACE_EXCEPTION.id,
+    owner: LEGACY_BROAD_WORKSPACE_EXCEPTION.owner,
+    killEnv: 'CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false',
+    currentlyEnabled: legacyBroadWorkspaceEnabled(env),
+    affectedRoles: LEGACY_BROAD_ROLES,
+    removalCondition:
+      'All production ops_admin/finance/support/growth_admin seats remapped to product-scoped roles; A–O scenario D green with exception OFF; founder approval recorded',
+    rollback: 'Set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true (or unset) to restore temporary multi-workspace access',
+  };
+}
+
+/** Enrich a dry-run account row with diffs + workspace impact (no Passport writes). */
+export function enrichMigrationAccount(roles: readonly string[]) {
+  const mapping = proposeControlCenterRoles(roles);
+  return {
+    mapping,
+    workspaceAccess: previewWorkspaceAccess(roles),
+    workspaceAccessAfterProposed: previewWorkspaceAccess(mapping.proposed),
+  };
+}
