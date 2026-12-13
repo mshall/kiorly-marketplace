@@ -55,10 +55,12 @@ export class OpsController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.providers)) return { total: 0, items: [] };
+    // Prefer AuthUser.assignments for country scope; omit product filter — workspace gate above
+    // already isolates Business vs Marketplace (LEGACY_BROAD ops_admin seats are marketplace-scoped
+    // but may still enter Business while the exception is ON).
     const markets = resolveResourceMarkets({
       roles: u.roles,
       assignments: u.assignments,
-      product: RESOURCE_PRODUCT.providers,
       requestedMarket: market,
     });
     return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets });
@@ -80,7 +82,6 @@ export class OpsController {
     const markets = resolveResourceMarkets({
       roles: u.roles,
       assignments: u.assignments,
-      product: RESOURCE_PRODUCT.bookings,
       requestedMarket: market,
     });
     return this.bookings.opsList({ status, clinicId, sub, markets });
@@ -92,7 +93,6 @@ export class OpsController {
     return this.bookings.opsTimeline(id, resolveResourceMarkets({
       roles: u.roles,
       assignments: u.assignments,
-      product: RESOURCE_PRODUCT.bookings,
     }));
   }
 
@@ -179,7 +179,6 @@ export class OpsController {
     const markets = resolveResourceMarkets({
       roles: u.roles,
       assignments: u.assignments,
-      product: RESOURCE_PRODUCT.liquidity,
       requestedMarket: market,
     });
     return this.bookings.liquidity(days ? Number(days) : 30, markets);
