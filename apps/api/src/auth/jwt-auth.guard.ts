@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthUser, IS_PUBLIC, ROLES_KEY, STEP_UP_ACR, STEP_UP_KEY, STEP_UP_MAX_AGE_S, isFreshStepUp } from '../common/auth';
 import {
@@ -18,6 +18,7 @@ import { AuthSessionService } from './auth-session.service';
 import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
+import { PrivilegedUse, PrivilegedUseLedger, elevatingRolesOf, mayCarryElevation, privilegedUseOf, requiresBreakGlassStepUp } from './break-glass';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled,
@@ -28,6 +29,8 @@ const isInternalRoleName = (role: string): boolean => !!internalRole(role);
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  private readonly logger = new Logger('ControlCenterBreakGlass');
+
   constructor(
     private readonly reflector: Reflector,
     @Inject(TOKEN_VERIFIER) private readonly verifier: TokenVerifier,
@@ -48,6 +51,8 @@ export class JwtAuthGuard implements CanActivate {
       throw new ApiError(401, 'INVALID_TOKEN', 'Invalid or expired token');
     }
     let roles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as string[]) : [];
+    const tokenRoles = [...roles];
+    const jitGrantIds: string[] = [];
     const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
     const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
     const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
@@ -57,17 +62,44 @@ export class JwtAuthGuard implements CanActivate {
     const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
       ? kiorexMarket
       : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
-    // Control Center JIT (governed PAM): only a token that already holds an internal role triggers the lookup, so patient / clinician
-    // traffic never queries the JIT table. ACTIVE grants only, scoped to this route's workspace and market; a lookup failure adds nothing.
+    // Control Center JIT (governed PAM + break-glass use-time policy):
+    // resolveActiveJitRoles gates the lookup to internal principals and scopes ACTIVE grants to this route's workspace/market.
+    // elevatingRolesOf then re-validates every grant at use time (live, not self-granted, justified, elevatable roles only).
+    // Patient / clinician / partner traffic never queries the grant table. A lookup failure adds nothing.
     const prisma = this.prisma;
     if (prisma && payload.sub) {
       const jit = await resolveActiveJitRoles(
-        String(payload.sub), roles, isInternalRoleName,
+        String(payload.sub), tokenRoles, isInternalRoleName,
         (sub) => prisma.controlCenterJitGrant.findMany(jitActiveGrantQuery(sub)),
         { workspace: workspace ?? null, market: typeof marketHdr === 'string' ? marketHdr : null },
       );
-      if (jit.length) roles = [...new Set([...roles, ...jit])];
+      if (jit.length && mayCarryElevation(tokenRoles)) {
+        try {
+          const now = new Date();
+          const grants = await prisma.controlCenterJitGrant.findMany({
+            where: { granteeSub: String(payload.sub), status: 'ACTIVE', revokedAt: null, expiresAt: { gt: now } },
+            select: { id: true, granteeSub: true, grantedBy: true, grantedRoles: true, reason: true, expiresAt: true, revokedAt: true },
+            take: 20,
+          });
+          const allowed = new Set<string>();
+          for (const g of grants) {
+            const { roles: add, rejected } = elevatingRolesOf(g, now);
+            if (rejected.length) this.logger.warn(JSON.stringify({ event: 'CONTROL_CENTER_JIT_GRANT_REFUSED', grantId: g.id, rejected }));
+            if (!add.length) continue;
+            const scoped = add.filter((r) => jit.includes(r));
+            if (!scoped.length) continue;
+            for (const r of scoped) allowed.add(r);
+            jitGrantIds.push(g.id);
+          }
+          if (allowed.size) roles = [...new Set([...roles, ...allowed])];
+          else jitGrantIds.length = 0;
+        } catch {
+          // mid-migrate / audit fields unavailable: keep PAM-scoped roles, skip grant-id audit
+          roles = [...new Set([...roles, ...jit])];
+        }
+      }
     }
+    req.controlCenterElevation = { tokenRoles, jitGrantIds };
     const user: AuthUser = {
       sub: String(payload.sub),
       roles,
@@ -197,10 +229,54 @@ export class JwtAuthGuard implements CanActivate {
     }
   }
 
-  /** KA-10: money and legal actions need a fresh MFA step-up token from Passport (POST /api/step-up). */
-  private stepUp(ctx: ExecutionContext, user: AuthUser): boolean {
-    if (!this.reflector.getAllAndOverride<boolean>(STEP_UP_KEY, [ctx.getHandler(), ctx.getClass()])) return true;
-    if (!isFreshStepUp(user)) throw new ApiError(401, 'STEP_UP_REQUIRED', 'This action needs a fresh MFA step-up', { acr: STEP_UP_ACR, maxAgeSeconds: STEP_UP_MAX_AGE_S });
+  /**
+   * KA-10: money and legal actions need a fresh MFA step-up token from Passport (POST /api/step-up).
+   * Every authorized request ends here, so this is also where break-glass / JIT use on administrative surfaces is audited.
+   */
+  private async stepUp(ctx: ExecutionContext, user: AuthUser): Promise<boolean> {
+    const routeStepUp = this.reflector.getAllAndOverride<boolean>(STEP_UP_KEY, [ctx.getHandler(), ctx.getClass()]);
+    const req = ctx.switchToHttp().getRequest();
+    const use = this.privilegedUse(ctx, req);
+    if ((routeStepUp || requiresBreakGlassStepUp(use)) && !isFreshStepUp(user)) {
+      throw new ApiError(401, 'STEP_UP_REQUIRED', 'This action needs a fresh MFA step-up', { acr: STEP_UP_ACR, maxAgeSeconds: STEP_UP_MAX_AGE_S });
+    }
+    if (use) await this.auditPrivilegedUse(ctx, req, user, use);
     return true;
   }
+
+  private privilegedUse(ctx: ExecutionContext, req: ElevatedRequest): PrivilegedUse | null {
+    const elevation = req.controlCenterElevation;
+    if (!elevation) return null;
+    const path = routeKeyOf(ctx.getClass(), ctx.getHandler())?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    return privilegedUseOf({
+      tokenRoles: elevation.tokenRoles,
+      jitGrantIds: elevation.jitGrantIds,
+      method: String(req.method ?? 'GET'),
+      routePath: path,
+    });
+  }
+
+  private async auditPrivilegedUse(
+    ctx: ExecutionContext,
+    req: ElevatedRequest,
+    user: AuthUser,
+    use: PrivilegedUse,
+  ): Promise<void> {
+    if (!this.prisma || !PRIVILEGED_USES.shouldAudit(use, user.sub, user.sid)) return;
+    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler()) ?? null;
+    const jitGrantIds = req.controlCenterElevation?.jitGrantIds ?? [];
+    const metadata = {
+      kind: use.kind, routeKey, method: String(req.method ?? 'GET').toUpperCase(), mutating: use.mutating,
+      legacyAlias: use.legacyAlias, stepUpFresh: isFreshStepUp(user), jitGrantIds,
+    };
+    this.logger.warn(JSON.stringify({ event: use.kind === 'break_glass' ? 'CONTROL_CENTER_BREAK_GLASS_USED' : 'CONTROL_CENTER_JIT_ELEVATION_USED', actor: user.sub, ...metadata }));
+    try {
+      await this.prisma.auditLog.create({
+        data: { actor: user.sub, action: use.action, resource: 'control-center', resourceId: jitGrantIds[0] ?? undefined, metadata: { roles: user.roles, ...metadata } as object },
+      });
+    } catch { /* audit table unavailable on a mid-migrate node; the structured log line above still carries the event */ }
+  }
 }
+
+const PRIVILEGED_USES = new PrivilegedUseLedger();
+type ElevatedRequest = { method?: string; controlCenterElevation?: { tokenRoles: string[]; jitGrantIds: string[] } };
