@@ -109,7 +109,7 @@ const MX_COMMISSION_DRAFT: readonly AllowRoute[] = [
 /** Identity Governance Center. The service limits each steward to its own domain; every approval also needs a fresh step-up on the route. */
 const IDENTITY_STEWARD: readonly AllowRoute[] = [
   p('identity/practitioners'), p('identity/facilities'), p('identity/organizations'), p('identity/branches'), p('identity/workforce'), p('identity/facilities/:id/operator'),
-  g('identity/records/:type/:id'), p('identity/records/:type/:id/status'), p('identity/resolve'),
+  g('identity/records/:type/:id'), p('identity/records/:type/:id/status'), p('identity/resolve'), g('identity/organizations/:id/overview'),
   p('identity/organizations/:id/units'), p('identity/units/:id/deactivate'), p('identity/disputes'), p('identity/disputes/:id/resolve'),
   p('identity/registrations'), p('identity/registrations/:id/revoke'), p('identity/mappings'), p('identity/mappings/:id/status'),
   g('identity/governance/queues'), p('identity/governance/duplicates/scan'), g('identity/governance/duplicates'), p('identity/governance/duplicates/:id/dismiss'),
