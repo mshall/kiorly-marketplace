@@ -5,6 +5,7 @@ import {
   legacyBroadRetirementPlan,
   proposeControlCenterRoles,
   previewWorkspaceAccess,
+  validateMigrationApplyRequest,
 } from './control-center-migration';
 
 describe('Control Center migration mapping (dry-run)', () => {
@@ -80,5 +81,27 @@ describe('enrichMigrationAccount', () => {
 
     const ops = enrichMigrationAccount(['ops_admin']);
     expect(ops.workspaceAccess.workspacesLostOnRetirement.sort()).toEqual(['business', 'global']);
+  });
+});
+
+describe('validateMigrationApplyRequest (founder-gated)', () => {
+  it('refuses without founderApprovalRef or mappings', () => {
+    expect(validateMigrationApplyRequest({}).ok).toBe(false);
+    expect(validateMigrationApplyRequest({ founderApprovalRef: 'FOUNDER-DEC-2026-12-13', mappings: [] }).ok).toBe(false);
+  });
+
+  it('accepts an explicit mapping that matches the dry-run proposal', () => {
+    const r = validateMigrationApplyRequest({
+      founderApprovalRef: 'FOUNDER-DEC-2026-12-13',
+      mappings: [{ passportSub: 'user_1', fromRoles: ['super_admin', 'ops_admin'], toRoles: ['platform_owner', 'ops_admin'] }],
+    });
+    expect(r.ok).toBe(true);
+  });
+
+  it('refuses privilege expansion', () => {
+    expect(validateMigrationApplyRequest({
+      founderApprovalRef: 'FOUNDER-DEC-2026-12-13',
+      mappings: [{ passportSub: 'u1', fromRoles: ['ops_admin'], toRoles: ['ops_admin', 'marketplace_super_admin'] }],
+    })).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
   });
 });
