@@ -47,12 +47,14 @@ const CONTROLLERS = [
   ReliabilityOpsController, ControlPlaneController,
 ];
 type Handler = { cls: Function; handler: object; key: string };
-const HANDLERS: Handler[] = CONTROLLERS.flatMap((cls) => {
+const HANDLERS: Handler[] = (CONTROLLERS as Function[]).flatMap((cls) => {
   const proto = cls.prototype as unknown as Record<string, object>;
   return Object.getOwnPropertyNames(proto)
     .filter((n) => n !== 'constructor' && typeof proto[n] === 'function')
-    .map((n) => ({ cls, handler: proto[n], key: routeKeyOf(cls, proto[n]) }))
-    .filter((h): h is Handler => !!h.key);
+    .flatMap((n) => {
+      const key = routeKeyOf(cls, proto[n]);
+      return key ? [{ cls, handler: proto[n], key }] : [];
+    });
 });
 const LIVE_KEYS = new Set(HANDLERS.map((h) => h.key));
 const handlerFor = (key: string) => HANDLERS.find((h) => h.key === key)!;
