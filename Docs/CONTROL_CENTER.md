@@ -112,8 +112,48 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
+| Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI not built (follow-up).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
+
+## Customer Success Center (CC-ENT-CS)
+
+Evidence: **BUILT + FIXTURE_TESTED** (API). Ops SPA page: **not built** (follow-up). Not DEPLOYED / ENABLED.
+
+Kiorly for Business portfolio work surface. It reads the existing systems of record and stores only what Customer Success owns: `CustomerSuccessAccount` (CS owner, CS-recorded renewal / trial-end dates, revision) and `CustomerSuccessTask` (tasks and escalations, status, priority, tier 1–3, reason code, optional Business support ticket link, assignee, due date, revision). Migration `20270924000000_customer_success_center` is additive (two new tables, no existing table touched). No AI, no new DB cluster, no billing SoR: subscription billing stays in each product (`needs_domain_api`).
+
+**Switches.** `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` — default **OFF**; only `true` / `1` / `on` enables. Also inherits the Control Center shell kill switch; writes honour `CONTROL_CENTER_ADMIN_WRITES_ENABLED`.
+
+**Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. Scope = caller's authorized markets (`allowedMarketsForRoles`) AND, when Passport sends `kx_role_assignments`, their tenants (orgRef) / organizations (canonical org via `IdentityMapping`). Out of scope ⇒ `404` (audited `customer_success.access_denied`).
+
+**Indicators** (thresholds are `PROPOSED_DEFAULT`, `CS_THRESHOLDS` in `control-center-customer-success.ts`; see NEEDS_HUMAN). Overall health = worst GREEN/AMBER/RED among applicable indicators; UNKNOWN / NOT_APPLICABLE ignored; no weights or scores.
+
+| Indicator | Source | Formula | Thresholds |
+|---|---|---|---|
+| `onboarding_progress` | `ProviderApplication.record` | verified mandatory tasks ÷ mandatory tasks | GREEN ACTIVATED; RED terminal or silent > 7 d; AMBER otherwise |
+| `activation_milestones` | application + connection + listings + bookings | reached ÷ applicable milestones | GREEN all; RED not activated > 30 d after start; AMBER otherwise |
+| `setup_signals` | `ProviderSuccessSignal` open (OB-36) | 100 − Σ weights (`healthScore`) | GREEN 100; AMBER 60–99; RED < 60; UNKNOWN before first evaluation |
+| `listing_status` | `PartnerConnection.status`, `Provider.status` | connection status / LIVE listings | GREEN LIVE; AMBER onboarding; RED PAUSED |
+| `adoption_bookings` | `BookingIntent` CONFIRMED/CHECKED_IN/COMPLETED | bookings in last 30 d | GREEN ≥ 1; RED 0 and LIVE > 30 d; AMBER 0 newly live |
+| `subscription_readiness` | `record.facts.subscriptionReady` | fact | GREEN true; RED false after activation; AMBER during onboarding |
+| `support_load` | `ControlCenterSupportTicket` business OPEN/IN_PROGRESS | open count, HIGH count | GREEN 0; AMBER 1–2; RED ≥ 3 or any HIGH |
+| `escalations` | `CustomerSuccessTask` | open escalations, overdue tasks | GREEN none; AMBER open LOW/NORMAL; RED HIGH/URGENT or overdue |
+| `renewal_window` | `CustomerSuccessAccount.renewalDueAt` (CS-recorded) | days to date | GREEN > 90; AMBER 31–90; RED ≤ 30 / past |
+| `trial_window` | `CustomerSuccessAccount.trialEndsAt` (CS-recorded) | days to date | GREEN > 14; AMBER 8–14; RED ≤ 7 / past |
+
+**Routes** (`admin/internal/control-center/customer-success`): `GET overview`, `GET orgs/:orgRef`, `PUT orgs/:orgRef/account`, `GET|POST tasks`, `PATCH tasks/:id`, `GET reports/:kind` (portfolio, renewals, escalations, onboarding), `GET reports/:kind/export.csv`. Every view, write and report is audited (`customer_success.*`). Task titles pass the support-ticket PHI heuristic (`FREE_TEXT_SENSITIVE`). Assignees / owners must be the caller or ACTIVE staff with a CS task role in the org's market. Escalation default due date from priority SLA (URGENT 4 h, HIGH 24 h, NORMAL 72 h, LOW 168 h — PROPOSED_DEFAULT).
+
+| Seat | Read | Tasks | Owner / dates | Reports | CSV |
+|---|---|---|---|---|---|
+| `platform_owner`, `super_admin`, `business_super_admin`, `kiorly_admin` | yes | yes | yes | yes | yes |
+| `kiorly_ops` | yes | yes | no | yes | no |
+| `kiorly_support` | yes | yes | no | no | no |
+| `kiorly_sales` | yes | no | no | no | no |
+| `marketplace_super_admin`, `support`, `ops_admin`, `finance`, other Marketplace seats | no (`FORBIDDEN_ROLE` / `FORBIDDEN_WORKSPACE`) | | | | |
+
+Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts` (18), `apps/api/test/control-center-customer-success.int.spec.ts` (9: OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV).
+
+Follow-ups: ops SPA page `/control-center/customer-success` (EN + AR; workspace path already classified `business`); real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox.
 
 ## Commercial simulation Wave 2 (BUILT / FIXTURE_TESTED)
 

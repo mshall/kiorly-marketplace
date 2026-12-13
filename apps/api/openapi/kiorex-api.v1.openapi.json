@@ -33967,6 +33967,275 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/customer-success/overview": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: Business org portfolio with deterministic health indicators (documented source + formula), ownership, onboarding, adoption, renewals/trials; filters health, owner (me|unassigned|sub), product, q; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_org",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: one organisation — indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope ⇒ 404; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}/account": {
+      "put": {
+        "operationId": "ControlCenterCustomerSuccessController_account",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: set the CS owner and CS-recorded renewal / trial-end dates (send revision once the account exists; 409 REVISION_CONFLICT); admin-writes kill switch; audited before/after",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/tasks": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_tasks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: tasks and escalations in scope (status open|all|<STATUS>, kind, assignee me|unassigned|sub, orgRef); overdue flag computed from dueAt",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterCustomerSuccessController_createTask",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: create a task or escalation (escalations need a reason; default due date from the priority SLA); free-text PHI heuristic blocks the title; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/tasks/{id}": {
+      "patch": {
+        "operationId": "ControlCenterCustomerSuccessController_patchTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/reports/{kind}": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_report",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_reportCsv",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV with a BOM",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard-layouts/{dashboardId}": {
       "get": {
         "operationId": "DashboardLayoutController_read",

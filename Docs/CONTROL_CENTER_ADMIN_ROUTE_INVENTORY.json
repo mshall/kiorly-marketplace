@@ -7,14 +7,14 @@
     "Field values for MFA/approval are hints for operators — runtime enforcement lives in jwt-auth.guard + domain maker-checker."
   ],
   "counts": {
-    "GLOBAL": 241,
-    "MARKETPLACE": 245,
-    "BUSINESS": 180,
-    "SHARED": 30,
+    "GLOBAL": 251,
+    "MARKETPLACE": 246,
+    "BUSINESS": 187,
+    "SHARED": 31,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 97,
-  "opsPathEntries": 67,
+  "apiPrefixEntries": 98,
+  "opsPathEntries": 70,
   "routes": [
     {
       "method": "POST",
@@ -1335,7 +1335,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "Approve or reject a proposal (checker: never its author). An approved change in force is pushed to the products.",
+      "summary": "Approve or reject a proposal (checker: never its author; fresh MFA). An approved change in force is pushed to the products.",
       "controllerHint": "ops",
       "class": "SHARED",
       "workspace": null,
@@ -8574,19 +8574,65 @@
     },
     {
       "method": "GET",
-      "route": "admin/internal/control-center/approvals-inbox",
-      "openapiPath": "/api/v1/admin/internal/control-center/approvals-inbox",
-      "operationId": "InternalDashboardsController_approvalsInbox",
+      "route": "admin/internal/control-center/admin-search",
+      "openapiPath": "/api/v1/admin/internal/control-center/admin-search",
+      "operationId": "InternalDashboardsController_adminSearch",
       "tags": [
         "internal back office"
       ],
-      "summary": "Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited)",
+      "summary": "Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
       "policy": null,
       "productScope": "global",
       "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/approvals-inbox",
+      "openapiPath": "/api/v1/admin/internal/control-center/approvals-inbox",
+      "operationId": "InternalDashboardsController_approvalsInbox",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/audit-events",
+      "openapiPath": "/api/v1/admin/internal/control-center/audit-events",
+      "operationId": "InternalDashboardsController_auditEvents",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Control Center Audit Center: scoped search over existing AuditLog (auth.denied.*, internal.*, audit.*); redacted metadata; no PHI; audited as internal.audit_center_searched",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Audit Center search; scoped by product/country; allow-list redaction",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -8718,7 +8764,30 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "P2: dry-run commercial simulation (SIMULATED only; no writes)",
+      "summary": "Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial/apply",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial/apply",
+      "operationId": "InternalDashboardsController_commercialApplyStub",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -8735,13 +8804,220 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/customer-success/orgs/{orgRef}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}",
+      "operationId": "ControlCenterCustomerSuccessController_org",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: one organisation — indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope ⇒ 404; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "route": "admin/internal/control-center/customer-success/orgs/{orgRef}/account",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}/account",
+      "operationId": "ControlCenterCustomerSuccessController_account",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: set the CS owner and CS-recorded renewal / trial-end dates (send revision once the account exists; 409 REVISION_CONFLICT); admin-writes kill switch; audited before/after",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/overview",
+      "operationId": "ControlCenterCustomerSuccessController_overview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: Business org portfolio with deterministic health indicators (documented source + formula), ownership, onboarding, adoption, renewals/trials; filters health, owner (me|unassigned|sub), product, q; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/reports/{kind}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/reports/{kind}",
+      "operationId": "ControlCenterCustomerSuccessController_report",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/reports/{kind}/export.csv",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv",
+      "operationId": "ControlCenterCustomerSuccessController_reportCsv",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/tasks",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/tasks",
+      "operationId": "ControlCenterCustomerSuccessController_tasks",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: tasks and escalations in scope (status open|all|<STATUS>, kind, assignee me|unassigned|sub, orgRef); overdue flag computed from dueAt",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/customer-success/tasks",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/tasks",
+      "operationId": "ControlCenterCustomerSuccessController_createTask",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: create a task or escalation (escalations need a reason; default due date from the priority SLA); free-text PHI heuristic blocks the title; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/customer-success/tasks/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/tasks/{id}",
+      "operationId": "ControlCenterCustomerSuccessController_patchTask",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/executive",
+      "openapiPath": "/api/v1/admin/internal/control-center/executive",
+      "operationId": "ExecutiveDashboardController_overview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission, business commission claims). Subscription MRR/ARR marked unavailable when no local billing SoR. Filters period, product, market from server-authorized scopes — never invents missing sources. GLOBAL workspace.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/jit",
       "openapiPath": "/api/v1/admin/internal/control-center/jit",
       "operationId": "InternalDashboardsController_listJit",
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: list JIT break-glass elevations",
+      "summary": "PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -8764,7 +9040,99 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: grant time-boxed JIT elevation (fresh MFA)",
+      "summary": "PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/jit/{id}/activate",
+      "openapiPath": "/api/v1/admin/internal/control-center/jit/{id}/activate",
+      "operationId": "InternalDashboardsController_activateJit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/jit/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/jit/{id}/approve",
+      "operationId": "InternalDashboardsController_approveJit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/jit/{id}/cancel",
+      "openapiPath": "/api/v1/admin/internal/control-center/jit/{id}/cancel",
+      "operationId": "InternalDashboardsController_cancelJit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PAM: requester or grantee withdraws a pending or approved request",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/jit/{id}/reject",
+      "openapiPath": "/api/v1/admin/internal/control-center/jit/{id}/reject",
+      "operationId": "InternalDashboardsController_rejectJit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PAM: reject a pending request with a note (platform owner; fresh MFA)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -8787,7 +9155,30 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: revoke JIT elevation (fresh MFA)",
+      "summary": "PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/jit/requests",
+      "openapiPath": "/api/v1/admin/internal/control-center/jit/requests",
+      "operationId": "InternalDashboardsController_requestJit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -8850,13 +9241,59 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/patient-accounts/lookup",
+      "openapiPath": "/api/v1/admin/internal/control-center/patient-accounts/lookup",
+      "operationId": "InternalDashboardsController_patientAccountLookup",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited",
+      "controllerHint": "internal back office",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "CLINICAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/queue-board",
+      "openapiPath": "/api/v1/admin/internal/control-center/queue-board",
+      "operationId": "OpsQueueBoardController_board",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/support-tickets",
       "openapiPath": "/api/v1/admin/internal/control-center/support-tickets",
       "operationId": "InternalDashboardsController_listTickets",
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: list masked support tickets (no PHI)",
+      "summary": "P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow)",
       "controllerHint": "internal back office",
       "class": "SHARED",
       "workspace": null,
@@ -8879,7 +9316,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: create a masked support ticket",
+      "summary": "P1: create a masked support ticket with explicit productScope + market (scoped)",
       "controllerHint": "internal back office",
       "class": "SHARED",
       "workspace": null,
@@ -8902,7 +9339,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "P1: update support ticket status / note",
+      "summary": "P1: update support ticket status / note (out-of-scope → 404)",
       "controllerHint": "internal back office",
       "class": "SHARED",
       "workspace": null,
@@ -12375,7 +12812,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited)",
+      "summary": "KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA)",
       "controllerHint": "ops",
       "class": "GLOBAL",
       "workspace": "global",
@@ -12398,7 +12835,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "KXMPAY07 review decision: release the held deposit to the provider (reason required, audited)",
+      "summary": "KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA)",
       "controllerHint": "ops",
       "class": "GLOBAL",
       "workspace": "global",
@@ -12628,7 +13065,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "Emergency stop of new payments for a provider account or provider:<id> (one person; follow-ups such as refunds and webhooks continue)",
+      "summary": "Emergency stop of new payments for a provider account or provider:<id> (one person; fresh MFA; follow-ups such as refunds and webhooks continue)",
       "controllerHint": "ops",
       "class": "GLOBAL",
       "workspace": "global",
@@ -13456,7 +13893,7 @@
       "tags": [
         "ops"
       ],
-      "summary": null,
+      "summary": "KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP)",
       "controllerHint": "ops",
       "class": "GLOBAL",
       "workspace": "global",
@@ -13801,7 +14238,7 @@
       "tags": [
         "ops"
       ],
-      "summary": null,
+      "summary": "Run provider payouts (fresh MFA step-up)",
       "controllerHint": "ops",
       "class": "GLOBAL",
       "workspace": "global",
@@ -17330,6 +17767,29 @@
       "audit": {
         "required": true,
         "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "identity/organizations/{id}/overview",
+      "openapiPath": "/api/v1/identity/organizations/{id}/overview",
+      "operationId": "OrganizationOverviewController_overview",
+      "tags": [
+        "identity"
+      ],
+      "summary": "Organization overview (read only, audited): identity, branches and facilities, verification, product mappings, marketplace participation through exact mappings, and where subscriptions live. Organization stewards and super admin",
+      "controllerHint": "identity",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
