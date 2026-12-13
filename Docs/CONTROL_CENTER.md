@@ -540,6 +540,6 @@ Audit action: `internal.patient_account_lookup`.
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
 - Clinic recognized SaaS MRR/ARR partner read API (signed marketplace route) — see NEEDS_HUMAN CC-EXEC-BILLING-1; until then `subscription.mrrRecognizedMinor` stays unavailable.
 - Founder enable `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` on kx-test after reviewing Pharmacy/Lab estimated contracted figures.
-- OpenAPI regenerate for `executive` + `executive/export.csv` when the next full `openapi:export` lands.
+- OpenAPI + admin route inventory include `executive` and `executive/export.csv` (regenerated with this change).
 - Dedicated patient-account suspend/restore domain API (today: `needs_domain_api`).
 - Business-scoped patient account admin for `kiorly_support` / Business workspace (`needs_product_api`).
