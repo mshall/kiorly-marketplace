@@ -133,6 +133,13 @@ const IDENTITY_STEWARD: readonly AllowRoute[] = [
   p('identity/migration/runs/:id/proposals'), p('identity/migration/proposals/:id/approve'),
 ];
 
+/** IDP-05 Identity Provider Management Center — only identity_provider_steward (not org/workforce stewards). Product supers do not inherit. */
+const IDP_PROVIDER_OPS: readonly AllowRoute[] = [
+  g('admin/internal/control-center/identity-providers'), g('admin/internal/control-center/identity-providers/summary'),
+  g('admin/internal/control-center/identity-providers/capabilities'), g('admin/internal/control-center/identity-providers/lifecycle'),
+  g('admin/internal/control-center/identity-providers/audit'), p('admin/internal/control-center/identity-providers/lifecycle/transition'),
+];
+
 const ALL_DASHBOARDS = DASHBOARDS;
 
 export const INTERNAL_ROLES: readonly InternalRole[] = [
@@ -153,7 +160,7 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
   { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS] },
   { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS] },
   { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
   { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──

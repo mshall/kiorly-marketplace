@@ -67,7 +67,11 @@
     "ccCommercial": "محاكاة تجارية",
     "ccAudit": "مركز التدقيق",
     "ccMigration": "ترحيل مركز التحكم",
-    "groupPeople": "الأشخاص"
+    "identityProviders": "مزودو الهوية",
+    "identityGovernance": "حوكمة الهوية",
+    "identity": "حل الهوية",
+    "groupPeople": "الأشخاص",
+    "groupIdentity": "الهوية والوصول"
   },
   "auth": {
     "signingIn": "جارٍ تسجيل دخولك…",
@@ -2195,6 +2199,46 @@
       "colOutcome": "النتيجة",
       "colRoute": "المسار / المورد",
       "colCorrelation": "الارتباط"
+    }
+  },
+  "identityProviders": {
+    "title": "مزودو الهوية",
+    "hint": "مساحة العمل العالمية · الهوية والوصول. كوجنيتو يستمر افتراضياً؛ كي كلوك مدعوم دون انتقال إجباري. لا بيانات اعتماد سحابية ولا وصول صدفي.",
+    "tabsLabel": "أقسام مزود الهوية",
+    "loading": "جارٍ تحميل مزودي الهوية…",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "configuration": "تهيئة المزود",
+      "migration": "مركز الترحيل",
+      "security": "الأمن والصحة"
+    },
+    "modeTitle": "وضع التشغيل",
+    "operatingMode": "الوضع",
+    "primary": "الأساسي",
+    "secondary": "الثانوي",
+    "silentFailover": "تجاوز صامت",
+    "contractSeam": "وصلة العقد: {{pkg}} ({{ref}} @ {{sha}})",
+    "providersTitle": "المزودون المسجلون",
+    "colKind": "المزود",
+    "colEnabled": "مفعّل",
+    "colIssuer": "المُصدِر",
+    "colSecretRef": "مرجع السر",
+    "lifecycleTitle": "دورة حياة التهيئة (IDP-07)",
+    "lifecycleHint": "التفعيل ليس مفتاحاً منطقياً. الانتقالات تتبع DRAFT → … → ACTIVE / ROLLBACK_* مع صانع-مراجع وخطوة تحقق.",
+    "governanceTitle": "الحوكمة",
+    "governance": {
+      "makerChecker": "يلزم صانع ومراجع",
+      "noToggle": "منع التفعيل بمفتاح منطقي",
+      "noForcedCutover": "لا انتقال إجباري من كوجنيتو",
+      "noProductSuperGrant": "مشرفو السوق/الأعمال لا يحصلون تلقائياً على identity.provider.*"
+    },
+    "stubs": {
+      "configurationTitle": "تهيئة المزود",
+      "configurationBody": "مسودة: تحرير النقاط يبقى بمراجع أسرار فقط. ربط إدارة جواز السفر الحي موجة لاحقة.",
+      "migrationTitle": "مركز الترحيل",
+      "migrationBody": "مسودة: محرك الترحيل ثنائي الاتجاه (IDP-08) غير موصول. لا ترحيل حي من هذه اللوحة.",
+      "securityTitle": "الأمن والصحة",
+      "securityBody": "مسودة: فحص OIDC الحقيقي غير موصول بعد. مصفوفة القدرات إسقاط فقط."
     }
   }
 }

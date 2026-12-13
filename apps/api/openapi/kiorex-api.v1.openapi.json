@@ -56427,6 +56427,168 @@
           "professional"
         ]
       }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers": {
+      "get": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-05 identity providers",
+        "operationId": "idpProviders_identity_providers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/summary": {
+      "get": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-05 identity providers",
+        "operationId": "idpProviders_summary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/capabilities": {
+      "get": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-05 identity providers",
+        "operationId": "idpProviders_capabilities",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/lifecycle": {
+      "get": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-05 identity providers",
+        "operationId": "idpProviders_lifecycle",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/audit": {
+      "get": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-05 identity providers",
+        "operationId": "idpProviders_audit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition": {
+      "post": {
+        "tags": [
+          "internal back office"
+        ],
+        "summary": "IDP-07 governed lifecycle transition",
+        "operationId": "idpProviders_transition",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "info": {
