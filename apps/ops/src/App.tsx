@@ -86,6 +86,7 @@ const LabResultHoldsPage = lazy(() => import("@/pages/LabResultHoldsPage"));
 const OnboardingKpiPage = lazy(() => import("@/pages/OnboardingKpiPage"));
 const IdentityResolutionPage = lazy(() => import("@/pages/IdentityResolutionPage"));
 const IdentityGovernancePage = lazy(() => import("@/pages/IdentityGovernancePage"));
+const OrganizationOverviewPage = lazy(() => import("@/pages/OrganizationOverviewPage"));
 const QualificationPage = lazy(() => import("@/pages/QualificationPage"));
 const ProviderSuccessPage = lazy(() => import("@/pages/ProviderSuccessPage"));
 const ReliabilityPage = lazy(() => import("@/pages/ReliabilityPage"));
@@ -234,6 +235,8 @@ export function AppRoutes() {
           <Route path="provider-success" element={<ProviderSuccessPage />} />
           <Route path="identity" element={<IdentityResolutionPage />} />
           <Route path="identity-governance" element={<IdentityGovernancePage />} />
+          <Route path="identity-governance/organizations" element={<OrganizationOverviewPage />} />
+          <Route path="identity-governance/organizations/:id" element={<OrganizationOverviewPage />} />
           <Route path="qualification" element={<QualificationPage />} />
           <Route path="reliability" element={<ReliabilityPage />} />
           <Route path="revenue-assurance" element={<RevenueAssurancePage />} />
