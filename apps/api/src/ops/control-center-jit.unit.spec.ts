@@ -1,0 +1,226 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import type { AuthUser } from '../common/auth';
+import type { PrismaService } from '../prisma/prisma.service';
+import {
+  JIT_TTL_MAX_MIN, JitGrantCache, approvalDecision, effectiveJitStatus, grantAppliesTo, mayCarryJit, planJitRequest, requestDecision,
+} from './control-center-jit';
+import { ControlCenterJitService } from './control-center-jit.service';
+
+type Rec = Record<string, any>;
+
+/** Minimal in-memory stand-in for the Prisma delegates the JIT service uses. */
+function matches(row: Rec, where: Rec = {}): boolean {
+  return Object.entries(where).every(([k, cond]) => {
+    if (k === 'OR') return (cond as Rec[]).some((w) => matches(row, w));
+    const v = row[k];
+    if (cond === null) return v === null || v === undefined;
+    if (cond instanceof Date || typeof cond !== 'object') return v === cond;
+    if ('in' in cond) return (cond.in as unknown[]).includes(v);
+    if ('gt' in cond) return v instanceof Date && v.getTime() > (cond.gt as Date).getTime();
+    if ('lte' in cond) return v instanceof Date && v.getTime() <= (cond.lte as Date).getTime();
+    if ('hasSome' in cond) return Array.isArray(v) && (cond.hasSome as unknown[]).some((x) => v.includes(x));
+    return false;
+  });
+}
+const pick = (row: Rec, select?: Rec) => (select ? Object.fromEntries(Object.keys(select).map((k) => [k, row[k]])) : { ...row });
+
+function fakePrisma() {
+  const grants: Rec[] = [];
+  const staff: Rec[] = [];
+  const audit: Rec[] = [];
+  let seq = 0;
+  let findManyCalls = 0;
+  const db = {
+    controlCenterJitGrant: {
+      findUnique: async ({ where }: Rec) => { const r = grants.find((g) => g.id === where.id); return r ? { ...r } : null; },
+      findFirst: async ({ where, select }: Rec) => { const r = grants.find((g) => matches(g, where)); return r ? pick(r, select) : null; },
+      findMany: async ({ where, select, take }: Rec) => { findManyCalls++; return grants.filter((g) => matches(g, where)).slice(0, take ?? 100).map((g) => pick(g, select)); },
+      create: async ({ data }: Rec) => {
+        const row = {
+          id: `jit_${++seq}`, createdAt: new Date(), revokedAt: null, revokedBy: null, approvedBy: null, approvedAt: null, rejectedBy: null, rejectedAt: null,
+          decisionNote: null, activatedAt: null, revokeReason: null, scopeVertical: null, scopeOrgId: null, ticketRef: null, ...data,
+        };
+        grants.push(row); return { ...row };
+      },
+      updateMany: async ({ where, data }: Rec) => {
+        const hit = grants.filter((g) => matches(g, where)); hit.forEach((g) => Object.assign(g, data)); return { count: hit.length };
+      },
+    },
+    internalStaffMember: {
+      findFirst: async ({ where, select }: Rec) => { const r = staff.find((s) => matches(s, where)); return r ? pick(r, select) : null; },
+    },
+    auditLog: { create: async ({ data }: Rec) => { audit.push(data); return data; } },
+  };
+  return { db: db as unknown as PrismaService, grants, staff, audit, calls: () => findManyCalls };
+}
+
+const owner: AuthUser = { sub: 'owner_1', roles: ['platform_owner'] };
+const owner2: AuthUser = { sub: 'owner_2', roles: ['platform_owner'] };
+const supportAgent: AuthUser = { sub: 'agent_1', roles: ['support'] };
+const patient: AuthUser = { sub: 'patient_1', roles: ['patient'] };
+
+async function rejects(p: Promise<unknown>): Promise<string> {
+  try { await p; } catch (e) { return ((e as { getResponse?: () => Rec }).getResponse?.()?.code as string) ?? String(e); }
+  throw new Error('expected a rejection');
+}
+
+describe('Control Center JIT/PAM pure helpers', () => {
+  it('plans a scoped request and refuses invalid roles, mixed families, wrong product, foreign country and short reasons', () => {
+    const ok = planJitRequest({ roles: ['ops_admin'], reason: 'Incident INC-42 queue drain', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: 99999 });
+    expect(ok.ok && ok.plan).toMatchObject({ roles: ['ops_admin'], brand: 'kiorex', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
+    const code = (b: Rec) => { const r = planJitRequest(b); return r.ok ? 'OK' : r.error.code; };
+    const reason = 'Incident INC-42 queue drain';
+    expect(code({ roles: ['patient'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['super_admin'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['platform_owner'], reason })).toBe('ROLE_INVALID');
+    expect(code({ roles: ['ops_admin', 'business_super_admin'], reason })).toBe('MIXED_ROLES');
+    expect(code({ roles: ['business_super_admin'], reason, scope: { product: 'marketplace' } })).toBe('SCOPE_ROLE_MISMATCH');
+    expect(code({ roles: ['ops_admin'], reason, scope: { market: 'SA' } })).toBe('FORBIDDEN_COUNTRY');
+    expect(code({ roles: ['ops_admin'], reason, scope: { vertical: 'casino' } })).toBe('SCOPE_INVALID');
+    expect(code({ roles: ['ops_admin'], reason: 'short' })).toBe('REASON_REQUIRED');
+  });
+
+  it('maker-checker: the approver is a break-glass holder who is neither requester nor grantee', () => {
+    const row = { granteeSub: 'agent_1', requestedBy: 'agent_1', grantedBy: 'agent_1', requestedRoles: ['ops_admin'] };
+    expect(approvalDecision(owner, row)).toEqual({ ok: true });
+    expect(approvalDecision({ sub: 'agent_1', roles: ['platform_owner'] }, row)).toMatchObject({ ok: false, code: 'SELF_APPROVAL' });
+    expect(approvalDecision(owner, { ...row, granteeSub: 'agent_2', requestedBy: 'owner_1' })).toMatchObject({ ok: false, code: 'SECOND_PERSON_REQUIRED' });
+    expect(approvalDecision({ sub: 'm_1', roles: ['marketplace_super_admin'] }, row)).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+    expect(requestDecision(supportAgent, 'agent_1')).toEqual({ ok: true });
+    expect(requestDecision(supportAgent, 'agent_9')).toMatchObject({ ok: false, code: 'FORBIDDEN' });
+    expect(requestDecision(owner, 'agent_9')).toEqual({ ok: true });
+  });
+
+  it('effective status turns open rows past their window into EXPIRED and revoked rows into REVOKED', () => {
+    const past = new Date(Date.now() - 1000); const future = new Date(Date.now() + 60_000);
+    expect(effectiveJitStatus({ status: 'ACTIVE', expiresAt: past, revokedAt: null })).toBe('EXPIRED');
+    expect(effectiveJitStatus({ status: 'PENDING_APPROVAL', expiresAt: past, revokedAt: null })).toBe('EXPIRED');
+    expect(effectiveJitStatus({ status: 'ACTIVE', expiresAt: future, revokedAt: new Date() })).toBe('REVOKED');
+    expect(effectiveJitStatus({ status: 'REJECTED', expiresAt: future, revokedAt: new Date() })).toBe('REJECTED');
+  });
+
+  it('scope filter fails closed for market, product workspace, vertical and organisation', () => {
+    const g = { scopeProduct: 'marketplace', scopeMarket: 'EG', scopeVertical: null, scopeOrgId: null };
+    expect(grantAppliesTo(g, { market: 'EG', workspace: 'marketplace' })).toBe(true);
+    expect(grantAppliesTo(g, { market: 'SA', workspace: 'marketplace' })).toBe(false);
+    expect(grantAppliesTo(g, { market: 'EG', workspace: 'global' })).toBe(false);
+    expect(grantAppliesTo(g, { market: 'EG', workspace: 'business' })).toBe(false);
+    expect(grantAppliesTo({ ...g, scopeProduct: 'global' }, { workspace: 'global' })).toBe(true);
+    expect(grantAppliesTo({ ...g, scopeOrgId: 'org_1' }, { workspace: 'marketplace' })).toBe(false);
+    expect(grantAppliesTo({ ...g, scopeOrgId: 'org_1' }, { workspace: 'marketplace', orgId: 'org_1' })).toBe(true);
+    expect(grantAppliesTo({ ...g, scopeVertical: 'lab' }, { workspace: 'marketplace', vertical: 'clinic' })).toBe(false);
+    expect(grantAppliesTo({ scopeProduct: null, scopeMarket: null, scopeVertical: null, scopeOrgId: null }, {})).toBe(true);
+  });
+
+  it('only internal-role tokens may carry JIT; the cache is bounded by TTL and the earliest expiry', () => {
+    const internal = (r: string) => ['support', 'ops_admin'].includes(r);
+    expect(mayCarryJit(['patient'], internal)).toBe(false);
+    expect(mayCarryJit(['doctor', 'support'], internal)).toBe(true);
+    const c = new JitGrantCache<{ expiresAt: Date }>(10_000);
+    const t0 = 1_000_000;
+    c.set('a', [{ expiresAt: new Date(t0 + 4_000) }], t0);
+    expect(c.get('a', t0 + 3_000)).toHaveLength(1);
+    expect(c.get('a', t0 + 4_000)).toBeUndefined();
+    expect(new JitGrantCache(120_000).ttlMs).toBe(30_000);
+  });
+});
+
+describe('ControlCenterJitService lifecycle', () => {
+  let f: ReturnType<typeof fakePrisma>;
+  let svc: ControlCenterJitService;
+  const body = { roles: ['ops_admin'], reason: 'Incident INC-42: drain stuck booking queue', scope: { product: 'marketplace', market: 'EG' }, ttlMinutes: 30, ticketRef: 'INC-42' };
+
+  beforeEach(() => {
+    f = fakePrisma();
+    svc = new ControlCenterJitService(f.db);
+    svc.cache.clear();
+    f.staff.push({ id: 'staff_1', passportSub: 'agent_1', status: 'ACTIVE', brand: 'kiorex', roles: ['support'] });
+  });
+
+  it('request → approve → activate → resolve → revoke, with nothing elevated before activation', async () => {
+    const req = await svc.request(supportAgent, body);
+    expect(req).toMatchObject({ status: 'PENDING_APPROVAL', grantedRoles: [], requestedRoles: ['ops_admin'], staffMemberId: 'staff_1', scopeMarket: 'EG' });
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
+    expect(await rejects(svc.request(supportAgent, body))).toBe('JIT_DUPLICATE');
+
+    expect(await rejects(svc.approve(supportAgent, req.id, {}))).toBe('SELF_APPROVAL');
+    const appr = await svc.approve(owner, req.id, { note: 'ok for INC-42' });
+    expect(appr).toMatchObject({ status: 'APPROVED', approvedBy: 'owner_1', grantedRoles: [] });
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
+
+    expect(await rejects(svc.activate(owner, req.id))).toBe('FORBIDDEN');
+    const act = await svc.activate(supportAgent, req.id);
+    expect(act.status).toBe('ACTIVE');
+    expect(act.grantedRoles).toEqual(['ops_admin']);
+    const ttlMs = act.expiresAt.getTime() - act.activatedAt!.getTime();
+    expect(ttlMs).toBe(30 * 60_000);
+
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace', market: 'EG' })).toEqual(['ops_admin']);
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'global' })).toEqual([]);
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace', market: 'SA' })).toEqual([]);
+
+    const rev = await svc.revoke(owner2, req.id, { reason: 'incident closed' });
+    expect(rev).toMatchObject({ status: 'REVOKED', revokedBy: 'owner_2', revokeReason: 'incident closed' });
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
+    expect(f.audit.map((a) => a.action)).toEqual(['internal.jit_requested', 'internal.jit_approved', 'internal.jit_activated', 'internal.jit_revoked']);
+  });
+
+  it('refuses unverified or offboarded workforce, and re-checks the directory at approval and activation', async () => {
+    expect(await rejects(svc.request(owner, { ...body, granteeSub: 'stranger_1' }))).toBe('WORKFORCE_UNVERIFIED');
+    expect(await rejects(svc.request(owner, { ...body, roles: ['business_super_admin'], scope: { product: 'business' }, granteeSub: 'agent_1' }))).toBe('WORKFORCE_UNVERIFIED');
+    const req = await svc.request(supportAgent, body);
+    f.staff[0]!.status = 'OFFBOARDED';
+    expect(await rejects(svc.approve(owner, req.id, {}))).toBe('WORKFORCE_UNVERIFIED');
+  });
+
+  it('a platform owner who files a request for someone needs a second platform owner to approve it', async () => {
+    const req = await svc.request(owner, { ...body, granteeSub: 'agent_1' });
+    expect(await rejects(svc.approve(owner, req.id, {}))).toBe('SECOND_PERSON_REQUIRED');
+    expect((await svc.approve(owner2, req.id, {})).status).toBe('APPROVED');
+  });
+
+  it('expiry is enforced server-side: expired approvals cannot activate, expired grants stop resolving and are swept', async () => {
+    const req = await svc.request(supportAgent, body);
+    await svc.approve(owner, req.id, {});
+    f.grants[0]!.expiresAt = new Date(Date.now() - 1);
+    expect(await rejects(svc.activate(supportAgent, req.id))).toBe('JIT_NOT_APPROVED');
+
+    const req2 = await svc.request(supportAgent, { ...body, roles: ['finance'] });
+    await svc.approve(owner, req2.id, {});
+    await svc.activate(supportAgent, req2.id);
+    svc.cache.clear();
+    f.grants[1]!.expiresAt = new Date(Date.now() - 1);
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
+    expect(await svc.sweepExpired()).toBe(2);
+    expect(f.grants.map((g) => g.status)).toEqual(['EXPIRED', 'EXPIRED']);
+  });
+
+  it('reject and cancel close requests; only the right people may do them', async () => {
+    const a = await svc.request(supportAgent, body);
+    expect(await rejects(svc.reject(supportAgent, a.id, { note: 'nope' }))).toBe('FORBIDDEN');
+    expect((await svc.reject(owner, a.id, { note: 'not justified' })).status).toBe('REJECTED');
+    const b = await svc.request(supportAgent, body);
+    expect(await rejects(svc.cancel({ sub: 'agent_9', roles: ['support'] }, b.id))).toBe('FORBIDDEN');
+    expect((await svc.cancel(supportAgent, b.id)).status).toBe('CANCELLED');
+  });
+
+  it('offboarding closes every open request and grant of the person', async () => {
+    const a = await svc.request(supportAgent, body);
+    await svc.approve(owner, a.id, {});
+    await svc.activate(supportAgent, a.id);
+    await svc.request(supportAgent, { ...body, roles: ['finance'] });
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual(['ops_admin']);
+    expect(await svc.revokeAllForGrantee('hr_1', 'agent_1', 'offboarded: left')).toBe(2);
+    expect(f.grants.every((g) => g.status === 'REVOKED' && g.revokedAt)).toBe(true);
+    expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
+  });
+
+  it('never queries the JIT table for patient tokens and caches admin lookups', async () => {
+    await svc.resolveJitRoles('patient_1', patient.roles);
+    await svc.resolveJitRoles('patient_1', patient.roles);
+    expect(f.calls()).toBe(0);
+    await svc.resolveJitRoles('agent_1', supportAgent.roles);
+    await svc.resolveJitRoles('agent_1', supportAgent.roles);
+    expect(f.calls()).toBe(1);
+  });
+});

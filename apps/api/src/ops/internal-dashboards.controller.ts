@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swa
 import { AuthUser, CurrentUser, Roles, StepUp, SUPER_ADMIN_ROLES } from '../common/auth';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
+import { ControlCenterJitService } from './control-center-jit.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
@@ -20,7 +21,7 @@ const SUPPORT = [...SUPER_ADMIN_ROLES, 'support', 'ops_admin', 'kiorly_support']
 @ApiBearerAuth()
 @Controller('admin/internal')
 export class InternalDashboardsController {
-  constructor(private readonly svc: InternalDashboardsService, private readonly p12: ControlCenterP12Service) {}
+  constructor(private readonly svc: InternalDashboardsService, private readonly p12: ControlCenterP12Service, private readonly jit: ControlCenterJitService) {}
 
   @Roles(...ANY_INTERNAL) @Get('me') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh' })
   me(@CurrentUser() u: AuthUser) { return this.svc.me(u); }
@@ -75,14 +76,29 @@ export class InternalDashboardsController {
   @Roles(...SUPPORT) @Patch('control-center/support-tickets/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: update support ticket status / note (out-of-scope → 404)' })
   patchTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.p12.patchTicket(u, id, body); }
 
-  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/jit') @ApiOkResponse(ARR) @ApiOperation({ summary: 'P1: list JIT break-glass elevations' })
-  listJit(@CurrentUser() u: AuthUser) { return this.p12.listJit(u); }
+  @Roles(...ANY_INTERNAL) @Get('control-center/jit') @ApiOkResponse(ARR) @ApiOperation({ summary: 'PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED' })
+  listJit(@CurrentUser() u: AuthUser, @Query('status') status?: string) { return this.jit.list(u, status); }
 
-  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: grant time-boxed JIT elevation (fresh MFA)' })
-  grantJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.grantJit(u, body); }
+  @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests' })
+  grantJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.jit.request(u, body); }
 
-  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit/:id/revoke') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P1: revoke JIT elevation (fresh MFA)' })
-  revokeJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.p12.revokeJit(u, id, body); }
+  @Roles(...ANY_INTERNAL) @Post('control-center/jit/requests') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated' })
+  requestJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.jit.request(u, body); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit/:id/approve') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA)' })
+  approveJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.jit.approve(u, id, body); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit/:id/reject') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: reject a pending request with a note (platform owner; fresh MFA)' })
+  rejectJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.jit.reject(u, id, body); }
+
+  @Roles(...ANY_INTERNAL) @Post('control-center/jit/:id/cancel') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: requester or grantee withdraws a pending or approved request' })
+  cancelJit(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.jit.cancel(u, id); }
+
+  @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit/:id/activate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA)' })
+  activateJit(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.jit.activate(u, id); }
+
+  @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit/:id/revoke') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA)' })
+  revokeJit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { reason?: string }) { return this.jit.revoke(u, id, body); }
 
   @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'P2: dry-run commercial simulation (SIMULATED only; no writes)' })
   commercialSimulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.commercialSimulate(u, body); }

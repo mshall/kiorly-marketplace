@@ -6,6 +6,7 @@ import {
   hasBroadRole,
   hasForbiddenScopeMix,
   hasKiorlyScopedRole,
+  internalRole,
   rolesSatisfyNeed,
   scopedAllows,
 } from './internal-roles';
@@ -17,7 +18,12 @@ import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
-import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled, isControlCenterKillSwitchPath, shouldEnforceCountryScope } from '../ops/ops-public';
+import {
+  allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders, controlCenterEnabled,
+  isControlCenterKillSwitchPath, jitActiveGrantQuery, resolveActiveJitRoles, shouldEnforceCountryScope,
+} from '../ops/ops-public';
+
+const isInternalRoleName = (role: string): boolean => !!internalRole(role);
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -41,17 +47,25 @@ export class JwtAuthGuard implements CanActivate {
       throw new ApiError(401, 'INVALID_TOKEN', 'Invalid or expired token');
     }
     let roles = Array.isArray(payload.kx_roles) ? (payload.kx_roles as string[]) : [];
-    // P1 JIT: merge active time-boxed elevations into effective roles for this request.
-    if (this.prisma && payload.sub) {
-      try {
-        const now = new Date();
-        const grants = await this.prisma.controlCenterJitGrant.findMany({
-          where: { granteeSub: String(payload.sub), revokedAt: null, expiresAt: { gt: now } },
-          select: { grantedRoles: true },
-          take: 20,
-        });
-        if (grants.length) roles = [...new Set([...roles, ...grants.flatMap((g) => g.grantedRoles)])];
-      } catch { /* table may not exist yet on a mid-migrate node */ }
+    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
+    const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
+    const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
+    const workspace = workspaceForApiRoute(routePath);
+    const kiorexMarket = req.headers['x-kiorex-market'];
+    const kiorlyMarket = req.headers['x-kiorly-market'];
+    const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
+      ? kiorexMarket
+      : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
+    // Control Center JIT (governed PAM): only a token that already holds an internal role triggers the lookup, so patient / clinician
+    // traffic never queries the JIT table. ACTIVE grants only, scoped to this route's workspace and market; a lookup failure adds nothing.
+    const prisma = this.prisma;
+    if (prisma && payload.sub) {
+      const jit = await resolveActiveJitRoles(
+        String(payload.sub), roles, isInternalRoleName,
+        (sub) => prisma.controlCenterJitGrant.findMany(jitActiveGrantQuery(sub)),
+        { workspace: workspace ?? null, market: typeof marketHdr === 'string' ? marketHdr : null },
+      );
+      if (jit.length) roles = [...new Set([...roles, ...jit])];
     }
     const user: AuthUser = {
       sub: String(payload.sub),
@@ -72,20 +86,12 @@ export class JwtAuthGuard implements CanActivate {
     }
     req.user = user;
     const need = this.reflector.getAllAndOverride<string[] | undefined>(ROLES_KEY, targets);
-    const routeKey = routeKeyOf(ctx.getClass(), ctx.getHandler());
-    const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
-    const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
     // Country ABAC: deployment-supported markets ≠ seat authorization (allowedMarketsForRoles).
     // Conflicting legacy/new headers fail closed. Client headers never expand authority.
     // Administrative surfaces always evaluate country (missing header ⇒ EG); patient traffic only when a header is sent.
-    const kiorexMarket = req.headers['x-kiorex-market'];
-    const kiorlyMarket = req.headers['x-kiorly-market'];
     if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
       throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
     }
-    const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
-      ? kiorexMarket
-      : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
     const adminPath = isAdministrativeSurface(routePath) || isAdministrativeSurface(rawRequestPath.replace(/^\/api\/v1\/?/, '').split('?')[0] ?? '');
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
       const check = assertMarketAllowed(allowedMarketsForRoles(roles), typeof marketHdr === 'string' ? marketHdr : undefined);
@@ -101,7 +107,6 @@ export class JwtAuthGuard implements CanActivate {
     if (isControlCenterKillSwitchPath(routePath) && !controlCenterEnabled()) {
       throw forbidden('FEATURE_DISABLED', 'Control Center is disabled by CONTROL_CENTER_ENABLED=false', { key: 'CONTROL_CENTER_ENABLED', scope: 'env' });
     }
-    const workspace = workspaceForApiRoute(routePath);
     // Control Center: never mix marketplace-family and Business-family roles without break-glass (extends ADR-062).
     if (hasForbiddenScopeMix(roles)) {
       throw forbidden('FORBIDDEN_MIXED_ROLES', 'A sign-in may hold Marketplace roles or Kiorly for Business roles, never both', { required: need ?? [] });
