@@ -102,10 +102,33 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       expect(bookingsBody).not.toContain(PHI_MARKER);
     });
 
-    // Known gap (legacy-broad ops_admin in canAccessWorkspace, src/auth/internal-roles.ts — owned by the auth workstream). Observed 13 Dec 2026 on this suite's
-    // stack: ops_admin + X-Kiorex-Market: EG gets 200 on GET admin/kiorly-plans, admin/kiorly-plans/proposals, admin/kiorly-markets, admin/providers,
-    // admin/pharmacy/orders and admin/onboarding/imports. Recorded so the evidence matrix does not overclaim D; turn into an assertion once ops_admin is workspace-scoped.
-    it.todo('D-GAP: Marketplace ops_admin is refused READ of Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports)');
+    const BUSINESS_READS = ['admin/kiorly-plans', 'admin/kiorly-plans/proposals', 'admin/kiorly-markets', 'admin/providers', 'admin/pharmacy/orders', 'admin/onboarding/imports'];
+
+    describe('post-migration gate (NX-CC-LEGACY-BROAD-WORKSPACE retired)', () => {
+      const prev = process.env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE;
+      beforeEach(() => { process.env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE = 'false'; });
+      afterEach(() => { if (prev === undefined) delete process.env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE; else process.env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE = prev; });
+
+      it('D4: a Marketplace-scoped ops seat keeps its own Marketplace work in EG and is refused every Business console read', async () => {
+        for (const roles of [['ops_admin'], ['marketplace_super_admin']]) {
+          const h = await staff(c, `mx_${roles[0]}`, roles, { market: 'EG' });
+          await get(`${V1}/admin/bookings`, h).expect(200);
+          const sa = await get(`${V1}/admin/bookings`, { ...h, 'X-Kiorex-Market': 'SA' });
+          expect({ roles, status: sa.status, code: code(sa) }).toEqual({ roles, status: 403, code: 'FORBIDDEN_COUNTRY' });
+          for (const path of BUSINESS_READS) {
+            const r = await get(`${V1}/${path}`, h);
+            expect({ roles, path, status: r.status, code: code(r) }).toEqual({ roles, path, status: 403, code: 'FORBIDDEN_WORKSPACE' });
+          }
+        }
+        const biz = await staff(c, 'biz_super', ['business_super_admin']);
+        // kiorly-plans reads are excluded: PlanPriceProposalService.isOps does not yet recognise business_super_admin (403 FORBIDDEN from the service).
+        for (const path of BUSINESS_READS.filter((p) => !p.startsWith('admin/kiorly-plans'))) await get(`${V1}/${path}`, biz).expect(200);
+      });
+    });
+
+    // NX-CC-LEGACY-BROAD-WORKSPACE (src/auth/internal-roles.ts) is ON by default: while it is, legacy broad ops_admin reaches every BUSINESS_READS route
+    // with 200 (observed 13 Dec 2026 on main 28003b41). Not closed by the workspace guard alone; becomes an assertion when seat migration retires the exception.
+    it.todo('D-GAP (legacy-broad ON): Marketplace ops_admin is refused READ of Business consoles until NX-CC-LEGACY-BROAD-WORKSPACE is retired');
   });
 
   describe('Scenario H — Unauthorized clinical data access', () => {

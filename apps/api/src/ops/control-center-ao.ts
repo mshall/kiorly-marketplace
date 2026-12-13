@@ -57,7 +57,7 @@ export const AO_API_EVIDENCE: Readonly<Record<AoLetter, AoApiEvidence>> = {
   A: { status: 'LOCAL_E2E_TESTED', tests: [`${ACCESS} A1`, `${ACCESS} A2`] },
   B: { status: 'PARTIAL', tests: [`${MONEY} B1/O2`, 'test/pharmacy.int.spec.ts OTC golden path'], gaps: ['Single registration proven for Business settlement + partner export; one combined pharmacy order→settlement walk-through not yet in one suite'] },
   C: { status: 'LOCAL_E2E_TESTED', tests: [`${PRODUCT} C1`, `${PRODUCT} C2`] },
-  D: { status: 'PARTIAL', tests: [`${ACCESS} D1`, `${ACCESS} D2`, `${ACCESS} D3`], gaps: ['Marketplace ops_admin still READS Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports): legacy-broad canAccessWorkspace (auth workstream)'] },
+  D: { status: 'PARTIAL', tests: [`${ACCESS} D1`, `${ACCESS} D2`, `${ACCESS} D3`, `${ACCESS} D4`], gaps: ['D4 proves isolation only with CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false (post-migration gate). While NX-CC-LEGACY-BROAD-WORKSPACE is ON (default), legacy ops_admin still READS Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports) until seat migration retires the exception'] },
   E: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} E1/N1`, 'test/plan-price-proposals.int.spec.ts'] },
   F: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} F1`], gaps: ['Sandbox PSP only (PSP_MODE=sandbox-fake); live PSP refund stays BLOCKED on Gate D', 'Refund execution is OpsOnly (ops_admin / supers); a finance-only seat reads refunds but cannot execute them, and the route has no @StepUp'] },
   G: { status: 'LOCAL_E2E_TESTED', tests: [`${MONEY} G1`] },

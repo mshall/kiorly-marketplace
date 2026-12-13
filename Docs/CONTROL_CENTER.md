@@ -93,7 +93,7 @@ The pure predicates above are the FIXTURE_TESTED layer. The business acceptance 
 | A Standalone Clinic | LOCAL_E2E_TESTED | access A1, A2 | — |
 | B Dual-product Pharmacy | PARTIAL | money B1/O2; `pharmacy.int.spec.ts` | one combined order→settlement walk-through |
 | C Marketplace suspension | LOCAL_E2E_TESTED | product C1, C2 | — |
-| D Scoped ops (EG) | PARTIAL | access D1–D3 | Marketplace `ops_admin` still **reads** Business consoles (kiorly-plans, kiorly-markets, providers, pharmacy orders, onboarding imports) |
+| D Scoped ops (EG) | PARTIAL | access D1–D4 | D4 is the post-migration gate (`CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false`): `ops_admin` and `marketplace_super_admin` are refused every Business console read. While the `NX-CC-LEGACY-BROAD-WORKSPACE` exception is ON (default), legacy `ops_admin` still **reads** Business consoles until seat migration retires it |
 | E Pricing config | LOCAL_E2E_TESTED | money E1/N1; `plan-price-proposals.int.spec.ts` | — |
 | F Financial refund | LOCAL_E2E_TESTED (sandbox) | money F1 | live PSP refund **BLOCKED** on Gate D; refund executor is OpsOnly (finance-only seat reads, cannot execute); no `@StepUp` on the route |
 | G Executive view | LOCAL_E2E_TESTED | money G1 | — |
