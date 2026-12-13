@@ -4,8 +4,22 @@ import {
 } from './ops-queue-board';
 import { OpsQueueBoardService } from './ops-queue-board.service';
 import type { AuthUser } from '../common/auth';
+import { classifyAdminRoute } from '../auth/admin-route-classification';
+import { workspaceForOpsPath } from '../auth/control-center-workspaces';
 
 const ids = (roles: string[]) => visibleQueues(roles).map((q) => q.id).sort();
+
+describe('new Operations Center routes are classified (fail closed)', () => {
+  it('queue board and organization overview are GLOBAL admin surfaces, never unclassified or PUBLIC', () => {
+    expect(classifyAdminRoute('admin/internal/control-center/queue-board')).toEqual({ class: 'GLOBAL', workspace: 'global' });
+    expect(classifyAdminRoute('identity/organizations/:id/overview')).toEqual({ class: 'GLOBAL', workspace: 'global' });
+  });
+  it('every queue links to a console path whose workspace matches its definition', () => {
+    // /flags is SHARED (flagOwner console, deliberately untagged); the board still gates it as global.
+    for (const q of QUEUE_DEFS) expect([q.id, workspaceForOpsPath(q.to) ?? (q.to === '/flags' ? 'global' : undefined)]).toEqual([q.id, q.workspace]);
+    expect(classifyAdminRoute('admin/flags/requests')?.class).toBe('SHARED');
+  });
+});
 
 describe('Operations Center queue board: scoping (FIXTURE_TESTED)', () => {
   it('support sees only the queues its domain routes allow', () => {
