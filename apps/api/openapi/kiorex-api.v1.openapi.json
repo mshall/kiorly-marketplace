@@ -10386,6 +10386,38 @@
         ]
       }
     },
+    "/api/v1/identity/organizations/{id}/overview": {
+      "get": {
+        "operationId": "OrganizationOverviewController_overview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Organization overview (read only, audited): identity, branches and facilities, verification, product mappings, marketplace participation through exact mappings, and where subscriptions live. Organization stewards and super admin",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/revenue-assurance/workspace": {
       "get": {
         "operationId": "RevenueAssuranceController_workspace",
@@ -13991,7 +14023,7 @@
             }
           }
         },
-        "summary": "Emergency stop of new payments for a provider account or provider:<id> (one person; follow-ups such as refunds and webhooks continue)",
+        "summary": "Emergency stop of new payments for a provider account or provider:<id> (one person; fresh MFA; follow-ups such as refunds and webhooks continue)",
         "tags": [
           "ops"
         ]
@@ -24486,7 +24518,7 @@
             }
           }
         },
-        "summary": "Approve or reject a proposal (checker: never its author). An approved change in force is pushed to the products.",
+        "summary": "Approve or reject a proposal (checker: never its author; fresh MFA). An approved change in force is pushed to the products.",
         "tags": [
           "ops"
         ]
@@ -31951,6 +31983,7 @@
             }
           }
         },
+        "summary": "KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP)",
         "tags": [
           "ops"
         ]
@@ -32016,7 +32049,7 @@
             }
           }
         },
-        "summary": "KXMPAY07 review decision: release the held deposit to the provider (reason required, audited)",
+        "summary": "KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA)",
         "tags": [
           "ops"
         ]
@@ -32057,7 +32090,7 @@
             }
           }
         },
-        "summary": "KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited)",
+        "summary": "KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA)",
         "tags": [
           "ops"
         ]
@@ -32140,6 +32173,7 @@
             }
           }
         },
+        "summary": "Run provider payouts (fresh MFA step-up)",
         "tags": [
           "ops"
         ]
@@ -32872,7 +32906,7 @@
             "bearer": []
           }
         ],
-        "summary": "Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited)",
+        "summary": "Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
         "tags": [
           "internal back office"
         ]
@@ -33083,12 +33117,102 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/patient-accounts/lookup": {
+      "get": {
+        "operationId": "InternalDashboardsController_patientAccountLookup",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/admin-search": {
+      "get": {
+        "operationId": "InternalDashboardsController_adminSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/support-tickets": {
       "get": {
         "operationId": "InternalDashboardsController_listTickets",
         "parameters": [
           {
             "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productScope",
             "required": false,
             "in": "query",
             "schema": {
@@ -33117,7 +33241,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: list masked support tickets (no PHI)",
+        "summary": "P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow)",
         "tags": [
           "internal back office"
         ]
@@ -33143,7 +33267,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: create a masked support ticket",
+        "summary": "P1: create a masked support ticket with explicit productScope + market (scoped)",
         "tags": [
           "internal back office"
         ]
@@ -33180,7 +33304,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: update support ticket status / note",
+        "summary": "P1: update support ticket status / note (out-of-scope → 404)",
         "tags": [
           "internal back office"
         ]
@@ -33189,7 +33313,16 @@
     "/api/v1/admin/internal/control-center/jit": {
       "get": {
         "operationId": "InternalDashboardsController_listJit",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -33211,7 +33344,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: list JIT break-glass elevations",
+        "summary": "PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED",
         "tags": [
           "internal back office"
         ]
@@ -33237,7 +33370,183 @@
             "bearer": []
           }
         ],
-        "summary": "P1: grant time-boxed JIT elevation (fresh MFA)",
+        "summary": "PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/jit/requests": {
+      "post": {
+        "operationId": "InternalDashboardsController_requestJit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/jit/{id}/approve": {
+      "post": {
+        "operationId": "InternalDashboardsController_approveJit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/jit/{id}/reject": {
+      "post": {
+        "operationId": "InternalDashboardsController_rejectJit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PAM: reject a pending request with a note (platform owner; fresh MFA)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/jit/{id}/cancel": {
+      "post": {
+        "operationId": "InternalDashboardsController_cancelJit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PAM: requester or grantee withdraws a pending or approved request",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/jit/{id}/activate": {
+      "post": {
+        "operationId": "InternalDashboardsController_activateJit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA)",
         "tags": [
           "internal back office"
         ]
@@ -33274,7 +33583,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: revoke JIT elevation (fresh MFA)",
+        "summary": "PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA)",
         "tags": [
           "internal back office"
         ]
@@ -33302,7 +33611,7 @@
             "bearer": []
           }
         ],
-        "summary": "P2: dry-run commercial simulation (SIMULATED only; no writes)",
+        "summary": "Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes)",
         "tags": [
           "internal back office"
         ]
@@ -33560,7 +33869,77 @@
           "internal back office"
         ]
       }
-    },    "/api/v1/admin/dashboard-layouts/{dashboardId}": {
+    },
+    "/api/v1/admin/internal/control-center/audit-events": {
+      "get": {
+        "operationId": "InternalDashboardsController_auditEvents",
+        "parameters": [
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Control Center Audit Center: scoped search over existing AuditLog (auth.denied.*, internal.*, audit.*); redacted metadata; no PHI; audited as internal.audit_center_searched",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard-layouts/{dashboardId}": {
       "get": {
         "operationId": "DashboardLayoutController_read",
         "parameters": [
@@ -33733,6 +34112,62 @@
         "summary": "Save the signed-in person's arrangement; `revision` is the one that was edited (null for a first save)",
         "tags": [
           "patient"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/queue-board": {
+      "get": {
+        "operationId": "OpsQueueBoardController_board",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/executive": {
+      "get": {
+        "operationId": "ExecutiveDashboardController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission, business commission claims). Subscription MRR/ARR marked unavailable when no local billing SoR. Filters period, product, market from server-authorized scopes — never invents missing sources. GLOBAL workspace.",
+        "tags": [
+          "internal back office"
         ]
       }
     },

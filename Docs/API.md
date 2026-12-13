@@ -847,6 +847,7 @@
 | POST | `/api/v1/identity/migration/runs/{id}/proposals` |  |
 | POST | `/api/v1/identity/migration/proposals/{id}/approve` |  |
 | POST | `/api/v1/identity-resolver/matches` |  |
+| GET | `/api/v1/identity/organizations/{id}/overview` | Organization overview (read only, audited): identity, branches and facilities, verification, product mappings, marketplace participation through exact mappings, and where subscriptions live. Organization stewards and super admin |
 
 ## imaging
 
@@ -903,30 +904,38 @@
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate) |
-| GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals counts from existing maker-checker queues (no new ticket SoR; audited) |
+| GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
 | POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
 | POST | `/api/v1/admin/internal/legal/seal-verify` | Legal: verify the audit-log seal chain (fresh MFA step-up; audited) |
 | GET | `/api/v1/admin/internal/support/lookup` | Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited |
-| GET | `/api/v1/admin/internal/control-center/support-tickets` | P1: list masked support tickets (no PHI) |
-| POST | `/api/v1/admin/internal/control-center/support-tickets` | P1: create a masked support ticket |
-| PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note |
-| GET | `/api/v1/admin/internal/control-center/jit` | P1: list JIT break-glass elevations |
-| POST | `/api/v1/admin/internal/control-center/jit` | P1: grant time-boxed JIT elevation (fresh MFA) |
-| POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | P1: revoke JIT elevation (fresh MFA) |
-| POST | `/api/v1/admin/internal/control-center/commercial-simulate` | P2: dry-run commercial simulation (SIMULATED only; no writes) |
+| GET | `/api/v1/admin/internal/control-center/patient-accounts/lookup` | Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited |
+| GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited |
+| GET | `/api/v1/admin/internal/control-center/support-tickets` | P1: list masked support tickets inside caller product + country scope (no PHI; filters only narrow) |
+| POST | `/api/v1/admin/internal/control-center/support-tickets` | P1: create a masked support ticket with explicit productScope + market (scoped) |
+| PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note (out-of-scope → 404) |
+| GET | `/api/v1/admin/internal/control-center/jit` | PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED |
+| POST | `/api/v1/admin/internal/control-center/jit` | PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests |
+| POST | `/api/v1/admin/internal/control-center/jit/requests` | PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/approve` | PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/reject` | PAM: reject a pending request with a note (platform owner; fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/cancel` | PAM: requester or grantee withdraws a pending or approved request |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/activate` | PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA) |
+| POST | `/api/v1/admin/internal/control-center/commercial-simulate` | Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes) |
 | GET | `/api/v1/admin/internal/control-center/markets` | P2 shell: allowed markets for this principal (EG pilot default) |
 | GET | `/api/v1/admin/internal/control-center/clinical/encounters/{id}` | Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane |
 | GET | `/api/v1/admin/internal/control-center/clinical/prescriptions/{id}` | Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/lab-results/{id}` | Scenario H: lab result content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/radiology-reports/{id}` | Scenario H: radiology report content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
 | GET | `/api/v1/admin/internal/control-center/clinical/attachments/{id}` | Scenario H: clinical attachment via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
-| GET | `/api/v1/admin/internal/control-center/patient-accounts/lookup` | Wave 2 C: governed masked patient-account admin (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; audited |
-| GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (`q`, optional `category`); role-gated categories; never patient identifiers; audited |
+| GET | `/api/v1/admin/internal/control-center/audit-events` | Control Center Audit Center: scoped search over existing AuditLog (auth.denied.*, internal.*, audit.*); redacted metadata; no PHI; audited as internal.audit_center_searched |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
+| GET | `/api/v1/admin/internal/control-center/queue-board` | Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route |
+| GET | `/api/v1/admin/internal/control-center/executive` | Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission, business commission claims). Subscription MRR/ARR marked unavailable when no local billing SoR. Filters period, product, market from server-authorized scopes — never invents missing sources. GLOBAL workspace. |
 
 ## kiorly-pay
 
@@ -1146,7 +1155,7 @@
 | POST | `/api/v1/admin/payments/control-plane/simulate` | Where would these payments go and why: the pure router over the configuration in force (or the given document), with kill switches; every candidate with its reasons. Writes nothing |
 | GET | `/api/v1/admin/payments/control-plane/accounts/{id}/retirement` |  |
 | GET | `/api/v1/admin/payments/control-plane/accounts/{id}/credentials` | Credential status of a provider account: per secret reference its name, reference, store and state (SET, MISSING, EXPIRED, REFUSED, NO_STORE, ERROR, INVALID). Never a value |
-| POST | `/api/v1/admin/payments/control-plane/kill-switches` | Emergency stop of new payments for a provider account or provider:<id> (one person; follow-ups such as refunds and webhooks continue) |
+| POST | `/api/v1/admin/payments/control-plane/kill-switches` | Emergency stop of new payments for a provider account or provider:<id> (one person; fresh MFA; follow-ups such as refunds and webhooks continue) |
 | POST | `/api/v1/admin/payments/control-plane/kill-switches/{id}/request-lift` |  |
 | POST | `/api/v1/admin/payments/control-plane/kill-switches/{id}/lift` | Lift a stop: a second person, not the one who requested the lift |
 | GET | `/api/v1/admin/payments/control-plane/decisions` |  |
@@ -1251,7 +1260,7 @@
 | GET | `/api/v1/admin/commissions/policy` | Markets that have a commission policy record or are known to the platform |
 | GET | `/api/v1/admin/commissions/policy/{market}` | One market: counsel sign-off in force and pending, disclosure texts, every real-mode gate with its reason, history of both records |
 | POST | `/api/v1/admin/commissions/policy/{market}/propose` | Propose a new counsel sign-off or disclosure version for a market (maker). A different super admin must approve. |
-| POST | `/api/v1/admin/commissions/policy/versions/{id}/decide` | Approve or reject a proposal (checker: never its author). An approved change in force is pushed to the products. |
+| POST | `/api/v1/admin/commissions/policy/versions/{id}/decide` | Approve or reject a proposal (checker: never its author; fresh MFA). An approved change in force is pushed to the products. |
 | GET | `/api/v1/admin/commissions/marketplace` | List marketplace commission rules for a market (drafts + history). Edit path: Ops → Commissions → Marketplace. |
 | POST | `/api/v1/admin/commissions/marketplace/drafts` |  |
 | POST | `/api/v1/admin/commissions/marketplace/{id}/submit` |  |
@@ -1289,13 +1298,13 @@
 | GET | `/api/v1/admin/outbox` | KXM-OP-03 outbox monitor |
 | POST | `/api/v1/admin/outbox/{id}/replay` | KXM-OP-03 replay a DEAD/FAILED event |
 | GET | `/api/v1/admin/payments/dashboard` | KXM-OP-04 refunds, payouts, reconciliation dashboard |
-| POST | `/api/v1/admin/payments/refund` |  |
+| POST | `/api/v1/admin/payments/refund` | KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP) |
 | GET | `/api/v1/admin/payments/held-for-review` | KXMPAY07 deposits of unsafe-aborted home visits held for ops review (never auto-forfeited) |
-| POST | `/api/v1/admin/payments/{paymentId}/review/release` | KXMPAY07 review decision: release the held deposit to the provider (reason required, audited) |
-| POST | `/api/v1/admin/payments/{paymentId}/review/refund` | KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited) |
+| POST | `/api/v1/admin/payments/{paymentId}/review/release` | KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA) |
+| POST | `/api/v1/admin/payments/{paymentId}/review/refund` | KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA) |
 | GET | `/api/v1/admin/home-visits/gate-metric` | Home-visit release gate: >=50 home-enabled providers per launch cluster, GHV1/GHV2 evidence state, safety console live. The metric never satisfies a gate |
 | GET | `/api/v1/admin/fee-statements` | Kiorly's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. |
-| POST | `/api/v1/admin/payouts/run` |  |
+| POST | `/api/v1/admin/payouts/run` | Run provider payouts (fresh MFA step-up) |
 | POST | `/api/v1/admin/reconciliation/psp/run` |  |
 | POST | `/api/v1/admin/reconciliation/psp/import` |  |
 | POST | `/api/v1/admin/reconciliation/bookings/run` |  |
