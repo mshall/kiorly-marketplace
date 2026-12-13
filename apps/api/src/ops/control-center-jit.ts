@@ -144,10 +144,10 @@ export function approvalDecision(actor: { sub: string; roles: readonly string[] 
   return { ok: true };
 }
 
-/** Who may request: anyone with an internal role for themselves; only break-glass for somebody else. */
+/** Who may request: never the grantee (SELF_JIT); only break-glass may request elevation for somebody else. */
 export function requestDecision(actor: { sub: string; roles: readonly string[] }, granteeSub: string): { ok: true } | { ok: false; code: string; message: string } {
   if (!granteeSub) return { ok: false, code: 'GRANTEE_REQUIRED', message: 'granteeSub is required' };
-  if (granteeSub === actor.sub) return { ok: true };
+  if (granteeSub === actor.sub) return { ok: false, code: 'SELF_JIT', message: 'You cannot JIT-elevate yourself' };
   if (actor.roles.some((r) => BREAK_GLASS.has(r))) return { ok: true };
   return { ok: false, code: 'FORBIDDEN', message: 'Only a platform owner requests elevation for somebody else' };
 }

@@ -81,12 +81,13 @@ describe('Control Center JIT/PAM pure helpers', () => {
   });
 
   it('maker-checker: the approver is a break-glass holder who is neither requester nor grantee', () => {
-    const row = { granteeSub: 'agent_1', requestedBy: 'agent_1', grantedBy: 'agent_1', requestedRoles: ['ops_admin'] };
-    expect(approvalDecision(owner, row)).toEqual({ ok: true });
+    const row = { granteeSub: 'agent_1', requestedBy: 'owner_1', grantedBy: 'owner_1', requestedRoles: ['ops_admin'] };
+    expect(approvalDecision(owner2, row)).toEqual({ ok: true });
     expect(approvalDecision({ sub: 'agent_1', roles: ['platform_owner'] }, row)).toMatchObject({ ok: false, code: 'SELF_APPROVAL' });
-    expect(approvalDecision(owner, { ...row, granteeSub: 'agent_2', requestedBy: 'owner_1' })).toMatchObject({ ok: false, code: 'SECOND_PERSON_REQUIRED' });
+    expect(approvalDecision(owner, row)).toMatchObject({ ok: false, code: 'SECOND_PERSON_REQUIRED' });
     expect(approvalDecision({ sub: 'm_1', roles: ['marketplace_super_admin'] }, row)).toMatchObject({ ok: false, code: 'FORBIDDEN' });
-    expect(requestDecision(supportAgent, 'agent_1')).toEqual({ ok: true });
+    expect(requestDecision(supportAgent, 'agent_1')).toMatchObject({ ok: false, code: 'SELF_JIT' });
+    expect(requestDecision(owner, 'owner_1')).toMatchObject({ ok: false, code: 'SELF_JIT' });
     expect(requestDecision(supportAgent, 'agent_9')).toMatchObject({ ok: false, code: 'FORBIDDEN' });
     expect(requestDecision(owner, 'agent_9')).toEqual({ ok: true });
   });
@@ -129,6 +130,8 @@ describe('ControlCenterJitService lifecycle', () => {
   let f: ReturnType<typeof fakePrisma>;
   let svc: ControlCenterJitService;
   const body = { roles: ['ops_admin'], reason: 'Incident INC-42: drain stuck booking queue', scope: { product: 'marketplace', market: 'EG' }, ttlMinutes: 30, ticketRef: 'INC-42' };
+  /** Break-glass files the request for a verified workforce member (self-JIT is refused). */
+  const forAgent = { ...body, granteeSub: 'agent_1' };
 
   beforeEach(() => {
     f = fakePrisma();
@@ -138,14 +141,16 @@ describe('ControlCenterJitService lifecycle', () => {
   });
 
   it('request → approve → activate → resolve → revoke, with nothing elevated before activation', async () => {
-    const req = await svc.request(supportAgent, body);
+    expect(await rejects(svc.request(supportAgent, body))).toBe('SELF_JIT');
+    const req = await svc.request(owner, forAgent);
     expect(req).toMatchObject({ status: 'PENDING_APPROVAL', grantedRoles: [], requestedRoles: ['ops_admin'], staffMemberId: 'staff_1', scopeMarket: 'EG' });
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
-    expect(await rejects(svc.request(supportAgent, body))).toBe('JIT_DUPLICATE');
+    expect(await rejects(svc.request(owner, forAgent))).toBe('JIT_DUPLICATE');
 
     expect(await rejects(svc.approve(supportAgent, req.id, {}))).toBe('SELF_APPROVAL');
-    const appr = await svc.approve(owner, req.id, { note: 'ok for INC-42' });
-    expect(appr).toMatchObject({ status: 'APPROVED', approvedBy: 'owner_1', grantedRoles: [] });
+    expect(await rejects(svc.approve(owner, req.id, {}))).toBe('SECOND_PERSON_REQUIRED');
+    const appr = await svc.approve(owner2, req.id, { note: 'ok for INC-42' });
+    expect(appr).toMatchObject({ status: 'APPROVED', approvedBy: 'owner_2', grantedRoles: [] });
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual([]);
 
     expect(await rejects(svc.activate(owner, req.id))).toBe('FORBIDDEN');
@@ -168,25 +173,25 @@ describe('ControlCenterJitService lifecycle', () => {
   it('refuses unverified or offboarded workforce, and re-checks the directory at approval and activation', async () => {
     expect(await rejects(svc.request(owner, { ...body, granteeSub: 'stranger_1' }))).toBe('WORKFORCE_UNVERIFIED');
     expect(await rejects(svc.request(owner, { ...body, roles: ['business_super_admin'], scope: { product: 'business' }, granteeSub: 'agent_1' }))).toBe('WORKFORCE_UNVERIFIED');
-    const req = await svc.request(supportAgent, body);
+    const req = await svc.request(owner, forAgent);
     f.staff[0]!.status = 'OFFBOARDED';
-    expect(await rejects(svc.approve(owner, req.id, {}))).toBe('WORKFORCE_UNVERIFIED');
+    expect(await rejects(svc.approve(owner2, req.id, {}))).toBe('WORKFORCE_UNVERIFIED');
   });
 
   it('a platform owner who files a request for someone needs a second platform owner to approve it', async () => {
-    const req = await svc.request(owner, { ...body, granteeSub: 'agent_1' });
+    const req = await svc.request(owner, forAgent);
     expect(await rejects(svc.approve(owner, req.id, {}))).toBe('SECOND_PERSON_REQUIRED');
     expect((await svc.approve(owner2, req.id, {})).status).toBe('APPROVED');
   });
 
   it('expiry is enforced server-side: expired approvals cannot activate, expired grants stop resolving and are swept', async () => {
-    const req = await svc.request(supportAgent, body);
-    await svc.approve(owner, req.id, {});
+    const req = await svc.request(owner, forAgent);
+    await svc.approve(owner2, req.id, {});
     f.grants[0]!.expiresAt = new Date(Date.now() - 1);
     expect(await rejects(svc.activate(supportAgent, req.id))).toBe('JIT_NOT_APPROVED');
 
-    const req2 = await svc.request(supportAgent, { ...body, roles: ['finance'] });
-    await svc.approve(owner, req2.id, {});
+    const req2 = await svc.request(owner, { ...forAgent, roles: ['finance'] });
+    await svc.approve(owner2, req2.id, {});
     await svc.activate(supportAgent, req2.id);
     svc.cache.clear();
     f.grants[1]!.expiresAt = new Date(Date.now() - 1);
@@ -196,19 +201,20 @@ describe('ControlCenterJitService lifecycle', () => {
   });
 
   it('reject and cancel close requests; only the right people may do them', async () => {
-    const a = await svc.request(supportAgent, body);
+    const a = await svc.request(owner, forAgent);
     expect(await rejects(svc.reject(supportAgent, a.id, { note: 'nope' }))).toBe('FORBIDDEN');
-    expect((await svc.reject(owner, a.id, { note: 'not justified' })).status).toBe('REJECTED');
-    const b = await svc.request(supportAgent, body);
+    expect(await rejects(svc.reject(owner, a.id, { note: 'not justified' }))).toBe('USE_CANCEL');
+    expect((await svc.reject(owner2, a.id, { note: 'not justified' })).status).toBe('REJECTED');
+    const b = await svc.request(owner, forAgent);
     expect(await rejects(svc.cancel({ sub: 'agent_9', roles: ['support'] }, b.id))).toBe('FORBIDDEN');
     expect((await svc.cancel(supportAgent, b.id)).status).toBe('CANCELLED');
   });
 
   it('offboarding closes every open request and grant of the person', async () => {
-    const a = await svc.request(supportAgent, body);
-    await svc.approve(owner, a.id, {});
+    const a = await svc.request(owner, forAgent);
+    await svc.approve(owner2, a.id, {});
     await svc.activate(supportAgent, a.id);
-    await svc.request(supportAgent, { ...body, roles: ['finance'] });
+    await svc.request(owner, { ...forAgent, roles: ['finance'] });
     expect(await svc.resolveJitRoles('agent_1', supportAgent.roles, { workspace: 'marketplace' })).toEqual(['ops_admin']);
     expect(await svc.revokeAllForGrantee('hr_1', 'agent_1', 'offboarded: left')).toBe(2);
     expect(f.grants.every((g) => g.status === 'REVOKED' && g.revokedAt)).toBe(true);
