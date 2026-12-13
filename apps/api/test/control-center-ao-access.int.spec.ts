@@ -121,8 +121,10 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
           }
         }
         const biz = await staff(c, 'biz_super', ['business_super_admin']);
-        // kiorly-plans reads are excluded: PlanPriceProposalService.isOps does not yet recognise business_super_admin (403 FORBIDDEN from the service).
-        for (const path of BUSINESS_READS.filter((p) => !p.startsWith('admin/kiorly-plans'))) await get(`${V1}/${path}`, biz).expect(200);
+        for (const path of BUSINESS_READS) {
+          const r = await get(`${V1}/${path}`, biz);
+          expect({ path, status: r.status }).toEqual({ path, status: 200 });
+        }
       });
     });
 
