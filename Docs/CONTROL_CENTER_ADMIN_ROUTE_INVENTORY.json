@@ -13,8 +13,8 @@
     "SHARED": 30,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 96,
-  "opsPathEntries": 65,
+  "apiPrefixEntries": 97,
+  "opsPathEntries": 67,
   "routes": [
     {
       "method": "POST",

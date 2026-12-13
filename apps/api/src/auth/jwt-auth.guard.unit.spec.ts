@@ -22,9 +22,13 @@ const grant = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function harness(payload: Record<string, unknown>, findMany: jest.Mock, headers: Record<string, string> = {}) {
+type JitFindMany = jest.MockedFunction<(args?: unknown) => Promise<unknown>>;
+
+function harness(payload: Record<string, unknown>, findMany: JitFindMany, headers: Record<string, string> = {}) {
   const reflector = { getAllAndOverride: () => undefined } as unknown as Reflector;
-  const verifier = { verifyAccess: jest.fn().mockResolvedValue(payload) } as unknown as TokenVerifier;
+  const verifier = {
+    verifyAccess: jest.fn<(token: string) => Promise<Record<string, unknown>>>().mockResolvedValue(payload),
+  } as unknown as TokenVerifier;
   const sessions = { isRevoked: jest.fn(), touch: jest.fn() } as unknown as AuthSessionService;
   const prisma = { controlCenterJitGrant: { findMany } };
   const guard = new JwtAuthGuard(reflector, verifier, sessions, prisma as never);
@@ -44,7 +48,7 @@ describe('JwtAuthGuard Control Center JIT lookup (P0 §9.6)', () => {
 
   it('never queries the JIT table for patient or provider tokens', async () => {
     for (const roles of [['patient'], ['provider'], ['provider', 'patient'], []]) {
-      const findMany = jest.fn().mockResolvedValue([grant()]);
+      const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([grant()]);
       const h = harness({ sub: `p-${roles.join('-') || 'none'}`, kx_roles: roles }, findMany);
       await expect(h.run()).resolves.toBe(true);
       expect(findMany).not.toHaveBeenCalled();
@@ -53,20 +57,24 @@ describe('JwtAuthGuard Control Center JIT lookup (P0 §9.6)', () => {
   });
 
   it('merges an ACTIVE grant into an internal-role token and caches the lookup', async () => {
-    const findMany = jest.fn().mockResolvedValue([grant({ granteeSub: 'admin-merge' })]);
+    const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockResolvedValue([grant({ granteeSub: 'admin-merge' })]);
     const h = harness({ sub: 'admin-merge', kx_roles: ['ops_admin'] }, findMany);
     await h.run();
     expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin', 'finance']);
     // resolveActiveJitRoles + use-time elevatingRolesOf re-read
     expect(findMany).toHaveBeenCalledTimes(2);
-    expect(findMany.mock.calls[0][0].where).toMatchObject({ granteeSub: 'admin-merge', status: 'ACTIVE', revokedAt: null });
+    expect((findMany.mock.calls[0][0] as { where: unknown }).where).toMatchObject({
+      granteeSub: 'admin-merge',
+      status: 'ACTIVE',
+      revokedAt: null,
+    });
     await h.run();
     // PAM lookup is cached; elevatingRolesOf still re-reads once
     expect(findMany).toHaveBeenCalledTimes(3);
   });
 
   it('a lookup failure grants nothing (fail closed) and is not cached', async () => {
-    const findMany = jest.fn().mockRejectedValue(new Error('db down'));
+    const findMany = jest.fn<(args?: unknown) => Promise<unknown>>().mockRejectedValue(new Error('db down'));
     const h = harness({ sub: 'admin-dbdown', kx_roles: ['ops_admin'] }, findMany);
     await expect(h.run()).resolves.toBe(true);
     expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin']);
@@ -76,7 +84,9 @@ describe('JwtAuthGuard Control Center JIT lookup (P0 §9.6)', () => {
   });
 
   it('does not apply a grant scoped to another market', async () => {
-    const findMany = jest.fn().mockResolvedValue([grant({ scopeMarket: 'SA', granteeSub: 'admin-sa' })]);
+    const findMany = jest
+      .fn<(args?: unknown) => Promise<unknown>>()
+      .mockResolvedValue([grant({ scopeMarket: 'SA', granteeSub: 'admin-sa' })]);
     const h = harness({ sub: 'admin-sa', kx_roles: ['ops_admin'] }, findMany);
     await h.run();
     expect((h.req.user as { roles: string[] }).roles).toEqual(['ops_admin']);
