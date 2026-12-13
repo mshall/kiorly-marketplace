@@ -3,7 +3,7 @@ import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, flagConsoleOf,
+  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, flagConsoleOf,
   internalRole, normalizeBrandKey, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
 import { AuthSessionService } from '../auth/auth-public';
@@ -82,6 +82,8 @@ export class InternalDashboardsService {
         canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
         canSupportLookup: roles.some((r) => CONTROL_SUPERS.has(r) || r === 'support' || r === 'kiorly_support'),
         breakGlass: isControlCenterBreakGlass(u.roles),
+        /** §35: why this principal has access (role attribution; no Cartesian expansion). */
+        explanation: explainEffectiveAccess(u.roles),
       },
       stepUpFresh: isFreshStepUp(u),
       controlCenter: controlCenterEnablement(),
