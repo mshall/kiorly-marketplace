@@ -38,11 +38,11 @@ const CONTROLLERS = [
   GrowthAdminController, RewardsAdminController, CorporateAdminController, RevenueAssuranceController, RevenueAssurancePartnerController,
 ];
 /** Every route key the finance controllers declare, with its finance scope (undefined = not a finance route). */
-const ROUTES = CONTROLLERS.flatMap((cls) => Object.getOwnPropertyNames(cls.prototype)
-  .filter((n) => n !== 'constructor' && typeof (cls.prototype as Record<string, unknown>)[n] === 'function')
-  .map((n) => routeKeyOf(cls, (cls.prototype as Record<string, object>)[n]))
+const ROUTES = CONTROLLERS.flatMap((cls) => { const proto = cls.prototype as unknown as Record<string, object>; return Object.getOwnPropertyNames(proto)
+  .filter((n) => n !== 'constructor' && typeof proto[n] === 'function')
+  .map((n) => routeKeyOf(cls, proto[n]))
   .filter((k): k is string => !!k)
-  .map((key) => ({ key, scope: financeScopeForApiRoute(key.replace(/^\S+\s+/, '')) })));
+  .map((key) => ({ key, scope: financeScopeForApiRoute(key.replace(/^\S+\s+/, '')) })); });
 const routesOf = (scope: FinanceScope) => ROUTES.filter((r) => r.scope === scope);
 
 const MARKETPLACE_FINANCE_TOKENS = [['marketplace_super_admin'], ['finance'], ['marketplace_super_admin', 'finance'], ['marketplace_super_admin', 'support'], ['marketplace_super_admin', 'growth_admin'], ['marketing'], ['growth_admin'], ['sales']];
