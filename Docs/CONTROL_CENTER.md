@@ -17,11 +17,15 @@
 
 ## Enforcement
 
-- Source of truth: `apps/api/src/auth/internal-roles.ts` + `control-center-workspaces.ts`.
-- Guard: `403 FORBIDDEN_WORKSPACE` when a tagged route’s workspace is not allowed for the token. **Hard isolation** for `marketplace_super_admin` / `business_super_admin`. **Legacy broad roles** (`ops_admin`, `finance`, `support`, `growth_admin`) may enter every workspace during migration so existing OpsOnly routes keep working; `@Roles` remain authoritative. `platform_owner` / legacy `super_admin` are break-glass.
+- Source of truth: `apps/api/src/auth/internal-roles.ts` + `control-center-workspaces.ts` + `admin-route-classification.ts`.
+- Guard: every `admin/*` and `identity/*` surface must classify as GLOBAL | MARKETPLACE | BUSINESS | SHARED | PUBLIC. **Unclassified admin routes fail closed** (`403 FORBIDDEN_WORKSPACE`). SHARED (e.g. flags/gates) uses flagOwner policy; PUBLIC (e.g. `auth/me`) skips workspace deny.
+- Guard: `403 FORBIDDEN_WORKSPACE` when a workspace-bound route is not allowed for the token. **Hard isolation** for `marketplace_super_admin` / `business_super_admin`.
+- **Legacy broad roles** (`ops_admin`, `finance`, `support`, `growth_admin`): temporary exception `NX-CC-LEGACY-BROAD-WORKSPACE` (kill with `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false`). Retire after Passport seat migration.
+- Product supers do **not** satisfy `@Roles('super_admin')` when workspace context is undefined.
 - Console: workspace switcher filters nav; never treats UI hide as auth.
 - ADR-062 mix rule extended: Marketplace family and Business family never share a token without break-glass.
 - Enablement payload: `GET admin/internal/me` → `controlCenter` (`enabled`, `environments`, `excludes`).
+- Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`).
 
 ## Hosts
 

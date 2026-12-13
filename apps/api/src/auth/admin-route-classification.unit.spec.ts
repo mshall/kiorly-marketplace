@@ -1,0 +1,45 @@
+import { describe, expect, it } from '@jest/globals';
+import { classifyAdminRoute, isAdministrativeSurface } from './admin-route-classification';
+import { canAccessWorkspace, legacyBroadWorkspaceEnabled, LEGACY_BROAD_WORKSPACE_EXCEPTION } from './internal-roles';
+
+describe('admin route classification (fail closed)', () => {
+  it('classifies workspace-tagged admin routes', () => {
+    expect(classifyAdminRoute('admin/bookings')?.class).toBe('MARKETPLACE');
+    expect(classifyAdminRoute('admin/kiorly-plans')?.class).toBe('BUSINESS');
+    expect(classifyAdminRoute('admin/payments/control-plane')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('identity/governance/queues')?.class).toBe('GLOBAL');
+  });
+
+  it('marks flags/gates as SHARED (explicit policy, not silent skip)', () => {
+    const f = classifyAdminRoute('admin/flags');
+    expect(f?.class).toBe('SHARED');
+    expect(f?.policy).toMatch(/flagOwner/i);
+    expect(classifyAdminRoute('admin/gates')?.class).toBe('SHARED');
+  });
+
+  it('marks auth/me and patient surfaces PUBLIC', () => {
+    expect(classifyAdminRoute('auth/me')?.class).toBe('PUBLIC');
+    expect(isAdministrativeSurface('auth/me')).toBe(false);
+    expect(classifyAdminRoute('patient/appointments')?.class).toBe('PUBLIC');
+  });
+
+  it('returns null for unclassified admin prefixes (fail closed)', () => {
+    expect(classifyAdminRoute('admin/totally-unknown-surface-xyz')).toBeNull();
+    expect(isAdministrativeSurface('admin/totally-unknown-surface-xyz')).toBe(true);
+  });
+});
+
+describe('legacy broad workspace exception', () => {
+  it('documents owner and env kill switch', () => {
+    expect(LEGACY_BROAD_WORKSPACE_EXCEPTION.id).toBe('NX-CC-LEGACY-BROAD-WORKSPACE');
+    expect(legacyBroadWorkspaceEnabled({})).toBe(true);
+    expect(legacyBroadWorkspaceEnabled({ CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'false' })).toBe(false);
+  });
+
+  it('denies cross-workspace when exception is killed', () => {
+    const env = { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'false' };
+    expect(canAccessWorkspace(['ops_admin'], 'business', env)).toBe(false);
+    expect(canAccessWorkspace(['ops_admin'], 'marketplace', env)).toBe(true);
+    expect(canAccessWorkspace(['finance'], 'global', env)).toBe(true); // finance productScope is global
+  });
+});

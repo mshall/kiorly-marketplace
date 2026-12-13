@@ -1,0 +1,101 @@
+/**
+ * Control Center administrative route classification (fail-closed).
+ * GLOBAL | MARKETPLACE | BUSINESS | SHARED | PUBLIC
+ * Unknown admin surfaces must not proceed as if authorized.
+ */
+import { workspaceForApiRoute, type ControlWorkspace } from './control-center-workspaces';
+
+export type AdminRouteClass = 'GLOBAL' | 'MARKETPLACE' | 'BUSINESS' | 'SHARED' | 'PUBLIC';
+
+export type AdminRouteClassification = {
+  class: AdminRouteClass;
+  workspace?: ControlWorkspace;
+  /** Why SHARED/PUBLIC is exempt from workspace isolation (required when class is SHARED|PUBLIC). */
+  policy?: string;
+};
+
+/** Prefixes that are never Control Center admin surfaces (patient/product/public). */
+const PUBLIC_PREFIXES = [
+  'auth/', // Passport session helpers; auth/me is patient+staff
+  'auth/me',
+  'health',
+  'ready',
+  'live',
+  'markets',
+  'search',
+  'providers/public',
+  'bookings/holds',
+  'patient',
+  'patients',
+  'webhooks/',
+  'widget',
+  'public',
+  'growth/public',
+  'site',
+] as const;
+
+/**
+ * Explicit SHARED admin surfaces: classified but not workspace-isolated
+ * (ownership uses flagOwner / other domain policies).
+ */
+const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
+  ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
+  ['admin/gates', 'flagOwner / launch-gate console'],
+  ['admin/feature-flags', 'flagOwner console'],
+];
+
+function barePath(routePath: string): string {
+  return routePath.replace(/^\//, '').split('?')[0] ?? '';
+}
+
+function startsWithPrefix(bare: string, prefix: string): boolean {
+  const pref = prefix.replace(/\/$/, '');
+  return bare === pref || bare.startsWith(`${pref}/`) || bare.startsWith(pref);
+}
+
+/** True when the path is an administrative surface that must be classified. */
+export function isAdministrativeSurface(routePath: string | undefined): boolean {
+  if (!routePath) return false;
+  const bare = barePath(routePath);
+  if (!bare) return false;
+  if (PUBLIC_PREFIXES.some((p) => startsWithPrefix(bare, p))) return false;
+  return bare.startsWith('admin/') || bare.startsWith('identity/');
+}
+
+/**
+ * Classify a route path (without HTTP method). Returns PUBLIC for non-admin,
+ * SHARED for explicitly shared admin, workspace classes from the prefix map,
+ * or null when an administrative surface is unclassified (fail closed).
+ */
+export function classifyAdminRoute(routePath: string | undefined): AdminRouteClassification | null {
+  if (!routePath) return null;
+  const bare = barePath(routePath);
+  if (!bare) return { class: 'PUBLIC', policy: 'empty-path' };
+
+  if (PUBLIC_PREFIXES.some((p) => startsWithPrefix(bare, p))) {
+    return { class: 'PUBLIC', policy: 'non-admin surface' };
+  }
+
+  for (const [prefix, policy] of SHARED_PREFIXES) {
+    if (startsWithPrefix(bare, prefix)) return { class: 'SHARED', policy };
+  }
+
+  if (!isAdministrativeSurface(bare)) {
+    return { class: 'PUBLIC', policy: 'non-admin surface' };
+  }
+
+  const ws = workspaceForApiRoute(bare);
+  if (ws === 'global') return { class: 'GLOBAL', workspace: ws };
+  if (ws === 'marketplace') return { class: 'MARKETPLACE', workspace: ws };
+  if (ws === 'business') return { class: 'BUSINESS', workspace: ws };
+
+  // Administrative but missing from the workspace map → fail closed
+  return null;
+}
+
+export function adminClassToWorkspace(c: AdminRouteClass): ControlWorkspace | undefined {
+  if (c === 'GLOBAL') return 'global';
+  if (c === 'MARKETPLACE') return 'marketplace';
+  if (c === 'BUSINESS') return 'business';
+  return undefined;
+}
