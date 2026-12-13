@@ -292,8 +292,16 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       });
       const ops = await staff(c, 'ops_eg', ['ops_admin']);
       expect((await get(`${V1}/admin/payments/transactions`, ops)).status).toBe(403);
-      const g = await request(owner, { granteeSub: 'ops_eg', roles: ['finance'], reason: 'scenario M finance cover', ttlMinutes: 5 });
+      // Pay ledger routes are Global-tagged; marketplace-scoped finance JIT correctly does not elevate there.
+      const g = await request(owner, {
+        granteeSub: 'ops_eg',
+        roles: ['finance'],
+        reason: 'scenario M finance cover',
+        ttlMinutes: 5,
+        scope: { product: 'global', market: 'EG' },
+      });
       expect(g.status).toBeLessThan(300);
+      expect(g.body.scopeProduct).toBe('global');
       await c.http().post(`${CC}/jit/${g.body.id}/approve`).set(approver).send({ note: 'scenario M approve' }).expect(200);
       await c.http().post(`${CC}/jit/${g.body.id}/activate`).set(ops).expect(200);
       await get(`${V1}/admin/payments/transactions`, ops).expect(200);
