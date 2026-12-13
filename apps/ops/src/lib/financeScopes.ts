@@ -23,13 +23,16 @@ export const ROLE_FINANCE_GRANTS: Readonly<Record<string, FinanceGrant>> = {
   sales: { GLOBAL_FINANCIAL_GOVERNANCE: "read" },
 };
 
-/** Console money pages → the finance scope of the API they read. Longest prefix wins. */
-export const OPS_PATH_FINANCE_SCOPE: ReadonlyArray<readonly [string, FinanceScope]> = [
-  ["/pay-ops", "GLOBAL_FINANCIAL_GOVERNANCE"], ["/pay-control", "GLOBAL_FINANCIAL_GOVERNANCE"], ["/payments-connection", "GLOBAL_FINANCIAL_GOVERNANCE"],
-  ["/reconciliation", "GLOBAL_FINANCIAL_GOVERNANCE"], ["/finance", "GLOBAL_FINANCIAL_GOVERNANCE"], ["/held-deposits", "GLOBAL_FINANCIAL_GOVERNANCE"],
-  ["/commissions", "GLOBAL_FINANCIAL_GOVERNANCE"], ["/commission-policy", "GLOBAL_FINANCIAL_GOVERNANCE"],
-  ["/revenue-assurance", "MARKETPLACE_FINANCE"], ["/growth/finance", "MARKETPLACE_FINANCE"], ["/growth/rewards/finance", "MARKETPLACE_FINANCE"],
-  ["/fees", "BUSINESS_FINANCE"],
+/**
+ * Console money pages → the finance scope (and access) the page needs. Longest prefix wins.
+ * Pay rails desks need governance WRITE: their APIs are Global-only, so product supers (governance read) are not offered them; they read policy and rates instead.
+ */
+export const OPS_PATH_FINANCE_SCOPE: ReadonlyArray<readonly [string, FinanceScope, FinanceAccess]> = [
+  ["/pay-ops", "GLOBAL_FINANCIAL_GOVERNANCE", "write"], ["/pay-control", "GLOBAL_FINANCIAL_GOVERNANCE", "write"], ["/payments-connection", "GLOBAL_FINANCIAL_GOVERNANCE", "write"],
+  ["/reconciliation", "GLOBAL_FINANCIAL_GOVERNANCE", "write"], ["/finance", "GLOBAL_FINANCIAL_GOVERNANCE", "write"], ["/held-deposits", "GLOBAL_FINANCIAL_GOVERNANCE", "write"],
+  ["/commissions", "GLOBAL_FINANCIAL_GOVERNANCE", "read"], ["/commission-policy", "GLOBAL_FINANCIAL_GOVERNANCE", "read"],
+  ["/revenue-assurance", "MARKETPLACE_FINANCE", "read"], ["/growth/finance", "MARKETPLACE_FINANCE", "read"], ["/growth/rewards/finance", "MARKETPLACE_FINANCE", "read"],
+  ["/fees", "BUSINESS_FINANCE", "read"],
 ];
 
 const isBusinessFamily = (r: string): boolean => r === "business_super_admin" || r.startsWith("kiorly_");
@@ -47,14 +50,14 @@ export function financeGrantOf(roles: readonly string[]): FinanceGrant {
   return out;
 }
 
-export const financeScopeForOpsPath = (pathname: string): FinanceScope | undefined => {
-  let best: FinanceScope | undefined; let bestLen = -1;
-  for (const [prefix, scope] of OPS_PATH_FINANCE_SCOPE) if ((pathname === prefix || pathname.startsWith(`${prefix}/`)) && prefix.length > bestLen) { best = scope; bestLen = prefix.length; }
+export const financeNeedForOpsPath = (pathname: string): { scope: FinanceScope; access: FinanceAccess } | undefined => {
+  let best: { scope: FinanceScope; access: FinanceAccess } | undefined; let bestLen = -1;
+  for (const [prefix, scope, access] of OPS_PATH_FINANCE_SCOPE) if ((pathname === prefix || pathname.startsWith(`${prefix}/`)) && prefix.length > bestLen) { best = { scope, access }; bestLen = prefix.length; }
   return best;
 };
 
-/** A money page opens only when the token holds at least read on its finance scope; every other page is not decided here. */
+/** A money page opens only when the token holds its finance scope at the page's access level; every other page is not decided here. */
 export const financeAllowsPath = (roles: readonly string[], pathname: string): boolean => {
-  const scope = financeScopeForOpsPath(pathname);
-  return !scope || rank(financeGrantOf(roles)[scope]) >= 1;
+  const need = financeNeedForOpsPath(pathname);
+  return !need || rank(financeGrantOf(roles)[need.scope]) >= rank(need.access);
 };

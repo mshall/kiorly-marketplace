@@ -77,7 +77,18 @@ Regenerate with `npx tsx -e "import('./src/auth/finance-scopes.ts').then(m=>cons
 - `read` = GET/HEAD, `write` = every method. A role not listed holds no finance scope. Refusal: `403 FORBIDDEN_FINANCE_SCOPE {financeScope, access, path}` from `FinanceScopeGuard` (registered after `JwtAuthGuard`; it only refuses, never grants).
 - `finance` is the Marketplace-brand finance department: governance + marketplace money, never Business money. Held next to a Business-family role (JIT elevation of `business_super_admin`) it contributes governance only.
 - `ops_admin` keeps every scope only while it keeps cross-workspace access (`LEGACY_BROAD_WORKSPACE_EXCEPTION`); retire both together.
-- `GET admin/internal/me` returns `financeScopes` (e.g. `MARKETPLACE_FINANCE:write`); the console hides money pages whose scope the token does not hold.
+- `GET admin/internal/me` returns `financeScopes` (e.g. `MARKETPLACE_FINANCE:write`); the console hides money pages whose scope the token does not hold. Pay rails desks (`/pay-ops`, `/pay-control`, `/payments-connection`, `/reconciliation`, `/finance`, `/held-deposits`) need governance **write**, so product supers are not offered them.
+
+**Workspace placement of finance surfaces (decision 13 Dec 2026).** Workspace tags put a surface in a console; finance scopes decide who may read or move its money.
+
+| Surface | Workspace tag | Who gets in |
+|---|---|---|
+| Commission governance reads: `admin/commissions/policy`, `admin/commissions/rates`, `admin/commissions/capabilities` | SHARED | GET for `super_admin`, `finance`, both product supers (`readGovernance`), and the Kiorly seats via their allow-lists; every write stays `super_admin` maker-checker (product supers never stand in for `super_admin` on these routes) and also needs `GLOBAL_FINANCIAL_GOVERNANCE:write` |
+| Marketplace commission rules: `admin/commissions/marketplace` | MARKETPLACE | `marketplace_super_admin`, `marketing` and the legacy broad seats; `business_super_admin` is refused by both the workspace and `MARKETPLACE_FINANCE` |
+| Business fee statements: `admin/fee-statements` | BUSINESS | Business seats; Marketplace seats refused by both layers |
+| Pay rails and the COM-1 ledger: `admin/payments/*` (incl. `matching/queue`), `admin/payouts`, `admin/reconciliation`, other `admin/commissions/*` | GLOBAL | Break-glass, `finance`, `ops_admin` only; product supers get `403` by design |
+
+Unclassified admin routes still fail closed; nothing here widens that.
 
 ## Flag console ownership
 

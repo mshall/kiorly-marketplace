@@ -23,7 +23,10 @@ import {
   FINANCE_SCOPES, ROLE_FINANCE_GRANTS, canFinance, financeDecision, financeGrantOf, financeScopeForApiRoute, financeScopeTable, financeScopesOf,
   type FinanceScope,
 } from './finance-scopes';
-import { INTERNAL_ROLE_NAMES } from './internal-roles';
+import { canCommission, commissionRolesFor } from '../commissions/commission-access';
+import { classifyAdminRoute } from './admin-route-classification';
+import { workspaceForApiRoute } from './control-center-workspaces';
+import { INTERNAL_ROLE_NAMES, rolesSatisfyNeed } from './internal-roles';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { routeKeyOf } from './kiorly-roles';
 // The console mirror is plain TypeScript outside this package's rootDir: loaded at run time (same as test/internal-roles.int.spec.ts).
@@ -146,6 +149,40 @@ describe('financial permission scopes: cross-product denial', () => {
   });
 });
 
+describe('financial permission scopes: workspace classification of finance surfaces', () => {
+  it('commission governance reads are SHARED, the COM-1 ledger stays GLOBAL, marketplace rules are MARKETPLACE', () => {
+    for (const p of ['admin/commissions/policy', 'admin/commissions/policy/:market', 'admin/commissions/rates/defaults', 'admin/commissions/rates/orgs/:orgRef', 'admin/commissions/capabilities']) {
+      expect([p, classifyAdminRoute(p)?.class]).toEqual([p, 'SHARED']);
+    }
+    for (const p of ['admin/commissions/summary', 'admin/commissions/runs/trigger', 'admin/commissions/config', 'admin/payments/matching/queue']) expect([p, classifyAdminRoute(p)?.class]).toEqual([p, 'GLOBAL']);
+    for (const p of ['admin/commissions/marketplace', 'admin/commissions/marketplace/:id/decide']) expect([p, classifyAdminRoute(p)?.class]).toEqual([p, 'MARKETPLACE']);
+    expect(classifyAdminRoute('admin/fee-statements')?.class).toBe('BUSINESS');
+  });
+
+  it('product supers and product finance read commission governance, never write it', () => {
+    for (const r of ['marketplace_super_admin', 'business_super_admin']) {
+      expect(canCommission([r], 'readGovernance')).toBe(true);
+      expect(rolesSatisfyNeed([r], commissionRolesFor('readGovernance'), workspaceForApiRoute('admin/commissions/policy'))).toBe(true);
+      for (const cap of ['proposeConfig', 'approveConfig', 'proposeRate', 'approveRate'] as const) {
+        expect(rolesSatisfyNeed([r], commissionRolesFor(cap), workspaceForApiRoute('admin/commissions/policy'))).toBe(false);
+      }
+    }
+    for (const roles of [['marketplace_super_admin'], ['business_super_admin'], ['kiorly_finance'], ['kiorly_ops']]) {
+      expect(financeDecision(roles, 'GET admin/commissions/policy/:market').ok).toBe(true);
+      expect(financeDecision(roles, 'POST admin/commissions/policy/:market/propose')).toMatchObject({ ok: false, access: 'write' });
+      expect(financeDecision(roles, 'POST admin/commissions/rates/:id/decide')).toMatchObject({ ok: false, access: 'write' });
+    }
+  });
+
+  it('marketplace commission publication: the Marketplace super passes, the Business super is refused twice (workspace and finance scope)', () => {
+    const ws = workspaceForApiRoute('admin/commissions/marketplace/:id/decide');
+    expect(rolesSatisfyNeed(['marketplace_super_admin'], commissionRolesFor('approveMarketplace'), ws)).toBe(true);
+    expect(financeDecision(['marketplace_super_admin'], 'POST admin/commissions/marketplace/:id/decide').ok).toBe(true);
+    expect(rolesSatisfyNeed(['business_super_admin'], commissionRolesFor('approveMarketplace'), ws)).toBe(false);
+    expect(financeDecision(['business_super_admin'], 'POST admin/commissions/marketplace/:id/decide').ok).toBe(false);
+  });
+});
+
 describe('FinanceScopeGuard', () => {
   const guard = new FinanceScopeGuard(new Reflector());
   const ctx = (cls: object, handler: object, roles?: string[]): ExecutionContext => ({
@@ -198,6 +235,16 @@ describe('financial permission scopes: drift', () => {
       expect(opsRoles.canOpen(['finance'], p)).toBe(true);
     }
     expect(opsRoles.canOpen(['kiorly_finance'], '/commission-policy')).toBe(true);
+  });
+
+  it('the console offers Pay rails desks only to governance-write seats; product supers get policy and rates', () => {
+    for (const r of ['marketplace_super_admin', 'business_super_admin']) {
+      for (const p of ['/pay-ops', '/pay-control', '/payments-connection', '/reconciliation', '/finance', '/held-deposits']) expect([r, p, opsRoles.canOpen([r], p)]).toEqual([r, p, false]);
+      expect(opsRoles.canOpen([r], '/commission-policy')).toBe(true);
+    }
+    expect(opsRoles.canOpen(['finance'], '/pay-ops')).toBe(true);
+    expect(opsRoles.canOpen(['super_admin'], '/pay-control')).toBe(true);
+    expect(opsRoles.canOpen(['ops_admin'], '/reconciliation')).toBe(true);
   });
 
   it('Docs/INTERNAL_ROLES.md carries the current finance scope table', () => {

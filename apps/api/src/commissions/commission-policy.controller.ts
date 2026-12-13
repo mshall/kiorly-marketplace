@@ -21,10 +21,10 @@ export class CommissionPolicyController {
   constructor(private readonly policy: CommissionPolicyService, private readonly rates: CommissionRateService) {}
   private need(u: AuthUser, cap: CommissionCapability) { if (!canCommission(u.roles, cap)) throw new ForbiddenException({ code: 'COMMISSION_ROLE_REQUIRED', message: `Requires one of: ${COMMISSION_ACCESS[cap].join(', ')}` }); }
 
-  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Markets that have a commission policy record or are known to the platform' }) @Roles(...commissionRolesFor('read')) @Get()
+  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Markets that have a commission policy record or are known to the platform' }) @Roles(...commissionRolesFor('readGovernance')) @Get()
   async markets() { return { markets: await this.policy.markets() }; }
 
-  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One market: counsel sign-off in force and pending, disclosure texts, every real-mode gate with its reason, history of both records' }) @Roles(...commissionRolesFor('read')) @Get(':market')
+  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One market: counsel sign-off in force and pending, disclosure texts, every real-mode gate with its reason, history of both records' }) @Roles(...commissionRolesFor('readGovernance')) @Get(':market')
   state(@Param('market') market: string) { return this.policy.state(market); }
 
   @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Propose a new counsel sign-off or disclosure version for a market (maker). A different super admin must approve.' }) @Roles(...commissionRolesFor('proposeConfig')) @Post(':market/propose') @HttpCode(200)
