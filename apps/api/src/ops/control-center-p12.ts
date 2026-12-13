@@ -11,21 +11,53 @@ export const JIT_ALLOW_ROLES = [
   'marketplace_super_admin', 'business_super_admin', 'ops_admin', 'finance', 'support', 'growth_admin',
 ] as const;
 
-export function allowedMarketsForRoles(
-  _roles: readonly string[],
-  env: NodeJS.ProcessEnv = process.env,
-): string[] {
+/**
+ * Roles that may see the full *deployment-supported* market list (CONTROL_CENTER_MARKETS).
+ * Everyone else is Egypt-only until scoped role assignments land in Passport/workforce DB.
+ * Deployment availability ≠ administrator authorization (Control Center master prompt §8).
+ */
+export const GLOBAL_MARKET_GOVERNANCE_ROLES = ['platform_owner', 'super_admin'] as const;
+
+/** Parse deployment-supported countries (env). Does not grant individuals access by itself. */
+export function deploymentSupportedMarkets(env: NodeJS.ProcessEnv = process.env): string[] {
   const raw = (env.CONTROL_CENTER_MARKETS ?? 'EG').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
   return raw.length ? [...new Set(raw)] : ['EG'];
+}
+
+/**
+ * Administrator-authorized markets for the token's roles.
+ * - platform_owner / legacy super_admin → intersection with deployment-supported markets
+ * - all other roles → EG only (pilot default; no Cartesian expansion from env)
+ * Future: replace with per-assignment country scopes from Passport/workforce (never trust client headers).
+ */
+export function allowedMarketsForRoles(
+  roles: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): string[] {
+  const deployment = deploymentSupportedMarkets(env);
+  const isGovernance = roles.some((r) => (GLOBAL_MARKET_GOVERNANCE_ROLES as readonly string[]).includes(r));
+  if (isGovernance) return deployment;
+  // Department / product-super seats: Egypt-only until explicit country assignments exist.
+  return deployment.includes('EG') ? ['EG'] : [deployment[0] ?? 'EG'];
 }
 
 export function assertMarketAllowed(
   allowed: readonly string[],
   requested: string | undefined,
 ): { ok: true; market: string } | { ok: false; market: string; allowed: string[] } {
+  // Missing requested country → evaluate as EG (pilot default). Never invent a broader country.
   const market = (requested ?? 'EG').trim().toUpperCase() || 'EG';
   if (!allowed.includes(market)) return { ok: false, market, allowed: [...allowed] };
   return { ok: true, market };
+}
+
+/** True when two market header values disagree (legacy X-Kiorex-Market vs X-Kiorly-Market). */
+export function conflictingMarketHeaders(a: unknown, b: unknown): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const left = a.trim().toUpperCase();
+  const right = b.trim().toUpperCase();
+  if (!left || !right) return false;
+  return left !== right;
 }
 
 export function planJitRoles(requested: readonly string[]): { roles: string[] } | { invalid: string[] } {

@@ -16,7 +16,7 @@ import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrismaService } from '../prisma/prisma.service';
-import { allowedMarketsForRoles, assertMarketAllowed } from '../ops/control-center-p12';
+import { allowedMarketsForRoles, assertMarketAllowed, conflictingMarketHeaders } from '../ops/control-center-p12';
 import { controlCenterEnabled } from '../ops/control-center-enablement';
 import { isControlCenterKillSwitchPath } from '../ops/control-center-ao';
 
@@ -71,8 +71,16 @@ export class JwtAuthGuard implements CanActivate {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
       await this.sessions.touch(user.sub, user.sid, { clientId: user.clientId, device: String(req.headers['user-agent'] ?? '').slice(0, 200), ip: req.ip });
     }
-    // P2 country ABAC shell: deny Cross-country admin when X-Kiorex-Market is outside allowedMarkets (default EG).
-    const marketHdr = req.headers['x-kiorex-market'] ?? req.headers['x-kiorly-market'];
+    // Country ABAC: deployment-supported markets ≠ seat authorization (allowedMarketsForRoles).
+    // Conflicting legacy/new headers fail closed. Client headers never expand authority.
+    const kiorexMarket = req.headers['x-kiorex-market'];
+    const kiorlyMarket = req.headers['x-kiorly-market'];
+    if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
+      throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
+    }
+    const marketHdr = typeof kiorexMarket === 'string' && kiorexMarket.trim()
+      ? kiorexMarket
+      : (typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined);
     if (typeof marketHdr === 'string' && marketHdr.trim()) {
       const check = assertMarketAllowed(allowedMarketsForRoles(roles), marketHdr);
       if (!check.ok) throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', { market: check.market, allowed: check.allowed });
