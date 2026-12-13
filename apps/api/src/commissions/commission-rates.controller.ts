@@ -18,13 +18,13 @@ export class CommissionRatesController {
   constructor(private readonly rates: CommissionRateService) {}
   private need(u: AuthUser, cap: CommissionCapability) { if (!canCommission(u.roles, cap)) throw new ForbiddenException({ code: 'COMMISSION_ROLE_REQUIRED', message: `Requires one of: ${COMMISSION_ACCESS[cap].join(', ')}` }); }
 
-  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Default rate per organisation type: effective, pending, upcoming, history. An unset default says NOT_SET (no charge).' }) @Roles(...commissionRolesFor('read')) @Get('defaults')
+  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Default rate per organisation type: effective, pending, upcoming, history. An unset default says NOT_SET (no charge).' }) @Roles(...commissionRolesFor('readGovernance')) @Get('defaults')
   defaults() { return this.rates.listDefaults(); }
 
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('proposeRate')) @Post('defaults') @HttpCode(200)
   proposeDefault(@CurrentUser() u: AuthUser, @Body() b: RateDefaultBody) { return this.rates.proposeDefault({ product: b.product, spec: b.spec, effectiveFrom: b.effectiveFrom, note: b.note, actor: u.sub }); }
 
-  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One organisation: default, override, effective rate, inherit state, upcoming, pending and history' }) @Roles(...commissionRolesFor('read')) @Get('orgs/:orgRef')
+  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'One organisation: default, override, effective rate, inherit state, upcoming, pending and history' }) @Roles(...commissionRolesFor('readGovernance')) @Get('orgs/:orgRef')
   org(@Param('orgRef') orgRef: string, @Query('product') product?: string) { return this.rates.orgView(orgRef, product); }
 
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('proposeRate')) @Post('orgs/:orgRef') @HttpCode(200)

@@ -57,6 +57,11 @@ const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/internal/control-center/support-tickets', 'support tickets: SHARED shell; productScope+market ABAC on each row'],
   // Masked ref lookup is used by marketplace support and Business kiorly_support (allow-list); never PHI.
   ['admin/internal/support/lookup', 'masked support lookup; product family via roles/allow-list; no PHI'],
+  // Commission governance reads for Marketplace and Business finance seats. Isolation is the finance scope (finance-scopes.ts): GLOBAL_FINANCIAL_GOVERNANCE
+  // read for product seats; every write needs GLOBAL_FINANCIAL_GOVERNANCE:write AND the super_admin maker-checker @Roles, which product supers never satisfy here.
+  ['admin/commissions/policy', 'finance governance read (COM-3 policy); writes break-glass maker-checker + FinanceScopeGuard'],
+  ['admin/commissions/rates', 'finance governance read (COM-2 rates); writes break-glass maker-checker + FinanceScopeGuard'],
+  ['admin/commissions/capabilities', 'caller\'s own commission capability flags; @Roles / allow-lists decide'],
 ];
 
 function barePath(routePath: string): string {

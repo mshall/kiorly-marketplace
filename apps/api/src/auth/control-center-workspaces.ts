@@ -93,6 +93,8 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/organisations', 'business'],
   // Shared money / platform ops — global governance for workspace deny
   ['admin/commissions', 'global'],
+  // Marketplace commission rules and accruals belong to the Marketplace console (finance scope MARKETPLACE_FINANCE).
+  ['admin/commissions/marketplace', 'marketplace'],
   ['admin/finance', 'global'],
   ['admin/pay-ops', 'global'],
   ['admin/payments', 'global'],

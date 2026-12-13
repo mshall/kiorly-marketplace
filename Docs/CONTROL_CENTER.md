@@ -77,6 +77,16 @@ Pay Control Center, Flags/Gates, Integrations, Onboarding, Plans, Commissions, I
 - Mutations and list filters return `403 FORBIDDEN_CONSOLE_SCOPE` on cross-console access.
 - `/admin/flags` and `/admin/gates` are **workspace-untagged** so product supers reach them; ownership is the console filter, not Global workspace.
 
+## Financial permission isolation (BUILT / FIXTURE_TESTED, workstream D, 13 Dec 2026)
+
+- Three finance scopes: `MARKETPLACE_FINANCE`, `BUSINESS_FINANCE`, `GLOBAL_FINANCIAL_GOVERNANCE` (`apps/api/src/auth/finance-scopes.ts`). Role grants and route prefixes: [INTERNAL_ROLES.md § Financial permission scopes](INTERNAL_ROLES.md#financial-permission-scopes-built--fixture_tested-13-dec-2026).
+- `FinanceScopeGuard` (global, after `JwtAuthGuard`) answers `403 FORBIDDEN_FINANCE_SCOPE` when a finance route's scope is missing. It is an extra deny layer: `@Roles`, `FORBIDDEN_WORKSPACE` and step-up stay as they are.
+- Closes the legacy-broad leak where `marketplace_super_admin` + a legacy department role (`support`, `growth_admin`, `finance`) passed the workspace check into Business fee statements, and keeps a JIT `finance` grant on a Business super away from marketplace money.
+- Product supers and product finance read governance (commission policy / rates) but never mutate it; only break-glass, legacy `finance` and `ops_admin` write governance.
+- No second ledger: every scope still posts through Pay (`pay-public`) and the commission module. Gate D / live PSP not touched.
+- Ops console hides cross-product money pages (`/fees` for Marketplace; `/revenue-assurance`, `/growth/finance`, `/growth/rewards/finance` for Business) and Pay rails desks from anyone without governance write.
+- Workspace placement (after #134 made product supers non-Global): commission policy / rates / capabilities reads are SHARED, so both product supers and `kiorly_finance` read them while writes stay `super_admin` maker-checker; `admin/commissions/marketplace` is tagged MARKETPLACE; Pay rails (`admin/payments/*`, incl. `matching/queue`) stay Global-only and product supers get `403` there by design. Table: [INTERNAL_ROLES.md § Financial permission scopes](INTERNAL_ROLES.md#financial-permission-scopes-built--fixture_tested-13-dec-2026).
+
 ## Effective permissions + approvals inbox (BUILT)
 
 - `GET /api/v1/admin/internal/me` — `productScopes`, `workspaces`, `flagConsole`, `effectivePermissions`, `controlCenter`.
@@ -243,3 +253,5 @@ Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `.unit.spec.ts`
 - Gate D / live Pay (Scenario F money path) — not flipped by Control Center.
 - Drive docs refresh when OAuth available.
 - Remaining aggregates (finance dashboards, growth list paths) may still need market filters beyond the P0 surfaces above.
+- Commercial simulate (`simulateCommercial`, `control-center-p12.ts`) still estimates commission as `bookings × proposed MRR × bps` — MRR is subscription revenue, not a commission basis. Replace with the existing helpers: take an eligible service amount per booking and the active rule (`calculateMarketplaceCommission` / `mxAmountMinor` with cap for marketplace rules; `computeCommissionMinor` + `resolveRate` for COM-2 org rates) via `commissions-public`, keep `mode: SIMULATED`, and update the A–O harness and the ops page. Tracked in PR #144 (not part of workstream D).
+- Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).

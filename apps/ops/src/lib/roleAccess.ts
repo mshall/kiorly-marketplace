@@ -1,8 +1,10 @@
 /**
  * Console roles and what each may open (ADR-062). One table for the navigation, the route gate and the role dashboards. It mirrors what the API enforces; the API
  * stays the authority (a refused route answers 403 FORBIDDEN_ROLE, the console then shows the "no access" page), the table only keeps the UI from offering what a role cannot open.
- * `test/ops-role-matrix.int.spec.ts` in the API proves the Kiorly rows against the real route table.
+ * `test/ops-role-matrix.int.spec.ts` in the API proves the Kiorly rows against the real route table. Money pages also need their finance scope (financeScopes.ts).
  */
+import { financeAllowsPath } from "./financeScopes";
+
 /** Mirrors apps/api/src/auth/internal-roles.ts (test/internal-roles.int.spec.ts fails on drift). */
 export const CONSOLE_ROLES = [
   "platform_owner", "super_admin", "marketplace_super_admin", "business_super_admin",
@@ -113,4 +115,5 @@ export const rolesAllowedFor = (pathname: string): readonly string[] => {
   for (const [prefix, roles] of RULES) if ((pathname === prefix || pathname.startsWith(`${prefix}/`)) && prefix.length > bestLen) { best = roles; bestLen = prefix.length; }
   return best;
 };
-export const canOpen = (roles: readonly string[], pathname: string): boolean => rolesAllowedFor(pathname).some((r) => roles.includes(r));
+export const canOpen = (roles: readonly string[], pathname: string): boolean =>
+  rolesAllowedFor(pathname).some((r) => roles.includes(r)) && financeAllowsPath(roles, pathname);
