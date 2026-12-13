@@ -46,6 +46,6 @@ Statuses: `PENDING_APPROVAL → APPROVED → ACTIVE → EXPIRED`, plus `REJECTED
 ## Known gaps / follow-ups
 
 - Kiorly-only roles (`kiorly_*`) are deny-by-default in the guard (ADR-062), so a Business staff member cannot reach `jit/:id/activate` until the auth owner adds the JIT routes to the Kiorly allow-list.
-- `ControlCenterP12Service.grantJit/revokeJit/listJit/activeJitRoles` removed on a separate residual (#202) when landed; PAM path is `ControlCenterJitService` only.
-- Ops UI (`ControlCenterJitPage.tsx`) files requests via `POST …/jit/requests`, lists `effectiveStatus`, and exposes approve / reject / cancel / activate / revoke (maker-checker + grantee activate). Approvals inbox still does not surface JIT (optional later).
+- `ControlCenterP12Service.grantJit/revokeJit/listJit/activeJitRoles` deleted — PAM path is `ControlCenterJitService` only (request → approve → activate → revoke).
+- Ops UI (`ControlCenterJitPage.tsx`) files requests via `POST …/jit/requests`, lists `effectiveStatus`, and exposes approve / reject / cancel / activate / revoke (maker-checker + grantee activate). Approvals inbox still does not surface JIT until #204.
 - Live WhatsApp/email delivery for JIT expiry (R-09 mock outbox is BUILT); periodic JIT access review remains open.
