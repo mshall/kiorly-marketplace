@@ -41,7 +41,7 @@ export class LeadsAdminController {
   async list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
     await this.svc.registerStaff(u);
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) return { total: 0, page: 1, pageSize: 25, items: [] };
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: q.market });
+    const markets = resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.leads, requestedMarket: q.market });
     const { market: _ignored, ...rest } = q;
     return this.svc.list({ ...rest, markets });
   }
@@ -52,7 +52,7 @@ export class LeadsAdminController {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) {
       return { byStatus: {}, newLastSevenDays: 0, unassignedOpen: 0, testLeads: 0, reminders: {} };
     }
-    return this.svc.summaryCounts(u.sub, resolveResourceMarkets({ roles: u.roles }));
+    return this.svc.summaryCounts(u.sub, resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.leads }));
   }
 
   @Get('routing') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: round-robin owner and reminder settings (version), the console users who could own requests and why one is not eligible, the state of the rotation' })
@@ -77,7 +77,7 @@ export class LeadsAdminController {
       res.setHeader('X-Export-Rows', '0'); res.setHeader('X-Export-Truncated', 'false');
       return '';
     }
-    const markets = resolveResourceMarkets({ roles: u.roles, requestedMarket: q.market });
+    const markets = resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.leads, requestedMarket: q.market });
     const { market: _ignored, ...rest } = q;
     const r = await this.svc.exportCsv(u, { ...rest, markets });
     res.setHeader('Content-Disposition', `attachment; filename="${r.filename}"`);
@@ -112,7 +112,7 @@ export class LeadsAdminController {
   async detail(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     await this.svc.registerStaff(u);
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.leads)) return this.svc.detail(u, id, []);
-    return this.svc.detail(u, id, resolveResourceMarkets({ roles: u.roles }));
+    return this.svc.detail(u, id, resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.leads }));
   }
 
   @Patch(':id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OP: change status (allowed transitions only), lost reason, owner, tags; isTest is super admin only' })

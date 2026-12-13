@@ -10,6 +10,7 @@
  * Access is `read` (GET / HEAD) or `write` (every method). There is no second ledger: every scope reads and posts through Pay (`pay-public`) and the commission module.
  * The ops console mirrors both tables in apps/ops/src/lib/financeScopes.ts (finance-scopes.unit.spec.ts fails on drift).
  */
+import { assignmentCoversProduct, isAssignmentEffective, type RoleAssignment } from './scoped-role-assignments';
 export const FINANCE_SCOPES = ['MARKETPLACE_FINANCE', 'BUSINESS_FINANCE', 'GLOBAL_FINANCIAL_GOVERNANCE'] as const;
 export type FinanceScope = (typeof FINANCE_SCOPES)[number];
 export type FinanceAccess = 'read' | 'write';
@@ -127,4 +128,48 @@ export function financeScopeTable(): string {
   const head = '| Role | MARKETPLACE_FINANCE | BUSINESS_FINANCE | GLOBAL_FINANCIAL_GOVERNANCE |\n|---|---|---|---|';
   const rows = Object.entries(ROLE_FINANCE_GRANTS).map(([r, g]) => `| \`${r}\` | ${FINANCE_SCOPES.map((s) => g[s] ?? '—').join(' | ')} |`);
   return [head, ...rows].join('\n');
+}
+
+/** Product a finance scope's money belongs to; GLOBAL_FINANCIAL_GOVERNANCE is not product-bound. */
+export const FINANCE_SCOPE_PRODUCT: Readonly<Record<FinanceScope, 'marketplace' | 'business' | null>> = {
+  MARKETPLACE_FINANCE: 'marketplace',
+  BUSINESS_FINANCE: 'business',
+  GLOBAL_FINANCIAL_GOVERNANCE: null,
+};
+
+/**
+ * Roles whose seat is in force for this finance scope's product and the request's authorized market (CC-SUP-004).
+ * Uses the same AuthUser.assignments the JWT guard evaluated — a `kiorly_finance` seat in AE never grants BUSINESS_FINANCE
+ * on an EG request, and a role with no seat in force (revoked / expired / absent from the structured claim) grants nothing.
+ */
+export function financeRolesInContext(
+  principal: { roles: readonly string[]; assignments?: readonly RoleAssignment[] | null },
+  scope: FinanceScope,
+  ctx: { market?: string | null; now?: Date } = {},
+): string[] {
+  if (!principal.assignments) return [...principal.roles];
+  const market = (ctx.market ?? 'EG').trim().toUpperCase() || 'EG';
+  const product = FINANCE_SCOPE_PRODUCT[scope];
+  const now = ctx.now ?? new Date();
+  const held = new Set(principal.roles);
+  const out = new Set<string>();
+  for (const a of principal.assignments) {
+    if (!held.has(a.role) || !isAssignmentEffective(a, now)) continue;
+    if (product && !assignmentCoversProduct(a, product)) continue;
+    if (!a.countries.some((c) => c === '*' || c.trim().toUpperCase() === market)) continue;
+    out.add(a.role);
+  }
+  return [...out];
+}
+
+/** financeDecision on the seats in force for the request (FinanceScopeGuard). Falls back to flat roles only when no seat list is attached. */
+export function financeDecisionForPrincipal(
+  principal: { roles: readonly string[]; assignments?: readonly RoleAssignment[] | null },
+  routeKey: string | undefined,
+  ctx: { market?: string | null; now?: Date } = {},
+): FinanceDecision {
+  const m = routeKey?.match(/^(GET|HEAD|POST|PUT|PATCH|DELETE)\s+(.*)$/i);
+  const scope = m ? financeScopeForApiRoute(norm(m[2])) : undefined;
+  if (!scope) return financeDecision(principal.roles, routeKey);
+  return financeDecision(financeRolesInContext(principal, scope, ctx), routeKey);
 }

@@ -21,17 +21,21 @@ export {
   assignmentAllows,
   assignmentFromJitScope,
   assignmentsFromLegacyRoles,
+  classifyRoleAssignmentClaim,
+  effectiveRolesForClaimState,
   evaluateAssignmentAccess,
   isAssignmentEffective,
   marketsForProductVertical,
   marketsFromAnyAssignment,
   parseRoleAssignmentClaims,
   resolveRoleAssignments,
+  resolveRoleAssignmentsDetailed,
   rolesFromAssignments,
   rolesInContext,
   unauthorizedCartesianMixes,
 } from './assignments-public';
 export type {
+  AssignmentClaimState,
   AssignmentEvalContext,
   AssignmentEvalResult,
   AssignmentStatus,
@@ -39,5 +43,8 @@ export type {
   RoleAssignment,
 } from './assignments-public';
 export { routeKeyOf } from './kiorly-roles';
-export { FINANCE_SCOPES, canFinance, financeDecision, financeGrantOf, financeScopeForApiRoute, financeScopesOf } from './finance-scopes';
+export {
+  FINANCE_SCOPES, canFinance, financeDecision, financeDecisionForPrincipal, financeGrantOf, financeScopeForApiRoute, financeScopesOf,
+} from './finance-scopes';
+
 export type { FinanceAccess, FinanceGrant, FinanceScope } from './finance-scopes';

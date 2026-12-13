@@ -109,7 +109,7 @@ describe('CC-SUP-009 supplementary Control Center security (HTTP)', () => {
     const seat = await tok({
       roles: ['support'],
       sub: 'cc_sup_http_expired',
-      assignments: [supportSeat(['org_a']), supportSeat([], { effectiveUntil: '2020-01-01T00:00:00Z' })],
+      assignments: [supportSeat(['org_a']), { role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE', effectiveUntil: '2020-01-01T00:00:00Z' }],
     });
     const list = await c.http().get(B).set(seat);
     expect(list.status).toBe(200);

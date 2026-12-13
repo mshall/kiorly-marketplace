@@ -136,10 +136,10 @@ function ticketHarness(seed: { orgs?: string[]; tenants?: string[]; tickets?: Re
   return { svc: new ControlCenterP12Service(prisma), tickets, audits };
 }
 
-const user = (sub: string, roles: string[], roleAssignments?: AuthRoleAssignment[]): AuthUser => ({
+const user = (sub: string, roles: string[], assignments?: AuthRoleAssignment[]): AuthUser => ({
   sub,
   roles,
-  ...(roleAssignments ? { roleAssignments } : {}),
+  ...(assignments ? { assignments } : {}),
 });
 
 const orgSeat = (orgs: string[], extra: Partial<AuthRoleAssignment> = {}): AuthRoleAssignment => ({

@@ -17,6 +17,6 @@ export class OpsQueueBoardController {
   @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route' })
   board(@CurrentUser() u: AuthUser, @Query() q: Record<string, unknown>) {
-    return this.svc.board(u, parseFilters(q ?? {}, u.roles));
+    return this.svc.board(u, parseFilters(q ?? {}, u.roles, process.env, u.assignments));
   }
 }

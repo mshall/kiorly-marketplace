@@ -5,7 +5,8 @@
  */
 import { canAccessWorkspace, type ProductScope } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
-import { allowedMarketsForRoles } from './control-center-p12';
+import type { RoleAssignment } from '../auth/assignments-public';
+import { allowedMarketsForPrincipal } from './control-center-resource-scope';
 
 /** Same contract as growth analytics formulas (KX-32): zero denominator → null, never invent 0%. */
 export const ratio = (num: number, den: number): number | null => (den > 0 ? num / den : null);
@@ -196,8 +197,13 @@ export function resolveProductFilter(requested: string | undefined, roles: reado
   return { ok: true, value: want };
 }
 
-export function resolveMarketFilter(requested: string | undefined, roles: readonly string[], env: NodeJS.ProcessEnv = process.env): ExecFilterResult<string> {
-  const allowed = allowedMarketsForRoles(roles, env);
+export function resolveMarketFilter(
+  requested: string | undefined,
+  roles: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+  assignments?: readonly RoleAssignment[] | null,
+): ExecFilterResult<string> {
+  const allowed = allowedMarketsForPrincipal({ roles, assignments }, env);
   const market = (requested ?? 'EG').trim().toUpperCase() || 'EG';
   if (!allowed.includes(market)) {
     return { ok: false, status: 403, code: 'FORBIDDEN_COUNTRY', message: 'Market is outside the markets authorized for this principal', extra: { market, allowed } };
@@ -205,7 +211,12 @@ export function resolveMarketFilter(requested: string | undefined, roles: readon
   return { ok: true, value: market };
 }
 
-export function parseExecutiveQuery(q: Record<string, unknown>, roles: readonly string[], env: NodeJS.ProcessEnv = process.env): ExecFilterResult<ExecFilters> {
+export function parseExecutiveQuery(
+  q: Record<string, unknown>,
+  roles: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+  assignments?: readonly RoleAssignment[] | null,
+): ExecFilterResult<ExecFilters> {
   const s = (k: string) => (typeof q[k] === 'string' && (q[k] as string).trim() ? (q[k] as string).trim() : undefined);
   const periodRaw = (s('period') ?? '30d').toLowerCase();
   if (!(EXEC_PERIODS as readonly string[]).includes(periodRaw)) {
@@ -213,7 +224,7 @@ export function parseExecutiveQuery(q: Record<string, unknown>, roles: readonly 
   }
   const product = resolveProductFilter(s('product'), roles);
   if (!product.ok) return product;
-  const market = resolveMarketFilter(s('market') ?? s('country'), roles, env);
+  const market = resolveMarketFilter(s('market') ?? s('country'), roles, env, assignments);
   if (!market.ok) return market;
   return { ok: true, value: { period: periodRaw as ExecPeriod, product: product.value, market: market.value } };
 }

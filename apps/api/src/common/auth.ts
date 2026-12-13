@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 /** Type-only: erased at emit — avoids a runtime common↔auth cycle while unifying with RoleAssignment. */
-import type { RoleAssignment } from '../auth/assignments-public';
+import type { AssignmentClaimState, RoleAssignment } from '../auth/assignments-public';
 
 export const IS_PUBLIC = 'kx:public';
 export const ROLES_KEY = 'kx:roles';
@@ -39,9 +39,10 @@ export interface AuthUser {
   sub: string;
   roles: string[];
   /**
-   * R-06: authoritative scoped seats from `kx_role_assignments` (or synthesized from flat
-   * `kx_roles` when the claim is absent) plus active JIT rows mapped via assignmentFromJitScope.
-   * Prefer this for country / product ABAC over the flat `roles` union.
+   * The one canonical seat list (R-06 / R-10 / CC-SUP-004): structured `kx_role_assignments`
+   * seats, or seats synthesized from flat `kx_roles` only when the claim is absent, plus active
+   * JIT seats (each keeps its grant scope). Country / product / org / tenant ABAC and finance
+   * scopes read this — never the flat `roles` union — whenever it is set.
    */
   assignments?: RoleAssignment[];
   /** True when `assignments` came from a Passport `kx_role_assignments` claim (false ⇒ synthesized from flat `kx_roles`). */
@@ -59,10 +60,10 @@ export interface AuthUser {
   amr?: string[];
   authTime?: number;
   /**
-   * R-06 / R-10: structured assignments when Passport emits `kx_role_assignments`.
-   * Absent ⇒ callers fall back to `resolveRoleAssignments` from flat `roles` (legacy unrestricted org/tenant).
+   * CC-SUP-003: state of the `kx_role_assignments` claim. Anything other than LEGACY_ABSENT /
+   * STRUCTURED_VALID means the token holds no internal role and no seat (fail closed).
    */
-  roleAssignments?: AuthRoleAssignment[];
+  assignmentClaimState?: AssignmentClaimState;
 }
 
 export const CurrentUser = createParamDecorator((_d: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user);

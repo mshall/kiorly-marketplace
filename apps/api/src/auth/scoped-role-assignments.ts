@@ -13,6 +13,9 @@
  * - `jwt-auth.guard` always resolves assignments onto `AuthUser.assignments` and
  *   evaluates country via `allowedMarketsForAssignmentsEnv` (claim when present;
  *   else synthesize from flat `kx_roles` — same EG pilot behavior as before).
+ * - CC-SUP-003: `classifyRoleAssignmentClaim` distinguishes LEGACY_ABSENT / STRUCTURED_VALID /
+ *   EMPTY / INVALID / EXPIRED / REVOKED. Only a truly absent claim falls back to `kx_roles`;
+ *   empty / malformed / not-in-force claims fail closed (`effectiveRolesForClaimState`).
  * - Guards/services also call `evaluateAssignmentAccess` / `marketsForProductVertical`
  *   via auth-public (and ops-public re-exports for market helpers).
  * - Stacks with #138 (country always), #157 (resource ABAC filters), #139 (JIT
@@ -31,6 +34,32 @@ export type ControlCenterVertical = (typeof CONTROL_CENTER_VERTICALS)[number];
 export const SCOPE_WILDCARD = '*' as const;
 
 export type AssignmentStatus = 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'REVOKED' | 'PENDING';
+const ASSIGNMENT_STATUSES: readonly AssignmentStatus[] = ['ACTIVE', 'SUSPENDED', 'EXPIRED', 'REVOKED', 'PENDING'];
+
+/**
+ * Where a seat came from.
+ * - `claim`: Passport `kx_role_assignments` (authoritative structured seat).
+ * - `jit`:   an active governed JIT grant (keeps the grant's product/market/vertical/org).
+ * - `legacy`: synthesized from flat `kx_roles` because the structured claim is absent. Governed
+ *   compatibility only: product isolation for these seats stays with the workspace gate
+ *   (`canAccessWorkspace` + LEGACY_BROAD_WORKSPACE_EXCEPTION), so they are product-unbound here.
+ */
+export type AssignmentSource = 'claim' | 'jit' | 'legacy';
+
+/**
+ * State of the `kx_role_assignments` claim on one token (CC-SUP-003).
+ * Only LEGACY_ABSENT may fall back to flat `kx_roles`; every other non-valid state fails closed
+ * (no internal role, no seat) — an invalid structured claim never reconstructs broader legacy roles.
+ */
+export type AssignmentClaimState =
+  | 'LEGACY_ABSENT'
+  | 'STRUCTURED_VALID'
+  | 'EMPTY'
+  | 'INVALID'
+  | 'EXPIRED'
+  | 'REVOKED';
+
+export const FAIL_CLOSED_CLAIM_STATES: readonly AssignmentClaimState[] = ['EMPTY', 'INVALID', 'EXPIRED', 'REVOKED'];
 
 /**
  * Authoritative scoped role assignment (§7.1). Adapt to Passport/workforce rows
@@ -54,6 +83,7 @@ export interface RoleAssignment {
   status?: AssignmentStatus;
   approvalRef?: string | null;
   grantedBy?: string | null;
+  source?: AssignmentSource;
 }
 
 /** Request / resource context for evaluation (§7.2). Absent fields are not checked. */
@@ -118,9 +148,21 @@ function listIncludes(list: readonly string[] | undefined, value: string, normal
 export const isAssignmentEffective: (a: RoleAssignment, now?: Date) => boolean = isEffective;
 
 function resolvedProduct(a: RoleAssignment): ProductScope | typeof SCOPE_WILDCARD {
+  if (a.source === 'legacy') return SCOPE_WILDCARD;
   if (a.productScope) return a.productScope;
   const fromRole = productScopeOf(a.role);
   return fromRole ?? SCOPE_WILDCARD;
+}
+
+/** True when the seat covers `product` (wildcard / global seats and legacy-synthesized seats match any product). */
+export function assignmentCoversProduct(a: RoleAssignment, product: string): boolean {
+  const have = resolvedProduct(a);
+  return have === SCOPE_WILDCARD || have === 'global' || normProduct(have) === normProduct(product);
+}
+
+/** True when the seat is narrowed to organizations / tenants / resources (explicit list without `*`). */
+export function assignmentDimensionRestricted(list: readonly string[] | undefined): boolean {
+  return !!list?.length && !list.some((x) => x === SCOPE_WILDCARD);
 }
 
 function roleMatchesNeed(a: RoleAssignment, ctx: AssignmentEvalContext): boolean {
@@ -150,9 +192,7 @@ export function evaluateAssignmentAccess(
     if (!roleMatchesNeed(a, ctx)) continue;
 
     if (ctx.product != null && String(ctx.product).trim() !== '') {
-      const want = normProduct(String(ctx.product));
-      const have = resolvedProduct(a);
-      if (have !== SCOPE_WILDCARD && have !== 'global' && normProduct(have) !== want) continue;
+      if (!assignmentCoversProduct(a, String(ctx.product))) continue;
     }
 
     if (ctx.country != null && String(ctx.country).trim() !== '') {
@@ -203,11 +243,9 @@ export function marketsForProductVertical(
   now: Date = new Date(),
 ): string[] {
   const out = new Set<string>();
-  const wantProduct = normProduct(String(product));
   for (const a of assignments) {
     if (!isAssignmentEffective(a, now)) continue;
-    const have = resolvedProduct(a);
-    if (have !== SCOPE_WILDCARD && have !== 'global' && normProduct(have) !== wantProduct) continue;
+    if (!assignmentCoversProduct(a, String(product))) continue;
     if (vertical != null && String(vertical).trim() !== '') {
       if (!listIncludes(a.verticals, String(vertical), normVertical)) continue;
     }
@@ -307,6 +345,7 @@ export function assignmentsFromLegacyRoles(
       countries,
       verticals: [SCOPE_WILDCARD],
       status: 'ACTIVE',
+      source: 'legacy',
     });
   }
   return out;
@@ -324,97 +363,294 @@ export function assignmentFromJitScope(input: {
   approvalRef?: string | null;
 }): RoleAssignment {
   const vertical = input.vertical == null || input.vertical === '' ? SCOPE_WILDCARD : normVertical(input.vertical);
+  const market = normCountry(String(input.market ?? ''));
   return {
     role: input.role,
     productScope: normProduct(input.product) as ProductScope,
-    countries: [normCountry(input.market)],
+    // A JIT seat is always single-market; a wildcard / blank market matches nothing rather than every market.
+    countries: market && market !== SCOPE_WILDCARD ? [market] : [],
     verticals: [vertical],
     organizations: input.orgId ? [String(input.orgId)] : undefined,
     effectiveUntil: input.effectiveUntil ?? null,
     status: 'ACTIVE',
     grantedBy: input.grantedBy ?? null,
     approvalRef: input.approvalRef ?? null,
+    source: 'jit',
   };
 }
 
 type RawAssignmentClaim = Record<string, unknown>;
 
-function parseCountries(raw: RawAssignmentClaim): string[] {
-  if (Array.isArray(raw.countries)) return raw.countries.map((c) => normCountry(String(c))).filter(Boolean);
-  if (typeof raw.country === 'string' && raw.country.trim()) return [normCountry(raw.country)];
-  if (typeof raw.market === 'string' && raw.market.trim()) return [normCountry(raw.market)];
-  return ['EG'];
-}
+/** Machine-readable reason a structured claim was refused (audit detail only; never PHI). */
+export type AssignmentClaimError =
+  | 'CLAIM_NULL'
+  | 'CLAIM_NOT_ARRAY'
+  | 'ROW_NOT_OBJECT'
+  | 'ROLE_MISSING'
+  | 'STATUS_INVALID'
+  | 'COUNTRIES_MISSING'
+  | 'COUNTRY_INVALID'
+  | 'COUNTRY_WILDCARD_NOT_GOVERNANCE'
+  | 'VERTICAL_INVALID'
+  | 'PRODUCT_INVALID'
+  | 'PRODUCT_BROADENS_ROLE'
+  | 'LIST_INVALID'
+  | 'DATE_INVALID'
+  | 'WINDOW_INVALID';
 
-function parseVerticals(raw: RawAssignmentClaim): string[] {
-  if (Array.isArray(raw.verticals)) return raw.verticals.map((v) => (String(v).trim() === SCOPE_WILDCARD ? SCOPE_WILDCARD : normVertical(String(v)))).filter(Boolean);
-  if (typeof raw.vertical === 'string' && raw.vertical.trim()) {
-    return raw.vertical.trim() === SCOPE_WILDCARD ? [SCOPE_WILDCARD] : [normVertical(raw.vertical)];
+type Parsed<T> = { ok: true; value: T } | { ok: false; error: AssignmentClaimError };
+const ok = <T>(value: T): Parsed<T> => ({ ok: true, value });
+const fail = <T>(error: AssignmentClaimError): Parsed<T> => ({ ok: false, error });
+
+const CLAIM_PRODUCTS = new Set<string>(['global', 'marketplace', 'business', SCOPE_WILDCARD]);
+const COUNTRY_CODE = /^[A-Z]{2}$/;
+
+function parseCountriesStrict(raw: RawAssignmentClaim, role: string): Parsed<string[]> {
+  let list: unknown[];
+  if (raw.countries !== undefined && raw.countries !== null) {
+    if (!Array.isArray(raw.countries)) return fail('COUNTRY_INVALID');
+    list = raw.countries;
+  } else if (raw.country !== undefined && raw.country !== null) {
+    list = [raw.country];
+  } else if (raw.market !== undefined && raw.market !== null) {
+    list = [raw.market];
+  } else {
+    return fail('COUNTRIES_MISSING');
   }
-  return [SCOPE_WILDCARD];
+  if (!list.length) return fail('COUNTRIES_MISSING');
+  const out: string[] = [];
+  for (const c of list) {
+    if (typeof c !== 'string') return fail('COUNTRY_INVALID');
+    const v = c.trim();
+    if (v === SCOPE_WILDCARD) {
+      if (!GLOBAL_GOVERNANCE.has(role)) return fail('COUNTRY_WILDCARD_NOT_GOVERNANCE');
+      out.push(SCOPE_WILDCARD);
+      continue;
+    }
+    const code = normCountry(v);
+    if (!COUNTRY_CODE.test(code)) return fail('COUNTRY_INVALID');
+    out.push(code);
+  }
+  return ok([...new Set(out)]);
 }
 
-function parseStringList(v: unknown): string[] | undefined {
-  if (!Array.isArray(v)) return undefined;
-  const list = v.map((x) => String(x).trim()).filter(Boolean);
-  return list.length ? list : undefined;
+function parseVerticalsStrict(raw: RawAssignmentClaim): Parsed<string[]> {
+  let list: unknown[];
+  if (raw.verticals !== undefined && raw.verticals !== null) {
+    if (!Array.isArray(raw.verticals) || !raw.verticals.length) return fail('VERTICAL_INVALID');
+    list = raw.verticals;
+  } else if (raw.vertical !== undefined && raw.vertical !== null) {
+    list = [raw.vertical];
+  } else {
+    // Documented default: a seat without a vertical list is not vertical-bound.
+    return ok([SCOPE_WILDCARD]);
+  }
+  const out: string[] = [];
+  for (const v of list) {
+    if (typeof v !== 'string') return fail('VERTICAL_INVALID');
+    const t = v.trim();
+    if (t === SCOPE_WILDCARD) { out.push(SCOPE_WILDCARD); continue; }
+    const n = normVertical(t);
+    if (!(CONTROL_CENTER_VERTICALS as readonly string[]).includes(n)) return fail('VERTICAL_INVALID');
+    out.push(n);
+  }
+  return ok([...new Set(out)]);
 }
+
+/** Optional id list: absent / null ⇒ unrestricted; present must be a non-empty list of non-empty strings. */
+function parseIdListStrict(v: unknown): Parsed<string[] | undefined> {
+  if (v === undefined || v === null) return ok(undefined);
+  if (!Array.isArray(v) || !v.length) return fail('LIST_INVALID');
+  const out: string[] = [];
+  for (const x of v) {
+    if (typeof x !== 'string' || !x.trim()) return fail('LIST_INVALID');
+    out.push(x.trim());
+  }
+  return ok(out);
+}
+
+function parseDateStrict(v: unknown): Parsed<string | null> {
+  if (v === undefined || v === null) return ok(null);
+  if (typeof v !== 'string' && typeof v !== 'number') return fail('DATE_INVALID');
+  if (typeof v === 'string' && !v.trim()) return fail('DATE_INVALID');
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? fail('DATE_INVALID') : ok(d.toISOString());
+}
+
+function parseProductStrict(raw: RawAssignmentClaim, role: string): Parsed<ProductScope | typeof SCOPE_WILDCARD> {
+  const roleProduct = productScopeOf(role);
+  const given = raw.productScope ?? raw.product;
+  if (given === undefined || given === null) return ok(roleProduct ?? SCOPE_WILDCARD);
+  if (typeof given !== 'string') return fail('PRODUCT_INVALID');
+  const p = given.trim() === SCOPE_WILDCARD ? SCOPE_WILDCARD : normProduct(given);
+  if (!CLAIM_PRODUCTS.has(p)) return fail('PRODUCT_INVALID');
+  // A claim may narrow a global role to one product, never widen a product-bound role.
+  if (roleProduct && roleProduct !== 'global' && p !== roleProduct) return fail('PRODUCT_BROADENS_ROLE');
+  return ok(p as ProductScope | typeof SCOPE_WILDCARD);
+}
+
+function parseAssignmentRow(row: unknown): Parsed<RoleAssignment> {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return fail('ROW_NOT_OBJECT');
+  const r = row as RawAssignmentClaim;
+  const role = typeof r.role === 'string' ? r.role.trim() : '';
+  if (!role) return fail('ROLE_MISSING');
+
+  let status: AssignmentStatus = 'ACTIVE';
+  if (r.status !== undefined && r.status !== null) {
+    const s = typeof r.status === 'string' ? r.status.trim().toUpperCase() : '';
+    if (!(ASSIGNMENT_STATUSES as readonly string[]).includes(s)) return fail('STATUS_INVALID');
+    status = s as AssignmentStatus;
+  }
+  const product = parseProductStrict(r, role);
+  if (!product.ok) return product;
+  const countries = parseCountriesStrict(r, role);
+  if (!countries.ok) return countries;
+  const verticals = parseVerticalsStrict(r);
+  if (!verticals.ok) return verticals;
+  const organizations = parseIdListStrict(r.organizations ?? r.organizationIds);
+  if (!organizations.ok) return organizations;
+  const tenants = parseIdListStrict(r.tenants ?? r.tenantIds);
+  if (!tenants.ok) return tenants;
+  const resources = parseIdListStrict(r.resources ?? r.resourceIds);
+  if (!resources.ok) return resources;
+  const from = parseDateStrict(r.effectiveFrom);
+  if (!from.ok) return from;
+  const until = parseDateStrict(r.effectiveUntil);
+  if (!until.ok) return until;
+  if (from.value && until.value && new Date(from.value) >= new Date(until.value)) return fail('WINDOW_INVALID');
+
+  return ok({
+    id: typeof r.id === 'string' ? r.id : undefined,
+    role,
+    productScope: product.value,
+    countries: countries.value,
+    verticals: verticals.value,
+    organizations: organizations.value,
+    tenants: tenants.value,
+    resources: resources.value,
+    effectiveFrom: from.value,
+    effectiveUntil: until.value,
+    status,
+    approvalRef: typeof r.approvalRef === 'string' ? r.approvalRef : null,
+    grantedBy: typeof r.grantedBy === 'string' ? r.grantedBy : null,
+    source: 'claim',
+  });
+}
+
+export interface AssignmentClaimResolution {
+  state: AssignmentClaimState;
+  /** Parsed structured seats for STRUCTURED_VALID / EXPIRED / REVOKED; empty for every other state. */
+  assignments: RoleAssignment[];
+  /** Why an INVALID claim was refused (first malformed row wins). */
+  error?: AssignmentClaimError;
+}
+
+/**
+ * Classify `kx_role_assignments` (CC-SUP-003). One malformed row poisons the whole claim: a
+ * partially trusted issuer payload is refused rather than silently trimmed.
+ * - key missing                          → LEGACY_ABSENT (only state allowed to fall back to `kx_roles`)
+ * - `null`, non-array, or a bad row      → INVALID
+ * - `[]`                                 → EMPTY
+ * - valid rows, at least one in force    → STRUCTURED_VALID
+ * - valid rows, none in force            → REVOKED when any row is REVOKED/SUSPENDED, else EXPIRED
+ *                                          (expired, pending, or not yet effective)
+ */
+export function classifyRoleAssignmentClaim(claim: unknown, now: Date = new Date()): AssignmentClaimResolution {
+  if (claim === undefined) return { state: 'LEGACY_ABSENT', assignments: [] };
+  if (claim === null) return { state: 'INVALID', assignments: [], error: 'CLAIM_NULL' };
+  if (!Array.isArray(claim)) return { state: 'INVALID', assignments: [], error: 'CLAIM_NOT_ARRAY' };
+  if (!claim.length) return { state: 'EMPTY', assignments: [] };
+  const out: RoleAssignment[] = [];
+  for (const row of claim) {
+    const p = parseAssignmentRow(row);
+    if (!p.ok) return { state: 'INVALID', assignments: [], error: p.error };
+    out.push(p.value);
+  }
+  if (out.some((a) => isAssignmentEffective(a, now))) return { state: 'STRUCTURED_VALID', assignments: out };
+  const revoked = out.some((a) => a.status === 'REVOKED' || a.status === 'SUSPENDED');
+  return { state: revoked ? 'REVOKED' : 'EXPIRED', assignments: out };
+}
+
+export const isFailClosedClaimState = (s: AssignmentClaimState): boolean => FAIL_CLOSED_CLAIM_STATES.includes(s);
 
 /**
  * Parse optional Passport claim `kx_role_assignments`.
- * Returns null when the claim is absent/empty so callers fall back to legacy roles.
+ * Returns null when the claim is absent, empty or malformed — callers must consult
+ * `classifyRoleAssignmentClaim` to tell LEGACY_ABSENT (fallback allowed) from EMPTY/INVALID (deny).
  */
 export function parseRoleAssignmentClaims(claim: unknown): RoleAssignment[] | null {
-  if (claim == null) return null;
-  if (!Array.isArray(claim) || claim.length === 0) return null;
-  const out: RoleAssignment[] = [];
-  for (const row of claim) {
-    if (!row || typeof row !== 'object') continue;
-    const r = row as RawAssignmentClaim;
-    const role = typeof r.role === 'string' ? r.role.trim() : '';
-    if (!role) continue;
-    const productRaw = r.productScope ?? r.product ?? internalRole(role)?.productScope ?? SCOPE_WILDCARD;
-    const productScope = (String(productRaw).trim() || SCOPE_WILDCARD) as ProductScope | typeof SCOPE_WILDCARD;
-    const statusRaw = typeof r.status === 'string' ? r.status.trim().toUpperCase() : 'ACTIVE';
-    const status = (['ACTIVE', 'SUSPENDED', 'EXPIRED', 'REVOKED', 'PENDING'].includes(statusRaw)
-      ? statusRaw
-      : 'ACTIVE') as AssignmentStatus;
-    out.push({
-      id: typeof r.id === 'string' ? r.id : undefined,
-      role,
-      productScope: productScope === SCOPE_WILDCARD ? SCOPE_WILDCARD : (normProduct(String(productScope)) as ProductScope),
-      countries: parseCountries(r),
-      verticals: parseVerticals(r),
-      organizations: parseStringList(r.organizations ?? r.organizationIds),
-      tenants: parseStringList(r.tenants ?? r.tenantIds),
-      resources: parseStringList(r.resources ?? r.resourceIds),
-      effectiveFrom: (r.effectiveFrom as string | undefined) ?? null,
-      effectiveUntil: (r.effectiveUntil as string | undefined) ?? null,
-      status,
-      approvalRef: typeof r.approvalRef === 'string' ? r.approvalRef : null,
-      grantedBy: typeof r.grantedBy === 'string' ? r.grantedBy : null,
-    });
-  }
-  return out.length ? out : null;
+  const r = classifyRoleAssignmentClaim(claim);
+  return r.state === 'STRUCTURED_VALID' || r.state === 'EXPIRED' || r.state === 'REVOKED' ? r.assignments : null;
+}
+
+export interface ResolvedRoleAssignments {
+  state: AssignmentClaimState;
+  assignments: RoleAssignment[];
+  error?: AssignmentClaimError;
 }
 
 /**
- * Resolve the authoritative assignment list for a token payload.
- * Prefer structured `kx_role_assignments`; otherwise synthesize from `kx_roles`.
- * Optional `extra` (e.g. active JIT rows mapped via assignmentFromJitScope) are appended.
+ * Resolve the authoritative assignment list for a token payload, with its claim state.
+ * - LEGACY_ABSENT: synthesize governed-compat seats from flat `kx_roles` (+ `extra`).
+ * - STRUCTURED_VALID: structured seats (+ `extra`).
+ * - EXPIRED / REVOKED: the parsed seats (none in force) and no `extra`.
+ * - EMPTY / INVALID: no seats at all — never a reconstruction from `kx_roles`.
+ * `extra` are active JIT seats (assignmentFromJitScope); they keep their own scope.
  */
+export function resolveRoleAssignmentsDetailed(input: {
+  kxRoles?: readonly string[] | null;
+  kxRoleAssignments?: unknown;
+  deploymentMarkets?: readonly string[];
+  extra?: readonly RoleAssignment[];
+  now?: Date;
+}): ResolvedRoleAssignments {
+  const claim = classifyRoleAssignmentClaim(input.kxRoleAssignments, input.now);
+  const extra = input.extra ?? [];
+  switch (claim.state) {
+    case 'LEGACY_ABSENT':
+      return {
+        state: claim.state,
+        assignments: [...assignmentsFromLegacyRoles(input.kxRoles ?? [], { deploymentMarkets: input.deploymentMarkets }), ...extra],
+      };
+    case 'STRUCTURED_VALID':
+      return { state: claim.state, assignments: [...claim.assignments, ...extra] };
+    case 'EXPIRED':
+    case 'REVOKED':
+      return { state: claim.state, assignments: claim.assignments };
+    default:
+      return { state: claim.state, assignments: [], ...(claim.error ? { error: claim.error } : {}) };
+  }
+}
+
+/** Assignment list only (see resolveRoleAssignmentsDetailed for the claim state). */
 export function resolveRoleAssignments(input: {
   kxRoles?: readonly string[] | null;
   kxRoleAssignments?: unknown;
   deploymentMarkets?: readonly string[];
   extra?: readonly RoleAssignment[];
+  now?: Date;
 }): RoleAssignment[] {
-  const fromClaim = parseRoleAssignmentClaims(input.kxRoleAssignments);
-  const base = fromClaim ?? assignmentsFromLegacyRoles(input.kxRoles ?? [], {
-    deploymentMarkets: input.deploymentMarkets,
-  });
-  if (!input.extra?.length) return base;
-  return [...base, ...input.extra];
+  return resolveRoleAssignmentsDetailed(input).assignments;
+}
+
+/**
+ * Roles a token may exercise given its claim state (CC-SUP-003).
+ * - LEGACY_ABSENT: flat `kx_roles` unchanged (governed compatibility).
+ * - STRUCTURED_VALID: non-internal flat roles (patient, clinician, partner …) plus the roles of
+ *   seats in force — an internal role present only in `kx_roles` is dropped, so legacy flat roles
+ *   can never override a structured denial (revoked / expired / missing seat).
+ * - EMPTY / INVALID / EXPIRED / REVOKED: non-internal flat roles only (no privileged access).
+ */
+export function effectiveRolesForClaimState(
+  tokenRoles: readonly string[],
+  resolved: Pick<ResolvedRoleAssignments, 'state' | 'assignments'>,
+  now: Date = new Date(),
+): string[] {
+  if (resolved.state === 'LEGACY_ABSENT') return [...tokenRoles];
+  const nonInternal = tokenRoles.filter((r) => !internalRole(r));
+  if (resolved.state !== 'STRUCTURED_VALID') return [...new Set(nonInternal)];
+  const seated = resolved.assignments.filter((a) => a.source === 'claim');
+  return [...new Set([...nonInternal, ...rolesFromAssignments(seated, now)])];
 }
 
 /**
