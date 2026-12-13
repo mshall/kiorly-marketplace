@@ -149,12 +149,26 @@ LOCAL_E2E_TESTED here means API-level: real HTTP and Postgres on a private local
 |---|---|
 | Response allow-list | `apps/api/src/ops/control-center-clinical-deny.ts` — account status, masked contact, booking/order refs OK; clinical notes / results / attachments / raw phone·email DENIED by default |
 | Support lookup stays masked | `GET admin/internal/support/lookup` runs through `stripClinicalFieldsFromAdminResponse` (REUSE + defense in depth) |
-| Explicit clinical deny paths | `GET admin/internal/control-center/clinical/{encounters\|prescriptions\|lab-results\|radiology-reports\|attachments}/:id` → always `403 FORBIDDEN_CLINICAL_DATA` (audited `internal.clinical_deny`; no chart content) |
+| Explicit clinical deny paths | `GET admin/internal/control-center/clinical/{encounters|prescriptions|lab-results|radiology-reports|attachments}/:id` → always `403 FORBIDDEN_CLINICAL_DATA` (audited `internal.clinical_deny`; no chart content) |
 | Inventory | No encounter / prescription content / lab-result payload / radiology-report routes under `admin/internal` on main tip (clinical Data Plane stays in product SoRs + patient vault) |
 | Scenario H harness | `aoH_noClinicalInControlCenterApis` + `control-center-clinical-deny.unit.spec.ts` (FIXTURE_TESTED) |
 | Overlap with #150 | Patient-account admin (`cursor/cc-patient-admin-1a69`) already ships masked cards (`masked: true`, `clinical: false`). This change is additive helpers + deny routes; does not rebuild patient admin |
 
 Out of scope (unchanged): AI, secrets, Gate D / live Pay, PHI in logs.
+
+## Offboarding (BUILT / FIXTURE_TESTED)
+
+Marketplace PAM offboard path (`POST /api/v1/admin/internal/staff/:id/offboard`) and seat reassign (`POST …/staff/:id/reassign`):
+
+| Action | Evidence |
+|---|---|
+| Directory status → `OFFBOARDED` (or seat `passportSub` / displayName update) | BUILT |
+| Marketplace `AuthSession` revoke via `AuthSessionService.revokeAllForSub` | BUILT / FIXTURE_TESTED (unit: fail-closed) |
+| Active JIT revoke via `ControlCenterJitService.revokeAllForGrantee` (#139 PAM) | BUILT / FIXTURE_TESTED |
+| Idempotent residual revoke when already `OFFBOARDED` | BUILT |
+| Passport Cognito refresh / global sign-out | **EXTERNAL** — not called from marketplace; needs Passport/Cognito admin API (founder AWS). Account PR #53 covers Passport seat offboard separately. |
+
+Operators must still run Passport seat reassign / IdP revoke for Cognito refresh tokens. Marketplace revoke alone is not IdP-wide.
 
 
 ## Follow-ups

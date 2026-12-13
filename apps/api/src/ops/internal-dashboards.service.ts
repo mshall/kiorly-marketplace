@@ -3,10 +3,10 @@ import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  AuthSessionService,
   DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, flagConsoleOf,
   internalRole, normalizeBrandKey, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
-import { AuthSessionService } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
 import { ControlCenterJitService } from './control-center-jit.service';
 import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
@@ -14,6 +14,7 @@ import { controlCenterEnablement } from './control-center-enablement';
 import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-deny';
 import { allowedMarketsForRoles } from './control-center-p12';
 import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
+import { shouldRevokePreviousHolder } from './control-center-offboard-access';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -55,6 +56,7 @@ export class InternalDashboardsService {
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({ data: { actor: u.sub, action, resource: 'InternalBackOffice', resourceId: resourceId ?? undefined, metadata: { roles: u.roles, ...metadata } as object } });
   }
+
 
   me(u: AuthUser) {
     const roles = u.roles.filter((r) => internalRole(r));
@@ -413,7 +415,12 @@ export class InternalDashboardsService {
     const reason = String(body?.reason ?? '').trim().slice(0, 300);
     if (!reason) throw badRequest('REASON_REQUIRED', 'A reason is required');
     if (row.passportSub && row.passportSub === u.sub) throw forbidden('SELF_OFFBOARD', 'You cannot offboard yourself');
-    if (row.status === 'OFFBOARDED') return row;
+    if (row.status === 'OFFBOARDED') {
+      // Residual revoke (idempotent) for rows offboarded before session/JIT wiring.
+      const ended = await this.endAccessOf(u.sub, row.passportSub, `offboard revoke replay: ${reason}`);
+      await this.audit(u, 'internal.staff_offboard_revoke_replay', id, { brand: row.brand, roles: row.roles, ...ended });
+      return { ...row, ...ended };
+    }
     const out = await this.prisma.internalStaffMember.update({ where: { id }, data: { status: 'OFFBOARDED', offboardedBy: u.sub, offboardedAt: new Date(), offboardReason: reason } });
     const ended = await this.endAccessOf(u.sub, row.passportSub, `offboarded: ${reason}`);
     await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles, ...ended });
@@ -444,12 +451,13 @@ export class InternalDashboardsService {
       where: { id },
       data: { displayName, passportSub },
     });
-    const ended = row.passportSub && row.passportSub !== passportSub
+    const ended = shouldRevokePreviousHolder(row.passportSub, passportSub)
       ? await this.endAccessOf(u.sub, row.passportSub, `seat reassigned: ${reason}`)
       : { jitRevoked: 0, sessionsRevoked: 0 };
     await this.audit(u, 'internal.staff_seat_reassigned', id, {
       brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason, previousHolder: ended,
       passportHint: 'Also run Passport POST /api/ops/control-center-seats/reassign for the seat e-mail',
+      cognitoRefreshRevoke: 'EXTERNAL — Passport/Cognito admin revoke not called from marketplace',
     });
     return { ...out, previous, previousHolder: ended, passportReassignRequired: true };
   }
