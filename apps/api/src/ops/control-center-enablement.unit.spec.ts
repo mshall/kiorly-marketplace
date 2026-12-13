@@ -90,12 +90,21 @@ describe('controlCenterEnablement', () => {
     expect(isControlCenterAdminWriteAction('POST', 'admin/bookings')).toBe(false);
 
     expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/requests')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/g1/approve')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/g1/activate')).toBe(true);
     expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/g1/revoke')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/g1/reject')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/g1/cancel')).toBe(false);
     expect(isControlCenterElevationAction('GET', 'admin/internal/control-center/jit')).toBe(false);
     expect(isControlCenterAdminWriteAction('POST', 'admin/internal/control-center/jit')).toBe(false);
+    expect(isControlCenterAdminWriteAction('POST', 'admin/internal/control-center/jit/requests')).toBe(false);
 
     expect(isControlCenterFinancialMutationAction('POST', 'admin/internal/control-center/commercial-simulate')).toBe(false);
     expect(isControlCenterFinancialMutationAction('POST', 'admin/internal/control-center/commercial/apply')).toBe(true);
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans/proposals/kpp_1/approve')).toBe(true);
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans/proposals/kpp_1/reject')).toBe(true);
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans/proposals/kpp_1/withdraw')).toBe(false);
     expect(isControlCenterFinancialMutationAction('POST', 'admin/bookings')).toBe(false);
     expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans')).toBe(false);
   });

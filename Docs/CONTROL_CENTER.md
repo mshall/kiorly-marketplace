@@ -227,21 +227,105 @@ All switches default **ON**. Unset / empty / `true` = enabled. Explicit `false` 
 Helpers (extend, do not invent parallel infra):
 - Pure flags / payload: `apps/api/src/ops/control-center-enablement.ts`
 - Nest assert (`403 FEATURE_DISABLED`): `control-center-enablement-guard.ts`
-- Path / action classifiers + Scenario J: `control-center-ao.ts`
-- Enforcement call sites: `control-center-p12.service.ts` (admin writes, elevation grant, `assertFinancialMutationsAllowed`)
+- **High-risk mutation inventory (CC-SUP-007):** `apps/api/src/ops/control-center-emergency-gates.ts` — one route-keyed table (`CONTROL_CENTER_EMERGENCY_GATES`) of gated routes + `CONTROL_CENTER_EMERGENCY_UNGATED` (high-risk routes deliberately left up, with reasons)
+- Boundary enforcement: `ControlCenterEmergencyGuard` (`control-center-emergency.guard.ts`), global `APP_GUARD` in `OpsModule`, runs after `JwtAuthGuard` + `FinanceScopeGuard`. A listed route whose switch is off answers `403 FEATURE_DISABLED` `{ key, capability, category, route }` before the handler runs, writes `internal.emergency_gate_refused` to `AuditLog` and logs `CONTROL_CENTER_EMERGENCY_REFUSED`. Fails closed without a user. Unlisted routes are untouched
+- Service-entry asserts kept as defence in depth: `control-center-p12.service.ts` (tickets, legacy `grantJit`, `commercial/apply`); `ControlCenterJitService` (request / approve / activate); `PlanPriceProposalService` (approve / reject)
+- Migration apply hook: `validateMigrationApplyRequest` (`control-center-migration.ts`) returns `FEATURE_DISABLED` while elevation is frozen (role migration is a privilege change; Passport stays the SoR and no marketplace apply route exists)
+- Path / action classifiers + Scenario J: `control-center-ao.ts` (read the same inventory)
 
 `GET admin/internal/me` → `controlCenter` reports `enabled` / `shell` / `adminWrites` / `elevation` / `financialMutations` and `killSwitches`.
 
 | Switch | Env | Intended scope | What stays up |
 |---|---|---|---|
-| **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/control-center/*` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; non-CC admin modules |
-| **Admin writes** | `CONTROL_CENTER_ADMIN_WRITES_ENABLED` | Mutating CC admin actions (support tickets create/patch, similar programme writers). Enforced in P12 via `assertControlCenterCapability('adminWrites')` | Reads / lists; shell nav; elevation revoke; commercial **simulate** |
-| **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New JIT / break-glass **grants** (`POST …/control-center/jit`). Enforced in P12 `grantJit` | JIT list + **revoke** (ending elevation must stay possible); shell |
-| **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Live CC commercial/finance **writers** (`assertFinancialMutationsAllowed`). Today: gated stub `POST …/control-center/commercial/apply` (no ledger write) | `POST …/commercial-simulate` (SIMULATED only, no ledger write); Pay control-plane kill switches (separate); Business `/kiorly-plans` outside CC prefix |
+| **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/control-center/*` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops. **Not widened** by CC-SUP-007 | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; non-CC admin modules |
+| **Admin writes** | `CONTROL_CENTER_ADMIN_WRITES_ENABLED` | CC admin writers, provider/org suspension, migration apply, sensitive export generation/download, high-risk bulk ops (table below) | Reads / lists (other than the listed exports); shell nav; elevation revoke; commercial **simulate** |
+| **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New privilege grants: JIT request / approve / activate, legacy break-glass request, internal staff role grants (onboard / seat reassign), migration apply hook | JIT list + **reject / cancel / revoke**; staff **offboard** (ending access must stay possible); shell |
+| **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Pricing + commission publication, refund execution, settlement initiation, financial adjustments, `commercial/apply` stub (table below). Not Gate D / live PSP | `POST …/commercial-simulate` (SIMULATED only); plan / commission **propose / draft / withdraw** (maker steps); Pay control-plane kill switches; payment void; reconciliation imports; patient bookings; Gate D |
+
+### Gated routes (BUILT / FIXTURE_TESTED; real-HTTP cases LOCAL_E2E_TESTED)
+
+| Capability | Category | Route |
+|---|---|---|
+| `elevation` | role_change | `POST admin/internal/staff` |
+| `elevation` | role_change | `POST admin/internal/staff/:id/reassign` |
+| `elevation` | break_glass (+ service assert) | `POST admin/internal/control-center/jit` |
+| `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/requests` |
+| `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/:id/approve` |
+| `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/:id/activate` |
+| `financialMutations` | commercial_writer (+ service assert) | `POST admin/internal/control-center/commercial/apply` |
+| `financialMutations` | pricing_publication (+ service assert) | `POST admin/kiorly-plans/proposals/:id/approve` |
+| `financialMutations` | pricing_publication (+ service assert) | `POST admin/kiorly-plans/proposals/:id/reject` |
+| `financialMutations` | commission_publication | `POST admin/commissions/config/:id/decide` |
+| `financialMutations` | commission_publication | `POST admin/commissions/policy/versions/:id/decide` |
+| `financialMutations` | commission_publication | `POST admin/commissions/rates/:id/decide` |
+| `financialMutations` | commission_publication | `POST admin/commissions/marketplace/:id/decide` |
+| `financialMutations` | refund_execution | `POST admin/payments/refund` |
+| `financialMutations` | refund_execution | `POST admin/payments/:paymentId/review/refund` |
+| `financialMutations` | refund_execution | `POST admin/payments/refunds/:refundId/retry` |
+| `financialMutations` | settlement_initiation | `POST admin/payments/:paymentId/review/release` |
+| `financialMutations` | settlement_initiation | `POST admin/payouts/run` |
+| `financialMutations` | settlement_initiation | `POST admin/payments/payouts/:id/approve` |
+| `financialMutations` | settlement_initiation | `POST admin/payments/payouts/batches` |
+| `financialMutations` | settlement_initiation | `POST admin/commissions/runs/trigger` |
+| `financialMutations` | settlement_initiation | `POST admin/commissions/runs/:id/retry` |
+| `financialMutations` | financial_adjustment | `POST revenue-assurance/fees/:id/adjustments/approve` |
+| `financialMutations` | financial_adjustment | `POST admin/payments/disputes/:id/liability` |
+| `financialMutations` | financial_adjustment | `POST admin/growth/rewards/manual-issue` |
+| `financialMutations` | financial_adjustment | `POST admin/growth/rewards/approvals/:id/decide` |
+| `financialMutations` | financial_adjustment | `POST admin/growth/credit/goodwill` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/support-tickets` |
+| `adminWrites` | cc_admin_write (+ service assert) | `PATCH admin/internal/control-center/support-tickets/:id` |
+| `adminWrites` | suspension | `POST identity/records/:type/:id/status` |
+| `adminWrites` | suspension | `POST admin/onboarding/partners/:id/pause` |
+| `adminWrites` | suspension | `POST admin/onboarding/partners/:id/resume` |
+| `adminWrites` | migration_apply | `POST identity/migration/proposals/:id/approve` |
+| `adminWrites` | migration_apply | `POST admin/empi/migration/apply` |
+| `adminWrites` | migration_apply | `POST admin/empi/migration/:runId/rollback` |
+| `adminWrites` | sensitive_export | `GET admin/leads/export.csv` |
+| `adminWrites` | sensitive_export | `GET admin/leads/exports/download` |
+| `adminWrites` | sensitive_export | `GET admin/commissions/export/:view` |
+| `adminWrites` | sensitive_export | `GET admin/commissions/settlement-statement/:orgRef/export` |
+| `adminWrites` | sensitive_export | `GET admin/payments/reconciliation/:runId/mismatches.csv` |
+| `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/commit` |
+| `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/rollback` |
+| `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/purge-staging` |
+| `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/tasks/resolve-many` |
+| `adminWrites` | bulk_operation | `POST admin/leads/test/remove` |
+| `adminWrites` | bulk_operation | `POST identity/governance/proposals/:id/approve` |
+
+### High-risk routes NOT frozen by the finer switches (honest gap list)
+
+These are either "end exposure" actions that must stay available during a freeze, maker steps with no effect until a checker decides, or surfaces not yet CC-governed (own gate / founder decision). Gate D / live PSP stays independent of every switch.
+
+| Route | Why it stays up |
+|---|---|
+| `POST admin/internal/control-center/jit/:id/reject` | ends a pending elevation |
+| `POST admin/internal/control-center/jit/:id/cancel` | ends a pending elevation |
+| `POST admin/internal/control-center/jit/:id/revoke` | ends an open elevation |
+| `POST admin/internal/staff/:id/offboard` | ends access (session + JIT revoke) |
+| `POST admin/internal/control-center/commercial-simulate` | SIMULATED only, no write |
+| `POST admin/payments/control-plane/kill-switches` | Pay emergency stop; its own two-person lift |
+| `POST admin/payments/control-plane/proposals/:versionId/approve` | Pay control plane maker-checker; not CC-governed |
+| `PUT admin/payments/settings/:psp` | PSP enable/disable is an outage lever; Pay control plane owns it |
+| `POST admin/payments/:paymentId/void` | releases an authorisation hold |
+| `POST admin/payments/:paymentId/capture` | not yet CC-governed (manual capture mode only) |
+| `POST admin/payments/matching/:id/confirm` | reconciliation of facts already at the bank |
+| `POST admin/payments/settlement/import` | reconciliation import of vendor files |
+| `POST admin/payments/payouts/:id/confirm` | records the bank outcome of a submitted payout |
+| `POST admin/growth/rewards/lots/:id/reverse` | reduces exposure (fraud reversal) |
+| `POST admin/provider-adapters/:family/flip` | own PROVIDERS_FLIP_ENABLED gate; prod only to simulated |
+| `POST admin/onboarding/partners/:id/go-live` | not yet CC-governed (two-person approve upstream) |
+| `POST admin/reliability/conduct/:id/decide` | patient Trust & Safety, not an admin-governance write |
+| `POST admin/empi/masters/:kupid/suspend` | patient identity safety action; not a provider/org suspension |
+| `PUT admin/flags/:key/values` | legacy admin freeze is a founder decision (Scenario J); flag OFF is itself a kill switch |
+
+Not-yet-CC-governed beyond the table: standing break-glass **use** by `platform_owner` (audited per use in `jwt-auth.guard`; freezing it would lock out the emergency operator), flag/gate mutations (founder decision, Scenario J), growth campaign approvals, partner onboarding approve, revenue-assurance invoice/collection records, Pay matching reject / payout returned / failed / reconciled / dispute evidence (bookkeeping of facts).
+
+**Tests:** `control-center-emergency-gates.unit.spec.ts` (CC-SUP-SEC-021..030: per-capability refusals, independence, ungated stay up, Scenario J, migration hook, guard on real handlers, drift vs live controllers + this doc); `test/control-center-emergency-gates.int.spec.ts` (real HTTP: elevation OFF refuses real JIT approve while reject works; financialMutations OFF refuses commission decide / refunds / payouts while commercial-simulate stays 200; adminWrites OFF refuses export / suspension / bulk commit; Scenario J booking with all three switches off); `plan-price-proposals.int.spec.ts` (financialMutations OFF refuses real plan approve / reject).
 
 **Do not use shell OFF to freeze only money or only elevation** — prefer the finer switch so operators keep read/search/approvals visibility.  
-**Do not expect any of these to stop patient bookings or Clinic/Business clinical SoR** — those paths are intentionally outside the classifiers (Scenario J).  
-**Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are asserted in the enablement guard + P12 / JIT services.  
+**Do not expect any of these to stop patient bookings or Clinic/Business clinical SoR** — every inventory route is an `admin/*`, `identity/*` or `revenue-assurance/*` staff route; a unit test pins that (Scenario J).  
+**Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are enforced by `ControlCenterEmergencyGuard` + service asserts (not by expanding the shell path matcher).  
 **Legacy admin freeze** (flags/bookings/providers outside the CC prefix) remains a **founder** decision — expanding the shell kill to those routes would break Scenario J product independence.
 
 `CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up so the shell can show disabled.
@@ -342,6 +426,7 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 | JIT self-grant / self-approval / legacy broad scrub | `CC-SEC-J*` | `SELF_JIT`, second-person approval, no clinical/`platform_owner` mint; legacy `ops_admin`/`finance`/`support`/`growth_admin` → `ROLE_INVALID` (R-01×R-09) |
 | Missing MFA | `CC-SEC-M1` | Fresh step-up requires MFA acr/amr + recent `auth_time` |
 | Legacy broad kill | `CC-SEC-L1` | `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` |
+| Emergency gates at mutation boundaries | `CC-SUP-SEC-021`..`030` | elevation / financialMutations / adminWrites refuse the [gated routes](#gated-routes-built--fixture_tested-real-http-cases-local_e2e_tested) with `403 FEATURE_DISABLED`; end-exposure actions + commercial-simulate stay up; Scenario J booking unaffected; inventory pinned to live controllers (`control-center-emergency-gates.unit.spec.ts`, `test/control-center-emergency-gates.int.spec.ts`) |
 
 Suite: `apps/api/src/auth/control-center-security-regression.unit.spec.ts` (+ JIT helpers in `control-center-p12.ts` / service). No Gate D / live PSP.
 

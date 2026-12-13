@@ -38,5 +38,6 @@ export type {
   ControlCenterVertical,
   RoleAssignment,
 } from './assignments-public';
+export { routeKeyOf } from './kiorly-roles';
 export { FINANCE_SCOPES, canFinance, financeDecision, financeGrantOf, financeScopeForApiRoute, financeScopesOf } from './finance-scopes';
 export type { FinanceAccess, FinanceGrant, FinanceScope } from './finance-scopes';

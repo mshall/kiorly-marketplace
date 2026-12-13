@@ -121,10 +121,21 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     expect(isControlCenterKillSwitchPath('admin/bookings')).toBe(false);
   });
 
-  it('Scenario J finer switches do not classify product booking / Business plan paths', () => {
+  it('Scenario J finer switches do not classify product booking / non-decide Business plan paths', () => {
     expect(aoJ_killSwitchIndependent({ CONTROL_CENTER_ENABLED: 'false' })).toBe(true);
     expect(isControlCenterAdminWriteAction('POST', 'admin/bookings')).toBe(false);
     expect(isControlCenterElevationAction('POST', 'admin/bookings')).toBe(false);
     expect(isControlCenterFinancialMutationAction('PATCH', 'admin/kiorly-plans')).toBe(false);
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans')).toBe(false);
+    // CC-governed plan decides are intentionally classified (service assert), without shell expansion.
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans/proposals/kpp_x/approve')).toBe(true);
+  });
+
+  it('elevation classifier covers JIT request / approve / activate and excludes end paths', () => {
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/requests')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/approve')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/activate')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/revoke')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/reject')).toBe(false);
   });
 });

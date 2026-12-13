@@ -14,6 +14,7 @@ import {
   legacyBroadWorkspaceEnabled,
   type ProductScope,
 } from '../auth/auth-public';
+import { controlCenterCapabilityDenial } from './control-center-enablement';
 
 type ControlWorkspace = ProductScope;
 
@@ -184,10 +185,15 @@ const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin
  * Pre-flight shape check for a Passport apply payload, so Ops UI / a future coordinator can refuse before calling Passport.
  * Requires `approvalId` (Passport-issued), the full 64-hex `mappingsDigest` and the `mappings` it covers. This is NOT authorisation:
  * Passport loads its trusted MigrationApproval record and refuses anything that does not match it (CC-SUP-001).
+ * Role migration is a privilege change: refused with FEATURE_DISABLED while CONTROL_CENTER_ELEVATION_ENABLED=false (CC-SUP-007).
  */
-export function validateMigrationApplyRequest(body: Record<string, unknown>):
+export function validateMigrationApplyRequest(body: Record<string, unknown>, env: NodeJS.ProcessEnv = process.env):
   | { ok: true; approvalId: string; mappingsDigest: string; mappings: MigrationApplyMapping[] }
   | { ok: false; code: string; message: string; details?: Record<string, unknown> } {
+  const frozen = controlCenterCapabilityDenial('elevation', env);
+  if (frozen) {
+    return { ok: false, code: frozen.code, message: frozen.message, details: { key: frozen.key, capability: frozen.capability, category: 'migration_apply' } };
+  }
   const approvalId = typeof body?.approvalId === 'string' ? body.approvalId.trim() : '';
   if (!approvalId) {
     return {

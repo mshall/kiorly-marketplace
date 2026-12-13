@@ -150,6 +150,25 @@ describe('Control Center A–O acceptance: money and exports (real API, sandbox 
       }
     });
 
+    it('R-13: commercial-simulate stays up when CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false', async () => {
+      const owner = await staff(c, 'owner_1', ['platform_owner']);
+      const prev = process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED;
+      process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED = 'false';
+      try {
+        const r = await c.http().post(`${CC}/commercial-simulate`).set(owner).send({
+          currentMrrMinor: 1000, proposedMrrMinor: 1100,
+        }).expect(200);
+        expect(r.body).toMatchObject({ mode: 'SIMULATED' });
+        // Live stub apply is refused (financialMutations gate) without enabling Gate D.
+        const apply = await c.http().post(`${CC}/commercial/apply`).set(owner).send({ reason: 'r13' });
+        expect(apply.status).toBe(403);
+        expect(apply.body).toMatchObject({ code: 'FEATURE_DISABLED', capability: 'financialMutations' });
+      } finally {
+        if (prev === undefined) delete process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED;
+        else process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED = prev;
+      }
+    });
+
     it('N2: approved commercial rate rollback restores live terms while historical confirmed claims keep their original snapshots', async () => {
       const R = `${V1}/admin/commissions/rates`;
       const ORG = 'org_ao_n2';

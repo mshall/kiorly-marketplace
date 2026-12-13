@@ -11,6 +11,7 @@ import {
   controlCenterEnabled,
   controlCenterEnablement,
 } from './control-center-enablement';
+import { CONTROL_CENTER_EMERGENCY_GATES, emergencyGateForRequest } from './control-center-emergency-gates';
 import {
   CLINICAL_ADMIN_READ_KINDS,
   denyUnrestrictedClinicalAdminRead,
@@ -195,6 +196,8 @@ export function aoJ_killSwitchIndependent(env: NodeJS.ProcessEnv = { CONTROL_CEN
     !isControlCenterAdminWriteAction('POST', 'admin/bookings') &&
     !isControlCenterElevationAction('POST', 'admin/bookings') &&
     !isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans') &&
+    !emergencyGateForRequest('POST', 'bookings') &&
+    CONTROL_CENTER_EMERGENCY_GATES.every((x) => /^\S+ (admin|identity|revenue-assurance)\//.test(x.route) && !/(^|\/)bookings(\/|$)/.test(x.route)) &&
     controlCenterEnablement({}).excludes.some((x) => /patient bookings/i.test(x));
   return shellOff && finerDefaultOn && finerOff && productIndependent;
 }
@@ -280,10 +283,13 @@ function isMutatingMethod(method: string | undefined): boolean {
 }
 
 /**
- * CC admin-write actions (tickets and similar). Reads stay up when ADMIN_WRITES is off.
+ * CC admin-write actions (tickets, suspensions, migration apply, bulk ops, sensitive export generation).
+ * Reads stay up when ADMIN_WRITES is off, except the sensitive exports listed in the emergency gate inventory.
  * Elevation and financial mutations have their own switches and are excluded here.
  */
 export function isControlCenterAdminWriteAction(method: string | undefined, routePath: string | undefined): boolean {
+  const gate = emergencyGateForRequest(method, routePath);
+  if (gate) return gate.capability === 'adminWrites';
   if (!isMutatingMethod(method)) return false;
   const p = normalizeRoute(routePath);
   if (!isControlCenterKillSwitchPath(p)) return false;
@@ -298,23 +304,33 @@ export function isControlCenterAdminWriteAction(method: string | undefined, rout
   );
 }
 
-/** New privileged elevation grants (JIT). Revoke stays available when elevation is frozen. */
+/**
+ * New privileged elevation grants: JIT PAM request (`…/jit`, `…/jit/requests`), approve, activate,
+ * plus internal staff role grants (onboard / seat reassign) from the emergency gate inventory.
+ * Reject / cancel / revoke / offboard stay available when elevation is frozen.
+ */
 export function isControlCenterElevationAction(method: string | undefined, routePath: string | undefined): boolean {
+  const gate = emergencyGateForRequest(method, routePath);
+  if (gate) return gate.capability === 'elevation';
   if ((method ?? '').toUpperCase() !== 'POST') return false;
   const p = normalizeRoute(routePath);
-  // grant: …/jit ; revoke: …/jit/:id/revoke must stay possible during freeze
-  if (/control-center\/jit\/[^/]+\/revoke$/.test(p)) return false;
-  return /control-center\/jit$/.test(p) || p.endsWith('control-center/jit');
+  if (/control-center\/jit\/[^/]+\/(revoke|reject|cancel)$/.test(p)) return false;
+  if (/control-center\/jit$/.test(p) || p.endsWith('control-center/jit')) return true;
+  if (/control-center\/jit\/requests$/.test(p)) return true;
+  return /control-center\/jit\/[^/]+\/(approve|activate)$/.test(p);
 }
 
 /**
- * Live CC financial mutations. Commercial simulate is intentionally excluded (SIMULATED, no ledger write).
- * Patient bookings / Business clinical / Gate D Pay stay outside this classifier.
+ * Live financial mutations frozen by CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED: pricing and commission
+ * publication, refund execution, settlement initiation and financial adjustments from the emergency gate
+ * inventory, plus future writers under `control-center/(commercial|finance|pricing)`.
+ * Commercial simulate is intentionally excluded (SIMULATED, no ledger write). Patient bookings / Gate D stay outside.
  */
 export function isControlCenterFinancialMutationAction(method: string | undefined, routePath: string | undefined): boolean {
+  const gate = emergencyGateForRequest(method, routePath);
+  if (gate) return gate.capability === 'financialMutations';
   if (!isMutatingMethod(method)) return false;
   const p = normalizeRoute(routePath);
   if (p.includes('control-center/commercial-simulate')) return false;
-  // Reserved for live CC commercial/finance writers when shipped; none under control-center today.
   return /control-center\/(commercial|finance|pricing)(\/|$)/.test(p) && !p.includes('simulate');
 }

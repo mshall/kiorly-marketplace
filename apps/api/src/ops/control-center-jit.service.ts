@@ -142,6 +142,9 @@ export class ControlCenterJitService {
   }
 
   async approve(u: AuthUser, id: string, body: Record<string, unknown>) {
+    // Approving an elevation is a grant step; freeze with CONTROL_CENTER_ELEVATION_ENABLED=false
+    // (reject / cancel / revoke stay available so open elevations can still be ended).
+    assertControlCenterCapability('elevation');
     const row = await this.load(id);
     const now = new Date();
     if (effectiveJitStatus(row, now) !== 'PENDING_APPROVAL') throw conflict('JIT_NOT_PENDING', 'Only a pending request can be approved', { status: effectiveJitStatus(row, now) });
