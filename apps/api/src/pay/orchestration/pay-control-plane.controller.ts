@@ -57,7 +57,7 @@ export class PayControlPlaneController {
     return { providerAccountId: id, checkedAt, credentials: await Promise.all(Object.entries(a.secretRefs).map(async ([name, ref]) => { const d = await r.describe(ref); return { name, ref, store: d.store, state: d.state, resolved: d.state === 'SET', refreshedAt: checkedAt, ...(d.versionId ? { versionId: d.versionId } : {}) }; })) };
   }
 
-  @ApiOkResponse(OBJ) @Roles(...PAY_CONTROL_ROLES.killSwitch) @Post('kill-switches') @HttpCode(201) @ApiOperation({ summary: 'Emergency stop of new payments for a provider account or provider:<id> (one person; follow-ups such as refunds and webhooks continue)' })
+  @ApiOkResponse(OBJ) @Roles(...PAY_CONTROL_ROLES.killSwitch) @StepUp() @Post('kill-switches') @HttpCode(201) @ApiOperation({ summary: 'Emergency stop of new payments for a provider account or provider:<id> (one person; fresh MFA; follow-ups such as refunds and webhooks continue)' })
   killOn(@CurrentUser() u: AuthUser, @Body() b: PayKillBody) { return this.cp.killSwitchOn(u.sub, b.target, b.reason); }
   @ApiOkResponse(OBJ) @Roles(...PAY_CONTROL_ROLES.killSwitch) @Post('kill-switches/:id/request-lift') @HttpCode(200) requestLift(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.cp.killSwitchRequestLift(u.sub, id); }
   @ApiOkResponse(OBJ) @Roles(...PAY_CONTROL_ROLES.killSwitch) @StepUp() @Post('kill-switches/:id/lift') @HttpCode(200) @ApiOperation({ summary: 'Lift a stop: a second person, not the one who requested the lift' }) lift(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.cp.killSwitchLift(u.sub, id); }

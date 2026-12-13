@@ -1,7 +1,7 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
 import { COMMISSION_ACCESS, canCommission, commissionRolesFor, type CommissionCapability } from './commission-access';
 import { CommissionRateService } from './commission-rate.service';
 
@@ -30,7 +30,7 @@ export class CommissionRatesController {
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('proposeRate')) @Post('orgs/:orgRef') @HttpCode(200)
   proposeOrg(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() b: RateOrgBody) { return this.rates.proposeOrg({ orgRef, product: b.product, kind: b.kind, spec: b.spec, effectiveFrom: b.effectiveFrom, reason: b.reason, actor: u.sub }); }
 
-  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveRate')) @Post(':id/decide') @HttpCode(200)
+  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveRate')) @StepUp() @Post(':id/decide') @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: RateDecideBody) { return this.rates.decide({ id, approve: b.approve, note: b.note, actor: u.sub }); }
 
   @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Re-send every linked organisation its current rate view over the partner channel' }) @Roles(...commissionRolesFor('operate')) @Post('resync') @HttpCode(200)

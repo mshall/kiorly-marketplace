@@ -1,7 +1,7 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
 import { COMMISSION_ACCESS, canCommission, commissionRolesFor, type CommissionCapability } from './commission-access';
 import { COMMISSION_POLICY_KINDS } from './commission-policy';
 import { CommissionPolicyService } from './commission-policy.service';
@@ -33,7 +33,7 @@ export class CommissionPolicyController {
     return this.policy.propose({ sub: u.sub, roles: u.roles }, { kind: b.kind, market, payload: b.payload, reason: b.reason, effectiveFrom: b.effectiveFrom });
   }
 
-  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Approve or reject a proposal (checker: never its author). An approved change in force is pushed to the products.' }) @Roles(...commissionRolesFor('approveConfig')) @Post('versions/:id/decide') @HttpCode(200)
+  @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Approve or reject a proposal (checker: never its author; fresh MFA). An approved change in force is pushed to the products.' }) @Roles(...commissionRolesFor('approveConfig')) @StepUp() @Post('versions/:id/decide') @HttpCode(200)
   async decide(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PolicyDecideBody) {
     this.need(u, 'approveConfig');
     const row = await this.policy.decide({ sub: u.sub, roles: u.roles }, { id, approve: b.approve, note: b.note });
