@@ -2,7 +2,7 @@
 
 **Status:** ENABLED by default for **test, pilot, and production** (founder GO 12 Dec 2026).  
 **Shape:** One admin SPA (`apps/ops`) + one admin API (`apps/api`). Three workspaces: **Global**, **Marketplace**, **Business**. Not two Super Admin apps.  
-**Kill switch:** `CONTROL_CENTER_ENABLED=false` (emergency only; default is ON).  
+**Emergency switches:** shell + finer capability freezes (all default ON). See [Emergency kill switches](#emergency-kill-switches).  
 **Deploy / AWS pilot:** GitHub Actions **Deploy to kx-test** is the live AWS pilot (`api.test.kiorex.com`, `admin.test.kiorly.com`). `CONTROL_CENTER_ENABLED=true` is in `apps/api/env/kx-test.env.template`, product-stack runtime default, and staging/prod `env_vars`. P12 migrations apply on boot (`PRISMA_MIGRATE_ON_BOOT=true`).
 
 ## Roles
@@ -115,7 +115,30 @@ Not covered here (owned elsewhere): scoped JIT (market / workspace / org) and th
 
 Codified founder scenarios A–O: `apps/api/src/ops/control-center-ao.ts` + unit suite; ops Playwright `apps/ops/e2e/control-center-ao.spec.ts`. Workspace doc: `_docs/control-center/ACCEPTANCE_SCENARIOS_AO.md`.
 
-`CONTROL_CENTER_ENABLED=false` now **enforces** kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up.
+## Emergency kill switches
+
+All switches default **ON**. Unset / empty / `true` = enabled. Explicit `false` / `0` / `off` = emergency freeze.
+
+Helpers (extend, do not invent parallel infra):
+- Pure flags / payload: `apps/api/src/ops/control-center-enablement.ts`
+- Nest assert (`403 FEATURE_DISABLED`): `control-center-enablement-guard.ts`
+- Path / action classifiers + Scenario J: `control-center-ao.ts`
+- Enforcement call sites: `control-center-p12.service.ts` (admin writes, elevation grant, `assertFinancialMutationsAllowed`)
+
+`GET admin/internal/me` → `controlCenter` reports `enabled` / `shell` / `adminWrites` / `elevation` / `financialMutations` and `killSwitches`.
+
+| Switch | Env | Intended scope | What stays up |
+|---|---|---|---|
+| **Shell** | `CONTROL_CENTER_ENABLED` | Programme APIs under `admin/internal/control-center/*` (`403 FEATURE_DISABLED` via jwt kill-switch path) + hide CC shell nav in ops | `GET …/me`; patient bookings; standalone Business clinical ops; Gate D / live Pay; non-CC admin modules |
+| **Admin writes** | `CONTROL_CENTER_ADMIN_WRITES_ENABLED` | Mutating CC admin actions (support tickets create/patch, similar programme writers). Enforced in P12 via `assertControlCenterCapability('adminWrites')` | Reads / lists; shell nav; elevation revoke; commercial **simulate** |
+| **Privileged elevation** | `CONTROL_CENTER_ELEVATION_ENABLED` | New JIT / break-glass **grants** (`POST …/control-center/jit`). Enforced in P12 `grantJit` | JIT list + **revoke** (ending elevation must stay possible); shell |
+| **Financial mutations** | `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` | Live CC commercial/finance **writers** when shipped (`assertFinancialMutationsAllowed`) | `POST …/commercial-simulate` (SIMULATED only, no ledger write); Pay control-plane kill switches (separate); Business `/kiorly-plans` outside CC prefix |
+
+**Do not use shell OFF to freeze only money or only elevation** — prefer the finer switch so operators keep read/search/approvals visibility.  
+**Do not expect any of these to stop patient bookings or Clinic/Business clinical SoR** — those paths are intentionally outside the classifiers (Scenario J).  
+**Auth:** shell remains the only kill gate inside `jwt-auth.guard` (fail-closed auth / denial audit / PR #141 stay untouched). Finer switches are asserted in the enablement guard + P12 services.
+
+`CONTROL_CENTER_ENABLED=false` **enforces** the shell kill switch on `admin/internal/control-center/*` (`403 FEATURE_DISABLED`) and hides CC shell nav in ops; `GET …/me` stays up so the shell can show disabled.
 
 ### Real-API business acceptance (master prompt §38)
 

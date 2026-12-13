@@ -3,6 +3,7 @@ import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { internalRole } from '../auth/auth-public';
+import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { isControlCenterBreakGlass } from './control-center-migration';
 import {
   JIT_DECISION_WINDOW_MS, JIT_OPEN_STATUSES, JIT_STATUSES, type JitRequestContext,
@@ -72,6 +73,8 @@ export class ControlCenterJitService {
   }
 
   async request(u: AuthUser, body: Record<string, unknown>) {
+    // New elevation freezes here; revoke stays available when CONTROL_CENTER_ELEVATION_ENABLED=false.
+    assertControlCenterCapability('elevation');
     const granteeSub = String(body?.granteeSub ?? u.sub).trim();
     const who = requestDecision(u, granteeSub);
     if (!who.ok) throw forbidden(who.code, who.message);
@@ -145,6 +148,7 @@ export class ControlCenterJitService {
 
   /** The grantee turns an approval into a live, time-boxed elevation (route requires a fresh MFA step-up). */
   async activate(u: AuthUser, id: string) {
+    assertControlCenterCapability('elevation');
     const row = await this.load(id);
     if (u.sub !== row.granteeSub) throw forbidden('FORBIDDEN', 'Only the grantee activates an approved elevation');
     const now = new Date();
