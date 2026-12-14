@@ -2,6 +2,20 @@
 
 Status: **As-built** for infrastructure (E, 24 Nov 2026) and for templates, slugs, structured data, guard rules, audit and ops API (F, 24 Nov 2026; see the section "Package F" at the end). The Arabic and English copy (titles, FAQ) is PROPOSED and needs CMO review before launch. Decisions: ADR-043 (hybrid SSR, canonical convention) and ADR-044 (frame exception for the widget host only) are **Proposed**; every default below is `PROPOSED_DEFAULT`. Nothing is deployed.
 
+### CMS public consumer (WS5 / ENT-02 residual)
+
+**BUILT / FIXTURE_TESTED** (unit): `CmsPublishStaging` rows from Control Center publish are readable without admin auth for CDN / Test-host verification:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/public/cms/:surface/:type/:market/:slug?locale=en\|ar` | JSON payload (sanitized) |
+| GET | `/api/v1/public/cms/:surface/:type/:market/:slug/pair` | EN+AR pair (`complete` when both live) |
+| GET | `/api/v1/public/cms/:surface/:type/:market/:slug/html?locale=…` | Minimal HTML document (`dir=rtl` for AR) |
+
+Helpers: `apps/api/src/public-site/cms-public-consumer.ts`. Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02). Expired staging rows are omitted. No second CMS.
+
+**CLOSE-023 (patient SPA):** trust/legal info routes (`/privacy`, `/terms`, …) overlay published `shared/LEGAL` CMS bodies via `apps/web/src/info/useCmsInfoPage.ts` when staging exists; static `content.{en,ar}.json` remains the fallback.
+
 ## What it is
 Public pages (`/{ar|en}/{cc}/...`) are server-rendered by a **role of the existing Kiorex API image** (no Next.js, no new service). The authenticated patient SPA is unchanged and stays a SPA (its shell now carries `noindex`).
 

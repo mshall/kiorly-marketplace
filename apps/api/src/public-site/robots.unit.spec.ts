@@ -10,6 +10,7 @@ describe('robots.txt generation', () => {
     expect(t).toContain('Allow: /_p/');
     for (const p of ['/api/', '/auth/', '/account', '/appointments', '/checkout/', '/records', '/pharmacy', '/telemedicine', '/search', '/visit-status/']) expect(t).toContain(`Disallow: ${p}`);
     expect(t).toContain('Sitemap: https://kiorex.com/sitemap.xml');
+    expect(t).toContain('Sitemap: https://kiorex.com/sitemap-info.xml');
     expect(t).not.toMatch(/^Disallow: \/$/m);
     expect(buildAasaFree(t)).toBe(true);
   });

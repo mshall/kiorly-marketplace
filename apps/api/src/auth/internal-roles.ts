@@ -3,7 +3,10 @@
  * ONE table for the guard, the dashboards API, the console (apps/ops/src/lib/roleAccess.ts mirrors it) and the role-matrix test (test/internal-roles.int.spec.ts),
  * so they cannot drift: the test fails when the console table, the snapshot in Docs/INTERNAL_ROLES.md or the live route table disagree with this file.
  *
- *   brand         kiorex = marketplace back office host family; kiorly = Kiorly for Business back office host family
+ *   brand         Wire key for host-family / staff-directory rows (NX-CC-BRAND-KIORX-ALIAS):
+ *                 `kiorex` = Marketplace Control Center host family (legacy key — not the patient product brand);
+ *                 `kiorly` = Kiorly for Business host family.
+ *                 Prefer productScope for authorization. Prefer brandProductLabel() / normalizeBrandKey() for UI and query params.
  *   productScope  Control Center workspace: global | marketplace | business (authorization; host edition is presentation only)
  *   scoped        DENY BY DEFAULT: the token reaches only the routes listed in `allow` (the list REPLACES `@Roles` for it, like the Kiorly roles of ADR-062).
  *                 Broad roles (platform_owner, marketplace_super_admin, business_super_admin, legacy super_admin, ops_admin, finance, support, growth_admin) keep `@Roles` behaviour.
@@ -15,6 +18,33 @@
  * Control Center top roles (13 Dec 2026): marketplace_super_admin, business_super_admin, platform_owner (break-glass). Legacy `super_admin` is a compatibility alias of platform_owner.
  */
 export type Brand = 'kiorex' | 'kiorly';
+
+/**
+ * NX-CC-BRAND-KIORX-ALIAS (Control Center §37 naming closure).
+ * Owner: Control Center Workstream I. Consumers: dashboard ?brand=, HR staff directory brand column,
+ * ops ROLE_BRAND / edition hosts, Docs/INTERNAL_ROLES.md matrix.
+ * Removal: after staff-directory rows + Passport seeds + ops hosts migrate to productScope-only keys
+ * and no client still sends `brand=kiorex` (tracked in CONTROL_CENTER.md naming section).
+ */
+export const BRAND_WIRE_ALIASES = {
+  /** Canonical product labels → legacy wire Brand keys. */
+  marketplace: 'kiorex',
+  business: 'kiorly',
+} as const satisfies Record<string, Brand>;
+
+/** Map UI / query aliases (`marketplace`|`business`|legacy wire) onto the Brand wire key. */
+export function normalizeBrandKey(input: unknown): Brand | undefined {
+  if (typeof input !== 'string') return undefined;
+  const s = input.trim().toLowerCase();
+  if (s === 'kiorex' || s === 'marketplace' || s === BRAND_WIRE_ALIASES.marketplace) return 'kiorex';
+  if (s === 'kiorly' || s === 'business' || s === BRAND_WIRE_ALIASES.business) return 'kiorly';
+  return undefined;
+}
+
+/** Human product label for Control Center UI chips (never show legacy "kiorex" to operators). */
+export function brandProductLabel(brand: Brand): 'Marketplace' | 'Business' {
+  return brand === 'kiorly' ? 'Business' : 'Marketplace';
+}
 export type ProductScope = 'global' | 'marketplace' | 'business';
 export type Department = 'super' | 'operations' | 'marketing' | 'sales' | 'finance' | 'legal' | 'hr' | 'support' | 'growth';
 export const DASHBOARDS = ['operations', 'marketing', 'sales', 'finance', 'legal', 'hr', 'support', 'access-review'] as const;
@@ -39,8 +69,34 @@ const g = (path: string, pending = false): AllowRoute => ({ m: 'GET', path, ...(
 const p = (path: string, pending = false): AllowRoute => ({ m: 'POST', path, ...(pending ? { pending } : {}) });
 const patch = (path: string, pending = false): AllowRoute => ({ m: 'PATCH', path, ...(pending ? { pending } : {}) });
 
+/** ENT-03/04 Unified Reporting Center + Secure Export (domain ABAC in service; flag OFF by default). */
+const CC_REPORTING_READ: readonly AllowRoute[] = [
+  g('admin/internal/control-center/reporting/catalogue'),
+  g('admin/internal/control-center/reporting/run'),
+  g('admin/internal/control-center/reporting/saved'),
+  g('admin/internal/control-center/reporting/schedules'),
+  g('admin/internal/control-center/reporting/exports'),
+  g('admin/internal/control-center/reporting/exports/:id/download'),
+];
+const CC_REPORTING_WRITE: readonly AllowRoute[] = [
+  p('admin/internal/control-center/reporting/saved'),
+  p('admin/internal/control-center/reporting/schedules'),
+  p('admin/internal/control-center/reporting/exports'),
+  p('admin/internal/control-center/reporting/exports/:id/approve'),
+  p('admin/internal/control-center/reporting/exports/:id/revoke'),
+];
+
 /** Every internal role may read who it is and open the dashboards the service grants it. */
-const BASE: readonly AllowRoute[] = [g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key')];
+const BASE: readonly AllowRoute[] = [
+  g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
+  g('admin/internal/control-center/executive'), g('admin/internal/control-center/executive/export.csv'), g('admin/internal/control-center/markets'),
+  // Shared shell search: categories are role-gated inside the service (never returns PHI).
+  g('admin/internal/control-center/admin-search'),
+  // ENT-03/04 reporting reads (domain ABAC + export capability re-checked in the service; flag OFF by default).
+  ...CC_REPORTING_READ,
+];
+/** FIN-01 Business SaaS billing read contracts (registry + projections; per-org rows unavailable until product APIs). */
+const CC_BILLING_READ: readonly AllowRoute[] = [g('admin/internal/control-center/billing-subscriptions')];
 
 /** SEO settings (src/seo-settings, agreed with the SEO work on 3 Dec 2026): per-surface access is checked in that service (kiorex-marketplace: marketing; kiorly-site: kiorly_marketing; robots and redirects maker-checker). */
 const SEO_SETTINGS: readonly AllowRoute[] = [
@@ -57,10 +113,49 @@ const SEAL_VERIFY: readonly AllowRoute[] = [g('admin/audit-integrity/verify'), g
 const STAFF: readonly AllowRoute[] = [g('admin/internal/staff'), p('admin/internal/staff'), p('admin/internal/staff/:id/offboard'), p('admin/internal/staff/:id/reassign'), g('admin/internal/access-reviews'), p('admin/internal/access-reviews')];
 const CC_SUPPORT: readonly AllowRoute[] = [
   g('admin/internal/control-center/support-tickets'), p('admin/internal/control-center/support-tickets'),
-  patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
+  g('admin/internal/control-center/support-tickets/:id'), patch('admin/internal/control-center/support-tickets/:id'), g('admin/internal/control-center/markets'),
 ];
-const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT];
-const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify')];
+/** Unified Audit Center (scoped AuditLog search; redacted). */
+const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];
+/** Customer Success Center: support works tasks / escalations, sales reads the portfolio (organisation references only; capabilities re-checked in the service). */
+const CS_WORK: readonly AllowRoute[] = [
+  g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/adoption'), g('admin/internal/control-center/customer-success/tasks'),
+  p('admin/internal/control-center/customer-success/tasks'), patch('admin/internal/control-center/customer-success/tasks/:id'),
+];
+/** OPS-03 Renewal & Retention (under CS; flag CONTROL_CENTER_RENEWAL_RETENTION_ENABLED). */
+const CS_RENEWALS: readonly AllowRoute[] = [
+  g('admin/internal/control-center/customer-success/renewals/overview'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  p('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  patch('admin/internal/control-center/customer-success/renewals/notes/:id'),
+  p('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/follow-ups'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv'),
+];
+const CS_READ: readonly AllowRoute[] = [...CS_WORK.filter((r) => r.m === 'GET'), ...CS_RENEWALS.filter((r) => r.m === 'GET')];
+/** ENT-02 CMS publishing (content hub). Approve/publish/rollback stay on @Roles for supers + legal; scoped marketing gets draft/validate/preview/submit. */
+const CMS_READ: readonly AllowRoute[] = [
+  g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/documents'), g('admin/internal/control-center/cms/documents/:id'),
+  g('admin/internal/control-center/cms/documents/:id/history'), g('admin/internal/control-center/cms/documents/:id/compare'), g('admin/internal/control-center/cms/staging'),
+];
+const CMS_WRITE: readonly AllowRoute[] = [
+  ...CMS_READ,
+  p('admin/internal/control-center/cms/documents'), patch('admin/internal/control-center/cms/documents/:id'),
+  p('admin/internal/control-center/cms/documents/:id/validate'), p('admin/internal/control-center/cms/documents/:id/preview'),
+  p('admin/internal/control-center/cms/documents/:id/submit'), p('admin/internal/control-center/cms/documents/:id/schedule'),
+  p('admin/internal/control-center/cms/documents/:id/withdraw'),
+];
+const CMS_APPROVE: readonly AllowRoute[] = [
+  ...CMS_WRITE,
+  p('admin/internal/control-center/cms/documents/:id/approve'), p('admin/internal/control-center/cms/documents/:id/reject'),
+  p('admin/internal/control-center/cms/documents/:id/publish'), p('admin/internal/control-center/cms/documents/:id/verify'),
+  p('admin/internal/control-center/cms/documents/:id/rollback'),
+];
+/** Marketplace-only patient account admin — not on kiorly_support / Business LOOKUP (needs_product_api for Business). */
+const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT];
+const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify'), ...CC_AUDIT];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */
 const PLANS_PROPOSE: readonly AllowRoute[] = [
   g('admin/kiorly-plans'), p('admin/kiorly-plans/prices/preview'), g('admin/kiorly-plans/proposals'),
@@ -79,7 +174,7 @@ const MX_COMMISSION_DRAFT: readonly AllowRoute[] = [
 /** Identity Governance Center. The service limits each steward to its own domain; every approval also needs a fresh step-up on the route. */
 const IDENTITY_STEWARD: readonly AllowRoute[] = [
   p('identity/practitioners'), p('identity/facilities'), p('identity/organizations'), p('identity/branches'), p('identity/workforce'), p('identity/facilities/:id/operator'),
-  g('identity/records/:type/:id'), p('identity/records/:type/:id/status'), p('identity/resolve'),
+  g('identity/records/:type/:id'), p('identity/records/:type/:id/status'), p('identity/resolve'), g('identity/organizations/:id/overview'),
   p('identity/organizations/:id/units'), p('identity/units/:id/deactivate'), p('identity/disputes'), p('identity/disputes/:id/resolve'),
   p('identity/registrations'), p('identity/registrations/:id/revoke'), p('identity/mappings'), p('identity/mappings/:id/status'),
   g('identity/governance/queues'), p('identity/governance/duplicates/scan'), g('identity/governance/duplicates'), p('identity/governance/duplicates/:id/dismiss'),
@@ -87,6 +182,13 @@ const IDENTITY_STEWARD: readonly AllowRoute[] = [
   g('identity/governance/proposals/:id'), p('identity/governance/proposals/:id/approve'), p('identity/governance/proposals/:id/reject'),
   p('identity/migration/dry-runs'), g('identity/migration/runs'), g('identity/migration/runs/:id/summary'), g('identity/migration/runs/:id'),
   p('identity/migration/runs/:id/proposals'), p('identity/migration/proposals/:id/approve'),
+];
+
+/** IDP-05 Identity Provider Management Center — only identity_provider_steward (not org/workforce stewards). Product supers do not inherit. */
+const IDP_PROVIDER_OPS: readonly AllowRoute[] = [
+  g('admin/internal/control-center/identity-providers'), g('admin/internal/control-center/identity-providers/summary'),
+  g('admin/internal/control-center/identity-providers/capabilities'), g('admin/internal/control-center/identity-providers/lifecycle'),
+  g('admin/internal/control-center/identity-providers/audit'), p('admin/internal/control-center/identity-providers/lifecycle/transition'),
 ];
 
 const ALL_DASHBOARDS = DASHBOARDS;
@@ -103,24 +205,24 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'finance', brand: 'kiorex', productScope: 'global', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
   { role: 'support', brand: 'kiorex', productScope: 'marketplace', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
   { role: 'growth_admin', brand: 'kiorex', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
-  { role: 'marketing', brand: 'kiorex', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT] },
+  { role: 'marketing', brand: 'kiorex', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT, ...CMS_WRITE, ...CC_REPORTING_WRITE] },
   /** Delegated publisher for plan prices (maker-checker): may approve/reject proposals; never edits site content alone. */
-  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH] },
+  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ] },
   { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
-  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS] },
+  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE] },
   { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS] },
   { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
   { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
-  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
-  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE] },
-  { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE] },
-  { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ] },
-  { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy')] },
-  { role: 'kiorly_legal', brand: 'kiorly', productScope: 'business', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS] },
+  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE] },
+  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ] },
+  { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE, ...CMS_WRITE] },
+  { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, ...CS_READ] },
+  { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy'), ...CC_BILLING_READ, ...CC_REPORTING_WRITE] },
+  { role: 'kiorly_legal', brand: 'kiorly', productScope: 'business', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE] },
   { role: 'kiorly_hr', brand: 'kiorly', productScope: 'business', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP] },
+  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP, ...CS_WORK, ...CS_RENEWALS.filter((r) => r.m === 'GET' || r.path.includes('/follow-ups'))] },
 ];
 // Marketplace support reaches the masked lookup through @Roles on the route (support is not scoped).
 
@@ -158,19 +260,39 @@ export const scopesOf = (roles: readonly string[]): ProductScope[] => {
 };
 export const isPlatformOwner = (roles: readonly string[]): boolean => roles.some((r) => PLATFORM_OWNER_ROLES.includes(r));
 /**
+ * Temporary cross-workspace bypass for legacy OpsOnly seats (migration gate).
+ * Owner: platform Control Center. Retire when Passport seat migration maps these to scoped roles.
+ * Kill with CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false (then only productScope applies).
+ */
+export const LEGACY_BROAD_WORKSPACE_ROLES = ['ops_admin', 'finance', 'support', 'growth_admin'] as const;
+export const LEGACY_BROAD_WORKSPACE_EXCEPTION = {
+  id: 'NX-CC-LEGACY-BROAD-WORKSPACE',
+  roles: LEGACY_BROAD_WORKSPACE_ROLES,
+  owner: 'platform-control-center',
+  reason: 'OpsOnly catalogue historically spanned Global+Marketplace+Business; keep until seat migration',
+  retireWhen: 'Passport CC holders migrated off broad roles; migration dry-run applied',
+  envKill: 'CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false',
+} as const;
+
+export function legacyBroadWorkspaceEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const v = (env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE ?? 'true').trim().toLowerCase();
+  return !(v === 'false' || v === '0' || v === 'off' || v === 'no');
+}
+
+/**
  * Workspace access:
  * - platform_owner / legacy super_admin → all workspaces (break-glass).
  * - marketplace_super_admin / business_super_admin alone → hard product isolation.
- * - Legacy broad department roles (ops_admin, finance, support, growth_admin) → all workspaces during
- *   Control Center migration: their OpsOnly catalogue historically spanned Global + Marketplace + Business.
- *   SPA nav still filters by canOpen; API @Roles remain authoritative. Tighten when accounts migrate off ops_admin.
+ * - Legacy broad department roles → all workspaces only while LEGACY_BROAD_WORKSPACE_EXCEPTION is enabled.
  */
-export function canAccessWorkspace(roles: readonly string[], workspace: ProductScope): boolean {
+export function canAccessWorkspace(
+  roles: readonly string[],
+  workspace: ProductScope,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   if (isPlatformOwner(roles)) return true;
-  const legacyBroad = roles.some(
-    (r) => r === 'ops_admin' || r === 'finance' || r === 'support' || r === 'growth_admin',
-  );
-  if (legacyBroad) return true;
+  const legacyBroad = roles.some((r) => (LEGACY_BROAD_WORKSPACE_ROLES as readonly string[]).includes(r));
+  if (legacyBroad && legacyBroadWorkspaceEnabled(env)) return true;
   return scopesOf(roles).includes(workspace);
 }
 
@@ -197,8 +319,9 @@ export function rolesSatisfyNeed(roles: readonly string[], need: readonly string
   // (not on Global-tagged governance routes such as flags / Pay control plane).
   if (need.includes('super_admin')) {
     if (isPlatformOwner(roles)) return true;
-    if (roles.includes('marketplace_super_admin') && (!workspace || workspace === 'marketplace')) return true;
-    if (roles.includes('business_super_admin') && (!workspace || workspace === 'business')) return true;
+    // Product supers only when workspace is known and matches — undefined workspace must not expand privilege.
+    if (roles.includes('marketplace_super_admin') && workspace === 'marketplace') return true;
+    if (roles.includes('business_super_admin') && workspace === 'business') return true;
   }
   if (need.includes('ops_admin')) {
     if (roles.includes('marketplace_super_admin') || roles.includes('business_super_admin') || isPlatformOwner(roles)) return true;

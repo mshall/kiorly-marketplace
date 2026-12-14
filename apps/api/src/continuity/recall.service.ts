@@ -85,6 +85,23 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     return { id: row.id };
   }
 
+  /**
+   * Contracts 1.87.0 `RecallInstructionIssued` from the Clinic: the clinician approval the recall needs. The Clinic's opaque patient reference is resolved through the
+   * identity link this Clinic already has (never by phone or name); an unlinked patient is acknowledged and ignored. Idempotent on the approval reference.
+   */
+  async onRecallInstruction(env: { data?: Record<string, unknown> }): Promise<'APPLIED' | 'IGNORED'> {
+    const d = env.data ?? {};
+    const clinicId = typeof d.clinicId === 'string' ? d.clinicId : '';
+    const patientRef = typeof d.patientRef === 'string' ? d.patientRef : '';
+    if (!clinicId || !patientRef || typeof d.approvalRef !== 'string' || typeof d.kind !== 'string' || typeof d.dueAt !== 'string') return 'IGNORED';
+    // a malformed instruction can never succeed on a retry: acknowledge and ignore instead of failing the webhook
+    if (!['FOLLOW_UP', 'REPEAT_CARE', 'VACCINATION'].includes(d.kind) || !/^[A-Za-z0-9:_-]{6,80}$/.test(d.approvalRef) || Number.isNaN(new Date(d.dueAt).getTime())) return 'IGNORED';
+    const link = await this.prisma.kiorlyPatientLink.findFirst({ where: { clinicId, kiorlyPatientId: patientRef, status: 'LINKED' }, select: { sub: true, dependantId: true } });
+    if (!link) return 'IGNORED';
+    await this.instruct('webhook:clinic', { sub: link.sub, ...(link.dependantId ? { dependantId: link.dependantId } : {}), kind: d.kind, dueAt: d.dueAt, approvalRef: d.approvalRef });
+    return 'APPLIED';
+  }
+
   // ───────────── the run ─────────────
 
   /** Opens items from the records Kiorly holds: sent follow-ups nobody booked, and visits the patient missed. */

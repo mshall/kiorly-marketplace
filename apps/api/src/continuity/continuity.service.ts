@@ -217,6 +217,33 @@ export class ContinuityService implements OnModuleInit {
     return { purpose: s.purpose, expiresAt: s.expiresAt.toISOString(), items };
   }
 
+  /**
+   * Partner read (Depth Master 06.05): a provider organisation that was named as the recipient of a share reads exactly the named records while the share is
+   * active. `orgRefs` are the organisations the signed request authenticated as (never a value in the body or the path). Revoked, expired, another organisation's
+   * or unknown is one uniform 404; the owner's access history records the real reason and the organisation.
+   */
+  async partnerShares(orgRefs: string[], now = new Date()) {
+    await this.on();
+    const rows = await this.prisma.recordShareGrant.findMany({ where: { recipientKind: 'ORGANISATION', recipientRef: { in: orgRefs }, revokedAt: null, expiresAt: { gt: now } }, orderBy: { createdAt: 'desc' }, take: 100 });
+    return rows.map((s) => ({ id: s.id, purpose: s.purpose, records: s.recordIds.length, expiresAt: s.expiresAt.toISOString() }));
+  }
+
+  async partnerViewShared(orgRefs: string[], actorOrg: string, shareId: string, now = new Date()) {
+    await this.on();
+    const s = await this.prisma.recordShareGrant.findUnique({ where: { id: shareId } });
+    const mine = !!s && s.recipientKind === 'ORGANISATION' && orgRefs.includes(s.recipientRef);
+    if (!s || !mine || s.revokedAt || s.expiresAt <= now) {
+      if (s && mine) await this.access({ ownerSub: s.ownerSub, person: s.person, actorSub: `org:${actorOrg}`, actorRole: 'SHARE_RECIPIENT', action: 'VIEW_TIMELINE', outcome: 'DENIED', code: s.revokedAt ? 'SHARE_REVOKED' : 'SHARE_EXPIRED', grantId: s.id });
+      throw notFound('SHARE_NOT_FOUND', 'This share is not available');
+    }
+    const dep = s.person.startsWith('dep:') ? s.person.slice(4) : null;
+    const raw = await this.gather(s.ownerSub, dep);
+    const groups = new Set(raw.filter((r) => s.recordIds.includes(r.id)).map((r) => `${r.category}|${r.groupKey}`));
+    const items = buildTimeline(raw.filter((r) => groups.has(`${r.category}|${r.groupKey}`)), { person: s.person });
+    await this.access({ ownerSub: s.ownerSub, person: s.person, actorSub: `org:${actorOrg}`, actorRole: 'SHARE_RECIPIENT', action: 'VIEW_TIMELINE', outcome: 'ALLOWED', grantId: s.id });
+    return { purpose: s.purpose, expiresAt: s.expiresAt.toISOString(), items };
+  }
+
   /** The patient's own access history: who looked, in which role, allowed or refused. No names, no content. */
   async accessHistory(actorSub: string, i: ActingInput) {
     await this.on();

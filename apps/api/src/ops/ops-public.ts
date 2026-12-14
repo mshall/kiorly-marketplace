@@ -1,0 +1,115 @@
+export {
+  allowedMarketsForRoles,
+  assertMarketAllowed,
+  conflictingMarketHeaders,
+  deploymentSupportedMarkets,
+  shouldEnforceCountryScope,
+} from './control-center-p12';
+export {
+  RESOURCE_PRODUCT,
+  SCOPE_NONE,
+  assertRowMarketInScope,
+  filterRowsByMarkets,
+  marketScopeWhere,
+  resolveResourceMarkets,
+  resourceFamilyAllowedByRoles,
+  resourceScopeFor,
+  resourceScopeTuplesFor,
+  allowedMarketsForPrincipal,
+  providerScopeWhere,
+  PROVIDER_SCOPE_FIELDS,
+} from './control-center-resource-scope';
+export type { ResourceFamily, ResourceProductScope, ResourceScope, ResourceTupleScope } from './control-center-resource-scope';
+export {
+  CONTROL_CENTER_EXPORT_TTL_HOURS,
+  CONTROL_CENTER_EXPORT_TTL_MS,
+  buildExportAuditMetadata,
+  clearExportArtifactsForTests,
+  exportExpiresAt,
+  exportSizeClass,
+  getExportArtifact,
+  isExportExpired,
+  issueExportDownloadToken,
+  newExportId,
+  putExportArtifact,
+  revokeExportArtifact,
+  revokeExportArtifactsForActor,
+  verifyExportDownloadToken,
+} from './control-center-export-ttl';
+export type {
+  ExportArtifact,
+  ExportAuditMetadata,
+  ExportDownloadOutcome,
+  ExportSizeClass,
+  ExportTokenCheck,
+  SignedExportClaims,
+} from './control-center-export-ttl';
+export {
+  CONTROL_CENTER_EXPORT_STORAGE_PREFIX,
+  durableExportStorageEnabled,
+  exportArtifactStorageKey,
+} from './control-center-export-durable';
+export type { DurableExportMeta } from './control-center-export-durable';
+export {
+  SUPPORT_SLA_DUE_MS,
+  normalizeSupportPriority,
+  supportAgeBucket,
+  supportDueAt,
+  supportSlaSummary,
+} from './control-center-support-sla';
+export type { SupportAgeBucket, SupportPriority } from './control-center-support-sla';
+export {
+  REPORTING_ENABLE_ENV,
+  REPORT_DOMAINS,
+  REPORT_DOMAIN_CATALOGUE,
+  catalogueForPrincipal,
+  revalidateReportAuth,
+  reportingDenial,
+  reportingEnabled,
+  shouldDiscloseScheduled,
+} from './control-center-reporting';
+export type { ReportDomain, ReportDomainDef } from './control-center-reporting';
+export {
+  CONTROL_CENTER_EXPORT_RETENTION_HOURS,
+  authorizeExportDownload,
+  csvCell,
+  planExportRequest,
+  planRevokeExport,
+  sealGeneratedExport,
+  toCsv,
+} from './control-center-secure-export';
+export { controlCenterEnabled } from './control-center-enablement';
+export { assertControlCenterCapability } from './control-center-enablement-guard';
+export { isControlCenterKillSwitchPath } from './control-center-ao';
+export { jitActiveGrantQuery, resolveActiveJitRoles } from './control-center-jit';
+
+/**
+ * Assignment-scoped evaluators (P0 §7.1–7.2). Authority lives in auth; ops re-exports for
+ * services that already depend on ops-public. Prefer product/vertical-bound market helpers.
+ */
+export {
+  allowedMarketsForAssignments,
+  assignmentAllows,
+  assignmentFromJitScope,
+  evaluateAssignmentAccess,
+  marketsForProductVertical,
+  resolveRoleAssignments,
+} from '../auth/auth-public';
+export type { RoleAssignment, AssignmentEvalContext } from '../auth/auth-public';
+
+import { allowedMarketsForAssignments as assignmentMarkets } from '../auth/assignments-public';
+import type { RoleAssignment } from '../auth/assignments-public';
+import { deploymentSupportedMarkets } from './control-center-p12';
+
+/** Env-aware wrapper: intersects assignment markets with CONTROL_CENTER_MARKETS. */
+export function allowedMarketsForAssignmentsEnv(
+  assignments: readonly RoleAssignment[],
+  opts: { product?: string; vertical?: string | null; env?: NodeJS.ProcessEnv; now?: Date } = {},
+): string[] {
+  return assignmentMarkets(assignments, {
+    product: opts.product,
+    vertical: opts.vertical,
+    deploymentMarkets: deploymentSupportedMarkets(opts.env),
+    now: opts.now,
+  });
+}

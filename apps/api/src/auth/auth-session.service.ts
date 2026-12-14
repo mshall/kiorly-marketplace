@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  PrivilegedSessionPolicy,
+  SessionLiveness,
+  privilegedSessionLiveness,
+  privilegedSessionPolicy,
+} from './privileged-access';
 
 @Injectable()
 export class AuthSessionService {
@@ -9,6 +15,29 @@ export class AuthSessionService {
   async isRevoked(sid: string): Promise<boolean> {
     const s = await this.prisma.authSession.findUnique({ where: { sid }, select: { revokedAt: true } });
     return !!s?.revokedAt;
+  }
+
+  /**
+   * SEC-05: privileged session idle / max-age (synthetic-path ready). Callers gate with
+   * `privilegedSessionPolicy().enforced` — default off until Cognito holder UAT (BLOCKED_FOUNDER).
+   */
+  async privilegedLiveness(
+    sid: string,
+    policy: PrivilegedSessionPolicy = privilegedSessionPolicy(),
+    now: Date = new Date(),
+  ): Promise<SessionLiveness> {
+    const s = await this.prisma.authSession.findUnique({
+      where: { sid },
+      select: { revokedAt: true, lastSeenAt: true, createdAt: true },
+    });
+    if (!s) return 'missing';
+    return privilegedSessionLiveness({
+      revokedAt: s.revokedAt,
+      lastSeenAt: s.lastSeenAt,
+      createdAt: s.createdAt,
+      now,
+      policy,
+    });
   }
 
   async touch(sub: string, sid: string, meta: { clientId?: string; device?: string; ip?: string }) {

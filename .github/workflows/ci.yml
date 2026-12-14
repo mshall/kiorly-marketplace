@@ -3,8 +3,48 @@ on:
   push: { branches: [main] }
   pull_request:
 
+# One active CI run per PR (or per main tip). Newer pushes cancel superseded
+# queued/in-progress runs so tip CI is not starved behind depth/* / closed-PR leftovers.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Cheap single-runner gate: abandoned / superseded CI must not occupy api-integration
+  # shards (or Deploy). Old queued main SHAs and closed-PR runs fail here in seconds;
+  # concurrency alone cannot cancel runs created before the concurrency key existed.
+  gate:
+    name: abandon superseded CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail fast if this run is not tip of main (or PR is closed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            state="$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}" --jq .state)"
+            if [ "$state" != "open" ]; then
+              echo "::error::PR #${{ github.event.pull_request.number }} is $state — abandoning superseded CI"
+              exit 1
+            fi
+            echo "PR #${{ github.event.pull_request.number }} is open — continue"
+            exit 0
+          fi
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
+            if [ "${{ github.sha }}" != "$tip" ]; then
+              echo "::error::SHA ${{ github.sha }} superseded by tip $tip — abandoning (R-15/R-16 queue drain)"
+              exit 1
+            fi
+            echo "SHA ${{ github.sha }} is tip of main — continue"
+            exit 0
+          fi
+          echo "Ref ${{ github.ref }} — no supersede check"
+
   secrets:
+    needs: [gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -13,6 +53,7 @@ jobs:
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
 
   api:
+    needs: [gate]
     runs-on: ubuntu-latest
     # The full integration suite runs in `api-integration` (sharded); this job is static checks, unit, contract, flag-OFF and OpenAPI.
     timeout-minutes: 45
@@ -60,6 +101,7 @@ jobs:
   # Every integration suite, split over four runners with one Postgres each (the harness empties the database before each suite, so suites do not depend
   # on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit with every test passing.
   api-integration:
+    needs: [gate]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
@@ -92,6 +134,7 @@ jobs:
         working-directory: kiorex-platform
 
   workspaces:
+    needs: [gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -105,6 +148,7 @@ jobs:
 
   # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
   mobile:
+    needs: [gate]
     name: patient mobile app (typecheck, jest, test users)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -125,6 +169,7 @@ jobs:
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # Security and edge-case specs on their own (fast feedback; they also run inside `api` above). Pentest 2026-11 KX-PT-* regressions and the EDGE 2026-11 sweep live here.
   security-edge:
+    needs: [gate]
     name: security + edge-case specs
     runs-on: ubuntu-latest
     services:
@@ -157,6 +202,7 @@ jobs:
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # Browser apps: unit tests, production builds, size budgets and the production-bundle hygiene check (no dev-only feature, no localhost) for web, ops, widget and the public SSR site.
   web-apps:
+    needs: [gate]
     name: web, ops, widget, public site (unit, build, budgets, bundle hygiene)
     runs-on: ubuntu-latest
     steps:
@@ -189,8 +235,10 @@ jobs:
   # Hermetic Playwright suites: deep-link fallback pages (own tiny server) and the embeddable booking widget (own API on :4393 with a stand-in Passport, own database).
   # The widget against the REAL Passport popup needs the whole local stack and is run by e2e/scripts/widget-real.sh (workspace e2e job).
   playwright-hermetic:
+    needs: [gate]
     name: deep links + widget (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) can 403 on Playwright --with-deps Microsoft apt feeds; pin 24.04 until upstream is stable.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -234,6 +282,7 @@ jobs:
   # (performance >= 90, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
   # miss here is a signal to look, the real-user p75 (CrUX / RUM) is the target that counts after launch.
   site-audit:
+    needs: [gate]
     name: SEO audit + Lighthouse (public site)
     runs-on: ubuntu-latest
     services:

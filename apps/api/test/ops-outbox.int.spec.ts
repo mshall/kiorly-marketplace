@@ -1,5 +1,6 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { OutboxService, backoffMs, OUTBOX_MAX_ATTEMPTS } from '../src/outbox/outbox-public';
+import { stepUp } from './pay-orchestration-fixtures';
 
 describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {
   let c: TestCtx;
@@ -73,7 +74,9 @@ describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {
     await c.http().get('/api/v1/admin/circuits').set(ops).expect(200);
     await c.http().get('/api/v1/admin/bookings').set(auth).expect(403);
     await c.http().get('/api/v1/admin/bookings').expect(401);
-    await c.http().post('/api/v1/admin/payouts/run').set(ops).expect(200);
+    // @StepUp on payouts/run (KA-10) — mint a fresh MFA session for the mutating call
+    const opsMfa = await stepUp(c, 'ops_1', ['ops_admin']);
+    await c.http().post('/api/v1/admin/payouts/run').set(opsMfa).expect(200);
     await c.http().post('/api/v1/admin/reconciliation/psp/run').set(ops).expect(200);
     await c.http().post('/api/v1/admin/reconciliation/bookings/run').set(ops).expect(200);
     expect((await c.http().get('/api/v1/admin/reconciliation/runs').set(ops)).body.length).toBe(2);

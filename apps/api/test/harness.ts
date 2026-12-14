@@ -11,6 +11,8 @@ import { KiorlyClient } from '../src/kiorly/kiorly-public';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
+import { FakePassportMaprReader } from './fake-passport-mapr-reader';
+import { PASSPORT_MAPR_READER } from '../src/ops/control-center-seat-assignment-passport';
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
@@ -29,6 +31,7 @@ export const KIORLY_WEBHOOK_SECRET = 'kx_dev_webhook_secret';
 
 export interface TestCtx {
   app: INestApplication; prisma: PrismaService; flags: FlagsService; kiorly: FakeKiorly;
+  passportMapr: FakePassportMaprReader;
   http: () => ReturnType<typeof request>;
   token(o?: { sub?: string; roles?: string[]; sid?: string; phone?: string; name?: string; aud?: string; iss?: string; email?: string; emailVerified?: boolean; claims?: Record<string, unknown> }): Promise<string>;
   logoutToken(o: { sub?: string; sid?: string; event?: string }): Promise<string>;
@@ -99,7 +102,13 @@ export async function createCtx(opts: { devMarketGate?: boolean } = {}): Promise
   const kiorly = await new FakeKiorly().start();
   const { privateKey, jwk } = await getKeys();
   const verifier = new JoseTokenVerifier(createLocalJWKSet({ keys: [jwk] }) as any);
-  const mod = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(TOKEN_VERIFIER).useValue(verifier).compile();
+  const passportMapr = new FakePassportMaprReader();
+  const mod = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(TOKEN_VERIFIER)
+    .useValue(verifier)
+    .overrideProvider(PASSPORT_MAPR_READER)
+    .useValue(passportMapr)
+    .compile();
   const app = mod.createNestApplication({ rawBody: true, logger: process.env.KX_TEST_LOGGER ? ['error'] : false }); // KX_TEST_LOGGER=1 prints the stack of every 500 (the HTTP filter logs it at error level)
   setupApp(app);
   await app.init();
@@ -107,8 +116,9 @@ export async function createCtx(opts: { devMarketGate?: boolean } = {}): Promise
   const flags = app.get(FlagsService);
   const sign = async (claims: Record<string, unknown>, o: { aud?: string; iss?: string; sub?: string }) =>
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer(o.iss ?? 'http://localhost:4400').setAudience(o.aud ?? 'kiorex-api').setSubject(o.sub ?? 'sub_x').setIssuedAt().setExpirationTime('15m').sign(privateKey);
+  process.env.KX_ENV ??= 'test';
   const ctx: TestCtx = {
-    app, prisma, flags, kiorly,
+    app, prisma, flags, kiorly, passportMapr,
     http: () => request(app.getHttpServer()),
     token: (o = {}) => sign({ kx_roles: o.roles ?? ['patient'], phone_number: o.phone ?? '+201000000001', name: o.name ?? 'Amira Samy', locale: 'ar', ...(o.sid ? { sid: o.sid } : {}), ...(o.email ? { email: o.email, email_verified: o.emailVerified === true } : {}), ...(o.roles?.includes('super_admin') && !o.claims?.acr && !o.claims?.noStepUp ? { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {}), ...(o.claims ?? {}) }, { aud: o.aud, iss: o.iss, sub: o.sub ?? 'sub_amira' }),
     logoutToken: (o) => sign({ events: { 'http://schemas.openid.net/event/backchannel-logout': {} }, ...(o.event ? { event: o.event } : {}), ...(o.sid ? { sid: o.sid } : {}) }, { aud: 'kiorex-api', sub: o.sub }),
@@ -121,6 +131,7 @@ export async function createCtx(opts: { devMarketGate?: boolean } = {}): Promise
     get: (c) => app.get(c as any),
     reset: async () => {
       kiorly.reset();
+      passportMapr.clear();
       app.get(KiorlyClient).resetCircuit();
       // Pool exhaustion under the full CI suite: first queries after a slow previous test can hit
       // "timeout exceeded when trying to connect" — retry before treating it as a hard failure.

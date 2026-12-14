@@ -1,0 +1,10 @@
+export const LEGAL_UNAPPROVED: string[];
+export const LANGS: string[];
+export function esc(s: string): string;
+export function clamp(s: string, n: number): string;
+export function titleOf(page: string, lang: string): string;
+export function soonSlugs(): string[];
+export function pageSlugs(): string[];
+export function indexable(slug: string, soon?: string[]): boolean;
+export function infoShell(html: string, o: { lang: string; slug: string; copy: { title: string; lead: string; points?: { t: string; b: string }[]; steps?: string[]; note?: string }; origin: string; index: boolean }): string;
+export function sitemapInfo(origin: string, slugs: string[]): string;

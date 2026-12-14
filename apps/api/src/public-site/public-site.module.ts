@@ -18,6 +18,8 @@ import { SiteMounter, SiteRoleGuard } from './site-mounter';
 import { SitemapController } from './sitemap.controller';
 import { SitemapService } from './sitemap.service';
 import { BundleRenderer, SiteRenderer } from './ssr-renderer';
+import { CmsPublicController } from './cms-public.controller';
+import { CmsPublicService } from './cms-public.service';
 
 /**
  * Public SEO site role (GRW-P1-E, ADR-043): hybrid SSR for public routes only, a role of the existing Kiorex API image (SITE_ROLE=all|api|site).
@@ -26,14 +28,14 @@ import { BundleRenderer, SiteRenderer } from './ssr-renderer';
  */
 @Global() // the SEO automation reaches the site through the SEO_SITE token only (GRW-P3-F), so it needs no import of this module
 @Module({
-  controllers: [SeoOpsController],
+  controllers: [SeoOpsController, CmsPublicController],
   providers: [
     SeoConfigService, PrismaSlugStore, RedirectsService, SiteIndexService, SiteDataService, SitemapService, PageSnapshotService, SeoSiteAdapter, { provide: SEO_SITE, useExisting: SeoSiteAdapter }, CdnPurger, PublicSiteCache,
     { provide: SiteRenderer, useClass: BundleRenderer },
     SlugService, SlugBootstrapService, SlugBootstrapJob, SeoPagesService, SearchEngineService, SitemapSubmitJob,
-    RenderController, RobotsController, SitemapController, SiteMounter,
+    RenderController, RobotsController, SitemapController, SiteMounter, CmsPublicService,
     { provide: APP_GUARD, useClass: SiteRoleGuard },
   ],
-  exports: [PublicSiteCache, SEO_SITE],
+  exports: [PublicSiteCache, SEO_SITE, CmsPublicService],
 })
 export class PublicSiteModule {}

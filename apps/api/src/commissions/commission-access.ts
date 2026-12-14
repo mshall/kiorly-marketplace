@@ -8,7 +8,7 @@
  */
 export const COMMISSION_CAPABILITIES = [
   'read', 'export', 'operate', 'proposeConfig', 'approveConfig', 'chooseProvider', 'proposeRate', 'approveRate',
-  'readMarketplace', 'proposeMarketplace', 'approveMarketplace',
+  'readMarketplace', 'proposeMarketplace', 'approveMarketplace', 'readGovernance',
 ] as const;
 export type CommissionCapability = (typeof COMMISSION_CAPABILITIES)[number];
 export const COMMISSION_ACCESS: Record<CommissionCapability, readonly string[]> = {
@@ -27,6 +27,11 @@ export const COMMISSION_ACCESS: Record<CommissionCapability, readonly string[]> 
   proposeMarketplace: ['super_admin', 'ops_admin', 'marketing', 'growth_admin'],
   /** Publish PENDING → ACTIVE: super_admin only, different person from proposer. */
   approveMarketplace: ['super_admin'],
+  /**
+   * Read of the platform commission governance (COM-3 policy per market, COM-2 rates): both product supers read it, writes stay super_admin maker-checker.
+   * Product supers are listed by name because these routes are SHARED (not workspace-bound), where `super_admin` does not stand in for them.
+   */
+  readGovernance: ['super_admin', 'finance', 'marketplace_super_admin', 'business_super_admin'],
 };
 export const commissionRolesFor = (cap: CommissionCapability): string[] => [...COMMISSION_ACCESS[cap]];
 export const canCommission = (roles: readonly string[], cap: CommissionCapability): boolean => roles.some((r) => COMMISSION_ACCESS[cap].includes(r));

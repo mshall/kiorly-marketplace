@@ -1,0 +1,501 @@
+/**
+ * CLOSE-017 / CLOSE-020 — schema validation + cross-vertical assembly for signed product partner reads.
+ *
+ * Pure (no Nest, no I/O, no clock reads). Products own their billing and workflow SoT; Marketplace only
+ * validates what they return and assembles it. An unreachable / unconfigured / invalid product is
+ * UNAVAILABLE — never a zero. Org-count × catalogue is never accepted as contracted MRR here.
+ */
+import type {
+  BillingAuthority,
+  BillingInterval,
+  BillingRevenueKind,
+  BillingSourceFreshness,
+  BillingSubscriptionProjection,
+  BillingSubscriptionStatus,
+  BillingVertical,
+} from './billing-read-contracts';
+
+export const PARTNER_READ_KINDS = ['clinic', 'pharmacy', 'lab', 'dental', 'radiology'] as const;
+export type PartnerReadKind = (typeof PARTNER_READ_KINDS)[number];
+
+/** Verticals each product door may report. Nursing is a Clinic edition (served by the Clinic door). */
+export const VERTICALS_OF_KIND: Record<PartnerReadKind, readonly BillingVertical[]> = {
+  clinic: ['CLINIC', 'NURSING'],
+  pharmacy: ['PHARMACY'],
+  lab: ['LAB'],
+  dental: ['DENTAL'],
+  radiology: ['RADIOLOGY'],
+};
+
+export const BILLING_SUBSCRIPTIONS_PATH = '/marketplace/v1/billing-subscriptions';
+export const ADOPTION_SIGNALS_PATH = '/marketplace/v1/adoption-signals';
+
+export type PartnerReadFailure =
+  | 'NOT_CONFIGURED'
+  | 'CIRCUIT_OPEN'
+  | 'TIMEOUT'
+  | 'NETWORK'
+  | 'HTTP_5XX'
+  | 'REJECTED_4XX'
+  | 'INVALID_SCHEMA';
+
+const STATUSES: readonly BillingSubscriptionStatus[] = [
+  'ACTIVE', 'TRIALING', 'PAST_DUE', 'GRACE', 'READ_ONLY', 'CANCELLED', 'SUSPENDED', 'UNKNOWN', 'UNAVAILABLE',
+];
+const REVENUE_KINDS: readonly BillingRevenueKind[] = [
+  'contracted_estimated', 'contracted_authoritative', 'recognized', 'cash', 'unavailable',
+];
+const AUTHORITIES: readonly BillingAuthority[] = ['authoritative', 'estimated', 'measured', 'unavailable'];
+const FRESHNESS: readonly BillingSourceFreshness[] = ['request_time', 'cached_stale_ok', 'eventual', 'unknown', 'unavailable'];
+const INTERVALS: readonly BillingInterval[] = ['MONTHLY', 'ANNUAL', 'UNKNOWN'];
+
+/** Statuses that count as paying (Clinic PA-05 vocabulary shared by every product projection). */
+export const PAID_STATUSES: readonly BillingSubscriptionStatus[] = ['ACTIVE', 'PAST_DUE', 'GRACE', 'READ_ONLY'];
+
+const MAX_ROWS = 20_000;
+const MAX_MINOR = 1_000_000_000_000;
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const nullableStr = (v: unknown, max = 200): v is string | null => v === null || (typeof v === 'string' && v.length <= max);
+const nullableIso = (v: unknown): v is string | null => v === null || (typeof v === 'string' && Number.isFinite(Date.parse(v)));
+const nullableCurrency = (v: unknown): v is string | null => v === null || (typeof v === 'string' && /^[A-Z]{3}$/.test(v));
+const nullableMinor = (v: unknown): v is number | null =>
+  v === null || (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_MINOR);
+const oneOf = <T extends string>(v: unknown, allowed: readonly T[]): v is T => typeof v === 'string' && (allowed as readonly string[]).includes(v);
+
+/** Validate one projection row; returns null when any field breaks the v1 contract. */
+export function validateSubscriptionRow(
+  raw: unknown,
+  allowedVerticals: readonly BillingVertical[],
+): BillingSubscriptionProjection | null {
+  if (!isObj(raw)) return null;
+  const r = raw;
+  if (r.schema !== 'kiorly.billing-subscription-projection.v1') return null;
+  if (!oneOf(r.vertical, allowedVerticals)) return null;
+  if (!oneOf(r.subscriptionStatus, STATUSES)) return null;
+  if (!oneOf(r.revenueKind, REVENUE_KINDS) || !oneOf(r.authority, AUTHORITIES)) return null;
+  if (!oneOf(r.sourceFreshness, FRESHNESS) || !oneOf(r.billingInterval, INTERVALS)) return null;
+  if (!nullableStr(r.canonicalOrgId) || !nullableStr(r.subscriptionId)) return null;
+  if (typeof r.product !== 'string' || !nullableStr(r.country, 8) || !nullableCurrency(r.currency)) return null;
+  if (!nullableStr(r.planVersion) || !nullableStr(r.contractualTerms) || !nullableMinor(r.contractedRecurringMinor)) return null;
+  if (!nullableIso(r.effectiveAt) || !nullableIso(r.trialEndsAt) || !nullableIso(r.renewalAt)) return null;
+  if (typeof r.asOf !== 'string' || !Number.isFinite(Date.parse(r.asOf))) return null;
+  if (!nullableStr(r.reasonCode) || typeof r.limitation !== 'string') return null;
+  // Authoritative contracted rows must carry a real amount + currency; anything else is not authoritative.
+  if (r.revenueKind === 'contracted_authoritative' && (r.contractedRecurringMinor == null || r.currency == null)) return null;
+  // Products must never label catalogue estimates as authoritative.
+  if (r.revenueKind === 'contracted_estimated' && r.authority === 'authoritative') return null;
+  const invoiceRefs = Array.isArray(r.invoiceRefs) ? r.invoiceRefs.filter((x): x is string => typeof x === 'string').slice(0, 10) : null;
+  const ce = isObj(r.cancelExpandContract) ? r.cancelExpandContract : null;
+  return {
+    schema: 'kiorly.billing-subscription-projection.v1',
+    canonicalOrgId: r.canonicalOrgId,
+    subscriptionId: r.subscriptionId,
+    subscriptionStatus: r.subscriptionStatus,
+    product: r.product.slice(0, 80),
+    vertical: r.vertical,
+    country: r.country,
+    currency: r.currency,
+    planVersion: r.planVersion,
+    contractualTerms: r.contractualTerms,
+    contractedRecurringMinor: r.contractedRecurringMinor,
+    billingInterval: r.billingInterval,
+    effectiveAt: r.effectiveAt,
+    trialEndsAt: r.trialEndsAt,
+    renewalAt: r.renewalAt,
+    discounts: null,
+    addOns: null,
+    invoiceRefs,
+    cancelExpandContract: ce
+      ? {
+          cancelAtPeriodEnd: typeof ce.cancelAtPeriodEnd === 'boolean' ? ce.cancelAtPeriodEnd : null,
+          expansionMinor: nullableMinor(ce.expansionMinor) ? ce.expansionMinor : null,
+          contractionMinor: nullableMinor(ce.contractionMinor) ? ce.contractionMinor : null,
+        }
+      : null,
+    revenueKind: r.revenueKind,
+    authority: r.authority,
+    sourceFreshness: r.sourceFreshness,
+    reasonCode: r.reasonCode,
+    limitation: r.limitation.slice(0, 500),
+    asOf: r.asOf,
+  };
+}
+
+export interface PartnerUnavailableSlot {
+  vertical: BillingVertical;
+  field: string;
+  reasonCode: string;
+  limitation: string;
+  value: null;
+}
+
+export interface ValidatedBillingSnapshot {
+  kind: PartnerReadKind;
+  market: string;
+  asOf: string;
+  rows: BillingSubscriptionProjection[];
+  droppedRows: number;
+  /** Product-declared unavailable slots (e.g. Dental: no SaaS SoR yet). */
+  unavailable: PartnerUnavailableSlot[];
+  /** True when the product declares it has no SaaS billing SoR (nothing to sum — not a zero). */
+  noBillingSor: boolean;
+}
+
+function validateUnavailable(raw: unknown, allowed: readonly BillingVertical[]): PartnerUnavailableSlot[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PartnerUnavailableSlot[] = [];
+  for (const u of raw.slice(0, 500)) {
+    if (!isObj(u) || !oneOf(u.vertical, allowed) || typeof u.field !== 'string' || typeof u.reasonCode !== 'string') continue;
+    out.push({
+      vertical: u.vertical,
+      field: u.field.slice(0, 200),
+      reasonCode: u.reasonCode.slice(0, 120),
+      limitation: typeof u.limitation === 'string' ? u.limitation.slice(0, 500) : '',
+      value: null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Validate a product billing snapshot envelope. Envelope breakage → null (INVALID_SCHEMA).
+ * Individual bad rows are dropped and counted so one malformed row cannot poison the vertical.
+ */
+export function validateBillingSnapshot(raw: unknown, kind: PartnerReadKind): ValidatedBillingSnapshot | null {
+  if (!isObj(raw)) return null;
+  if (typeof raw.schema !== 'string' || !/^kiorly\.[a-z]+-billing-read-snapshot\.v1$/.test(raw.schema)) return null;
+  if (!Array.isArray(raw.subscriptions) || raw.subscriptions.length > MAX_ROWS) return null;
+  if (typeof raw.asOf !== 'string' || !Number.isFinite(Date.parse(raw.asOf))) return null;
+  if (typeof raw.market !== 'string') return null;
+  const guards = isObj(raw.guards) ? raw.guards : null;
+  if (!guards || guards.neverFabricateZeroForUnavailable !== true) return null;
+  const allowed = VERTICALS_OF_KIND[kind];
+  const rows: BillingSubscriptionProjection[] = [];
+  let dropped = 0;
+  for (const r of raw.subscriptions) {
+    const v = validateSubscriptionRow(r, allowed);
+    if (v) rows.push(v);
+    else dropped += 1;
+  }
+  const unavailable = validateUnavailable(raw.unavailable, allowed);
+  const noBillingSor = guards.noSaasBillingSor === true;
+  return { kind, market: raw.market.toUpperCase(), asOf: raw.asOf, rows, droppedRows: dropped, unavailable, noBillingSor };
+}
+
+// ───────────── adoption signals (CLOSE-020) ─────────────
+
+export const STANDALONE_WORKFLOW_KINDS = [
+  'CLINIC_COMPLETED_VISIT',
+  'NURSE_COMPLETED_VISIT',
+  'PHARMACY_DISPENSE_OR_SALE',
+  'LAB_RESULT_RELEASED',
+  'RADIOLOGY_STUDY_COMPLETED',
+  'DENTAL_VISIT_COMPLETED',
+] as const;
+export type StandaloneWorkflowKind = (typeof STANDALONE_WORKFLOW_KINDS)[number];
+
+const KIND_OF_VERTICAL: Record<BillingVertical, StandaloneWorkflowKind> = {
+  CLINIC: 'CLINIC_COMPLETED_VISIT',
+  NURSING: 'NURSE_COMPLETED_VISIT',
+  PHARMACY: 'PHARMACY_DISPENSE_OR_SALE',
+  LAB: 'LAB_RESULT_RELEASED',
+  RADIOLOGY: 'RADIOLOGY_STUDY_COMPLETED',
+  DENTAL: 'DENTAL_VISIT_COMPLETED',
+};
+
+/** One org's privacy-preserving standalone workflow aggregate (counts + day-granular dates only). */
+export interface AdoptionSignal {
+  canonicalOrgId: string;
+  localOrgId: string;
+  vertical: BillingVertical;
+  workflowKind: StandaloneWorkflowKind;
+  /** YYYY-MM-DD (UTC) — day granularity so no single visit/order can be pinpointed. */
+  firstWorkflowOn: string | null;
+  lastWorkflowOn: string | null;
+  workflowsInWindow: number;
+  windowDays: number;
+}
+
+export interface ValidatedAdoptionSnapshot {
+  kind: PartnerReadKind;
+  market: string;
+  asOf: string;
+  windowDays: number;
+  signals: AdoptionSignal[];
+  droppedRows: number;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const nullableDay = (v: unknown): v is string | null => v === null || (typeof v === 'string' && DAY_RE.test(v) && Number.isFinite(Date.parse(`${v}T00:00:00Z`)));
+const ORG_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
+
+export function validateAdoptionSignal(raw: unknown, allowed: readonly BillingVertical[]): AdoptionSignal | null {
+  if (!isObj(raw)) return null;
+  if (raw.schema !== 'kiorly.adoption-signal.v1') return null;
+  if (!oneOf(raw.vertical, allowed)) return null;
+  if (raw.workflowKind !== KIND_OF_VERTICAL[raw.vertical]) return null;
+  if (typeof raw.canonicalOrgId !== 'string' || !ORG_ID_RE.test(raw.canonicalOrgId)) return null;
+  if (typeof raw.localOrgId !== 'string' || !ORG_ID_RE.test(raw.localOrgId)) return null;
+  if (!nullableDay(raw.firstWorkflowOn) || !nullableDay(raw.lastWorkflowOn)) return null;
+  const n = raw.workflowsInWindow;
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 10_000_000) return null;
+  const w = raw.windowDays;
+  if (typeof w !== 'number' || !Number.isInteger(w) || w < 1 || w > 366) return null;
+  // A count in the window without any first date is self-contradictory.
+  if (n > 0 && !raw.firstWorkflowOn) return null;
+  // Any extra key hints at identifiers leaking into the aggregate — refuse the row.
+  const allowedKeys = new Set(['schema', 'canonicalOrgId', 'localOrgId', 'vertical', 'workflowKind', 'firstWorkflowOn', 'lastWorkflowOn', 'workflowsInWindow', 'windowDays']);
+  if (Object.keys(raw).some((k) => !allowedKeys.has(k))) return null;
+  return {
+    canonicalOrgId: raw.canonicalOrgId,
+    localOrgId: raw.localOrgId,
+    vertical: raw.vertical,
+    workflowKind: KIND_OF_VERTICAL[raw.vertical],
+    firstWorkflowOn: raw.firstWorkflowOn,
+    lastWorkflowOn: raw.lastWorkflowOn,
+    workflowsInWindow: n,
+    windowDays: w,
+  };
+}
+
+export function validateAdoptionSnapshot(raw: unknown, kind: PartnerReadKind): ValidatedAdoptionSnapshot | null {
+  if (!isObj(raw)) return null;
+  if (raw.schema !== 'kiorly.adoption-signals-snapshot.v1') return null;
+  if (!Array.isArray(raw.signals) || raw.signals.length > MAX_ROWS) return null;
+  if (typeof raw.asOf !== 'string' || !Number.isFinite(Date.parse(raw.asOf))) return null;
+  if (typeof raw.market !== 'string') return null;
+  const w = raw.windowDays;
+  if (typeof w !== 'number' || !Number.isInteger(w) || w < 1 || w > 366) return null;
+  const guards = isObj(raw.guards) ? raw.guards : null;
+  if (!guards || guards.aggregateCountsOnly !== true || guards.noPatientOrStaffIdentifiers !== true) return null;
+  const allowed = VERTICALS_OF_KIND[kind];
+  const signals: AdoptionSignal[] = [];
+  let dropped = 0;
+  for (const s of raw.signals) {
+    const v = validateAdoptionSignal(s, allowed);
+    if (v) signals.push(v);
+    else dropped += 1;
+  }
+  return { kind, market: raw.market.toUpperCase(), asOf: raw.asOf, windowDays: w, signals, droppedRows: dropped };
+}
+
+/** Find an org's adoption signal by marketplace orgRef or canonical org id. */
+export function pickAdoptionSignal(
+  signals: readonly AdoptionSignal[],
+  keys: { orgRef: string; canonicalOrgId?: string | null },
+  verticalHint?: BillingVertical | null,
+): AdoptionSignal | null {
+  const want = new Set([keys.orgRef, keys.canonicalOrgId].filter((x): x is string => !!x));
+  const hits = signals.filter((s) => want.has(s.canonicalOrgId) || want.has(s.localOrgId));
+  if (!hits.length) return null;
+  if (verticalHint) return hits.find((s) => s.vertical === verticalHint) ?? null;
+  return hits[0]!;
+}
+
+/** Map an adoption signal onto OPS-02 ProductAdoptionFacts standalone fields. */
+export function standaloneFactsFromSignal(s: AdoptionSignal | null): {
+  firstStandaloneWorkflowAt: string | null;
+  standaloneWorkflowsInWindow: number;
+  standaloneWorkflowKind: StandaloneWorkflowKind | null;
+} {
+  if (!s) return { firstStandaloneWorkflowAt: null, standaloneWorkflowsInWindow: 0, standaloneWorkflowKind: null };
+  return {
+    firstStandaloneWorkflowAt: s.firstWorkflowOn ? `${s.firstWorkflowOn}T00:00:00.000Z` : null,
+    standaloneWorkflowsInWindow: s.workflowsInWindow,
+    standaloneWorkflowKind: s.workflowKind,
+  };
+}
+
+/**
+ * Scoped org access for partner rows. Empty id lists mean the caller's assignments are not org-restricted
+ * (market scoping already happened upstream); otherwise only rows naming an assigned org / tenant pass.
+ */
+export function partnerRowInScope(scope: { organizationIds: readonly string[]; tenantIds: readonly string[] }) {
+  const ids = new Set([...scope.organizationIds, ...scope.tenantIds]);
+  return (row: { canonicalOrgId: string | null; localOrgId?: string | null }): boolean => {
+    if (!ids.size) return true;
+    return (!!row.canonicalOrgId && ids.has(row.canonicalOrgId)) || (!!row.localOrgId && ids.has(row.localOrgId));
+  };
+}
+
+// ───────────── authoritative cross-vertical billing assembly (CLOSE-017 / CLOSE-018) ─────────────
+
+export type VerticalBillingState = 'ok' | 'unavailable' | 'no_billing_sor';
+
+export interface VerticalBillingSummary {
+  vertical: BillingVertical;
+  kind: PartnerReadKind;
+  state: VerticalBillingState;
+  reasonCode: string | null;
+  freshness: BillingSourceFreshness;
+  fetchedAt: string | null;
+  /** Σ monthly-equivalent contracted recurring for paid statuses; per currency. Null when unavailable. */
+  contractedMrrMinorByCurrency: Record<string, number> | null;
+  paidCount: number | null;
+  trialCount: number | null;
+  cancelledCount: number | null;
+  paidRowsMissingAmount: number | null;
+  droppedRows: number;
+}
+
+export interface PartnerBillingResult {
+  kind: PartnerReadKind;
+  ok: boolean;
+  snapshot: ValidatedBillingSnapshot | null;
+  reasonCode: PartnerReadFailure | null;
+  freshness: BillingSourceFreshness;
+  fetchedAt: string | null;
+}
+
+export interface AuthoritativeBillingAssembly {
+  schema: 'kiorly.authoritative-billing-assembly.v1';
+  market: string;
+  verticals: VerticalBillingSummary[];
+  rows: BillingSubscriptionProjection[];
+  totals: {
+    state: 'ok' | 'unavailable';
+    reasonCode: string | null;
+    currency: string | null;
+    contractedMrrMinor: number | null;
+    contractedArrMinor: number | null;
+    paidCount: number | null;
+    trialCount: number | null;
+    /** contractedMrr ÷ paidCount (half-up), null when either is unavailable or paidCount = 0. */
+    arpcMinor: number | null;
+    includedVerticals: BillingVertical[];
+    excludedVerticals: Array<{ vertical: BillingVertical; reasonCode: string }>;
+  };
+  formulas: Record<string, string>;
+  limitations: string[];
+}
+
+const ALL_VERTICALS: readonly BillingVertical[] = ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'];
+const KIND_OF: Record<BillingVertical, PartnerReadKind> = {
+  CLINIC: 'clinic', NURSING: 'clinic', PHARMACY: 'pharmacy', LAB: 'lab', DENTAL: 'dental', RADIOLOGY: 'radiology',
+};
+
+/**
+ * Assemble authoritative contracted MRR / ARR / paid counts from validated product rows.
+ * Total is `ok` only when every vertical that owns a billing SoR answered; partial coverage is
+ * reported per vertical and the total stays UNAVAILABLE (never a partial sum dressed as total).
+ */
+export function assembleAuthoritativeBilling(input: {
+  market: string;
+  results: readonly PartnerBillingResult[];
+  /** Optional row filter (scoped org access). */
+  rowInScope?: (row: BillingSubscriptionProjection) => boolean;
+}): AuthoritativeBillingAssembly {
+  const market = input.market.toUpperCase();
+  const byKind = new Map(input.results.map((r) => [r.kind, r]));
+  const verticals: VerticalBillingSummary[] = [];
+  const rows: BillingSubscriptionProjection[] = [];
+
+  for (const vertical of ALL_VERTICALS) {
+    const kind = KIND_OF[vertical];
+    const res = byKind.get(kind);
+    if (!res || !res.ok || !res.snapshot) {
+      verticals.push({
+        vertical, kind, state: 'unavailable', reasonCode: res?.reasonCode ?? 'NOT_CONFIGURED',
+        freshness: 'unavailable', fetchedAt: null, contractedMrrMinorByCurrency: null,
+        paidCount: null, trialCount: null, cancelledCount: null, paidRowsMissingAmount: null, droppedRows: 0,
+      });
+      continue;
+    }
+    const snap = res.snapshot;
+    const mine = snap.rows.filter((r) => r.vertical === vertical && (!r.country || r.country.toUpperCase() === market));
+    const scoped = input.rowInScope ? mine.filter(input.rowInScope) : mine;
+    rows.push(...scoped);
+    if (snap.noBillingSor) {
+      verticals.push({
+        vertical, kind, state: 'no_billing_sor',
+        reasonCode: snap.unavailable.find((u) => u.vertical === vertical)?.reasonCode ?? 'NO_SAAS_BILLING_SOR',
+        freshness: res.freshness, fetchedAt: res.fetchedAt, contractedMrrMinorByCurrency: null,
+        paidCount: null, trialCount: null, cancelledCount: null, paidRowsMissingAmount: null, droppedRows: snap.droppedRows,
+      });
+      continue;
+    }
+    const byCurrency: Record<string, number> = {};
+    let paid = 0, trial = 0, cancelled = 0, missing = 0;
+    for (const r of scoped) {
+      if (r.subscriptionStatus === 'TRIALING') trial += 1;
+      if (r.subscriptionStatus === 'CANCELLED') cancelled += 1;
+      if (!PAID_STATUSES.includes(r.subscriptionStatus)) continue;
+      paid += 1;
+      if (r.revenueKind !== 'contracted_authoritative' || r.contractedRecurringMinor == null || !r.currency) {
+        missing += 1;
+        continue;
+      }
+      byCurrency[r.currency] = (byCurrency[r.currency] ?? 0) + r.contractedRecurringMinor;
+    }
+    verticals.push({
+      vertical, kind,
+      // Paid rows without an authoritative amount make the vertical's MRR incomplete → unavailable, not under-counted.
+      state: missing > 0 ? 'unavailable' : 'ok',
+      reasonCode: missing > 0 ? 'PAID_SUBSCRIPTION_MISSING_AMOUNT' : snap.droppedRows > 0 ? 'ROWS_DROPPED_SCHEMA' : null,
+      freshness: res.freshness, fetchedAt: res.fetchedAt,
+      contractedMrrMinorByCurrency: missing > 0 ? null : byCurrency,
+      paidCount: paid, trialCount: trial, cancelledCount: cancelled, paidRowsMissingAmount: missing,
+      droppedRows: snap.droppedRows,
+    });
+  }
+
+  const excluded = verticals
+    .filter((v) => v.state !== 'ok')
+    .map((v) => ({ vertical: v.vertical, reasonCode: v.reasonCode ?? 'UNAVAILABLE' }));
+  const blocking = verticals.filter((v) => v.state === 'unavailable');
+  const included = verticals.filter((v) => v.state === 'ok');
+  const currencies = new Set(included.flatMap((v) => Object.keys(v.contractedMrrMinorByCurrency ?? {})));
+
+  let totals: AuthoritativeBillingAssembly['totals'];
+  if (blocking.length) {
+    totals = {
+      state: 'unavailable', reasonCode: 'PARTNER_BILLING_READ_INCOMPLETE', currency: null,
+      contractedMrrMinor: null, contractedArrMinor: null, paidCount: null, trialCount: null, arpcMinor: null,
+      includedVerticals: included.map((v) => v.vertical), excludedVerticals: excluded,
+    };
+  } else if (currencies.size > 1) {
+    totals = {
+      state: 'unavailable', reasonCode: 'MIXED_CURRENCY', currency: null,
+      contractedMrrMinor: null, contractedArrMinor: null,
+      paidCount: included.reduce((s, v) => s + (v.paidCount ?? 0), 0),
+      trialCount: included.reduce((s, v) => s + (v.trialCount ?? 0), 0),
+      arpcMinor: null,
+      includedVerticals: included.map((v) => v.vertical), excludedVerticals: excluded,
+    };
+  } else {
+    const currency = [...currencies][0] ?? null;
+    const mrr = included.reduce((s, v) => s + (currency ? (v.contractedMrrMinorByCurrency?.[currency] ?? 0) : 0), 0);
+    const paid = included.reduce((s, v) => s + (v.paidCount ?? 0), 0);
+    totals = {
+      state: 'ok', reasonCode: null, currency,
+      contractedMrrMinor: mrr, contractedArrMinor: mrr * 12,
+      paidCount: paid,
+      trialCount: included.reduce((s, v) => s + (v.trialCount ?? 0), 0),
+      arpcMinor: paid > 0 ? Math.floor(mrr / paid + 0.5) : null,
+      includedVerticals: included.map((v) => v.vertical), excludedVerticals: excluded,
+    };
+  }
+
+  return {
+    schema: 'kiorly.authoritative-billing-assembly.v1',
+    market,
+    verticals,
+    rows,
+    totals,
+    formulas: {
+      contractedMrrMinor:
+        'Σ monthlyEquivalent(product subscription × bound plan price) over ACTIVE|PAST_DUE|GRACE|READ_ONLY rows, per vertical, from signed product billing-projection reads',
+      contractedArrMinor: '12 × contractedMrrMinor',
+      paidCount: 'count(rows with status ACTIVE|PAST_DUE|GRACE|READ_ONLY)',
+      trialCount: 'count(rows with status TRIALING) — excluded from MRR',
+      arpcMinor: 'contractedMrrMinor ÷ paidCount (half-up); null when paidCount = 0',
+    },
+    limitations: [
+      'Total is reported only when every vertical with a product billing SoR answered; otherwise UNAVAILABLE (PARTNER_BILLING_READ_INCOMPLETE).',
+      'Verticals without a SaaS billing SoR (no_billing_sor) are excluded — not counted as zero revenue.',
+      'Contracted recurring, not cash collected and not GAAP recognized revenue; discounts/add-ons are not projected yet.',
+      'Never derived from organisation count × catalogue price.',
+    ],
+  };
+}

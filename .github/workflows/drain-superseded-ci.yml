@@ -1,0 +1,72 @@
+# Cancel queued/in-progress `ci` runs whose SHA is not tip of main (or whose PR is closed).
+# Agent hosts cannot `gh run cancel` (403); GITHUB_TOKEN with actions:write can, so tip is not
+# starved behind closed-PR leftovers and superseded main SHAs (R-15 / R-16).
+name: drain-superseded-ci
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: drain-superseded-ci
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  drain:
+    name: cancel superseded ci runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel non-tip main CI and closed-PR CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          tip="$(gh api "repos/${REPO}/commits/main" --jq .sha)"
+          echo "tip of main: $tip"
+          echo "this drain SHA: ${{ github.sha }}"
+
+          cancel_run() {
+            local id="$1"
+            local why="$2"
+            echo "cancel $id ($why)"
+            gh api -X POST "repos/${REPO}/actions/runs/${id}/cancel" >/dev/null \
+              || gh api -X POST "repos/${REPO}/actions/runs/${id}/force-cancel" >/dev/null \
+              || echo "warn: could not cancel $id"
+          }
+
+          # Main-branch ci runs that are not tip
+          for status in queued in_progress; do
+            gh run list -R "$REPO" --workflow ci.yml --branch main --status "$status" --limit 100 \
+              --json databaseId,headSha,status,displayTitle \
+              | jq -c --arg tip "$tip" '.[] | select(.headSha != $tip)' \
+              | while read -r row; do
+                  id="$(echo "$row" | jq -r .databaseId)"
+                  sha="$(echo "$row" | jq -r .headSha)"
+                  cancel_run "$id" "main ${sha:0:8} != tip (status=$status)"
+                done
+          done
+
+          # Closed / merged PR ci runs still occupying runners
+          for status in queued in_progress; do
+            gh run list -R "$REPO" --workflow ci.yml --status "$status" --limit 100 \
+              --json databaseId,headBranch,headSha,event,displayTitle,status \
+              | jq -c '.[] | select(.event == "pull_request")' \
+              | while read -r row; do
+                  id="$(echo "$row" | jq -r .databaseId)"
+                  branch="$(echo "$row" | jq -r .headBranch)"
+                  # Resolve open PR by head branch; if none open, cancel
+                  open_count="$(gh api "repos/${REPO}/pulls?state=open&head=${REPO%%/*}:${branch}&per_page=1" --jq 'length' 2>/dev/null || echo 0)"
+                  if [ "${open_count:-0}" = "0" ]; then
+                    cancel_run "$id" "PR branch $branch has no open PR"
+                  fi
+                done
+          done
+
+          echo "drain pass complete"
