@@ -93,6 +93,7 @@ const NAV = [
   { to: "/control-center/support", icon: SearchCheck, key: "ccSupport" },
   { to: "/control-center/patient-accounts", icon: Users, key: "ccPatientAccounts" },
   { to: "/control-center/customer-success", icon: Handshake, key: "ccCustomerSuccess" },
+  { to: "/control-center/providers", icon: Building2, key: "ccProvider360" },
   { to: "/control-center/jit", icon: ShieldCheck, key: "ccJit" },
   { to: "/control-center/content/marketplace", icon: Globe2, key: "ccContentMx" },
   { to: "/control-center/content/business", icon: Globe2, key: "ccContentBiz" },
@@ -119,7 +120,7 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Ide
   staff: "People", accessReview: "People", supportLookup: "Operate",
   identity: "Identity", identityGovernance: "Identity", identityProviders: "Identity",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
-  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccProductAdoption: "Operate", ccHealth: "Operate", ccCommercial: "Money", ccComMgmt: "Money", ccRenewals: "Money",
+  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccProvider360: "Operate", ccProductAdoption: "Operate", ccHealth: "Operate", ccCommercial: "Money", ccComMgmt: "Money", ccRenewals: "Money",
   ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccContentMx: "Growth", ccContentBiz: "Growth", ccAudit: "People", ccReporting: "Operate",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "Identity", "System", "More"] as const;

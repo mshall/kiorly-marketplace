@@ -1,0 +1,125 @@
+import { createCtx, TestCtx } from './harness';
+
+/**
+ * PROV-AT fixture HTTP: Provider 360 registry + profile.
+ * Proves OFF default, ABAC scope deny (assignment-preserving), ACTIVITY_UNKNOWN when login SoR missing.
+ * Synthetic orgs only — no PHI, no invent PASS.
+ */
+const B = '/api/v1/admin/internal/control-center/providers';
+const ENV = 'CONTROL_CENTER_PROVIDER_360_ENABLED';
+
+describe('Control Center Provider 360 (PROV)', () => {
+  let c: TestCtx;
+  const prev = { markets: process.env.CONTROL_CENTER_MARKETS, flag: process.env[ENV] };
+  const tok = async (roles: string[], sub?: string, claims?: Record<string, unknown>) => ({
+    Authorization: `Bearer ${await c.token({ sub: sub ?? `prov_${roles.join('_')}`, roles, claims })}`,
+  });
+
+  beforeAll(async () => {
+    process.env.CONTROL_CENTER_MARKETS = 'EG,SA';
+    c = await createCtx();
+  });
+  afterAll(async () => {
+    for (const [k, v] of [['CONTROL_CENTER_MARKETS', prev.markets], [ENV, prev.flag]] as const) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await c.close();
+  });
+  beforeEach(async () => {
+    await c.reset();
+    process.env[ENV] = 'true';
+    const now = Date.now();
+    const conn = (id: string, orgRef: string, market: string, status: string) =>
+      c.prisma.partnerConnection.create({
+        data: {
+          id,
+          kind: 'DENTAL',
+          orgRef,
+          name: `Synthetic ${orgRef}`,
+          nameAr: `منشأة ${orgRef}`,
+          market,
+          statusTokenHash: 'h',
+          status,
+          liveAt: status === 'LIVE' ? new Date(now - 60 * 86_400_000) : null,
+          readiness: { steps: [{ key: 'a', status: 'done' }] },
+        },
+      });
+    await conn('pc_prov_live', 'prov_org_live', 'EG', 'LIVE');
+    await conn('pc_prov_sa', 'prov_org_sa', 'SA', 'IN_REVIEW');
+  });
+
+  it('PROV-AT11: OFF by default → 403 FEATURE_DISABLED naming env key', async () => {
+    delete process.env[ENV];
+    const r = await c.http().get(B).set(await tok(['platform_owner']));
+    expect([r.status, r.body.code, r.body.key]).toEqual([403, 'FEATURE_DISABLED', ENV]);
+  });
+
+  it('PROV-AT12: Business seats list registry; EG-only never sees SA org (scope deny)', async () => {
+    const owner = await c.http().get(B).set(await tok(['platform_owner']));
+    expect(owner.status).toBe(200);
+    const ownerRefs = owner.body.organisations.map((o: { orgRef: string }) => o.orgRef).sort();
+    expect(ownerRefs).toEqual(['prov_org_live', 'prov_org_sa']);
+
+    const eg = await c.http().get(B).set(await tok(['business_super_admin']));
+    expect(eg.status).toBe(200);
+    expect(eg.body.organisations.map((o: { orgRef: string }) => o.orgRef)).toEqual(['prov_org_live']);
+    expect(eg.body.pagination).toEqual(expect.objectContaining({ page: 1, total: 1 }));
+    expect(eg.body.statusDimensions).toEqual([
+      'acquisition', 'onboarding', 'commercial', 'activity', 'marketplace', 'compliance',
+    ]);
+  });
+
+  it('PROV-AT13: out-of-scope profile → 404 ORG_NOT_FOUND and audited access_denied', async () => {
+    const h = await tok(['business_super_admin']);
+    const denied = await c.http().get(`${B}/prov_org_sa`).set(h);
+    expect([denied.status, denied.body.code]).toEqual([404, 'ORG_NOT_FOUND']);
+    expect(
+      await c.prisma.auditLog.count({ where: { action: 'provider_360.access_denied', resourceId: 'prov_org_sa' } }),
+    ).toBe(1);
+
+    const ok = await c.http().get(`${B}/prov_org_live`).set(h);
+    expect(ok.status).toBe(200);
+    expect(ok.body.clinical).toBe('DENIED');
+    expect(ok.body.allowedTabs).toEqual(expect.arrayContaining(['overview', 'activity']));
+  });
+
+  it('PROV-AT14: ACTIVITY_UNKNOWN for lastLogin when login source unavailable; meaningful usage from ops timestamps', async () => {
+    const h = await tok(['kiorly_ops']);
+    const r = await c.http().get(`${B}/prov_org_live`).set(h);
+    expect(r.status).toBe(200);
+    expect(r.body.activity.lastLogin.status).toBe('ACTIVITY_UNKNOWN');
+    expect(r.body.activity.lastLogin.sourceDetail).toBe('LOGIN_SOURCE_UNAVAILABLE');
+    // LIVE connection supplies meaningful usage via CONNECTION_LIVE
+    expect(r.body.activity.lastMeaningfulUsage.status).toBe('KNOWN');
+    expect(r.body.activity.lastMeaningfulUsage.eventKinds).toEqual(expect.arrayContaining(['CONNECTION_LIVE']));
+    expect(r.body.overview.activitySummary.lastLoginAt).toBeNull();
+  });
+
+  it('PROV-AT15: Marketplace seats denied; filter activity=ACTIVITY_UNKNOWN is server-side', async () => {
+    const mkt = await c.http().get(B).set(await tok(['marketplace_super_admin']));
+    expect(mkt.status).toBe(403);
+
+    // Org with only connection LIVE has known meaningful usage — filter ACTIVITY_UNKNOWN yields empty for EG live.
+    const filtered = await c.http().get(`${B}?activity=ACTIVITY_UNKNOWN`).set(await tok(['business_super_admin']));
+    expect(filtered.status).toBe(200);
+    expect(filtered.body.organisations).toEqual([]);
+    expect(filtered.body.pagination.total).toBe(0);
+  });
+
+  it('PROV-AT16: governed bulk forbids financial action; ASSIGN_OWNER stays in scope', async () => {
+    const h = await tok(['kiorly_admin'], 'prov_admin');
+    const bad = await c.http().post(`${B}/bulk`).set(h).send({ action: 'REFUND', orgRefs: ['prov_org_live'] });
+    expect([bad.status, bad.body.code]).toEqual([400, 'BULK_ACTION_FORBIDDEN']);
+
+    const ok = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'ASSIGN_OWNER',
+      orgRefs: ['prov_org_live', 'prov_org_sa'],
+      ownerSub: 'prov_admin',
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body).toEqual(expect.objectContaining({ processed: 1, denied: 1 }));
+    const acc = await c.prisma.customerSuccessAccount.findUnique({ where: { orgRef: 'prov_org_live' } });
+    expect(acc?.ownerSub).toBe('prov_admin');
+  });
+});

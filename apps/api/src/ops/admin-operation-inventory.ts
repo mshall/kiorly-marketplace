@@ -114,6 +114,7 @@ const DOMAIN_PREFIXES: ReadonlyArray<readonly [string, CcAdminDomain]> = [
   // Exact / long Control Center programme surfaces first
   ['admin/internal/control-center/patient-accounts', 'patient_admin'],
   ['admin/internal/control-center/customer-success', 'cs'],
+  ['admin/internal/control-center/providers', 'cs'],
   ['admin/internal/control-center/support-tickets', 'support'],
   ['admin/internal/control-center/approvals-inbox', 'approvals'],
   ['admin/internal/control-center/admin-search', 'search'],
@@ -279,7 +280,10 @@ const DOMAIN_TESTS: Partial<Record<CcAdminDomain, readonly string[]>> = {
   search: ['apps/api/src/ops/control-center-admin-search.unit.spec.ts'],
   approvals: ['apps/api/src/ops/control-center-approvals.unit.spec.ts'],
   patient_admin: ['apps/api/src/ops/control-center-patient-admin.unit.spec.ts'],
-  cs: ['apps/api/src/ops/control-center-customer-success.unit.spec.ts'],
+  cs: [
+    'apps/api/src/ops/control-center-customer-success.unit.spec.ts',
+    'apps/api/src/ops/control-center-provider-360.unit.spec.ts',
+  ],
   finance: ['apps/api/src/auth/finance-scopes.unit.spec.ts', 'apps/api/src/ops/control-center-stepup-routes.unit.spec.ts'],
   workforce: ['apps/api/src/ops/control-center-offboard-access.unit.spec.ts'],
   identity_provider_management: ['apps/api/src/auth/admin-route-classification.unit.spec.ts'],

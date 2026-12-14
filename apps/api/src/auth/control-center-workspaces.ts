@@ -31,6 +31,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/internal/control-center/customer-success/adoption', 'business'],
   // Workstream C Commercial Management (longer prefix before global control-center)
   ['admin/internal/control-center/commercial-management', 'business'],
+  ['admin/internal/control-center/providers', 'business'],
   ['admin/internal/control-center', 'global'],
   // Identity steward surfaces only — patient/self identity routes are PUBLIC (admin-route-classification).
 
@@ -161,6 +162,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/control-center/renewals', 'business'],
   ['/control-center/customer-success/adoption', 'business'],
   ['/control-center/commercial-management', 'business'],
+  ['/control-center/providers', 'business'],
   ['/control-center/jit', 'global'],
   // CMS-01..03 independently governed content workspaces (longest-prefix wins)
   ['/control-center/content/marketplace', 'marketplace'],

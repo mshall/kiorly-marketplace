@@ -100,6 +100,15 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'POST', path: 'admin/internal/control-center/customer-success/renewals/orgs/:orgRef/follow-ups', level: 'ops', note: 'authorized CS follow-up task' },
   g('admin/internal/control-center/customer-success/renewals/reports/:kind'),
   g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv', 'admin'),
+  // PROV Provider 360° (Business workspace): operational registry + profile; no clinical SoR. Bulk owner assign is admin.
+  g('admin/internal/control-center/providers'),
+  g('admin/internal/control-center/providers/saved-views'),
+  { m: 'POST', path: 'admin/internal/control-center/providers/saved-views', level: 'ops' },
+  { m: 'DELETE', path: 'admin/internal/control-center/providers/saved-views/:id', level: 'ops' },
+  g('admin/internal/control-center/providers/saved-views/:id/results'),
+  g('admin/internal/control-center/providers/analytics', 'ops'),
+  { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
+  g('admin/internal/control-center/providers/:orgRef'),
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

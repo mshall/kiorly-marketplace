@@ -10,6 +10,8 @@ import { AuditIntegrityService } from './audit-integrity.service';
 import { InternalDashboardsController } from './internal-dashboards.controller';
 import { ControlCenterCustomerSuccessController } from './control-center-customer-success.controller';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
+import { ControlCenterProvider360Controller } from './control-center-provider-360.controller';
+import { ControlCenterProvider360Service } from './control-center-provider-360.service';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
 import { PassportIdpControlPlaneClient } from './passport-idp-control-plane.client';
@@ -47,6 +49,7 @@ import { ControlCenterCommercialManagementService } from './control-center-comme
     AuditIntegrityController,
     InternalDashboardsController,
     ControlCenterCustomerSuccessController,
+    ControlCenterProvider360Controller,
     IdpProviderOpsController,
     ControlCenterRenewalRetentionController,
     ControlCenterCmsPublishController,
@@ -62,6 +65,7 @@ import { ControlCenterCommercialManagementService } from './control-center-comme
     AuditIntegrityService,
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
+    ControlCenterProvider360Service,
     IdpProviderOpsService,
     PassportIdpControlPlaneClient,
     ControlCenterRenewalRetentionService,

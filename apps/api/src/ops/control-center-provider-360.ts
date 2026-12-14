@@ -1,0 +1,498 @@
+/**
+ * PROV-01..15 — Healthcare Provider 360° Management Center (pure rules).
+ *
+ * Business Workspace operational registry over existing CS / Passport org universe.
+ * Does not duplicate provider SoR or ingest clinical content. Health score is the
+ * OB-36 / CS activation score (deterministic) — never an AI model.
+ *
+ * Activity intelligence separates lastLogin vs lastMeaningfulUsage. When a source
+ * is unavailable the status is ACTIVITY_UNKNOWN (never invented).
+ */
+
+import {
+  CS_READ_ROLES,
+  CS_REPORT_ROLES,
+  CS_EXPORT_ROLES,
+  CS_ACCOUNT_WRITE_ROLES,
+  CS_THRESHOLDS,
+  indicatorsFor,
+  overallHealth,
+  onboardingProgress,
+  type CsOrgFacts,
+  type OverallHealth,
+} from './control-center-customer-success';
+
+export const PROV_ENABLE_ENV = 'CONTROL_CENTER_PROVIDER_360_ENABLED';
+export const PROV_SAVED_VIEW_DOMAIN = 'provider_360';
+
+/** OFF by default (ADR-023). */
+export function provider360Enabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const v = (env[PROV_ENABLE_ENV] ?? '').trim().toLowerCase();
+  return v === 'true' || v === '1' || v === 'on';
+}
+
+export function provider360Denial(env: NodeJS.ProcessEnv = process.env): {
+  code: 'FEATURE_DISABLED'; key: string; scope: 'env'; message: string;
+} | null {
+  if (provider360Enabled(env)) return null;
+  return {
+    code: 'FEATURE_DISABLED',
+    key: PROV_ENABLE_ENV,
+    scope: 'env',
+    message: `Provider 360 is off (set ${PROV_ENABLE_ENV}=true to enable)`,
+  };
+}
+
+const BREAK_GLASS = ['platform_owner', 'super_admin'] as const;
+
+/**
+ * Read registry + 360 overview tabs.
+ * CS read seats plus Business finance/legal (tab-gated commercial/compliance).
+ */
+export const PROV_READ_ROLES: readonly string[] = [
+  ...new Set([...CS_READ_ROLES, 'kiorly_finance', 'kiorly_legal']),
+];
+/** CRM / acquisition tab + notes. */
+export const PROV_CRM_ROLES: readonly string[] = [...BREAK_GLASS, 'business_super_admin', 'kiorly_admin', 'kiorly_ops', 'kiorly_sales'];
+/** Commercial / subscription summary (no high-risk financial mutation). */
+export const PROV_COMMERCIAL_ROLES: readonly string[] = [...BREAK_GLASS, 'business_super_admin', 'kiorly_admin', 'kiorly_ops', 'kiorly_finance'];
+/** Compliance / signals. */
+export const PROV_COMPLIANCE_ROLES: readonly string[] = [...BREAK_GLASS, 'business_super_admin', 'kiorly_admin', 'kiorly_ops', 'kiorly_legal', 'kiorly_support'];
+/** Bulk ops (governed, non-financial). */
+export const PROV_BULK_ROLES: readonly string[] = [...CS_ACCOUNT_WRITE_ROLES];
+/** Saved views + analytics export. */
+export const PROV_EXPORT_ROLES: readonly string[] = [...CS_EXPORT_ROLES];
+export const PROV_REPORT_ROLES: readonly string[] = [...CS_REPORT_ROLES];
+
+export interface ProvCapabilities {
+  read: boolean;
+  crm: boolean;
+  commercial: boolean;
+  compliance: boolean;
+  bulk: boolean;
+  reports: boolean;
+  exportCsv: boolean;
+  manageAccounts: boolean;
+}
+
+export function provCapabilities(roles: readonly string[]): ProvCapabilities {
+  const has = (list: readonly string[]) => roles.some((r) => list.includes(r));
+  return {
+    read: has(PROV_READ_ROLES),
+    crm: has(PROV_CRM_ROLES),
+    commercial: has(PROV_COMMERCIAL_ROLES),
+    compliance: has(PROV_COMPLIANCE_ROLES),
+    bulk: has(PROV_BULK_ROLES),
+    reports: has(PROV_REPORT_ROLES),
+    exportCsv: has(PROV_EXPORT_ROLES),
+    manageAccounts: has(CS_ACCOUNT_WRITE_ROLES),
+  };
+}
+
+/** Independent status dimensions (PROV registry columns). */
+export const PROV_STATUS_DIMENSIONS = [
+  'acquisition',
+  'onboarding',
+  'commercial',
+  'activity',
+  'marketplace',
+  'compliance',
+] as const;
+export type ProvStatusDimension = (typeof PROV_STATUS_DIMENSIONS)[number];
+
+export type ProvDimStatus =
+  | 'LEAD'
+  | 'IN_PIPELINE'
+  | 'WON'
+  | 'LOST'
+  | 'NOT_STARTED'
+  | 'IN_PROGRESS'
+  | 'STALLED'
+  | 'COMPLETE'
+  | 'READY'
+  | 'NOT_READY'
+  | 'UNKNOWN'
+  | 'ACTIVE'
+  | 'STALE'
+  | 'INACTIVE'
+  | 'ACTIVITY_UNKNOWN'
+  | 'LIVE'
+  | 'PAUSED'
+  | 'OFF_MARKET'
+  | 'CLEAR'
+  | 'WATCH'
+  | 'AT_RISK';
+
+export const PROV_TABS = [
+  'overview',
+  'acquisition',
+  'onboarding',
+  'commercial',
+  'activity',
+  'marketplace',
+  'compliance',
+  'adoption',
+  'support',
+] as const;
+export type ProvTab = (typeof PROV_TABS)[number];
+
+/** Permission-gated tabs — UI hide is not auth; API omits gated tab payloads. */
+export function allowedProvTabs(roles: readonly string[]): ProvTab[] {
+  const c = provCapabilities(roles);
+  if (!c.read) return [];
+  const tabs: ProvTab[] = ['overview', 'onboarding', 'activity', 'marketplace', 'adoption', 'support'];
+  if (c.crm) tabs.push('acquisition');
+  if (c.commercial) tabs.push('commercial');
+  if (c.compliance) tabs.push('compliance');
+  return PROV_TABS.filter((t) => tabs.includes(t));
+}
+
+export const ORG_REF_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$/;
+
+const DAY = 86_400_000;
+const ACTIVATED = ['ACTIVATED', 'RESTRICTED'];
+const TERMINAL_APP = ['REJECTED', 'SUSPENDED', 'WITHDRAWN', 'EXPIRED'];
+const PIPELINE_CONN = ['SUBMITTED', 'IN_REVIEW', 'AWAITING_APPROVAL', 'CHANGES_REQUESTED', 'APPROVED'];
+const LOST_CONN = ['REJECTED', 'WITHDRAWN'];
+
+export type ActivitySourceKind = 'LOGIN' | 'MEANINGFUL_USAGE' | 'UNAVAILABLE';
+
+export interface ActivityPoint {
+  at: string | null;
+  status: 'KNOWN' | 'ACTIVITY_UNKNOWN';
+  source: ActivitySourceKind;
+  sourceDetail: string;
+  /** Privacy-minimized event kind labels only (no PHI / free text). */
+  eventKinds: string[];
+}
+
+export interface ProvActivity {
+  lastLogin: ActivityPoint;
+  lastMeaningfulUsage: ActivityPoint;
+  /** Derived activity dimension status. */
+  activityStatus: Extract<ProvDimStatus, 'ACTIVE' | 'STALE' | 'INACTIVE' | 'ACTIVITY_UNKNOWN'>;
+  staleAfterDays: number;
+}
+
+/**
+ * Build activity intelligence. Login SoR is optional — when missing, lastLogin is ACTIVITY_UNKNOWN.
+ * Meaningful usage uses operational timestamps only (application activity, connection live, workflow utilization markers).
+ */
+export function activityOf(
+  f: CsOrgFacts,
+  opts: { lastLoginAt?: string | null; loginSourceAvailable?: boolean } = {},
+  now: Date = new Date(),
+  staleDays: number = CS_THRESHOLDS.staleActivityDays,
+): ProvActivity {
+  const loginAvailable = opts.loginSourceAvailable === true && !!opts.lastLoginAt;
+  const lastLogin: ActivityPoint = loginAvailable
+    ? {
+        at: opts.lastLoginAt!,
+        status: 'KNOWN',
+        source: 'LOGIN',
+        sourceDetail: 'partner_auth.last_login_at',
+        eventKinds: ['LOGIN'],
+      }
+    : {
+        at: null,
+        status: 'ACTIVITY_UNKNOWN',
+        source: 'UNAVAILABLE',
+        sourceDetail: 'LOGIN_SOURCE_UNAVAILABLE',
+        eventKinds: [],
+      };
+
+  const candidates: Array<{ at: string; kind: string }> = [];
+  if (f.application?.lastActivityAt) candidates.push({ at: f.application.lastActivityAt, kind: 'APPLICATION_ACTIVITY' });
+  if (f.connection?.liveAt) candidates.push({ at: f.connection.liveAt, kind: 'CONNECTION_LIVE' });
+  if (f.firstBookingAt) candidates.push({ at: f.firstBookingAt, kind: 'MARKETPLACE_BOOKING' });
+  if (f.firstVerticalBookingAt) candidates.push({ at: f.firstVerticalBookingAt, kind: 'VERTICAL_BOOKING' });
+  if (f.firstIntegrationEventAt) candidates.push({ at: f.firstIntegrationEventAt, kind: 'INTEGRATION_EVENT' });
+  // Window counts prove recent usage without exposing payloads.
+  if (f.bookingsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'BOOKINGS_IN_WINDOW' });
+  if (f.verticalBookingsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'VERTICAL_BOOKINGS_IN_WINDOW' });
+  if (f.integrationEventsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'INTEGRATION_EVENTS_IN_WINDOW' });
+
+  candidates.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const top = candidates[0];
+  const lastMeaningfulUsage: ActivityPoint = top
+    ? {
+        at: top.at,
+        status: 'KNOWN',
+        source: 'MEANINGFUL_USAGE',
+        sourceDetail: 'operational_timestamps_privacy_minimized',
+        eventKinds: [...new Set(candidates.slice(0, 5).map((c) => c.kind))],
+      }
+    : {
+        at: null,
+        status: 'ACTIVITY_UNKNOWN',
+        source: 'UNAVAILABLE',
+        sourceDetail: 'MEANINGFUL_USAGE_SOURCE_UNAVAILABLE',
+        eventKinds: [],
+      };
+
+  let activityStatus: ProvActivity['activityStatus'] = 'ACTIVITY_UNKNOWN';
+  if (lastMeaningfulUsage.status === 'KNOWN' && lastMeaningfulUsage.at) {
+    const days = Math.floor((now.getTime() - Date.parse(lastMeaningfulUsage.at)) / DAY);
+    if (days <= staleDays) activityStatus = 'ACTIVE';
+    else if (days <= staleDays * 4) activityStatus = 'STALE';
+    else activityStatus = 'INACTIVE';
+  } else if (lastLogin.status === 'KNOWN' && lastLogin.at) {
+    // Login alone never upgrades beyond STALE/ACTIVE without meaningful usage.
+    const days = Math.floor((now.getTime() - Date.parse(lastLogin.at)) / DAY);
+    activityStatus = days <= staleDays ? 'STALE' : 'INACTIVE';
+  }
+
+  return { lastLogin, lastMeaningfulUsage, activityStatus, staleAfterDays: staleDays };
+}
+
+export function acquisitionStatusOf(f: CsOrgFacts): ProvDimStatus {
+  const c = f.connection;
+  if (c) {
+    if (c.status === 'LIVE' || c.status === 'APPROVED') return 'WON';
+    if (LOST_CONN.includes(c.status)) return 'LOST';
+    if (PIPELINE_CONN.includes(c.status)) return 'IN_PIPELINE';
+  }
+  const a = f.application;
+  if (a) {
+    if (TERMINAL_APP.includes(a.status)) return 'LOST';
+    if (ACTIVATED.includes(a.status)) return 'WON';
+    return 'IN_PIPELINE';
+  }
+  return 'LEAD';
+}
+
+export function onboardingStatusOf(f: CsOrgFacts, now: Date = new Date()): ProvDimStatus {
+  const a = f.application;
+  if (!a && !f.connection) return 'NOT_STARTED';
+  if (a && ACTIVATED.includes(a.status)) return 'COMPLETE';
+  if (a && TERMINAL_APP.includes(a.status)) return 'STALLED';
+  if (f.connection?.status === 'LIVE') return 'COMPLETE';
+  const prog = onboardingProgress(f, now);
+  if (prog.daysSinceActivity != null && prog.daysSinceActivity > CS_THRESHOLDS.onboardingStallDays) return 'STALLED';
+  if (a || f.connection) return 'IN_PROGRESS';
+  return 'NOT_STARTED';
+}
+
+export function commercialStatusOf(f: CsOrgFacts): ProvDimStatus {
+  if (f.application?.facts.subscriptionReady || f.application?.facts.payReady) return 'READY';
+  if (f.application || f.connection) return 'NOT_READY';
+  return 'UNKNOWN';
+}
+
+export function marketplaceStatusOf(f: CsOrgFacts): ProvDimStatus {
+  if (f.connection?.status === 'LIVE' || f.listings.live > 0) return 'LIVE';
+  if (f.connection?.status === 'PAUSED' || f.listings.paused > 0) return 'PAUSED';
+  return 'OFF_MARKET';
+}
+
+export function complianceStatusOf(f: CsOrgFacts): ProvDimStatus {
+  if (f.activationScore == null && !f.openSignals.length) return 'UNKNOWN';
+  if (f.openSignals.length >= 3 || (f.activationScore != null && f.activationScore < CS_THRESHOLDS.activationScoreRedBelow)) return 'AT_RISK';
+  if (f.openSignals.length > 0 || (f.activationScore != null && f.activationScore < 100)) return 'WATCH';
+  return 'CLEAR';
+}
+
+export interface ProvStatusDims {
+  acquisition: ProvDimStatus;
+  onboarding: ProvDimStatus;
+  commercial: ProvDimStatus;
+  activity: ProvDimStatus;
+  marketplace: ProvDimStatus;
+  compliance: ProvDimStatus;
+}
+
+export function statusDimensionsOf(
+  f: CsOrgFacts,
+  activity: ProvActivity,
+  now: Date = new Date(),
+): ProvStatusDims {
+  return {
+    acquisition: acquisitionStatusOf(f),
+    onboarding: onboardingStatusOf(f, now),
+    commercial: commercialStatusOf(f),
+    activity: activity.activityStatus,
+    marketplace: marketplaceStatusOf(f),
+    compliance: complianceStatusOf(f),
+  };
+}
+
+/**
+ * Deterministic health score from CS / OB-36 activation signals.
+ * Returns null (UNKNOWN) when the evaluator has never produced a score — never invent.
+ */
+export function provHealthScore(f: CsOrgFacts): { score: number | null; source: string; formula: string; overall: OverallHealth } {
+  const indicators = indicatorsFor(f, new Date());
+  const overall = overallHealth(indicators);
+  return {
+    score: f.activationScore,
+    source: 'ProviderSuccessSignal + OB-36 healthScore (via Customer Success facts)',
+    formula: '100 − Σ weight(open signal kinds); null until evaluator has run',
+    overall,
+  };
+}
+
+export interface ProvRegistryRow {
+  orgRef: string;
+  name: string | null;
+  nameAr: string | null;
+  product: string | null;
+  market: string;
+  canonicalOrgId: string | null;
+  ownerSub: string | null;
+  statuses: ProvStatusDims;
+  healthScore: number | null;
+  health: OverallHealth;
+  lastLoginAt: string | null;
+  lastMeaningfulUsageAt: string | null;
+  activityStatus: ProvActivity['activityStatus'];
+  openSignals: number;
+  openTasks: number;
+  openEscalations: number;
+}
+
+export function registryRowOf(
+  f: CsOrgFacts,
+  opts: { lastLoginAt?: string | null; loginSourceAvailable?: boolean } = {},
+  now: Date = new Date(),
+): ProvRegistryRow {
+  const activity = activityOf(f, opts, now);
+  const health = provHealthScore(f);
+  const statuses = statusDimensionsOf(f, activity, now);
+  return {
+    orgRef: f.orgRef,
+    name: f.name,
+    nameAr: f.nameAr,
+    product: f.product,
+    market: f.market,
+    canonicalOrgId: f.canonicalOrgId,
+    ownerSub: f.account?.ownerSub ?? null,
+    statuses,
+    healthScore: health.score,
+    health: health.overall,
+    lastLoginAt: activity.lastLogin.at,
+    lastMeaningfulUsageAt: activity.lastMeaningfulUsage.at,
+    activityStatus: activity.activityStatus,
+    openSignals: f.openSignals.length,
+    openTasks: f.tasks.openTasks,
+    openEscalations: f.tasks.openEscalations,
+  };
+}
+
+export interface ProvListFilter {
+  q?: string;
+  market?: string;
+  product?: string;
+  owner?: string;
+  health?: string;
+  acquisition?: string;
+  onboarding?: string;
+  commercial?: string;
+  activity?: string;
+  marketplace?: string;
+  compliance?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+/** Server-side filter — never browser-only. Operates on already ABAC-scoped rows. */
+export function filterProvRows(rows: readonly ProvRegistryRow[], f: ProvListFilter, callerSub: string): ProvRegistryRow[] {
+  const q = f.q?.trim().toLowerCase();
+  return rows.filter((r) => {
+    if (f.market && r.market.toUpperCase() !== f.market.toUpperCase()) return false;
+    if (f.product && (r.product ?? '').toUpperCase() !== f.product.toUpperCase()) return false;
+    if (f.health && r.health !== f.health.toUpperCase()) return false;
+    if (f.owner === 'me' && r.ownerSub !== callerSub) return false;
+    if (f.owner === 'unassigned' && r.ownerSub) return false;
+    if (f.owner && f.owner !== 'me' && f.owner !== 'unassigned' && r.ownerSub !== f.owner) return false;
+    if (f.acquisition && r.statuses.acquisition !== f.acquisition.toUpperCase()) return false;
+    if (f.onboarding && r.statuses.onboarding !== f.onboarding.toUpperCase()) return false;
+    if (f.commercial && r.statuses.commercial !== f.commercial.toUpperCase()) return false;
+    if (f.activity && r.statuses.activity !== f.activity.toUpperCase()) return false;
+    if (f.marketplace && r.statuses.marketplace !== f.marketplace.toUpperCase()) return false;
+    if (f.compliance && r.statuses.compliance !== f.compliance.toUpperCase()) return false;
+    if (q && !(
+      r.orgRef.toLowerCase().includes(q)
+      || (r.name ?? '').toLowerCase().includes(q)
+      || (r.nameAr ?? '').includes(f.q!.trim())
+    )) return false;
+    return true;
+  });
+}
+
+const HEALTH_ORDER: Record<OverallHealth, number> = { RED: 0, AMBER: 1, UNKNOWN: 2, GREEN: 3 };
+
+export function sortProvRows(rows: ProvRegistryRow[]): ProvRegistryRow[] {
+  return rows.sort(
+    (a, b) =>
+      HEALTH_ORDER[a.health] - HEALTH_ORDER[b.health]
+      || (a.healthScore ?? 999) - (b.healthScore ?? 999)
+      || b.openEscalations - a.openEscalations
+      || a.orgRef.localeCompare(b.orgRef),
+  );
+}
+
+export function paginateProvRows<T>(rows: readonly T[], page = 1, pageSize = 50): {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+} {
+  const size = Math.min(Math.max(Number(pageSize) || 50, 1), 200);
+  const p = Math.max(Number(page) || 1, 1);
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const start = (p - 1) * size;
+  return { items: rows.slice(start, start + size) as T[], page: p, pageSize: size, total, totalPages };
+}
+
+export function parseProvListQuery(q: Record<string, string | undefined>): ProvListFilter {
+  const num = (v: string | undefined, fallback: number) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  return {
+    q: q.q?.trim() || undefined,
+    market: q.market?.trim().toUpperCase() || undefined,
+    product: q.product?.trim().toUpperCase() || undefined,
+    owner: q.owner?.trim() || undefined,
+    health: q.health?.trim().toUpperCase() || undefined,
+    acquisition: q.acquisition?.trim().toUpperCase() || undefined,
+    onboarding: q.onboarding?.trim().toUpperCase() || undefined,
+    commercial: q.commercial?.trim().toUpperCase() || undefined,
+    activity: q.activity?.trim().toUpperCase() || undefined,
+    marketplace: q.marketplace?.trim().toUpperCase() || undefined,
+    compliance: q.compliance?.trim().toUpperCase() || undefined,
+    page: num(q.page, 1),
+    pageSize: num(q.pageSize, 50),
+  };
+}
+
+export function parseSavedViewBody(body: Record<string, unknown>): { name: string; filters: ProvListFilter; columns: string[] } {
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  if (!name || name.length > 80) throw Object.assign(new Error('SAVED_NAME_INVALID'), { code: 'SAVED_NAME_INVALID' });
+  const filtersRaw = (body.filters && typeof body.filters === 'object' ? body.filters : {}) as Record<string, string | undefined>;
+  const filters = parseProvListQuery(filtersRaw);
+  delete (filters as { page?: number }).page;
+  delete (filters as { pageSize?: number }).pageSize;
+  const columns = Array.isArray(body.columns)
+    ? body.columns.filter((c): c is string => typeof c === 'string').slice(0, 24)
+    : [...PROV_STATUS_DIMENSIONS, 'healthScore', 'orgRef', 'market'];
+  return { name, filters, columns };
+}
+
+/** Allowed bulk actions — no auto high-risk financial changes. */
+export const PROV_BULK_ACTIONS = ['ASSIGN_OWNER', 'ADD_CS_TAG', 'EXPORT_SELECTION'] as const;
+export type ProvBulkAction = (typeof PROV_BULK_ACTIONS)[number];
+
+export function assertProvBulkAction(action: string): ProvBulkAction {
+  const a = action.toUpperCase();
+  if (!(PROV_BULK_ACTIONS as readonly string[]).includes(a)) {
+    throw Object.assign(new Error('BULK_ACTION_FORBIDDEN'), { code: 'BULK_ACTION_FORBIDDEN' });
+  }
+  // Explicit deny of financial verbs even if someone extends the list incorrectly.
+  if (/REFUND|PAYOUT|CHARGE|PRICE|COMMISSION|BILLING/.test(a)) {
+    throw Object.assign(new Error('BULK_FINANCIAL_FORBIDDEN'), { code: 'BULK_FINANCIAL_FORBIDDEN' });
+  }
+  return a as ProvBulkAction;
+}

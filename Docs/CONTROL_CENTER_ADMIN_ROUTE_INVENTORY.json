@@ -33937,7 +33937,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -33970,7 +33971,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34003,7 +34005,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34036,7 +34039,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34069,7 +34073,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34102,7 +34107,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34135,7 +34141,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34168,7 +34175,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34201,7 +34209,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34234,7 +34243,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34267,7 +34277,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34300,7 +34311,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34333,7 +34345,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34366,7 +34379,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34399,7 +34413,8 @@
         "level": "read"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34432,7 +34447,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -34465,7 +34481,8 @@
         "level": "mutation"
       },
       "tests": [
-        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",

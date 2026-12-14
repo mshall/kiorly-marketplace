@@ -24,6 +24,7 @@ describe("Control Center workspaces (ops)", () => {
     expect(workspaceForOpsPath("/executive")).toBe("global");
     expect(workspaceForOpsPath("/control-center/support")).toBe("global");
     expect(workspaceForOpsPath("/control-center/customer-success")).toBe("business");
+    expect(workspaceForOpsPath("/control-center/providers")).toBe("business");
     expect(workspaceForOpsPath("/control-center/health")).toBe("global");
     expect(workspaceForOpsPath("/control-center/compliance")).toBe("global");
   });
