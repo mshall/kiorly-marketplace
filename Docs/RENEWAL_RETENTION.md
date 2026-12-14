@@ -1,12 +1,16 @@
 # OPS-03 — Renewal and Retention Management
 
-**Status:** BUILT / FIXTURE_TESTED (Marketplace CS + FIN-01 adapters)  
+**Status:** BUILT / FIXTURE_TESTED (Marketplace CS + FIN-01 adapters) · **FINAL-022 follow-up:** authoritative dates when product projection supplied  
 **Requirement:** Final Directive §31 — integrate subscription lifecycle into CS/Business Control Center  
 **Related:** [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md) (FIN-01), [CONTROL_CENTER.md](CONTROL_CENTER.md) Customer Success Center
 
+## FINAL-022 — Authoritative subscription dates
+
+When a signed Clinic/Pharmacy/Lab `GET /marketplace/v1/billing-subscriptions` projection is supplied to `assembleOrgLifecycleSnapshot({ billingProjection })` / `billingLifecycleFromProjection`, `renewalAt`, `trialEndsAt`, `subscriptionStatus`, and `contractedRecurringMinor` become **`BILLING_AUTHORITATIVE`**. CS-recorded dates remain separately labelled. Client scaffold: `apps/api/src/ops/product-billing-projection.client.ts` (env `KX_*_BILLING_*`; unset → keep UNAVAILABLE, never invent).
+
 ## Rules (do not regress)
 
-1. **Never invent subscription / renewal dates.** Product billing `renewalAt`, grace, payment failures, trial conversion, cancel/churn/downgrade events stay `null` + `reasonCode` + `limitation` until a signed product billing-projection API exists.
+1. **Never invent subscription / renewal dates.** Product billing `renewalAt`, grace, payment failures, trial conversion, cancel/churn/downgrade events stay `null` + `reasonCode` + `limitation` until a signed product billing-projection API exists (FINAL-017 verticals + this client).
 2. **Distinguish authorities.** Every field carries `authority`: `BILLING_AUTHORITATIVE` | `CS_RECORDED` | `UNAVAILABLE`.
 3. **CS notes are not billing SoT.** Cancel/churn/downgrade reasons and retention offers stored here are workflow state labelled `CS_RECORDED`.
 4. **No competing ledger.** Reuses FIN-01 contracts; does not mint Marketplace subscription money.
