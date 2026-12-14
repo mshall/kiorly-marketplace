@@ -208,14 +208,7 @@ export default function ControlCenterRenewalsPage() {
 
   if (overview.isLoading) return <LoadingState label={t("controlCenter.renewals.loading")} />;
   if (overview.isError) {
-    const err = overview.error as ApiError;
-    const disabled = err?.code === "FEATURE_DISABLED";
-    return (
-      <ErrorState
-        title={disabled ? t("controlCenter.renewals.disabledTitle") : t("controlCenter.renewals.loadFailed")}
-        hint={disabled ? t("controlCenter.renewals.disabledHint") : err?.message}
-      />
-    );
+    return <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />;
   }
   if (!overview.data) return <EmptyState title={t("controlCenter.renewals.empty")} />;
 
