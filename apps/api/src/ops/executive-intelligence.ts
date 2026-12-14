@@ -26,7 +26,7 @@ export type ExecKpiCategory = 'financial' | 'customer' | 'operational';
 export type ExecKpiEvidence = 'BUILT' | 'UNAVAILABLE';
 export type ExecIntelProduct = 'marketplace' | 'business' | 'shared';
 export type ExecIntelUnit = 'count' | 'percent' | 'minor';
-export type ExecIntelRevenueKind = 'contracted_estimated' | 'recognized' | 'cash' | 'unavailable';
+export type ExecIntelRevenueKind = 'contracted_estimated' | 'contracted_authoritative' | 'recognized' | 'cash' | 'unavailable';
 export type ExecIntelPeriod = '7d' | '30d' | '90d' | 'mtd';
 
 export interface ExecMetricDefinition {
@@ -143,7 +143,7 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
       sourceOfTruth: 'ProductPlansClient overview (Pharmacy/Lab)',
       currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
       scope: 'business SaaS estimated contracted',
-      limitations: 'ESTIMATED only — never authoritative contracted; Clinic/Nurse/Dental/Radiology excluded; trials/discounts/add-ons excluded',
+      limitations: 'ESTIMATED only — never authoritative contracted (see subscription.mrrContractedAuthoritativeMinor); Clinic/Nurse/Dental/Radiology excluded; trials/discounts/add-ons excluded',
       evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_estimated',
     },
     {
@@ -155,6 +155,26 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
       scope: 'business SaaS estimated contracted ARR',
       limitations: 'Not recognized ARR',
       evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_estimated',
+    },
+    {
+      key: 'subscription.mrrContractedAuthoritativeMinor',
+      category: 'financial', product: 'business',
+      formula: 'Σ monthlyEquivalent(subscription × bound plan price) over ACTIVE|PAST_DUE|GRACE|READ_ONLY rows from every vertical with a SaaS billing SoR',
+      sourceOfTruth: 'Signed product billing-subscriptions reads: Clinic (+Nurse) Subscription×PlanPrice, Pharmacy/Lab OrgSubscription×PlanPrice, Radiology org_subscriptions×plan_prices',
+      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
+      scope: 'business SaaS authoritative contracted (market)',
+      limitations: 'UNAVAILABLE (PARTNER_BILLING_READ_INCOMPLETE) unless every SoR vertical answered; Dental excluded (no SaaS SoR, not zero); contracted ≠ cash ≠ GAAP recognized; ≤60s cache, ≤15m stale on outage',
+      evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_authoritative',
+    },
+    {
+      key: 'subscription.arrContractedAuthoritativeMinor',
+      category: 'financial', product: 'business',
+      formula: '12 × subscription.mrrContractedAuthoritativeMinor',
+      sourceOfTruth: 'Derived from authoritative contracted MRR',
+      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
+      scope: 'business SaaS authoritative contracted ARR',
+      limitations: 'Run-rate, not booked annual contract value; unavailable whenever MRR is',
+      evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_authoritative',
     },
     {
       key: 'subscription.cashSaasMinor',
@@ -169,32 +189,32 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
     {
       key: 'subscription.mrrRecognizedMinor',
       category: 'financial', product: 'business',
-      formula: 'Clinic PA-05 Σ monthlyEquivalent(PlanPrice) for paid statuses — out of process',
-      sourceOfTruth: 'Clinic Subscription × PlanPrice (PA-05)',
-      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'unavailable',
+      formula: 'Clinic PA-05 Σ monthlyEquivalent(PlanPrice) for paid Clinic + Nurse statuses',
+      sourceOfTruth: 'Clinic Subscription × PlanPrice via signed Clinic billing-subscriptions door',
+      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
       scope: 'Clinic/Nurse recognized SaaS',
-      limitations: 'CLINIC_BILLING_SOR_OUT_OF_PROCESS — FIN-01 documents signed billing-projection gap',
-      evidence: 'UNAVAILABLE', unit: 'minor', revenueKind: 'unavailable',
+      limitations: 'Unavailable when the Clinic door is unconfigured/failing; Clinic + Nurse only',
+      evidence: 'BUILT', unit: 'minor', revenueKind: 'recognized',
     },
     {
       key: 'subscription.activePaidCount',
       category: 'financial', product: 'business',
-      formula: 'count(subscriptions where status is paid) — needs product billing status',
-      sourceOfTruth: 'Product OrgSubscription / Clinic Subscription',
-      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'unavailable',
-      scope: 'paying orgs',
-      limitations: 'NO_STATUS_BREAKDOWN_IN_PLANS_OVERVIEW',
-      evidence: 'UNAVAILABLE', unit: 'count',
+      formula: 'count(product subscription rows with status ACTIVE|PAST_DUE|GRACE|READ_ONLY)',
+      sourceOfTruth: 'Signed product billing-subscriptions reads',
+      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
+      scope: 'paying subscriptions',
+      limitations: 'Unavailable unless every SoR vertical answered',
+      evidence: 'BUILT', unit: 'count',
     },
     {
       key: 'subscription.trialCount',
       category: 'financial', product: 'business',
-      formula: 'count(trialing subscriptions)',
-      sourceOfTruth: 'Product billing status',
-      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'unavailable',
+      formula: 'count(product subscription rows with status TRIALING)',
+      sourceOfTruth: 'Signed product billing-subscriptions reads',
+      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
       scope: 'trials',
-      limitations: 'No trial flag on plans overview',
-      evidence: 'UNAVAILABLE', unit: 'count',
+      limitations: 'Trials are excluded from MRR; unavailable unless every SoR vertical answered',
+      evidence: 'BUILT', unit: 'count',
     },
     {
       key: 'subscription.expansionMrrMinor',
@@ -249,12 +269,12 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
     {
       key: 'financial.arpcMinor',
       category: 'financial', product: 'business',
-      formula: 'cash or contracted MRR ÷ paying org count',
-      sourceOfTruth: 'Requires paid subscription denominator',
-      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'unavailable',
-      scope: 'ARPC',
-      limitations: 'NO_PAID_ORG_DENOMINATOR — refuse to divide by LIVE connectivity counts',
-      evidence: 'UNAVAILABLE', unit: 'minor', revenueKind: 'unavailable',
+      formula: 'subscription.mrrContractedAuthoritativeMinor ÷ subscription.activePaidCount (half-up)',
+      sourceOfTruth: 'Signed product billing-subscriptions reads',
+      currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
+      scope: 'ARPC (per paying subscription)',
+      limitations: 'Null when paid count = 0 or MRR unavailable; never divided by LIVE connectivity counts',
+      evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_authoritative',
     },
     {
       key: 'financial.marginPct',
@@ -351,12 +371,12 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
     {
       key: 'orgs.paying',
       category: 'customer', product: 'business',
-      formula: 'count(paid subscriptions)',
-      sourceOfTruth: 'Product billing status',
-      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'unavailable',
+      formula: 'count(paid product subscription rows) — one subscription per org in every product SoR',
+      sourceOfTruth: 'Signed product billing-subscriptions reads',
+      currency: NA, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
       scope: 'paying orgs',
-      limitations: 'Same gap as subscription.activePaidCount',
-      evidence: 'UNAVAILABLE', unit: 'count',
+      limitations: 'An org paying for two products counts once per product',
+      evidence: 'BUILT', unit: 'count',
     },
     {
       key: 'orgs.standaloneVsConnected',
@@ -577,26 +597,11 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
 export function unavailableFin02Kpis(): UnavailableKpiSpec[] {
   return [
     {
-      key: 'financial.arpcMinor',
-      reasonCode: 'NO_PAID_ORG_DENOMINATOR',
-      note: 'ARPC needs paying-org denominator from product billing',
-      limitation: 'Refusing to divide cash/estimated MRR by LIVE PartnerConnection counts',
-      unit: 'minor',
-      currency: 'EGP',
-    },
-    {
       key: 'financial.marginPct',
       reasonCode: 'NO_COGS_SOR',
       note: 'Margin only where COGS is defensible',
       limitation: 'Marketplace has no COGS ledger for platform margin',
       unit: 'percent',
-    },
-    {
-      key: 'orgs.paying',
-      reasonCode: 'NO_STATUS_BREAKDOWN_IN_PLANS_OVERVIEW',
-      note: 'Paying org count needs product billing status',
-      limitation: 'Connectivity LIVE ≠ paid',
-      unit: 'count',
     },
     {
       key: 'orgs.standaloneVsConnected',

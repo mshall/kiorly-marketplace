@@ -26,13 +26,11 @@ type CmsPublicJson = {
 /** Loads published CMS legal copy when present; falls back to static info JSON when not. */
 export function useCmsInfoPage(slug: string, market = "EG"): CmsInfoOverlay | null {
   const { i18n } = useTranslation();
+  const eligible = CMS_LEGAL_INFO_SLUGS.has(slug);
   const [overlay, setOverlay] = useState<CmsInfoOverlay | null>(null);
 
   useEffect(() => {
-    if (!CMS_LEGAL_INFO_SLUGS.has(slug)) {
-      setOverlay(null);
-      return;
-    }
+    if (!eligible) return;
     const locale = i18n.language.startsWith("ar") ? "ar" : "en";
     const ctrl = new AbortController();
     void fetch(`/api/v1/public/cms/shared/legal/${market}/${slug}?locale=${locale}`, { signal: ctrl.signal })
@@ -53,7 +51,8 @@ export function useCmsInfoPage(slug: string, market = "EG"): CmsInfoOverlay | nu
       })
       .catch(() => setOverlay(null));
     return () => ctrl.abort();
-  }, [slug, market, i18n.language]);
+  }, [eligible, slug, market, i18n.language]);
 
+  if (!eligible) return null;
   return overlay;
 }

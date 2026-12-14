@@ -31,6 +31,8 @@ import {
   type LifecycleNoteRow,
   type RrReportKind,
 } from './renewal-retention-contracts';
+import { pickOrgSubscriptionProjection, ProductPartnerReadClient, partnerKindForVertical } from './product-billing-projection.client';
+import type { BillingVertical } from './billing-read-contracts';
 
 const EXCLUDED_APP = ['REJECTED', 'WITHDRAWN', 'EXPIRED'];
 const CONNECTION_RANK: Record<string, number> = { LIVE: 0, APPROVED: 1, AWAITING_APPROVAL: 2, IN_REVIEW: 3, CHANGES_REQUESTED: 4, SUBMITTED: 5, PAUSED: 6 };
@@ -46,7 +48,10 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
  */
 @Injectable()
 export class ControlCenterRenewalRetentionService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly partners: ProductPartnerReadClient,
+  ) {}
 
   private assertEnabled() {
     const d = renewalRetentionDenial();
@@ -62,6 +67,23 @@ export class ControlCenterRenewalRetentionService {
   /** CLOSE-003 / CLOSE-004: complete assignment tuples only (same kernel as Customer Success). */
   private scopeOf(u: AuthUser): CsScope {
     return csScopeFor(u);
+  }
+
+  /** CLOSE-022 — authoritative renewal dates from signed product billing read when configured. */
+  private async billingProjectionForOrg(orgRef: string, market: string, _now: Date) {
+    const conn = await this.prisma.partnerConnection.findFirst({
+      where: { orgRef },
+      select: { kind: true },
+    });
+    const kind = partnerKindForVertical(conn?.kind);
+    if (!kind) return null;
+    const read = await this.partners.billing(kind, market);
+    if (!read.ok) return null;
+    const verticalHint =
+      conn?.kind?.toUpperCase() === 'NURSE' || conn?.kind?.toUpperCase() === 'NURSING'
+        ? ('NURSING' as BillingVertical)
+        : (conn?.kind?.toUpperCase() as BillingVertical | undefined);
+    return pickOrgSubscriptionProjection({ subscriptions: read.data.rows }, orgRef, verticalHint);
   }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -253,6 +275,7 @@ export class ControlCenterRenewalRetentionService {
       orderBy: { updatedAt: 'desc' },
       take: 100,
     });
+    const billingProjection = await this.billingProjectionForOrg(o.orgRef, o.market, now);
     const snap = assembleOrgLifecycleSnapshot({
       orgRef: o.orgRef,
       market: o.market,
@@ -262,6 +285,7 @@ export class ControlCenterRenewalRetentionService {
       health: null,
       csDates: { renewalDueAt: o.renewalDueAt, trialEndsAt: o.trialEndsAt },
       notes: notes.map((n) => this.noteRow(n)),
+      billingProjection,
       asOf: now,
     });
     await this.audit(u, 'renewal_retention.org_viewed', orgRef, { market: o.market, notes: notes.length });

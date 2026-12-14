@@ -12,6 +12,7 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
+import { PassportIdpControlPlaneClient } from './passport-idp-control-plane.client';
 import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
@@ -31,6 +32,7 @@ import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 import { BillingReadController } from './billing-read.controller';
 import { BillingReadService } from './billing-read.service';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
 import { ControlCenterReportingJob } from './control-center-reporting.job';
@@ -58,6 +60,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     IdpProviderOpsService,
+    PassportIdpControlPlaneClient,
     ControlCenterRenewalRetentionService,
     ControlCenterCmsPublishService,
     ControlCenterP12Service,
@@ -71,6 +74,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterReportingService,
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
@@ -84,6 +88,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     ControlCenterClinicalDenyService,
     ControlCenterSeatAssignmentApplyService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
   ],

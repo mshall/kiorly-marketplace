@@ -2568,6 +2568,19 @@
     "colEnabled": "مفعّل",
     "colIssuer": "المُصدِر",
     "colSecretRef": "مرجع السر",
+    "colId": "معرّف التهيئة",
+    "colRevision": "الإصدار",
+    "colState": "الحالة",
+    "colEvidence": "الدليل",
+    "colPersistence": "التخزين",
+    "colMigrationGate": "ترحيل المستخدمين الحقيقيين",
+    "configurationTitle": "تهيئة المزود",
+    "configurationHint": "إصدارات من جواز السفر (مراجع أسرار فقط؛ التحرير عبر لوحة التحكم هناك).",
+    "migrationTitle": "الترحيل والموافقات",
+    "migrationHint": "موافقات تغيير IdP الموثوقة (IDPAPR-*) من جواز السفر.",
+    "migrationEmpty": "لا موافقات IdP حديثة.",
+    "securityTitle": "الأمن والصحة",
+    "securityHint": "صحة لوحة تحكم IdP في جواز السفر (بدون أسرار).",
     "lifecycleTitle": "دورة حياة التهيئة (IDP-07)",
     "lifecycleHint": "التفعيل ليس مفتاحاً منطقياً. الانتقالات تتبع DRAFT → … → ACTIVE / ROLLBACK_* مع صانع-مراجع وخطوة تحقق.",
     "governanceTitle": "الحوكمة",
@@ -2579,11 +2592,11 @@
     },
     "stubs": {
       "configurationTitle": "تهيئة المزود",
-      "configurationBody": "مسودة: تحرير النقاط يبقى بمراجع أسرار فقط. ربط إدارة جواز السفر الحي موجة لاحقة.",
+      "configurationBody": "إصدارات التهيئة تُحمّل في تبويب التهيئة.",
       "migrationTitle": "مركز الترحيل",
-      "migrationBody": "مسودة: محرك الترحيل ثنائي الاتجاه (IDP-08) غير موصول. لا ترحيل حي من هذه اللوحة.",
+      "migrationBody": "قائمة الموافقات في تبويب الترحيل؛ وحدة مهام IDP-08 جزئية.",
       "securityTitle": "الأمن والصحة",
-      "securityBody": "مسودة: فحص OIDC الحقيقي غير موصول بعد. مصفوفة القدرات إسقاط فقط."
+      "securityBody": "صحة جواز السفر في تبويب الأمن. محقق التعايش CLOSE-013 غير موصول بـ OIDC الحي بعد."
     }
   }
 }
