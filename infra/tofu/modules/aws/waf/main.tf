@@ -1,10 +1,15 @@
 # Contract: waf. WAFv2 WebACL, CLOUDFRONT scope (us-east-1), implementing platform/waf-rules.json (HB01).
 
 locals {
-  action = { for r in var.waf_rules.rules : r.id => upper(r.action) }
+  # try() keeps module-level tflint (and null/legacy callers) from crashing on .rules / .action
+  waf_rule_list = try(var.waf_rules.rules, [])
+  action = {
+    for r in local.waf_rule_list : r.id => upper(r.action)
+    if try(r.id, null) != null && try(r.action, null) != null
+  }
   # G-27: every other rule that names paths and a rate limit becomes a rate-based rule scoped to those paths (priority 100 and up, in file order)
   builtin      = ["rate-public-auth", "aws-managed-common", "aws-managed-known-bad-inputs", "geo-optional"]
-  growth_rules = [for r in var.waf_rules.rules : r if !contains(local.builtin, r.id) && r.paths != null && r.rateLimit != null]
+  growth_rules = [for r in local.waf_rule_list : r if try(r.id, null) != null && !contains(local.builtin, r.id) && try(r.paths, null) != null && try(r.rateLimit, null) != null]
   has          = { for id in ["rate-public-auth", "aws-managed-common", "aws-managed-known-bad-inputs", "geo-optional"] : id => contains(keys(local.action), id) }
 }
 
