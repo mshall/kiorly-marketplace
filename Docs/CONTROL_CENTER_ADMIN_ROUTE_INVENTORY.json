@@ -15,14 +15,14 @@
   },
 
   "counts": {
-    "GLOBAL": 252,
+    "GLOBAL": 258,
     "MARKETPLACE": 246,
     "BUSINESS": 187,
     "SHARED": 31,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 98,
-  "opsPathEntries": 70,
+  "opsPathEntries": 71,
   "routes": [
     {
       "method": "POST",
@@ -9042,6 +9042,144 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/identity-providers",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers",
+      "operationId": "idpProviders_identity_providers",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05 identity providers",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/audit",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/audit",
+      "operationId": "idpProviders_audit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05 identity providers",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/capabilities",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/capabilities",
+      "operationId": "idpProviders_capabilities",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05 identity providers",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/lifecycle",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle",
+      "operationId": "idpProviders_lifecycle",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05 identity providers",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/lifecycle/transition",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition",
+      "operationId": "idpProviders_transition",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-07 governed lifecycle transition",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/summary",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/summary",
+      "operationId": "idpProviders_summary",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05 identity providers",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/jit",
       "openapiPath": "/api/v1/admin/internal/control-center/jit",
       "operationId": "InternalDashboardsController_listJit",
@@ -9357,6 +9495,29 @@
       "audit": {
         "required": true,
         "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/support-tickets/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/support-tickets/{id}",
+      "operationId": "InternalDashboardsController_getTicket",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "support tickets: SHARED shell; productScope+market ABAC on each row",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,

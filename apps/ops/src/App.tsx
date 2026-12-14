@@ -90,6 +90,7 @@ const LabResultHoldsPage = lazy(() => import("@/pages/LabResultHoldsPage"));
 const OnboardingKpiPage = lazy(() => import("@/pages/OnboardingKpiPage"));
 const IdentityResolutionPage = lazy(() => import("@/pages/IdentityResolutionPage"));
 const IdentityGovernancePage = lazy(() => import("@/pages/IdentityGovernancePage"));
+const IdentityProvidersPage = lazy(() => import("@/pages/IdentityProvidersPage"));
 const OrganizationOverviewPage = lazy(() => import("@/pages/OrganizationOverviewPage"));
 const QualificationPage = lazy(() => import("@/pages/QualificationPage"));
 const ProviderSuccessPage = lazy(() => import("@/pages/ProviderSuccessPage"));
@@ -182,6 +183,10 @@ export function AppRoutes() {
           <Route path="control-center/compliance" element={<ControlCenterCompliancePage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
           <Route path="control-center/audit" element={<ControlCenterAuditPage />} />
+          <Route path="control-center/identity-providers" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/configuration" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/migration" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/security" element={<IdentityProvidersPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />

@@ -942,6 +942,12 @@
 | PATCH | `/api/v1/admin/internal/control-center/customer-success/tasks/{id}` | Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}` | Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: multi-provider config summary (Passport contract projection; Cognito default) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/capabilities` | IDP-05: honest Cognito vs Keycloak capability highlights (no pretended parity) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort) |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch) |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 | GET | `/api/v1/admin/internal/control-center/queue-board` | Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route |

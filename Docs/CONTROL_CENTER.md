@@ -129,6 +129,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
 | Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI not built (follow-up).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
+| Identity Provider Management (IDP-05 / IDP-07) | **BUILT / FIXTURE_TESTED (scaffolding).** Global Workspace › Identity & Access › Identity Providers (`/control-center/identity-providers`). API `admin/internal/control-center/identity-providers/*`. OFF unless `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true`. Thin DTO projection mirrored from Passport `@kiorly/idp-provider` (Account #67) — marketplace does **not** import Account packages. Cognito + Keycloak supported; default `COGNITO_ONLY`; no forced cutover; no cloud credentials/shell. Lifecycle (IDP-07): `DRAFT→…→ACTIVE` / `ROLLBACK_*` with transition validators + maker-checker (no boolean toggle). Permissions `identity.provider.read|configure|validate|migration.*|rollback.*|audit.read` — **marketplace_super_admin / business_super_admin do not auto-get them**. Mutations `@StepUp` + `CONTROL_CENTER_ADMIN_WRITES_ENABLED` emergency gate. Stubs: configuration / migration center / security&health. **Not** IDP-08 engine; **not** live OIDC probe. See [MULTI_PROVIDER_IDENTITY.md](https://github.com/mshall/kiorly-account/blob/cursor/cc-idp-multi-provider-1a69/Docs/MULTI_PROVIDER_IDENTITY.md) (Account). |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
@@ -296,6 +297,7 @@ Helpers (extend, do not invent parallel infra):
 | `adminWrites` | migration_apply | `POST identity/migration/proposals/:id/approve` |
 | `adminWrites` | migration_apply | `POST admin/empi/migration/apply` |
 | `adminWrites` | migration_apply | `POST admin/empi/migration/:runId/rollback` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/lifecycle/transition` |
 | `adminWrites` | sensitive_export | `GET admin/leads/export.csv` |
 | `adminWrites` | sensitive_export | `GET admin/leads/exports/download` |
 | `adminWrites` | sensitive_export | `GET admin/commissions/export/:view` |
