@@ -18,6 +18,8 @@ type Ticket = {
   ref?: string | null;
   note?: string | null;
   updatedAt: string;
+  dueAt?: string;
+  ageBucket?: "fresh" | "aging" | "stale" | "critical";
   freeTextWarnings?: string[];
 };
 
@@ -146,6 +148,7 @@ export default function ControlCenterSupportTicketsPage() {
             <span className="font-medium">{row.subject}</span>
             <span className="text-muted-foreground">
               {row.status} · {row.priority} · {row.market} · {row.productScope ?? "—"}
+              {row.ageBucket ? ` · ${t(`controlCenter.support.age.${row.ageBucket}`)}` : ""}
             </span>
             {row.ref ? <span className="text-xs text-muted-foreground">ref {row.ref}</span> : null}
             {row.status === "OPEN" || row.status === "IN_PROGRESS" ? (
