@@ -1862,7 +1862,7 @@
             }
           }
         },
-        "summary": "KX-03 §07 client analytics (PHI-free whitelist, anonymous, all-or-nothing batch)",
+        "summary": "KX-03 \u00a707 client analytics (PHI-free whitelist, anonymous, all-or-nothing batch)",
         "tags": [
           "analytics"
         ]
@@ -3088,7 +3088,7 @@
             }
           }
         },
-        "summary": "KXM-AC-04 consent centre — current state",
+        "summary": "KXM-AC-04 consent centre \u2014 current state",
         "tags": [
           "patient"
         ]
@@ -4270,7 +4270,7 @@
             }
           }
         },
-        "summary": "Revoke or downgrade a clinician’s recorded evidence; readiness is withdrawn on every affected case",
+        "summary": "Revoke or downgrade a clinician\u2019s recorded evidence; readiness is withdrawn on every affected case",
         "tags": [
           "surgical-care"
         ]
@@ -5329,7 +5329,7 @@
             }
           }
         },
-        "summary": "SIMULATION from a caller-supplied snapshot (basis CLIENT_SNAPSHOT_SIMULATION) — never an authoritative figure; use GET cases/:id/finance/economics",
+        "summary": "SIMULATION from a caller-supplied snapshot (basis CLIENT_SNAPSHOT_SIMULATION) \u2014 never an authoritative figure; use GET cases/:id/finance/economics",
         "tags": [
           "surgical-care"
         ]
@@ -5393,7 +5393,7 @@
             }
           }
         },
-        "summary": "Hospital partner portal — facility-scoped case queue (no intake, no evidence)",
+        "summary": "Hospital partner portal \u2014 facility-scoped case queue (no intake, no evidence)",
         "tags": [
           "surgical-care"
         ]
@@ -5879,7 +5879,7 @@
             }
           }
         },
-        "summary": "Mark follow-up complete → journey completed",
+        "summary": "Mark follow-up complete \u2192 journey completed",
         "tags": [
           "surgical-care"
         ]
@@ -6060,7 +6060,7 @@
             }
           }
         },
-        "summary": "Travel partner portal — logistics queue (no clinical PHI; own scoped partner only)",
+        "summary": "Travel partner portal \u2014 logistics queue (no clinical PHI; own scoped partner only)",
         "tags": [
           "surgical-care-travel"
         ]
@@ -23114,7 +23114,7 @@
             }
           }
         },
-        "summary": "KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*)",
+        "summary": "KXMDS01 care-type categories (Doctors \u00b7 Physiotherapy \u00b7 Home nursing) with enabled state (flags kiorex.category.*)",
         "tags": [
           "catalog"
         ]
@@ -24755,7 +24755,7 @@
             }
           }
         },
-        "summary": "List marketplace commission rules for a market (drafts + history). Edit path: Ops → Commissions → Marketplace.",
+        "summary": "List marketplace commission rules for a market (drafts + history). Edit path: Ops \u2192 Commissions \u2192 Marketplace.",
         "tags": [
           "ops"
         ]
@@ -29319,7 +29319,7 @@
             }
           }
         },
-        "summary": "Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)",
+        "summary": "Symptom \u2192 specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)",
         "tags": [
           "ai"
         ]
@@ -32884,6 +32884,71 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/seat-assignments/apply": {
+      "post": {
+        "operationId": "InternalDashboardsController_seatAssignmentApply",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/seat-assignments": {
+      "get": {
+        "operationId": "InternalDashboardsController_seatAssignments",
+        "parameters": [
+          {
+            "name": "passportSub",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/approvals-inbox": {
       "get": {
         "operationId": "InternalDashboardsController_approvalsInbox",
@@ -32906,7 +32971,7 @@
             "bearer": []
           }
         ],
-        "summary": "Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
+        "summary": "Control Center: unified pending-approvals inbox \u2014 queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
         "tags": [
           "internal back office"
         ]
@@ -33304,7 +33369,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)",
+        "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope \u2192 404)",
         "tags": [
           "internal back office"
         ]
@@ -33339,7 +33404,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: update support ticket status / note (out-of-scope → 404)",
+        "summary": "P1: update support ticket status / note (out-of-scope \u2192 404)",
         "tags": [
           "internal back office"
         ]
@@ -33674,7 +33739,7 @@
             "bearer": []
           }
         ],
-        "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
+        "summary": "R-13: gated stub for future live CC commercial writers \u2014 asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
         "tags": [
           "internal back office"
         ]
@@ -33747,7 +33812,7 @@
             "bearer": []
           }
         ],
-        "summary": "Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane",
+        "summary": "Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane \u2260 Data Plane",
         "tags": [
           "internal back office"
         ]
@@ -34061,7 +34126,7 @@
             "bearer": []
           }
         ],
-        "summary": "Customer Success: one organisation — indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope ⇒ 404; audited",
+        "summary": "Customer Success: one organisation \u2014 indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope \u21d2 404; audited",
         "tags": [
           "internal back office"
         ]
@@ -34293,7 +34358,7 @@
             "bearer": []
           }
         ],
-        "summary": "IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
+        "summary": "IDP-05: Identity Providers hub \u2014 multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
         "tags": [
           "internal back office"
         ]
@@ -34380,7 +34445,7 @@
             "bearer": []
           }
         ],
-        "summary": "IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*)",
+        "summary": "IDP-07: provider configuration lifecycle projection (DRAFT\u2192\u2026\u2192ACTIVE / ROLLBACK_*)",
         "tags": [
           "internal back office"
         ]
@@ -34630,7 +34695,7 @@
             "bearer": []
           }
         ],
-        "summary": "Validate constrained template + HTML allow-list → VALIDATED",
+        "summary": "Validate constrained template + HTML allow-list \u2192 VALIDATED",
         "tags": [
           "internal back office"
         ]
@@ -34667,7 +34732,7 @@
             "bearer": []
           }
         ],
-        "summary": "Mint a preview token → PREVIEWED (preview-only is not complete; publish path required)",
+        "summary": "Mint a preview token \u2192 PREVIEWED (preview-only is not complete; publish path required)",
         "tags": [
           "internal back office"
         ]
@@ -34704,7 +34769,7 @@
             "bearer": []
           }
         ],
-        "summary": "Submit for review → IN_REVIEW",
+        "summary": "Submit for review \u2192 IN_REVIEW",
         "tags": [
           "internal back office"
         ]
@@ -34741,7 +34806,7 @@
             "bearer": []
           }
         ],
-        "summary": "Maker-checker approve → APPROVED (different person from author)",
+        "summary": "Maker-checker approve \u2192 APPROVED (different person from author)",
         "tags": [
           "internal back office"
         ]
@@ -34778,7 +34843,7 @@
             "bearer": []
           }
         ],
-        "summary": "Maker-checker reject → REJECTED",
+        "summary": "Maker-checker reject \u2192 REJECTED",
         "tags": [
           "internal back office"
         ]
@@ -34815,7 +34880,7 @@
             "bearer": []
           }
         ],
-        "summary": "Schedule publish (+ optional expiration) → SCHEDULED",
+        "summary": "Schedule publish (+ optional expiration) \u2192 SCHEDULED",
         "tags": [
           "internal back office"
         ]
@@ -34852,7 +34917,7 @@
             "bearer": []
           }
         ],
-        "summary": "Publish → PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
+        "summary": "Publish \u2192 PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
         "tags": [
           "internal back office"
         ]
@@ -34889,7 +34954,7 @@
             "bearer": []
           }
         ],
-        "summary": "Verify staging rows present → VERIFIED (Test-env render check remains manual follow-up)",
+        "summary": "Verify staging rows present \u2192 VERIFIED (Test-env render check remains manual follow-up)",
         "tags": [
           "internal back office"
         ]
@@ -34926,7 +34991,7 @@
             "bearer": []
           }
         ],
-        "summary": "Withdraw a non-published workflow → WITHDRAWN",
+        "summary": "Withdraw a non-published workflow \u2192 WITHDRAWN",
         "tags": [
           "internal back office"
         ]
@@ -35324,7 +35389,7 @@
             "bearer": []
           }
         ],
-        "summary": "Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET …/executive; audited.",
+        "summary": "Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET \u2026/executive; audited.",
         "tags": [
           "internal back office"
         ]
@@ -35352,7 +35417,7 @@
             "bearer": []
           }
         ],
-        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
+        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count \u00d7 catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
         "tags": [
           "internal back office"
         ]
@@ -68222,7 +68287,7 @@
           },
           "summary": {
             "type": "string",
-            "description": "Masked one-line summary (label · district · governorate), safe to show anywhere"
+            "description": "Masked one-line summary (label \u00b7 district \u00b7 governorate), safe to show anywhere"
           },
           "id": {
             "type": "string"
@@ -69964,10 +70029,10 @@
               "ARRIVED",
               "ABORTED_UNSAFE"
             ],
-            "description": "Home sub-state (main status stays in the KX-03 §05 machine)"
+            "description": "Home sub-state (main status stays in the KX-03 \u00a705 machine)"
           },
           "steps": {
-            "description": "Confirmed → On the way → Arrived → Finished (KXMHV06)",
+            "description": "Confirmed \u2192 On the way \u2192 Arrived \u2192 Finished (KXMHV06)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HomeStepDto"

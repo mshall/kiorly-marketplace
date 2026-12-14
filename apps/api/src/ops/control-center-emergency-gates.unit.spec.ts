@@ -111,9 +111,10 @@ describe('CC-SUP-007 emergency gates: inventory', () => {
 });
 
 describe('CC-SUP-007 emergency gates: decisions (CC-SUP-SEC-021..028)', () => {
-  it('CC-SUP-SEC-021: elevation OFF refuses JIT request / approve / activate, legacy break-glass request and staff role grants', () => {
+  it('CC-SUP-SEC-021: elevation OFF refuses JIT request / approve / activate, legacy break-glass request, staff role grants and FINAL-013 seat apply', () => {
     for (const k of ['POST admin/internal/control-center/jit/:id/approve', 'POST admin/internal/control-center/jit/:id/activate', 'POST admin/internal/control-center/jit/requests',
-      'POST admin/internal/control-center/jit', 'POST admin/internal/staff', 'POST admin/internal/staff/:id/reassign']) {
+      'POST admin/internal/control-center/jit', 'POST admin/internal/staff', 'POST admin/internal/staff/:id/reassign',
+      'POST admin/internal/control-center/seat-assignments/apply']) {
       expect(emergencyGateDenial(k, off('elevation'))).toMatchObject({ code: 'FEATURE_DISABLED', key: 'CONTROL_CENTER_ELEVATION_ENABLED', capability: 'elevation', route: k });
     }
   });

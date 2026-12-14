@@ -57,6 +57,8 @@ export const CONTROL_CENTER_EMERGENCY_GATES: readonly EmergencyGate[] = [
   g('POST admin/internal/control-center/jit/requests', 'elevation', 'jit_elevation', true),
   g('POST admin/internal/control-center/jit/:id/approve', 'elevation', 'jit_elevation', true),
   g('POST admin/internal/control-center/jit/:id/activate', 'elevation', 'jit_elevation', true),
+  // FINAL-013: MAPR-gated durable structured seat materialisation (service also asserts elevation)
+  g('POST admin/internal/control-center/seat-assignments/apply', 'elevation', 'migration_apply', true),
 
   // ── financialMutations: money publication / movement / adjustment (not Gate D; simulate stays up) ──
   g('POST admin/internal/control-center/commercial/apply', 'financialMutations', 'commercial_writer', true),

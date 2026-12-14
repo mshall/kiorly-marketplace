@@ -5447,6 +5447,54 @@ model ControlCenterJitGrant {
   @@index([status, createdAt])
 }
 
+/// FINAL-013: one consume of a Passport MAPR approval that materialises structured CC seat rows in marketplace.
+/// Separate from Passport IdP persistence (`idp_*`). Unique on approvalId → replay-safe.
+model ControlCenterSeatAssignmentApplyRun {
+  id             String   @id // kx_csar_<id>
+  approvalId     String   @unique // MAPR-<ulid>
+  mappingsDigest String
+  policyVersion  String
+  actorSub       String
+  status         String   @default("APPLIED") // APPLIED
+  results        Json
+  createdAt      DateTime @default(now())
+
+  assignments ControlCenterSeatAssignment[]
+
+  @@index([createdAt])
+}
+
+/// FINAL-013: durable structured seat assignment rows written by MAPR-gated apply (not JWT claim synthesis).
+model ControlCenterSeatAssignment {
+  id             String    @id // kx_csa_<id>
+  passportSub    String
+  role           String
+  productScope   String
+  countries      String[]
+  verticals      String[]
+  organizations  String[]
+  tenants        String[]
+  resources      String[]
+  permissions    String[]
+  status         String    @default("ACTIVE") // ACTIVE | SUPERSEDED | REVOKED
+  effectiveFrom  DateTime?
+  effectiveUntil DateTime?
+  env            String
+  policyVersion  String
+  approvalId     String
+  mappingsDigest String
+  applyRunId     String
+  source         String    @default("mapr_apply")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  applyRun ControlCenterSeatAssignmentApplyRun @relation(fields: [applyRunId], references: [id])
+
+  @@index([passportSub, status])
+  @@index([approvalId])
+  @@index([applyRunId])
+}
+
 /// Marketing-editable SEO settings (3 Dec 2026): one row per version of a section of a surface. Append-only history; rollback writes a new version.
 /// ROBOTS and REDIRECTS are maker-checker (PENDING_APPROVAL until a different person approves). See apps/api/src/seo-settings.
 model SeoSettingVersion {
