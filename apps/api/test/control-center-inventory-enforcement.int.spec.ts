@@ -43,16 +43,17 @@ describe('FINAL-015 inventory → enforcement (live Nest + HTTP)', () => {
     // Collect handlers from AppModule controllers already loaded by createCtx.
     const { ModulesContainer } = require('@nestjs/core') as typeof import('@nestjs/core');
     const wrappers = [...c.app.get(ModulesContainer, { strict: false }).values()].flatMap((m) => [...m.controllers.values()]);
-    const byRouteKey = new Map<string, { cls: Function; handler: object }>();
+    const byRouteKey = new Map<string, { cls: Function; handler: Function }>();
     for (const w of wrappers) {
       const inst = w.instance as Record<string, unknown> | undefined;
       const cls = w.metatype as Function | null;
       if (!inst || !cls) continue;
-      const proto = Object.getPrototypeOf(inst) as Record<string, object>;
+      const proto = Object.getPrototypeOf(inst) as Record<string, unknown>;
       for (const name of Object.getOwnPropertyNames(proto)) {
-        if (name === 'constructor' || typeof proto[name] !== 'function') continue;
-        const key = routeKeyOf(cls, proto[name]);
-        if (key) byRouteKey.set(key, { cls, handler: proto[name] });
+        const handler = proto[name];
+        if (name === 'constructor' || typeof handler !== 'function') continue;
+        const key = routeKeyOf(cls, handler);
+        if (key) byRouteKey.set(key, { cls, handler });
       }
     }
 
@@ -67,6 +68,7 @@ describe('FINAL-015 inventory → enforcement (live Nest + HTTP)', () => {
         missing.push(`${key}: no live Nest handler`);
         continue;
       }
+      // STEP_UP_KEY is a string metadata key (SetMetadata); targets must be Function|Type.
       const stepUp = reflector.getAllAndOverride<boolean>(STEP_UP_KEY, [live.handler, live.cls]);
       if (!stepUp) missing.push(`${key}: live handler missing @StepUp / STEP_UP_KEY`);
     }
