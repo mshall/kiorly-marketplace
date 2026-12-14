@@ -192,7 +192,7 @@ describe('ENT-04 Secure Export framework', () => {
     }
   });
 
-  it('approval refuses self-approve; revoke drops artifact; download revalidates', () => {
+  it('approval refuses self-approve; revoke drops artifact; download revalidates', async () => {
     const prev = process.env.CONTROL_CENTER_REPORTING_ENABLED;
     process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
     try {
@@ -204,12 +204,12 @@ describe('ENT-04 Secure Export framework', () => {
       const approved = planApproveExport(row, 'b');
       expect(approved).toMatchObject({ patch: { status: 'QUEUED', approverSub: 'b' } });
 
-      const sealed = sealGeneratedExport({ ...row, status: 'QUEUED' }, toCsv(['key'], [['v']]), { rows: 1, truncated: false });
-      expect(getExportArtifact(sealed.artifact.id)?.rows).toBe(1);
+      const sealed = await sealGeneratedExport({ ...row, status: 'QUEUED' }, toCsv(['key'], [['v']]), { rows: 1, truncated: false });
+      expect((await getExportArtifact(sealed.artifact.id))?.rows).toBe(1);
       expect(CONTROL_CENTER_EXPORT_RETENTION_HOURS).toBe(24);
 
       const ready = { ...row, ...sealed.patch, status: 'READY' as const, artifactId: sealed.artifact.id };
-      const dl = authorizeExportDownload(
+      const dl = await authorizeExportDownload(
         { sub: 'a', roles: ['platform_owner'] },
         ready,
         sealed.token,
@@ -219,10 +219,10 @@ describe('ENT-04 Secure Export framework', () => {
 
       const revoked = planRevokeExport(ready, 'a', 'left company');
       expect(revoked).toMatchObject({ artifactId: sealed.artifact.id });
-      if ('artifactId' in revoked) revokeExportArtifact(revoked.artifactId!);
-      expect(getExportArtifact(sealed.artifact.id)).toBeNull();
+      if ('artifactId' in revoked) await revokeExportArtifact(revoked.artifactId!);
+      expect(await getExportArtifact(sealed.artifact.id)).toBeNull();
 
-      const afterRevoke = authorizeExportDownload(
+      const afterRevoke = await authorizeExportDownload(
         { sub: 'a', roles: ['platform_owner'] },
         { ...ready, status: 'REVOKED', revokedAt: new Date() },
         sealed.token,
@@ -235,16 +235,16 @@ describe('ENT-04 Secure Export framework', () => {
     }
   });
 
-  it('revokeExportArtifactsForActor clears all of an actor (offboard)', () => {
+  it('revokeExportArtifactsForActor clears all of an actor (offboard)', async () => {
     const prev = process.env.CONTROL_CENTER_REPORTING_ENABLED;
     process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
     try {
       const planned = planExportRequest({ sub: 'gone', roles: ['platform_owner'] }, { domain: 'executive' });
       if (!('ok' in planned) || !planned.ok) return;
       const row = buildSecureExportRow(planned, 'gone');
-      const sealed = sealGeneratedExport(row, renderAggregateCsv(['key'], [{ key: '1' }]).csv, { rows: 1, truncated: false });
-      expect(revokeExportArtifactsForActor('gone')).toBeGreaterThanOrEqual(1);
-      expect(getExportArtifact(sealed.artifact.id)).toBeNull();
+      const sealed = await sealGeneratedExport(row, renderAggregateCsv(['key'], [{ key: '1' }]).csv, { rows: 1, truncated: false });
+      expect(await revokeExportArtifactsForActor('gone')).toBeGreaterThanOrEqual(1);
+      expect(await getExportArtifact(sealed.artifact.id)).toBeNull();
     } finally {
       if (prev === undefined) delete process.env.CONTROL_CENTER_REPORTING_ENABLED;
       else process.env.CONTROL_CENTER_REPORTING_ENABLED = prev;

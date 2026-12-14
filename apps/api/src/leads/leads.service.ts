@@ -385,7 +385,7 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
       });
       throw new ApiError(403, 'EXPORT_DENIED', 'This export download is not available for this account');
     }
-    const art = getExportArtifact(claims.eid);
+    const art = await getExportArtifact(claims.eid);
     if (!art) {
       await this.prisma.auditLog.create({
         data: {
@@ -442,7 +442,7 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     opts: { rows: number; truncated: boolean; markets: string[] },
   ) {
     const filename = `kiorly-join-requests-${new Date().toISOString().slice(0, 10)}.csv`;
-    const art = putExportArtifact({
+    const art = await putExportArtifact({
       scope: 'leads',
       actor: u.sub,
       filename,

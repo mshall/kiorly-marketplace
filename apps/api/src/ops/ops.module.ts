@@ -31,6 +31,8 @@ import { BillingReadController } from './billing-read.controller';
 import { BillingReadService } from './billing-read.service';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
+import { ControlCenterReportingJob } from './control-center-reporting.job';
+import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
@@ -65,6 +67,8 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
     ExecutiveDashboardService,
     BillingReadService,
     ControlCenterReportingService,
+    ControlCenterReportingJob,
+    ControlCenterCmsPublishJob,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
   exports: [

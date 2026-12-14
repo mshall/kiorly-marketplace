@@ -29,15 +29,15 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
   const prevStorageMode = process.env.STORAGE_MODE;
   let tmpRoot: string;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     tmpRoot = mkdtempSync(join(tmpdir(), 'kx-cc-export-'));
     process.env.STORAGE_LOCAL_DIR = tmpRoot;
     process.env.STORAGE_MODE = 'local';
-    clearExportArtifactsForTests();
+    await clearExportArtifactsForTests();
   });
 
-  afterEach(() => {
-    clearExportArtifactsForTests();
+  afterEach(async () => {
+    await clearExportArtifactsForTests();
     if (prevStorageDir === undefined) delete process.env.STORAGE_LOCAL_DIR;
     else process.env.STORAGE_LOCAL_DIR = prevStorageDir;
     if (prevStorageMode === undefined) delete process.env.STORAGE_MODE;
@@ -130,9 +130,9 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
     expect(verifyExportDownloadToken(past.token)).toEqual({ ok: false, reason: 'EXPIRED' });
   });
 
-  it('artifact registry drops expired bodies from L1 and durable store (no warehouse)', () => {
+  it('artifact registry drops expired bodies from L1 and durable store (no warehouse)', async () => {
     const createdAt = new Date('2026-12-13T10:00:00.000Z');
-    const art = putExportArtifact({
+    const art = await putExportArtifact({
       scope: 'leads',
       actor: 'ops_1',
       filename: 'x.csv',
@@ -144,14 +144,14 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
       createdAt,
       expiresAt: exportExpiresAt(createdAt),
     });
-    expect(getExportArtifact(art.id, new Date('2026-12-13T13:00:00.000Z'))?.rows).toBe(1);
-    expect(getExportArtifact(art.id, new Date('2026-12-13T14:00:00.000Z'))).toBeNull();
-    expect(readDurableExportArtifact(art.id)).toBeNull();
+    expect((await getExportArtifact(art.id, new Date('2026-12-13T13:00:00.000Z')))?.rows).toBe(1);
+    expect(await getExportArtifact(art.id, new Date('2026-12-13T14:00:00.000Z'))).toBeNull();
+    expect(await readDurableExportArtifact(art.id)).toBeNull();
   });
 
-  it('getExportArtifact hydrates from durable object storage after L1 miss', () => {
+  it('getExportArtifact hydrates from durable object storage after L1 miss', async () => {
     expect(durableExportStorageEnabled()).toBe(true);
-    const art = putExportArtifact({
+    const art = await putExportArtifact({
       scope: 'leads',
       actor: 'ops_1',
       filename: 'y.csv',
@@ -163,14 +163,14 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
     });
     expect(exportArtifactStorageKey(art.id)).toBe(`control-center/exports/${art.id}`);
     forgetExportArtifactCacheForTests();
-    const hydrated = getExportArtifact(art.id);
+    const hydrated = await getExportArtifact(art.id);
     expect(hydrated?.body).toBe('ref\nSYN-1\n');
     expect(hydrated?.actor).toBe('ops_1');
     expect(hydrated?.rows).toBe(1);
   });
 
-  it('revokeExportArtifact removes L1 and durable files', () => {
-    const art = putExportArtifact({
+  it('revokeExportArtifact removes L1 and durable files', async () => {
+    const art = await putExportArtifact({
       scope: 'leads',
       actor: 'ops_2',
       filename: 'z.csv',
@@ -180,14 +180,14 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
       truncated: false,
       markets: ['EG'],
     });
-    expect(readDurableExportArtifact(art.id)?.body).toBe('col\n1\n');
-    expect(revokeExportArtifact(art.id)).toBe(true);
-    expect(getExportArtifact(art.id)).toBeNull();
-    expect(readDurableExportArtifact(art.id)).toBeNull();
+    expect((await readDurableExportArtifact(art.id))?.body).toBe('col\n1\n');
+    expect(await revokeExportArtifact(art.id)).toBe(true);
+    expect(await getExportArtifact(art.id)).toBeNull();
+    expect(await readDurableExportArtifact(art.id)).toBeNull();
   });
 
-  it('revokeExportArtifactsForActor removes durable bodies for that actor only', () => {
-    const a = putExportArtifact({
+  it('revokeExportArtifactsForActor removes durable bodies for that actor only', async () => {
+    const a = await putExportArtifact({
       scope: 'leads',
       actor: 'ops_a',
       filename: 'a.csv',
@@ -197,7 +197,7 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
       truncated: false,
       markets: ['EG'],
     });
-    const b = putExportArtifact({
+    const b = await putExportArtifact({
       scope: 'leads',
       actor: 'ops_b',
       filename: 'b.csv',
@@ -207,8 +207,8 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
       truncated: false,
       markets: ['EG'],
     });
-    expect(revokeExportArtifactsForActor('ops_a')).toBeGreaterThanOrEqual(1);
-    expect(getExportArtifact(a.id)).toBeNull();
-    expect(getExportArtifact(b.id)?.actor).toBe('ops_b');
+    expect(await revokeExportArtifactsForActor('ops_a')).toBeGreaterThanOrEqual(1);
+    expect(await getExportArtifact(a.id)).toBeNull();
+    expect((await getExportArtifact(b.id))?.actor).toBe('ops_b');
   });
 });
