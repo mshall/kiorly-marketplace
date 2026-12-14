@@ -24,12 +24,12 @@ describe("Workstream E — Ops nav audit (CMS + commercial + provider)", () => {
     }
   });
 
-  it("notes Commercial Management (#274) and Provider 360 (#275) as awaiting merge", () => {
+  it("wires Commercial Management (#274 MERGED); notes Provider 360 (#275) as awaiting merge", () => {
     const awaiting = awaitingPrOpsNavAudit();
-    expect(awaiting.map((r) => r.awaitsPr).sort()).toEqual([274, 275]);
+    expect(awaiting.map((r) => r.awaitsPr)).toEqual([275]);
     expect(workspaceForOpsPath("/control-center/commercial")).toBe("global");
-    // Tip main does not yet map commercial-management / control-center/providers (those land with #274/#275).
-    expect(workspaceForOpsPath("/control-center/commercial-management")).toBeUndefined();
+    expect(workspaceForOpsPath("/control-center/commercial-management")).toBe("business");
+    // Tip main does not yet map Provider 360 registry (lands with #275).
     expect(workspaceForOpsPath("/control-center/providers")).toBeUndefined();
   });
 
