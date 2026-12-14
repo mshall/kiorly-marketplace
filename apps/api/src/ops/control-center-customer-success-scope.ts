@@ -12,9 +12,11 @@
 import type { AuthRoleAssignment, AuthUser } from '../common/auth';
 import {
   SCOPE_ANY,
+  SCOPE_DIMENSIONS,
   buildScopeTuples,
   matchScopeTuple,
   scopeDimensionUnion,
+  tupleDimension,
   type ScopeFieldMap,
   type ScopeTuple,
 } from '../common/assignment-scoped-query';
@@ -31,6 +33,73 @@ export const CS_SCOPE_FIELDS: ScopeFieldMap = {
   organization: 'organizationId',
   tenant: 'tenantId',
 };
+
+/** Prisma row columns for coarse CS SoR prefetch (tuple OR + optional orgRef intersection). */
+export const CS_APPLICATION_DB_FIELDS: ScopeFieldMap = { country: 'countryCode', tenant: 'orgRef' };
+export const CS_CONNECTION_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
+export const CS_ACCOUNT_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
+
+export type CsPortfolioScopeMeta = { matchedOrgs: number; capped: boolean; cap: number };
+
+/** Intersect assignment tenant unions with canonical-org local ids for indexed orgRef filters. */
+export function csPrefetchOrgRefIn(scope: CsScope, canonicalLocalIds: readonly string[] | null): string[] | null {
+  const tenantUnion = scopeDimensionUnion(scope.tuples, 'tenant');
+  const orgUnion = scopeDimensionUnion(scope.tuples, 'organization');
+  if (tenantUnion === null && orgUnion === null) return null;
+  const locals = canonicalLocalIds ?? [];
+  if (tenantUnion !== null && orgUnion !== null) {
+    const orgSet = new Set(locals);
+    return tenantUnion.filter((t) => orgSet.has(t));
+  }
+  if (tenantUnion !== null) return [...tenantUnion];
+  return [...locals];
+}
+
+/** OR of complete tuples projected onto SoR columns (organization canonical → orgRef handled separately). */
+export function csSoRTupleOr(tuples: readonly ScopeTuple[], fields: ScopeFieldMap): { OR: Record<string, unknown>[] } {
+  const ors: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  for (const t of tuples) {
+    const w: Record<string, unknown> = {};
+    let viable = true;
+    for (const dim of SCOPE_DIMENSIONS) {
+      const col = fields[dim];
+      if (!col) continue;
+      const allowed = tupleDimension(t, dim);
+      if (allowed == null) continue;
+      if (!allowed.length) {
+        viable = false;
+        break;
+      }
+      w[col] = { in: [...allowed] };
+    }
+    if (!viable || !Object.keys(w).length) continue;
+    const key = JSON.stringify(w);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ors.push(w);
+  }
+  return { OR: ors };
+}
+
+/**
+ * Prisma `where` for CS application / connection / account prefetch.
+ * Never `{ org ∈ ∪orgs } ∧ { tenant ∈ ∪tenants }` — one OR branch per assignment tuple + canonical orgRef intersection.
+ */
+export function csRecordPrefetchWhere(
+  scope: CsScope,
+  fields: ScopeFieldMap,
+  opts: { orgRef?: string; orgRefIn?: string[] | null },
+): Record<string, unknown> {
+  const tupleWhere = csSoRTupleOr(scope.tuples, fields);
+  const failClosed = { orgRef: '__none__' };
+  const and: Record<string, unknown>[] = [tupleWhere.OR.length ? tupleWhere : { OR: [failClosed] }];
+  if (opts.orgRef) and.unshift({ orgRef: opts.orgRef });
+  else if (opts.orgRefIn) {
+    and.push({ orgRef: { in: opts.orgRefIn.length ? opts.orgRefIn : ['__none__'] } });
+  }
+  return { AND: and };
+}
 
 export type CsOrgScopeRow = {
   productScope: typeof CS_PRODUCT;
