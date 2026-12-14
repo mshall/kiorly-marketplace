@@ -39,7 +39,7 @@ describe("depth master slice B: wording table and glossary (Arabic)", () => {
 describe("depth master slice B: trust pages (T15)", () => {
   const trust = INFO_PAGES.filter((p) => p.trust);
   it("privacy, terms, support, complaints, refunds, data access and status exist as routes with content in both languages", () => {
-    expect(trust.map((p) => p.slug)).toEqual(["privacy", "terms", "support", "complaints", "refunds", "data-access", "status"]);
+    expect(trust.map((p) => p.slug)).toEqual(["privacy", "terms", "support", "complaints", "refunds", "data-access", "status", "trust"]);
     for (const l of ["ar", "en"]) {
       const pages = (json(`info/content.${l}.json`).pages ?? {}) as Record<string, { title: string; lead: string; points: unknown[]; note: string }>;
       for (const p of trust) { expect(pages[p.slug], `${l}/${p.slug}`).toBeTruthy(); expect(pages[p.slug]!.points.length).toBeGreaterThanOrEqual(3); expect(INFO_SPA_ROUTES as readonly string[]).toContain(`/${p.slug}`); }

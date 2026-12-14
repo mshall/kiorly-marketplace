@@ -173,3 +173,25 @@ export const postAnalytics = (events: ClientEvent[]) => unwrap(api.POST("/api/v1
 export interface LaunchInterestBody { market: string; service?: string; district?: string; kind?: "LAUNCH" | "COVERAGE"; contact: string; consent: boolean; marketingConsent?: boolean; locale?: "ar" | "en" }
 export const useLaunchInterest = () =>
   useMutation({ mutationFn: async (body: LaunchInterestBody) => { const r = await fetch("/api/v1/launch-interest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as { status: "REGISTERED"; withdrawToken: string }; } });
+
+// ───── Depth J 03.3: launch preferences (optional second step), measured status, guest support ─────
+export interface LaunchPrefsBody { token: string; region?: string; district?: string; service?: string; channel?: "SMS" | "EMAIL"; altContact?: string }
+export const useLaunchPrefs = () =>
+  useMutation({ mutationFn: async (body: LaunchPrefsBody) => { const r = await fetch("/api/v1/launch-interest/preferences", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as { status: "SAVED" | "NOT_ACTIVE" }; } });
+
+export type ComponentState = "OPERATIONAL" | "DEGRADED" | "OUTAGE" | "MAINTENANCE" | "UNKNOWN";
+export interface StatusComponentDto { component: string; state: ComponentState; lastMeasuredAt: string | null; fresh: boolean; freshnessSeconds: number | null; sampledAvailability: number | null; sampleCount: number; activeEvent: { id: string; kind: string; impact: string; titleAr: string; titleEn: string; startsAt: string; endsAt: string | null } | null }
+export interface StatusEventDto { id: string; component: string; kind: "INCIDENT" | "MAINTENANCE"; impact: string; status: string; titleAr: string; titleEn: string; bodyAr: string | null; bodyEn: string | null; startsAt: string; endsAt: string | null; resolvedAt: string | null }
+export interface PublicStatusDto { asOf: string; overall: ComponentState; components: StatusComponentDto[]; history: StatusEventDto[]; market: { market: string; state: string; bookingOpen: boolean; isOutage: boolean } | null }
+export const usePublicStatus = (market: string) =>
+  useQuery({ queryKey: ["public-status", market], queryFn: async () => { const r = await fetch(`/api/v1/status/components?market=${encodeURIComponent(market)}`); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as PublicStatusDto; }, refetchInterval: 60_000 });
+
+export interface SupportPolicyDto { approved: boolean; hoursAr: string | null; hoursEn: string | null; firstResponseHours: number | null; complaintDays: number | null; refundDays: number | null; ownerRole: string; escalation: string[] }
+export const useSupportPolicy = (market: string) =>
+  useQuery({ queryKey: ["support-policy", market], queryFn: async () => { const r = await fetch(`/api/v1/support/policy?market=${encodeURIComponent(market)}`); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as SupportPolicyDto; } });
+export interface GuestTicketBody { category: "LOCKED_OUT" | "COMPLAINT" | "REFUND" | "OTHER"; contact: string; consent: boolean; locale: "ar" | "en" }
+export const useOpenGuestTicket = () =>
+  useMutation({ mutationFn: async (body: GuestTicketBody) => { const r = await fetch("/api/v1/support/guest-tickets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as { ref: string; status: string; policy: SupportPolicyDto }; } });
+export interface GuestTicketView { ref: string; category: string; status: string; owner: string; escalationLevel: number; complaintStatus: string | null; refundStatus: string | null; refundTimelineDays: number | null; firstResponseHours: number | null; createdAt: string; resolvedAt: string | null }
+export const useLookupGuestTicket = () =>
+  useMutation({ mutationFn: async (body: { ref: string; contact: string }) => { const r = await fetch("/api/v1/support/guest-tickets/lookup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as GuestTicketView; } });
