@@ -1804,6 +1804,14 @@
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/execute` | SA: create and submit the unit applications (again: only failed or pending units) |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/provision` | SA: provision every unit whose application reached PROVISIONING |
 
+## public-cms
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair` | Public CMS document pair (en + ar) for bilingual verification |
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html` | Public CMS HTML document (EN or AR) for CDN / Lighthouse |
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}` | Public CMS document JSON (single locale, default en) |
+
 ## public-site
 
 | Method | Path | Summary |
