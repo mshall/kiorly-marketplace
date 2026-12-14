@@ -12,8 +12,13 @@ describe("one search view decision", () => {
   it("T01: once the market is open the same page shows count, filters, cards and the booking promise", () => {
     expect(resolveSearchView(base)).toMatchObject({ kind: "results", showCount: true, showFilters: true, showCards: true, bookingPromise: true });
   });
-  it("an unknown market is never treated as closed or open: it is loading and makes no promise it cannot keep", () => {
-    expect(resolveSearchView({ ...base, marketLive: undefined, hasData: false, loading: true })).toMatchObject({ kind: "loading", showCount: false, bookingPromise: false });
+  it("an unknown market is never treated as closed or open: it resolves first and paints no filters, count or promise (R11)", () => {
+    expect(resolveSearchView({ ...base, marketLive: undefined, hasData: false, loading: true })).toEqual({ kind: "resolving", showCount: false, showFilters: false, showCards: false, bookingPromise: false });
+    expect(resolveSearchView({ ...base, marketLive: undefined, marketPending: true, hasData: false, loading: true })).toMatchObject({ kind: "resolving", showFilters: false });
+    expect(resolveSearchView({ ...base, marketPending: true })).toMatchObject({ kind: "resolving", showFilters: false });
+  });
+  it("R11: a known-closed market is still one panel even while the market list is refetching", () => {
+    expect(resolveSearchView({ ...base, marketLive: false, marketPending: true }).kind).toBe("closed_market");
   });
   it("separates every empty state", () => {
     const empty = { ...base, total: 0, itemHasSlot: [] };
@@ -25,7 +30,7 @@ describe("one search view decision", () => {
     expect(resolveSearchView({ ...base, service: "lab" }).kind).toBe("service_redirect");
     expect(resolveSearchView({ ...base, hasData: false, online: false }).kind).toBe("offline");
     expect(resolveSearchView({ ...base, hasData: false, failed: true }).kind).toBe("error");
-    expect(resolveSearchView({ ...base, hasData: false, loading: true }).kind).toBe("loading");
+    expect(resolveSearchView({ ...base, hasData: false, loading: true }).kind).toBe("loading"); // the market is known open: filters may paint while results load
   });
   it("a zero count is only ever printed for an open market's genuine empty states", () => {
     for (const k of [{ homeSearchWithDistrict: true }, { specialtyUnavailable: true }, {}]) expect(resolveSearchView({ ...base, total: 0, itemHasSlot: [], ...k }).showCount).toBe(true);

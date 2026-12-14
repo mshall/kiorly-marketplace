@@ -16,7 +16,11 @@
     "failed": "We could not sign you up. Your entry is kept, please try again.",
     "withdraw": "You can withdraw your consent from the preferences page.",
     "marketing": "I also agree to receive offers and news from Kiorly (optional, and I can stop at any time).",
-    "doneIntent": "Done. We will tell you as soon as booking opens in {{country}} for {{intent}}.",
+    "doneIntent": "Done. We will tell you once, when booking opens in {{country}}. This is a general launch notice, not a separate alert for {{intent}}.",
+    "intentLine": "Your search: {{intent}}",
+    "intentNote": "This notice is about Kiorly opening in {{country}}. We do not send separate specialty or area alerts yet.",
+    "consentGroup": "Launch notice (what you asked for)",
+    "marketingGroup": "Optional, separate",
     "actionOnly": "Get notified at launch"
   },
   "coverage": {
@@ -33,7 +37,12 @@
     "invalid": "Enter a valid Egyptian mobile number or an email address.",
     "failed": "We could not sign you up. Your entry is kept, please try again.",
     "withdraw": "You can withdraw your consent from the preferences page.",
-    "marketing": "I also agree to receive offers and news from Kiorly (optional, and I can stop at any time)."
+    "marketing": "I also agree to receive offers and news from Kiorly (optional, and I can stop at any time).",
+    "doneIntent": "Done. We will tell you once, when coverage opens in your area. This is a general coverage notice, not a separate alert for {{intent}}.",
+    "intentLine": "Your search: {{intent}}",
+    "intentNote": "This notice is about coverage opening in your area. We do not send separate specialty alerts yet.",
+    "consentGroup": "Coverage notice (what you asked for)",
+    "marketingGroup": "Optional, separate"
   },
   "intent": {
     "label": "Here is how we read your request",
