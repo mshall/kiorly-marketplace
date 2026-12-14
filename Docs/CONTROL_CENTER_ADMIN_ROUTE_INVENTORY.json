@@ -5,7 +5,6 @@
     "Generated from committed OpenAPI (apps/api/openapi/kiorex-api.v1.openapi.json) + control-center-workspaces / admin-route-classification rules.",
     "Live Nest controller metadata is enforced separately by apps/api/test/admin-route-classification.int.spec.ts.",
     "Field values for MFA/approval are hints for operators — runtime enforcement lives in jwt-auth.guard + domain maker-checker.",
-    "SEC-01 / SEC-02: ScopeDimension catalog = query[product,country,organization,tenant,vertical,legalEntity,facility,branch,resourceType,resourceId] + obligation[dataClassification,sessionAssurance,approvalRequired] + meta[effectivity]. Source: apps/api/src/common/abac-dimensions.ts. Route dataSensitivity / mfaStepUpHint / approvalHint align with obligation plane; full per-route dimension binding is a follow-up — do not invent a second generated inventory here.",
     "SEC-02: `operations[]` is the administrative operation inventory (Final Directive §20). Unmapped admin prefixes fail closed via admin-route-classification; inventory enrichment never silently drops required security fields (assertNoSilentInventoryDrop).",
     "SEC-01 ABAC core is not rebuilt here — scopeDimensions mirrors apps/api/src/common/abac-dimensions.ts / assignment-scoped-query.ts."
   ],
@@ -30,12 +29,6 @@
     "meta": [
       "effectivity"
     ],
-<<<<<<< HEAD
-    "source": "apps/api/src/common/abac-dimensions.ts"
-  },
-  "counts": {
-    "GLOBAL": 259,
-=======
     "source": "apps/api/src/common/abac-dimensions.ts (SEC-01) / assignment-scoped-query.ts"
   },
   "sec02": {
@@ -101,7 +94,7 @@
       "facilities": 5,
       "search": 1,
       "approvals": 1,
-      "shell": 12,
+      "shell": 19,
       "cs": 8,
       "jit": 8,
       "patient_admin": 1,
@@ -113,11 +106,10 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 789
+    "operationCount": 796
   },
   "counts": {
-    "GLOBAL": 251,
->>>>>>> b9cfcc9a (feat(ops): SEC-02 admin operation inventory and fitness gates)
+    "GLOBAL": 258,
     "MARKETPLACE": 246,
     "BUSINESS": 187,
     "SHARED": 32,
@@ -30391,6 +30383,38 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
+      "controller": "BillingReadController",
+      "handler": "snapshot",
+      "method": "GET",
+      "route": "admin/internal/control-center/billing-subscriptions",
+      "resource": "billing-subscriptions",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/billing-subscriptions",
+      "operationId": "BillingReadController_snapshot"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
       "controller": "InternalDashboardsController",
       "handler": "denyAttachment",
       "method": "GET",
@@ -30942,6 +30966,201 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/executive/export.csv",
       "operationId": "ExecutiveDashboardController_exportCsv"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "hub",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers",
+      "resource": "identity-providers",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers",
+      "operationId": "IdpProviderOpsController_hub"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "audit",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/audit",
+      "resource": "identity-providers/audit",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/audit",
+      "operationId": "IdpProviderOpsController_audit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "capabilities",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/capabilities",
+      "resource": "identity-providers/capabilities",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/capabilities",
+      "operationId": "IdpProviderOpsController_capabilities"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "lifecycle",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/lifecycle",
+      "resource": "identity-providers/lifecycle",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle",
+      "operationId": "IdpProviderOpsController_lifecycle"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "transition",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/lifecycle/transition",
+      "resource": "identity-providers/lifecycle/transition",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition",
+      "operationId": "IdpProviderOpsController_transition"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "summary",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/summary",
+      "resource": "identity-providers/summary",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/summary",
+      "operationId": "IdpProviderOpsController_summary"
     },
     {
       "repository": "mshall/kiorly-marketplace",
