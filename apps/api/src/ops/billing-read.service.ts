@@ -9,23 +9,36 @@ import {
   type OverviewOrgCount,
   type OverviewPriceFact,
 } from './billing-read-contracts';
+import { ownershipIdsFromAssignments } from './control-center-tickets';
 import { EXEC_BILLING_PROJECTION_ENV, execBillingProjectionEnabled } from './executive-billing-projection';
+import { partnerRowInScope, type PartnerBillingResult } from './partner-read-contracts';
+import { ProductPartnerReadClient, productBillingIngressCatalogue } from './product-billing-projection.client';
+
+/** Turn one signed-read outcome into the assembler's input shape. */
+export function toPartnerBillingResult(o: Awaited<ReturnType<ProductPartnerReadClient['billing']>>): PartnerBillingResult {
+  return o.ok
+    ? { kind: o.kind, ok: true, snapshot: o.data, reasonCode: null, freshness: o.freshness, fetchedAt: o.fetchedAt }
+    : { kind: o.kind, ok: false, snapshot: null, reasonCode: o.reasonCode, freshness: 'unavailable', fetchedAt: null };
+}
 
 /**
  * FIN-01 Marketplace billing read facade.
- * Reuses ProductPlansClient (Pharmacy/Lab overview) and documents Clinic/Nurse/Dental/Radiology as unavailable.
- * Does not create a competing ledger; estimated aggregates stay behind the existing exec billing kill-switch.
+ * CLOSE-017: per-org authoritative rows come from signed product billing-subscriptions doors (Clinic+Nurse,
+ * Pharmacy, Lab, Dental, Radiology); estimated Pharmacy/Lab overview aggregates stay behind the exec
+ * billing kill-switch and are never merged into authoritative MRR. No competing ledger.
  */
 @Injectable()
 export class BillingReadService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly products: ProductPlansClient,
+    private readonly partners: ProductPartnerReadClient,
   ) {}
 
   async snapshot(user: AuthUser, market: string): Promise<BillingReadSnapshot & {
     projectionNote: string;
     verticalSummary: ReturnType<typeof summariseVerticalSor>;
+    ingress: ReturnType<typeof productBillingIngressCatalogue>;
   }> {
     const includeEstimated = execBillingProjectionEnabled();
     let pharmacyOverview: { prices: OverviewPriceFact[]; organisations: OverviewOrgCount[] } | null = null;
@@ -34,16 +47,18 @@ export class BillingReadService {
     if (includeEstimated && this.products.configured()) {
       pharmacyOverview = await this.loadOverview('PHARMACY');
       labOverview = await this.loadOverview('LAB');
-    } else if (includeEstimated) {
-      pharmacyOverview = null;
-      labOverview = null;
     }
+
+    const partnerResults = (await this.partners.billingAll(market)).map(toPartnerBillingResult);
+    const scope = ownershipIdsFromAssignments(user.assignments ?? []);
 
     const snap = assembleBillingReadSnapshot({
       market,
       includeEstimatedAggregates: includeEstimated,
       pharmacyOverview,
       labOverview,
+      partnerResults,
+      rowInScope: partnerRowInScope(scope),
     });
 
     await this.prisma.auditLog.create({
@@ -57,6 +72,8 @@ export class BillingReadService {
           estimatedLineCount: snap.estimatedAggregates.length,
           unavailableCount: snap.unavailable.length,
           subscriptionRowCount: snap.subscriptions.length,
+          partnerReads: snap.partnerReads.map((r) => ({ kind: r.kind, ok: r.ok, reasonCode: r.reasonCode, freshness: r.freshness })),
+          orgScoped: scope.organizationIds.length + scope.tenantIds.length > 0,
         } as object,
       },
     }).catch(() => undefined);
@@ -65,8 +82,9 @@ export class BillingReadService {
       ...snap,
       projectionNote: includeEstimated
         ? `${EXEC_BILLING_PROJECTION_ENV} is ON — Pharmacy/Lab estimated aggregates included (not authoritative contracted MRR)`
-        : `${EXEC_BILLING_PROJECTION_ENV} is OFF (safe default) — estimated aggregates omitted; vertical source registry + UNAVAILABLE slots still returned`,
+        : `${EXEC_BILLING_PROJECTION_ENV} is OFF (safe default) — estimated aggregates omitted; authoritative partner rows + UNAVAILABLE slots still returned`,
       verticalSummary: summariseVerticalSor(),
+      ingress: productBillingIngressCatalogue(),
     };
   }
 

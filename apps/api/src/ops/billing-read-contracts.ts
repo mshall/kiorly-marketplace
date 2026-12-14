@@ -14,6 +14,8 @@
  * - unavailable — missing SoR / missing approved read API
  */
 
+import { assembleAuthoritativeBilling, type AuthoritativeBillingAssembly, type PartnerBillingResult } from './partner-read-contracts';
+
 export type BillingVertical =
   | 'CLINIC'
   | 'NURSING'
@@ -101,75 +103,68 @@ export const BILLING_VERTICAL_SOURCES: readonly BillingVerticalSource[] = [
     vertical: 'CLINIC',
     productFamily: 'business',
     product: 'Kiorly Clinic',
-    sorAvailability: 'SOT_EXISTS_OUT_OF_PROCESS',
-    owningRepo: 'mshall/kiorly-clinic (clinics-management)',
-    sorArtefacts: [
-      'Subscription',
-      'PlanPrice',
-      'KiorlyInvoice',
-      'PlatformGrowthService (PA-05) recognized MRR',
-    ],
+    sorAvailability: 'SOT_READABLE',
+    owningRepo: 'mshall/kiorly-clinic',
+    sorArtefacts: ['Subscription', 'PlanPrice', 'KiorlyInvoice', 'PlatformGrowthService (PA-05) recognized MRR'],
     approvedIngress: [
-      'Signed marketplace/v1 plans catalogue (prices only — no tenant Subscription aggregate)',
+      'Signed GET /marketplace/v1/billing-subscriptions (MarketplaceAuthGuard + MARKET_ADMIN scope; KX_CLINIC_BILLING_*)',
     ],
-    reasonCode: 'CLINIC_BILLING_SOR_OUT_OF_PROCESS',
+    reasonCode: 'CLINIC_PARTNER_READ_UNAVAILABLE',
     limitation:
-      'Clinic PA-05 PlatformGrowthService computes recognized MRR from Subscription.status×PlanPrice for Cognito platform-admin; the marketplace HMAC door has no billing-projection read yet.',
-    perOrgProjection: 'unavailable',
+      'Clinic Subscription × PlanPrice is the SoT. Marketplace reads it through the signed partner door; when the door is unconfigured or unreachable the vertical stays UNAVAILABLE (never 0).',
+    perOrgProjection: 'available',
     estimatedAggregate: 'unavailable',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
   {
     vertical: 'NURSING',
     productFamily: 'business',
     product: 'Kiorly Nurse (Clinic edition)',
-    sorAvailability: 'SOT_EXISTS_OUT_OF_PROCESS',
+    sorAvailability: 'SOT_READABLE',
     owningRepo: 'mshall/kiorly-clinic (Organization.edition = NURSE; NURSE_* Plan rows)',
-    sorArtefacts: [
-      'Same Clinic Subscription + PlanPrice SoT',
-      'Plan keys NURSE_LITE / NURSE_PRO / NURSE_AGENCY',
-    ],
-    approvedIngress: ['None beyond Clinic catalogue door'],
-    reasonCode: 'NURSING_SHARES_CLINIC_BILLING_SOR_OUT_OF_PROCESS',
+    sorArtefacts: ['Same Clinic Subscription + PlanPrice SoT', 'Plan keys NURSE_LITE / NURSE_PRO / NURSE_AGENCY'],
+    approvedIngress: ['Clinic signed billing-subscriptions door (rows with vertical = NURSING)'],
+    reasonCode: 'NURSING_PARTNER_READ_UNAVAILABLE',
     limitation:
-      'Nurse is an edition of Clinic (ADR-031). Billing SoT is Clinic Subscription; Marketplace has no Nurse-specific billing projection API.',
-    perOrgProjection: 'unavailable',
+      'Nurse is an edition of Clinic (ADR-031); its rows arrive on the Clinic door with vertical = NURSING. Unavailable when the Clinic door is.',
+    perOrgProjection: 'available',
     estimatedAggregate: 'unavailable',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
   {
     vertical: 'PHARMACY',
     productFamily: 'business',
     product: 'Kiorly Pharmacy',
-    sorAvailability: 'ESTIMATED_AGGREGATE_ONLY',
+    sorAvailability: 'SOT_READABLE',
     owningRepo: 'mshall/kiorly-pharmacy',
     sorArtefacts: ['OrgSubscription', 'PlanPrice', 'SubscriptionInvoice', 'SubscriptionEvent'],
     approvedIngress: [
-      'ProductPlansClient GET …/plans overview (editions, prices, organisations counts)',
+      'Signed GET /marketplace/v1/billing-subscriptions (PlatformAdminHmacGuard; KX_PHARMACY_BILLING_*)',
+      'ProductPlansClient overview (estimated only, kill-switched)',
     ],
-    reasonCode: 'PHARMACY_OVERVIEW_NOT_AUTHORITATIVE_CONTRACT',
+    reasonCode: 'PHARMACY_PARTNER_READ_UNAVAILABLE',
     limitation:
-      'Overview org counts × active catalogue price is estimated contracted only. It does not expose subscription id/status, trials, discounts, add-ons, invoices, or cancel/expand/contract events. Authoritative contracted amount lives on OrgSubscription + charged PlanPrice inside Pharmacy.',
-    perOrgProjection: 'unavailable',
+      'OrgSubscription × active PlanPrice via the signed door is authoritative. The plans overview (org count × catalogue) remains ESTIMATED only and is never merged into authoritative MRR.',
+    perOrgProjection: 'available',
     estimatedAggregate: 'available',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
   {
     vertical: 'LAB',
     productFamily: 'business',
     product: 'Kiorly Lab',
-    sorAvailability: 'ESTIMATED_AGGREGATE_ONLY',
+    sorAvailability: 'SOT_READABLE',
     owningRepo: 'mshall/kiorly-lab',
     sorArtefacts: ['OrgSubscription', 'PlanPrice', 'SubscriptionInvoice', 'SubscriptionEvent'],
     approvedIngress: [
-      'ProductPlansClient GET …/plans overview (editions, prices, organisations counts)',
+      'Signed GET /marketplace/v1/billing-subscriptions (PlatformAdminHmacGuard; KX_LAB_BILLING_*)',
+      'ProductPlansClient overview (estimated only, kill-switched)',
     ],
-    reasonCode: 'LAB_OVERVIEW_NOT_AUTHORITATIVE_CONTRACT',
-    limitation:
-      'Same as Pharmacy: overview yields estimated contracted aggregates only; per-org contractual fields stay unavailable until a signed billing-projection read exists on Lab.',
-    perOrgProjection: 'unavailable',
+    reasonCode: 'LAB_PARTNER_READ_UNAVAILABLE',
+    limitation: 'Same as Pharmacy: signed per-org rows are authoritative; overview estimates stay labelled estimated.',
+    perOrgProjection: 'available',
     estimatedAggregate: 'available',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
   {
     vertical: 'DENTAL',
@@ -178,10 +173,12 @@ export const BILLING_VERTICAL_SOURCES: readonly BillingVerticalSource[] = [
     sorAvailability: 'SOT_NOT_DISCOVERED',
     owningRepo: 'mshall/kiorly-dental',
     sorArtefacts: [],
-    approvedIngress: [],
-    reasonCode: 'DENTAL_SAAS_BILLING_SOR_NOT_DISCOVERED',
+    approvedIngress: [
+      'Signed GET /marketplace/v1/billing-subscriptions answers guards.noSaasBillingSor = true (KX_DENTAL_BILLING_*)',
+    ],
+    reasonCode: 'DENTAL_SAAS_BILLING_SOR_NOT_BUILT',
     limitation:
-      'No OrgSubscription / PlanPrice / SubscriptionInvoice models discovered in Dental. Marketplace must not fabricate SaaS MRR. Patient-side visit billing is out of scope for Business SaaS contracted MRR.',
+      'Dental has no org_subscriptions / plan_prices SoR yet. It is excluded from SaaS MRR (not counted as zero). Patient-side treatment billing is not Business SaaS revenue.',
     perOrgProjection: 'unavailable',
     estimatedAggregate: 'unavailable',
     recognizedMrr: 'unavailable',
@@ -190,16 +187,18 @@ export const BILLING_VERTICAL_SOURCES: readonly BillingVerticalSource[] = [
     vertical: 'RADIOLOGY',
     productFamily: 'business',
     product: 'Kiorly Radiology',
-    sorAvailability: 'SOT_NOT_DISCOVERED',
+    sorAvailability: 'SOT_READABLE',
     owningRepo: 'mshall/kiorly-radiology',
-    sorArtefacts: [],
-    approvedIngress: [],
-    reasonCode: 'RADIOLOGY_SAAS_BILLING_SOR_NOT_DISCOVERED',
+    sorArtefacts: ['org_subscriptions (commerce-kernel SUB-01, migration 039)', 'plan_prices', 'subscription_invoices'],
+    approvedIngress: [
+      'Signed GET /marketplace/v1/billing-subscriptions (KIORLY_PLANS_ADMIN HMAC; KX_RADIOLOGY_BILLING_*)',
+    ],
+    reasonCode: 'RADIOLOGY_PARTNER_READ_UNAVAILABLE',
     limitation:
-      'No OrgSubscription / PlanPrice / SubscriptionInvoice models discovered in Radiology. Do not invent catalogue×org MRR. Study/report money is not Business SaaS contracted MRR.',
-    perOrgProjection: 'unavailable',
+      'Radiology commerce-kernel subscription × effective plan price is the SoT. Study/report money is not Business SaaS revenue.',
+    perOrgProjection: 'available',
     estimatedAggregate: 'unavailable',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
 ] as const;
 
@@ -300,7 +299,7 @@ export function billingKpiDefinitions(): BillingKpiDefinition[] {
       revenueKind: 'contracted_authoritative',
       authority: 'authoritative',
       limitations:
-        'UNAVAILABLE from Marketplace today for all verticals — no signed per-subscription billing-projection API. Must not use orgCount×catalogue.',
+        'Per vertical from signed product billing-projection reads (CLOSE-017). Total only when every vertical with a SoR answered; Dental excluded (no SaaS SoR). Must not use orgCount×catalogue.',
     },
     {
       key: 'subscription.mrrRecognizedMinor',
@@ -309,10 +308,10 @@ export function billingKpiDefinitions(): BillingKpiDefinition[] {
       sourceOfTruth: 'Clinic PlatformGrowthService / Subscription × PlanPrice',
       currency: 'PlanPrice.currency',
       period: 'Point-in-time',
-      freshness: 'Clinic Cognito platform-admin only today (out of process for Marketplace)',
+      freshness: 'Request-time via the signed Clinic billing-subscriptions door (≤60s cache, ≤15m stale on outage)',
       revenueKind: 'recognized',
-      authority: 'unavailable',
-      limitations: 'CLINIC_BILLING_SOR_OUT_OF_PROCESS until signed partner billing-projection read exists.',
+      authority: 'authoritative',
+      limitations: 'Contractual monthly-equivalent of paid Clinic/Nurse subscriptions; UNAVAILABLE when the Clinic door is unconfigured or unreachable.',
     },
     {
       key: 'subscription.mrrMinor (estimated contracted)',
@@ -533,10 +532,22 @@ export function projectEstimatedAggregatesFromOverview(input: {
 
 export interface BillingReadSnapshot {
   schema: 'kiorly.billing-read-snapshot.v1';
+  /** CLOSE-017: per-product signed read outcome (configured, reachable, freshness). */
+  partnerReads: ReadonlyArray<{
+    kind: string;
+    ok: boolean;
+    reasonCode: string | null;
+    freshness: BillingSourceFreshness;
+    fetchedAt: string | null;
+    rows: number;
+    droppedRows: number;
+  }>;
+  /** CLOSE-017/018: authoritative cross-vertical assembly (null when no partner results were supplied). */
+  authoritative: AuthoritativeBillingAssembly | null;
   asOf: string;
   market: string;
   sources: readonly BillingVerticalSource[];
-  /** Per-org rows — empty until partner billing-projection APIs exist. */
+  /** Per-org rows from signed product reads that answered (scoped to the caller). */
   subscriptions: readonly BillingSubscriptionProjection[];
   /** Pharmacy/Lab estimated aggregates when overview facts were supplied. */
   estimatedAggregates: readonly BillingEstimatedAggregateLine[];
@@ -560,22 +571,33 @@ export function assembleBillingReadSnapshot(input: {
   pharmacyOverview?: { prices: readonly OverviewPriceFact[]; organisations: readonly OverviewOrgCount[]; freshness?: BillingSourceFreshness } | null;
   labOverview?: { prices: readonly OverviewPriceFact[]; organisations: readonly OverviewOrgCount[]; freshness?: BillingSourceFreshness } | null;
   includeEstimatedAggregates?: boolean;
+  /** CLOSE-017: validated signed product reads (one per product door). */
+  partnerResults?: readonly PartnerBillingResult[];
+  /** Scoped org access: rows outside the caller's assignments are dropped before assembly. */
+  rowInScope?: (row: BillingSubscriptionProjection) => boolean;
 }): BillingReadSnapshot {
   const asOf = input.asOf ?? new Date();
   const estimatedAggregates: BillingEstimatedAggregateLine[] = [];
   const unavailable: BillingUnavailableSlot[] = [];
-  const subscriptions: BillingSubscriptionProjection[] = [];
+  const authoritative = input.partnerResults
+    ? assembleAuthoritativeBilling({ market: input.market, results: input.partnerResults, rowInScope: input.rowInScope })
+    : null;
+  const subscriptions: BillingSubscriptionProjection[] = authoritative ? [...authoritative.rows] : [];
+  const okVerticals = new Set(
+    (authoritative?.verticals ?? []).filter((v) => v.state === 'ok').map((v) => v.vertical),
+  );
+  const stateOf = new Map((authoritative?.verticals ?? []).map((v) => [v.vertical, v]));
 
   for (const src of BILLING_VERTICAL_SOURCES) {
-    if (src.perOrgProjection === 'unavailable') {
-      unavailable.push({
-        vertical: src.vertical,
-        field: 'subscriptions[]',
-        reasonCode: src.reasonCode,
-        limitation: src.limitation,
-        value: null,
-      });
-    }
+    if (okVerticals.has(src.vertical)) continue;
+    const runtime = stateOf.get(src.vertical);
+    unavailable.push({
+      vertical: src.vertical,
+      field: 'subscriptions[]',
+      reasonCode: runtime?.reasonCode ? `${src.reasonCode}:${runtime.reasonCode}` : src.reasonCode,
+      limitation: src.limitation,
+      value: null,
+    });
   }
 
   if (input.includeEstimatedAggregates) {
@@ -622,8 +644,9 @@ export function assembleBillingReadSnapshot(input: {
     }
   }
 
-  // Clinic / Nursing / Dental / Radiology recognized + contracted authoritative stay null (no zero).
-  for (const v of ['CLINIC', 'NURSING', 'DENTAL', 'RADIOLOGY'] as const) {
+  // Verticals without an ok signed read keep contracted / recognized MRR null (no zero).
+  for (const v of ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'] as const) {
+    if (okVerticals.has(v)) continue;
     const src = billingVerticalSource(v);
     unavailable.push({
       vertical: v,
@@ -643,6 +666,16 @@ export function assembleBillingReadSnapshot(input: {
 
   return {
     schema: 'kiorly.billing-read-snapshot.v1',
+    partnerReads: (input.partnerResults ?? []).map((r) => ({
+      kind: r.kind,
+      ok: r.ok,
+      reasonCode: r.reasonCode,
+      freshness: r.freshness,
+      fetchedAt: r.fetchedAt,
+      rows: r.snapshot?.rows.length ?? 0,
+      droppedRows: r.snapshot?.droppedRows ?? 0,
+    })),
+    authoritative,
     asOf: asOf.toISOString(),
     market: input.market,
     sources: BILLING_VERTICAL_SOURCES,

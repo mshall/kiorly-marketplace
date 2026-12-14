@@ -34,9 +34,15 @@ describe('executive-intelligence (FIN-02)', () => {
     expect(by['marketplace.gmvMinor'].evidence).toBe('BUILT');
     expect(by['marketplace.gmvMinor'].limitations).toMatch(/NOT Kiorex revenue/i);
     expect(by['subscription.mrrMinor'].revenueKind).toBe('contracted_estimated');
-    expect(by['subscription.mrrRecognizedMinor'].evidence).toBe('UNAVAILABLE');
+    // CLOSE-018: authoritative MRR / ARR / ARPC / paid counts come from signed product billing reads.
+    expect(by['subscription.mrrRecognizedMinor'].evidence).toBe('BUILT');
+    expect(by['subscription.mrrContractedAuthoritativeMinor'].revenueKind).toBe('contracted_authoritative');
+    expect(by['subscription.mrrContractedAuthoritativeMinor'].limitations).toMatch(/Dental excluded/);
+    expect(by['subscription.arrContractedAuthoritativeMinor'].formula).toMatch(/12 ×/);
+    expect(by['subscription.mrrMinor'].limitations).toMatch(/never authoritative/);
     expect(by['subscription.nrrPct'].evidence).toBe('UNAVAILABLE');
-    expect(by['financial.arpcMinor'].evidence).toBe('UNAVAILABLE');
+    expect(by['financial.arpcMinor'].evidence).toBe('BUILT');
+    expect(by['financial.arpcMinor'].limitations).toMatch(/never divided by LIVE connectivity/);
     expect(by['financial.marginPct'].evidence).toBe('UNAVAILABLE');
     expect(by['customer.cacMinor'].evidence).toBe('UNAVAILABLE');
     expect(by['customer.ltvMinor'].evidence).toBe('UNAVAILABLE');
@@ -46,13 +52,14 @@ describe('executive-intelligence (FIN-02)', () => {
   it('unavailableFin02Kpis never invent zeros (null-bound reason codes)', () => {
     const keys = unavailableFin02Kpis().map((k) => k.key);
     expect(keys).toEqual(expect.arrayContaining([
-      'financial.arpcMinor',
       'financial.marginPct',
-      'orgs.paying',
       'customer.cacMinor',
       'customer.ltvMinor',
       'ops.complianceExceptions',
     ]));
+    // Emitted by the authoritative billing assembly (ok or unavailable) instead.
+    expect(keys).not.toContain('orgs.paying');
+    expect(keys).not.toContain('financial.arpcMinor');
     for (const s of unavailableFin02Kpis()) {
       expect(s.reasonCode).toMatch(/^[A-Z0-9_]+$/);
       expect(s.limitation.length).toBeGreaterThan(5);

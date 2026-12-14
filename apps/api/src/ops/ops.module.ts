@@ -29,6 +29,7 @@ import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 import { BillingReadController } from './billing-read.controller';
 import { BillingReadService } from './billing-read.service';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
 
@@ -64,6 +65,7 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterReportingService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
@@ -75,6 +77,7 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
     ControlCenterClinicalDenyService,
     ControlCenterSeatAssignmentApplyService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
   ],
