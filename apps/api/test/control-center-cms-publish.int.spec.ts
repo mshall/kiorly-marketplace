@@ -177,4 +177,90 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     expect(okMedia.status).toBe(200);
     expect(okMedia.body.ok).toBe(true);
   });
+
+  it('R10-08: page-builder block ops persist draft revisions and restore versions', async () => {
+    const mx = await tok(['marketing'], 'cms_builder');
+    const created = await c.http().post(`${B}/documents`).set(mx).send({
+      type: 'MARKETPLACE_PAGE', slug: 'builder-home', surface: 'marketplace', reason: 'builder seed',
+      payload: {
+        locales: { en: { title: 'Builder home', summary: 'Home', bodyHtml: '<p>Base</p>' } },
+        blocks: [{ id: 'h1', type: 'heading', props: { text: 'One', level: 2 } }],
+      },
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.document.id as string;
+
+    const ops = await c.http().post(`${B}/documents/${id}/blocks`).set(mx).send({
+      reason: 'add cta',
+      ops: [
+        { op: 'add', block: { type: 'cta', props: { label: 'Book', href: '/en/eg' } } },
+        { op: 'duplicate', index: 0 },
+      ],
+    });
+    expect(ops.status).toBe(200);
+    expect(ops.body.blocks.length).toBeGreaterThanOrEqual(3);
+
+    for (const step of ['validate', 'preview', 'submit']) {
+      expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/${step}`).set(mx)).status);
+    }
+    const checker = await tok(['platform_owner'], 'cms_builder_checker');
+    expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/approve`).set(checker)).status);
+    const pub = await c.http().post(`${B}/documents/${id}/publish`).set(checker);
+    expect([200, 201]).toContain(pub.status);
+    const staged = await c.prisma.cmsPublishStaging.findFirst({ where: { documentId: id, locale: 'en' } });
+    expect(staged).toBeTruthy();
+    expect((staged!.payload as { blocks?: unknown[] }).blocks?.length).toBeGreaterThan(0);
+
+    const restored = await c.http().post(`${B}/documents/${id}/restore`).set(checker).send({ version: 1, reason: 'restore builder' });
+    expect([200, 201]).toContain(restored.status);
+    expect(restored.body.document.status).toBe('DRAFT');
+  });
+
+  it('R10-09: DAM upload / browse / archive / safe-delete when referenced', async () => {
+    const mx = await tok(['marketing'], 'cms_dam');
+    const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(64, 1)]);
+    const up = await c.http().post(`${B}/dam/assets`).set(mx).send({
+      product: 'marketplace',
+      market: 'EG',
+      folder: '/heroes',
+      filename: 'hero.png',
+      mimeType: 'image/png',
+      contentBase64: png.toString('base64'),
+      altTextEn: 'Hero',
+      tags: ['hero'],
+    });
+    expect(up.status).toBe(201);
+    const assetId = up.body.asset.id as string;
+
+    const list = await c.http().get(`${B}/dam/assets?product=marketplace&tag=hero`).set(mx);
+    expect(list.status).toBe(200);
+    expect(list.body.items.some((i: { id: string }) => i.id === assetId)).toBe(true);
+
+    const dl = await c.http().get(`${B}/dam/assets/${assetId}/content`).set(mx);
+    expect(dl.status).toBe(200);
+    expect(dl.body.contentBase64).toBeTruthy();
+
+    // Reference in page blocks → delete blocked
+    const page = await c.http().post(`${B}/documents`).set(mx).send({
+      type: 'MARKETPLACE_PAGE', slug: 'dam-ref', surface: 'marketplace', reason: 'ref asset',
+      payload: {
+        locales: { en: { title: 'Dam ref', bodyHtml: '<p>x</p>' } },
+        blocks: [{ type: 'image', props: { assetId, alt: 'Hero' } }],
+      },
+    });
+    expect(page.status).toBe(201);
+    const delBlocked = await c.http().delete(`${B}/dam/assets/${assetId}`).set(await tok(['platform_owner'], 'cms_dam_del'));
+    expect([delBlocked.status, delBlocked.body.code]).toEqual([409, 'DAM_ASSET_IN_USE']);
+
+    const arch = await c.http().post(`${B}/dam/assets/${assetId}/archive`).set(mx);
+    expect(arch.status).toBe(200);
+    expect(arch.body.asset.status).toBe('ARCHIVED');
+
+    // Clinical refused
+    const clinical = await c.http().post(`${B}/dam/assets`).set(mx).send({
+      product: 'marketplace', market: 'EG', filename: 'scan.dcm', mimeType: 'image/png',
+      contentBase64: png.toString('base64'), clinicalAttachment: true,
+    });
+    expect([clinical.status, clinical.body.code]).toEqual([422, 'CMS_DAM_INVALID']);
+  });
 });

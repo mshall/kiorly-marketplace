@@ -32,6 +32,18 @@ export class ControlCenterCmsPublishController {
   @ApiOperation({ summary: 'Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML)' })
   validateBlocks(@CurrentUser() u: AuthUser, @Body() body: { blocks?: unknown }) { return this.svc.validateBlocks(u, body); }
 
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/blocks') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'R10-08: apply page-builder block ops (add/remove/reorder/duplicate/update) and save draft revision' })
+  applyBlocks(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { ops?: unknown; reason?: unknown }) {
+    return this.svc.applyBlocks(u, id, body);
+  }
+
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/restore') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'R10-08: restore a prior version into a new draft (alias of rollback; history preserved)' })
+  restore(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { version?: unknown; reason?: unknown }) {
+    return this.svc.restore(u, id, body);
+  }
+
   @Roles(...CMS_READ_ROLES) @Get('documents') @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'List CMS documents (type/status/surface/market filters; surface ABAC applied)' })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }

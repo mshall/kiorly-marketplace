@@ -154,7 +154,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` + growth landing pages + growth SEO (no second CMS) |
-| CMS publishing depth (ENT-02) + Enterprise CMS (CMS-01..11) | **API + OPS UI BUILT / FIXTURE_TESTED; flag OFF.** Extends the content hub with Draft→…→Publish→Rollback; workspace-scoped hubs (Marketplace / Business Content Management + Global Content Governance); surface ABAC (CMS-10); ops-summary real counts; constrained page-builder blocks + media MIME validation. Publish writes `CmsPublishStaging`. OFF unless `CONTROL_CENTER_CMS_PUBLISH_ENABLED=true`. AT06–AT08 hosted/CDN remain **UNVERIFIED**. See [CMS publishing (ENT-02)](#cms-publishing-ent-02) |
+| CMS publishing depth (ENT-02) + Enterprise CMS (CMS-01..11) + R10-08/09 | **API + OPS UI BUILT / FIXTURE_TESTED; flag OFF.** Extends the content hub with Draft→…→Publish→Rollback; workspace-scoped hubs; surface ABAC (CMS-10); **R10-08** operational visual page builder (add/remove/reorder/duplicate/update blocks; FAQ/testimonials/pricing; translations; preview; restore versions; staging includes blocks for public renderer); **R10-09** DAM (upload/browse/folders/tags/ownership/product+country/alt text/version/archive/safe-delete; MIME+signature+size; MockMalwareScanner). Publish writes `CmsPublishStaging`. OFF unless `CONTROL_CENTER_CMS_PUBLISH_ENABLED=true`. AT06–AT08 hosted/CDN **UNVERIFIED**; R10-03 assignment ABAC residual until #280; production malware scanner residual. See [CMS publishing (ENT-02)](#cms-publishing-ent-02) |
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
@@ -171,32 +171,38 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
-## CMS publishing (ENT-02)
+## CMS publishing (ENT-02) + R10-08 / R10-09
 
-Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration + ops UI). Ops hubs: `/control-center/content` (Global governance), `/control-center/content/marketplace`, `/control-center/content/business`. Not ENABLED (flag OFF). Hosted CDN HTML render (CMS-AT06–AT08) remains **UNVERIFIED**.
+Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration + ops UI). Ops hubs: `/control-center/content` (Global governance), `/control-center/content/marketplace`, `/control-center/content/business`. Not ENABLED (flag OFF). Hosted CDN HTML render (CMS-AT06–AT08) remains **UNVERIFIED** — do not claim PASS.
 
 Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline.
 
 | Piece | Location |
 |---|---|
-| Pure rules | `apps/api/src/ops/control-center-cms-publish.ts` |
-| Service / controller | `control-center-cms-publish.service.ts` / `.controller.ts` |
-| Models | `CmsContentDocument`, `CmsContentVersion`, `CmsPublishStaging` (migration `20270925000000_cms_publish_workflow`) |
+| Pure rules | `apps/api/src/ops/control-center-cms-publish.ts`, `control-center-cms-dam.ts` |
+| Service / controller | `control-center-cms-publish.*`, `control-center-cms-dam.*` |
+| Models | `CmsContentDocument`, `CmsContentVersion`, `CmsPublishStaging`, `CmsDamAsset`, `CmsDamAssetVersion` (migrations `20270925000000_cms_publish_workflow`, `20271215030000_cms_dam_assets`) |
 | Flag | `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (default OFF; `403 FEATURE_DISABLED`) |
-| Ops | workspace hubs + ops-summary counts (EN+AR) |
-| Route class | **SHARED** shell (`admin/internal/control-center/cms`); surface ABAC in service |
+| Ops | workspace hubs + ops-summary + **visual page builder** + **DAM panel** (EN+AR) |
+| Route class | **SHARED** shell (`admin/internal/control-center/cms`); surface+market ABAC in service |
 
-**Workflow states:** `DRAFT` → `VALIDATED` → `PREVIEWED` → `IN_REVIEW` → `APPROVED` → `SCHEDULED` → `PUBLISHED` → `VERIFIED` (+ `REJECTED` / `WITHDRAWN` / `SUPERSEDED`). Maker-checker on approve/reject/publish/verify/rollback. Rollback creates a **new** draft version from an older payload (history preserved).
+**Workflow states:** `DRAFT` → `VALIDATED` → `PREVIEWED` → `IN_REVIEW` → `APPROVED` → `SCHEDULED` → `PUBLISHED` → `VERIFIED` (+ `REJECTED` / `WITHDRAWN` / `SUPERSEDED`). Maker-checker on approve/reject/publish/verify/rollback. Rollback / `restore` creates a **new** draft version from an older payload (history preserved).
 
 **Surfaces / workspaces (CMS-01..03, CMS-10):** `marketplace` → Marketplace Content Management; `business` → Business Content Management; `shared` → Global Content Governance (legal / break-glass write — product supers are **not** unrestricted). Marketplace editors cannot mutate Business content and vice versa (`403 FORBIDDEN_SURFACE`).
 
-**Content types:** `MARKETPLACE_PAGE`, `BUSINESS_PAGE`, `VERTICAL_PAGE`, `COUNTRY_PAGE`, `BANNER`, `FAQ`, `HELP`, `ANNOUNCEMENT`, `LEGAL`, `SEO` — constrained template fields only; HTML allow-list strips scripts, event handlers, tracking hosts, and non-allowlisted tags. Page-builder blocks are constrained (`hero|richText|cta|faqList|image|seo`). Media validate refuses clinical attachments as public assets.
+**R10-08 page builder:** constrained blocks `hero|heading|richText|cta|button|link|image|faqList|testimonials|pricing|seo`; ops `add|remove|reorder|duplicate|update` via `POST …/documents/:id/blocks`; bilingual props; no arbitrary JS/unsafe HTML. Staging payloads include `blocks`; public consumer renders them (`cms-public-consumer.ts`). Cognito default unchanged.
 
-**Routes** (`admin/internal/control-center/cms`): `GET catalogue`, `GET ops-summary`, `POST media/validate`, `POST blocks/validate`, `GET|POST documents`, `PATCH documents/:id`, `POST …/validate|preview|submit|approve|reject|schedule|publish|verify|withdraw|rollback`, `GET …/history|compare`, `GET staging`.
+**R10-09 DAM:** upload (strict base64 + magic-byte signature + MIME allow-list + 5 MiB), browse/search/folders/tags/ownership/product+country, alt text, versioning, archive, safe-delete (blocked when referenced by CMS blocks/staging). ObjectStore under `control-center/cms-dam/`. `MalwareScanner` port + `MockMalwareScanner` (EICAR) — production ClamAV/GuardDuty **residual**. No clinical public access. No CDN/public URL minting (R10-10).
 
-**Acceptance:** CMS-AT01/02/03/04/10 covered by unit + integration fixtures. CMS-AT06–AT08 (hosted/CDN/public render) remain open — do not claim PASS.
+**ABAC residual:** tip keeps surface+market scope. Assignment-preserving R10-03 helpers live in open PR #280 (`control-center-cms-scope.ts`) — rebase and wire after merge; do not invent PASS.
 
-Follow-ups: wire public-site / CDN render from `CmsPublishStaging` on kx-test; founder enablement of the flag; richer ops document editor UI.
+**Content types:** `MARKETPLACE_PAGE`, `BUSINESS_PAGE`, `VERTICAL_PAGE`, `COUNTRY_PAGE`, `BANNER`, `FAQ`, `HELP`, `ANNOUNCEMENT`, `LEGAL`, `SEO` — constrained template fields only; HTML allow-list strips scripts, event handlers, tracking hosts, and non-allowlisted tags.
+
+**Routes** (`admin/internal/control-center/cms`): `GET catalogue`, `GET ops-summary`, `POST media/validate`, `POST blocks/validate`, `GET|POST documents`, `PATCH documents/:id`, `POST …/blocks|restore|validate|preview|submit|approve|reject|schedule|publish|verify|withdraw|rollback`, `GET …/history|compare`, `GET staging`, plus `cms/dam/*` (catalogue, assets CRUD/version/archive/content).
+
+**Acceptance:** CMS-AT01/02/03/04/10 + R10-08/09 unit + integration fixtures. CMS-AT06–AT08 (hosted/CDN) remain open.
+
+Follow-ups: rebase onto #280 for R10-03 resource ABAC; wire production malware scanner; CDN/hosted publish verification (R10-10); founder enablement of the flag.
 
 ## Customer Success Center (CC-ENT-CS)
 

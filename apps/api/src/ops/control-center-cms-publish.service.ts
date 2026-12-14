@@ -9,11 +9,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
   assertContentType, assertSlug, assertSurface, allowedCmsSurfaces, canTransition, cmsCanAccessSurface,
-  cmsCapabilities, cmsPublishDenial, comparePayloads, validateCmsMediaMeta, validatePageBlocks, workspaceForCmsSurface,
-  CMS_CONTENT_TYPES, CMS_HUB_LINKS, CMS_MEDIA_ALLOWED_MIME, CMS_MEDIA_MAX_BYTES, CMS_PAGE_BLOCKS, CMS_PIPELINE,
-  CMS_SURFACE_ACCESS, CMS_SURFACES, CMS_TEMPLATES, CMS_WORKFLOW_STATES, isEditableStatus, stableJson,
-  validateCmsPayload, type CmsCapabilities, type CmsContentType, type CmsDocumentPayload, type CmsSurface,
-  type CmsWorkflowState,
+  applyPageBlockOps, cmsCapabilities, cmsPublishDenial, comparePayloads, validateCmsMediaMeta, validatePageBlocks,
+  workspaceForCmsSurface, CMS_CONTENT_TYPES, CMS_HUB_LINKS, CMS_MEDIA_ALLOWED_MIME, CMS_MEDIA_MAX_BYTES,
+  CMS_PAGE_BLOCKS, CMS_PIPELINE, CMS_SURFACE_ACCESS, CMS_SURFACES, CMS_TEMPLATES, CMS_WORKFLOW_STATES,
+  isEditableStatus, stableJson, validateCmsPayload, type CmsCapabilities, type CmsContentType,
+  type CmsDocumentPayload, type CmsSurface, type CmsWorkflowState,
 } from './control-center-cms-publish';
 import {
   cmsPublishIdempotencyKey,
@@ -140,13 +140,25 @@ export class ControlCenterCmsPublishService {
           approve: cmsCanAccessSurface(roles, surface, 'approve'),
         },
       })),
-      pageBuilder: { blocks: CMS_PAGE_BLOCKS, note: 'Constrained blocks only — no arbitrary JS or unsafe HTML' },
+      pageBuilder: {
+        blocks: CMS_PAGE_BLOCKS,
+        ops: ['add', 'remove', 'reorder', 'duplicate', 'update'],
+        note: 'Constrained blocks only — no arbitrary JS or unsafe HTML. R10-08 editor ops persist via documents/:id/blocks.',
+      },
       media: { allowedMime: CMS_MEDIA_ALLOWED_MIME, maxBytes: CMS_MEDIA_MAX_BYTES, clinicalAttachments: false },
+      dam: {
+        path: '/admin/internal/control-center/cms/dam',
+        note: 'R10-09 Digital Asset Management (upload/browse/version/archive). Same flag gate.',
+      },
       hub: CMS_HUB_LINKS,
       capabilities: cmsCapabilities(roles),
       allowedSurfaces: surfaces,
       surfaceAccess: CMS_SURFACE_ACCESS,
-      note: 'Extends the existing content hub — not a second CMS. Workspace-scoped surfaces with product ABAC (CMS-10). Publish writes staging for the SEO pipeline.',
+      abac: {
+        mode: 'surface+market',
+        residual: 'R10-03 assignment-preserving resource ABAC lands with open PR #280 (control-center-cms-scope); rebase after merge.',
+      },
+      note: 'Extends the existing content hub — not a second CMS. Workspace-scoped surfaces with product ABAC (CMS-10). Publish writes staging for the SEO pipeline. Hosted CDN HTML AT06–AT08 remain UNVERIFIED.',
     };
   }
 
@@ -218,6 +230,59 @@ export class ControlCenterCmsPublishService {
     const result = validatePageBlocks(body?.blocks);
     if (!result.ok) throw unprocessable('CMS_BLOCKS_INVALID', 'page-builder blocks failed constrained validation', { issues: result.issues });
     return { ok: true, blocks: result.blocks };
+  }
+
+  /**
+   * R10-08: apply add/remove/reorder/duplicate/update block ops and save the draft revision.
+   * Writes real CmsContentVersion payload (blocks) — same path as PATCH documents/:id.
+   */
+  async applyBlocks(u: AuthUser, id: string, body: { ops?: unknown; reason?: unknown }) {
+    this.assertEnabled();
+    this.caps(u, 'write');
+    assertControlCenterCapability('adminWrites');
+    const doc = await this.mustDoc(id);
+    this.assertSurfaceAccess(u, doc.surface, 'write');
+    if (!isEditableStatus(doc.status as CmsWorkflowState)) {
+      throw conflict('NOT_EDITABLE', `document status ${doc.status} cannot be edited; withdraw or rollback to a draft`, { status: doc.status });
+    }
+    if (!['MARKETPLACE_PAGE', 'BUSINESS_PAGE', 'VERTICAL_PAGE', 'COUNTRY_PAGE'].includes(doc.type)) {
+      throw unprocessable('BLOCKS_NOT_ALLOWED', `page-builder blocks are not allowed on content type ${doc.type}`);
+    }
+    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 500) : '';
+    if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'say why (at least 3 characters)');
+    const cur = await this.prisma.cmsContentVersion.findFirst({
+      where: { documentId: id, version: doc.currentVersion },
+    }) as VerRow | null;
+    if (!cur || !isEditableStatus(cur.status as CmsWorkflowState)) throw conflict('VERSION_NOT_EDITABLE', 'current version is not editable');
+    const prev = (cur.payload && typeof cur.payload === 'object' ? cur.payload : { locales: {} }) as CmsDocumentPayload;
+    const applied = applyPageBlockOps(prev.blocks ?? [], body.ops);
+    if (!applied.ok) throw unprocessable('CMS_BLOCKS_INVALID', 'page-builder block ops failed', { issues: applied.issues });
+    const nextPayload: CmsDocumentPayload = {
+      locales: prev.locales ?? {},
+      ...(applied.blocks.length ? { blocks: applied.blocks } : {}),
+    };
+    const validated = validateCmsPayload(doc.type as CmsContentType, nextPayload);
+    if (!validated.ok) throw unprocessable('CMS_PAYLOAD_INVALID', 'payload failed constrained template validation', { issues: validated.issues });
+    const checksum = createHash('sha256').update(stableJson(validated.payload)).digest('hex');
+    const [updatedDoc] = await this.prisma.$transaction([
+      this.prisma.cmsContentDocument.update({ where: { id }, data: { status: 'DRAFT', updatedBy: u.sub } }),
+      this.prisma.cmsContentVersion.update({
+        where: { id: cur.id },
+        data: { status: 'DRAFT', payload: validated.payload as never, checksum, reason, decidedBy: null, decidedAt: null, decisionNote: null },
+      }),
+    ]);
+    await this.audit(u, 'blocks', id, { version: doc.currentVersion, checksum, ops: Array.isArray(body.ops) ? body.ops.length : 0 });
+    return {
+      document: this.viewDoc(updatedDoc as DocRow),
+      version: doc.currentVersion,
+      checksum,
+      blocks: validated.payload.blocks ?? [],
+    };
+  }
+
+  /** Alias for rollback — restore a prior version into a new draft revision (history preserved). */
+  async restore(u: AuthUser, id: string, body: { version?: unknown; reason?: unknown }) {
+    return this.rollback(u, id, body);
   }
 
   async list(u: AuthUser, q: { type?: string; status?: string; surface?: string; market?: string; take?: string }) {
@@ -395,7 +460,11 @@ export class ControlCenterCmsPublishService {
       });
       for (const locale of locales) {
         const contentKey = `${doc.surface}/${doc.type.toLowerCase()}/${doc.market}/${doc.slug}/${locale}`;
-        const localePayload = payload.locales[locale] ?? {};
+        // Staging payload = locale fields + shared page-builder blocks so the public renderer can consume them.
+        const localePayload = {
+          ...(payload.locales[locale] ?? {}),
+          ...(payload.blocks?.length ? { blocks: payload.blocks } : {}),
+        };
         const checksum = createHash('sha256').update(stableJson(localePayload)).digest('hex');
         await tx.cmsPublishStaging.upsert({
           where: { contentKey },

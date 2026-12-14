@@ -992,6 +992,8 @@
 | GET | `/api/v1/admin/internal/control-center/cms/ops-summary` | Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic) |
 | POST | `/api/v1/admin/internal/control-center/cms/media/validate` | Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets) |
 | POST | `/api/v1/admin/internal/control-center/cms/blocks/validate` | Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML) |
+| POST | `/api/v1/admin/internal/control-center/cms/documents/{id}/blocks` | R10-08: apply page-builder block ops (add/remove/reorder/duplicate/update) and save draft revision |
+| POST | `/api/v1/admin/internal/control-center/cms/documents/{id}/restore` | R10-08: restore a prior version into a new draft (alias of rollback; history preserved) |
 | GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters; surface ABAC applied) |
 | POST | `/api/v1/admin/internal/control-center/cms/documents` | Create a CMS document draft (constrained template; EN+AR locales; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}` | CMS document detail with version history and publish staging rows |
@@ -1009,6 +1011,16 @@
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/history` | Full version history with payloads |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/compare` | Compare two versions (field-level diffs) |
 | GET | `/api/v1/admin/internal/control-center/cms/staging` | Published staging store for the SEO/static pipeline (non-expired rows) |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, malware residual note |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets` | Browse/search DAM assets (folder/tags/product/market/ownership filters) |
+| POST | `/api/v1/admin/internal/control-center/cms/dam/assets` | Upload a new DAM asset (strict base64 + MIME signature + size; clinical refused) |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |
+| PATCH | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Patch DAM metadata: folder, tags, alt text, title |
+| DELETE | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Safe delete: blocked when referenced by CMS page-builder blocks or staging |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content` | Authenticated download of DAM bytes (base64); no public CDN URL |
+| POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/versions` | Upload a new version of an existing DAM asset |
+| POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/archive` | Archive a DAM asset (soft retire) |
+| POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/restore` | Restore an archived DAM asset to ACTIVE |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 | GET | `/api/v1/admin/internal/control-center/queue-board` | Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route |

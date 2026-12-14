@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { LoadingState } from "@/components/states";
 import { useAuth } from "@/auth/AuthProvider";
 import { canOpen } from "@/lib/roleAccess";
+import { CmsPageBuilderPanel } from "@/pages/cms/CmsPageBuilderPanel";
+import { CmsDamPanel } from "@/pages/cms/CmsDamPanel";
 
 type Catalogue = {
   enabled?: boolean;
@@ -233,6 +235,13 @@ export default function ControlCenterContentPage() {
             </>
           ) : null}
         </section>
+      ) : null}
+
+      {!cms.isLoading && !disabled && !catalogueError ? (
+        <>
+          <CmsPageBuilderPanel mode={mode} />
+          <CmsDamPanel mode={mode} />
+        </>
       ) : null}
     </div>
   );
