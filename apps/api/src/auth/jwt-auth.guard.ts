@@ -20,6 +20,7 @@ import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrivilegedUse, PrivilegedUseLedger, elevatingRolesOf, mayCarryElevation, privilegedUseOf, requiresBreakGlassStepUp } from './break-glass';
 import {
+  breakGlassNotifyOutboxEnforced,
   privilegedNotifyOutboxEvent,
   privilegedSessionPolicy,
   requiresPrivilegedSessionCheck,
@@ -352,7 +353,10 @@ export class JwtAuthGuard implements CanActivate {
         data: { actor: user.sub, action: use.action, resource: 'control-center', resourceId: jitGrantIds[0] ?? undefined, metadata: { roles: user.roles, ...metadata } as object },
       });
     } catch { /* audit table unavailable on a mid-migrate node; the structured log line above still carries the event */ }
-    // SEC-05 security notification: record-only outbox (mock delivery). Best-effort; never converts allow → deny.
+    // SEC-05 security notification outbox: opt-in only (`CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true`).
+    // Default off — AuditLog + CONTROL_CENTER_*_USED log already notify; outbox on every privileged use
+    // polluted SIMULATED / growth "writes no outbox" contracts. Payload builder stays FIXTURE_TESTED.
+    if (!breakGlassNotifyOutboxEnforced()) return;
     try {
       const evt = privilegedNotifyOutboxEvent({
         kind: 'USED',

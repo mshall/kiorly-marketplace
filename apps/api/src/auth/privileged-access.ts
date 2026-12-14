@@ -38,8 +38,18 @@ export const SEC05_BLOCKED_FOUNDER = [
   'Cognito privileged/staff pool MFA enrolment + holder SIGNED_IN_VERIFIED on kx-test',
   'CONTROL_CENTER_BREAK_GLASS_STEP_UP=true (would lock holders without verified TOTP)',
   'CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE=true against live Cognito sessions',
+  'CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true (record-only outbox on every privileged use; default off so SIMULATED / growth paths stay outbox-clean)',
   'CloudWatch metric-filter alarm on CONTROL_CENTER_BREAK_GLASS_USED (OpenTofu / founder apply)',
 ] as const;
+
+/**
+ * Opt-in record-only outbox on privileged use (`CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true`).
+ * Default off: AuditLog + `CONTROL_CENTER_BREAK_GLASS_USED` log already notify; writing OutboxEvent on every
+ * platform_owner admin request breaks "SIMULATED / proposal builds write no outbox" contracts.
+ */
+export function breakGlassNotifyOutboxEnforced(env: NodeJS.ProcessEnv = process.env): boolean {
+  return String(env.CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX ?? '').trim().toLowerCase() === 'true';
+}
 
 export type EvidenceLabel = 'FIXTURE_TESTED' | 'BLOCKED_FOUNDER' | 'BUILT';
 

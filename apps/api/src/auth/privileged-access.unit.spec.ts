@@ -18,6 +18,7 @@ import {
   SEC05_BLOCKED_FOUNDER,
   STEP_UP_ACR,
   breakGlassLifecycleStatus,
+  breakGlassNotifyOutboxEnforced,
   breakGlassStepUpActivation,
   jitBreakGlassScaffoldingEvidence,
   mfaClaimsForIssuer,
@@ -90,6 +91,12 @@ describe('SEC-05 privileged MFA assurance (FIXTURE_TESTED)', () => {
       evidence: 'FIXTURE_TESTED',
     });
     expect(SEC05_BLOCKED_FOUNDER.some((s) => /Cognito/i.test(s))).toBe(true);
+  });
+
+  it('privileged-use outbox notify is opt-in (default off keeps SIMULATED / growth outbox-clean)', () => {
+    expect(breakGlassNotifyOutboxEnforced({})).toBe(false);
+    expect(breakGlassNotifyOutboxEnforced({ CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX: 'true' })).toBe(true);
+    expect(SEC05_BLOCKED_FOUNDER.some((s) => /NOTIFY_OUTBOX/i.test(s))).toBe(true);
   });
 });
 

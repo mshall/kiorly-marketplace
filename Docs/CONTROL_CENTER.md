@@ -221,10 +221,10 @@ Code: `apps/api/src/auth/privileged-access.ts` (+ `break-glass.ts`, JIT PAM, `mf
 | Session idle / max-age / revocation / offboard | `privilegedSessionPolicy` + `AuthSessionService.privilegedLiveness`; enforce via `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE=true` (default off); offboard still revokes sessions + JIT | FIXTURE_TESTED synthetic; live enforce → **BLOCKED_FOUNDER** until Cognito UAT |
 | JIT lifecycle + approvals inbox | Unchanged PAM (`ControlCenterJitService`) + inbox (#204); scope via `grantAppliesTo`; use-time `elevatingRolesOf`; obsolete P12 `grantJit` writers stay removed | FIXTURE_TESTED |
 | Break Glass completeness | Checklist: justification, exact scope, fresh MFA, approval, expiration, usage audit, security notification, revocation, post-use review | FIXTURE_TESTED (`breakGlassLifecycleStatus` / `planPostUseReview`) |
-| Security notification | Record-only outbox `ControlCenterBreakGlassUsed` / `ControlCenterJitElevationUsed` / `ControlCenterBreakGlassPostUseReview` (mock delivery) written from privileged-use audit | BUILT + FIXTURE_TESTED |
+| Security notification | Always: `AuditLog` + structured `CONTROL_CENTER_BREAK_GLASS_USED` / `CONTROL_CENTER_JIT_ELEVATION_USED` log. Record-only outbox builders (`ControlCenterBreakGlassUsed` / `ControlCenterJitElevationUsed` / post-use review) are FIXTURE_TESTED; live emit gated by `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true` (default off so SIMULATED / growth “no outbox” contracts stay clean) | FIXTURE_TESTED; live outbox emit → **BLOCKED_FOUNDER** until founder enables |
 | Standing Platform Owner ≠ unrestricted emergency | `standingOwnerLimits()` — `unrestrictedEmergency: false`, cannot bypass residency/tenant/clinical/contractual | FIXTURE_TESTED |
 
-**Not flipped:** `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`, Gate D / live Pay, `CONTROL_CENTER_BREAK_GLASS_STEP_UP` (default), `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE` (default).
+**Not flipped:** `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`, Gate D / live Pay, `CONTROL_CENTER_BREAK_GLASS_STEP_UP` (default), `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE` (default), `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX` (default).
 
 ## Still separately gated (not flipped by Control Center enablement)
 
