@@ -641,6 +641,41 @@ Governed expansion of masked support lookup — **no clinical 360**, **no unrest
 
 Audit action: `internal.patient_account_lookup`.
 
+## Unified Reporting Center + Secure Export (ENT-03 / ENT-04 — BUILT / FIXTURE_TESTED)
+
+Reusable administrative reporting and hardened secure exports over **existing** SoRs — **no warehouse**. Flag `CONTROL_CENTER_REPORTING_ENABLED` defaults **OFF** (`403 FEATURE_DISABLED`).
+
+### ENT-03 — Reporting Center
+
+| Item | Evidence |
+|---|---|
+| Domains | `executive`, `marketplace`, `business`, `finance`, `subscription`, `cs`, `adoption`, `retention`, `marketing`, `support`, `compliance`, `ops`, `identity_security`, `audit`, `country`, `vertical` — each points at an existing source path |
+| Filtering / grouping | `GET …/reporting/run?domain=&market=&product=&vertical=&groupBy=&period=` |
+| Saved views | `GET\|POST …/reporting/saved` (filters + authorized columns; optional share) |
+| Scheduled reports | `GET\|POST …/reporting/schedules`; `POST …/schedules/run-due` (async). Auth revalidated on run and before delivery |
+| Generation status | `IDLE` / `QUEUED` / `RUNNING` / `READY` / `FAILED` / `REVOKED` / `EXPIRED` on schedule rows |
+| Authorized sharing | `ControlCenterReportShare`; revoked on offboard / assignment revoke |
+| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download |
+| Assignment revoke | Offboard / seat end calls `revokeDisclosureForPrincipal` — schedules + shares + ready exports stop disclosing |
+| Classification | Route **SHARED** (`admin/internal/control-center/reporting`); per-domain workspace checked in service |
+| Ops UI | `/control-center/reporting` (EN+AR) |
+
+### ENT-04 — Secure Export framework depth
+
+Extends `control-center-export-ttl.ts` (4h TTL, signed download, size-class audit):
+
+| Capability | Detail |
+|---|---|
+| Request | `POST …/reporting/exports` — authorized rows/columns, resource scope snapshot, sensitivity |
+| Approval | FINANCIAL / SENSITIVE domains → `PENDING_APPROVAL` (second person; self-approve refused) |
+| Async gen | In-process queue → `GENERATING` → `READY`; body in process-local artifact registry |
+| Download auth | `GET …/exports/:id/download?token=` — token + fresh `revalidateReportAuth` + market subset check |
+| Expiry / revoke / retention | TTL hours; `POST …/exports/:id/revoke` drops artifact; retention metadata 24h; offboard revokes actor artifacts |
+| Leakage guards | Cross-tenant/country/product via scope + reauth; clinical columns denylist; formula-injection `csvCell`; post-offboard deny |
+| Audit | `internal.export_requested` / `_approved` / `_generated` / `_download` / `_revoked` / `internal.reporting_*` — never CSV/PHI payload |
+
+Helpers/tests: `control-center-reporting.ts`, `control-center-secure-export.ts`, `control-center-reporting.unit.spec.ts`. Migration `20270925000000_control_center_reporting_exports` (additive). Does **not** flip Gate D, AI, secrets, or live Pay.
+
 ## Follow-ups
 
 - Founder UAT walkthrough with live Cognito holders (pilot/prod pool apply still needs AWS).
