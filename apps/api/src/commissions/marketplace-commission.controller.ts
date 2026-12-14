@@ -1,7 +1,7 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
 import { COMMISSION_ACCESS, canCommission, commissionRolesFor, type CommissionCapability } from './commission-access';
 import { MarketplaceCommissionService } from './marketplace-commission.service';
 
@@ -70,7 +70,7 @@ export class MarketplaceCommissionController {
     return this.mx.submit({ id, actor: u.sub });
   }
 
-  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveMarketplace')) @Post(':id/decide') @HttpCode(200)
+  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('approveMarketplace')) @StepUp() @Post(':id/decide') @HttpCode(200)
   decide(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: MarketplaceCommissionDecideBody) {
     return this.mx.decide({ id, approve: b.approve, note: b.note, actor: u.sub });
   }

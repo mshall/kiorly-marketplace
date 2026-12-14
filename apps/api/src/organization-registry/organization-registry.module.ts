@@ -6,11 +6,13 @@ import { IdentityQueuesService } from './identity-queues.service';
 import { IdentityController } from './identity.controller';
 import { IdentityResolverController } from './identity-resolver.controller';
 import { OrganizationRegistryService } from './organization-registry.service';
+import { OrganizationOverviewController } from './organization-overview.controller';
+import { OrganizationOverviewService } from './organization-overview.service';
 
 @Module({
   imports: [ProviderRegistryModule],
-  controllers: [IdentityController, IdentityResolverController],
-  providers: [OrganizationRegistryService, IdentityGovernanceService, IdentityMigrationService, IdentityQueuesService],
+  controllers: [IdentityController, IdentityResolverController, OrganizationOverviewController],
+  providers: [OrganizationRegistryService, IdentityGovernanceService, IdentityMigrationService, IdentityQueuesService, OrganizationOverviewService],
   exports: [OrganizationRegistryService],
 })
 export class OrganizationRegistryModule {}

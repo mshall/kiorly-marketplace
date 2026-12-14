@@ -1,4 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+/** Type-only: erased at emit — avoids a runtime common↔auth cycle while unifying with RoleAssignment. */
+import type { AssignmentClaimState, RoleAssignment } from '../auth/assignments-public';
 
 export const IS_PUBLIC = 'kx:public';
 export const ROLES_KEY = 'kx:roles';
@@ -30,9 +32,21 @@ export function isFreshStepUp(user: Pick<AuthUser, 'acr' | 'amr' | 'authTime'>, 
   return age <= STEP_UP_MAX_AGE_S && age >= -STEP_UP_CLOCK_SKEW_S;
 }
 
+/** @deprecated Alias kept for any external references; prefer RoleAssignment. */
+export type AuthRoleAssignment = RoleAssignment;
+
 export interface AuthUser {
   sub: string;
   roles: string[];
+  /**
+   * The one canonical seat list (R-06 / R-10 / CC-SUP-004): structured `kx_role_assignments`
+   * seats, or seats synthesized from flat `kx_roles` only when the claim is absent, plus active
+   * JIT seats (each keeps its grant scope). Country / product / org / tenant ABAC and finance
+   * scopes read this — never the flat `roles` union — whenever it is set.
+   */
+  assignments?: RoleAssignment[];
+  /** True when `assignments` came from a Passport `kx_role_assignments` claim (false ⇒ synthesized from flat `kx_roles`). */
+  assignmentsFromClaim?: boolean;
   phone?: string;
   email?: string;
   /** `email_verified` claim of the Passport token, true only when explicitly true. */
@@ -45,6 +59,11 @@ export interface AuthUser {
   acr?: string;
   amr?: string[];
   authTime?: number;
+  /**
+   * CC-SUP-003: state of the `kx_role_assignments` claim. Anything other than LEGACY_ABSENT /
+   * STRUCTURED_VALID means the token holds no internal role and no seat (fail closed).
+   */
+  assignmentClaimState?: AssignmentClaimState;
 }
 
 export const CurrentUser = createParamDecorator((_d: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user);

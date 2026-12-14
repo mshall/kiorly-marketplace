@@ -49,7 +49,7 @@ test.describe("Control Center A–O shell", () => {
     await signIn(page, "/home");
     const token = await bearer(page);
     const res = await page.request.get("http://localhost:4000/api/v1/admin/internal/control-center/markets", {
-      headers: { Authorization: `Bearer ${token}`, "X-Kiorex-Market": "SA" },
+      headers: { Authorization: `Bearer ${token}`, "X-Kiorly-Market": "SA" },
     });
     expect(res.status()).toBe(403);
     const body = await res.json().catch(() => ({}));

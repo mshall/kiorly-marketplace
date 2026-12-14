@@ -34,10 +34,11 @@ describe('Kiorly Pay payouts (KX_PAY_PAYOUT_LIFECYCLE) and dispute intake', () =
     const B = '/api/v1/admin/payments/payouts';
     await c.http().post(`${B}/${po.id}/approve`).set(await stepUp(c, 'fin_a', ['ops_admin'])).send({ beneficiaryRef: 'EG12345' }).expect(400); // an account number is refused
     await c.http().post(`${B}/${po.id}/approve`).set(await stepUp(c, 'fin_a', ['ops_admin'])).send({ beneficiaryRef: 'ben_cl9_main' }).expect(200);
-    await c.http().post(`${B}/batches`).set(await fin('fin_a')).send({ payoutIds: [po.id] }).expect(403); // the approver cannot submit
-    const batch = await c.http().post(`${B}/batches`).set(await fin('fin_b')).send({ payoutIds: [po.id] }).expect(201);
+    // FINAL-015: batches is @StepUp (financialMutations); maker-checker 403 still after fresh MFA
+    await c.http().post(`${B}/batches`).set(await stepUp(c, 'fin_a', ['ops_admin'])).send({ payoutIds: [po.id] }).expect(403); // the approver cannot submit
+    const batch = await c.http().post(`${B}/batches`).set(await stepUp(c, 'fin_b', ['ops_admin'])).send({ payoutIds: [po.id] }).expect(201);
     expect(batch.body.file.content).toContain('ben_cl9_main'); expect(batch.body.file.content).toContain(',EGP,15000');
-    await c.http().post(`${B}/batches`).set(await fin('fin_b')).send({ payoutIds: [po.id] }).expect(409); // never in two batches
+    await c.http().post(`${B}/batches`).set(await stepUp(c, 'fin_b', ['ops_admin'])).send({ payoutIds: [po.id] }).expect(409); // never in two batches
     expect(await bal('PAYABLE:cl_9')).toBe(0); expect(await bal('PAYOUT_IN_TRANSIT')).toBe(15000);
     expect(await c.prisma.outboxEvent.count({ where: { type: 'kiorly.payout_recorded' } })).toBe(0); // SUBMITTED is not receipt: the clinic is not told yet
     await c.http().post(`${B}/${po.id}/confirm`).set(await fin('fin_b')).send({ evidenceRef: 'stmt:2026-12-07:line-14' }).expect(200);
@@ -55,7 +56,7 @@ describe('Kiorly Pay payouts (KX_PAY_PAYOUT_LIFECYCLE) and dispute intake', () =
     const po = await c.prisma.payout.findFirstOrThrow();
     const B = '/api/v1/admin/payments/payouts';
     await c.http().post(`${B}/${po.id}/approve`).set(await stepUp(c, 'fin_a', ['ops_admin'])).send({ beneficiaryRef: 'ben_cl9_main' }).expect(200);
-    await c.http().post(`${B}/batches`).set(await fin('fin_b')).send({ payoutIds: [po.id] }).expect(201);
+    await c.http().post(`${B}/batches`).set(await stepUp(c, 'fin_b', ['ops_admin'])).send({ payoutIds: [po.id] }).expect(201);
     await c.http().post(`${B}/${po.id}/confirm`).set(await fin('fin_b')).send({ evidenceRef: 'stmt:line-1' }).expect(200);
     await c.http().post(`${B}/${po.id}/returned`).set(await fin('fin_b')).send({ code: 'ACCOUNT_CLOSED' }).expect(200);
     expect(await bal('PAYABLE:cl_9')).toBe(7000); expect(await bal('PAYOUT_IN_TRANSIT')).toBe(0);
@@ -75,7 +76,7 @@ describe('Kiorly Pay payouts (KX_PAY_PAYOUT_LIFECYCLE) and dispute intake', () =
     expect((await c.http().get('/api/v1/admin/payments/disputes-due').set(ops).expect(200)).body).toHaveLength(1);
     await c.http().post(`/api/v1/admin/payments/disputes/${d.id}/evidence`).set(ops).send({ evidenceRef: 'docs:cb-001-pack' }).expect(200);
     await c.http().post(`/api/v1/admin/payments/disputes/${d.id}/evidence`).set(ops).send({ evidenceRef: 'docs:again' }).expect(409);
-    await c.http().post(`/api/v1/admin/payments/disputes/${d.id}/liability`).set(ops).send({ liability: 'MERCHANT' }).expect(200);
+    await c.http().post(`/api/v1/admin/payments/disputes/${d.id}/liability`).set(await stepUp(c, 'fin_a', ['ops_admin'])).send({ liability: 'MERCHANT' }).expect(200);
     expect((await c.http().get('/api/v1/admin/payments/disputes-due').set(ops).expect(200)).body).toHaveLength(0);
   });
 });

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import type { AuthUser } from '../common/auth';
+import { assertControlCenterCapability } from '../ops/ops-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { catalogueWarnings, priceWarnings, type PriceInterval, type PriceProduct, type PriceRow, type PriceWarning } from './price-checks';
 import { parsePriceInput, type PriceInput } from './price-input';
@@ -9,8 +10,11 @@ import { ProductPlansClient, type ProductKind, type ProductPlansOverview } from 
 import { SitePlansService } from './site-plans.service';
 
 const EDITION_ORDER: Record<string, number> = { LITE: 10, PRO: 20, CHAIN: 30 };
-/** Who may preview and propose a price: Kiorex ops, marketing (draft), a super admin, and the Kiorly-only roles (ADR-062). */
-const ROLES_PROPOSE = ['ops_admin', 'super_admin', 'kiorly_ops', 'kiorly_admin', 'marketing', 'kiorly_marketing'];
+/**
+ * Who may read, preview and propose a price: Kiorex ops, marketing (draft), a super admin (platform owner, legacy super_admin, the Business super admin),
+ * and the Kiorly-only roles (ADR-062). The guard's workspace check still decides which of these reach the route.
+ */
+const ROLES_PROPOSE = ['ops_admin', 'super_admin', 'platform_owner', 'business_super_admin', 'kiorly_ops', 'kiorly_admin', 'marketing', 'kiorly_marketing'];
 /**
  * Who may approve/publish: super_admin always, plus ops/marketing when they hold the explicit
  * `pricing_publisher` role (delegated publish permission — separate from draft edit).
@@ -32,8 +36,8 @@ export interface Catalogue {
 export interface PreviewResult { priceVersion: number; supersedes: boolean; validFrom: string; affected: number; mrrDelta: string | null; from: { amount: string; currency: string; priceVersion: number } | null }
 
 const actorOf = (u: AuthUser) => ({ id: u.sub, ...(u.email ? { email: u.email.slice(0, 200) } : {}) });
-const isOps = (u: AuthUser) => u.roles.some((r) => ROLES_PROPOSE.includes(r));
-const canPublish = (u: AuthUser) => u.roles.some((r) => ROLES_PUBLISH.includes(r));
+export const isOps = (u: Pick<AuthUser, 'roles'>) => u.roles.some((r) => ROLES_PROPOSE.includes(r));
+export const canPublish = (u: Pick<AuthUser, 'roles'>) => u.roles.some((r) => ROLES_PUBLISH.includes(r));
 
 /**
  * Maker-checker for plan prices of the Clinic, the Pharmacy and the Lab. Kiorly ops (ops_admin) or a super admin PROPOSES a version; a DIFFERENT super admin APPROVES it,
@@ -184,6 +188,9 @@ export class PlanPriceProposalService {
   }
 
   async reject(u: AuthUser, id: string, noteRaw?: unknown) {
+    // CC-governed commercial decide (approvals inbox); freeze with CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false.
+    // Propose / preview / withdraw / catalogue reads stay available. Not Gate D / live PSP.
+    assertControlCenterCapability('financialMutations');
     if (!canPublish(u)) throw forbidden('FORBIDDEN', 'Publish permission required (super_admin or pricing_publisher)');
     const row = await this.get(id);
     if (row.status !== 'PENDING') throw conflict('ALREADY_DECIDED', 'This proposal was already decided');
@@ -197,6 +204,9 @@ export class PlanPriceProposalService {
 
   /** Approve and publish. The product publish is idempotent per proposal (Pharmacy, Lab) or adopted when the same version already exists (Clinic), so a retry after a timeout never doubles a version. */
   async approve(u: AuthUser, id: string, noteRaw?: unknown) {
+    // CC-governed commercial decide (approvals inbox); freeze with CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=false.
+    // Propose / preview / withdraw / catalogue reads stay available. Not Gate D / live PSP.
+    assertControlCenterCapability('financialMutations');
     if (!canPublish(u)) throw forbidden('FORBIDDEN', 'Publish permission required (super_admin or pricing_publisher)');
     const row = await this.get(id);
     if (row.status !== 'PENDING') throw conflict('ALREADY_DECIDED', 'This proposal was already decided');

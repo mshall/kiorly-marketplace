@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { applyDecorators, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags, ApiTooManyRequestsResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { AuthUser, CurrentUser, Public, Roles } from '../common/auth';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
 import { ContinuityService } from './continuity.service';
 import { HandoffService } from './handoff.service';
 import { RecallService } from './recall.service';
@@ -11,6 +12,16 @@ import { STAGES } from './handoff.core';
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const LIST = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } } as const;
 const OPS = ['ops_admin', 'super_admin'];
+const PARTNER_SIGNED = () => applyDecorators(
+  ApiHeader({ name: 'X-Kiorly-Client-Key', required: true, description: 'Partner client key (Clinic: the Clinic key; Pharmacy, Lab, Radiology, Dental: the registered client key)' }),
+  ApiHeader({ name: 'X-Kiorly-Timestamp', required: true, description: 'Unix milliseconds, within 5 minutes of the server clock' }),
+  ApiHeader({ name: 'X-Kiorly-Nonce', required: true, description: 'One-time value; a replay is 401' }),
+  ApiHeader({ name: 'X-Kiorly-Signature', required: true, description: 'Kiorly request HMAC over method, path (query excluded) and body hash' }),
+  ApiHeader({ name: 'X-Kiorly-Org-Ref', required: false, description: 'Clinic: the tenant id (required). Others: optional centre reference' }),
+  ApiUnauthorizedResponse({ description: 'Unsigned, unknown key, wrong secret, stale or replayed signature' }),
+  ApiForbiddenResponse({ description: 'PARTNER_ORG_MISMATCH: another organisation was named' }),
+  ApiTooManyRequestsResponse({ description: 'PARTNER_RATE_LIMITED, with Retry-After' }),
+);
 
 export class ContinuityActingQuery {
   @IsOptional() @IsString() @MaxLength(64) dependantId?: string;
@@ -91,9 +102,35 @@ export class ContinuityOpsController {
   @Post('exceptions/:id/resolve') @HttpCode(200) @ApiOkResponse(OBJ) resolve(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ContinuityResolveBody) { return this.handoffs.resolve(u.sub, id, b.resolution); }
   @Post('handoffs/:ref/events') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Record an event for the responsible team (accepted, doctor reviewed, follow-up done, partner unavailable). Idempotent per stage and version.' })
   event(@CurrentUser() u: AuthUser, @Param('ref') ref: string, @Body() b: ContinuityHandoffEventBody) { return this.handoffs.recordEvent(u.sub, ref, b); }
+  @Get('handoffs/tracking') @ApiOkResponse(LIST) @ApiOperation({ summary: 'Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only)' })
+  tracking(@Query('health') health?: string, @Query('kind') kind?: string, @Query('limit') limit?: string) { return this.handoffs.tracking({ health, kind: kind === 'lab' || kind === 'img' ? kind : undefined, limit: limit ? Number(limit) : undefined }); }
   @Get('completion') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Completion per required step, lab and imaging chains' })
   completion() { return this.handoffs.completion(); }
   @Post('recall-instructions') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Register a clinician-approved recall (repeat care, vaccination, follow-up); an approval reference is mandatory' })
   instruct(@CurrentUser() u: AuthUser, @Body() b: ContinuityInstructBody) { return this.recalls.instruct(u.sub, b); }
   @Post('recalls/run') @HttpCode(200) @ApiOkResponse(OBJ) runRecalls() { return this.recalls.run(); }
+}
+
+/**
+ * Depth Master 06.05 partner read: a provider organisation named as the recipient of a patient's share reads exactly the shared records while the share is active.
+ * Same signed-request contract as the Health Passport partner routes (X-Kiorly-Client-Key, -Timestamp, -Nonce, -Signature over method, path and body hash; one-time nonce;
+ * rate limited). The organisation is the authenticated one, never a value in the request. Flag kiorly.continuity (launch-locked, OFF): 404 while it is off.
+ */
+@ApiTags('partner')
+@Controller('partner/continuity')
+export class ContinuityPartnerController {
+  constructor(private readonly svc: ContinuityService, private readonly auth: PassportPartnerAuthService) {}
+
+  private async orgs(req: PassportPartnerReq) {
+    const a = await this.auth.authenticate(req, { tenantOrgRef: true });
+    return { org: a.orgRef, refs: [a.orgRef, ...(a.tenantOrgRef ? [a.tenantOrgRef] : [])] };
+  }
+
+  @Public() @Get('shares') @ApiOkResponse(LIST) @PARTNER_SIGNED()
+  @ApiOperation({ summary: 'Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content)' })
+  async shares(@Req() req: PassportPartnerReq) { const o = await this.orgs(req); return this.svc.partnerShares(o.refs); }
+
+  @Public() @Get('shares/:id') @ApiOkResponse(OBJ) @PARTNER_SIGNED()
+  @ApiOperation({ summary: 'The records named in one share, at their latest version, while it is active. Revoked, expired or another organisation\'s share is 404 SHARE_NOT_FOUND; every read is in the patient\'s access history' })
+  async view(@Req() req: PassportPartnerReq, @Param('id') id: string) { const o = await this.orgs(req); return this.svc.partnerViewShared(o.refs, o.org, id); }
 }

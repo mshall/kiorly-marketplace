@@ -57,10 +57,15 @@ describe('Kiorly-only roles: deny by default, explicit allow-list (ADR-062)', ()
   });
 
   it('GENERATED: every authenticated route that is not on the allow-list answers 403 FORBIDDEN_ROLE to kiorly_ops and to kiorly_admin', async () => {
-    const closed = table.filter((r) => !r.pub && !kiorlyLevelOf(kiorlyRouteKey(r.method, r.path)) && !scopedAllows(['kiorly_ops'], kiorlyRouteKey(r.method, r.path))); // their own dashboard routes (internal-roles.ts) are open to them
+    // Exclude ADR-062 KIORLY_ALLOW and each role's own internal-roles.ts scoped allow-list (admin may hold
+    // CC_REPORTING_WRITE that ops does not — those must not be treated as closed for admin or FEATURE_DISABLED
+    // from a gated service wins over FORBIDDEN_ROLE).
+    const closed = table.filter((r) => !r.pub && !kiorlyLevelOf(kiorlyRouteKey(r.method, r.path)));
     expect(closed.length).toBeGreaterThan(300);
     const ops = await tok(['kiorly_ops']); const adm = await tok(['kiorly_admin']); const bad: string[] = [];
-    for (const r of closed) for (const [who, h] of [['ops', ops], ['admin', adm]] as const) {
+    for (const r of closed) for (const [who, h, role] of [['ops', ops, 'kiorly_ops'], ['admin', adm, 'kiorly_admin']] as const) {
+      const key = kiorlyRouteKey(r.method, r.path);
+      if (scopedAllows([role], key)) continue; // open via internal-roles allow-list (flag may still return FEATURE_DISABLED)
       const res = await call(r, h);
       if (res.status !== 403 || res.body?.code !== 'FORBIDDEN_ROLE') bad.push(`${who} ${r.method} ${r.path} -> ${res.status} ${res.body?.code}`);
     }

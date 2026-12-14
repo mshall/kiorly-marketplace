@@ -61,9 +61,18 @@ const ControlCenterApprovalsInboxPage = lazy(() => import("@/pages/ControlCenter
 const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdminSearchPage"));
 const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
 const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenterSupportTicketsPage"));
+const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
+const ControlCenterCustomerSuccessPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessPage"));
+const ControlCenterCustomerSuccessOrgPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessOrgPage"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
+const ControlCenterHealthPage = lazy(() => import("@/pages/ControlCenterHealthPage"));
+const ControlCenterCompliancePage = lazy(() => import("@/pages/ControlCenterCompliancePage"));
 const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
+const ControlCenterRenewalsPage = lazy(() => import("@/pages/ControlCenterRenewalsPage"));
+const ControlCenterProductAdoptionPage = lazy(() => import("@/pages/ControlCenterProductAdoptionPage"));
+const ControlCenterAuditPage = lazy(() => import("@/pages/ControlCenterAuditPage"));
+const ControlCenterReportingPage = lazy(() => import("@/pages/ControlCenterReportingPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
 const AccessReviewPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.AccessReviewPage })));
 const SupportLookupPage = lazy(() => import("@/pages/internal/InternalPages").then((m) => ({ default: m.SupportLookupPage })));
@@ -86,6 +95,8 @@ const LabResultHoldsPage = lazy(() => import("@/pages/LabResultHoldsPage"));
 const OnboardingKpiPage = lazy(() => import("@/pages/OnboardingKpiPage"));
 const IdentityResolutionPage = lazy(() => import("@/pages/IdentityResolutionPage"));
 const IdentityGovernancePage = lazy(() => import("@/pages/IdentityGovernancePage"));
+const IdentityProvidersPage = lazy(() => import("@/pages/IdentityProvidersPage"));
+const OrganizationOverviewPage = lazy(() => import("@/pages/OrganizationOverviewPage"));
 const QualificationPage = lazy(() => import("@/pages/QualificationPage"));
 const ProviderSuccessPage = lazy(() => import("@/pages/ProviderSuccessPage"));
 const ReliabilityPage = lazy(() => import("@/pages/ReliabilityPage"));
@@ -170,9 +181,22 @@ export function AppRoutes() {
           <Route path="control-center/search" element={<ControlCenterAdminSearchPage />} />
           <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
           <Route path="control-center/support" element={<ControlCenterSupportTicketsPage />} />
+          <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
+          <Route path="control-center/customer-success" element={<ControlCenterCustomerSuccessPage />} />
+          <Route path="control-center/customer-success/orgs/:orgRef" element={<ControlCenterCustomerSuccessOrgPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
+          <Route path="control-center/health" element={<ControlCenterHealthPage />} />
+          <Route path="control-center/compliance" element={<ControlCenterCompliancePage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
+          <Route path="control-center/renewals" element={<ControlCenterRenewalsPage />} />
+          <Route path="control-center/customer-success/adoption" element={<ControlCenterProductAdoptionPage />} />
+          <Route path="control-center/audit" element={<ControlCenterAuditPage />} />
+          <Route path="control-center/identity-providers" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/configuration" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/migration" element={<IdentityProvidersPage />} />
+          <Route path="control-center/identity-providers/security" element={<IdentityProvidersPage />} />
+          <Route path="control-center/reporting" element={<ControlCenterReportingPage />} />
           <Route path="no-access" element={<NoAccessPage />} />
           <Route path="providers" element={<ProvidersPage />} />
           <Route path="bookings" element={<BookingTimelinePage />} />
@@ -234,6 +258,8 @@ export function AppRoutes() {
           <Route path="provider-success" element={<ProviderSuccessPage />} />
           <Route path="identity" element={<IdentityResolutionPage />} />
           <Route path="identity-governance" element={<IdentityGovernancePage />} />
+          <Route path="identity-governance/organizations" element={<OrganizationOverviewPage />} />
+          <Route path="identity-governance/organizations/:id" element={<OrganizationOverviewPage />} />
           <Route path="qualification" element={<QualificationPage />} />
           <Route path="reliability" element={<ReliabilityPage />} />
           <Route path="revenue-assurance" element={<RevenueAssurancePage />} />

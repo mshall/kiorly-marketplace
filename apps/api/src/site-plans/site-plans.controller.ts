@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Public, Roles, SuperAdminOnly, type AuthUser } from '../common/auth';
+import { CurrentUser, Public, Roles, StepUp, SuperAdminOnly, type AuthUser } from '../common/auth';
 import { SitePlansService } from './site-plans.service';
 import { PlanPriceProposalService } from './plan-price-proposals.service';
 
@@ -54,11 +54,11 @@ export class SitePlansAdminController {
   @ApiOperation({ summary: 'Propose a price version (Kiorly ops, marketing, or a super admin). Nothing is published until a different publisher approves it' })
   propose(@CurrentUser() u: AuthUser, @Body() b: unknown) { return this.prices.propose(u, b); }
 
-  @Roles(...PLANS_PUBLISH) @Post('proposals/:id/approve') @HttpCode(200) @ApiOkResponse(OBJ)
+  @Roles(...PLANS_PUBLISH) @StepUp() @Post('proposals/:id/approve') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'A publisher other than the proposer approves and publishes the price through the product (effective-dated, append-only, audited)' })
   approve(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b?: { note?: unknown }) { return this.prices.approve(u, id, b?.note); }
 
-  @Roles(...PLANS_PUBLISH) @Post('proposals/:id/reject') @HttpCode(200) @ApiOkResponse(OBJ)
+  @Roles(...PLANS_PUBLISH) @StepUp() @Post('proposals/:id/reject') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'A publisher other than the proposer rejects a proposal; it stays in the history' })
   reject(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b?: { note?: unknown }) { return this.prices.reject(u, id, b?.note); }
 
