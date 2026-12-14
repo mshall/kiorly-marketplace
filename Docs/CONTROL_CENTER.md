@@ -306,7 +306,7 @@ Does **not** write Passport. Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORK
 
 ### FINAL-013 marketplace durable seat apply (BUILT / FIXTURE_TESTED)
 
-`POST /api/v1/admin/internal/control-center/seat-assignments/apply` (Control Center supers + `@StepUp`; elevation kill-switch). Materialises durable structured rows in marketplace tables `ControlCenterSeatAssignment` / `ControlCenterSeatAssignmentApplyRun` under a trusted Passport `MigrationApproval` (`MAPR-…`) attestation. Replay-safe on `approvalId`. Invokes session + JIT revoke after write (reuse offboard hooks).
+`POST /api/v1/admin/internal/control-center/seat-assignments/apply` (CLOSE-001 / CLOSE-002: Control Center supers + `@StepUp`; elevation kill-switch). Client sends `approvalId` + structured payload digest only; authoritative `MigrationApproval` is fetched server-to-server from Passport; `deploymentEnv` is server-derived. Materialises durable structured rows under a Passport-**executed** MAPR. Single consumption / idempotent replay on `approvalId` + digest. Outbox-backed session + JIT revoke. Never trusts inline `maprApproval`.
 
 `GET /api/v1/admin/internal/control-center/seat-assignments?passportSub=` lists ACTIVE rows for one subject (audited).
 

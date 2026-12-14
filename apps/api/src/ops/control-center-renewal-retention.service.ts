@@ -3,10 +3,9 @@ import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
-import { ownershipIdsFromAssignments } from './control-center-tickets';
 import { supportTicketFreeTextBlocked, supportTicketFreeTextWarnings } from './control-center-tickets';
+import { csOrgRowInScope, csScopeFor, type CsScope } from './control-center-customer-success-scope';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
-import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import {
   CS_ACCOUNT_WRITE_ROLES,
   CS_EXPORT_ROLES,
@@ -40,8 +39,6 @@ const CONNECTION_RANK: Record<string, number> = { LIVE: 0, APPROVED: 1, AWAITING
 const MAX_ORGS = 2000;
 const OPEN_NOTE = ['OPEN', 'APPROVED'];
 
-type Scope = { markets: string[]; organizationIds: string[]; tenantIds: string[] };
-
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 /**
@@ -67,15 +64,9 @@ export class ControlCenterRenewalRetentionService {
     return c;
   }
 
-  /** SEC-03: markets from assignment-preserving helpers only (product=business). */
-  private scopeOf(u: AuthUser): Scope {
-    const assignments = u.assignments ?? [];
-    const own = ownershipIdsFromAssignments(assignments);
-    return {
-      markets: allowedMarketsForAssignmentsEnv(assignments, { product: 'business' }),
-      organizationIds: own.organizationIds,
-      tenantIds: own.tenantIds,
-    };
+  /** CLOSE-003 / CLOSE-004: complete assignment tuples only (same kernel as Customer Success). */
+  private scopeOf(u: AuthUser): CsScope {
+    return csScopeFor(u);
   }
 
   /** CLOSE-022 — authoritative renewal dates from signed product billing read when configured. */
@@ -101,7 +92,7 @@ export class ControlCenterRenewalRetentionService {
     });
   }
 
-  private async scopedOrgRefs(scope: Scope, only?: string): Promise<Array<{
+  private async scopedOrgRefs(scope: CsScope, only?: string): Promise<Array<{
     orgRef: string;
     market: string;
     name: string | null;
@@ -110,13 +101,14 @@ export class ControlCenterRenewalRetentionService {
     trialEndsAt: string | null;
     ownerSub: string | null;
   }>> {
+    if (!scope.tuples.length) return [];
     const byOrg = only ? { orgRef: only } : {};
     const [apps, conns, accounts] = await Promise.all([
       this.prisma.providerApplication.findMany({
         where: byOrg,
         select: { orgRef: true, countryCode: true, status: true, createdAt: true },
         orderBy: { createdAt: 'desc' },
-        take: 5000,
+        take: only ? 1 : MAX_ORGS * 4,
       }),
       this.prisma.partnerConnection.findMany({
         where: byOrg,
@@ -139,18 +131,19 @@ export class ControlCenterRenewalRetentionService {
       ...accountOf.keys(),
     ]);
     const marketOf = (o: string) => (connOf.get(o)?.market ?? appOf.get(o)?.countryCode ?? accountOf.get(o)?.market ?? 'EG').toUpperCase();
-    let orgRefs = [...universe].filter((o) => scope.markets.includes(marketOf(o)));
-    if (scope.tenantIds.length) orgRefs = orgRefs.filter((o) => scope.tenantIds.includes(o));
-    const mappings = orgRefs.length
+    const candidates = [...universe].filter((o) => scope.markets.includes(marketOf(o)));
+    const mappings = candidates.length
       ? await this.prisma.identityMapping.findMany({
-          where: { entityType: 'ORGANIZATION', status: 'ACTIVE', localId: { in: orgRefs } },
+          where: { entityType: 'ORGANIZATION', status: 'ACTIVE', localId: { in: candidates } },
           select: { localId: true, canonicalId: true },
         })
       : [];
     const canonicalOf = new Map<string, string>();
     for (const m of mappings) if (!canonicalOf.has(m.localId)) canonicalOf.set(m.localId, m.canonicalId);
-    if (scope.organizationIds.length) orgRefs = orgRefs.filter((o) => scope.organizationIds.includes(canonicalOf.get(o) ?? ''));
-    orgRefs = orgRefs.sort().slice(0, MAX_ORGS);
+    let orgRefs = candidates
+      .filter((o) => csOrgRowInScope(scope, { orgRef: o, market: marketOf(o), canonicalOrgId: canonicalOf.get(o) ?? null }))
+      .sort()
+      .slice(0, MAX_ORGS);
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const orgs = canonicalIds.length
       ? await this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } })
@@ -366,7 +359,7 @@ export class ControlCenterRenewalRetentionService {
     assertControlCenterCapability('adminWrites');
     const row = await this.prisma.customerSuccessLifecycleNote.findUnique({ where: { id } });
     const scope = this.scopeOf(u);
-    if (!row || !scope.markets.includes(row.market)) {
+    if (!row) {
       await this.audit(u, 'renewal_retention.access_denied', id, { reason: 'NOTE_NOT_IN_SCOPE' });
       throw notFound('NOTE_NOT_FOUND', 'No lifecycle note with this id in your scope');
     }
@@ -409,7 +402,7 @@ export class ControlCenterRenewalRetentionService {
     const orgs = await this.scopedOrgRefs(scope, orgRef);
     if (!orgs.length) throw notFound('ORG_NOT_FOUND', 'No organisation with this reference in your scope');
     const note = await this.prisma.customerSuccessLifecycleNote.findUnique({ where: { id: noteId } });
-    if (!note || note.orgRef !== orgRef || !scope.markets.includes(note.market)) {
+    if (!note || note.orgRef !== orgRef) {
       throw notFound('NOTE_NOT_FOUND', 'No lifecycle note with this id in your scope');
     }
     const title =

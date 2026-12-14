@@ -232,6 +232,34 @@ export type LegacyBroadRetirementPlan = {
   rollback: string;
 };
 
+/** CLOSE-005: refuse flipping LEGACY_BROAD off until rehearsal + structured coverage + founder evidence. Does not mutate env. */
+export type LegacyBroadSafeDisableReadiness = {
+  ok: boolean;
+  currentlyEnabled: boolean;
+  blockers: string[];
+  rehearsalEvidenceRequired: boolean;
+};
+
+export function legacyBroadSafeDisableReadiness(input: {
+  env?: NodeJS.ProcessEnv;
+  rehearsalScenarioDGreen?: boolean;
+  structuredSeatCoverageComplete?: boolean;
+  founderApprovalRecorded?: boolean;
+  syntheticMigrationVerified?: boolean;
+} = {}): LegacyBroadSafeDisableReadiness {
+  const env = input.env ?? process.env;
+  const currentlyEnabled = legacyBroadWorkspaceEnabled(env);
+  const blockers: string[] = [];
+  if (!currentlyEnabled) {
+    return { ok: true, currentlyEnabled, blockers: [], rehearsalEvidenceRequired: true };
+  }
+  if (input.structuredSeatCoverageComplete !== true) blockers.push('STRUCTURED_SEAT_COVERAGE_INCOMPLETE');
+  if (input.rehearsalScenarioDGreen !== true) blockers.push('SCENARIO_D_REHEARSAL_REQUIRED');
+  if (input.founderApprovalRecorded !== true) blockers.push('FOUNDER_APPROVAL_REQUIRED');
+  if (input.syntheticMigrationVerified !== true) blockers.push('SYNTHETIC_MIGRATION_VERIFY_REQUIRED');
+  return { ok: blockers.length === 0, currentlyEnabled, blockers, rehearsalEvidenceRequired: true };
+}
+
 export function legacyBroadRetirementPlan(env: NodeJS.ProcessEnv = process.env): LegacyBroadRetirementPlan {
   return {
     exceptionId: LEGACY_BROAD_WORKSPACE_EXCEPTION.id,
