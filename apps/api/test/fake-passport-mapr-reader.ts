@@ -1,5 +1,5 @@
 import type { PassportMaprRecord } from '../src/ops/control-center-seat-assignment-apply';
-import type { PassportMaprReader } from '../src/ops/control-center-seat-assignment-passport';
+import { PassportMaprFetchError, type PassportMaprReader } from '../src/ops/control-center-seat-assignment-passport';
 
 /**
  * Integration-test Passport MAPR reader — authoritative records only; never trusts HTTP body attestations.
@@ -17,7 +17,7 @@ export class FakePassportMaprReader implements PassportMaprReader {
 
   async fetchApproval(approvalId: string): Promise<PassportMaprRecord> {
     const rec = this.records.get(approvalId);
-    if (!rec) throw new Error(`FakePassportMaprReader: no record for ${approvalId}`);
+    if (!rec) throw new PassportMaprFetchError('NOT_FOUND');
     return rec;
   }
 }
