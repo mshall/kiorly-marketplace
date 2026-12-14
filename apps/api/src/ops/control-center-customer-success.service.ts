@@ -5,7 +5,6 @@ import { newId } from '../common/ids';
 import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
-import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
