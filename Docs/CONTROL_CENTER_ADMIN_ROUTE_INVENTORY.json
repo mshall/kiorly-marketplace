@@ -106,7 +106,7 @@
       "facilities": 5,
       "search": 1,
       "approvals": 1,
-      "shell": 84,
+      "shell": 102,
       "cs": 17,
       "jit": 8,
       "patient_admin": 1,
@@ -118,10 +118,10 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 891
+    "operationCount": 909
   },
   "counts": {
-    "GLOBAL": 278,
+    "GLOBAL": 295,
     "MARKETPLACE": 248,
     "BUSINESS": 204,
     "SHARED": 74,
@@ -10603,7 +10603,30 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
+      "summary": "IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/approvals",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/approvals",
+      "operationId": "IdpProviderOpsController_approvals",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05: recent Passport IdP change approvals",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -10626,7 +10649,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort)",
+      "summary": "IDP-05: recent identity-providers audit events from Passport",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -10649,7 +10672,53 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05: honest Cognito vs Keycloak capability highlights (no pretended parity)",
+      "summary": "IDP-05: capability highlights + Passport steward capabilities",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/configs",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/configs",
+      "operationId": "IdpProviderOpsController_configs",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05: Passport provider config revisions (secret refs only)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/health",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/health",
+      "operationId": "IdpProviderOpsController_health",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-05: Passport IdP control-plane health",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -10672,7 +10741,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*)",
+      "summary": "IDP-07: provider configuration lifecycle from Passport configs",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -10695,7 +10764,30 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch)",
+      "summary": "IDP-07: governed lifecycle transition (Passport SoR; fresh MFA step-up; maker-checker; admin-writes kill switch)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/cohorts/synthetic",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/cohorts/synthetic",
+      "operationId": "IdpProviderOpsController_createSyntheticCohort",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: create synthetic cohort in Passport (no real users)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -10712,13 +10804,335 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs",
+      "operationId": "IdpProviderOpsController_listMigrationJobs",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: list Passport synthetic migration jobs",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs",
+      "operationId": "IdpProviderOpsController_createMigrationJob",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: create Passport synthetic migration job",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}",
+      "operationId": "IdpProviderOpsController_getMigrationJob",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: Passport migration job detail (no secrets)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence",
+      "operationId": "IdpProviderOpsController_migrationEvidence",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: authorized migration evidence export (no passwords/OTP/keys/tokens)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/execute",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/execute",
+      "operationId": "IdpProviderOpsController_migrationExecute",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: execute synthetic migration batch (trusted approval required)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/history",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/history",
+      "operationId": "IdpProviderOpsController_migrationHistory",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: Passport migration job audit history",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/preview",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/preview",
+      "operationId": "IdpProviderOpsController_migrationPreview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: dry-run preview with conflicts and credential limitations",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile",
+      "operationId": "IdpProviderOpsController_migrationReconcile",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: reconcile conflicts after MFA re-enrollment",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "FINANCIAL",
+      "audit": {
+        "required": true,
+        "level": "financial_mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/resume",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/resume",
+      "operationId": "IdpProviderOpsController_migrationResume",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: resume paused Passport migration job (trusted approval)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/retry",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/retry",
+      "operationId": "IdpProviderOpsController_migrationRetry",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: retry failed synthetic migration items (trusted approval)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback",
+      "operationId": "IdpProviderOpsController_migrationRollback",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: controlled rollback of synthetic migration (trusted approval)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/readiness",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/readiness",
+      "operationId": "IdpProviderOpsController_migrationReadiness",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: migration readiness + exact risks (Passport SoR)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/modes",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/modes",
+      "operationId": "IdpProviderOpsController_modes",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "IDP-04: Passport operating mode for this deployment scope",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/provider-management",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/provider-management",
+      "operationId": "IdpProviderOpsController_providerManagement",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/identity-providers/summary",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/summary",
       "operationId": "IdpProviderOpsController_summary",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05: multi-provider config summary (Passport contract projection; Cognito default)",
+      "summary": "IDP-05: operating mode + multi-provider summary (Passport SoR)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -11316,7 +11730,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched)",
+      "summary": "CLOSE-001: project structured CC seats under a Passport-executed MAPR (approvalId reference only; record fetched from Passport server-to-server; server-derived env; dryRun:true returns structuredAssignmentsDigest; single consumption; does not flip LEGACY_BROAD; IdP tables untouched)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -35227,6 +35641,38 @@
       "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
       "controller": "IdpProviderOpsController",
+      "handler": "approvals",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/approvals",
+      "resource": "identity-providers/approvals",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/approvals",
+      "operationId": "IdpProviderOpsController_approvals"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
       "handler": "audit",
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers/audit",
@@ -35286,6 +35732,70 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/capabilities",
       "operationId": "IdpProviderOpsController_capabilities"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "configs",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/configs",
+      "resource": "identity-providers/configs",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/configs",
+      "operationId": "IdpProviderOpsController_configs"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "health",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/health",
+      "resource": "identity-providers/health",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/health",
+      "operationId": "IdpProviderOpsController_health"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -35353,6 +35863,513 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition",
       "operationId": "IdpProviderOpsController_transition"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "createSyntheticCohort",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/cohorts/synthetic",
+      "resource": "identity-providers/migration/cohorts/synthetic",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/cohorts/synthetic",
+      "operationId": "IdpProviderOpsController_createSyntheticCohort"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "listMigrationJobs",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs",
+      "resource": "identity-providers/migration/jobs",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs",
+      "operationId": "IdpProviderOpsController_listMigrationJobs"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "createMigrationJob",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs",
+      "resource": "identity-providers/migration/jobs",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs",
+      "operationId": "IdpProviderOpsController_createMigrationJob"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "getMigrationJob",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}",
+      "resource": "identity-providers/migration/jobs/:id",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}",
+      "operationId": "IdpProviderOpsController_getMigrationJob"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationEvidence",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence",
+      "resource": "identity-providers/migration/jobs/:id/evidence",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "sensitive_export"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence",
+      "operationId": "IdpProviderOpsController_migrationEvidence"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationExecute",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/execute",
+      "resource": "identity-providers/migration/jobs/:id/execute",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/execute",
+      "operationId": "IdpProviderOpsController_migrationExecute"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationHistory",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/history",
+      "resource": "identity-providers/migration/jobs/:id/history",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/history",
+      "operationId": "IdpProviderOpsController_migrationHistory"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationPreview",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/preview",
+      "resource": "identity-providers/migration/jobs/:id/preview",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/preview",
+      "operationId": "IdpProviderOpsController_migrationPreview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationReconcile",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile",
+      "resource": "identity-providers/migration/jobs/:id/reconcile",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "financial_mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile",
+      "operationId": "IdpProviderOpsController_migrationReconcile"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationResume",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/resume",
+      "resource": "identity-providers/migration/jobs/:id/resume",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/resume",
+      "operationId": "IdpProviderOpsController_migrationResume"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationRetry",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/retry",
+      "resource": "identity-providers/migration/jobs/:id/retry",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/retry",
+      "operationId": "IdpProviderOpsController_migrationRetry"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationRollback",
+      "method": "POST",
+      "route": "admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback",
+      "resource": "identity-providers/migration/jobs/:id/rollback",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback",
+      "operationId": "IdpProviderOpsController_migrationRollback"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "migrationReadiness",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/migration/readiness",
+      "resource": "identity-providers/migration/readiness",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/migration/readiness",
+      "operationId": "IdpProviderOpsController_migrationReadiness"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "modes",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/modes",
+      "resource": "identity-providers/modes",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/modes",
+      "operationId": "IdpProviderOpsController_modes"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "providerManagement",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/provider-management",
+      "resource": "identity-providers/provider-management",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/provider-management",
+      "operationId": "IdpProviderOpsController_providerManagement"
     },
     {
       "repository": "mshall/kiorly-marketplace",
