@@ -949,7 +949,7 @@
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: operating mode + multi-provider summary (Passport SoR) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/provider-management` | FINAL-GAP-09: provider management aggregate (Passport SoR) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/provider-management` | FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/capabilities` | IDP-05: capability highlights + Passport steward capabilities |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle from Passport configs |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/configs` | IDP-05: Passport provider config revisions (secret refs only) |
@@ -958,20 +958,20 @@
 | GET | `/api/v1/admin/internal/control-center/identity-providers/modes` | IDP-04: Passport operating mode for this deployment scope |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/approvals` | IDP-05: recent Passport IdP change approvals |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events from Passport |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/migration/readiness` | FINAL-GAP-09: migration readiness + exact risks |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/migration/readiness` | FINAL-GAP-09: migration readiness + exact risks (Passport SoR) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs` | FINAL-GAP-09: list Passport synthetic migration jobs |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs` | FINAL-GAP-09: create Passport synthetic migration job |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}` | FINAL-GAP-09: Passport migration job detail (no secrets) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/history` | FINAL-GAP-09: Passport migration job audit history |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence` | FINAL-GAP-09: authorized migration evidence export |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/evidence` | FINAL-GAP-09: authorized migration evidence export (no passwords/OTP/keys/tokens) |
 | POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (Passport SoR; fresh MFA step-up; maker-checker; admin-writes kill switch) |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/cohorts/synthetic` | FINAL-GAP-09: create synthetic cohort in Passport |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs` | FINAL-GAP-09: create Passport synthetic migration job |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/preview` | FINAL-GAP-09: dry-run preview |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/execute` | FINAL-GAP-09: execute synthetic migration (trusted approval) |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/resume` | FINAL-GAP-09: resume paused job |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/retry` | FINAL-GAP-09: retry failed items |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile` | FINAL-GAP-09: reconcile after MFA re-enroll |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback` | FINAL-GAP-09: controlled rollback |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/cohorts/synthetic` | FINAL-GAP-09: create synthetic cohort in Passport (no real users) |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/preview` | FINAL-GAP-09: dry-run preview with conflicts and credential limitations |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/execute` | FINAL-GAP-09: execute synthetic migration batch (trusted approval required) |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/resume` | FINAL-GAP-09: resume paused Passport migration job (trusted approval) |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/retry` | FINAL-GAP-09: retry failed synthetic migration items (trusted approval) |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/reconcile` | FINAL-GAP-09: reconcile conflicts after MFA re-enrollment |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/migration/jobs/{id}/rollback` | FINAL-GAP-09: controlled rollback of synthetic migration (trusted approval) |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/overview` | OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}` | OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes) |
