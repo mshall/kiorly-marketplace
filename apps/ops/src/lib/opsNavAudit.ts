@@ -1,7 +1,7 @@
 /**
  * Workstream E — Ops nav audit for Control Center Final Enterprise.
  * Declarative expectations only (nav filter still uses roleAccess + workspaces).
- * Provider 360 (#275) stays noted until merged; Commercial Management (#274) is wired.
+ * CMS (#273), Commercial Management (#274), Provider 360 (#275) are tip-wired.
  */
 import { canOpen } from "./roleAccess";
 import { workspaceForOpsPath, type ControlWorkspace } from "./workspaces";
@@ -75,12 +75,23 @@ export const OPS_NAV_AUDIT: readonly OpsNavExpectation[] = [
     deny: ["marketplace_super_admin", "support", "legal"],
   },
   {
-    // PROV-01..15 Provider 360° registry + profile
+    // PROV-01..15 Provider 360° registry + profile — #275 MERGED
     path: "/control-center/providers",
     workspace: "business",
-    navKey: "ccProviderRegistry",
-    status: "awaits_pr",
-    awaitsPr: 275,
+    navKey: "ccProvider360",
+    status: "wired",
+    allow: [
+      "super_admin",
+      "platform_owner",
+      "business_super_admin",
+      "kiorly_admin",
+      "kiorly_ops",
+      "kiorly_support",
+      "kiorly_sales",
+      "kiorly_finance",
+      "kiorly_legal",
+    ],
+    deny: ["marketplace_super_admin", "marketing", "support", "finance"],
   },
   {
     // Legacy Business provider list (tip main) — not Provider 360
