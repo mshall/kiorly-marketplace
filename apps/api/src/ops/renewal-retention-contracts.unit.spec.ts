@@ -36,6 +36,55 @@ describe('OPS-03 renewal-retention-contracts', () => {
     expect(b.contractedRecurringMinor.value).toBeNull();
   });
 
+  it('FINAL-022: authoritative product billing-projection fills renewalAt / status (never invents)', () => {
+    const p = {
+      ...unavailableSubscriptionProjection('CLINIC', NOW, { canonicalOrgId: 'org_auth', country: 'EG', currency: 'EGP' }),
+      subscriptionId: 'sub_clinic_1',
+      subscriptionStatus: 'ACTIVE' as const,
+      planVersion: 'PRO:v2',
+      contractualTerms: 'PRO/MONTHLY',
+      contractedRecurringMinor: 159900,
+      billingInterval: 'MONTHLY' as const,
+      effectiveAt: '2026-12-01T00:00:00.000Z',
+      trialEndsAt: null,
+      renewalAt: '2027-01-01T00:00:00.000Z',
+      cancelExpandContract: { cancelAtPeriodEnd: false, expansionMinor: null, contractionMinor: null },
+      revenueKind: 'contracted_authoritative' as const,
+      authority: 'authoritative' as const,
+      sourceFreshness: 'request_time' as const,
+      reasonCode: null,
+      limitation: 'Clinic Subscription × PlanPrice (FINAL-017 partner read)',
+    };
+    const b = billingLifecycleFromProjection(p);
+    expect(b.renewalAt).toEqual(
+      expect.objectContaining({ value: '2027-01-01T00:00:00.000Z', authority: 'BILLING_AUTHORITATIVE' }),
+    );
+    expect(b.subscriptionStatus).toEqual(
+      expect.objectContaining({ value: 'ACTIVE', authority: 'BILLING_AUTHORITATIVE' }),
+    );
+    expect(b.contractedRecurringMinor).toEqual(
+      expect.objectContaining({ value: 159900, authority: 'BILLING_AUTHORITATIVE' }),
+    );
+    // Grace / payment failure still unavailable until product exposes them — never invent.
+    expect(b.gracePeriodEndsAt.authority).toBe('UNAVAILABLE');
+    expect(b.gracePeriodEndsAt.value).toBeNull();
+
+    const snap = assembleOrgLifecycleSnapshot({
+      orgRef: 'org_auth',
+      market: 'EG',
+      name: 'Auth Clinic',
+      nameAr: null,
+      ownerSub: null,
+      health: 'GREEN',
+      csDates: { renewalDueAt: '2026-12-20T00:00:00.000Z', trialEndsAt: null },
+      billingProjection: p,
+      asOf: NOW,
+    });
+    expect(snap.billing.renewalAt.authority).toBe('BILLING_AUTHORITATIVE');
+    expect(snap.csDates.renewalDueAt.authority).toBe('CS_RECORDED');
+    expect(snap.guards.distinguishCsNotesFromBillingState).toBe(true);
+  });
+
   it('org snapshot distinguishes CS_RECORDED dates from billing UNAVAILABLE', () => {
     const snap = assembleOrgLifecycleSnapshot({
       orgRef: 'org_a',
