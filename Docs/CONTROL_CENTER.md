@@ -375,6 +375,10 @@ Helpers (extend, do not invent parallel infra):
 | `adminWrites` | sensitive_export | `GET admin/commissions/export/:view` |
 | `adminWrites` | sensitive_export | `GET admin/commissions/settlement-statement/:orgRef/export` |
 | `adminWrites` | sensitive_export | `GET admin/payments/reconciliation/:runId/mismatches.csv` |
+| `adminWrites` | sensitive_export | `POST admin/internal/control-center/reporting/exports` |
+| `adminWrites` | sensitive_export | `GET admin/internal/control-center/reporting/exports/:id/download` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/reporting/saved` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/reporting/schedules` |
 | `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/commit` |
 | `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/rollback` |
 | `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/purge-staging` |
