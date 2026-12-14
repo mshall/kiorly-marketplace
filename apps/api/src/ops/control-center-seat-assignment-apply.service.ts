@@ -301,6 +301,14 @@ export class ControlCenterSeatAssignmentApplyService implements OnModuleInit {
       orderBy: [{ role: 'asc' }, { createdAt: 'asc' }],
     });
     await this.audit(u, 'internal.control_center_seat_assignment_listed', sub, { count: rows.length });
-    return { passportSub: sub, assignments: rows, authority: 'PASSPORT' as const, projection: true };
+    // FINAL-GAP-04: listing is projection inventory only — never treat as live authz authority.
+    return {
+      passportSub: sub,
+      assignments: rows,
+      authority: 'PASSPORT' as const,
+      projection: true,
+      authorizationAuthority: 'PASSPORT_JWT_CLAIMS' as const,
+      note: 'Durable rows are a MAPR projection; security-sensitive authz uses Passport kx_role_assignments claims, not these rows',
+    };
   }
 }

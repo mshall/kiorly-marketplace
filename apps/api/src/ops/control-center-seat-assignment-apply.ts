@@ -11,10 +11,13 @@
  *   submitted mappings exactly, and the operator must echo the server-computed
  *   `structuredAssignmentsDigest` (every seat dimension, env and policy version) they reviewed in dry run.
  *
- * Authority rules (CLOSE-002): Passport owns role assignments. The marketplace only materialises a
- * projection AFTER Passport has executed the approval, never ahead of it, and never writes Passport.
+ * Authority rules (CLOSE-002 / FINAL-GAP-04): Passport owns role assignments. The marketplace only
+ * materialises a projection AFTER Passport has executed the approval, never ahead of it, and never
+ * writes Passport. When Passport returns `structuredAssignments`, those seats are projected —
+ * flat `toRoles` catalog synthesis is compatibility-only and must not expand beyond Passport.
  * This module never touches IdP persistence tables (`idp_*`) and never flips
  * CONTROL_CENTER_LEGACY_BROAD_WORKSPACE. Elevation kill-switch is enforced by `validateMigrationApplyRequest`.
+ * Projection rows are NOT an authorization authority — JWT `kx_role_assignments` from Passport are.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -22,6 +25,7 @@ import {
   SEC04_MIGRATION_POLICY_VERSION,
   canonicalizeMigrationMappings,
   computeMigrationMappingsDigest,
+  proposeStructuredAssignmentBinding,
   proposeStructuredBindingsForRoles,
   protectLastPlatformOwner,
   validateMigrationApplyRequest,
@@ -71,6 +75,31 @@ export type PassportMaprRecord = {
   revokedAt?: string | null;
   /** Optional: when Passport binds the structured seat payload itself, it must equal ours. */
   structuredAssignmentsDigest?: string | null;
+  /**
+   * FINAL-GAP-04: Passport SoR structured seats after MAPR execution.
+   * When present, marketplace projection MUST use these — never invent authority from flat toRoles alone.
+   */
+  structuredAssignments?: ReadonlyArray<{
+    passportSub: string;
+    role: string;
+    productScope?: string;
+    countries?: readonly string[];
+    verticals?: readonly string[];
+    organizations?: readonly string[];
+    tenants?: readonly string[];
+    facilities?: readonly string[];
+    branches?: readonly string[];
+    resources?: readonly string[];
+    permissions?: readonly string[];
+    permissionRefs?: readonly string[];
+    status?: string;
+    effectiveFrom?: string | null;
+    effectiveUntil?: string | null;
+    assignmentVersion?: number;
+    approvalRef?: string | null;
+    policyVersion?: string;
+  }> | null;
+  authority?: 'PASSPORT';
 };
 
 export type DeploymentBinding = { environment: string; identityRealm: string };
@@ -277,10 +306,70 @@ export function planSeatAssignmentApply(
   }
 
   const assignments: PlannedSeatAssignment[] = [];
-  for (const m of preflight.mappings) {
-    const named = preflight.namedPlatformOwnerSubs.includes(m.passportSub);
-    for (const binding of proposeStructuredBindingsForRoles(m.toRoles, { founderNamedPlatformOwner: named, env: opts.binding.environment })) {
-      assignments.push({ passportSub: m.passportSub, binding, fromRoles: m.fromRoles, toRoles: m.toRoles });
+  const passportSeats = Array.isArray(rec.structuredAssignments) ? rec.structuredAssignments : [];
+  if (passportSeats.length) {
+    // FINAL-GAP-04: Passport SoR is authoritative — project those seats; do not re-derive from flat toRoles.
+    const bySub = new Map(preflight.mappings.map((m) => [m.passportSub, m]));
+    for (const seat of passportSeats) {
+      const sub = String(seat.passportSub ?? '').trim();
+      const role = String(seat.role ?? '').trim();
+      if (!sub || !role) {
+        return { ok: false, code: 'PASSPORT_STRUCTURED_MALFORMED', message: 'Passport structuredAssignments row is missing passportSub or role' };
+      }
+      const m = bySub.get(sub);
+      if (!m) {
+        return {
+          ok: false,
+          code: 'PROJECTION_EXPANDS_PASSPORT',
+          message: 'Passport structured seat subject is outside the approved mappings; refusing unauthorized local expansion',
+          details: { passportSub: sub },
+        };
+      }
+      if (!m.toRoles.includes(role)) {
+        return {
+          ok: false,
+          code: 'PROJECTION_EXPANDS_PASSPORT',
+          message: 'Passport structured seat role is not in approved toRoles; refusing stale expanded permissions',
+          details: { passportSub: sub, role },
+        };
+      }
+      const named = preflight.namedPlatformOwnerSubs.includes(sub);
+      const fallback = proposeStructuredAssignmentBinding(role, {
+        founderNamedPlatformOwner: named,
+        env: opts.binding.environment,
+      });
+      const permissions = sortedUnique([...(seat.permissions ?? seat.permissionRefs ?? fallback.permissions)]);
+      assignments.push({
+        passportSub: sub,
+        fromRoles: m.fromRoles,
+        toRoles: m.toRoles,
+        binding: {
+          role,
+          family: fallback.family,
+          productScope: (seat.productScope as typeof fallback.productScope) ?? fallback.productScope,
+          countries: seat.countries?.length ? [...seat.countries] : [...fallback.countries],
+          verticals: seat.verticals?.length ? [...seat.verticals] : [...fallback.verticals],
+          organizations: seat.organizations?.length ? [...seat.organizations] : [...fallback.organizations],
+          tenants: seat.tenants?.length ? [...seat.tenants] : [...fallback.tenants],
+          resources: seat.resources?.length ? [...seat.resources] : [...fallback.resources],
+          permissions,
+          effectivity: {
+            status: 'ACTIVE',
+            effectiveFrom: null,
+            effectiveUntil: null,
+          },
+          env: opts.binding.environment,
+          version: seat.policyVersion ?? fallback.version,
+        },
+      });
+    }
+  } else {
+    // Compat: older Passport without structuredAssignments still synthesizes from approved toRoles.
+    for (const m of preflight.mappings) {
+      const named = preflight.namedPlatformOwnerSubs.includes(m.passportSub);
+      for (const binding of proposeStructuredBindingsForRoles(m.toRoles, { founderNamedPlatformOwner: named, env: opts.binding.environment })) {
+        assignments.push({ passportSub: m.passportSub, binding, fromRoles: m.fromRoles, toRoles: m.toRoles });
+      }
     }
   }
   const structuredAssignmentsDigest = computeStructuredAssignmentsDigest(assignments);
@@ -293,8 +382,11 @@ export function planSeatAssignmentApply(
       return { ok: false, code: 'STRUCTURED_DIGEST_MISMATCH', message: 'structuredAssignmentsDigest differs from the seats the approved record produces on this deployment' };
     }
   }
+  // When Passport only published a digest (no seat array), keep equality vs marketplace digest.
+  // When Passport published structuredAssignments, marketplace digest is derived from those seats — Passport's
+  // own digest algorithm may differ; authority is the seat list, not a second local synthesis.
   const passportStructured = typeof rec.structuredAssignmentsDigest === 'string' ? rec.structuredAssignmentsDigest.trim().toLowerCase() : '';
-  if (passportStructured && passportStructured !== structuredAssignmentsDigest) {
+  if (passportStructured && !passportSeats.length && passportStructured !== structuredAssignmentsDigest) {
     return { ok: false, code: 'STRUCTURED_DIGEST_MISMATCH', message: 'Passport-bound structured digest differs from the seats this deployment would write' };
   }
 
