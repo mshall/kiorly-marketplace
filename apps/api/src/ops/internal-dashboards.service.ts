@@ -729,63 +729,70 @@ export class InternalDashboardsService {
     // CC-SUP-002 / FINAL-GAP-03: partner / lead search is bounded by assignment tuples for that product family
     // (role workspace gate + assignmentCoversProduct; market only on these models, so org-/tenant-restricted
     // seats match none). Legacy-synthesized seats stay product-unbound via the shared SEC-01 helper.
-    const familyWhere = (family: ResourceFamily) => scopeTuplesWhere(resourceScopeTuplesFor({
+    // Empty covering seats short-circuit (do not rely on Prisma `{ OR: [] }` next to a top-level search `OR`).
+    const familyScope = (family: ResourceFamily) => resourceScopeTuplesFor({
       roles: u.roles,
       assignments: u.assignments,
       family,
       roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT[family]),
-    }).tuples, { country: 'market' });
+    });
 
     if (run('partners') && allowedCats.includes('partners')) {
-      const rows = await this.prisma.partnerConnection.findMany({
-        where: {
-          market: { in: markets },
-          AND: [familyWhere('partner_connections')],
-          OR: [
-            { id: { contains: q, mode: 'insensitive' } },
-            { name: { contains: q, mode: 'insensitive' } },
-            { orgRef: { contains: q, mode: 'insensitive' } },
-          ],
-        },
-        select: { id: true, name: true, kind: true, status: true, market: true },
-        take,
-        orderBy: { updatedAt: 'desc' },
-      });
-      for (const r of rows) {
-        results.push({
-          category: 'partners',
-          id: r.id,
-          title: r.name,
-          subtitle: `${r.kind} · ${r.status}`,
-          meta: { market: r.market, kind: r.kind, status: r.status },
+      const partnerScope = familyScope('partner_connections');
+      if (partnerScope.tuples.length && partnerScope.markets.length) {
+        const rows = await this.prisma.partnerConnection.findMany({
+          where: {
+            market: { in: partnerScope.markets.filter((m) => markets.includes(m)) },
+            AND: [scopeTuplesWhere(partnerScope.tuples, { country: 'market' })],
+            OR: [
+              { id: { contains: q, mode: 'insensitive' } },
+              { name: { contains: q, mode: 'insensitive' } },
+              { orgRef: { contains: q, mode: 'insensitive' } },
+            ],
+          },
+          select: { id: true, name: true, kind: true, status: true, market: true },
+          take,
+          orderBy: { updatedAt: 'desc' },
         });
+        for (const r of rows) {
+          results.push({
+            category: 'partners',
+            id: r.id,
+            title: r.name,
+            subtitle: `${r.kind} · ${r.status}`,
+            meta: { market: r.market, kind: r.kind, status: r.status },
+          });
+        }
       }
     }
 
     if (run('leads') && allowedCats.includes('leads')) {
-      const rows = await this.prisma.lead.findMany({
-        where: {
-          market: { in: markets },
-          AND: [familyWhere('leads')],
-          OR: [
-            { ref: { contains: q, mode: 'insensitive' } },
-            { id: { contains: q, mode: 'insensitive' } },
-            { legalName: { contains: q, mode: 'insensitive' } },
-          ],
-        },
-        select: { id: true, ref: true, status: true, providerType: true, market: true, legalName: true },
-        take,
-        orderBy: { updatedAt: 'desc' },
-      });
-      for (const r of rows) {
-        // legalName is an org/trade name on join requests — not a patient identifier.
-        results.push({
-          category: 'leads',
-          id: r.id,
-          title: r.ref,
-          subtitle: `${r.providerType} · ${r.status}`,
-          meta: { market: r.market, legalName: r.legalName.slice(0, 80), status: r.status },
+      const leadScope = familyScope('leads');
+      if (leadScope.tuples.length && leadScope.markets.length) {
+        const rows = await this.prisma.lead.findMany({
+          where: {
+            market: { in: leadScope.markets.filter((m) => markets.includes(m)) },
+            AND: [scopeTuplesWhere(leadScope.tuples, { country: 'market' })],
+            OR: [
+              { ref: { contains: q, mode: 'insensitive' } },
+              { id: { contains: q, mode: 'insensitive' } },
+              { legalName: { contains: q, mode: 'insensitive' } },
+            ],
+          },
+          select: { id: true, ref: true, status: true, providerType: true, market: true, legalName: true },
+          take,
+          orderBy: { updatedAt: 'desc' },
         });
+        for (const r of rows) {
+          // legalName is an org/trade name on join requests — not a patient identifier.
+          results.push({
+            category: 'leads',
+            id: r.id,
+            title: r.ref,
+            subtitle: `${r.providerType} · ${r.status}`,
+            meta: { market: r.market, legalName: r.legalName.slice(0, 80), status: r.status },
+          });
+        }
       }
     }
 

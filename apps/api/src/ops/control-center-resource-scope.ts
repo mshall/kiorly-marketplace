@@ -221,6 +221,9 @@ export function resourceScopeTuplesFor(opts: {
   }).filter((t) => (t.country?.length ?? 1) > 0);
   const requested = opts.requestedMarket == null ? '' : String(opts.requestedMarket).trim();
   if (requested) tuples = narrowScopeTuples(tuples, 'country', requested);
+  // Empty covering seats ⇒ no markets (never fall back to deployment). Controllers that only pass
+  // `.markets` (liquidity / partner queue) must fail closed the same way as `providerScopeWhere`.
+  if (!tuples.length) return { source: 'assignments', markets: [], tuples };
   return { source: 'assignments', markets: scopeDimensionUnion(tuples, 'country') ?? deployment, tuples };
 }
 
