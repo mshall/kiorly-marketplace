@@ -116,4 +116,22 @@ describe('CC-SUP-002 assignment-preserving scoped query builder', () => {
     expect(scopeDimensionUnion(tuples, 'country')).toEqual(['EG', 'SA']);
     expect(scopeDimensionUnion(tuples, 'organization')).toBeNull();
   });
+
+  it('SEC-01: vertical (and extended) restrictions project onto tuples; unmapped fields fail closed', () => {
+    const t = build([
+      seat({ role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['pharmacy'], branches: ['br_1'] }),
+      seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], verticals: ['*'] }),
+    ]);
+    expect(t[0]!.vertical).toEqual(['pharmacy']);
+    expect(t[0]!.branch).toEqual(['br_1']);
+    expect(t[1]!.vertical).toBeNull();
+    // Ticket field map cannot carry vertical/branch ⇒ restricted seat contributes no rows (no silent drop).
+    expect(scopeTuplesWhere([t[0]!], FIELDS)).toEqual({ OR: [] });
+    expect(tupleEnforceable(t[0]!, FIELDS)).toBe(false);
+    // Unrestricted extended dims still work on the legacy four-column map.
+    expect(tupleEnforceable(t[1]!, FIELDS)).toBe(true);
+    expect(scopeTuplesWhere([t[1]!], FIELDS).OR).toEqual([
+      { productScope: { in: ['marketplace'] }, market: { in: ['EG'] } },
+    ]);
+  });
 });

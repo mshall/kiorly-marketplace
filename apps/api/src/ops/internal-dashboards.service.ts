@@ -12,8 +12,11 @@ import { ControlCenterJitService } from './control-center-jit.service';
 import {
   breakGlassConstraints,
   enrichMigrationAccount,
+  inventoryMigratableAccounts,
   isControlCenterBreakGlass,
   legacyBroadRetirementPlan,
+  migrationRollbackNotes,
+  SEC04_MIGRATION_POLICY_VERSION,
 } from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
 import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-deny';
@@ -482,8 +485,9 @@ export class InternalDashboardsService {
   }
 
   /**
-   * Control Center account migration dry-run (P0). Lists directory + signed-in ops contacts that hold legacy
-   * `super_admin` (or other mapped roles) with a proposed replacement. Does not write Passport or staff rows.
+   * Control Center account migration dry-run (P0 / SEC-04). Lists directory + signed-in ops contacts that hold
+   * legacy / Control Center roles with proposed flat roles + structured assignment bindings. Does not write Passport
+   * or staff rows. Does not flip CONTROL_CENTER_LEGACY_BROAD_WORKSPACE (founder activation).
    */
   async controlCenterMigrationPreview(u: AuthUser) {
     if (!isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin') && !u.roles.includes('business_super_admin')) {
@@ -502,36 +506,57 @@ export class InternalDashboardsService {
         take: 500,
       }),
     ]);
-    const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, ...enrichMigrationAccount(s.roles) }));
+    const directory = staff.map((s) => ({
+      source: 'internalStaffMember' as const,
+      ...s,
+      ...enrichMigrationAccount(s.roles, { workEmail: s.workEmail, passportSub: s.passportSub ?? undefined }),
+    }));
     const signedIn = contacts.map((c) => ({
       source: 'opsStaffContact' as const,
       passportSub: c.sub,
       roles: c.roles,
       updatedAt: c.lastSeenAt,
-      ...enrichMigrationAccount(c.roles),
+      ...enrichMigrationAccount(c.roles, { passportSub: c.sub }),
     }));
+    const inventory = inventoryMigratableAccounts([
+      ...staff.map((s) => ({ passportSub: s.passportSub, workEmail: s.workEmail, displayName: s.displayName, roles: s.roles })),
+      ...contacts.map((c) => ({ passportSub: c.sub, workEmail: null, displayName: null, roles: c.roles })),
+    ]);
     const expansions = [...directory, ...signedIn].filter((r) => r.mapping.privilegeExpansion).length;
+    const needsFounder = [...directory, ...signedIn].filter((r) => r.mapping.requiresFounderDecision).length;
     await this.audit(u, 'internal.control_center_migration_preview', null, {
       directory: directory.length,
       signedIn: signedIn.length,
       privilegeExpansions: expansions,
+      needsFounderDecision: needsFounder,
+      policyVersion: SEC04_MIGRATION_POLICY_VERSION,
     });
     return {
-      evidence: 'BUILT: dry-run only; Passport role grants stay in Passport until founder applies the mapping',
+      evidence: 'BUILT / FIXTURE_TESTED (SEC-04): dry-run only; Passport role grants stay in Passport until founder applies via trusted MigrationApproval (Account #59 / MAPR)',
       generatedAt: new Date().toISOString(),
+      policyVersion: SEC04_MIGRATION_POLICY_VERSION,
       directory,
       signedIn,
+      inventory,
       privilegeExpansionBlockedCount: expansions,
+      needsFounderDecisionCount: needsFounder,
       legacyBroadRetirement: legacyBroadRetirementPlan(),
       breakGlass: breakGlassConstraints(),
+      rollback: migrationRollbackNotes(),
       policy: {
-        legacySuperAdmin: 'map to platform_owner (break-glass); do not grant for day-to-day work',
+        legacySuperAdmin:
+          'SEC-04: do NOT auto-convert every historical super_admin into unrestricted platform_owner; founder-named holders only (HOLDERS.md / namedPlatformOwnerSubs)',
         marketplaceSuper: 'founder-named Marketplace operators only',
         businessSuper: 'founder-named Business operators only',
-        opsAdmin: 'keep scoped to marketplace after NX-CC-LEGACY-BROAD-WORKSPACE retirement; do not auto-promote',
-        noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin',
-        apply: 'Passport applies only through its trusted MigrationApproval record (request, second platform_owner approves, apply consumes once; founder-listed in pilot/prod); a mappings digest alone is not an approval; API never writes Passport here',
-        rollback: 're-grant prior roles in Passport; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary rollback',
+        opsAdmin: 'keep productScope=marketplace structured seat; do not auto-promote to marketplace_super_admin',
+        finance: 'keep productScope=global structured seat (EG countries); never mint Business money scopes',
+        support: 'keep productScope=marketplace structured seat',
+        growthAdmin: 'keep productScope=marketplace structured seat',
+        noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin or unnamed platform_owner',
+        lastPlatformOwner: 'refuse batches that would leave zero platform_owner/super_admin',
+        apply: 'Passport applies only through its trusted MigrationApproval record (request, second platform_owner approves, apply consumes once; founder-listed in pilot/prod); a mappings digest alone is not an approval; API never writes Passport here; call validateMigrationApplyRequest then Passport apply',
+        sessions: 'after Passport apply, invokeMigrationSessionRevocation → endMarketplaceAccess (reuse offboard hooks)',
+        rollback: 're-grant prior roles via a new MAPR; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary founder rollback — never flip false from this API',
       },
     };
   }

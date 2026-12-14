@@ -68,7 +68,11 @@
     "ccAudit": "Audit Center",
     "ccReporting": "Reporting Center",
     "ccMigration": "CC migration",
-    "groupPeople": "People"
+    "identityProviders": "Identity Providers",
+    "identityGovernance": "Identity governance",
+    "identity": "Identity resolution",
+    "groupPeople": "People",
+    "groupIdentity": "Identity & Access"
   },
   "auth": {
     "signingIn": "Signing you in…",
@@ -2221,6 +2225,46 @@
       "status": "Status",
       "expires": "Expires",
       "noExports": "No export requests yet."
+    }
+  },
+  "identityProviders": {
+    "title": "Identity Providers",
+    "hint": "Global Workspace · Identity & Access. Cognito continues by default; Keycloak is supported without a forced cutover. No cloud credentials or shell access.",
+    "tabsLabel": "Identity provider sections",
+    "loading": "Loading identity providers…",
+    "tabs": {
+      "overview": "Overview",
+      "configuration": "Provider configuration",
+      "migration": "Migration Center",
+      "security": "Security & health"
+    },
+    "modeTitle": "Operating mode",
+    "operatingMode": "Mode",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "silentFailover": "Silent failover",
+    "contractSeam": "Contract seam: {{pkg}} ({{ref}} @ {{sha}})",
+    "providersTitle": "Registered providers",
+    "colKind": "Provider",
+    "colEnabled": "Enabled",
+    "colIssuer": "Issuer",
+    "colSecretRef": "Secret ref",
+    "lifecycleTitle": "Configuration lifecycle (IDP-07)",
+    "lifecycleHint": "Activation is never a boolean toggle. Transitions follow DRAFT → … → ACTIVE / ROLLBACK_* with maker-checker and step-up.",
+    "governanceTitle": "Governance",
+    "governance": {
+      "makerChecker": "Maker-checker required",
+      "noToggle": "Boolean toggle activation forbidden",
+      "noForcedCutover": "No Cognito forced cutover",
+      "noProductSuperGrant": "Marketplace/Business supers do not auto-get identity.provider.*"
+    },
+    "stubs": {
+      "configurationTitle": "Provider configuration",
+      "configurationBody": "Stub: detailed endpoint editing stays secret-ref only. Live Passport Admin wiring is a later wave.",
+      "migrationTitle": "Migration Center",
+      "migrationBody": "Stub: IDP-08 bidirectional migration engine is not wired. No live migration from this console.",
+      "securityTitle": "Security & health",
+      "securityBody": "Stub: real OIDC discovery/JWKS probe is not wired yet. Capability matrix is projection-only."
     }
   }
 }

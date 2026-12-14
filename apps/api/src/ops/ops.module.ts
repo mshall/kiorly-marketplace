@@ -10,6 +10,8 @@ import { AuditIntegrityService } from './audit-integrity.service';
 import { InternalDashboardsController } from './internal-dashboards.controller';
 import { ControlCenterCustomerSuccessController } from './control-center-customer-success.controller';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
+import { IdpProviderOpsController } from './idp-provider-ops.controller';
+import { IdpProviderOpsService } from './idp-provider-ops.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
@@ -25,11 +27,12 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
 
 @Module({
   imports: [AuthModule, SitePlansModule],
-  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController, ControlCenterReportingController],
+  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, IdpProviderOpsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController, ControlCenterReportingController],
   providers: [
     AuditIntegrityService,
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
+    IdpProviderOpsService,
     ControlCenterP12Service,
     ControlCenterPatientAdminService,
     ControlCenterJitService,

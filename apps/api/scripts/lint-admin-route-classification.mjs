@@ -195,7 +195,15 @@ const doc = {
     'Generated from committed OpenAPI (apps/api/openapi/kiorex-api.v1.openapi.json) + control-center-workspaces / admin-route-classification rules.',
     'Live Nest controller metadata is enforced separately by apps/api/test/admin-route-classification.int.spec.ts.',
     'Field values for MFA/approval are hints for operators — runtime enforcement lives in jwt-auth.guard + domain maker-checker.',
+    'SEC-01 / SEC-02: ScopeDimension catalog = query[product,country,organization,tenant,vertical,legalEntity,facility,branch,resourceType,resourceId] + obligation[dataClassification,sessionAssurance,approvalRequired] + meta[effectivity]. Source: apps/api/src/common/abac-dimensions.ts. Route dataSensitivity / mfaStepUpHint / approvalHint align with obligation plane; full per-route dimension binding is a follow-up — do not invent a second generated inventory here.',
   ],
+  // SEC-01 catalog mirror (SEC-02 inventory touch). Keep in sync with apps/api/src/common/abac-dimensions.ts.
+  scopeDimensions: {
+    query: ['product', 'country', 'organization', 'tenant', 'vertical', 'legalEntity', 'facility', 'branch', 'resourceType', 'resourceId'],
+    obligation: ['dataClassification', 'sessionAssurance', 'approvalRequired'],
+    meta: ['effectivity'],
+    source: 'apps/api/src/common/abac-dimensions.ts',
+  },
   counts,
   apiPrefixEntries: API_PREFIX.length,
   opsPathEntries: API_OPS.length,

@@ -431,24 +431,47 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     { passportSub: 'sub_b', fromRoles: ['super_admin'], toRoles: ['platform_owner'] },
     { passportSub: 'sub_a', fromRoles: ['super_admin', 'ops_admin'], toRoles: ['platform_owner', 'ops_admin'] },
   ];
+  /** SEC-04: historical Super Admin → Platform Owner only when founder-named. */
+  const namedPlatformOwnerSubs = ['sub_a', 'sub_b'];
+  const approvedBody = (m: MigrationApplyMapping[] = mappings()) => ({
+    approvalId,
+    mappingsDigest: computeMigrationMappingsDigest(m),
+    mappings: m,
+    namedPlatformOwnerSubs,
+  });
 
   sec('CC-SUP-SEC-019', 'migration digest is canonical (order-insensitive) and tamper-evident against a trusted approvalId', 'ok', () => {
     const digest = computeMigrationMappingsDigest(mappings());
     expect(computeMigrationMappingsDigest([...mappings()].reverse())).toBe(digest);
     expect(MIGRATION_APPROVAL_ID_PATTERN.test(approvalId)).toBe(true);
-    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: mappings() }).ok).toBe(true);
+    expect(validateMigrationApplyRequest(approvedBody()).ok).toBe(true);
 
+    // Tamper passportSub while still founder-naming the attacker so SEC-04 naming does not
+    // short-circuit before the digest integrity check (CC-SUP-SEC-019 intent).
     const swapped = mappings().map((m) => (m.passportSub === 'sub_a' ? { ...m, passportSub: 'sub_attacker' } : m));
-    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: swapped })).toMatchObject({
+    expect(validateMigrationApplyRequest({
+      approvalId,
+      mappingsDigest: digest,
+      mappings: swapped,
+      namedPlatformOwnerSubs: ['sub_attacker', 'sub_b'],
+    })).toMatchObject({
       ok: false,
       code: 'APPROVAL_DIGEST_MISMATCH',
     });
+    // Unnamed conversion of the same tampered body is refused as privilege expansion (SEC-04).
+    expect(validateMigrationApplyRequest({
+      approvalId,
+      mappingsDigest: digest,
+      mappings: swapped,
+      namedPlatformOwnerSubs: ['sub_b'],
+    })).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
     // Digest-only / chat FOUNDER refs are not approvals (CC-SUP-001) — refuse before digest compare.
     expect(
       validateMigrationApplyRequest({
         founderApprovalRef: 'FOUNDER-approved-by-chat',
         mappingsDigest: digest,
         mappings: mappings(),
+        namedPlatformOwnerSubs,
       }),
     ).toMatchObject({ ok: false, code: 'TRUSTED_APPROVAL_REQUIRED' });
   });
@@ -458,6 +481,7 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
       approvalId,
       mappingsDigest: computeMigrationMappingsDigest(m),
       mappings: m,
+      namedPlatformOwnerSubs,
     });
     const mint = [{ passportSub: 'sub_a', fromRoles: ['ops_admin'], toRoles: ['marketplace_super_admin'] }];
     expect(validateMigrationApplyRequest(withApproval(mint))).toMatchObject({ ok: false, code: 'PRIVILEGE_EXPANSION' });
@@ -468,7 +492,7 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
       fromRoles: ['super_admin'],
       toRoles: ['platform_owner'],
     }));
-    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: computeMigrationMappingsDigest(mappings()), mappings: big })).toMatchObject({
+    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: computeMigrationMappingsDigest(mappings()), mappings: big, namedPlatformOwnerSubs })).toMatchObject({
       ok: false,
       code: 'MAPPINGS_TOO_LARGE',
     });
@@ -480,15 +504,15 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
 
   sec('CC-SUP-SEC-021', 'migration apply requires a Passport MigrationApproval id (MAPR-…), not a body-derivable FOUNDER digest ref', 'ok', () => {
     const digest = computeMigrationMappingsDigest(mappings());
-    expect(validateMigrationApplyRequest({ founderApprovalRef: `FOUNDER-${digest.slice(0, 16)}`, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+    expect(validateMigrationApplyRequest({ founderApprovalRef: `FOUNDER-${digest.slice(0, 16)}`, mappingsDigest: digest, mappings: mappings(), namedPlatformOwnerSubs })).toMatchObject({
       ok: false,
       code: 'TRUSTED_APPROVAL_REQUIRED',
     });
-    expect(validateMigrationApplyRequest({ approvalId: `FOUNDER-${digest}`, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+    expect(validateMigrationApplyRequest({ approvalId: `FOUNDER-${digest}`, mappingsDigest: digest, mappings: mappings(), namedPlatformOwnerSubs })).toMatchObject({
       ok: false,
       code: 'APPROVAL_UNKNOWN',
     });
-    expect(validateMigrationApplyRequest({ approvalId, mappingsDigest: digest, mappings: mappings() })).toMatchObject({
+    expect(validateMigrationApplyRequest(approvedBody())).toMatchObject({
       ok: true,
       approvalId,
       mappingsDigest: digest,
