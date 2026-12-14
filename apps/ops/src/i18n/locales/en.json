@@ -2187,7 +2187,12 @@
       "opsDocuments": "Documents",
       "opsStaging": "Live staging rows",
       "opsSurfaces": "Surfaces in scope",
-      "opsEmpty": "No documents in scope yet."
+      "opsEmpty": "No documents in scope yet.",
+      "opsUnavailable": "unavailable",
+      "loadingCatalogue": "Loading CMS catalogue…",
+      "loadingOps": "Loading content ops counts…",
+      "loadFailed": "Could not load CMS data.",
+      "linksEmpty": "No linked editorial surfaces are available for your roles."
     },
     "health": {
       "title": "Platform health",
@@ -2321,6 +2326,10 @@
       "cancellationBps": "Cancellation / no-show rate (bps)",
       "refundBps": "Refund rate of completed GMV (bps)",
       "run": "Simulate",
+      "running": "Simulating…",
+      "idle": "Dry-run only. Results appear after Simulate — never invent Egypt prices or live dashboard metrics here.",
+      "empty": "No simulation result yet. Enter operator inputs and run Simulate (SIMULATED mode only).",
+      "loadFailed": "Commercial simulation failed. No fabricated metrics are shown.",
       "resultSaasMrr": "SaaS recognized MRR (minor)",
       "resultDeltaMrr": "Δ SaaS MRR (minor)",
       "resultMxGmv": "Marketplace completed GMV (minor)",

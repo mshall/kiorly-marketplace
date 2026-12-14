@@ -27,6 +27,12 @@ describe("Control Center workspaces (ops)", () => {
     expect(workspaceForOpsPath("/control-center/providers")).toBe("business");
     expect(workspaceForOpsPath("/control-center/health")).toBe("global");
     expect(workspaceForOpsPath("/control-center/compliance")).toBe("global");
+    // CMS-01..03 (#273) workspace-scoped hubs
+    expect(workspaceForOpsPath("/control-center/content")).toBe("global");
+    expect(workspaceForOpsPath("/control-center/content/marketplace")).toBe("marketplace");
+    expect(workspaceForOpsPath("/control-center/content/business")).toBe("business");
+    expect(workspaceForOpsPath("/control-center/commercial")).toBe("global");
+    expect(workspaceForOpsPath("/control-center/commercial-management")).toBe("business");
   });
 
   it("scopesOf", () => {

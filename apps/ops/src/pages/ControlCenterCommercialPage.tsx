@@ -34,7 +34,7 @@ type Sim = {
 export default function ControlCenterCommercialPage() {
   const { t } = useTranslation();
   const [currency, setCurrency] = useState("EGP");
-  // SaaS
+  // SaaS — operator-entered inputs only; never invent Egypt prices
   const [planPriceMinor, setPlan] = useState("0");
   const [interval, setInterval] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");
   const [includedSeats, setIncluded] = useState("0");
@@ -107,6 +107,9 @@ export default function ControlCenterCommercialPage() {
   return (
     <div className="space-y-4" data-testid="cc-commercial-page">
       <PageHeader title={t("controlCenter.commercial.title")} hint={t("controlCenter.commercial.hint")} />
+      <p className="text-sm text-muted-foreground" data-testid="cc-commercial-idle">
+        {t("controlCenter.commercial.idle")}
+      </p>
       <form className="grid max-w-2xl gap-3" onSubmit={onSubmit}>
         {field(currency, setCurrency, t("controlCenter.commercial.currency"), "cc-commercial-currency")}
 
@@ -150,12 +153,22 @@ export default function ControlCenterCommercialPage() {
         {field(refundRateBps, setRefund, t("controlCenter.commercial.refundBps"))}
 
         <Button type="submit" disabled={run.isPending} data-testid="cc-commercial-run">
-          {t("controlCenter.commercial.run")}
+          {run.isPending ? t("controlCenter.commercial.running") : t("controlCenter.commercial.run")}
         </Button>
       </form>
+      {run.isError ? (
+        <p className="text-sm text-destructive" role="alert" data-testid="cc-commercial-error">
+          {t("controlCenter.commercial.loadFailed")}
+        </p>
+      ) : null}
+      {!result && !run.isPending && !run.isError ? (
+        <p className="text-sm text-muted-foreground" data-testid="cc-commercial-empty">
+          {t("controlCenter.commercial.empty")}
+        </p>
+      ) : null}
       {result ? (
         <div className="rounded-xl border p-4 text-sm space-y-2" data-testid="cc-commercial-result">
-          <p className="font-semibold">
+          <p className="font-semibold" data-testid="cc-commercial-mode">
             {result.mode} · {result.currency}
           </p>
           <p>
