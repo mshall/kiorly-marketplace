@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
-import { allowedMarketsForAssignmentsEnv } from './ops-public';
+import { allowedMarketsForAssignments } from '../auth/scoped-role-assignments';
+import { csScopeFor } from './control-center-customer-success-scope';
 
 describe('SEC-03 customer success assignment-preserving markets', () => {
-  it('service source imports assignment markets, not legacy role-market helper', () => {
+  it('service source uses csScopeFor / assignment markets, not legacy role-market helper', () => {
     const src = readFileSync(
       join(__dirname, 'control-center-customer-success.service.ts'),
       'utf8',
@@ -19,8 +20,8 @@ describe('SEC-03 customer success assignment-preserving markets', () => {
     expect(src).not.toMatch(
       /import\s*\{[^}]*\ballowedMarketsForRoles\b[^}]*\}\s*from/,
     );
-    expect(src).toMatch(/allowedMarketsForAssignmentsEnv/);
-    expect(src).toMatch(/product:\s*['\"]business['\"]/);
+    expect(src).not.toMatch(/import\s*\{[^}]*\bownershipIdsFromAssignments\b[^}]*\}/);
+    expect(src).toMatch(/\bcsScopeFor\b/);
   });
 
   it('assignment markets for EG-only business seat stay EG (no SA via flat-role expansion)', () => {
@@ -28,17 +29,20 @@ describe('SEC-03 customer success assignment-preserving markets', () => {
       defaultCountry: 'EG',
       deploymentMarkets: ['EG', 'SA', 'AE'],
     });
-    const markets = allowedMarketsForAssignmentsEnv(seats, { product: 'business' });
+    const markets = allowedMarketsForAssignments(seats, {
+      product: 'business',
+      deploymentMarkets: ['EG', 'SA', 'AE'],
+    });
     expect(markets).toEqual(['EG']);
     expect(markets).not.toContain('SA');
+    expect(csScopeFor({ roles: ['kiorly_support'], assignments: seats }, { CONTROL_CENTER_MARKETS: 'EG,SA,AE' }).markets).toEqual(['EG']);
   });
 
   it('without product filter, governance seats may span deployment markets', () => {
-    const env = { CONTROL_CENTER_MARKETS: 'EG,SA,AE' };
     const seats = assignmentsFromLegacyRoles(['platform_owner'], {
       deploymentMarkets: ['EG', 'SA', 'AE'],
     });
-    const markets = allowedMarketsForAssignmentsEnv(seats, { env });
+    const markets = allowedMarketsForAssignments(seats, { deploymentMarkets: ['EG', 'SA', 'AE'] });
     expect(markets).toEqual(expect.arrayContaining(['EG', 'SA', 'AE']));
   });
 });

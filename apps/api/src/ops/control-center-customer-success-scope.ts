@@ -1,0 +1,142 @@
+/**
+ * FINAL-012 / SEC-03 deepen: Customer Success assignment-tuple isolation.
+ *
+ * Scope is a set of complete tuples (one per structured seat, or one per flat role on the
+ * legacy path). An organisation row is visible only when ONE tuple covers product + market +
+ * organization + tenant together — never `{ org ∈ ∪orgs } ∧ { tenant ∈ ∪tenants }` (or market
+ * × org) which would cross-multiply separate seats.
+ *
+ * CS universe uses `orgRef` as the tenant-local id and `IdentityMapping.canonicalId` as the
+ * organization id (same mapping tickets use for business tenants).
+ */
+import type { AuthRoleAssignment, AuthUser } from '../common/auth';
+import {
+  SCOPE_ANY,
+  buildScopeTuples,
+  matchScopeTuple,
+  scopeDimensionUnion,
+  type ScopeFieldMap,
+  type ScopeTuple,
+} from '../common/assignment-scoped-query';
+import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
+import { ticketMarketsForAssignment, ticketProductScopesForRoles } from './control-center-tickets';
+
+/** CS is Business-workspace only. */
+export const CS_PRODUCT = 'business' as const;
+
+/** Virtual row columns for CS orgRef facts (tenant = orgRef, organization = canonical id). */
+export const CS_SCOPE_FIELDS: ScopeFieldMap = {
+  product: 'productScope',
+  country: 'market',
+  organization: 'organizationId',
+  tenant: 'tenantId',
+};
+
+export type CsOrgScopeRow = {
+  productScope: typeof CS_PRODUCT;
+  market: string;
+  organizationId?: string | null;
+  /** Local orgRef / PartnerConnection.orgRef / Provider.tenantId. */
+  tenantId: string;
+};
+
+export type CsScope = {
+  /** Display / coarse market picker only — never a row filter by itself. */
+  markets: string[];
+  tuples: ScopeTuple[];
+  source: 'assignments' | 'legacy-roles';
+};
+
+type CsPrincipalObject = {
+  roles: readonly string[];
+  assignments?: readonly AuthRoleAssignment[] | null;
+};
+
+type CsPrincipal = readonly string[] | CsPrincipalObject | Pick<AuthUser, 'roles' | 'assignments'>;
+
+function isPrincipalObject(principal: CsPrincipal): principal is CsPrincipalObject {
+  return typeof principal === 'object' && principal !== null && !Array.isArray(principal) && 'roles' in principal;
+}
+
+function rolesOf(principal: CsPrincipal): readonly string[] {
+  return isPrincipalObject(principal) ? principal.roles : principal;
+}
+
+function assignmentsOf(principal: CsPrincipal): readonly AuthRoleAssignment[] {
+  if (!isPrincipalObject(principal)) return [];
+  return principal.assignments?.length ? principal.assignments : [];
+}
+
+/** Business products of ONE seat for CS (role ticket scopes ∩ seat product, then ∩ business). */
+export function csProductsForAssignment(a: AuthRoleAssignment): string[] {
+  const fromRole = ticketProductScopesForRoles([a.role]);
+  const seat = String(a.productScope ?? '').trim().toLowerCase();
+  const narrowed =
+    !seat || seat === SCOPE_ANY || seat === 'global'
+      ? fromRole
+      : fromRole.filter((p) => p === seat);
+  return narrowed.filter((p) => p === CS_PRODUCT);
+}
+
+/**
+ * Build CS scope from AuthUser (preferred) or a bare role list.
+ * Structured seats whose role the principal does not hold are ignored.
+ * Empty enforceable tuples ⇒ fail closed (no markets / no rows).
+ */
+export function csScopeFor(
+  principal: CsPrincipal,
+  env: NodeJS.ProcessEnv = process.env,
+  explicitAssignments?: readonly AuthRoleAssignment[] | null,
+): CsScope {
+  const roles = rolesOf(principal);
+  const assignments = explicitAssignments?.length ? explicitAssignments : assignmentsOf(principal);
+  let tuples: ScopeTuple[];
+  let source: CsScope['source'];
+
+  if (assignments.length) {
+    const deployment = deploymentSupportedMarkets(env);
+    tuples = buildScopeTuples(assignments, {
+      heldRoles: roles,
+      products: csProductsForAssignment,
+      countries: (a) => ticketMarketsForAssignment(a, deployment),
+    });
+    source = 'assignments';
+    tuples = tuples.filter((t) => (t.product?.length ?? 1) > 0 && (t.country?.length ?? 1) > 0);
+    if (!tuples.length) return { markets: [], tuples: [], source };
+  } else {
+    tuples = [...new Set(roles)]
+      .filter((role) => ticketProductScopesForRoles([role]).includes(CS_PRODUCT))
+      .map((role) => ({
+        role,
+        product: [CS_PRODUCT],
+        country: allowedMarketsForRoles([role], env),
+        organization: null,
+        tenant: null,
+        source: 'legacy-role' as const,
+      }));
+    source = 'legacy-roles';
+    tuples = tuples.filter((t) => (t.country?.length ?? 1) > 0);
+    if (!tuples.length) return { markets: [], tuples: [], source };
+  }
+
+  const markets = scopeDimensionUnion(tuples, 'country') ?? deploymentSupportedMarkets(env);
+  return { markets, tuples, source };
+}
+
+/** True when ONE tuple covers the CS organisation row (product + market + org + tenant). */
+export function assertCsOrgInScope(scope: CsScope, row: CsOrgScopeRow): boolean {
+  return matchScopeTuple(scope.tuples, CS_SCOPE_FIELDS, row) !== null;
+}
+
+/** Convenience for service facts: market + orgRef + optional canonical organization id. */
+export function csOrgRowInScope(
+  scope: CsScope,
+  org: { orgRef: string; market: string; canonicalOrgId?: string | null },
+): boolean {
+  return assertCsOrgInScope(scope, {
+    productScope: CS_PRODUCT,
+    market: org.market,
+    organizationId: org.canonicalOrgId ?? null,
+    tenantId: org.orgRef,
+  });
+}
