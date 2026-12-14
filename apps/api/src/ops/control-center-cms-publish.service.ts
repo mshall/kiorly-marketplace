@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { createCdnPurgePort } from '../platform/platform-public';
+import { siteCfg } from '../public-site/site.config';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
@@ -10,6 +12,13 @@ import {
   CMS_CONTENT_TYPES, CMS_HUB_LINKS, CMS_PIPELINE, CMS_TEMPLATES, CMS_WORKFLOW_STATES, isEditableStatus, stableJson,
   validateCmsPayload, type CmsCapabilities, type CmsContentType, type CmsDocumentPayload, type CmsWorkflowState,
 } from './control-center-cms-publish';
+import {
+  cmsPublishIdempotencyKey,
+  cmsPurgePathsForDocument,
+} from './control-center-cms-publish.pipeline';
+
+const CMS_SCHEDULER_ACTOR: AuthUser = { sub: 'system:cms-scheduler', roles: ['platform_owner'] };
+const RUN_LEASE_MS = 5 * 60_000;
 
 type DocRow = {
   id: string; type: string; slug: string; surface: string; market: string; status: string;
@@ -403,6 +412,107 @@ export class ControlCenterCmsPublishService {
         expiresAt: s.expiresAt?.toISOString() ?? null, verifiedAt: s.verifiedAt?.toISOString() ?? null,
       })),
     };
+  }
+
+  /**
+   * Automatic scheduled publish tick (CLOSE-024). Idempotent per document version; lease prevents concurrent workers.
+   * Does not publish when CONTROL_CENTER_CMS_PUBLISH_ENABLED is off. Test-only render verification when SITE_ENVIRONMENT !== production.
+   */
+  async runDueScheduledPublishes(instanceId: string, now = new Date()) {
+    if (cmsPublishDenial()) return { processed: 0, results: [] as Array<{ documentId: string; outcome: string }> };
+    const due = await this.prisma.cmsContentVersion.findMany({
+      where: { status: 'SCHEDULED', scheduledPublishAt: { lte: now } },
+      include: { document: true },
+      take: 10,
+      orderBy: { scheduledPublishAt: 'asc' },
+    });
+    const site = siteCfg();
+    const cdn = createCdnPurgePort(site.cdnPurgeMode, {
+      distributionId: process.env.SITE_CDN_DISTRIBUTION_ID ?? null,
+      region: process.env.SITE_CDN_REGION,
+    });
+    const results: Array<{ documentId: string; outcome: string }> = [];
+    for (const ver of due) {
+      const doc = ver.document;
+      const key = cmsPublishIdempotencyKey(doc.id, ver.version);
+      let run = await this.prisma.cmsPublishRun.upsert({
+        where: { idempotencyKey: key },
+        create: {
+          id: newId('cmsr'),
+          documentId: doc.id,
+          version: ver.version,
+          idempotencyKey: key,
+          status: 'QUEUED',
+        },
+        update: {},
+      });
+      if (run.status === 'VERIFIED') {
+        results.push({ documentId: doc.id, outcome: 'SKIPPED_VERIFIED' });
+        continue;
+      }
+      const leaseExpired = !run.leaseUntil || run.leaseUntil.getTime() <= now.getTime();
+      if (run.status === 'PUBLISHING' && !leaseExpired) {
+        results.push({ documentId: doc.id, outcome: 'LEASED' });
+        continue;
+      }
+      const claimed = await this.prisma.cmsPublishRun.updateMany({
+        where: {
+          id: run.id,
+          status: { in: ['QUEUED', 'FAILED', 'PUBLISHING', 'STAGED', 'CACHE_PURGED'] },
+          OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }],
+        },
+        data: {
+          status: 'PUBLISHING',
+          leaseHolder: instanceId,
+          leaseUntil: new Date(now.getTime() + RUN_LEASE_MS),
+          lastError: null,
+          updatedAt: now,
+        },
+      });
+      if (claimed.count === 0) continue;
+
+      try {
+        await this.publish(CMS_SCHEDULER_ACTOR, doc.id);
+        run = await this.prisma.cmsPublishRun.update({
+          where: { id: run.id },
+          data: { status: 'STAGED', updatedAt: now },
+        });
+        const paths = cmsPurgePathsForDocument({
+          surface: doc.surface,
+          type: doc.type,
+          market: doc.market,
+          slug: doc.slug,
+        });
+        await cdn.purge(paths);
+        await this.prisma.cmsPublishRun.update({
+          where: { id: run.id },
+          data: { status: 'CACHE_PURGED', updatedAt: now },
+        });
+        if (site.environment !== 'production') {
+          const staging = await this.prisma.cmsPublishStaging.count({ where: { documentId: doc.id, version: ver.version } });
+          if (staging < 1) throw new Error('staging_missing_after_publish');
+        }
+        await this.prisma.cmsPublishRun.update({
+          where: { id: run.id },
+          data: { status: 'VERIFIED', leaseHolder: null, leaseUntil: null, updatedAt: now },
+        });
+        results.push({ documentId: doc.id, outcome: 'VERIFIED' });
+      } catch (e) {
+        const msg = ((e as Error).message ?? 'publish_failed').slice(0, 300);
+        await this.prisma.cmsPublishRun.update({
+          where: { id: run.id },
+          data: {
+            status: 'FAILED',
+            lastError: msg,
+            leaseHolder: null,
+            leaseUntil: null,
+            updatedAt: now,
+          },
+        });
+        results.push({ documentId: doc.id, outcome: 'FAILED' });
+      }
+    }
+    return { processed: results.length, results };
   }
 
   // ── internals ────────────────────────────────────────────────────────────────────────────────

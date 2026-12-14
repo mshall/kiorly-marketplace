@@ -14,6 +14,8 @@ Status: **As-built** for infrastructure (E, 24 Nov 2026) and for templates, slug
 
 Helpers: `apps/api/src/public-site/cms-public-consumer.ts`. Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02). Expired staging rows are omitted. No second CMS.
 
+**CLOSE-023 (patient SPA):** trust/legal info routes (`/privacy`, `/terms`, …) overlay published `shared/LEGAL` CMS bodies via `apps/web/src/info/useCmsInfoPage.ts` when staging exists; static `content.{en,ar}.json` remains the fallback.
+
 ## What it is
 Public pages (`/{ar|en}/{cc}/...`) are server-rendered by a **role of the existing Kiorex API image** (no Next.js, no new service). The authenticated patient SPA is unchanged and stays a SPA (its shell now carries `noindex`).
 

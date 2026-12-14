@@ -44,6 +44,11 @@ import {
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 import { parseExecutiveQuery } from './executive-dashboard';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
+import {
+  classifyReportLoad,
+  reportDomainAdapterKind,
+  type ReportDomainLoadResult,
+} from './control-center-reporting-adapters';
 
 const MAX_SAVED = 50;
 const MAX_SCHEDULES = 20;
@@ -123,7 +128,8 @@ export class ControlCenterReportingService {
     if (!auth.ok) this.throwAuth(auth);
 
     const frame = emptyAggregateFrame(auth.domain, filters, auth.markets);
-    const rows = await this.loadDomainRows(u, filters.domain, filters, auth.markets);
+    const loaded = await this.loadDomainRows(u, filters.domain, filters, auth.markets);
+    const rows = loaded.rows;
     const clinical = assertNoClinicalColumns(auth.domain.columns);
     if (clinical) throw forbidden(clinical.code, clinical.message);
 
@@ -133,9 +139,17 @@ export class ControlCenterReportingService {
       groupBy: filters.groupBy,
       rowCount: rows.length,
       sourcePath: auth.domain.sourcePath,
+      sourceOutcome: loaded.outcome,
     });
 
-    return { ...frame, rows, generatedAt: new Date().toISOString(), authRevalidated: true };
+    return {
+      ...frame,
+      rows,
+      sourceOutcome: loaded.outcome,
+      sourceDetail: loaded.detail ?? null,
+      generatedAt: new Date().toISOString(),
+      authRevalidated: true,
+    };
   }
 
   private async loadDomainRows(
@@ -143,9 +157,11 @@ export class ControlCenterReportingService {
     domain: ReportDomain,
     filters: { market?: string | null; period?: string | null; product?: string | null },
     markets: string[],
-  ): Promise<Record<string, unknown>[]> {
-    // Reuse existing SoRs — never invent zeros for missing sources.
-    if ((domain === 'executive' || domain === 'marketplace' || domain === 'business' || domain === 'country' || domain === 'vertical') && this.executive) {
+  ): Promise<ReportDomainLoadResult> {
+    const kind = reportDomainAdapterKind(domain);
+    const adapterPresent = kind === 'executive' ? !!this.executive : kind === 'customer_success' ? !!this.customerSuccess : false;
+  // Reuse existing SoRs — never invent zeros for missing sources.
+    if (kind === 'executive' && this.executive) {
       try {
         const product =
           domain === 'marketplace' ? 'marketplace' : domain === 'business' ? 'business' : filters.product ?? 'all';
@@ -155,10 +171,12 @@ export class ControlCenterReportingService {
           process.env,
           u.assignments,
         );
-        if (!parsed.ok) return [];
+        if (!parsed.ok) {
+          return classifyReportLoad({ domain, rows: [], adapterPresent, error: new Error(parsed.code) });
+        }
         const overview = await this.executive.overview(u, parsed.value);
         const metrics = ((overview as unknown as { metrics?: Array<Record<string, unknown>> }).metrics) ?? [];
-        return metrics.slice(0, 200).map((m) => ({
+        const rows = metrics.slice(0, 200).map((m) => ({
           key: m.key,
           product: m.product,
           state: m.state,
@@ -168,29 +186,31 @@ export class ControlCenterReportingService {
           period: filters.period ?? '30d',
           market: filters.market ?? markets[0] ?? null,
         }));
-      } catch {
-        return [];
+        return classifyReportLoad({ domain, rows, adapterPresent });
+      } catch (e) {
+        return classifyReportLoad({ domain, rows: [], adapterPresent, error: e });
       }
     }
-    if ((domain === 'cs' || domain === 'adoption' || domain === 'retention') && this.customerSuccess) {
+    if (kind === 'customer_success' && this.customerSuccess) {
       try {
-        const kind = domain === 'retention' ? 'renewals' : domain === 'adoption' ? 'onboarding' : 'portfolio';
-        const report = await this.customerSuccess.report(u, kind);
+        const kindReport = domain === 'retention' ? 'renewals' : domain === 'adoption' ? 'onboarding' : 'portfolio';
+        const report = await this.customerSuccess.report(u, kindReport);
         const list = (report as { rows?: Array<Record<string, unknown>>; orgs?: Array<Record<string, unknown>> })?.rows
           ?? (report as { orgs?: Array<Record<string, unknown>> })?.orgs
           ?? [];
-        return list.slice(0, 500).map((r) => ({
+        const rows = list.slice(0, 500).map((r) => ({
           orgRef: r.orgRef ?? r.id ?? null,
           market: r.market ?? null,
           health: r.health ?? r.overallHealth ?? null,
           ownerSub: r.ownerSub ?? null,
           product: r.product ?? null,
         }));
-      } catch {
-        return [];
+        return classifyReportLoad({ domain, rows, adapterPresent });
+      } catch (e) {
+        return classifyReportLoad({ domain, rows: [], adapterPresent, error: e });
       }
     }
-    return [];
+    return classifyReportLoad({ domain, rows: [], adapterPresent });
   }
 
   // ── saved views ──────────────────────────────────────────────────────────
@@ -346,10 +366,16 @@ export class ControlCenterReportingService {
     });
     const results: Array<{ id: string; outcome: string; exportId?: string; code?: string }> = [];
     for (const sch of due) {
-      await this.prisma.controlCenterScheduledReport.update({
-        where: { id: sch.id },
+      const claimed = await this.prisma.controlCenterScheduledReport.updateMany({
+        where: {
+          id: sch.id,
+          status: 'ACTIVE',
+          generationStatus: { in: ['IDLE', 'READY', 'FAILED', 'QUEUED'] },
+          nextRunAt: { lte: now },
+        },
         data: { generationStatus: 'RUNNING', updatedAt: now },
       });
+      if (claimed.count === 0) continue;
       // Reconstruct a minimal principal from owner — without live seats we cannot disclose.
       const directory = await this.prisma.internalStaffMember.findFirst({
         where: { passportSub: sch.ownerSub },
@@ -459,7 +485,7 @@ export class ControlCenterReportingService {
       select: { id: true, artifactId: true },
     });
     for (const ex of ready) {
-      if (ex.artifactId) revokeExportArtifact(ex.artifactId);
+      if (ex.artifactId) await revokeExportArtifact(ex.artifactId);
     }
     if (ready.length) {
       await this.prisma.controlCenterExportRequest.updateMany({
@@ -473,7 +499,7 @@ export class ControlCenterReportingService {
         },
       });
     }
-    const artifactsDropped = revokeExportArtifactsForActor(targetSub);
+    const artifactsDropped = await revokeExportArtifactsForActor(targetSub);
     await this.prisma.auditLog.create({
       data: {
         actor: actorSub,
@@ -626,15 +652,25 @@ export class ControlCenterReportingService {
       product?: string | null;
       domain: ReportDomain;
     };
-    const dataRows = await this.loadDomainRows(
+    const loaded = await this.loadDomainRows(
       { sub: existing.actorSub, roles: u.roles, assignments: u.assignments } as AuthUser,
       existing.domain as ReportDomain,
       filters,
       existing.markets,
     );
+    if (loaded.outcome === 'UNAVAILABLE' || loaded.outcome === 'FAILED' || loaded.outcome === 'UNAUTHORIZED') {
+      await this.prisma.controlCenterExportRequest.update({
+        where: { id },
+        data: { status: 'FAILED', failureCode: loaded.outcome, updatedAt: new Date() },
+      });
+      throw new ApiError(503, loaded.outcome, 'Report source is not available for export generation', {
+        detail: loaded.detail,
+      });
+    }
+    const dataRows = loaded.rows;
     const columns = existing.columns.length ? [...existing.columns] : [...auth.domain.columns];
     const { csv, rows } = renderAggregateCsv(columns, dataRows);
-    const sealed = sealGeneratedExport(
+    const sealed = await sealGeneratedExport(
       {
         ...this.asSecureExport(existing),
         status: 'GENERATING',
@@ -704,7 +740,7 @@ export class ControlCenterReportingService {
       String(body?.reason ?? ''),
     );
     if ('code' in planned) throw new ApiError(planned.status ?? 400, planned.code, planned.message);
-    if (planned.artifactId) revokeExportArtifact(planned.artifactId);
+    if (planned.artifactId) await revokeExportArtifact(planned.artifactId);
     const updated = await this.prisma.controlCenterExportRequest.update({
       where: { id },
       data: {
@@ -729,7 +765,7 @@ export class ControlCenterReportingService {
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
 
-    const result = authorizeExportDownload(
+    const result = await authorizeExportDownload(
       this.principal(u),
       this.asSecureExport(existing),
       token,

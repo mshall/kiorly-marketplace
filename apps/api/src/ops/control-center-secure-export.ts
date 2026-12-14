@@ -11,7 +11,7 @@
  * - formula injection (csvCell)
  * - post-offboard / assignment-revoke access (reauth on download + revokeArtifactsForActor)
  *
- * No warehouse: artifact bodies stay in the process-local registry; metadata may persist.
+ * No warehouse: artifact bodies live in the shared encrypted object store (CLOSE-027); request metadata in Postgres.
  */
 import { randomBytes } from 'node:crypto';
 import type { ReportAuthPrincipal } from './control-center-reporting';
@@ -291,23 +291,23 @@ export function planRevokeExport(
   };
 }
 
-/** Seal generated CSV into the existing in-memory artifact registry + signed token. */
-export function sealGeneratedExport(
+/** Seal generated CSV into the shared artifact store + signed token. Throws (no token) when durable storage is unavailable. */
+export async function sealGeneratedExport(
   row: SecureExportRequest,
   csv: string,
   opts: { rows: number; truncated: boolean; filename?: string; now?: Date },
-): {
+): Promise<{
   artifact: ExportArtifact;
   token: string;
   patch: Partial<SecureExportRequest>;
   auditGenerated: ExportAuditMetadata;
-} {
+}> {
   const now = opts.now ?? new Date();
   const expiresAt = exportExpiresAt(now);
   const filename =
     opts.filename ??
     `kiorly-cc-${row.domain}-${now.toISOString().slice(0, 10)}.csv`;
-  const artifact = putExportArtifact({
+  const artifact = await putExportArtifact({
     id: newExportId(),
     scope: `reporting:${row.domain}`,
     actor: row.actorSub,
@@ -373,8 +373,9 @@ export type DownloadAuthResult =
 
 /**
  * Download gate: token + artifact + **fresh** auth revalidation + not revoked/expired/offboarded.
+ * The token must be bound to the caller; the caller must be the requester or an active share recipient of the schedule.
  */
-export function authorizeExportDownload(
+export async function authorizeExportDownload(
   principal: ReportAuthPrincipal,
   row: SecureExportRequest,
   token: unknown,
@@ -382,9 +383,11 @@ export function authorizeExportDownload(
     env?: NodeJS.ProcessEnv;
     now?: Date;
     offboarded?: boolean;
+    /** Active (non-revoked) share recipients of the schedule that produced this export. */
+    recipientSubs?: readonly string[];
     verifyToken: (token: unknown, now?: number) => { ok: true; claims: { eid: string; actor: string; scope: string; exp: number } } | { ok: false; reason: string };
   },
-): DownloadAuthResult {
+): Promise<DownloadAuthResult> {
   const now = opts.now ?? new Date();
   const verified = opts.verifyToken(token, now.getTime());
   if (!verified.ok) {
@@ -396,7 +399,8 @@ export function authorizeExportDownload(
       outcome: verified.reason === 'EXPIRED' ? 'EXPIRED' : 'BAD_TOKEN',
     };
   }
-  if (verified.claims.actor !== principal.sub || verified.claims.actor !== row.actorSub) {
+  const entitled = principal.sub === row.actorSub || (opts.recipientSubs ?? []).includes(principal.sub);
+  if (verified.claims.actor !== principal.sub || !entitled) {
     return {
       ok: false,
       code: 'FORBIDDEN_ACTOR',
@@ -481,7 +485,7 @@ export function authorizeExportDownload(
     };
   }
 
-  const art = getExportArtifact(row.artifactId, now);
+  const art = await getExportArtifact(row.artifactId, now);
   if (!art || isExportExpired(art.expiresAt, now)) {
     return {
       ok: false,
