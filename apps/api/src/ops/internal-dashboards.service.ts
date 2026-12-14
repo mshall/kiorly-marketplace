@@ -554,8 +554,8 @@ export class InternalDashboardsService {
         growthAdmin: 'keep productScope=marketplace structured seat',
         noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin or unnamed platform_owner',
         lastPlatformOwner: 'refuse batches that would leave zero platform_owner/super_admin',
-        apply: 'Passport applies only through its trusted MigrationApproval record (request, second platform_owner approves, apply consumes once; founder-listed in pilot/prod); a mappings digest alone is not an approval; API never writes Passport here; call validateMigrationApplyRequest then Passport apply',
-        sessions: 'after Passport apply, invokeMigrationSessionRevocation → endMarketplaceAccess (reuse offboard hooks)',
+        apply: 'Passport flat roles apply via trusted MigrationApproval (MAPR); marketplace FINAL-013 POST …/seat-assignments/apply materialises durable structured seats under the same MAPR (IdP tables untouched; elevation kill-switch)',
+        sessions: 'after seat apply, invokeMigrationSessionRevocation → endMarketplaceAccess (reuse offboard hooks)',
         rollback: 're-grant prior roles via a new MAPR; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary founder rollback — never flip false from this API',
       },
     };

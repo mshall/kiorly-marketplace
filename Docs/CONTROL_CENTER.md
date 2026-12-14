@@ -260,6 +260,14 @@ Helpers (pure, Nest-free) in `control-center-migration.ts`: inventory, dry-run e
 
 Does **not** write Passport. Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE` (founder activation). Founder applies seats via Passport trusted approval after review.
 
+### FINAL-013 marketplace durable seat apply (BUILT / FIXTURE_TESTED)
+
+`POST /api/v1/admin/internal/control-center/seat-assignments/apply` (Control Center supers + `@StepUp`; elevation kill-switch). Materialises durable structured rows in marketplace tables `ControlCenterSeatAssignment` / `ControlCenterSeatAssignmentApplyRun` under a trusted Passport `MigrationApproval` (`MAPR-…`) attestation. Replay-safe on `approvalId`. Invokes session + JIT revoke after write (reuse offboard hooks).
+
+`GET /api/v1/admin/internal/control-center/seat-assignments?passportSub=` lists ACTIVE rows for one subject (audited).
+
+Does **not** write Passport `accounts.roles`. Does **not** touch IdP persistence (`idp_*`). Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`. Helpers: `control-center-seat-assignment-apply.ts` + service.
+
 ## Founder holders (APPLIED in Passport seed)
 
 See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.
@@ -318,7 +326,7 @@ Helpers (extend, do not invent parallel infra):
 - **High-risk mutation inventory (CC-SUP-007):** `apps/api/src/ops/control-center-emergency-gates.ts` — one route-keyed table (`CONTROL_CENTER_EMERGENCY_GATES`) of gated routes + `CONTROL_CENTER_EMERGENCY_UNGATED` (high-risk routes deliberately left up, with reasons)
 - Boundary enforcement: `ControlCenterEmergencyGuard` (`control-center-emergency.guard.ts`), global `APP_GUARD` in `OpsModule`, runs after `JwtAuthGuard` + `FinanceScopeGuard`. A listed route whose switch is off answers `403 FEATURE_DISABLED` `{ key, capability, category, route }` before the handler runs, writes `internal.emergency_gate_refused` to `AuditLog` and logs `CONTROL_CENTER_EMERGENCY_REFUSED`. Fails closed without a user. Unlisted routes are untouched
 - Service-entry asserts kept as defence in depth: `control-center-p12.service.ts` (tickets, `commercial/apply`); `ControlCenterJitService` (request / approve / activate); `PlanPriceProposalService` (approve / reject)
-- Migration apply hook: `validateMigrationApplyRequest` (`control-center-migration.ts`) returns `FEATURE_DISABLED` while elevation is frozen (role migration is a privilege change; Passport stays the SoR and no marketplace apply route exists)
+- Migration apply hook: `validateMigrationApplyRequest` (`control-center-migration.ts`) returns `FEATURE_DISABLED` while elevation is frozen; marketplace FINAL-013 `POST …/seat-assignments/apply` is also elevation-gated (route inventory + service preflight)
 - Path / action classifiers + Scenario J: `control-center-ao.ts` (read the same inventory)
 
 `GET admin/internal/me` → `controlCenter` reports `enabled` / `shell` / `adminWrites` / `elevation` / `financialMutations` and `killSwitches`.
@@ -340,6 +348,7 @@ Helpers (extend, do not invent parallel infra):
 | `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/requests` |
 | `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/:id/approve` |
 | `elevation` | jit_elevation (+ service assert) | `POST admin/internal/control-center/jit/:id/activate` |
+| `elevation` | migration_apply (+ service assert) | `POST admin/internal/control-center/seat-assignments/apply` |
 | `financialMutations` | commercial_writer (+ service assert) | `POST admin/internal/control-center/commercial/apply` |
 | `financialMutations` | pricing_publication (+ service assert) | `POST admin/kiorly-plans/proposals/:id/approve` |
 | `financialMutations` | pricing_publication (+ service assert) | `POST admin/kiorly-plans/proposals/:id/reject` |

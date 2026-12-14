@@ -6,6 +6,7 @@ import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
 import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
 import { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
+import { ControlCenterSeatAssignmentApplyService } from './control-center-seat-assignment-apply.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
@@ -30,7 +31,8 @@ export class InternalDashboardsController {
     private readonly p12: ControlCenterP12Service,
     private readonly jit: ControlCenterJitService,
     private readonly clinicalDeny: ControlCenterClinicalDenyService,
-private readonly patientAdmin: ControlCenterPatientAdminService,
+    private readonly patientAdmin: ControlCenterPatientAdminService,
+    private readonly seatApply: ControlCenterSeatAssignmentApplyService,
   ) {}
 
   @Roles(...ANY_INTERNAL) @Get('me') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh' })
@@ -44,6 +46,14 @@ private readonly patientAdmin: ControlCenterPatientAdminService,
 
   @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/migration-preview') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD)' })
   migrationPreview(@CurrentUser() u: AuthUser) { return this.svc.controlCenterMigrationPreview(u); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/seat-assignments/apply') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched)' })
+  seatAssignmentApply(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.seatApply.apply(u, body ?? {}); }
+
+  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/seat-assignments') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited)' })
+  seatAssignments(@CurrentUser() u: AuthUser, @Query('passportSub') passportSub: string) { return this.seatApply.listForSub(u, passportSub); }
 
   @Roles(...SUPER_ADMIN_ROLES, 'ops_admin') @Get('control-center/approvals-inbox') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)' })
   approvalsInbox(@CurrentUser() u: AuthUser) { return this.svc.approvalsInbox(u); }

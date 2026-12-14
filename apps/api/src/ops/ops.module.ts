@@ -21,6 +21,7 @@ import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
 import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
 import { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
+import { ControlCenterSeatAssignmentApplyService } from './control-center-seat-assignment-apply.service';
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
@@ -59,6 +60,7 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
     ControlCenterPatientAdminService,
     ControlCenterJitService,
     ControlCenterClinicalDenyService,
+    ControlCenterSeatAssignmentApplyService,
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
@@ -71,6 +73,7 @@ import { ControlCenterReportingService } from './control-center-reporting.servic
     ControlCenterPatientAdminService,
     ControlCenterJitService,
     ControlCenterClinicalDenyService,
+    ControlCenterSeatAssignmentApplyService,
     BillingReadService,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
