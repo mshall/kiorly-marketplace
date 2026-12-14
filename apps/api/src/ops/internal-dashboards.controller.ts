@@ -58,7 +58,7 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'ops_admin') @Get('control-center/approvals-inbox') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)' })
   approvalsInbox(@CurrentUser() u: AuthUser) { return this.svc.approvalsInbox(u); }
 
-  @Roles(...HR) @Post('staff') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role)' })
+  @Roles(...HR) @StepUp() @Post('staff') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up)' })
   onboard(@CurrentUser() u: AuthUser, @Body() body: Record<string, any>) { return this.svc.onboard(u, body); }
 
   @Roles(...HR) @StepUp() @Post('staff/:id/offboard') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Offboard an internal user (reason required, fresh MFA step-up)' })
@@ -112,7 +112,7 @@ export class InternalDashboardsController {
   @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests' })
   grantJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.jit.request(u, body); }
 
-  @Roles(...ANY_INTERNAL) @Post('control-center/jit/requests') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated' })
+  @Roles(...ANY_INTERNAL) @StepUp() @Post('control-center/jit/requests') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated; fresh MFA step-up' })
   requestJit(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.jit.request(u, body); }
 
   @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/jit/:id/approve') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA)' })
@@ -133,10 +133,10 @@ export class InternalDashboardsController {
   @Roles(...SUPER_ADMIN_ROLES, 'finance', 'ops_admin') @Post('control-center/commercial-simulate') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes)' })
   commercialSimulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.p12.commercialSimulate(u, body); }
 
-  @Roles(...SUPER_ADMIN_ROLES, 'finance') @Post('control-center/commercial/apply') @HttpCode(200) @ApiOkResponse(OBJ)
+  @Roles(...SUPER_ADMIN_ROLES, 'finance') @StepUp() @Post('control-center/commercial/apply') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D',
+      'R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D; fresh MFA step-up',
   })
   commercialApplyStub(@CurrentUser() u: AuthUser) {
     return this.p12.commercialApplyStub(u);

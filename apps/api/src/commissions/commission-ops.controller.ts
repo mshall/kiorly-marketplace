@@ -91,9 +91,9 @@ export class CommissionOpsController {
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('chooseProvider')) @Post('orgs/:orgRef/saved-method') @HttpCode(200)
   method(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() b: CommissionMethodBody) { return this.run.saveMethod({ orgRef, ...b, actor: u.sub }); }
 
-  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('operate')) @Post('runs/trigger') @HttpCode(200)
+  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('operate')) @StepUp() @Post('runs/trigger') @HttpCode(200)
   trigger(@CurrentUser() u: AuthUser, @Body() b: CommissionTriggerBody) { return b.orgRef ? this.run.runForOrg(b.orgRef, new Date(), u.sub).then((o) => ({ outcomes: [o] })) : this.run.runDue(new Date(), u.sub); }
-  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('operate')) @Post('runs/:id/retry') @HttpCode(200)
+  @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('operate')) @StepUp() @Post('runs/:id/retry') @HttpCode(200)
   async retry(@CurrentUser() u: AuthUser, @Param('id') id: string) { await this.run.retryNow(id, u.sub); return this.q.run(id); }
   @ApiOkResponse(OBJ) @Roles(...commissionRolesFor('operate')) @Post('runs/:id/invoice-paid') @HttpCode(200)
   paid(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: CommissionPaidBody) { return this.run.markInvoicePaid({ runId: id, providerRef: b.providerRef, amountMinor: b.amountMinor, actor: u.sub }); }

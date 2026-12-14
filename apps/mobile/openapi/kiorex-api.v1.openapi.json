@@ -1862,7 +1862,7 @@
             }
           }
         },
-        "summary": "KX-03 \u00a707 client analytics (PHI-free whitelist, anonymous, all-or-nothing batch)",
+        "summary": "KX-03 §07 client analytics (PHI-free whitelist, anonymous, all-or-nothing batch)",
         "tags": [
           "analytics"
         ]
@@ -3088,7 +3088,7 @@
             }
           }
         },
-        "summary": "KXM-AC-04 consent centre \u2014 current state",
+        "summary": "KXM-AC-04 consent centre — current state",
         "tags": [
           "patient"
         ]
@@ -4270,7 +4270,7 @@
             }
           }
         },
-        "summary": "Revoke or downgrade a clinician\u2019s recorded evidence; readiness is withdrawn on every affected case",
+        "summary": "Revoke or downgrade a clinician’s recorded evidence; readiness is withdrawn on every affected case",
         "tags": [
           "surgical-care"
         ]
@@ -5329,7 +5329,7 @@
             }
           }
         },
-        "summary": "SIMULATION from a caller-supplied snapshot (basis CLIENT_SNAPSHOT_SIMULATION) \u2014 never an authoritative figure; use GET cases/:id/finance/economics",
+        "summary": "SIMULATION from a caller-supplied snapshot (basis CLIENT_SNAPSHOT_SIMULATION) — never an authoritative figure; use GET cases/:id/finance/economics",
         "tags": [
           "surgical-care"
         ]
@@ -5393,7 +5393,7 @@
             }
           }
         },
-        "summary": "Hospital partner portal \u2014 facility-scoped case queue (no intake, no evidence)",
+        "summary": "Hospital partner portal — facility-scoped case queue (no intake, no evidence)",
         "tags": [
           "surgical-care"
         ]
@@ -5879,7 +5879,7 @@
             }
           }
         },
-        "summary": "Mark follow-up complete \u2192 journey completed",
+        "summary": "Mark follow-up complete → journey completed",
         "tags": [
           "surgical-care"
         ]
@@ -6060,7 +6060,7 @@
             }
           }
         },
-        "summary": "Travel partner portal \u2014 logistics queue (no clinical PHI; own scoped partner only)",
+        "summary": "Travel partner portal — logistics queue (no clinical PHI; own scoped partner only)",
         "tags": [
           "surgical-care-travel"
         ]
@@ -23114,7 +23114,7 @@
             }
           }
         },
-        "summary": "KXMDS01 care-type categories (Doctors \u00b7 Physiotherapy \u00b7 Home nursing) with enabled state (flags kiorex.category.*)",
+        "summary": "KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*)",
         "tags": [
           "catalog"
         ]
@@ -24755,7 +24755,7 @@
             }
           }
         },
-        "summary": "List marketplace commission rules for a market (drafts + history). Edit path: Ops \u2192 Commissions \u2192 Marketplace.",
+        "summary": "List marketplace commission rules for a market (drafts + history). Edit path: Ops → Commissions → Marketplace.",
         "tags": [
           "ops"
         ]
@@ -29319,7 +29319,7 @@
             }
           }
         },
-        "summary": "Symptom \u2192 specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)",
+        "summary": "Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)",
         "tags": [
           "ai"
         ]
@@ -32971,7 +32971,7 @@
             "bearer": []
           }
         ],
-        "summary": "Control Center: unified pending-approvals inbox \u2014 queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
+        "summary": "Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)",
         "tags": [
           "internal back office"
         ]
@@ -33369,7 +33369,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope \u2192 404)",
+        "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)",
         "tags": [
           "internal back office"
         ]
@@ -33404,7 +33404,7 @@
             "bearer": []
           }
         ],
-        "summary": "P1: update support ticket status / note (out-of-scope \u2192 404)",
+        "summary": "P1: update support ticket status / note (out-of-scope → 404)",
         "tags": [
           "internal back office"
         ]
@@ -33739,7 +33739,7 @@
             "bearer": []
           }
         ],
-        "summary": "R-13: gated stub for future live CC commercial writers \u2014 asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
+        "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
         "tags": [
           "internal back office"
         ]
@@ -33812,7 +33812,7 @@
             "bearer": []
           }
         ],
-        "summary": "Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane \u2260 Data Plane",
+        "summary": "Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane",
         "tags": [
           "internal back office"
         ]
@@ -34126,7 +34126,35 @@
             "bearer": []
           }
         ],
-        "summary": "Customer Success: one organisation \u2014 indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope \u21d2 404; audited",
+        "summary": "Customer Success: one organisation — indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope ⇒ 404; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/adoption": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_adoption",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-02 Product Adoption Analytics: vertical-specific activation milestones and operational usage projection (Clinic/Dental/Pharmacy/Lab/Radiology/Nursing); OFF unless CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED; no clinical payloads; audited",
         "tags": [
           "internal back office"
         ]
@@ -34294,7 +34322,7 @@
             "bearer": []
           }
         ],
-        "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+        "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited",
         "tags": [
           "internal back office"
         ]
@@ -34358,7 +34386,7 @@
             "bearer": []
           }
         ],
-        "summary": "IDP-05: Identity Providers hub \u2014 multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
+        "summary": "IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
         "tags": [
           "internal back office"
         ]
@@ -34445,7 +34473,7 @@
             "bearer": []
           }
         ],
-        "summary": "IDP-07: provider configuration lifecycle projection (DRAFT\u2192\u2026\u2192ACTIVE / ROLLBACK_*)",
+        "summary": "IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*)",
         "tags": [
           "internal back office"
         ]
@@ -34505,6 +34533,293 @@
           }
         ],
         "summary": "IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/overview": {
+      "get": {
+        "operationId": "ControlCenterRenewalRetentionController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}": {
+      "get": {
+        "operationId": "ControlCenterRenewalRetentionController_org",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes": {
+      "get": {
+        "operationId": "ControlCenterRenewalRetentionController_notes",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterRenewalRetentionController_createNote",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: create a CS-recorded lifecycle note (cancel/churn/downgrade reason, retention offer, etc.). Never writes product billing SoT; admin-writes kill switch; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/notes/{id}": {
+      "patch": {
+        "operationId": "ControlCenterRenewalRetentionController_patchNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: update a CS lifecycle note (revision required); audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups": {
+      "post": {
+        "operationId": "ControlCenterRenewalRetentionController_followUp",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: authorized follow-up workflow — creates a Customer Success task linked to a lifecycle note (CS_RECORDED); audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}": {
+      "get": {
+        "operationId": "ControlCenterRenewalRetentionController_report",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv": {
+      "get": {
+        "operationId": "ControlCenterRenewalRetentionController_reportCsv",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV with a BOM",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited)",
         "tags": [
           "internal back office"
         ]
@@ -34695,7 +35010,7 @@
             "bearer": []
           }
         ],
-        "summary": "Validate constrained template + HTML allow-list \u2192 VALIDATED",
+        "summary": "Validate constrained template + HTML allow-list → VALIDATED",
         "tags": [
           "internal back office"
         ]
@@ -34732,7 +35047,7 @@
             "bearer": []
           }
         ],
-        "summary": "Mint a preview token \u2192 PREVIEWED (preview-only is not complete; publish path required)",
+        "summary": "Mint a preview token → PREVIEWED (preview-only is not complete; publish path required)",
         "tags": [
           "internal back office"
         ]
@@ -34769,7 +35084,7 @@
             "bearer": []
           }
         ],
-        "summary": "Submit for review \u2192 IN_REVIEW",
+        "summary": "Submit for review → IN_REVIEW",
         "tags": [
           "internal back office"
         ]
@@ -34806,7 +35121,7 @@
             "bearer": []
           }
         ],
-        "summary": "Maker-checker approve \u2192 APPROVED (different person from author)",
+        "summary": "Maker-checker approve → APPROVED (different person from author)",
         "tags": [
           "internal back office"
         ]
@@ -34843,7 +35158,7 @@
             "bearer": []
           }
         ],
-        "summary": "Maker-checker reject \u2192 REJECTED",
+        "summary": "Maker-checker reject → REJECTED",
         "tags": [
           "internal back office"
         ]
@@ -34880,7 +35195,7 @@
             "bearer": []
           }
         ],
-        "summary": "Schedule publish (+ optional expiration) \u2192 SCHEDULED",
+        "summary": "Schedule publish (+ optional expiration) → SCHEDULED",
         "tags": [
           "internal back office"
         ]
@@ -34917,7 +35232,7 @@
             "bearer": []
           }
         ],
-        "summary": "Publish \u2192 PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
+        "summary": "Publish → PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
         "tags": [
           "internal back office"
         ]
@@ -34954,7 +35269,7 @@
             "bearer": []
           }
         ],
-        "summary": "Verify staging rows present \u2192 VERIFIED (Test-env render check remains manual follow-up)",
+        "summary": "Verify staging rows present → VERIFIED (Test-env render check remains manual follow-up)",
         "tags": [
           "internal back office"
         ]
@@ -34991,7 +35306,7 @@
             "bearer": []
           }
         ],
-        "summary": "Withdraw a non-published workflow \u2192 WITHDRAWN",
+        "summary": "Withdraw a non-published workflow → WITHDRAWN",
         "tags": [
           "internal back office"
         ]
@@ -35389,7 +35704,7 @@
             "bearer": []
           }
         ],
-        "summary": "Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET \u2026/executive; audited.",
+        "summary": "Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET …/executive; audited.",
         "tags": [
           "internal back office"
         ]
@@ -35417,7 +35732,380 @@
             "bearer": []
           }
         ],
-        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count \u00d7 catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
+        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/catalogue": {
+      "get": {
+        "operationId": "ControlCenterReportingController_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-03 Unified Reporting Center: catalogue of authorized report domains (executive, marketplace, business, finance, subscription, CS, adoption, retention, marketing, support, compliance, ops, identity/security, audit, country, vertical). Reuses existing SoRs — no warehouse. OFF unless CONTROL_CENTER_REPORTING_ENABLED=true.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/run": {
+      "get": {
+        "operationId": "ControlCenterReportingController_run",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run an authorized report aggregate/drill-down with filters + grouping. Auth revalidated at run time; scoped to caller markets/product; clinical forbidden; audited.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/saved": {
+      "get": {
+        "operationId": "ControlCenterReportingController_saved",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the caller's saved report views",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_saveView",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a report view (filters + authorized columns); optional authorized sharing; admin-writes kill switch",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/schedules": {
+      "get": {
+        "operationId": "ControlCenterReportingController_schedules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List scheduled reports (generation status, next run)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_createSchedule",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a scheduled report (daily|weekly|monthly). Auth is revalidated on each run and before delivery; assignment revoke / offboard stops disclosure.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/schedules/run-due": {
+      "post": {
+        "operationId": "ControlCenterReportingController_runDue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Process due scheduled reports (async generation). Revalidates auth; stops disclosure after assignment revoke. Ops governor only.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports": {
+      "get": {
+        "operationId": "ControlCenterReportingController_exports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-04: list the caller's secure export requests (status, expiry, revoke)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_requestExport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-04: request a secure export (authorized rows/columns, resource scope, sensitivity). May require approval. Async generation into TTL-bound artifact; formula-injection safe; audited.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/{id}/approve": {
+      "post": {
+        "operationId": "ControlCenterReportingController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a pending export (second person; then async generation)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke": {
+      "post": {
+        "operationId": "ControlCenterReportingController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke an export (drops artifact; download denied thereafter; audited)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/{id}/download": {
+      "get": {
+        "operationId": "ControlCenterReportingController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited.",
         "tags": [
           "internal back office"
         ]
@@ -68287,7 +68975,7 @@
           },
           "summary": {
             "type": "string",
-            "description": "Masked one-line summary (label \u00b7 district \u00b7 governorate), safe to show anywhere"
+            "description": "Masked one-line summary (label · district · governorate), safe to show anywhere"
           },
           "id": {
             "type": "string"
@@ -70029,10 +70717,10 @@
               "ARRIVED",
               "ABORTED_UNSAFE"
             ],
-            "description": "Home sub-state (main status stays in the KX-03 \u00a705 machine)"
+            "description": "Home sub-state (main status stays in the KX-03 §05 machine)"
           },
           "steps": {
-            "description": "Confirmed \u2192 On the way \u2192 Arrived \u2192 Finished (KXMHV06)",
+            "description": "Confirmed → On the way → Arrived → Finished (KXMHV06)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HomeStepDto"

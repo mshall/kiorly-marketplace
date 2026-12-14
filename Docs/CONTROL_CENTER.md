@@ -43,6 +43,20 @@ Final Directive §20 SEC-02: every administrative OpenAPI operation is enriched 
 
 Unmapped admin prefixes still fail closed via `admin-route-classification` (`403 FORBIDDEN_WORKSPACE`). Residual gaps (subscriptions SoR ownership, entitlement product SoR, branch column coverage) are explicit in `sec02.residualGaps` — never silently dropped. Does **not** enable flags or flip `LEGACY_BROAD`.
 
+### FINAL-015 inventory → enforcement fitness — BUILT / FIXTURE_TESTED
+
+After SEC-02 documents each admin operation’s enforcement claims, FINAL-015 fails closed when those claims drift from live code:
+
+| Check | Location | Behaviour |
+|---|---|---|
+| Emergency-gate parity | `admin-operation-inventory-enforcement.ts` | Bidirectional: inventory `emergencyGate` ↔ `CONTROL_CENTER_EMERGENCY_GATES` (capability + category) |
+| Mutation / gate consistency | same | `mutationEnforcement=emergency_gate` iff a gate binding is present |
+| Linked tests | same | Every `tests[]` path exists on disk |
+| Tuple evidence | same | `assignment_tuple` / `resource_scope_tuples` claims must cite ≥1 test |
+| MFA ↔ `@StepUp` | unit source probe + `test/control-center-inventory-enforcement.int.spec.ts` | Elevation / financialMutations MFA-required mutations must declare `@StepUp`; HTTP proves `401 STEP_UP_REQUIRED` and kill-switch `403 FEATURE_DISABLED` |
+
+Wired into `sec02-enrich-inventory.ts` (API `lint`). Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`. Does **not** enable CS / Adoption / Renewal flags.
+
 ## Assignment-scoped authorization (P0 §7.1–7.2) — BUILT / FIXTURE_TESTED
 
 Multiple role assignments are evaluated as **atomic** (role + product + country + vertical [+ org/tenant/resource]) tuples. A request is allowed only when **one** assignment covers every dimension present in the context. Independently scoped seats must **not** form a Cartesian product (e.g. Marketplace Ops×EG×Pharmacy + Business Finance×AE×Clinic must not grant Marketplace Finance EG, Business Ops AE, Marketplace Ops AE, Business Finance EG, Pharmacy in AE, or Clinic in EG).
