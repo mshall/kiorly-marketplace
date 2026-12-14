@@ -1,4 +1,7 @@
-import { describe, expect, it, beforeEach } from '@jest/globals';
+import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   CONTROL_CENTER_EXPORT_TTL_HOURS,
   CONTROL_CENTER_EXPORT_TTL_MS,
@@ -6,15 +9,41 @@ import {
   clearExportArtifactsForTests,
   exportExpiresAt,
   exportSizeClass,
+  forgetExportArtifactCacheForTests,
   getExportArtifact,
   isExportExpired,
   issueExportDownloadToken,
   putExportArtifact,
+  revokeExportArtifact,
+  revokeExportArtifactsForActor,
   verifyExportDownloadToken,
 } from './control-center-export-ttl';
+import {
+  durableExportStorageEnabled,
+  exportArtifactStorageKey,
+  readDurableExportArtifact,
+} from './control-center-export-durable';
 
 describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => {
-  beforeEach(() => clearExportArtifactsForTests());
+  const prevStorageDir = process.env.STORAGE_LOCAL_DIR;
+  const prevStorageMode = process.env.STORAGE_MODE;
+  let tmpRoot: string;
+
+  beforeEach(() => {
+    tmpRoot = mkdtempSync(join(tmpdir(), 'kx-cc-export-'));
+    process.env.STORAGE_LOCAL_DIR = tmpRoot;
+    process.env.STORAGE_MODE = 'local';
+    clearExportArtifactsForTests();
+  });
+
+  afterEach(() => {
+    clearExportArtifactsForTests();
+    if (prevStorageDir === undefined) delete process.env.STORAGE_LOCAL_DIR;
+    else process.env.STORAGE_LOCAL_DIR = prevStorageDir;
+    if (prevStorageMode === undefined) delete process.env.STORAGE_MODE;
+    else process.env.STORAGE_MODE = prevStorageMode;
+    rmSync(tmpRoot, { recursive: true, force: true });
+  });
 
   it('documents TTL in hours (not days)', () => {
     expect(CONTROL_CENTER_EXPORT_TTL_HOURS).toBe(4);
@@ -101,7 +130,7 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
     expect(verifyExportDownloadToken(past.token)).toEqual({ ok: false, reason: 'EXPIRED' });
   });
 
-  it('in-memory artifact registry drops expired bodies (no warehouse)', () => {
+  it('artifact registry drops expired bodies from L1 and durable store (no warehouse)', () => {
     const createdAt = new Date('2026-12-13T10:00:00.000Z');
     const art = putExportArtifact({
       scope: 'leads',
@@ -117,5 +146,69 @@ describe('Control Center export TTL + download audit (P0 §24 / §38-O)', () => 
     });
     expect(getExportArtifact(art.id, new Date('2026-12-13T13:00:00.000Z'))?.rows).toBe(1);
     expect(getExportArtifact(art.id, new Date('2026-12-13T14:00:00.000Z'))).toBeNull();
+    expect(readDurableExportArtifact(art.id)).toBeNull();
+  });
+
+  it('getExportArtifact hydrates from durable object storage after L1 miss', () => {
+    expect(durableExportStorageEnabled()).toBe(true);
+    const art = putExportArtifact({
+      scope: 'leads',
+      actor: 'ops_1',
+      filename: 'y.csv',
+      contentType: 'text/csv',
+      body: 'ref\nSYN-1\n',
+      rows: 1,
+      truncated: false,
+      markets: ['EG'],
+    });
+    expect(exportArtifactStorageKey(art.id)).toBe(`control-center/exports/${art.id}`);
+    forgetExportArtifactCacheForTests();
+    const hydrated = getExportArtifact(art.id);
+    expect(hydrated?.body).toBe('ref\nSYN-1\n');
+    expect(hydrated?.actor).toBe('ops_1');
+    expect(hydrated?.rows).toBe(1);
+  });
+
+  it('revokeExportArtifact removes L1 and durable files', () => {
+    const art = putExportArtifact({
+      scope: 'leads',
+      actor: 'ops_2',
+      filename: 'z.csv',
+      contentType: 'text/csv',
+      body: 'col\n1\n',
+      rows: 1,
+      truncated: false,
+      markets: ['EG'],
+    });
+    expect(readDurableExportArtifact(art.id)?.body).toBe('col\n1\n');
+    expect(revokeExportArtifact(art.id)).toBe(true);
+    expect(getExportArtifact(art.id)).toBeNull();
+    expect(readDurableExportArtifact(art.id)).toBeNull();
+  });
+
+  it('revokeExportArtifactsForActor removes durable bodies for that actor only', () => {
+    const a = putExportArtifact({
+      scope: 'leads',
+      actor: 'ops_a',
+      filename: 'a.csv',
+      contentType: 'text/csv',
+      body: 'a\n',
+      rows: 1,
+      truncated: false,
+      markets: ['EG'],
+    });
+    const b = putExportArtifact({
+      scope: 'leads',
+      actor: 'ops_b',
+      filename: 'b.csv',
+      contentType: 'text/csv',
+      body: 'b\n',
+      rows: 1,
+      truncated: false,
+      markets: ['EG'],
+    });
+    expect(revokeExportArtifactsForActor('ops_a')).toBeGreaterThanOrEqual(1);
+    expect(getExportArtifact(a.id)).toBeNull();
+    expect(getExportArtifact(b.id)?.actor).toBe('ops_b');
   });
 });

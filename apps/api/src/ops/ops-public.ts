@@ -32,6 +32,8 @@ export {
   issueExportDownloadToken,
   newExportId,
   putExportArtifact,
+  revokeExportArtifact,
+  revokeExportArtifactsForActor,
   verifyExportDownloadToken,
 } from './control-center-export-ttl';
 export type {
@@ -42,6 +44,12 @@ export type {
   ExportTokenCheck,
   SignedExportClaims,
 } from './control-center-export-ttl';
+export {
+  CONTROL_CENTER_EXPORT_STORAGE_PREFIX,
+  durableExportStorageEnabled,
+  exportArtifactStorageKey,
+} from './control-center-export-durable';
+export type { DurableExportMeta } from './control-center-export-durable';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';

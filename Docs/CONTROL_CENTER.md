@@ -471,12 +471,13 @@ Helpers: `apps/api/src/ops/control-center-resource-scope.ts` (`resolveResourceMa
 | Rule | Detail |
 |---|---|
 | TTL | `CONTROL_CENTER_EXPORT_TTL_HOURS = 4` (hours, not days). Response headers: `X-Export-Expires-At`, `X-Export-Ttl-Hours`, `X-Export-Id`, `X-Export-Size-Class`, `X-Export-Download-Token`. |
-| Artifact | Process-local in-memory body keyed by export id; expired entries swept on read/write. |
+| Artifact | L1 process Map + **durable encrypted bodies** under `STORAGE_LOCAL_DIR/control-center/exports/` (same object-store root as vault uploads; AES-256-GCM via `encryptBytes`). Survives API restart; `STORAGE_MODE=s3` remains NEEDS_HUMAN (memory-only until S3 adapter is configured). |
 | Signed re-download | `GET admin/leads/exports/download?token=…` — HMAC token bound to actor + export id + expiry; every attempt audited. |
 | Audit | Generation → `lead.exported` (`outcome: GENERATED`); each download attempt → `lead.export_download` (`DOWNLOADED` / `EXPIRED` / `DENIED` / `BAD_TOKEN`). Metadata: actor (AuditLog.actor), scope, rows, sizeClass, byteLength, markets, expiresAt — **never** PHI/CSV payload. |
 | ABAC | Unchanged: workspace + `#157` market scope still gate generation; unauthorized callers do not receive bodies. |
+| Revoke | `revokeExportArtifact` / `revokeExportArtifactsForActor` drop L1 + durable files (assignment revoke / offboard). |
 
-Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `.unit.spec.ts`.
+Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts`, `control-center-export-durable.ts` + unit specs. ENT-03/04 (#222) rebases request metadata tables onto this shared storage for bodies.
 
 ## Security regression matrix (BUILT / FIXTURE_TESTED)
 
