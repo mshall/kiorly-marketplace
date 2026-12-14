@@ -4,6 +4,7 @@
  * Search keywords are mapped to specialty codes BEFORE logging (see mapKeywordToSpecialty).
  */
 import { pushMarketingEvent, type MarketingEvent } from "@/lib/marketing-events";
+import { sessionChannel } from "@/lib/provider-links";
 const pageLocale = () => (document.documentElement.lang.startsWith("ar") ? "ar" : "en");
 
 export type AnalyticsEvent =
@@ -75,7 +76,7 @@ function flush() {
 const MARKETING_OF: Partial<Record<AnalyticsEvent, MarketingEvent>> = { search_started: "search_started", booking_started: "booking_started", waitlist_joined: "waitlist_optin" };
 
 export function track(name: AnalyticsEvent, props?: Props) {
-  const m = MARKETING_OF[name]; if (m) pushMarketingEvent(m, { locale: pageLocale(), platform: "web" });
+  const m = MARKETING_OF[name]; if (m) pushMarketingEvent(m, { locale: pageLocale(), platform: "web", channel: sessionChannel() });
   const canonical = CANONICAL[name]; if (canonical) trackGrowth(canonical, { careType: "DOCTORS" });
   queue.push({ name, props: sanitize(props) });
   timer ??= setTimeout(flush, 1500);
