@@ -5,7 +5,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { unavailable } from '../common/errors';
-import { resolveRef } from '../imaging/passport-service-token';
+import { resolveRef } from '../imaging/imaging-public';
 
 export const IDP_SERVICE_KEY_HEADER = 'x-kiorly-idp-service';
 export const IDP_SERVICE_SECRET_HEADER = 'x-kiorly-idp-service-key';

@@ -439,6 +439,18 @@ Helpers (extend, do not invent parallel infra):
 | `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/tasks/resolve-many` |
 | `adminWrites` | bulk_operation | `POST admin/leads/test/remove` |
 | `adminWrites` | bulk_operation | `POST identity/governance/proposals/:id/approve` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions/:id/approve` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions/:id/retry` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/support/tickets/:id/route` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/support/tickets/:id/escalate` |
+| `adminWrites` | suspension (+ service assert) | `POST admin/internal/control-center/enterprise-ops/trust-safety/cases` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/compliance/items` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/compliance/sync-signals` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/incidents` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/custom-roles` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/custom-roles/:id/submit` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/delegations` |
 
 ### High-risk routes NOT frozen by the finer switches (honest gap list)
 
