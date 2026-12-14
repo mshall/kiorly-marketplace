@@ -314,6 +314,10 @@ Does **not** write Passport. Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORK
 
 Does **not** write Passport `accounts.roles`. Does **not** touch IdP persistence (`idp_*`). Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`. Helpers: `control-center-seat-assignment-apply.ts` + service.
 
+### FINAL-GAP-04 Passport assignment authority (BUILT / FIXTURE_TESTED)
+
+Passport `workforce_role_assignments` is the SoR for structured seats. Marketplace durable rows are a **projection only** (`authority: PASSPORT`, `authorizationAuthority: PASSPORT_JWT_CLAIMS`). When Passport returns `structuredAssignments` on the MAPR record, apply projects those seats — it does **not** invent authority by re-deriving every seat from flat `toRoles`. `reconcileSeatProjectionAgainstPassport` fails closed on sync unavailable / projection expansion / version-ahead local mutation. JWT authz paths must not read `ControlCenterSeatAssignment` (fitness in `control-center-seat-projection-authority.unit.spec.ts`).
+
 ## Founder holders (APPLIED in Passport seed)
 
 See [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md). MFA required; first login forces authenticator enrolment. Seats are transferable.

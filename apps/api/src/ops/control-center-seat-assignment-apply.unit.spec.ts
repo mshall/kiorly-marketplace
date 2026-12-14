@@ -143,6 +143,60 @@ describe('CLOSE-001 planSeatAssignmentApply', () => {
     expect(planSeatAssignmentApply(applyBody(), { record: record({ structuredAssignmentsDigest: structuredDigest }), binding: BINDING, env: {} }).ok).toBe(true);
   });
 
+  it('FINAL-GAP-04: prefers Passport structuredAssignments over flat toRoles synthesis', () => {
+    const passportSeats = [
+      {
+        passportSub: 'user_founder',
+        role: 'platform_owner',
+        productScope: 'global',
+        countries: ['*'],
+        verticals: ['*'],
+        organizations: ['*'],
+        tenants: ['*'],
+        resources: ['*'],
+        permissions: ['role:platform_owner'],
+        assignmentVersion: 3,
+        status: 'ACTIVE',
+      },
+      {
+        passportSub: 'user_founder',
+        role: 'ops_admin',
+        productScope: 'marketplace',
+        countries: ['EG'],
+        verticals: ['*'],
+        organizations: ['org_eg_only'],
+        tenants: ['*'],
+        resources: ['*'],
+        permissions: ['role:ops_admin'],
+        assignmentVersion: 2,
+        status: 'ACTIVE',
+      },
+    ];
+    const dry = planSeatAssignmentApply(baseBody(), {
+      record: record({ structuredAssignments: passportSeats, authority: 'PASSPORT' }),
+      binding: BINDING,
+      env: {},
+      requireStructuredDigest: false,
+    });
+    expect(dry.ok).toBe(true);
+    if (!dry.ok) return;
+    const ops = dry.plan.assignments.find((a) => a.binding.role === 'ops_admin');
+    expect(ops?.binding.organizations).toEqual(['org_eg_only']);
+    expect(ops?.binding.permissions).toEqual(['role:ops_admin']);
+    // Expanding subject outside approved mappings is refused:
+    expect(
+      planSeatAssignmentApply(baseBody(), {
+        record: record({
+          structuredAssignments: [...passportSeats, { passportSub: 'ghost', role: 'ops_admin', countries: ['EG'] }],
+          authority: 'PASSPORT',
+        }),
+        binding: BINDING,
+        env: {},
+        requireStructuredDigest: false,
+      }),
+    ).toMatchObject({ ok: false, code: 'PROJECTION_EXPANDS_PASSPORT' });
+  });
+
   it('the same approval on another deployment env produces a different structured digest (cross-env replay refused)', () => {
     const r = planSeatAssignmentApply(applyBody(), { record: record({ targetEnvironment: 'pilot' }), binding: { ...BINDING, environment: 'pilot' }, env: {} });
     expect(r).toMatchObject({ ok: false, code: 'STRUCTURED_DIGEST_MISMATCH' });

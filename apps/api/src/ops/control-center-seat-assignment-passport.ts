@@ -43,6 +43,9 @@ export function parsePassportMaprBody(raw: unknown): PassportMaprRecord {
     || typeof o.approvalStatus !== 'string' || typeof o.executionStatus !== 'string') {
     throw new PassportMaprFetchError('MALFORMED');
   }
+  const structuredAssignments = Array.isArray(o.structuredAssignments)
+    ? (o.structuredAssignments as NonNullable<PassportMaprRecord['structuredAssignments']>)
+    : undefined;
   return {
     approvalId: o.approvalId,
     migrationRequestId: str(o.migrationRequestId),
@@ -61,6 +64,9 @@ export function parsePassportMaprBody(raw: unknown): PassportMaprRecord {
     expiresAt: str(o.expiresAt),
     revokedAt: str(o.revokedAt),
     structuredAssignmentsDigest: str(o.structuredAssignmentsDigest),
+    // FINAL-GAP-04: Passport SoR structured seats (preferred over flat-role synthesis).
+    structuredAssignments,
+    authority: o.authority === 'PASSPORT' ? 'PASSPORT' : undefined,
   };
 }
 
