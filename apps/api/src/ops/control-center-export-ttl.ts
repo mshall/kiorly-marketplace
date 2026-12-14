@@ -5,10 +5,20 @@
  * carries actor/scope/rows/size-class only — never PHI or CSV payload. Prefer extending
  * existing export paths (leads CSV, …) over a new search/warehouse system.
  *
+ * Artifact bodies: L1 process Map + durable encrypted object-store prefix
+ * (`control-center-export-durable.ts`, same STORAGE_LOCAL_DIR as vault). No warehouse.
+ *
  * Does not touch jwt-auth.guard.ts. Resource ABAC (#157) stays the authority for who may generate.
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { growthKey } from '../common/privacy-hash';
+import {
+  clearDurableExportArtifactsForTests,
+  deleteDurableExportArtifact,
+  deleteDurableExportArtifactsForActor,
+  readDurableExportArtifact,
+  writeDurableExportArtifact,
+} from './control-center-export-durable';
 
 /** Documented TTL for Control Center admin export artifacts / signed download links. */
 export const CONTROL_CENTER_EXPORT_TTL_HOURS = 4;
@@ -160,12 +170,23 @@ export function verifyExportDownloadToken(token: unknown, now = Date.now()): Exp
   return { ok: true, claims: c };
 }
 
-/** Process-local artifact registry (no warehouse). Expired entries are swept on write/read. */
+/**
+ * L1 process-local cache (no warehouse). Durable SoT lives under STORAGE_LOCAL_DIR
+ * via control-center-export-durable (shared object-store root with vault uploads).
+ */
 const artifacts = new Map<string, ExportArtifact>();
+
+function dropExpired(id: string, a: ExportArtifact, now: Date): null {
+  artifacts.delete(id);
+  deleteDurableExportArtifact(id);
+  void a;
+  void now;
+  return null;
+}
 
 function sweep(now = new Date()): void {
   for (const [id, a] of artifacts) {
-    if (isExportExpired(a.expiresAt, now)) artifacts.delete(id);
+    if (isExportExpired(a.expiresAt, now)) dropExpired(id, a, now);
   }
 }
 
@@ -196,21 +217,53 @@ export function putExportArtifact(
     expiresAt,
   };
   artifacts.set(row.id, row);
+  writeDurableExportArtifact(row);
   return row;
 }
 
 export function getExportArtifact(id: string, now = new Date()): ExportArtifact | null {
   sweep(now);
-  const a = artifacts.get(id);
-  if (!a) return null;
-  if (isExportExpired(a.expiresAt, now)) {
-    artifacts.delete(id);
-    return null;
+  let a = artifacts.get(id) ?? null;
+  if (!a) {
+    a = readDurableExportArtifact(id);
+    if (a) artifacts.set(a.id, a);
   }
+  if (!a) return null;
+  if (isExportExpired(a.expiresAt, now)) return dropExpired(a.id, a, now);
   return a;
 }
 
-/** Test helper — clears the in-memory registry. */
+/**
+ * Revoke (drop) an artifact body immediately — L1 + durable. Used after assignment
+ * revoke / offboard / explicit export revoke so signed tokens cannot re-download.
+ */
+export function revokeExportArtifact(id: string): boolean {
+  const hadMem = artifacts.delete(id);
+  const hadDisk = deleteDurableExportArtifact(id);
+  return hadMem || hadDisk;
+}
+
+/** Drop every artifact owned by actor (offboard / seat revoke). Returns count removed. */
+export function revokeExportArtifactsForActor(actor: string): number {
+  let mem = 0;
+  for (const [id, a] of [...artifacts]) {
+    if (a.actor === actor) {
+      artifacts.delete(id);
+      mem += 1;
+    }
+  }
+  // Disk may hold rows this process never cached (multi-instance / restart).
+  const disk = deleteDurableExportArtifactsForActor(actor);
+  return Math.max(mem, disk);
+}
+
+/** Test helper — clears the in-memory registry and durable export prefix. */
 export function clearExportArtifactsForTests(): void {
+  artifacts.clear();
+  clearDurableExportArtifactsForTests();
+}
+
+/** Test helper — drop L1 only so durable hydration can be asserted. */
+export function forgetExportArtifactCacheForTests(): void {
   artifacts.clear();
 }
