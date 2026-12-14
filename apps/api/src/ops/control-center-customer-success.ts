@@ -161,6 +161,10 @@ export function productAdoptionFactsFromCs(f: CsOrgFacts): ProductAdoptionFacts 
     firstMarketplaceBookingAt: f.firstBookingAt, marketplaceBookingsInWindow: f.bookingsInWindow,
     firstVerticalBookingAt: f.firstVerticalBookingAt, verticalBookingsInWindow: f.verticalBookingsInWindow,
     integrationEventsInWindow: f.integrationEventsInWindow, firstIntegrationEventAt: f.firstIntegrationEventAt,
+    // FINAL-020: standalone product workflows require a signed product adoption partner read (not marketplace bookings).
+    firstStandaloneWorkflowAt: null,
+    standaloneWorkflowsInWindow: 0,
+    standaloneWorkflowKind: null,
   };
 }
 

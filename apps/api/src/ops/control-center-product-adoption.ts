@@ -94,6 +94,23 @@ export interface ProductAdoptionFacts {
    */
   integrationEventsInWindow: number;
   firstIntegrationEventAt: string | null;
+  /**
+   * FINAL-020 — Standalone Business product workflow (NOT marketplace-booking-only).
+   * Sourced from signed product adoption/billing partner reads when present; never invented.
+   * Examples: Clinic first completed in-product appointment; Pharmacy first POS sale/dispense;
+   * Lab first released order — timestamps + counts only (no PHI).
+   */
+  firstStandaloneWorkflowAt: string | null;
+  standaloneWorkflowsInWindow: number;
+  standaloneWorkflowKind:
+    | 'CLINIC_COMPLETED_VISIT'
+    | 'NURSE_COMPLETED_VISIT'
+    | 'PHARMACY_DISPENSE_OR_SALE'
+    | 'LAB_RESULT_RELEASED'
+    | 'RADIOLOGY_STUDY_COMPLETED'
+    | 'DENTAL_VISIT_COMPLETED'
+    | 'UNKNOWN'
+    | null;
 }
 
 export type AdoptionMilestoneKey = string;
@@ -140,7 +157,8 @@ const ENTITLEMENT = ['entitlement', 'subscription', 'plan'];
 export const VERTICAL_MILESTONE_DEFINITIONS: readonly VerticalMilestoneDefinition[] = [
   {
     vertical: 'CLINIC',
-    firstSuccessfulWorkflow: 'FIRST_MARKETPLACE_BOOKING',
+    /** FINAL-020: standalone clinic day wins over marketplace-only booking. */
+    firstSuccessfulWorkflow: 'FIRST_STANDALONE_CLINIC_WORKFLOW',
     milestones: [
       { key: 'WORKSPACE_PROVISIONED', labelEn: 'Workspace provisioned', labelAr: 'تم تجهيز مساحة العمل', source: 'ProviderApplication.record.facts.workspaceProvisioned', ruleEn: 'Provisioning engine marked the clinic workspace ready', ruleAr: 'محرك التجهيز اعتبر مساحة العيادة جاهزة' },
       { key: 'SUBSCRIPTION_READY', labelEn: 'Entitlement ready', labelAr: 'الاستحقاق جاهز', source: 'ProviderApplication.facts.subscriptionReady / readiness entitlement steps', ruleEn: 'Subscription/entitlement step ready (billing SoR stays in product)', ruleAr: 'خطوة الاشتراك/الاستحقاق جاهزة (مصدر الفوترة يبقى في المنتج)' },
@@ -148,7 +166,8 @@ export const VERTICAL_MILESTONE_DEFINITIONS: readonly VerticalMilestoneDefinitio
       { key: 'CATALOGUE_READY', labelEn: 'Services & fees ready', labelAr: 'الخدمات والرسوم جاهزة', source: 'readiness fees/appointment_types or listing fees', ruleEn: 'Fee/appointment catalogue steps done or LIVE listing has fees', ruleAr: 'خطوات الرسوم/أنواع المواعيد مكتملة أو القائمة المباشرة لها رسوم' },
       { key: 'AVAILABILITY_READY', labelEn: 'Bookable availability', labelAr: 'أوقات قابلة للحجز', source: 'readiness availability steps or listing nextSlot', ruleEn: 'Availability steps done or LIVE listing has a next slot', ruleAr: 'خطوات التوافر مكتملة أو القائمة المباشرة لها موعد تالٍ' },
       { key: 'WORKFORCE_ACTIVE', labelEn: 'Workforce active', labelAr: 'القوى العاملة نشطة', source: 'readiness.counts.doctors|staff / invite steps', ruleEn: 'Doctor/staff count > 0 or invite steps completed', ruleAr: 'عدد الأطباء/الموظفين > 0 أو اكتمال خطوات الدعوة' },
-      { key: 'FIRST_MARKETPLACE_BOOKING', labelEn: 'First successful clinic booking', labelAr: 'أول حجز عيادة ناجح', source: 'BookingIntent CONFIRMED|CHECKED_IN|COMPLETED', ruleEn: 'First marketplace booking that reached a successful operational status', ruleAr: 'أول حجز سوقي وصل إلى حالة تشغيلية ناجحة' },
+      { key: 'FIRST_STANDALONE_CLINIC_WORKFLOW', labelEn: 'First standalone clinic workflow', labelAr: 'أول سير عمل عيادة مستقل', source: 'Product adoption/billing partner read (FINAL-020) — completed visit/day in Clinic SoR', ruleEn: 'First successful in-product clinic workflow without requiring a marketplace booking', ruleAr: 'أول سير عمل ناجح داخل المنتج دون اشتراط حجز سوقي' },
+      { key: 'FIRST_MARKETPLACE_BOOKING', labelEn: 'First successful marketplace booking', labelAr: 'أول حجز سوقي ناجح', source: 'BookingIntent CONFIRMED|CHECKED_IN|COMPLETED', ruleEn: 'Optional connected channel — first marketplace booking (not the sole activation proof)', ruleAr: 'قناة متصلة اختيارية — أول حجز سوقي (ليس دليل التفعيل الوحيد)' },
     ],
   },
   {
@@ -257,7 +276,25 @@ export function verticalMilestonesFor(f: ProductAdoptionFacts): AdoptionMileston
       ms('CATALOGUE_READY', stepDone(f.readinessSteps, CATALOGUE) || f.listingHasFees, null, isLive || f.readinessSteps.length > 0, L('CATALOGUE_READY').source, L('CATALOGUE_READY').labelEn, L('CATALOGUE_READY').labelAr),
       ms('AVAILABILITY_READY', stepDone(f.readinessSteps, AVAILABILITY) || f.listingHasNextSlot, null, isLive || f.readinessSteps.length > 0, L('AVAILABILITY_READY').source, L('AVAILABILITY_READY').labelEn, L('AVAILABILITY_READY').labelAr),
       ms('WORKFORCE_ACTIVE', workforce > 0 || invitesDone, null, true, L('WORKFORCE_ACTIVE').source, L('WORKFORCE_ACTIVE').labelEn, L('WORKFORCE_ACTIVE').labelAr),
-      ms('FIRST_MARKETPLACE_BOOKING', !!f.firstMarketplaceBookingAt, f.firstMarketplaceBookingAt, isLive || !!f.firstMarketplaceBookingAt, L('FIRST_MARKETPLACE_BOOKING').source, L('FIRST_MARKETPLACE_BOOKING').labelEn, L('FIRST_MARKETPLACE_BOOKING').labelAr),
+      ms(
+        'FIRST_STANDALONE_CLINIC_WORKFLOW',
+        !!f.firstStandaloneWorkflowAt,
+        f.firstStandaloneWorkflowAt,
+        true,
+        L('FIRST_STANDALONE_CLINIC_WORKFLOW').source,
+        L('FIRST_STANDALONE_CLINIC_WORKFLOW').labelEn,
+        L('FIRST_STANDALONE_CLINIC_WORKFLOW').labelAr,
+      ),
+      // FINAL-020: marketplace booking is optional connected-channel evidence — not required for activation.
+      ms(
+        'FIRST_MARKETPLACE_BOOKING',
+        !!f.firstMarketplaceBookingAt,
+        f.firstMarketplaceBookingAt,
+        !!f.firstMarketplaceBookingAt || f.marketplaceBookingsInWindow > 0,
+        L('FIRST_MARKETPLACE_BOOKING').source,
+        L('FIRST_MARKETPLACE_BOOKING').labelEn,
+        L('FIRST_MARKETPLACE_BOOKING').labelAr,
+      ),
     ];
   }
   if (v === 'NURSE') {
@@ -334,9 +371,16 @@ export interface ProductAdoptionProjection {
   firstSuccessfulWorkflow: { key: string | null; reached: boolean; at: string | null };
   featureActivation: { done: string[]; open: string[]; pct: number | null };
   featureUtilization: {
-    kind: 'MARKETPLACE_BOOKINGS' | 'VERTICAL_BOOKINGS' | 'INTEGRATION_EVENTS' | 'NONE';
+    kind: 'STANDALONE_WORKFLOWS' | 'MARKETPLACE_BOOKINGS' | 'VERTICAL_BOOKINGS' | 'INTEGRATION_EVENTS' | 'NONE';
     inWindow: number;
     windowDays: number;
+  };
+  /** FINAL-020 honesty: activation must not require marketplace bookings alone. */
+  standaloneAdoption: {
+    reached: boolean;
+    at: string | null;
+    kind: ProductAdoptionFacts['standaloneWorkflowKind'];
+    inWindow: number;
   };
   milestones: AdoptionMilestone[];
   milestonesReached: number;
@@ -358,9 +402,27 @@ export function projectProductAdoption(f: ProductAdoptionFacts, windowDays: numb
 
   let utilKind: ProductAdoptionProjection['featureUtilization']['kind'] = 'NONE';
   let inWindow = 0;
-  if (f.vertical === 'CLINIC') { utilKind = 'MARKETPLACE_BOOKINGS'; inWindow = f.marketplaceBookingsInWindow; }
-  else if (f.vertical === 'NURSE' || f.vertical === 'DENTAL' || f.vertical === 'RADIOLOGY') { utilKind = 'VERTICAL_BOOKINGS'; inWindow = f.verticalBookingsInWindow; }
-  else if (f.vertical === 'PHARMACY' || f.vertical === 'LAB') { utilKind = 'INTEGRATION_EVENTS'; inWindow = f.integrationEventsInWindow; }
+  // FINAL-020: prefer standalone product utilization when the partner reported it.
+  if (f.standaloneWorkflowsInWindow > 0 || f.firstStandaloneWorkflowAt) {
+    utilKind = 'STANDALONE_WORKFLOWS';
+    inWindow = f.standaloneWorkflowsInWindow;
+  } else if (f.vertical === 'CLINIC') {
+    utilKind = 'MARKETPLACE_BOOKINGS';
+    inWindow = f.marketplaceBookingsInWindow;
+  } else if (f.vertical === 'NURSE' || f.vertical === 'DENTAL' || f.vertical === 'RADIOLOGY') {
+    utilKind = 'VERTICAL_BOOKINGS';
+    inWindow = f.verticalBookingsInWindow;
+  } else if (f.vertical === 'PHARMACY' || f.vertical === 'LAB') {
+    utilKind = 'INTEGRATION_EVENTS';
+    inWindow = f.integrationEventsInWindow;
+  }
+
+  const standaloneReached = !!f.firstStandaloneWorkflowAt;
+  const firstReached = !!first?.reached || (firstKey === 'FIRST_STANDALONE_CLINIC_WORKFLOW' && standaloneReached);
+  const firstAt =
+    firstKey === 'FIRST_STANDALONE_CLINIC_WORKFLOW'
+      ? f.firstStandaloneWorkflowAt
+      : first?.at ?? null;
 
   return {
     enabled: true,
@@ -388,13 +450,19 @@ export function projectProductAdoption(f: ProductAdoptionFacts, windowDays: numb
       partnerRegistrationActive: f.partnerRegistrationActive,
       eventsInWindow: f.integrationEventsInWindow,
     },
-    firstSuccessfulWorkflow: { key: firstKey, reached: !!first?.reached, at: first?.at ?? null },
+    firstSuccessfulWorkflow: { key: firstKey, reached: firstReached, at: firstAt },
     featureActivation: {
       done: doneSteps,
       open: openSteps,
       pct: f.readinessSteps.length ? Math.floor((doneSteps.length * 100) / f.readinessSteps.length) : null,
     },
     featureUtilization: { kind: utilKind, inWindow, windowDays },
+    standaloneAdoption: {
+      reached: standaloneReached,
+      at: f.firstStandaloneWorkflowAt,
+      kind: f.standaloneWorkflowKind,
+      inWindow: f.standaloneWorkflowsInWindow,
+    },
     milestones,
     milestonesReached: reached.length,
     milestonesTotal: applicable.length,

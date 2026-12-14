@@ -14,6 +14,7 @@ const base = (o: Partial<ProductAdoptionFacts> = {}): ProductAdoptionFacts => ({
   firstMarketplaceBookingAt: null, marketplaceBookingsInWindow: 0,
   firstVerticalBookingAt: null, verticalBookingsInWindow: 0,
   integrationEventsInWindow: 0, firstIntegrationEventAt: null,
+  firstStandaloneWorkflowAt: null, standaloneWorkflowsInWindow: 0, standaloneWorkflowKind: null,
   ...o,
 });
 
@@ -31,11 +32,12 @@ describe('OPS-02 product adoption analytics (pure)', () => {
     expect(VERTICAL_MILESTONE_DEFINITIONS.map((d) => d.vertical).sort()).toEqual([...ADOPTION_VERTICALS].sort());
     const firsts = VERTICAL_MILESTONE_DEFINITIONS.map((d) => d.firstSuccessfulWorkflow);
     expect(new Set(firsts).size).toBeGreaterThan(1); // not one generic definition for every vertical
-    expect(firsts).toContain('FIRST_MARKETPLACE_BOOKING');
+    expect(firsts).toContain('FIRST_STANDALONE_CLINIC_WORKFLOW');
     expect(firsts).toContain('INTEGRATION_GO_LIVE');
     expect(firsts).toContain('FIRST_DENTAL_BOOKING');
     expect(firsts).toContain('FIRST_IMAGING_BOOKING');
     expect(firsts).toContain('FIRST_HOME_VISIT_BOOKING');
+    expect(firsts).not.toContain('FIRST_MARKETPLACE_BOOKING'); // connected channel is not the sole Clinic first-workflow
     for (const d of VERTICAL_MILESTONE_DEFINITIONS) {
       expect(d.milestones.length).toBeGreaterThanOrEqual(4);
       expect(d.milestones.every((m) => m.labelEn && m.labelAr && m.ruleEn && m.ruleAr && m.source)).toBe(true);
@@ -53,7 +55,7 @@ describe('OPS-02 product adoption analytics (pure)', () => {
     expect(normalizeAdoptionVertical('casino')).toBeNull();
   });
 
-  it('Clinic milestones require marketplace booking as first successful workflow (not pharmacy go-live)', () => {
+  it('FINAL-020 Clinic first workflow is standalone (marketplace booking optional, not required)', () => {
     const f = base({
       vertical: 'CLINIC', connectionStatus: 'LIVE', liveAt: '2027-01-01T00:00:00.000Z',
       workspaceProvisioned: true, subscriptionReady: true, listingHasFees: true, listingHasNextSlot: true,
@@ -63,13 +65,32 @@ describe('OPS-02 product adoption analytics (pure)', () => {
     const ms = verticalMilestonesFor(f);
     expect(ms.find((m) => m.key === 'PRODUCT_LIVE')?.reached).toBe(true);
     expect(ms.find((m) => m.key === 'WORKFORCE_ACTIVE')?.reached).toBe(true);
-    expect(ms.find((m) => m.key === 'FIRST_MARKETPLACE_BOOKING')?.reached).toBe(false);
+    expect(ms.find((m) => m.key === 'FIRST_STANDALONE_CLINIC_WORKFLOW')?.reached).toBe(false);
+    expect(ms.find((m) => m.key === 'FIRST_MARKETPLACE_BOOKING')?.applicable).toBe(false);
     expect(ms.some((m) => m.key === 'INTEGRATION_GO_LIVE')).toBe(false);
-    const done = projectProductAdoption({ ...f, firstMarketplaceBookingAt: '2027-02-01T00:00:00.000Z', marketplaceBookingsInWindow: 3 }, 30);
-    expect(done.firstSuccessfulWorkflow).toEqual({ key: 'FIRST_MARKETPLACE_BOOKING', reached: true, at: '2027-02-01T00:00:00.000Z' });
-    expect(done.featureUtilization).toEqual({ kind: 'MARKETPLACE_BOOKINGS', inWindow: 3, windowDays: 30 });
-    expect(done.activationComplete).toBe(true);
-    expect(done.privacy).toBe('OPERATIONAL_METADATA_ONLY');
+    const standalone = projectProductAdoption({
+      ...f,
+      firstStandaloneWorkflowAt: '2027-01-15T00:00:00.000Z',
+      standaloneWorkflowsInWindow: 4,
+      standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT',
+    }, 30);
+    expect(standalone.firstSuccessfulWorkflow).toEqual({
+      key: 'FIRST_STANDALONE_CLINIC_WORKFLOW',
+      reached: true,
+      at: '2027-01-15T00:00:00.000Z',
+    });
+    expect(standalone.featureUtilization).toEqual({ kind: 'STANDALONE_WORKFLOWS', inWindow: 4, windowDays: 30 });
+    expect(standalone.standaloneAdoption.reached).toBe(true);
+    expect(standalone.activationComplete).toBe(true);
+    expect(standalone.privacy).toBe('OPERATIONAL_METADATA_ONLY');
+    // Marketplace booking alone must not be the only path — still optional channel evidence.
+    const marketplaceOnly = projectProductAdoption({
+      ...f,
+      firstMarketplaceBookingAt: '2027-02-01T00:00:00.000Z',
+      marketplaceBookingsInWindow: 3,
+    }, 30);
+    expect(marketplaceOnly.firstSuccessfulWorkflow.reached).toBe(false);
+    expect(marketplaceOnly.activationComplete).toBe(false);
   });
 
   it('Pharmacy milestones use handshake go-live, not clinic marketplace booking', () => {
@@ -106,7 +127,7 @@ describe('OPS-02 product adoption analytics (pure)', () => {
       expect.objectContaining({ doctors: 3, invitesPending: 1, catalogueItems: 9 }),
     );
     const rows = [
-      projectProductAdoption(base({ vertical: 'CLINIC', connectionStatus: 'LIVE', firstMarketplaceBookingAt: '2027-01-01T00:00:00.000Z', marketplaceBookingsInWindow: 1, readinessCounts: { doctors: 1 }, listingHasFees: true, listingHasNextSlot: true, workspaceProvisioned: true, subscriptionReady: true, readinessSteps: [{ key: 'fees', status: 'done' }, { key: 'availability', status: 'done' }] }), 30),
+      projectProductAdoption(base({ vertical: 'CLINIC', connectionStatus: 'LIVE', firstStandaloneWorkflowAt: '2027-01-01T00:00:00.000Z', standaloneWorkflowsInWindow: 1, standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT', readinessCounts: { doctors: 1 }, listingHasFees: true, listingHasNextSlot: true, workspaceProvisioned: true, subscriptionReady: true, readinessSteps: [{ key: 'fees', status: 'done' }, { key: 'availability', status: 'done' }] }), 30),
       projectProductAdoption(base({ orgRef: 'org-2', vertical: 'PHARMACY', connectionStatus: 'IN_REVIEW' }), 30),
     ];
     const report = buildAdoptionReport(rows);
