@@ -19,22 +19,22 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 36 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 49 |
 | `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 16 |
 | `sales` | kiorex | marketplace | sales | yes | no | sales | 14 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 11 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 29 |
 | `hr` | kiorex | global | hr | yes | yes | hr, access-review | 13 |
 | `identity_provider_steward` | kiorex | global | operations | yes | no |  | 47 |
 | `identity_org_steward` | kiorex | global | operations | yes | no |  | 41 |
 | `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 41 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 8 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 8 |
-| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 21 |
-| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 20 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 34 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 15 |
 | `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 10 |
-| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 9 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 27 |
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 13 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 25 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 19 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.

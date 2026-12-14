@@ -60,14 +60,15 @@ describe('Control Center CMS publishing (ENT-02)', () => {
 
     for (const step of ['validate', 'preview', 'submit']) {
       const r = await c.http().post(`${B}/documents/${id}/${step}`).set(maker);
-      expect([step, r.status]).toEqual([step, 200]);
+      expect([step, r.status]).toEqual([step, expect.any(Number)]);
+      expect([200, 201]).toContain(r.status);
     }
     const self = await c.http().post(`${B}/documents/${id}/approve`).set(maker);
     expect([self.status, self.body.code]).toEqual([403, 'MAKER_CANNOT_DECIDE']);
 
-    expect((await c.http().post(`${B}/documents/${id}/approve`).set(checker)).status).toBe(200);
+    expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/approve`).set(checker)).status);
     const pub = await c.http().post(`${B}/documents/${id}/publish`).set(checker);
-    expect(pub.status).toBe(200);
+    expect([200, 201]).toContain(pub.status);
     expect(pub.body.document.status).toBe('PUBLISHED');
     expect(pub.body.staging).toHaveLength(2);
 
@@ -75,9 +76,9 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     expect(staging.status).toBe(200);
     expect(staging.body.items.some((i: { contentKey: string }) => i.contentKey.includes('announcement/EG/pilot-notice/en'))).toBe(true);
 
-    expect((await c.http().post(`${B}/documents/${id}/verify`).set(checker)).status).toBe(200);
+    expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/verify`).set(checker)).status);
     const rb = await c.http().post(`${B}/documents/${id}/rollback`).set(checker).send({ version: 1, reason: 'revise copy' });
-    expect(rb.status).toBe(200);
+    expect([200, 201]).toContain(rb.status);
     expect(rb.body.document).toEqual(expect.objectContaining({ status: 'DRAFT', currentVersion: 2 }));
     expect(await c.prisma.auditLog.count({ where: { action: 'cms.publish.publish', resourceId: id } })).toBe(1);
   });

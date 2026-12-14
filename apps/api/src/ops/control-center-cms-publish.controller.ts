@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles } from '../common/auth';
 import { CMS_APPROVE_ROLES, CMS_READ_ROLES, CMS_WRITE_ROLES } from './control-center-cms-publish';
@@ -28,7 +28,7 @@ export class ControlCenterCmsPublishController {
   @ApiOperation({ summary: 'CMS document detail with version history and publish staging rows' })
   get(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.get(u, id); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents') @HttpCode(201) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Create a CMS document draft (constrained template; EN+AR locales; audited)' })
   create(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.svc.create(u, body); }
 
@@ -36,43 +36,43 @@ export class ControlCenterCmsPublishController {
   @ApiOperation({ summary: 'Edit draft/rejected payload in place (preserves prior published versions)' })
   edit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.svc.edit(u, id, body); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/validate') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/validate') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Validate constrained template + HTML allow-list → VALIDATED' })
   validate(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.validate(u, id); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/preview') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/preview') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Mint a preview token → PREVIEWED (preview-only is not complete; publish path required)' })
   preview(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.preview(u, id); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/submit') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/submit') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Submit for review → IN_REVIEW' })
   submit(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.submit(u, id); }
 
-  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/approve') @ApiOkResponse(OBJ)
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/approve') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Maker-checker approve → APPROVED (different person from author)' })
   approve(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body?: { note?: unknown }) { return this.svc.approve(u, id, body); }
 
-  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/reject') @ApiOkResponse(OBJ)
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/reject') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Maker-checker reject → REJECTED' })
   reject(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body?: { note?: unknown }) { return this.svc.reject(u, id, body); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/schedule') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/schedule') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Schedule publish (+ optional expiration) → SCHEDULED' })
   schedule(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { publishAt?: unknown; expiresAt?: unknown }) { return this.svc.schedule(u, id, body); }
 
-  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/publish') @ApiOkResponse(OBJ)
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/publish') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Publish → PUBLISHED and write CmsPublishStaging for the SEO/static pipeline' })
   publish(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.publish(u, id); }
 
-  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/verify') @ApiOkResponse(OBJ)
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/verify') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Verify staging rows present → VERIFIED (Test-env render check remains manual follow-up)' })
   verify(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.verify(u, id); }
 
-  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/withdraw') @ApiOkResponse(OBJ)
+  @Roles(...CMS_WRITE_ROLES) @Post('documents/:id/withdraw') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Withdraw a non-published workflow → WITHDRAWN' })
   withdraw(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body?: { reason?: unknown }) { return this.svc.withdraw(u, id, body); }
 
-  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/rollback') @ApiOkResponse(OBJ)
+  @Roles(...CMS_APPROVE_ROLES) @Post('documents/:id/rollback') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Rollback: new DRAFT version cloned from an older version (history preserved)' })
   rollback(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: { version?: unknown; reason?: unknown }) { return this.svc.rollback(u, id, body); }
 
