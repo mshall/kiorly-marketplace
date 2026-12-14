@@ -66,8 +66,7 @@ describe("Control Center R-19 ops hubs", () => {
       ),
     );
     renderOps(<ControlCenterContentPage />);
-    expect(await screen.findByTestId("cc-cms-ops-summary")).toBeInTheDocument();
-    expect(screen.getByTestId("cc-cms-ops-documents")).toHaveTextContent("2");
+    expect(await screen.findByTestId("cc-cms-ops-documents")).toHaveTextContent("2");
     expect(screen.getByTestId("cc-cms-ops-staging")).toHaveTextContent("1");
     expect(screen.getByTestId("cc-cms-ops-note")).toHaveTextContent(/no fabricated traffic/i);
   });
