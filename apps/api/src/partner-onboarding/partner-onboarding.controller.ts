@@ -5,11 +5,21 @@ import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../commo
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { ApiError } from '../common/errors';
 import { canAccessWorkspace } from '../auth/auth-public';
-import { RESOURCE_PRODUCT, resolveResourceMarkets } from '../ops/ops-public';
+import { RESOURCE_PRODUCT, resourceScopeTuplesFor } from '../ops/ops-public';
 import { PartnerEnrolmentService } from './partner-enrolment.service';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { VerificationUpdateService } from './verification-update.consumer';
 import { EnrolmentCreatedDto, EnrolmentViewDto, LicenceAdviceDto, IntakeResultDto, PartnerAuditLineDto, PartnerConnectionDto, PartnerConnectionRowDto, PartnerPublicStatusDto } from './partner-onboarding.dto';
+
+/** FINAL-GAP-03: partner queue uses the same tuple product gate as providers / admin-search. */
+const partnerTupleMarkets = (u: AuthUser, requestedMarket?: string) =>
+  resourceScopeTuplesFor({
+    roles: u.roles,
+    assignments: u.assignments,
+    family: 'partner_connections',
+    roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT.partner_connections),
+    requestedMarket,
+  }).markets;
 
 class VerificationDecisionBody { @IsIn(['APPROVED', 'REJECTED', 'NEEDS_INFO']) decision!: string; @IsOptional() @IsString() @MaxLength(300) note?: string }
 class PartnerNoteBody { @IsOptional() @IsString() @MaxLength(200) note?: string }
@@ -69,8 +79,7 @@ export class PartnerOnboardingController {
     @Query('market') market?: string,
   ) {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) return [];
-    const markets = resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.partner_connections, requestedMarket: market });
-    return this.svc.list({ status, kind, markets });
+    return this.svc.list({ status, kind, markets: partnerTupleMarkets(u, market) });
   }
   @Post('enterprise-policy') @HttpCode(200) @ApiOperation({ summary: 'OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true, description: 'Advisory policy from @kiorly/engines providerOnboarding (decisionRequired; never activates anything)' } }) enterprisePolicy(@Body() b: EnterprisePolicyBody) { return this.svc.enterprisePolicyAdvice({ verticals: b.verticals as any, organizationType: b.organizationType, operatingMode: b.operatingMode }); }
   @Get(':id') @ApiOperation({ summary: 'OP: one connection request with its computed steps and go-live blockers' }) @ApiOkResponse({ type: PartnerConnectionDto })
@@ -78,7 +87,7 @@ export class PartnerOnboardingController {
     if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.partner_connections)) {
       return this.svc.get(id, []);
     }
-    return this.svc.get(id, resolveResourceMarkets({ roles: u.roles, assignments: u.assignments, product: RESOURCE_PRODUCT.partner_connections }));
+    return this.svc.get(id, partnerTupleMarkets(u));
   }
   @Get(':id/audit') @ApiOperation({ summary: 'OP: audit trail of the request' }) @ApiOkResponse({ type: PartnerAuditLineDto, isArray: true }) audit(@Param('id') id: string) { return this.svc.auditTrail(id); }
   @Post(':id/run-checks') @HttpCode(200) @ApiOperation({ summary: 'OP: run the automatic checks now' }) @ApiOkResponse({ type: PartnerConnectionDto }) run(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.runChecks(u.sub, id); }
