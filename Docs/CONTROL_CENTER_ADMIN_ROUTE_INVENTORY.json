@@ -8,14 +8,30 @@
     "SEC-01 / SEC-02: ScopeDimension catalog = query[product,country,organization,tenant,vertical,legalEntity,facility,branch,resourceType,resourceId] + obligation[dataClassification,sessionAssurance,approvalRequired] + meta[effectivity]. Source: apps/api/src/common/abac-dimensions.ts. Route dataSensitivity / mfaStepUpHint / approvalHint align with obligation plane; full per-route dimension binding is a follow-up — do not invent a second generated inventory here."
   ],
   "scopeDimensions": {
-    "query": ["product", "country", "organization", "tenant", "vertical", "legalEntity", "facility", "branch", "resourceType", "resourceId"],
-    "obligation": ["dataClassification", "sessionAssurance", "approvalRequired"],
-    "meta": ["effectivity"],
+    "query": [
+      "product",
+      "country",
+      "organization",
+      "tenant",
+      "vertical",
+      "legalEntity",
+      "facility",
+      "branch",
+      "resourceType",
+      "resourceId"
+    ],
+    "obligation": [
+      "dataClassification",
+      "sessionAssurance",
+      "approvalRequired"
+    ],
+    "meta": [
+      "effectivity"
+    ],
     "source": "apps/api/src/common/abac-dimensions.ts"
   },
-
   "counts": {
-    "GLOBAL": 258,
+    "GLOBAL": 259,
     "MARKETPLACE": 246,
     "BUSINESS": 187,
     "SHARED": 31,
@@ -9067,11 +9083,11 @@
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers",
-      "operationId": "idpProviders_identity_providers",
+      "operationId": "IdpProviderOpsController_hub",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05 identity providers",
+      "summary": "IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9090,11 +9106,11 @@
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers/audit",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/audit",
-      "operationId": "idpProviders_audit",
+      "operationId": "IdpProviderOpsController_audit",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05 identity providers",
+      "summary": "IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9113,11 +9129,11 @@
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers/capabilities",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/capabilities",
-      "operationId": "idpProviders_capabilities",
+      "operationId": "IdpProviderOpsController_capabilities",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05 identity providers",
+      "summary": "IDP-05: honest Cognito vs Keycloak capability highlights (no pretended parity)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9136,11 +9152,11 @@
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers/lifecycle",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle",
-      "operationId": "idpProviders_lifecycle",
+      "operationId": "IdpProviderOpsController_lifecycle",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05 identity providers",
+      "summary": "IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9159,11 +9175,11 @@
       "method": "POST",
       "route": "admin/internal/control-center/identity-providers/lifecycle/transition",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition",
-      "operationId": "idpProviders_transition",
+      "operationId": "IdpProviderOpsController_transition",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-07 governed lifecycle transition",
+      "summary": "IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9182,11 +9198,11 @@
       "method": "GET",
       "route": "admin/internal/control-center/identity-providers/summary",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/summary",
-      "operationId": "idpProviders_summary",
+      "operationId": "IdpProviderOpsController_summary",
       "tags": [
         "internal back office"
       ],
-      "summary": "IDP-05 identity providers",
+      "summary": "IDP-05: multi-provider config summary (Passport contract projection; Cognito default)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9416,7 +9432,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate)",
+      "summary": "Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
