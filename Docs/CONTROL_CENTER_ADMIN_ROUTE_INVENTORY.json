@@ -95,7 +95,7 @@
       "search": 1,
       "approvals": 1,
       "shell": 39,
-      "cs": 16,
+      "cs": 17,
       "jit": 8,
       "patient_admin": 1,
       "support": 5,
@@ -106,17 +106,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 824
+    "operationCount": 825
   },
   "counts": {
     "GLOBAL": 276,
     "MARKETPLACE": 246,
-    "BUSINESS": 194,
+    "BUSINESS": 195,
     "SHARED": 32,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 98,
-  "opsPathEntries": 72,
+  "apiPrefixEntries": 99,
+  "opsPathEntries": 74,
   "routes": [
     {
       "method": "POST",
@@ -9343,6 +9343,29 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/customer-success/adoption",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/adoption",
+      "operationId": "ControlCenterCustomerSuccessController_adoption",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-02 Product Adoption Analytics: vertical-specific activation milestones and operational usage projection (Clinic/Dental/Pharmacy/Lab/Radiology/Nursing); OFF unless CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED; no clinical payloads; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/customer-success/orgs/{orgRef}",
       "openapiPath": "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}",
       "operationId": "ControlCenterCustomerSuccessController_org",
@@ -9602,7 +9625,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+      "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -31858,6 +31881,39 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial/apply",
       "operationId": "InternalDashboardsController_commercialApplyStub"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterCustomerSuccessController",
+      "handler": "adoption",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/adoption",
+      "resource": "customer-success/adoption",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/adoption",
+      "operationId": "ControlCenterCustomerSuccessController_adoption"
     },
     {
       "repository": "mshall/kiorly-marketplace",

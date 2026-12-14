@@ -12,14 +12,19 @@ const ahead = (d: number) => new Date(NOW.getTime() + d * DAY).toISOString();
 
 const facts = (o: Partial<CsOrgFacts> = {}): CsOrgFacts => ({
   orgRef: 'org-1', market: 'EG', product: 'DENTAL', name: 'Smile Dental', nameAr: 'عيادة الابتسامة', canonicalOrgId: null,
-  application: null, connection: null, listings: { live: 0, paused: 0 }, bookingsInWindow: 0, firstBookingAt: null, openSignals: [], activationScore: null,
+  application: null, connection: null, listings: { live: 0, paused: 0, hasFees: false, hasNextSlot: false },
+  bookingsInWindow: 0, firstBookingAt: null, verticalBookingsInWindow: 0, firstVerticalBookingAt: null,
+  integrationEventsInWindow: 0, firstIntegrationEventAt: null, partnerRegistrationActive: null,
+  openSignals: [], activationScore: null,
   support: { open: 0, high: 0 }, tasks: { openTasks: 0, openEscalations: 0, highEscalations: 0, overdue: 0 }, account: null, ...o,
 });
 const app = (o: Partial<NonNullable<CsOrgFacts['application']>> = {}): NonNullable<CsOrgFacts['application']> => ({
   id: 'pap_1', status: 'AWAITING_DOCUMENTS', createdAt: ago(5), lastActivityAt: ago(1), mandatoryTotal: 4, mandatoryVerified: 2, facts: {}, submittedAt: ago(5), activatedAt: null, ...o,
 });
 const conn = (o: Partial<NonNullable<CsOrgFacts['connection']>> = {}): NonNullable<CsOrgFacts['connection']> => ({
-  id: 'pc_1', kind: 'DENTAL', status: 'LIVE', approvedAt: ago(60), liveAt: ago(60), stepsDone: 3, stepsTotal: 4, ...o,
+  id: 'pc_1', kind: 'DENTAL', status: 'LIVE', approvedAt: ago(60), liveAt: ago(60), stepsDone: 3, stepsTotal: 4,
+  registrationId: null, readinessSteps: [{ key: 'a', status: 'done' }, { key: 'b', status: 'done' }, { key: 'c', status: 'done' }, { key: 'd', status: 'todo' }],
+  readinessCounts: {}, handshakeStatus: null, credentialsStatus: null, ...o,
 });
 const status = (f: CsOrgFacts, key: Indicator['key']) => indicatorsFor(f, NOW).find((i) => i.key === key)!.status;
 
@@ -63,17 +68,23 @@ describe('CC-ENT-CS customer success center (pure)', () => {
     expect(status(facts(), 'onboarding_progress')).toBe('NOT_APPLICABLE');
   });
 
-  it('milestones: application milestones apply with an application, marketplace milestones with a connection or listing', () => {
-    const onlyMarket = milestonesFor(facts({ connection: conn(), firstBookingAt: ago(3) }));
-    expect(onlyMarket.filter((m) => m.applicable).map((m) => m.key)).toEqual(['MARKETPLACE_LIVE', 'FIRST_BOOKING']);
-    expect(onlyMarket.filter((m) => m.reached).map((m) => m.key)).toEqual(['MARKETPLACE_LIVE', 'FIRST_BOOKING']);
-    const full = milestonesFor(facts({ application: app({ status: 'ACTIVATED', mandatoryVerified: 4, activatedAt: ago(2), facts: { agreementsSigned: true, workspaceProvisioned: true, subscriptionReady: true } }) }));
-    expect(full.filter((m) => m.applicable).length).toBe(6);
-    expect(full.every((m) => !m.applicable || m.reached)).toBe(true);
-    expect(full.find((m) => m.key === 'ACTIVATED')!.at).toBe(ago(2));
-    expect(status(facts({ application: app({ createdAt: ago(CS_THRESHOLDS.onboardingStallDays + 1) }) }), 'activation_milestones')).toBe('RED');
-    expect(status(facts({ application: app() }), 'activation_milestones')).toBe('AMBER');
-    expect(status(facts(), 'activation_milestones')).toBe('UNKNOWN');
+  it('milestones: OPS-02 vertical-specific set when product is known; legacy application set when product is unknown', () => {
+    const dental = milestonesFor(facts({ connection: conn(), firstVerticalBookingAt: ago(3), product: 'DENTAL' }));
+    expect(dental.filter((m) => m.applicable).map((m) => m.key)).toEqual([
+      'CREDENTIALS_REGISTERED', 'SERVICES_READY', 'PRODUCT_LIVE', 'FIRST_DENTAL_BOOKING',
+    ]);
+    expect(dental.find((m) => m.key === 'FIRST_DENTAL_BOOKING')?.reached).toBe(true);
+    expect(dental.some((m) => m.key === 'FIRST_MARKETPLACE_BOOKING')).toBe(false);
+    const legacy = milestonesFor(facts({
+      product: null,
+      application: app({ status: 'ACTIVATED', mandatoryVerified: 4, activatedAt: ago(2), facts: { agreementsSigned: true, workspaceProvisioned: true, subscriptionReady: true } }),
+    }));
+    expect(legacy.filter((m) => m.applicable).length).toBe(6);
+    expect(legacy.every((m) => !m.applicable || m.reached)).toBe(true);
+    expect(legacy.find((m) => m.key === 'ACTIVATED')!.at).toBe(ago(2));
+    expect(status(facts({ product: null, application: app({ createdAt: ago(CS_THRESHOLDS.onboardingStallDays + 1) }) }), 'activation_milestones')).toBe('RED');
+    expect(status(facts({ product: null, application: app() }), 'activation_milestones')).toBe('AMBER');
+    expect(status(facts({ product: null }), 'activation_milestones')).toBe('UNKNOWN');
   });
 
   it('setup signals reuse the OB-36 score: UNKNOWN until evaluated, RED below the threshold', () => {
@@ -83,12 +94,12 @@ describe('CC-ENT-CS customer success center (pure)', () => {
     expect(status(facts({ activationScore: CS_THRESHOLDS.activationScoreRedBelow - 1 }), 'setup_signals')).toBe('RED');
   });
 
-  it('listing status and adoption: LIVE without bookings is RED after the adoption window, AMBER while newly live, N/A when not live', () => {
+  it('listing status and adoption: LIVE without workflows is RED after the adoption window; Dental uses vertical bookings', () => {
     expect(status(facts({ connection: conn({ status: 'PAUSED', liveAt: null }) }), 'listing_status')).toBe('RED');
     expect(status(facts({ connection: conn({ status: 'IN_REVIEW', liveAt: null }) }), 'listing_status')).toBe('AMBER');
     expect(status(facts({ connection: conn() }), 'adoption_bookings')).toBe('RED');
     expect(status(facts({ connection: conn({ liveAt: ago(5) }) }), 'adoption_bookings')).toBe('AMBER');
-    expect(status(facts({ connection: conn(), bookingsInWindow: 1 }), 'adoption_bookings')).toBe('GREEN');
+    expect(status(facts({ connection: conn(), verticalBookingsInWindow: 1 }), 'adoption_bookings')).toBe('GREEN');
     expect(status(facts({ connection: conn({ status: 'IN_REVIEW' }) }), 'adoption_bookings')).toBe('NOT_APPLICABLE');
   });
 
@@ -126,7 +137,15 @@ describe('CC-ENT-CS customer success center (pure)', () => {
 
   it('rows filter by health, owner (me / unassigned / sub), product and name (Arabic too), and sort RED first', () => {
     const rows = [
-      orgRow(facts({ orgRef: 'a', connection: conn({ liveAt: ago(1) }), bookingsInWindow: 3, firstBookingAt: ago(1), account: { ownerSub: 'me-sub', renewalDueAt: null, trialEndsAt: null, revision: 0 } }), NOW),
+      orgRow(facts({
+        orgRef: 'a',
+        connection: conn({
+          liveAt: ago(1), registrationId: 'pr_d1', credentialsStatus: 'PASSED',
+          readinessSteps: [{ key: 'services', status: 'done' }], readinessCounts: { services: 2 },
+        }),
+        verticalBookingsInWindow: 3, firstVerticalBookingAt: ago(1),
+        account: { ownerSub: 'me-sub', renewalDueAt: null, trialEndsAt: null, revision: 0 },
+      }), NOW),
       orgRow(facts({ orgRef: 'b', product: 'LAB', name: 'Cairo Lab', nameAr: 'معمل القاهرة', support: { open: 5, high: 0 } }), NOW),
       orgRow(facts({ orgRef: 'c', support: { open: 1, high: 0 } }), NOW),
     ];

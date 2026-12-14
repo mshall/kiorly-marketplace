@@ -34132,6 +34132,34 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/customer-success/adoption": {
+      "get": {
+        "operationId": "ControlCenterCustomerSuccessController_adoption",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "OPS-02 Product Adoption Analytics: vertical-specific activation milestones and operational usage projection (Clinic/Dental/Pharmacy/Lab/Radiology/Nursing); OFF unless CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED; no clinical payloads; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}/account": {
       "put": {
         "operationId": "ControlCenterCustomerSuccessController_account",
@@ -34294,7 +34322,7 @@
             "bearer": []
           }
         ],
-        "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+        "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited",
         "tags": [
           "internal back office"
         ]

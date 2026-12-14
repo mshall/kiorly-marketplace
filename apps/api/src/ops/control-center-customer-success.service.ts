@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
+import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
-import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
@@ -12,9 +12,13 @@ import { csOrgRowInScope, csScopeFor, type CsScope } from './control-center-cust
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
   adoptionOf, buildReport, csCapabilities, customerSuccessDenial, filterRows, indicatorsFor, isOverdue, milestonesFor, onboardingProgress,
-  orgRow, overallHealth, parseAccountPatch, parseNewTask, planTaskPatch, portfolioSummary, renewalsOf, sortRows, taskCounters, toCsv,
+  orgRow, overallHealth, parseAccountPatch, parseNewTask, planTaskPatch, portfolioSummary, productAdoptionFactsFromCs, renewalsOf, sortRows, taskCounters, toCsv,
   type CsCapabilities, type CsOrgFacts, type CsReportKind, type RowFilter,
 } from './control-center-customer-success';
+import {
+  PRODUCT_ADOPTION_ENABLE_ENV, VERTICAL_MILESTONE_DEFINITIONS, buildAdoptionReport, checkStatusOf,
+  productAdoptionDenial, productAdoptionEnabled, projectProductAdoption, readinessCountsOf, verticalMilestoneCatalogue,
+} from './control-center-product-adoption';
 
 const DAY = 86_400_000;
 const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
@@ -38,9 +42,11 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 /**
  * Kiorly for Business Customer Success Center. Reads the existing systems of record (provider applications, partner connections, listings, bookings,
- * provider-success signals, support tickets, identity mappings) and keeps only Customer Success's own state (ownership, CS-recorded dates, tasks and
- * escalations). Every route is OFF until CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true; writes also honour the Control Center admin-writes kill switch.
- * Scope: Business product family, the caller's authorized markets and, when Passport sends structured assignments, their organisations / tenants.
+ * provider-success signals, support tickets, identity mappings, vertical booking / inbound integration metadata) and keeps only Customer Success's own
+ * state (ownership, CS-recorded dates, tasks and escalations). OPS-02 product adoption projections are embedded when
+ * CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED=true (also OFF by default). Every route is OFF until CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true; writes also
+ * honour the Control Center admin-writes kill switch.
+ * Scope: Business product family, assignment-preserving markets (SEC-03) and, when Passport sends structured assignments, organisations / tenants.
  */
 @Injectable()
 export class ControlCenterCustomerSuccessService {
@@ -76,7 +82,7 @@ export class ControlCenterCustomerSuccessService {
     const byOrg = only ? { orgRef: only } : {};
     const [apps, conns, accounts] = await Promise.all([
       this.prisma.providerApplication.findMany({ where: byOrg, select: { id: true, orgRef: true, countryCode: true, status: true, createdAt: true, record: true }, orderBy: { createdAt: 'desc' }, take: 5000 }),
-      this.prisma.partnerConnection.findMany({ where: byOrg, select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, updatedAt: true } }),
+      this.prisma.partnerConnection.findMany({ where: byOrg, select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true, updatedAt: true } }),
       this.prisma.customerSuccessAccount.findMany({ where: byOrg }),
     ]);
     const appOf = new Map<string, (typeof apps)[number]>();
@@ -104,10 +110,44 @@ export class ControlCenterCustomerSuccessService {
 
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const since = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY);
-    const [listings, bookings, firstBookings, signals, evaluated, tickets, tasks, orgs] = await Promise.all([
+    const registrationIds = [...new Set([...connOf.values()].map((c) => c.registrationId).filter((x): x is string => !!x))];
+    const inboundOrgIds = [
+      ...orgRefs.flatMap((o) => {
+        const k = (connOf.get(o)?.kind ?? '').toUpperCase();
+        if (k === 'PHARMACY') return [`pharmacy:${o}`, o];
+        if (k === 'LAB') return [`lab:${o}`, o];
+        return [] as string[];
+      }),
+      ...registrationIds.flatMap((id) => [`pharmacy:${id}`, `lab:${id}`]),
+    ];
+    const [listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, inboundWindow, inboundFirst, partners, signals, evaluated, tickets, tasks, orgs] = await Promise.all([
       this.prisma.provider.groupBy({ by: ['tenantId', 'status'], where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } }, _count: { _all: true } }),
+      this.prisma.provider.findMany({
+        where: { tenantId: { in: orgRefs }, status: 'LIVE' },
+        select: { tenantId: true, minFeeMinor: true, nextSlotAt: true },
+        take: 5000,
+      }),
       this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } }, _count: { _all: true } }),
       this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } }, _min: { createdAt: true } }),
+      this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } }, _count: { _all: true } }),
+      this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED' }, _min: { createdAt: true } }),
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] }, createdAt: { gte: since } },
+          _count: { _all: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] } },
+          _min: { createdAt: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
+      registrationIds.length
+        ? this.prisma.partnerRegistration.findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
+        : Promise.resolve([] as Array<{ id: string; active: boolean }>),
       this.prisma.providerSuccessSignal.findMany({ where: { orgRef: { in: orgRefs }, resolvedAt: null }, select: { orgRef: true, signal: true } }),
       this.prisma.auditLog.findFirst({ where: { action: 'provider_success.evaluate' }, select: { id: true } }),
       this.prisma.controlCenterSupportTicket.findMany({
@@ -118,12 +158,43 @@ export class ControlCenterCustomerSuccessService {
       canonicalIds.length ? this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } }) : Promise.resolve([]),
     ]);
     const orgName = new Map(orgs.map((o) => [o.id, o]));
-    const listingOf = (o: string) => ({
-      live: listings.filter((l) => l.tenantId === o && l.status === 'LIVE').reduce((s, l) => s + l._count._all, 0),
-      paused: listings.filter((l) => l.tenantId === o && l.status === 'PAUSED').reduce((s, l) => s + l._count._all, 0),
-    });
+    const partnerActive = new Map(partners.map((p) => [p.id, p.active]));
+    const listingOf = (o: string) => {
+      const liveRows = listingMeta.filter((l) => l.tenantId === o);
+      return {
+        live: listings.filter((l) => l.tenantId === o && l.status === 'LIVE').reduce((s, l) => s + l._count._all, 0),
+        paused: listings.filter((l) => l.tenantId === o && l.status === 'PAUSED').reduce((s, l) => s + l._count._all, 0),
+        hasFees: liveRows.some((l) => typeof l.minFeeMinor === 'number' && l.minFeeMinor >= 0),
+        hasNextSlot: liveRows.some((l) => !!l.nextSlotAt),
+      };
+    };
     const bookingsOf = new Map(bookings.map((b) => [b.tenantId, b._count._all]));
     const firstOf = new Map(firstBookings.map((b) => [b.tenantId, b._min.createdAt]));
+    const verticalOf = new Map(verticalBookings.map((b) => [b.orgRef, b._count._all]));
+    const firstVerticalOf = new Map(firstVertical.map((b) => [b.orgRef, b._min.createdAt]));
+    const inboundCountByOrg = new Map<string, number>();
+    const inboundFirstByOrg = new Map<string, Date>();
+    const mapInboundKey = (orgId: string): string | null => {
+      if (orgRefs.includes(orgId)) return orgId;
+      const m = /^(pharmacy|lab):(.+)$/i.exec(orgId);
+      if (!m) return null;
+      const id = m[2]!;
+      if (orgRefs.includes(id)) return id;
+      for (const [orgRef, c] of connOf) if (c.registrationId === id) return orgRef;
+      return null;
+    };
+    for (const row of inboundWindow) {
+      const orgRef = mapInboundKey(row.orgId);
+      if (!orgRef) continue;
+      inboundCountByOrg.set(orgRef, (inboundCountByOrg.get(orgRef) ?? 0) + row._count._all);
+    }
+    for (const row of inboundFirst) {
+      const orgRef = mapInboundKey(row.orgId);
+      const at = row._min.createdAt;
+      if (!orgRef || !at) continue;
+      const cur = inboundFirstByOrg.get(orgRef);
+      if (!cur || at < cur) inboundFirstByOrg.set(orgRef, at);
+    }
 
     return orgRefs.map((orgRef): CsOrgFacts => {
       const a = appOf.get(orgRef); const c = connOf.get(orgRef); const acc = accountOf.get(orgRef); const canonical = canonicalOf.get(orgRef) ?? null;
@@ -132,6 +203,7 @@ export class ControlCenterCustomerSuccessService {
       const hist = Array.isArray(rec.history) ? rec.history : [];
       const firstTo = (to: string) => hist.find((h) => h?.kind === 'APPLICATION' && h.to === to)?.at ?? null;
       const steps = stepsOf(c?.readiness);
+      const counts = readinessCountsOf(c?.readiness);
       const open = signals.filter((s) => s.orgRef === orgRef).map((s) => s.signal);
       const mine = tickets.filter((t) => t.tenantId === orgRef || (!!canonical && t.organizationId === canonical));
       const legal = canonical ? orgName.get(canonical) : undefined;
@@ -143,10 +215,21 @@ export class ControlCenterCustomerSuccessService {
           mandatoryTotal: mandatory.length, mandatoryVerified: mandatory.filter((t) => t.status === 'VERIFIED').length,
           facts: rec.facts ?? {}, submittedAt: firstTo('SUBMITTED'), activatedAt: firstTo('ACTIVATED'),
         } : null,
-        connection: c ? { id: c.id, kind: c.kind, status: c.status, approvedAt: iso(c.approvedAt), liveAt: iso(c.liveAt), stepsDone: steps.filter((s) => ['done', 'DONE', 'skipped'].includes(s.status)).length, stepsTotal: steps.length } : null,
+        connection: c ? {
+          id: c.id, kind: c.kind, status: c.status, approvedAt: iso(c.approvedAt), liveAt: iso(c.liveAt),
+          stepsDone: steps.filter((s) => ['done', 'DONE', 'skipped'].includes(s.status)).length, stepsTotal: steps.length,
+          registrationId: c.registrationId ?? null, readinessSteps: steps,
+          readinessCounts: Object.fromEntries(Object.entries(counts).filter(([, v]) => typeof v === 'number')) as Record<string, number>,
+          handshakeStatus: checkStatusOf(c.checks, 'handshake'), credentialsStatus: checkStatusOf(c.checks, 'credentials'),
+        } : null,
         listings: listingOf(orgRef),
         bookingsInWindow: bookingsOf.get(orgRef) ?? 0,
         firstBookingAt: iso(firstOf.get(orgRef) ?? null),
+        verticalBookingsInWindow: verticalOf.get(orgRef) ?? 0,
+        firstVerticalBookingAt: iso(firstVerticalOf.get(orgRef) ?? null),
+        integrationEventsInWindow: inboundCountByOrg.get(orgRef) ?? 0,
+        firstIntegrationEventAt: iso(inboundFirstByOrg.get(orgRef) ?? null),
+        partnerRegistrationActive: c?.registrationId ? (partnerActive.get(c.registrationId) ?? null) : null,
         openSignals: [...new Set(open)],
         activationScore: evaluated ? healthScore(open.map((signal) => ({ signal }))) : null,
         support: { open: mine.length, high: mine.filter((t) => t.priority === 'HIGH').length },
@@ -178,16 +261,27 @@ export class ControlCenterCustomerSuccessService {
     }
   }
 
+  private productAdoptionPayload(f: CsOrgFacts) {
+    if (!productAdoptionEnabled()) {
+      return { enabled: false as const, denial: productAdoptionDenial(), key: PRODUCT_ADOPTION_ENABLE_ENV };
+    }
+    return projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays);
+  }
+
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {
     this.assertEnabled();
     const caps = this.caps(u, 'read');
-    const all = (await this.loadFacts(this.scopeOf(u), now)).map((f) => orgRow(f, now));
+    const facts = await this.loadFacts(this.scopeOf(u), now);
+    const all = facts.map((f) => orgRow(f, now));
     const limit = Math.min(Math.max(Number(q.limit) || 200, 1), 500);
     const filtered = sortRows(filterRows(all, q, u.sub));
     await this.audit(u, 'customer_success.overview_viewed', null, { organisations: all.length, filtered: filtered.length, filters: { health: q.health ?? null, owner: q.owner ?? null, product: q.product ?? null, q: q.q ? true : null } });
     return {
       enabled: true, generatedAt: now.toISOString(), capabilities: caps,
       catalogue: INDICATOR_CATALOGUE, milestones: MILESTONES, thresholds: CS_THRESHOLDS, healthRule: 'worst status among applicable indicators; UNKNOWN and NOT_APPLICABLE are ignored; no weights',
+      productAdoption: productAdoptionEnabled()
+        ? { enabled: true, catalogue: VERTICAL_MILESTONE_DEFINITIONS, envKey: PRODUCT_ADOPTION_ENABLE_ENV }
+        : { enabled: false, denial: productAdoptionDenial(), envKey: PRODUCT_ADOPTION_ENABLE_ENV },
       summary: portfolioSummary(all, u.sub),
       organisations: filtered.slice(0, limit), truncated: filtered.length > limit,
     };
@@ -204,10 +298,34 @@ export class ControlCenterCustomerSuccessService {
       generatedAt: now.toISOString(), capabilities: caps,
       organisation: { orgRef: f.orgRef, name: f.name, nameAr: f.nameAr, product: f.product, market: f.market, canonicalOrgId: f.canonicalOrgId, applicationId: f.application?.id ?? null, partnerConnectionId: f.connection?.id ?? null },
       health: overallHealth(indicators), indicators,
-      onboarding: onboardingProgress(f, now), milestones: milestonesFor(f), adoption: adoptionOf(f), renewals: renewalsOf(f, now),
+      onboarding: onboardingProgress(f, now), milestones: milestonesFor(f), adoption: adoptionOf(f),
+      productAdoption: this.productAdoptionPayload(f),
+      renewals: renewalsOf(f, now),
       support: f.support,
       account: { ownerSub: f.account?.ownerSub ?? null, revision: f.account?.revision ?? null },
       tasks: tasks.map((t) => ({ ...t, overdue: isOverdue(t, now) })),
+    };
+  }
+
+  /** OPS-02: vertical milestone catalogue + optional scoped portfolio projection (assignment-preserving). */
+  async adoption(u: AuthUser, q: { vertical?: string; limit?: string } = {}, now = new Date()) {
+    this.assertEnabled();
+    this.caps(u, 'read');
+    const denial = productAdoptionDenial();
+    if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
+    const vertical = q.vertical ? q.vertical.trim().toUpperCase() : null;
+    const facts = await this.loadFacts(this.scopeOf(u), now);
+    const projected = facts
+      .map((f) => projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays))
+      .filter((r) => !vertical || r.vertical === vertical);
+    const limit = Math.min(Math.max(Number(q.limit) || 200, 1), 500);
+    await this.audit(u, 'customer_success.adoption_viewed', null, { organisations: projected.length, vertical });
+    return {
+      enabled: true, generatedAt: now.toISOString(), envKey: PRODUCT_ADOPTION_ENABLE_ENV,
+      privacy: 'OPERATIONAL_METADATA_ONLY' as const,
+      catalogue: verticalMilestoneCatalogue(vertical as Parameters<typeof verticalMilestoneCatalogue>[0]),
+      summary: buildAdoptionReport(projected).summary,
+      organisations: projected.slice(0, limit), truncated: projected.length > limit,
     };
   }
 
@@ -314,6 +432,13 @@ export class ControlCenterCustomerSuccessService {
 
   private async reportData(u: AuthUser, kind: string, now: Date) {
     if (!(CS_REPORT_KINDS as readonly string[]).includes(kind)) throw badRequest('REPORT_UNKNOWN', `report must be one of ${CS_REPORT_KINDS.join(', ')}`);
+    if (kind === 'adoption') {
+      const denial = productAdoptionDenial();
+      if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
+      const facts = await this.loadFacts(this.scopeOf(u), now);
+      const projected = facts.map((f) => projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays));
+      return buildAdoptionReport(projected);
+    }
     const scope = this.scopeOf(u);
     const facts = await this.loadFacts(scope, now);
     const rows = sortRows(facts.map((f) => orgRow(f, now)));

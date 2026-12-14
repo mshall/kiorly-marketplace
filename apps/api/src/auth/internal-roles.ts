@@ -119,7 +119,8 @@ const CC_SUPPORT: readonly AllowRoute[] = [
 const CC_AUDIT: readonly AllowRoute[] = [g('admin/internal/control-center/audit-events')];
 /** Customer Success Center: support works tasks / escalations, sales reads the portfolio (organisation references only; capabilities re-checked in the service). */
 const CS_WORK: readonly AllowRoute[] = [
-  g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'), g('admin/internal/control-center/customer-success/tasks'),
+  g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/adoption'), g('admin/internal/control-center/customer-success/tasks'),
   p('admin/internal/control-center/customer-success/tasks'), patch('admin/internal/control-center/customer-success/tasks/:id'),
 ];
 /** OPS-03 Renewal & Retention (under CS; flag CONTROL_CENTER_RENEWAL_RETENTION_ENABLED). */
