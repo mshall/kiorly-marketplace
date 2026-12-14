@@ -5253,10 +5253,17 @@ model ControlCenterSupportTicket {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   resolvedAt     DateTime?
+  /// OPS-06 domain queue (BOOKING | PAYMENT | PHARMACY | LAB | IMAGING | PROVIDER_ONBOARDING | ACCOUNT | IDENTITY | TECHNICAL | GENERAL).
+  queue          String    @default("GENERAL")
+  /// OPS-06 escalation tier 1..3 (tier ≥ 2 forces HIGH priority).
+  escalationTier Int       @default(1)
+  escalatedAt    DateTime?
+  firstResponseAt DateTime?
 
   @@index([status, updatedAt])
   @@index([market, status])
   @@index([productScope, market, status])
+  @@index([queue, status])
 }
 
 /// Kiorly for Business Customer Success Center: CS ownership and CS-recorded commercial dates per Business organisation. `orgRef` is the product's own
@@ -8430,4 +8437,208 @@ model WorkflowOpsTask {
   createdAt      DateTime @default(now())
 
   @@index([tenantId, createdAt])
+}
+
+// ───────────────────────── Control Center enterprise operations (WS4: CLOSE-028..036) ─────────────────────────
+// Additive only. Every table is operational metadata (ids, statuses, reasons); none stores clinical content or raw patient contact data.
+
+/// ENT-08 governed action: the one maker-checker engine for Control Center enterprise operations (registry lifecycle, patient account actions,
+/// Trust & Safety actions, custom roles / delegations, configuration changes). `contentHash` covers the reviewed payload; approvers sign it.
+model ControlCenterGovernedAction {
+  id                String    @id @default(cuid())
+  domain            String
+  actionType        String
+  riskLevel         String // LOW | MEDIUM | HIGH | CRITICAL
+  status            String    @default("PENDING_APPROVAL") // PENDING_APPROVAL | APPLIED | REJECTED | WITHDRAWN | FAILED | EXPIRED | HANDED_OFF
+  productScope      String    @default("global")
+  market            String    @default("EG")
+  targetType        String
+  targetRef         String
+  payload           Json      @default("{}")
+  reason            String
+  requiredApprovals Int       @default(1)
+  /// [{ sub, at, note }]
+  approvals         Json      @default("[]")
+  requestedBy       String
+  decidedBy         String?
+  decisionNote      String?
+  appliedBy         String?
+  appliedAt         DateTime?
+  result            Json?
+  failureCode       String?
+  contentHash       String
+  expiresAt         DateTime
+  revision          Int       @default(1)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, domain])
+  @@index([targetType, targetRef])
+  @@index([requestedBy, createdAt])
+}
+
+/// OPS-07 Trust & Safety case across verticals (provider, partner organisation, listing, practitioner, review, patient account). No clinical content.
+model ControlCenterTrustSafetyCase {
+  id               String    @id @default(cuid())
+  productScope     String // marketplace | business
+  market           String    @default("EG")
+  organizationId   String?
+  tenantId         String?
+  vertical         String?
+  subjectType      String
+  subjectRef       String
+  category         String
+  severity         String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status           String    @default("OPEN") // OPEN | INVESTIGATING | ACTION_PROPOSED | ACTIONED | DISMISSED | CLOSED
+  summary          String
+  assigneeSub      String?
+  sourceRef        String?
+  governedActionId String?
+  resolution       String?
+  slaDueAt         DateTime
+  createdBy        String
+  revision         Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  closedAt         DateTime?
+
+  @@index([productScope, market, status])
+  @@index([subjectType, subjectRef])
+}
+
+/// ENT-06 platform incident. Timeline entries are operator notes (PHI heuristics refuse identifiers); no shell, no SQL, no runbook execution.
+model ControlCenterIncident {
+  id             String    @id @default(cuid())
+  title          String
+  severity       String // SEV1 | SEV2 | SEV3 | SEV4
+  status         String    @default("DECLARED") // DECLARED | INVESTIGATING | IDENTIFIED | MITIGATED | RESOLVED | POSTMORTEM | CLOSED
+  productScope   String    @default("global")
+  markets        String[]  @default(["EG"])
+  components     String[]  @default([])
+  commanderSub   String?
+  customerImpact String?
+  /// [{ at, actor, kind, note, from?, to? }]
+  timeline       Json      @default("[]")
+  rootCause      String?
+  postmortemRef  String?
+  /// [{ title, ownerSub, dueAt, done }]
+  followUps      Json      @default("[]")
+  declaredBy     String
+  declaredAt     DateTime  @default(now())
+  mitigatedAt    DateTime?
+  resolvedAt     DateTime?
+  closedAt       DateTime?
+  revision       Int       @default(1)
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, severity])
+}
+
+/// ENT-05 compliance register item: obligation, exception, control test or attestation with owner, due date, evidence references and remediation.
+model ControlCenterComplianceItem {
+  id                String    @id @default(cuid())
+  kind              String // OBLIGATION | EXCEPTION | CONTROL_TEST | ATTESTATION
+  framework         String // PDPL_EG | DATA_RESIDENCY | LICENSING | ACCESS_CONTROL | AUDIT | INTERNAL
+  controlKey        String
+  title             String
+  productScope      String    @default("global")
+  market            String    @default("EG")
+  severity          String    @default("MEDIUM")
+  status            String    @default("OPEN") // OPEN | IN_REMEDIATION | RISK_ACCEPTED | RESOLVED | VERIFIED | CLOSED
+  ownerSub          String?
+  dueAt             DateTime?
+  evidenceRefs      String[]  @default([])
+  /// Deterministic signal key when generated from a live source (dedupe); null for manual items.
+  signalKey         String?   @unique
+  sourceRef         String?
+  riskAcceptedBy    String?
+  riskAcceptedUntil DateTime?
+  resolution        String?
+  resolvedBy        String?
+  verifiedBy        String?
+  createdBy         String
+  revision          Int       @default(1)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([status, framework])
+  @@index([market, status])
+}
+
+/// ENT-07 custom role: a named, least-privilege narrowing of one built-in deny-by-default role (never wider than its base role).
+model ControlCenterCustomRole {
+  id               String   @id @default(cuid())
+  key              String   @unique
+  nameEn           String
+  nameAr           String
+  baseRole         String
+  productScope     String
+  permissions      String[] @default([])
+  status           String   @default("DRAFT") // DRAFT | PENDING_APPROVAL | ACTIVE | RETIRED
+  version          Int      @default(1)
+  governedActionId String?
+  createdBy        String
+  approvedBy       String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+/// ENT-07 time-bound delegation of a role the delegator holds, as a Passport-compatible structured assignment tuple (kx_role_assignments shape).
+model ControlCenterRoleDelegation {
+  id               String    @id @default(cuid())
+  delegatorSub     String
+  delegateSub      String
+  role             String
+  customRoleKey    String?
+  productScope     String
+  countries        String[]  @default(["EG"])
+  verticals        String[]  @default(["*"])
+  organizations    String[]  @default([])
+  tenants          String[]  @default([])
+  reason           String
+  status           String    @default("PENDING_APPROVAL") // PENDING_APPROVAL | ACTIVE | EXPIRED | REVOKED | REJECTED
+  effectiveFrom    DateTime  @default(now())
+  effectiveUntil   DateTime
+  governedActionId String?
+  approvedBy       String?
+  revokedBy        String?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([delegateSub, status])
+  @@index([status, effectiveUntil])
+}
+
+/// ENT-07 access review campaign: item-level certification (keep / revoke) of seats, delegations and JIT grants.
+model ControlCenterAccessReviewCampaign {
+  id           String    @id @default(cuid())
+  title        String
+  productScope String    @default("global")
+  market       String    @default("EG")
+  status       String    @default("OPEN") // OPEN | CLOSED
+  dueAt        DateTime
+  createdBy    String
+  closedBy     String?
+  closedAt     DateTime?
+  summary      Json      @default("{}")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ControlCenterAccessReviewItem {
+  id           String    @id @default(cuid())
+  campaignId   String
+  subjectSub   String
+  grantKind    String // STAFF_ROLE | DELEGATION | JIT
+  grantRef     String
+  role         String
+  scope        Json      @default("{}")
+  decision     String    @default("PENDING") // PENDING | KEEP | REVOKE
+  decidedBy    String?
+  decidedAt    DateTime?
+  note         String?
+  revokeResult String?
+
+  @@index([campaignId, decision])
 }

@@ -397,6 +397,15 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
     await this.audit(actor, 'reliability.appeal_decision', 'AccountSanction', id, { decision: b.decision, reason });
     return { id, status };
   }
+  /** Ops lift of an ACTIVE or APPEALED sanction outside the appeal path (Control Center governed restore; the approval happened upstream). */
+  async liftSanction(actor: string, id: string, reason: unknown) {
+    const why = clean(reason, 500);
+    if (why.length < 5) throw badRequest('REASON_REQUIRED', 'A reason is required');
+    const r = await this.prisma.accountSanction.updateMany({ where: { id, status: { in: ['ACTIVE', 'APPEALED'] } }, data: { status: 'LIFTED', decidedBy: actor, decidedAt: new Date(), appealReason: why } });
+    if (!r.count) throw conflict('SANCTION_NOT_ACTIVE', 'Only an active or appealed sanction can be lifted');
+    await this.audit(actor, 'reliability.sanction_lifted', 'AccountSanction', id, { reason: why });
+    return { id, status: 'LIFTED' };
+  }
   /** What a provider would see for this patient (wording preview for ops). Audited like any view. */
   async preview(actor: string, sub: string) {
     const r = await this.rules();

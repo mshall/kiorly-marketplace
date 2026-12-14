@@ -995,6 +995,39 @@
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
 | GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue` | ENT-08: governed action catalogue (maker-checker for enterprise ops mutations) |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/approve` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/reject` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/registry/overview` | CLOSE-028 OPS-04 registry lifecycle overview (flag-gated) |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/registry/records` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/patient-accounts/lookup` | CLOSE-029 OPS-05 masked patient account lookup (no clinical 360) |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/support/queues` | CLOSE-030 OPS-06 domain queue board with SLA summary |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/unified` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/route` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/escalate` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/marketing/overview` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/compliance/overview` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/compliance/items` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/compliance/sync-signals` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/platform-health` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/incidents` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/incidents` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/incidents/{id}/notes` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit` |  |
+| POST | `/api/v1/admin/internal/control-center/enterprise-ops/access/delegations` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/config` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview` |  |
+| GET | `/api/v1/admin/internal/control-center/enterprise-ops/business/overview` |  |
 
 ## kiorly-pay
 
