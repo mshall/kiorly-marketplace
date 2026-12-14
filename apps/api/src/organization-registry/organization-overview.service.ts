@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { assertDomain } from './identity-access';
 import { load, record } from './identity-store';
 import {
-  countBy, participationState, partnerLookups, subscriptionSection, verificationOf, type MappingRef, type PartnerRef,
+  countBy, facilityLicenceHealth, participationState, partnerLookups, subscriptionSection, verificationOf, type MappingRef, type PartnerRef,
 } from './organization-overview';
 import { OrganizationRegistryService } from './organization-registry.service';
 
@@ -77,7 +77,13 @@ export class OrganizationOverviewService {
         classifications: org.classifications, registrationAuthority: org.registrationAuthority, registrationNumber: org.registrationNumber,
         mergedIntoId: org.mergedIntoId, survivorId, registrations,
       },
-      structure: { branches, facilities, activeUnits: units },
+      structure: {
+        branches,
+        facilities,
+        activeUnits: units,
+        // WS5: facility licence health over existing RegistryFacility rows (no new SoR).
+        facilityHealth: facilityLicenceHealth(facilities),
+      },
       verification: {
         record: verificationOf(org as { status: string; createdBy: string; verifiedBy?: string | null }),
         facilitiesByStatus: countBy(facilities, (f) => f.status),

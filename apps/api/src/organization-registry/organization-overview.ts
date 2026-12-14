@@ -50,3 +50,40 @@ export function subscriptionSection(mappings: readonly MappingRef[]) {
     .map((m) => ({ product: m.product, localId: m.localId }));
   return { state: 'needs_domain_api' as const, owner: 'product', tenants };
 }
+
+/** WS5 facility registry depth: licence expiry buckets from existing RegistryFacility.licenceValidTo (no new SoR). */
+export type FacilityLicenceBucket = 'valid' | 'expiring_30d' | 'expired' | 'missing';
+
+export function facilityLicenceBucket(
+  licenceValidTo: Date | string | null | undefined,
+  now = new Date(),
+  soonMs = 30 * 24 * 60 * 60_000,
+): FacilityLicenceBucket {
+  if (licenceValidTo == null || licenceValidTo === '') return 'missing';
+  const t = licenceValidTo instanceof Date ? licenceValidTo.getTime() : new Date(licenceValidTo).getTime();
+  if (!Number.isFinite(t)) return 'missing';
+  if (t <= now.getTime()) return 'expired';
+  if (t - now.getTime() <= soonMs) return 'expiring_30d';
+  return 'valid';
+}
+
+export function facilityLicenceHealth(
+  facilities: readonly { id: string; status: string; licenceValidTo?: Date | string | null }[],
+  now = new Date(),
+) {
+  const byBucket: Record<FacilityLicenceBucket, number> = {
+    valid: 0,
+    expiring_30d: 0,
+    expired: 0,
+    missing: 0,
+  };
+  for (const f of facilities) {
+    byBucket[facilityLicenceBucket(f.licenceValidTo, now)] += 1;
+  }
+  return {
+    total: facilities.length,
+    byStatus: countBy(facilities, (f) => f.status),
+    licence: byBucket,
+    attention: byBucket.expired + byBucket.expiring_30d + byBucket.missing,
+  };
+}
