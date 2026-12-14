@@ -34,8 +34,10 @@ describe('Control Center CMS publishing (ENT-02)', () => {
   it('runs the publishing workflow and stages EN+AR for the SEO pipeline', async () => {
     // Maker must hold CMS_APPROVE_ROLES so self-approve reaches MAKER_CANNOT_DECIDE
     // (growth_admin can write but not approve → FORBIDDEN_ROLE at the @Roles gate).
+    // Checker must also reach GLOBAL CMS routes: marketplace_super_admin is marketplace-only
+    // and gets 403 FORBIDDEN_WORKSPACE on admin/internal/control-center/cms/* (prefix → global).
     const maker = await tok(['legal'], 'cms_maker');
-    const checker = await tok(['marketplace_super_admin'], 'cms_checker');
+    const checker = await tok(['platform_owner'], 'cms_checker');
 
     const cat = await c.http().get(`${B}/catalogue`).set(maker);
     expect(cat.status).toBe(200);
@@ -68,7 +70,8 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     const self = await c.http().post(`${B}/documents/${id}/approve`).set(maker);
     expect([self.status, self.body.code]).toEqual([403, 'MAKER_CANNOT_DECIDE']);
 
-    expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/approve`).set(checker)).status);
+    const approved = await c.http().post(`${B}/documents/${id}/approve`).set(checker);
+    expect([approved.status, approved.body?.code ?? null]).toEqual([200, null]);
     const pub = await c.http().post(`${B}/documents/${id}/publish`).set(checker);
     expect([200, 201]).toContain(pub.status);
     expect(pub.body.document.status).toBe('PUBLISHED');

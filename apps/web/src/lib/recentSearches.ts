@@ -5,7 +5,14 @@
 import { isEmergencyQuery } from "./emergency";
 const ON = "kx.recent.on", LIST = "kx.recent";
 const listeners = new Set<() => void>();
-const bump = () => listeners.forEach((l) => l());
+/** Stable empty snapshot for useSyncExternalStore (React 19 requires Object.is-stable getSnapshot). */
+const EMPTY_LIST: readonly string[] = Object.freeze([]);
+let cachedRaw: string | null | undefined = undefined;
+let cachedList: readonly string[] = EMPTY_LIST;
+const bump = () => {
+  cachedRaw = undefined; // force re-read after any write
+  listeners.forEach((l) => l());
+};
 const get = (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string | null) => { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch { /* storage unavailable: nothing is remembered */ } };
 
@@ -17,8 +24,27 @@ export function subscribeRecent(onStoreChange: () => void) {
 }
 export const getRecentEnabledSnapshot = () => recentEnabled();
 export function setRecentEnabled(on: boolean) { put(ON, on ? "1" : null); if (!on) put(LIST, null); bump(); }
-export const recentList = (): string[] => { if (!recentEnabled()) return []; try { return (JSON.parse(get(LIST) ?? "[]") as string[]).filter((s) => typeof s === "string").slice(0, 5); } catch { return []; } };
-export const getRecentListSnapshot = () => recentList();
+export const recentList = (): string[] => [...getRecentListSnapshot()];
+/** Cached list snapshot — same reference until the store bumps (required by useSyncExternalStore). */
+export function getRecentListSnapshot(): readonly string[] {
+  if (!recentEnabled()) {
+    cachedRaw = null;
+    cachedList = EMPTY_LIST;
+    return EMPTY_LIST;
+  }
+  const raw = get(LIST) ?? "[]";
+  if (raw === cachedRaw) return cachedList;
+  try {
+    const next = (JSON.parse(raw) as string[]).filter((s) => typeof s === "string").slice(0, 5);
+    cachedRaw = raw;
+    cachedList = next.length === 0 ? EMPTY_LIST : Object.freeze(next);
+    return cachedList;
+  } catch {
+    cachedRaw = raw;
+    cachedList = EMPTY_LIST;
+    return EMPTY_LIST;
+  }
+}
 export function rememberSearch(text: string) {
   const t = text.trim();
   if (!recentEnabled() || t.length < 2 || t.length > 80 || isEmergencyQuery(t)) return;

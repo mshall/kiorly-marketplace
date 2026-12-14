@@ -32,7 +32,8 @@ export function SearchBar({ initialQ = "", autoFocus }: { initialQ?: string; aut
   const specialties = useSpecialties();
   const lang = i18n.language;
   const remember = useSyncExternalStore(subscribeRecent, getRecentEnabledSnapshot, () => false);
-  const recent = useSyncExternalStore(subscribeRecent, getRecentListSnapshot, () => []);
+  // getServerSnapshot must return a stable reference (React 19); getRecentListSnapshot already caches client-side.
+  const recent = useSyncExternalStore(subscribeRecent, getRecentListSnapshot, getRecentListSnapshot);
   // suggestions come from the closed catalogue (specialty and area names), never from other people's searches
   const suggestions = [...(specialties.data ?? []).map((s) => pick(s, "name", lang)), ...AREAS.map((a) => areaLabel(a, lang))];
   return (
