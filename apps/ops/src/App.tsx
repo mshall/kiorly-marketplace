@@ -186,6 +186,7 @@ export function AppRoutes() {
           <Route path="control-center/customer-success/orgs/:orgRef" element={<ControlCenterCustomerSuccessOrgPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
+          <Route path="control-center/content/:surface" element={<ControlCenterContentPage />} />
           <Route path="control-center/health" element={<ControlCenterHealthPage />} />
           <Route path="control-center/compliance" element={<ControlCenterCompliancePage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
