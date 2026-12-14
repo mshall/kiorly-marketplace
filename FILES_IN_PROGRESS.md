@@ -1,7 +1,7 @@
 # WS1 Critical Security — checkpoint (Composer handoff)
 
 **Worktree:** `/Users/shall/Documents/Peraonal/Work/kiorly-mp-ws1-security`  
-**Branch:** `close/ws1-critical-security` (tracks `origin/main`; **no commit / no PR yet**)  
+**Branch:** `close/ws1-critical-security` (pushed; tip includes CLOSE-001..007 — opening PR to main)  
 **Base SHA:** `ca526a30838105ad926ed74ea0960305909ad676`  
 **Stopped:** 2026-12-14 — founder STOP; Composer continues.
 
@@ -17,7 +17,7 @@
 | **CLOSE-006** | **FIXTURE_TESTED** | `control-center-ws1-close-fitness.unit.spec.ts` + existing inventory enforcement. |
 | **CLOSE-007** | **FIXTURE_TESTED** | Masked patient-account card regression in unit spec. |
 
-## CLOSE-001 completed (in tree, uncommitted)
+## CLOSE-001 completed (committed on branch)
 
 - Fail-closed: reject client `maprApproval` / `deploymentEnv` / owner snapshots (`CLIENT_AUTHORITY_REJECTED`).
 - Approval **reference only**; `PassportMaprHttpReader` fetches Passport `GET …/approvals/:id` (forward bearer default; optional service-token mode).
@@ -39,7 +39,7 @@
 - `apps/api/src/imaging/imaging-public.ts` (export tokens)
 - `apps/api/prisma/schema.prisma` + `prisma/migrations/20270926100000_cc_seat_apply_provenance/`
 
-## CLOSE-001 remaining (do next)
+## Delivery remaining (do next)
 
 1. Fix any jest failures in `control-center-seat-assignment-apply.unit.spec.ts` (run was interrupted; `npm ci` for api already succeeded).
 2. Update `apps/api/test/control-center-seat-assignment-apply.int.spec.ts` — stop sending `maprApproval`; inject fake `PASSPORT_MAPR_READER`; dry-run → structured digest → apply; assert no harness attestation.

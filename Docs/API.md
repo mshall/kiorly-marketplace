@@ -904,7 +904,7 @@
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD) |
-| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
+| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | CLOSE-001/002: project structured CC seats under a Passport-**executed** MAPR (`approvalId` reference only; record fetched server-to-server; server-derived env; structured digest; single consumption; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
 | GET | `/api/v1/admin/internal/control-center/seat-assignments` | FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited) |
 | GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
