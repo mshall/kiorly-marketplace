@@ -4,8 +4,9 @@ import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
+import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
-import { allowedMarketsForRoles } from './control-center-p12';
+import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import { assertTicketInScope, ownershipIdsFromAssignments, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
@@ -56,9 +57,19 @@ export class ControlCenterCustomerSuccessService {
     return c;
   }
 
+  /**
+   * SEC-03: markets from assignment-preserving helpers only — never
+   * `allowedMarketsForRoles` (legacy flat-role market derivation / Cartesian risk).
+   * Customer Success is Business-workspace only → product=business.
+   */
   private scopeOf(u: AuthUser): Scope {
-    const own = ownershipIdsFromAssignments(u.assignments ?? []);
-    return { markets: allowedMarketsForRoles(u.roles), organizationIds: own.organizationIds, tenantIds: own.tenantIds };
+    const assignments = u.assignments ?? [];
+    const own = ownershipIdsFromAssignments(assignments);
+    return {
+      markets: allowedMarketsForAssignmentsEnv(assignments, { product: 'business' }),
+      organizationIds: own.organizationIds,
+      tenantIds: own.tenantIds,
+    };
   }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -163,7 +174,8 @@ export class ControlCenterCustomerSuccessService {
     const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: sub, status: 'ACTIVE' }, select: { roles: true } });
     const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub }, select: { roles: true } });
     const roles = staff?.roles ?? contact?.roles ?? [];
-    if (!roles.some((r) => CS_TASK_WRITE_ROLES.includes(r)) || !allowedMarketsForRoles(roles).includes(market)) {
+    const markets = allowedMarketsForAssignmentsEnv(assignmentsFromLegacyRoles(roles), { product: 'business' });
+    if (!roles.some((r) => CS_TASK_WRITE_ROLES.includes(r)) || !markets.includes(market)) {
       throw badRequest(code, 'This person does not hold a Customer Success role for this organisation\'s market', { sub });
     }
   }
