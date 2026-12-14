@@ -32,7 +32,9 @@ describe('Control Center CMS publishing (ENT-02)', () => {
   });
 
   it('runs the publishing workflow and stages EN+AR for the SEO pipeline', async () => {
-    const maker = await tok(['growth_admin'], 'cms_maker');
+    // Maker must hold CMS_APPROVE_ROLES so self-approve reaches MAKER_CANNOT_DECIDE
+    // (growth_admin can write but not approve → FORBIDDEN_ROLE at the @Roles gate).
+    const maker = await tok(['legal'], 'cms_maker');
     const checker = await tok(['marketplace_super_admin'], 'cms_checker');
 
     const cat = await c.http().get(`${B}/catalogue`).set(maker);
