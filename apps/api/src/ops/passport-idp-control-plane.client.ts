@@ -37,13 +37,18 @@ type FetchImpl = typeof fetch;
 
 @Injectable()
 export class PassportIdpControlPlaneClient {
-  private readonly fetchImpl: FetchImpl;
+  /** Nest must not treat fetch as a constructor DI token (design:paramtypes → undefined). */
+  private fetchImpl: FetchImpl = fetch;
   private lifecycleCache = new Map<string, { at: number; configs: PassportIdpConfigRow[] }>();
   private static readonly CACHE_TTL_MS = 30_000;
   private static readonly CACHE_MAX = 32;
 
-  constructor(fetchImpl: FetchImpl = fetch) {
+  constructor() {}
+
+  /** Test seam — keep constructor empty so Nest can construct the provider. */
+  withFetch(fetchImpl: FetchImpl): this {
     this.fetchImpl = fetchImpl;
+    return this;
   }
 
   invalidateLifecycleCache(cacheKey?: string): void {
