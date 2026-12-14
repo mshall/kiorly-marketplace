@@ -1,26 +1,35 @@
 /**
- * Durable Control Center export artifact bodies (FINAL / ENT-04 residual).
+ * Durable Control Center export artifact bodies (ENT-04 / CLOSE-027).
  *
- * Reuses the same object-storage root as vault uploads (`STORAGE_LOCAL_DIR` /
- * `StorageAdapter` local mode) under `control-center/exports/`. Bodies are
- * AES-256-GCM encrypted before write (same `encryptBytes` as KX-10 vault).
+ * Bodies live in shared object storage under `control-center/exports/` behind the platform `ObjectStore` port:
+ * - `local` mode (development): files under STORAGE_LOCAL_DIR, same root as vault uploads.
+ * - `s3` mode (`CONTROL_CENTER_EXPORT_STORAGE=s3`, else `STORAGE_MODE=s3`): the S3-compatible bucket (AWS S3 on kx-test, Huawei OBS
+ *   through the same port), so every API replica reads the same bodies and a restart loses nothing.
  *
- * - No warehouse / search cluster.
- * - No new scheduler or microservice.
- * - `STORAGE_MODE=s3` stays NEEDS_HUMAN (UnconfiguredStorageAdapter); durable
- *   disk backend activates only for local mode so sync helpers stay sync.
- * - Process Map remains an L1 cache; disk is the cross-restart SoT for bodies.
+ * Bodies and metadata are AES-256-GCM encrypted before they reach the store (`encryptBytes`). An actor index
+ * (`by-actor/<sha256(actor)>/<id>`) lets offboarding drop every body of one principal without scanning all metadata.
  *
- * #222 (ENT-03/04) keeps request metadata in Postgres and will rebase onto
- * this storage for artifact bodies after merge.
+ * Fail closed: when the configured store cannot be built or reached, every call throws `ExportStorageUnavailableError`.
+ * There is no in-memory fallback in s3 mode.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
 import { decryptBytes, encryptBytes } from '../common/crypto';
+import { ApiError } from '../common/errors';
+import { createObjectStoreFromEnv, objectStoreModeFromEnv, ObjectStoreUnavailableError, type ObjectStore } from '../platform/platform-public';
 import type { ExportArtifact } from './control-center-export-ttl';
 
 export const CONTROL_CENTER_EXPORT_STORAGE_PREFIX = 'control-center/exports';
+export const CONTROL_CENTER_EXPORT_STORAGE_ENV = 'CONTROL_CENTER_EXPORT_STORAGE';
+export const CONTROL_CENTER_EXPORT_BUCKET_ENV = 'CONTROL_CENTER_EXPORT_S3_BUCKET';
+
+/** 503 for HTTP callers; the reason is configuration/transport detail only (never artifact content). */
+export class ExportStorageUnavailableError extends ApiError {
+  constructor(readonly reason: string) {
+    super(503, 'EXPORT_STORAGE_UNAVAILABLE', 'Durable export storage is unavailable; no export was stored or served', { reason });
+    this.name = 'ExportStorageUnavailableError';
+  }
+}
 
 export type DurableExportMeta = {
   id: string;
@@ -35,58 +44,67 @@ export type DurableExportMeta = {
   markets: string[];
   createdAt: string;
   expiresAt: string;
-  /** Relative key under STORAGE_LOCAL_DIR (object-store shape). */
+  /** Object key of the body (same shape in local and s3 mode). */
   storageKey: string;
 };
 
+const ID_RE = /^cxe_[A-Za-z0-9_-]+$/;
+
 export function exportArtifactStorageKey(id: string): string {
-  // id is cxe_* base64url — safe path segment
-  if (!/^cxe_[A-Za-z0-9_-]+$/.test(id)) throw new Error('invalid export artifact id');
+  if (!ID_RE.test(id)) throw new Error('invalid export artifact id');
   return `${CONTROL_CENTER_EXPORT_STORAGE_PREFIX}/${id}`;
 }
 
-function storageRoot(): string {
-  return resolve(cfg().storageLocalDir);
+const actorHash = (actor: string) => createHash('sha256').update(`cc-export-actor|${actor}`).digest('hex').slice(0, 32);
+const actorIndexPrefix = (actor: string) => `${CONTROL_CENTER_EXPORT_STORAGE_PREFIX}/by-actor/${actorHash(actor)}/`;
+
+export function exportStorageMode(env: NodeJS.ProcessEnv = process.env): 'local' | 's3' {
+  return objectStoreModeFromEnv(env, CONTROL_CENTER_EXPORT_STORAGE_ENV);
 }
 
-function resolveUnderRoot(key: string): string {
-  const root = storageRoot();
-  const p = resolve(root, key);
-  if (!p.startsWith(root + sep) && p !== root) throw new Error('invalid storage key');
-  return p;
+/** Kept for callers that asked whether bodies are durable: always true now (local disk or shared bucket). */
+export function durableExportStorageEnabled(): boolean {
+  return true;
 }
 
-/** True when durable local object storage is available (not the S3 placeholder). */
-export function durableExportStorageEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.STORAGE_MODE ?? 'local') !== 's3';
+let override: ObjectStore | null = null;
+let cached: { sig: string; store: ObjectStore } | null = null;
+
+/** Test seam: route every export body through this store (e.g. the fake S3 shared by two "replicas"). */
+export function setExportObjectStoreForTests(store: ObjectStore | null): void {
+  override = store;
+  cached = null;
 }
 
-function metaPath(id: string): string {
-  return resolveUnderRoot(`${exportArtifactStorageKey(id)}.meta.json`);
-}
-
-function bodyPath(id: string): string {
-  return resolveUnderRoot(`${exportArtifactStorageKey(id)}.body`);
-}
-
-export function writeDurableExportArtifact(art: ExportArtifact): DurableExportMeta {
-  if (!durableExportStorageEnabled()) {
-    return {
-      id: art.id,
-      scope: art.scope,
-      actor: art.actor,
-      filename: art.filename,
-      contentType: art.contentType,
-      rows: art.rows,
-      byteLength: art.byteLength,
-      sizeClass: art.sizeClass,
-      truncated: art.truncated,
-      markets: [...art.markets],
-      createdAt: art.createdAt.toISOString(),
-      expiresAt: art.expiresAt.toISOString(),
-      storageKey: exportArtifactStorageKey(art.id),
-    };
+export function exportObjectStore(env: NodeJS.ProcessEnv = process.env): ObjectStore {
+  if (override) return override;
+  const sig = [exportStorageMode(env), env.OBJECT_STORE_PROVIDER, env[CONTROL_CENTER_EXPORT_BUCKET_ENV], env.OBJECT_STORE_BUCKET, env.S3_UPLOAD_BUCKET,
+    env.OBJECT_STORE_REGION, env.AWS_REGION, env.OBJECT_STORE_ENDPOINT, cfg().storageLocalDir].join('|');
+  if (cached?.sig === sig) return cached.store;
+  try {
+    const store = createObjectStoreFromEnv(env, { modeEnv: CONTROL_CENTER_EXPORT_STORAGE_ENV, bucketEnv: CONTROL_CENTER_EXPORT_BUCKET_ENV, localDir: cfg().storageLocalDir });
+    cached = { sig, store };
+    return store;
+  } catch (e) {
+    throw new ExportStorageUnavailableError(e instanceof ObjectStoreUnavailableError ? e.reason : 'store configuration invalid');
   }
+}
+
+async function guarded<T>(fn: (store: ObjectStore) => Promise<T>): Promise<T> {
+  const store = exportObjectStore();
+  try {
+    return await fn(store);
+  } catch (e) {
+    if (e instanceof ExportStorageUnavailableError) throw e;
+    throw new ExportStorageUnavailableError(e instanceof ObjectStoreUnavailableError ? e.reason : (e as Error).message.slice(0, 120));
+  }
+}
+
+const metaKey = (id: string) => `${exportArtifactStorageKey(id)}.meta.json`;
+const bodyKey = (id: string) => `${exportArtifactStorageKey(id)}.body`;
+
+/** Write body + metadata + actor index. Throws (fail closed) when the store is unavailable; the caller must not hand out a token. */
+export async function writeDurableExportArtifact(art: ExportArtifact): Promise<DurableExportMeta> {
   const storageKey = exportArtifactStorageKey(art.id);
   const meta: DurableExportMeta = {
     id: art.id,
@@ -103,87 +121,89 @@ export function writeDurableExportArtifact(art: ExportArtifact): DurableExportMe
     expiresAt: art.expiresAt.toISOString(),
     storageKey,
   };
-  const mPath = metaPath(art.id);
-  const bPath = bodyPath(art.id);
-  mkdirSync(resolve(mPath, '..'), { recursive: true });
-  writeFileSync(bPath, encryptBytes(Buffer.from(art.body, 'utf8')));
-  writeFileSync(mPath, JSON.stringify(meta), 'utf8');
+  await guarded(async (s) => {
+    await s.put(bodyKey(art.id), encryptBytes(Buffer.from(art.body, 'utf8')));
+    await s.put(metaKey(art.id), encryptBytes(Buffer.from(JSON.stringify(meta), 'utf8')));
+    await s.put(`${actorIndexPrefix(art.actor)}${art.id}`, Buffer.alloc(0));
+  });
   return meta;
 }
 
-export function readDurableExportArtifact(id: string): ExportArtifact | null {
-  if (!durableExportStorageEnabled()) return null;
-  if (!/^cxe_[A-Za-z0-9_-]+$/.test(id)) return null;
-  const mPath = metaPath(id);
-  const bPath = bodyPath(id);
-  if (!existsSync(mPath) || !existsSync(bPath)) return null;
-  let meta: DurableExportMeta;
-  try {
-    meta = JSON.parse(readFileSync(mPath, 'utf8')) as DurableExportMeta;
-  } catch {
-    return null;
-  }
-  if (meta?.id !== id || typeof meta.expiresAt !== 'string') return null;
-  let body: string;
-  try {
-    body = decryptBytes(readFileSync(bPath)).toString('utf8');
-  } catch {
-    return null;
-  }
-  return {
-    id: meta.id,
-    scope: meta.scope,
-    actor: meta.actor,
-    filename: meta.filename,
-    contentType: meta.contentType,
-    body,
-    rows: meta.rows,
-    byteLength: meta.byteLength,
-    sizeClass: meta.sizeClass,
-    truncated: !!meta.truncated,
-    markets: Array.isArray(meta.markets) ? [...meta.markets] : [],
-    createdAt: new Date(meta.createdAt),
-    expiresAt: new Date(meta.expiresAt),
-  };
-}
-
-export function deleteDurableExportArtifact(id: string): boolean {
-  if (!durableExportStorageEnabled()) return false;
-  if (!/^cxe_[A-Za-z0-9_-]+$/.test(id)) return false;
-  let removed = false;
-  for (const p of [metaPath(id), bodyPath(id)]) {
-    if (existsSync(p)) {
-      rmSync(p, { force: true });
-      removed = true;
-    }
-  }
-  return removed;
-}
-
-/** Drop every durable artifact whose meta.actor matches (offboard / seat revoke). */
-export function deleteDurableExportArtifactsForActor(actor: string): number {
-  if (!durableExportStorageEnabled() || !actor) return 0;
-  const dir = resolveUnderRoot(CONTROL_CENTER_EXPORT_STORAGE_PREFIX);
-  if (!existsSync(dir)) return 0;
-  let n = 0;
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith('.meta.json')) continue;
-    const id = name.replace(/\.meta\.json$/, '');
+function decodeMeta(buf: Buffer): DurableExportMeta | null {
+  for (const attempt of [() => decryptBytes(buf).toString('utf8'), () => buf.toString('utf8')]) {
     try {
-      const meta = JSON.parse(readFileSync(join(dir, name), 'utf8')) as DurableExportMeta;
-      if (meta.actor === actor) {
-        if (deleteDurableExportArtifact(id)) n += 1;
-      }
-    } catch {
-      /* ignore corrupt meta */
+      const m = JSON.parse(attempt()) as DurableExportMeta;
+      if (m && typeof m.id === 'string') return m;
+    } catch { /* try the next encoding (pre-CLOSE-027 local meta was plain JSON) */ }
+  }
+  return null;
+}
+
+/** null = no such artifact (missing or unreadable). Store outage throws ExportStorageUnavailableError. */
+export async function readDurableExportArtifact(id: string): Promise<ExportArtifact | null> {
+  if (!ID_RE.test(id)) return null;
+  return guarded(async (s) => {
+    const [m, b] = await Promise.all([s.get(metaKey(id)), s.get(bodyKey(id))]);
+    if (!m || !b) return null;
+    const meta = decodeMeta(m);
+    if (meta?.id !== id || typeof meta.expiresAt !== 'string') return null;
+    let body: string;
+    try { body = decryptBytes(b).toString('utf8'); } catch { return null; }
+    return {
+      id: meta.id,
+      scope: meta.scope,
+      actor: meta.actor,
+      filename: meta.filename,
+      contentType: meta.contentType,
+      body,
+      rows: meta.rows,
+      byteLength: meta.byteLength,
+      sizeClass: meta.sizeClass,
+      truncated: !!meta.truncated,
+      markets: Array.isArray(meta.markets) ? [...meta.markets] : [],
+      createdAt: new Date(meta.createdAt),
+      expiresAt: new Date(meta.expiresAt),
+    };
+  });
+}
+
+/** Cheap existence check used to revalidate an L1 cache hit (another replica may have revoked it). */
+export async function durableExportExists(id: string): Promise<boolean> {
+  if (!ID_RE.test(id)) return false;
+  return guarded((s) => s.exists(bodyKey(id)));
+}
+
+export async function deleteDurableExportArtifact(id: string, actor?: string | null): Promise<boolean> {
+  if (!ID_RE.test(id)) return false;
+  return guarded(async (s) => {
+    const had = await s.exists(bodyKey(id));
+    let owner = actor ?? null;
+    if (!owner) {
+      const m = await s.get(metaKey(id));
+      owner = m ? decodeMeta(m)?.actor ?? null : null;
     }
+    await s.delete(bodyKey(id));
+    await s.delete(metaKey(id));
+    if (owner) await s.delete(`${actorIndexPrefix(owner)}${id}`);
+    return had;
+  });
+}
+
+/** Drop every durable artifact of one actor (offboard / seat revoke), across replicas and restarts. */
+export async function deleteDurableExportArtifactsForActor(actor: string): Promise<number> {
+  if (!actor) return 0;
+  const keys = await guarded((s) => s.list(actorIndexPrefix(actor)));
+  let n = 0;
+  for (const k of keys) {
+    const id = k.slice(k.lastIndexOf('/') + 1);
+    if (await deleteDurableExportArtifact(id, actor)) n += 1;
+    else await guarded((s) => s.delete(k));
   }
   return n;
 }
 
-/** Test helper — wipe durable export prefix under STORAGE_LOCAL_DIR. */
-export function clearDurableExportArtifactsForTests(): void {
-  if (!durableExportStorageEnabled()) return;
-  const dir = resolveUnderRoot(CONTROL_CENTER_EXPORT_STORAGE_PREFIX);
-  if (existsSync(dir)) rmSync(dir, { recursive: true, force: true });
+/** Test helper — wipe the export prefix of the configured store. */
+export async function clearDurableExportArtifactsForTests(): Promise<void> {
+  const keys = await guarded((s) => s.list(`${CONTROL_CENTER_EXPORT_STORAGE_PREFIX}/`));
+  await guarded(async (s) => { for (const k of keys) await s.delete(k); });
 }

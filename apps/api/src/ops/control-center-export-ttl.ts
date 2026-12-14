@@ -5,8 +5,9 @@
  * carries actor/scope/rows/size-class only — never PHI or CSV payload. Prefer extending
  * existing export paths (leads CSV, …) over a new search/warehouse system.
  *
- * Artifact bodies: L1 process Map + durable encrypted object-store prefix
- * (`control-center-export-durable.ts`, same STORAGE_LOCAL_DIR as vault). No warehouse.
+ * Artifact bodies: shared encrypted object store (`control-center-export-durable.ts`: local disk in
+ * development, the S3-compatible bucket when CONTROL_CENTER_EXPORT_STORAGE / STORAGE_MODE = s3) plus a
+ * revalidated L1 process cache. No warehouse.
  *
  * Does not touch jwt-auth.guard.ts. Resource ABAC (#157) stays the authority for who may generate.
  */
@@ -15,6 +16,7 @@ import { growthKey } from '../common/privacy-hash';
 import {
   clearDurableExportArtifactsForTests,
   deleteDurableExportArtifact,
+  durableExportExists,
   deleteDurableExportArtifactsForActor,
   readDurableExportArtifact,
   writeDurableExportArtifact,
@@ -171,33 +173,35 @@ export function verifyExportDownloadToken(token: unknown, now = Date.now()): Exp
 }
 
 /**
- * L1 process-local cache (no warehouse). Durable SoT lives under STORAGE_LOCAL_DIR
- * via control-center-export-durable (shared object-store root with vault uploads).
+ * L1 process-local body cache. Never an authority: every hit is revalidated against the shared object store, so a revoke
+ * on any replica (which deletes the durable body) invalidates this replica's L1 entry on its next read.
  */
 const artifacts = new Map<string, ExportArtifact>();
 
-function dropExpired(id: string, a: ExportArtifact, now: Date): null {
+async function dropExpired(id: string, actor: string): Promise<null> {
   artifacts.delete(id);
-  deleteDurableExportArtifact(id);
-  void a;
-  void now;
+  await deleteDurableExportArtifact(id, actor).catch(() => false);
   return null;
 }
 
-function sweep(now = new Date()): void {
+function sweepL1(now = new Date()): void {
   for (const [id, a] of artifacts) {
-    if (isExportExpired(a.expiresAt, now)) dropExpired(id, a, now);
+    if (isExportExpired(a.expiresAt, now)) artifacts.delete(id);
   }
 }
 
-export function putExportArtifact(
+/**
+ * Store a generated artifact. The durable write happens FIRST and throws `ExportStorageUnavailableError` when the shared store is
+ * unavailable: nothing is cached and no token may be issued (fail closed, no silent memory fallback).
+ */
+export async function putExportArtifact(
   input: Omit<ExportArtifact, 'id' | 'byteLength' | 'sizeClass' | 'createdAt' | 'expiresAt'> & {
     id?: string;
     createdAt?: Date;
     expiresAt?: Date;
   },
-): ExportArtifact {
-  sweep(input.createdAt ?? new Date());
+): Promise<ExportArtifact> {
+  sweepL1(input.createdAt ?? new Date());
   const createdAt = input.createdAt ?? new Date();
   const expiresAt = input.expiresAt ?? exportExpiresAt(createdAt);
   const byteLength = Buffer.byteLength(input.body, 'utf8');
@@ -216,35 +220,40 @@ export function putExportArtifact(
     createdAt,
     expiresAt,
   };
+  await writeDurableExportArtifact(row);
   artifacts.set(row.id, row);
-  writeDurableExportArtifact(row);
   return row;
 }
 
-export function getExportArtifact(id: string, now = new Date()): ExportArtifact | null {
-  sweep(now);
+/** null = missing, expired or revoked (on any replica). Store outage throws `ExportStorageUnavailableError`. */
+export async function getExportArtifact(id: string, now = new Date()): Promise<ExportArtifact | null> {
+  sweepL1(now);
   let a = artifacts.get(id) ?? null;
+  if (a && !(await durableExportExists(id))) {
+    artifacts.delete(id);
+    return null;
+  }
   if (!a) {
-    a = readDurableExportArtifact(id);
+    a = await readDurableExportArtifact(id);
     if (a) artifacts.set(a.id, a);
   }
   if (!a) return null;
-  if (isExportExpired(a.expiresAt, now)) return dropExpired(a.id, a, now);
+  if (isExportExpired(a.expiresAt, now)) return dropExpired(a.id, a.actor);
   return a;
 }
 
 /**
- * Revoke (drop) an artifact body immediately — L1 + durable. Used after assignment
- * revoke / offboard / explicit export revoke so signed tokens cannot re-download.
+ * Revoke (drop) an artifact body immediately — L1 + shared store. Used after assignment revoke / offboard / explicit export revoke so
+ * signed tokens cannot re-download on any replica. Throws when the store is unavailable (the caller keeps the DB row REVOKED regardless).
  */
-export function revokeExportArtifact(id: string): boolean {
+export async function revokeExportArtifact(id: string): Promise<boolean> {
   const hadMem = artifacts.delete(id);
-  const hadDisk = deleteDurableExportArtifact(id);
-  return hadMem || hadDisk;
+  const hadDurable = await deleteDurableExportArtifact(id);
+  return hadMem || hadDurable;
 }
 
 /** Drop every artifact owned by actor (offboard / seat revoke). Returns count removed. */
-export function revokeExportArtifactsForActor(actor: string): number {
+export async function revokeExportArtifactsForActor(actor: string): Promise<number> {
   let mem = 0;
   for (const [id, a] of [...artifacts]) {
     if (a.actor === actor) {
@@ -252,18 +261,18 @@ export function revokeExportArtifactsForActor(actor: string): number {
       mem += 1;
     }
   }
-  // Disk may hold rows this process never cached (multi-instance / restart).
-  const disk = deleteDurableExportArtifactsForActor(actor);
-  return Math.max(mem, disk);
+  // The shared store may hold bodies this process never cached (multi-instance / restart).
+  const durable = await deleteDurableExportArtifactsForActor(actor);
+  return Math.max(mem, durable);
 }
 
-/** Test helper — clears the in-memory registry and durable export prefix. */
-export function clearExportArtifactsForTests(): void {
+/** Test helper — clears the in-memory registry and the durable export prefix. */
+export async function clearExportArtifactsForTests(): Promise<void> {
   artifacts.clear();
-  clearDurableExportArtifactsForTests();
+  await clearDurableExportArtifactsForTests();
 }
 
-/** Test helper — drop L1 only so durable hydration can be asserted. */
+/** Test helper — drop L1 only so durable hydration can be asserted (models a second replica / a restart). */
 export function forgetExportArtifactCacheForTests(): void {
   artifacts.clear();
 }

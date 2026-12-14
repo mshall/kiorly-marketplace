@@ -5298,6 +5298,7 @@ model CmsContentDocument {
   updatedAt          DateTime  @updatedAt
   versions           CmsContentVersion[]
   staging            CmsPublishStaging[]
+  publishRuns        CmsPublishRun[]
 
   @@unique([type, slug, market])
   @@index([status, updatedAt])
@@ -5355,6 +5356,24 @@ model CmsPublishStaging {
   @@index([surface, market, type])
   @@index([documentId, version])
   @@index([expiresAt])
+}
+
+/// Durable CMS publish pipeline runs (CLOSE-024): idempotent per document version, lease for multi-instance workers.
+model CmsPublishRun {
+  id             String             @id // cmsr_<id>
+  documentId     String
+  version        Int
+  idempotencyKey String             @unique
+  status         String             @default("QUEUED") // QUEUED | PUBLISHING | STAGED | CACHE_PURGED | VERIFIED | FAILED
+  leaseHolder    String?
+  leaseUntil     DateTime?
+  lastError      String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  document       CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@index([status, updatedAt])
+  @@index([documentId, version])
 }
 
 /// Customer Success Center tasks and escalations (persisted workflow state). Titles are refused when they look like PHI (same heuristic as support tickets).

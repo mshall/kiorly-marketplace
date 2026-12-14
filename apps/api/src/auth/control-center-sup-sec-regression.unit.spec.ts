@@ -521,7 +521,7 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
 
   // ── Export TTL, audit redaction, clinical deny, lookup / search (merged Wave 1–2) ──────────────────────────────────────────────
 
-  sec('CC-SUP-SEC-022', 'export download token: forged prefix, tampered claims, oversize and expired tokens refused; artifacts expire; audit has no payload', 'ok', () => {
+  sec('CC-SUP-SEC-022', 'export download token: forged prefix, tampered claims, oversize and expired tokens refused; artifacts expire; audit has no payload', 'ok', async () => {
     const now = Date.now();
     const { token } = issueExportDownloadToken({ exportId: 'cxe_syn', scope: 'leads', actor: 'cc_a', expiresAt: new Date(now + 60_000) }, now);
     const ok = verifyExportDownloadToken(token, now);
@@ -536,9 +536,9 @@ describe('CC-SUP-009 supplementary Control Center security regression (FIXTURE_T
     expect(verifyExportDownloadToken(token, now + 61_000)).toEqual({ ok: false, reason: 'EXPIRED' });
 
     const created = new Date(now);
-    const art = putExportArtifact({ scope: 'leads', actor: 'cc_a', filename: 'l.csv', contentType: 'text/csv', body: `ref\n${SYN_PHONE}`, rows: 1, truncated: false, markets: ['EG'], createdAt: created });
-    expect(getExportArtifact(art.id, new Date(now + CONTROL_CENTER_EXPORT_TTL_MS - 1))).not.toBeNull();
-    expect(getExportArtifact(art.id, new Date(now + CONTROL_CENTER_EXPORT_TTL_MS))).toBeNull();
+    const art = await putExportArtifact({ scope: 'leads', actor: 'cc_a', filename: 'l.csv', contentType: 'text/csv', body: `ref\n${SYN_PHONE}`, rows: 1, truncated: false, markets: ['EG'], createdAt: created });
+    expect(await getExportArtifact(art.id, new Date(now + CONTROL_CENTER_EXPORT_TTL_MS - 1))).not.toBeNull();
+    expect(await getExportArtifact(art.id, new Date(now + CONTROL_CENTER_EXPORT_TTL_MS))).toBeNull();
 
     const meta = buildExportAuditMetadata({ exportId: art.id, scope: 'leads', rows: 1, byteLength: art.byteLength, expiresAt: art.expiresAt, outcome: 'GENERATED', markets: ['EG'] });
     expect(JSON.stringify(meta)).not.toContain(SYN_PHONE);
