@@ -120,6 +120,7 @@ export class EnterpriseOpsController {
   @Roles(...OPS)
   @StepUp()
   @Post('support/tickets/:id/route')
+  @ApiOkResponse(OBJ)
   routeTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) {
     return this.ops.routeTicket(u, id, body);
   }
@@ -127,12 +128,14 @@ export class EnterpriseOpsController {
   @Roles(...OPS)
   @StepUp()
   @Post('support/tickets/:id/escalate')
+  @ApiOkResponse(OBJ)
   escalateTicket(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) {
     return this.ops.escalateTicket(u, id, body);
   }
 
   @Roles(...OPS)
   @Post('support/tickets/:id/first-response')
+  @ApiOkResponse(OBJ)
   firstResponse(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.ops.stampFirstResponse(u, id);
   }
@@ -147,6 +150,7 @@ export class EnterpriseOpsController {
   @Roles(...OPS)
   @StepUp()
   @Post('trust-safety/cases')
+  @ApiOkResponse(OBJ)
   trustSafetyCreate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.ops.trustSafetyCreate(u, body);
   }
@@ -160,6 +164,7 @@ export class EnterpriseOpsController {
 
   @Roles(...OPS, 'legal', 'kiorly_legal')
   @Get('compliance/overview')
+  @ApiOkResponse(OBJ)
   complianceOverview(@CurrentUser() u: AuthUser) {
     return this.ops.complianceOverview(u);
   }
@@ -167,6 +172,7 @@ export class EnterpriseOpsController {
   @Roles(...OPS, 'legal', 'kiorly_legal')
   @StepUp()
   @Post('compliance/items')
+  @ApiOkResponse(OBJ)
   complianceCreate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.ops.complianceCreate(u, body);
   }
@@ -174,18 +180,21 @@ export class EnterpriseOpsController {
   @Roles(...OPS, 'legal', 'kiorly_legal')
   @StepUp()
   @Post('compliance/sync-signals')
+  @ApiOkResponse(OBJ)
   complianceSync(@CurrentUser() u: AuthUser) {
     return this.ops.complianceSyncSignals(u);
   }
 
   @Roles(...OPS)
   @Get('platform-health')
+  @ApiOkResponse(OBJ)
   platformHealth(@CurrentUser() u: AuthUser) {
     return this.ops.platformHealth(u);
   }
 
   @Roles(...OPS)
   @Get('incidents')
+  @ApiOkResponse(OBJ)
   incidents(@CurrentUser() u: AuthUser) {
     return this.ops.listIncidents(u);
   }
@@ -193,18 +202,21 @@ export class EnterpriseOpsController {
   @Roles(...OPS)
   @StepUp()
   @Post('incidents')
+  @ApiOkResponse(OBJ)
   createIncident(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.ops.createIncident(u, body);
   }
 
   @Roles(...OPS)
   @Post('incidents/:id/notes')
+  @ApiOkResponse(OBJ)
   incidentNote(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) {
     return this.ops.incidentNote(u, id, body);
   }
 
   @Roles(...ELEVATION)
   @Get('access/custom-roles')
+  @ApiOkResponse(OBJ)
   customRoles(@CurrentUser() u: AuthUser) {
     return this.ops.listCustomRoles(u);
   }
@@ -212,6 +224,7 @@ export class EnterpriseOpsController {
   @Roles(...ELEVATION)
   @StepUp()
   @Post('access/custom-roles')
+  @ApiOkResponse(OBJ)
   createCustomRole(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.ops.createCustomRole(u, body);
   }
@@ -219,6 +232,7 @@ export class EnterpriseOpsController {
   @Roles(...ELEVATION)
   @StepUp()
   @Post('access/custom-roles/:id/submit')
+  @ApiOkResponse(OBJ)
   submitCustomRole(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.ops.submitCustomRole(u, id);
   }
@@ -226,24 +240,28 @@ export class EnterpriseOpsController {
   @Roles(...ELEVATION)
   @StepUp()
   @Post('access/delegations')
+  @ApiOkResponse(OBJ)
   createDelegation(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.ops.createDelegation(u, body);
   }
 
   @Roles(...OPS)
   @Get('config')
+  @ApiOkResponse(OBJ)
   configGovernance(@CurrentUser() u: AuthUser) {
     return this.ops.configGovernance(u);
   }
 
   @Roles(...OPS)
   @Get('marketplace/overview')
+  @ApiOkResponse(OBJ)
   marketplaceOverview(@CurrentUser() u: AuthUser) {
     return this.ops.marketplaceAdminOverview(u);
   }
 
   @Roles(...OPS)
   @Get('business/overview')
+  @ApiOkResponse(OBJ)
   businessOverview(@CurrentUser() u: AuthUser) {
     return this.ops.businessAdminOverview(u);
   }
