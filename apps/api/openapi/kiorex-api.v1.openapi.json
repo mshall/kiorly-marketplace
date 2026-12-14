@@ -34271,6 +34271,180 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/identity-providers": {
+      "get": {
+        "operationId": "IdpProviderOpsController_hub",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/summary": {
+      "get": {
+        "operationId": "IdpProviderOpsController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-05: multi-provider config summary (Passport contract projection; Cognito default)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/capabilities": {
+      "get": {
+        "operationId": "IdpProviderOpsController_capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-05: honest Cognito vs Keycloak capability highlights (no pretended parity)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/lifecycle": {
+      "get": {
+        "operationId": "IdpProviderOpsController_lifecycle",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/audit": {
+      "get": {
+        "operationId": "IdpProviderOpsController_audit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition": {
+      "post": {
+        "operationId": "IdpProviderOpsController_transition",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard-layouts/{dashboardId}": {
       "get": {
         "operationId": "DashboardLayoutController_read",
@@ -56426,168 +56600,6 @@
         "tags": [
           "professional"
         ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers": {
-      "get": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-05 identity providers",
-        "operationId": "idpProviders_identity_providers",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers/summary": {
-      "get": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-05 identity providers",
-        "operationId": "idpProviders_summary",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers/capabilities": {
-      "get": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-05 identity providers",
-        "operationId": "idpProviders_capabilities",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers/lifecycle": {
-      "get": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-05 identity providers",
-        "operationId": "idpProviders_lifecycle",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers/audit": {
-      "get": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-05 identity providers",
-        "operationId": "idpProviders_audit",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition": {
-      "post": {
-        "tags": [
-          "internal back office"
-        ],
-        "summary": "IDP-07 governed lifecycle transition",
-        "operationId": "idpProviders_transition",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
       }
     }
   },
