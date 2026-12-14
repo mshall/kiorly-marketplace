@@ -29,6 +29,20 @@
 - **Effective access explainability (§35):** `GET admin/internal/me` → `effectivePermissions.explanation` attributes each workspace/dashboard/step-up to the granting role(s), and flags when `NX-CC-LEGACY-BROAD-WORKSPACE` is the only reason for cross-workspace access (no Cartesian product narrative).
 - Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`) — classifies every OpenAPI `admin/*` + `identity/*` path, fails on SPA/API `OPS_PATH_WORKSPACE` drift, and writes machine-readable [`Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json`](CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json). Live Nest controller metadata is covered by `apps/api/test/admin-route-classification.int.spec.ts` (GENERATED from `ModulesContainer`, not a hand list).
 
+### SEC-02 administrative operation inventory — BUILT / FIXTURE_TESTED
+
+Final Directive §20 SEC-02: every administrative OpenAPI operation is enriched into an `operations[]` record with repository, domain, controller/handler, method, route, resource, required permission, applicable scope dimensions, authorization / query / mutation enforcement, sensitive-field policy, MFA / approval / audit requirements, emergency-gate binding, and linked tests.
+
+| Piece | Location | Notes |
+|---|---|---|
+| Domain map + enrich | `apps/api/src/ops/admin-operation-inventory.ts` | Required CC domains (providers → IdP mgmt); `assertNoSilentInventoryDrop` / `assertDomainCoverage` fail closed |
+| Generator | `lint-admin-route-classification.mjs` → `sec02-enrich-inventory.ts` | Regenerates inventory schemaVersion 2 + `operations[]` |
+| Scope catalog | `scopeDimensions` in inventory JSON | Mirrors SEC-01 planes; does **not** rebuild ABAC evaluators (SEC-01 PR) |
+| Emergency gates | `control-center-emergency-gates.ts` | Mutation enforcement binds gated routes; ungated high-risk stay documented |
+| Tests | `admin-operation-inventory.unit.spec.ts` | Domain mapping, enrichment fields, committed JSON coverage |
+
+Unmapped admin prefixes still fail closed via `admin-route-classification` (`403 FORBIDDEN_WORKSPACE`). Residual gaps (subscriptions SoR ownership, entitlement product SoR, branch column coverage) are explicit in `sec02.residualGaps` — never silently dropped. Does **not** enable flags or flip `LEGACY_BROAD`.
+
 ## Assignment-scoped authorization (P0 §7.1–7.2) — BUILT / FIXTURE_TESTED
 
 Multiple role assignments are evaluated as **atomic** (role + product + country + vertical [+ org/tenant/resource]) tuples. A request is allowed only when **one** assignment covers every dimension present in the context. Independently scoped seats must **not** form a Cartesian product (e.g. Marketplace Ops×EG×Pharmacy + Business Finance×AE×Clinic must not grant Marketplace Finance EG, Business Ops AE, Marketplace Ops AE, Business Finance EG, Pharmacy in AE, or Clinic in EG).
@@ -128,20 +142,22 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
-| Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI not built (follow-up).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
+| Customer Success Center (CC-ENT-CS) | **API + OPS UI BUILT / FIXTURE_TESTED (OPS-01).** `…/control-center/customer-success/*`, ops `/control-center/customer-success` (+ `/orgs/:orgRef`), business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators with explanations, CS ownership, tasks/escalations, reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
 | Identity Provider Management (IDP-05 / IDP-07) | **BUILT / FIXTURE_TESTED (scaffolding).** Global Workspace › Identity & Access › Identity Providers (`/control-center/identity-providers`). API `admin/internal/control-center/identity-providers/*`. OFF unless `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true`. Thin DTO projection mirrored from Passport `@kiorly/idp-provider` (Account #67) — marketplace does **not** import Account packages. Cognito + Keycloak supported; default `COGNITO_ONLY`; no forced cutover; no cloud credentials/shell. Lifecycle (IDP-07): `DRAFT→…→ACTIVE` / `ROLLBACK_*` with transition validators + maker-checker (no boolean toggle). Permissions `identity.provider.read|configure|validate|migration.*|rollback.*|audit.read` — **marketplace_super_admin / business_super_admin do not auto-get them**. Mutations `@StepUp` + `CONTROL_CENTER_ADMIN_WRITES_ENABLED` emergency gate. Stubs: configuration / migration center / security&health. **Not** IDP-08 engine; **not** live OIDC probe. See [MULTI_PROVIDER_IDENTITY.md](https://github.com/mshall/kiorly-account/blob/cursor/cc-idp-multi-provider-1a69/Docs/MULTI_PROVIDER_IDENTITY.md) (Account). |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
 ## Customer Success Center (CC-ENT-CS)
 
-Evidence: **BUILT + FIXTURE_TESTED** (API). Ops SPA page: **not built** (follow-up). Not DEPLOYED / ENABLED.
+Evidence: **BUILT + FIXTURE_TESTED** (API + ops UI, OPS-01). Not DEPLOYED / ENABLED (flag default OFF).
 
 Kiorly for Business portfolio work surface. It reads the existing systems of record and stores only what Customer Success owns: `CustomerSuccessAccount` (CS owner, CS-recorded renewal / trial-end dates, revision) and `CustomerSuccessTask` (tasks and escalations, status, priority, tier 1–3, reason code, optional Business support ticket link, assignee, due date, revision). Migration `20270924000000_customer_success_center` is additive (two new tables, no existing table touched). No AI, no new DB cluster, no billing SoR: subscription billing stays in each product (`needs_domain_api`).
 
+**Ops UI (OPS-01).** Authenticated Business-workspace pages: `/control-center/customer-success` (portfolio, health rules catalogue, renewals/at-risk, tasks/escalations, reports/CSV) and `/control-center/customer-success/orgs/:orgRef` (org profile, ownership, milestones, subscription summary, support load, tasks). EN + AR. Persists via the CS APIs only. Feature-disabled state is labelled in-page when the env flag is off.
+
 **Switches.** `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` — default **OFF**; only `true` / `1` / `on` enables. Also inherits the Control Center shell kill switch; writes honour `CONTROL_CENTER_ADMIN_WRITES_ENABLED`.
 
-**Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. Scope = caller's authorized markets (`allowedMarketsForRoles`) AND, when Passport sends `kx_role_assignments`, their tenants (orgRef) / organizations (canonical org via `IdentityMapping`). Out of scope ⇒ `404` (audited `customer_success.access_denied`).
+**Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. Scope = caller's authorized markets via **assignment-preserving** `allowedMarketsForAssignmentsEnv(assignments, { product: 'business' })` (SEC-03; never `allowedMarketsForRoles`) AND, when Passport sends `kx_role_assignments`, their tenants (orgRef) / organizations (canonical org via `IdentityMapping`). Out of scope ⇒ `404` (audited `customer_success.access_denied`).
 
 **Indicators** (thresholds are `PROPOSED_DEFAULT`, `CS_THRESHOLDS` in `control-center-customer-success.ts`; see NEEDS_HUMAN). Overall health = worst GREEN/AMBER/RED among applicable indicators; UNKNOWN / NOT_APPLICABLE ignored; no weights or scores.
 
@@ -168,9 +184,22 @@ Kiorly for Business portfolio work surface. It reads the existing systems of rec
 | `kiorly_sales` | yes | no | no | no | no |
 | `marketplace_super_admin`, `support`, `ops_admin`, `finance`, other Marketplace seats | no (`FORBIDDEN_ROLE` / `FORBIDDEN_WORKSPACE`) | | | | |
 
-Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts` (18), `apps/api/test/control-center-customer-success.int.spec.ts` (9: OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV).
+Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts` (18), `apps/api/src/ops/control-center-customer-success-sec03.unit.spec.ts` (SEC-03 markets), `apps/api/test/control-center-customer-success.int.spec.ts` (9: OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV), `apps/ops/src/__tests__/customer-success.test.tsx` (OPS-01 UI: disabled state, portfolio/health, org profile, task create).
 
-Follow-ups: ops SPA page `/control-center/customer-success` (EN + AR; workspace path already classified `business`); real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox.
+Follow-ups: real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox; richer support-history drill-down beyond open/high counts.
+
+## OPS-03 Renewal & Retention (Final Directive §31) — BUILT / FIXTURE_TESTED
+
+Integrates subscription lifecycle into Business CS without inventing billing dates. Reuses FIN-01 billing read contracts. Flag `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED` default **OFF**.
+
+| Piece | Location |
+|---|---|
+| Contracts | `apps/api/src/ops/renewal-retention-contracts.ts` |
+| API | `…/customer-success/renewals/*` (overview, org snapshot, notes, follow-ups, reports/CSV) |
+| Ops UI | `/control-center/renewals` (EN + AR; workspace `business`) |
+| Docs | [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md) |
+
+**Authorities:** CS-recorded renewal/trial dates + lifecycle notes (`CS_RECORDED`); product `renewalAt`, grace, payment failures, cancel/churn/downgrade events, trial conversion, product-approved retention offers → **UNAVAILABLE** (`null` + `reasonCode`). Executive drilldown hook → `/control-center/renewals`. Assignment markets via `allowedMarketsForAssignmentsEnv` (SEC-03).
 
 ## Commercial simulation Wave 2 (BUILT / FIXTURE_TESTED)
 
@@ -225,9 +254,25 @@ Code: `apps/api/src/auth/break-glass.ts` (pure policy) + `break-glass.unit.spec.
 Not covered here (owned elsewhere): scoped JIT (market / workspace / org) and the per-sub cache are in #139's `resolveJitRoles` handoff. Expiry notification (R-09) is BUILT as mock outbox-only (`ControlCenterJitExpired` / T-15m `ControlCenterJitExpiringSoon`) — see [`CONTROL_CENTER_JIT_PAM.md`](CONTROL_CENTER_JIT_PAM.md); periodic JIT review remains open.
 
 **EXTERNAL blockers (not closable by code):**
-- Cognito staff pool: holder MFA enrolment and `passport:apply-cc-holders` on the real pool are **UNVERIFIED** (needs founder AWS credentials; never from an agent host). Until each holder has a signed-in TOTP enrolment (`SIGNED_IN_VERIFIED`), `CONTROL_CENTER_BREAK_GLASS_STEP_UP` stays off.
+- Cognito staff pool: holder MFA enrolment and `passport:apply-cc-holders` on the real pool are **UNVERIFIED** / **BLOCKED_FOUNDER** (needs founder AWS credentials; never from an agent host). Until each holder has a signed-in TOTP enrolment (`SIGNED_IN_VERIFIED`), `CONTROL_CENTER_BREAK_GLASS_STEP_UP` stays off.
 - Alarm wiring: a CloudWatch metric filter + alarm on `CONTROL_CENTER_BREAK_GLASS_USED` is an infra change (OpenTofu, founder apply). Not done.
 - Retiring the legacy `super_admin` alias from day-to-day seats (R-03 / MP-P0-11) needs the founder-reviewed migration; the audit marks alias use with `legacyAlias: true` so it can be measured first.
+
+## SEC-05 — Final privileged MFA / JIT / Break Glass (provider-independent)
+
+Code: `apps/api/src/auth/privileged-access.ts` (+ `break-glass.ts`, JIT PAM, `mfa-claims.ts`, `jwt-auth.guard.ts`). Suite: `privileged-access.unit.spec.ts` (**FIXTURE_TESTED**).
+
+| Concern | Scaffolding | Evidence |
+|---|---|---|
+| Trusted MFA / fresh step-up | `trustedMfaAssurance`, `@StepUp` + opt-in `CONTROL_CENTER_BREAK_GLASS_STEP_UP` | FIXTURE_TESTED (synthetic claims). Live Cognito holder UAT → **BLOCKED_FOUNDER** |
+| Provider switch ≠ MFA bypass | `mfaClaimsForIssuer` / privileged-issuer-only `kiorex:acr` | FIXTURE_TESTED (`mfa-claims.unit.spec.ts` + SEC-05 suite) |
+| Session idle / max-age / revocation / offboard | `privilegedSessionPolicy` + `AuthSessionService.privilegedLiveness`; enforce via `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE=true` (default off); offboard still revokes sessions + JIT | FIXTURE_TESTED synthetic; live enforce → **BLOCKED_FOUNDER** until Cognito UAT |
+| JIT lifecycle + approvals inbox | Unchanged PAM (`ControlCenterJitService`) + inbox (#204); scope via `grantAppliesTo`; use-time `elevatingRolesOf`; obsolete P12 `grantJit` writers stay removed | FIXTURE_TESTED |
+| Break Glass completeness | Checklist: justification, exact scope, fresh MFA, approval, expiration, usage audit, security notification, revocation, post-use review | FIXTURE_TESTED (`breakGlassLifecycleStatus` / `planPostUseReview`) |
+| Security notification | Always: `AuditLog` + structured `CONTROL_CENTER_BREAK_GLASS_USED` / `CONTROL_CENTER_JIT_ELEVATION_USED` log. Record-only outbox builders (`ControlCenterBreakGlassUsed` / `ControlCenterJitElevationUsed` / post-use review) are FIXTURE_TESTED; live emit gated by `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true` (default off so SIMULATED / growth “no outbox” contracts stay clean) | FIXTURE_TESTED; live outbox emit → **BLOCKED_FOUNDER** until founder enables |
+| Standing Platform Owner ≠ unrestricted emergency | `standingOwnerLimits()` — `unrestrictedEmergency: false`, cannot bypass residency/tenant/clinical/contractual | FIXTURE_TESTED |
+
+**Not flipped:** `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`, Gate D / live Pay, `CONTROL_CENTER_BREAK_GLASS_STEP_UP` (default), `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE` (default), `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX` (default).
 
 ## Still separately gated (not flipped by Control Center enablement)
 
@@ -450,6 +495,7 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 | Unauthorized search/export | `CC-SEC-S*` | `/control-center/search` + finance paths stay Global-gated |
 | JIT self-grant / self-approval / legacy broad scrub | `CC-SEC-J*` | `SELF_JIT`, second-person approval, no clinical/`platform_owner` mint; legacy `ops_admin`/`finance`/`support`/`growth_admin` → `ROLE_INVALID` (R-01×R-09) |
 | Missing MFA | `CC-SEC-M1` | Fresh step-up requires MFA acr/amr + recent `auth_time` |
+| Privileged MFA / standing owner / provider switch (SEC-05) | `CC-SEC-P1` / `CC-SEC-P2` | Standing owner ≠ unrestricted emergency; step-up flag default BLOCKED_FOUNDER; `kiorex:*` on non-privileged issuer cannot mint step-up (`privileged-access.unit.spec.ts`) |
 | Legacy broad kill | `CC-SEC-L1` | `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` |
 | Emergency gates at mutation boundaries | `CC-SUP-SEC-021`..`030` | elevation / financialMutations / adminWrites refuse the [gated routes](#gated-routes-built--fixture_tested-real-http-cases-local_e2e_tested) with `403 FEATURE_DISABLED`; end-exposure actions + commercial-simulate stay up; Scenario J booking unaffected; inventory pinned to live controllers (`control-center-emergency-gates.unit.spec.ts`, `test/control-center-emergency-gates.int.spec.ts`) |
 
@@ -484,18 +530,27 @@ Authoritative cross-vertical Business SaaS **read contracts** — see [`BILLING_
 
 **Vertical SoT vs Marketplace read:** Clinic + Nursing = real product SoT, Marketplace **UNAVAILABLE**; Pharmacy + Lab = real SoT, Marketplace **estimated aggregate only**; Dental + Radiology = SaaS SoT **not discovered**, **UNAVAILABLE**.
 
-## Executive dashboard (Wave 2/3 Workstream F + Workstream B billing projections — BUILT / FIXTURE_TESTED)
+## Executive Intelligence Center (FIN-02 — BUILT / FIXTURE_TESTED)
 
-Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`. Distinguishes **contracted_estimated** vs **recognized** vs **cash** SaaS money (`revenueKind` on metrics).
+Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`. Distinguishes **contracted_estimated** vs **recognized** vs **cash** SaaS money (`revenueKind` on metrics). Every KPI in the catalog carries formula, SoT, currency, period, TZ (`Africa/Cairo`), freshness, scope, and limitations.
 
 | Surface | Detail |
 |---|---|
-| API | `GET /api/v1/admin/internal/control-center/executive?period=7d\|30d\|90d\|mtd&product=marketplace\|business\|all&market=EG` — GLOBAL workspace; product/country from **`AuthUser.assignments`** (R-06 tuples via `allowedMarketsForAssignmentsEnv`) when present, else flat `allowedMarketsForRoles`. Client headers never expand authority |
+| API | `GET /api/v1/admin/internal/control-center/executive?period=7d\|30d\|90d\|mtd&product=marketplace\|business\|all&market=EG` — GLOBAL workspace; product/country from **`AuthUser.assignments`** (R-06 tuples via `allowedMarketsForAssignmentsEnv`) when present, else flat `allowedMarketsForRoles`. Client headers never expand authority. Response includes `definitions[]`, `intelligence`, optional `trends` / `comparisons` |
 | CSV | `GET …/executive/export.csv` — same filters/scopes; formula-injection guarded; audited `internal.executive_dashboard_exported` |
-| Ops | `/executive` — KPI cards, period / product / country filters, CSV export, drill-down hooks (EN+AR) |
-| Pure rules | `executive-dashboard.ts` + `executive-billing-projection.ts` (+ unit specs) |
+| Ops | `/executive` — KPI cards, period / product / country filters, CSV export, definitions table, period trends when intelligence ON, drill-down hooks (EN+AR) |
+| Pure rules | `executive-dashboard.ts` + `executive-billing-projection.ts` + `executive-intelligence.ts` (+ unit specs) |
 | Service | `executive-dashboard.service.ts` — isolated Prisma + ProductPlansClient; failing source → unavailable, never zero |
-| Kill-switch | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` **defaults OFF (safe)**. When OFF, contracted MRR/ARR stay `BILLING_PROJECTION_DISABLED`. Cash SaaS + marketplace ledgers still measure. Does **not** flip Gate D / Cognito / `LEGACY_BROAD` |
+| Kill-switch (billing) | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` **defaults OFF (safe)**. When OFF, contracted MRR/ARR stay `BILLING_PROJECTION_DISABLED`. Cash SaaS + marketplace ledgers still measure. Does **not** flip Gate D / Cognito / `LEGACY_BROAD` |
+| Kill-switch (intelligence) | `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` **defaults OFF (safe)**. When OFF: core aggregates + UNAVAILABLE stubs + definition catalog still return; chargebacks / pharmacy orders / active·returning patients / onboarding rates / support SLA / integration backlog / incidents / period trends stay gated. Does **not** flip Gate D |
+
+### FIN-02 evidence matrix (catalog)
+
+**BUILT (measured or estimated when flag allows):** `marketplace.gmvMinor`, `marketplace.grossCommissionMinor`, `marketplace.commissionNetMinor`, `marketplace.ledgerFeesNetMinor`, `marketplace.refundsSettledMinor`, `marketplace.chargebacksOpenedMinor` / `Lost` (intel ON), `marketplace.settlementLiabilityPayableMinor`, `subscription.mrrMinor`/`arrMinor` (billing projection ON → estimated), `subscription.cashSaasMinor`, `business.commissionClaimsMinor`, `patients` / `patients.active` / `returning` (intel ON), `providers` / `providers.verified` (intel ON), `orgs.partnerLive` / `identityActive` / onboarding conversion·acceptance (intel ON), `bookings.*`, `orders.pharmacy.*` (intel ON), `support.*` / `ops.integrationHealthDead` / `ops.backlogOpen` / `ops.incidentsOpen` (intel ON), `ops.outboxDead` / `ops.flagRequestsPending`.
+
+**UNAVAILABLE (null + reason — never zero):** `subscription.mrrRecognizedMinor`, `subscription.activePaidCount` / `trialCount` / `trialConversionPct`, expansion·contraction·churned MRR, `nrrPct` / `grrPct`, `financial.arpcMinor`, `financial.marginPct`, `orgs.paying`, `orgs.standaloneVsConnected`, `customer.retentionPct`, `customer.cacMinor`, `customer.ltvMinor`, `ops.complianceExceptions`.
+
+FIN-01 billing-read contracts (`Docs/BILLING_READ_CONTRACTS.md`, PR #215) remain the cross-vertical subscription projection contract — this surface reuses revenue-kind vocabulary and does **not** duplicate per-org billing rows.
 
 ### Revenue kinds (do not blend)
 
@@ -611,6 +666,7 @@ Audit action: `internal.patient_account_lookup`.
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
 - Clinic recognized SaaS MRR/ARR partner read API (signed marketplace route) — see NEEDS_HUMAN CC-EXEC-BILLING-1; until then `subscription.mrrRecognizedMinor` stays unavailable.
 - Founder enable `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` on kx-test after reviewing Pharmacy/Lab estimated contracted figures.
+- Founder enable `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED=true` on kx-test after reviewing chargeback / pharmacy fulfillment / support SLA / trend figures (FIN-02).
 - OpenAPI + admin route inventory include `executive` and `executive/export.csv` (regenerated with this change).
 - Dedicated patient-account suspend/restore domain API (today: `needs_domain_api`).
 - Business-scoped patient account admin for `kiorly_support` / Business workspace (`needs_product_api`).

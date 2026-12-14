@@ -122,7 +122,18 @@ const CS_WORK: readonly AllowRoute[] = [
   g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'), g('admin/internal/control-center/customer-success/tasks'),
   p('admin/internal/control-center/customer-success/tasks'), patch('admin/internal/control-center/customer-success/tasks/:id'),
 ];
-const CS_READ: readonly AllowRoute[] = CS_WORK.filter((r) => r.m === 'GET');
+/** OPS-03 Renewal & Retention (under CS; flag CONTROL_CENTER_RENEWAL_RETENTION_ENABLED). */
+const CS_RENEWALS: readonly AllowRoute[] = [
+  g('admin/internal/control-center/customer-success/renewals/overview'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  p('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  patch('admin/internal/control-center/customer-success/renewals/notes/:id'),
+  p('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/follow-ups'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv'),
+];
+const CS_READ: readonly AllowRoute[] = [...CS_WORK.filter((r) => r.m === 'GET'), ...CS_RENEWALS.filter((r) => r.m === 'GET')];
 /** Marketplace-only patient account admin — not on kiorly_support / Business LOOKUP (needs_product_api for Business). */
 const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT];
 const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify'), ...CC_AUDIT];
@@ -192,7 +203,7 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy'), ...CC_REPORTING_WRITE, ...CC_BILLING_READ] },
   { role: 'kiorly_legal', brand: 'kiorly', productScope: 'business', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS, ...CC_REPORTING_WRITE] },
   { role: 'kiorly_hr', brand: 'kiorly', productScope: 'business', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP, ...CS_WORK] },
+  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP, ...CS_WORK, ...CS_RENEWALS.filter((r) => r.m === 'GET' || r.path.includes('/follow-ups'))] },
 ];
 // Marketplace support reaches the masked lookup through @Roles on the route (support is not scoped).
 

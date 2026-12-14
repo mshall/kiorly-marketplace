@@ -43,7 +43,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/reconciliation", "global"], ["/revenue-assurance", "global"], ["/support-lookup", "global"], ["/home", "global"],
   ["/executive", "global"], ["/queues", "global"], ["/control-center/migration", "global"],
   ["/control-center/approvals", "global"], ["/control-center/search", "global"], ["/control-center/permissions", "global"],
-  ["/control-center/support", "global"], ["/control-center/patient-accounts", "marketplace"], ["/control-center/customer-success", "business"],   ["/control-center/jit", "global"], ["/control-center/content", "global"], ["/control-center/health", "global"],
+  ["/control-center/support", "global"], ["/control-center/patient-accounts", "marketplace"], ["/control-center/customer-success", "business"], ["/control-center/renewals", "business"], ["/control-center/jit", "global"], ["/control-center/content", "global"], ["/control-center/health", "global"],
   ["/control-center/compliance", "global"], ["/control-center/commercial", "global"],
   ["/control-center/audit", "global"],
   ["/control-center/reporting", "global"],

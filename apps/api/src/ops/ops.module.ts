@@ -12,6 +12,8 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
+import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
+import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
@@ -29,12 +31,26 @@ import { BillingReadService } from './billing-read.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
-  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, IdpProviderOpsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController, ControlCenterReportingController, BillingReadController],
+  controllers: [
+    OpsController,
+    AuditIntegrityController,
+    InternalDashboardsController,
+    ControlCenterCustomerSuccessController,
+    IdpProviderOpsController,
+    ControlCenterRenewalRetentionController,
+    DashboardLayoutController,
+    PatientDashboardLayoutController,
+    OpsQueueBoardController,
+    ExecutiveDashboardController,
+    ControlCenterReportingController,
+    BillingReadController,
+  ],
   providers: [
     AuditIntegrityService,
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     IdpProviderOpsService,
+    ControlCenterRenewalRetentionService,
     ControlCenterP12Service,
     ControlCenterPatientAdminService,
     ControlCenterJitService,
@@ -45,6 +61,15 @@ import { BillingReadService } from './billing-read.service';
     BillingReadService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
-  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterPatientAdminService, ControlCenterJitService, ControlCenterClinicalDenyService, ControlCenterReportingService, BillingReadService],
+  exports: [
+    AuditIntegrityService,
+    ControlCenterP12Service,
+    ControlCenterPatientAdminService,
+    ControlCenterJitService,
+    ControlCenterClinicalDenyService,
+    ControlCenterReportingService,
+    BillingReadService,
+    ControlCenterRenewalRetentionService,
+  ],
 })
 export class OpsModule {}

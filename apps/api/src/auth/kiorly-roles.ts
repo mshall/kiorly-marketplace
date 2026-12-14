@@ -84,6 +84,15 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'PATCH', path: 'admin/internal/control-center/customer-success/tasks/:id', level: 'ops' }, g('admin/internal/control-center/customer-success/reports/:kind'),
   { m: 'PUT', path: 'admin/internal/control-center/customer-success/orgs/:orgRef/account', level: 'admin', note: 'CS owner and CS-recorded renewal / trial dates' },
   g('admin/internal/control-center/customer-success/reports/:kind/export.csv', 'admin'),
+  // OPS-03 Renewal & Retention (CS_RECORDED notes vs billing UNAVAILABLE; flag OFF by default)
+  g('admin/internal/control-center/customer-success/renewals/overview'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  { m: 'POST', path: 'admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes', level: 'admin', note: 'CS-recorded lifecycle notes' },
+  { m: 'PATCH', path: 'admin/internal/control-center/customer-success/renewals/notes/:id', level: 'admin' },
+  { m: 'POST', path: 'admin/internal/control-center/customer-success/renewals/orgs/:orgRef/follow-ups', level: 'ops', note: 'authorized CS follow-up task' },
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv', 'admin'),
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

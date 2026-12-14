@@ -297,6 +297,8 @@ export function executiveDrilldownHooks(): ExecDrilldownHook[] {
     { key: 'fees', href: '/fees', labelEn: 'Fee statements', labelAr: 'كشوف الرسوم', product: 'business' },
     { key: 'reconciliation', href: '/reconciliation', labelEn: 'Reconciliation', labelAr: 'المطابقة', product: 'shared' },
     { key: 'payOps', href: '/pay-ops', labelEn: 'Pay ops', labelAr: 'عمليات الدفع', product: 'shared' },
+    // OPS-03: renewals / retention outcomes → executive unavailable churn/expansion/trial hooks
+    { key: 'renewals', href: '/control-center/renewals', labelEn: 'Renewals & retention', labelAr: 'التجديد والاحتفاظ', product: 'business' },
   ];
 }
 

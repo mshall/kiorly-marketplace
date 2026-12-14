@@ -77,11 +77,14 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/support", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
   // Marketplace patient-account admin only — Business kiorly_support excluded (needs_product_api)
   ["/control-center/patient-accounts", [...SUPERS.filter((r) => r !== "business_super_admin"), "support", "ops_admin"]],
+  // OPS-01 Customer Success Center (Business) — mirrors CS_READ_ROLES
+  ["/control-center/customer-success", [...SUPERS.filter((r) => r !== "marketplace_super_admin"), "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/jit", SUPERS],
   ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
   ["/control-center/health", [...SUPERS, "ops_admin"]],
   ["/control-center/compliance", [...SUPERS, "ops_admin", "legal", "hr", "kiorly_legal", "kiorly_hr"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
+  ["/control-center/renewals", [...SUPERS, "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],
   ["/control-center/reporting", ALL],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],

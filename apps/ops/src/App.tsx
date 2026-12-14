@@ -62,11 +62,14 @@ const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdm
 const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
 const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenterSupportTicketsPage"));
 const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
+const ControlCenterCustomerSuccessPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessPage"));
+const ControlCenterCustomerSuccessOrgPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessOrgPage"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
 const ControlCenterHealthPage = lazy(() => import("@/pages/ControlCenterHealthPage"));
 const ControlCenterCompliancePage = lazy(() => import("@/pages/ControlCenterCompliancePage"));
 const ControlCenterCommercialPage = lazy(() => import("@/pages/ControlCenterCommercialPage"));
+const ControlCenterRenewalsPage = lazy(() => import("@/pages/ControlCenterRenewalsPage"));
 const ControlCenterAuditPage = lazy(() => import("@/pages/ControlCenterAuditPage"));
 const ControlCenterReportingPage = lazy(() => import("@/pages/ControlCenterReportingPage"));
 const ReviewsPage = lazy(() => import("@/pages/ReviewsPage")); // contracts 1.64.0: patient feedback engine
@@ -178,11 +181,14 @@ export function AppRoutes() {
           <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
           <Route path="control-center/support" element={<ControlCenterSupportTicketsPage />} />
           <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
+          <Route path="control-center/customer-success" element={<ControlCenterCustomerSuccessPage />} />
+          <Route path="control-center/customer-success/orgs/:orgRef" element={<ControlCenterCustomerSuccessOrgPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
           <Route path="control-center/health" element={<ControlCenterHealthPage />} />
           <Route path="control-center/compliance" element={<ControlCenterCompliancePage />} />
           <Route path="control-center/commercial" element={<ControlCenterCommercialPage />} />
+          <Route path="control-center/renewals" element={<ControlCenterRenewalsPage />} />
           <Route path="control-center/audit" element={<ControlCenterAuditPage />} />
           <Route path="control-center/reporting" element={<ControlCenterReportingPage />} />
           <Route path="control-center/identity-providers" element={<IdentityProvidersPage />} />
