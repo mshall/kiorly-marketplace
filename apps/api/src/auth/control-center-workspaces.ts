@@ -159,6 +159,9 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/control-center/renewals', 'business'],
   ['/control-center/customer-success/adoption', 'business'],
   ['/control-center/jit', 'global'],
+  // CMS-01..03 independently governed content workspaces (longest-prefix wins)
+  ['/control-center/content/marketplace', 'marketplace'],
+  ['/control-center/content/business', 'business'],
   ['/control-center/content', 'global'],
   ['/control-center/health', 'global'],
   ['/control-center/compliance', 'global'],

@@ -154,7 +154,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` + growth landing pages + growth SEO (no second CMS) |
-| CMS publishing depth (ENT-02) | **API BUILT / FIXTURE_TESTED; flag OFF.** Extends the content hub with Draft→Validate→Preview→Review→Approve→Schedule→Publish→Verify→Rollback for approved types (marketplace/business/vertical/country pages, banners, FAQs, help, announcements, legal, SEO; EN+AR). Constrained templates + HTML allow-list (no scripts/tracking). Publish writes `CmsPublishStaging` for the SEO/static pipeline. OFF unless `CONTROL_CENTER_CMS_PUBLISH_ENABLED=true`. See [CMS publishing (ENT-02)](#cms-publishing-ent-02) |
+| CMS publishing depth (ENT-02) + Enterprise CMS (CMS-01..11) | **API + OPS UI BUILT / FIXTURE_TESTED; flag OFF.** Extends the content hub with Draft→…→Publish→Rollback; workspace-scoped hubs (Marketplace / Business Content Management + Global Content Governance); surface ABAC (CMS-10); ops-summary real counts; constrained page-builder blocks + media MIME validation. Publish writes `CmsPublishStaging`. OFF unless `CONTROL_CENTER_CMS_PUBLISH_ENABLED=true`. AT06–AT08 hosted/CDN remain **UNVERIFIED**. See [CMS publishing (ENT-02)](#cms-publishing-ent-02) |
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
@@ -167,7 +167,7 @@ Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticke
 
 ## CMS publishing (ENT-02)
 
-Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration). Ops hub panel on `/control-center/content`. Not ENABLED (flag OFF). Test-env HTML render verification remains open.
+Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration + ops UI). Ops hubs: `/control-center/content` (Global governance), `/control-center/content/marketplace`, `/control-center/content/business`. Not ENABLED (flag OFF). Hosted CDN HTML render (CMS-AT06–AT08) remains **UNVERIFIED**.
 
 Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline.
 
@@ -177,13 +177,18 @@ Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kior
 | Service / controller | `control-center-cms-publish.service.ts` / `.controller.ts` |
 | Models | `CmsContentDocument`, `CmsContentVersion`, `CmsPublishStaging` (migration `20270925000000_cms_publish_workflow`) |
 | Flag | `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (default OFF; `403 FEATURE_DISABLED`) |
-| Ops | `/control-center/content` publish panel (EN+AR) |
+| Ops | workspace hubs + ops-summary counts (EN+AR) |
+| Route class | **SHARED** shell (`admin/internal/control-center/cms`); surface ABAC in service |
 
 **Workflow states:** `DRAFT` → `VALIDATED` → `PREVIEWED` → `IN_REVIEW` → `APPROVED` → `SCHEDULED` → `PUBLISHED` → `VERIFIED` (+ `REJECTED` / `WITHDRAWN` / `SUPERSEDED`). Maker-checker on approve/reject/publish/verify/rollback. Rollback creates a **new** draft version from an older payload (history preserved).
 
-**Content types:** `MARKETPLACE_PAGE`, `BUSINESS_PAGE`, `VERTICAL_PAGE`, `COUNTRY_PAGE`, `BANNER`, `FAQ`, `HELP`, `ANNOUNCEMENT`, `LEGAL`, `SEO` — constrained template fields only; HTML allow-list strips scripts, event handlers, tracking hosts, and non-allowlisted tags.
+**Surfaces / workspaces (CMS-01..03, CMS-10):** `marketplace` → Marketplace Content Management; `business` → Business Content Management; `shared` → Global Content Governance (legal / break-glass write — product supers are **not** unrestricted). Marketplace editors cannot mutate Business content and vice versa (`403 FORBIDDEN_SURFACE`).
 
-**Routes** (`admin/internal/control-center/cms`): `GET catalogue`, `GET|POST documents`, `PATCH documents/:id`, `POST …/validate|preview|submit|approve|reject|schedule|publish|verify|withdraw|rollback`, `GET …/history|compare`, `GET staging`.
+**Content types:** `MARKETPLACE_PAGE`, `BUSINESS_PAGE`, `VERTICAL_PAGE`, `COUNTRY_PAGE`, `BANNER`, `FAQ`, `HELP`, `ANNOUNCEMENT`, `LEGAL`, `SEO` — constrained template fields only; HTML allow-list strips scripts, event handlers, tracking hosts, and non-allowlisted tags. Page-builder blocks are constrained (`hero|richText|cta|faqList|image|seo`). Media validate refuses clinical attachments as public assets.
+
+**Routes** (`admin/internal/control-center/cms`): `GET catalogue`, `GET ops-summary`, `POST media/validate`, `POST blocks/validate`, `GET|POST documents`, `PATCH documents/:id`, `POST …/validate|preview|submit|approve|reject|schedule|publish|verify|withdraw|rollback`, `GET …/history|compare`, `GET staging`.
+
+**Acceptance:** CMS-AT01/02/03/04/10 covered by unit + integration fixtures. CMS-AT06–AT08 (hosted/CDN/public render) remain open — do not claim PASS.
 
 Follow-ups: wire public-site / CDN render from `CmsPublishStaging` on kx-test; founder enablement of the flag; richer ops document editor UI.
 

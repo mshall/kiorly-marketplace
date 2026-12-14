@@ -44,4 +44,31 @@ describe("Control Center R-19 ops hubs", () => {
     expect(screen.getByTestId("cc-cms-publish-panel")).toBeInTheDocument();
     expect(await screen.findByTestId("cc-cms-publish-flag-off")).toBeInTheDocument();
   });
+
+  it("content ops summary shows real pipeline counts when CMS flag is on", async () => {
+    server.use(
+      http.get("/api/v1/admin/internal/control-center/cms/catalogue", () =>
+        HttpResponse.json({
+          enabled: true,
+          pipeline: ["DRAFT", "VALIDATED", "PREVIEWED", "IN_REVIEW", "APPROVED", "SCHEDULED", "PUBLISHED", "VERIFIED"],
+          contentTypes: [{ type: "MARKETPLACE_PAGE", templateFields: ["title"] }],
+        }),
+      ),
+      http.get("/api/v1/admin/internal/control-center/cms/ops-summary", () =>
+        HttpResponse.json({
+          contract: "kiorly.cms-ops-summary.v1",
+          documents: 2,
+          stagingLive: 1,
+          surfaces: ["marketplace"],
+          byStatus: { DRAFT: 1, PUBLISHED: 1 },
+          note: "Counts from CmsContentDocument / CmsPublishStaging only — no fabricated traffic.",
+        }),
+      ),
+    );
+    renderOps(<ControlCenterContentPage />);
+    expect(await screen.findByTestId("cc-cms-ops-summary")).toBeInTheDocument();
+    expect(screen.getByTestId("cc-cms-ops-documents")).toHaveTextContent("2");
+    expect(screen.getByTestId("cc-cms-ops-staging")).toHaveTextContent("1");
+    expect(screen.getByTestId("cc-cms-ops-note")).toHaveTextContent(/no fabricated traffic/i);
+  });
 });

@@ -981,7 +981,10 @@
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}` | OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv` | OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/catalogue` | CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS) |
-| GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters) |
+| GET | `/api/v1/admin/internal/control-center/cms/ops-summary` | Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic) |
+| POST | `/api/v1/admin/internal/control-center/cms/media/validate` | Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets) |
+| POST | `/api/v1/admin/internal/control-center/cms/blocks/validate` | Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML) |
+| GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters; surface ABAC applied) |
 | POST | `/api/v1/admin/internal/control-center/cms/documents` | Create a CMS document draft (constrained template; EN+AR locales; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}` | CMS document detail with version history and publish staging rows |
 | PATCH | `/api/v1/admin/internal/control-center/cms/documents/{id}` | Edit draft/rejected payload in place (preserves prior published versions) |

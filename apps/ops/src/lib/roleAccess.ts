@@ -80,7 +80,9 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   // OPS-01 Customer Success Center (Business) — mirrors CS_READ_ROLES
   ["/control-center/customer-success", [...SUPERS.filter((r) => r !== "marketplace_super_admin"), "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/jit", SUPERS],
-  ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
+  ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing", "legal", "kiorly_legal", "growth_admin"]],
+  ["/control-center/content/marketplace", [...SUPERS.filter((r) => r !== "business_super_admin"), "ops_admin", "marketing", "growth_admin", "legal"]],
+  ["/control-center/content/business", [...SUPERS.filter((r) => r !== "marketplace_super_admin"), "kiorly_marketing", "kiorly_legal"]],
   ["/control-center/health", [...SUPERS, "ops_admin"]],
   ["/control-center/compliance", [...SUPERS, "ops_admin", "legal", "hr", "kiorly_legal", "kiorly_hr"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],

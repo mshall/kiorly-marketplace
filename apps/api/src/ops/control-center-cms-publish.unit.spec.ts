@@ -1,6 +1,7 @@
 import {
-  canTransition, cmsCapabilities, cmsPublishDenial, cmsPublishEnabled, comparePayloads, CMS_PIPELINE,
-  CMS_PUBLISH_ENABLE_ENV, defaultSurfaceFor, sanitizeConstrainedHtml, validateCmsPayload,
+  canTransition, cmsCanAccessSurface, cmsCapabilities, cmsPublishDenial, cmsPublishEnabled, comparePayloads,
+  CMS_PIPELINE, CMS_PUBLISH_ENABLE_ENV, defaultSurfaceFor, sanitizeConstrainedHtml, validateCmsMediaMeta,
+  validateCmsPayload, validatePageBlocks, workspaceForCmsSurface,
 } from './control-center-cms-publish';
 
 describe('ENT-02 CMS publish pure rules', () => {
@@ -80,5 +81,76 @@ describe('ENT-02 CMS publish pure rules', () => {
     expect(cmsCapabilities(['legal'])).toEqual({ read: true, write: true, approve: true });
     expect(cmsCapabilities(['marketplace_super_admin']).approve).toBe(true);
     expect(cmsCapabilities(['support'])).toEqual({ read: false, write: false, approve: false });
+  });
+});
+
+describe('CMS-AT01 workspace surfaces map to Control Center workspaces', () => {
+  it('maps marketplace / business / shared → marketplace / business / global', () => {
+    expect(workspaceForCmsSurface('marketplace')).toBe('marketplace');
+    expect(workspaceForCmsSurface('business')).toBe('business');
+    expect(workspaceForCmsSurface('shared')).toBe('global');
+  });
+});
+
+describe('CMS-AT02 / CMS-AT10 product-specific surface ABAC', () => {
+  it('marketplace editor can write marketplace and cannot write business', () => {
+    expect(cmsCanAccessSurface(['marketing'], 'marketplace', 'write')).toBe(true);
+    expect(cmsCanAccessSurface(['marketing'], 'business', 'write')).toBe(false);
+    expect(cmsCanAccessSurface(['marketplace_super_admin'], 'business', 'write')).toBe(false);
+    expect(cmsCanAccessSurface(['marketplace_super_admin'], 'marketplace', 'approve')).toBe(true);
+  });
+
+  it('business editor can write business and cannot write marketplace', () => {
+    expect(cmsCanAccessSurface(['kiorly_marketing'], 'business', 'write')).toBe(true);
+    expect(cmsCanAccessSurface(['kiorly_marketing'], 'marketplace', 'write')).toBe(false);
+    expect(cmsCanAccessSurface(['business_super_admin'], 'marketplace', 'approve')).toBe(false);
+    expect(cmsCanAccessSurface(['business_super_admin'], 'business', 'approve')).toBe(true);
+  });
+
+  it('shared Content Governance is permission-based (not unrestricted product supers)', () => {
+    expect(cmsCanAccessSurface(['marketplace_super_admin'], 'shared', 'write')).toBe(false);
+    expect(cmsCanAccessSurface(['business_super_admin'], 'shared', 'approve')).toBe(false);
+    expect(cmsCanAccessSurface(['legal'], 'shared', 'write')).toBe(true);
+    expect(cmsCanAccessSurface(['kiorly_legal'], 'shared', 'approve')).toBe(true);
+    expect(cmsCanAccessSurface(['platform_owner'], 'shared', 'approve')).toBe(true);
+  });
+});
+
+describe('CMS-AT03 unsafe HTML / page-builder constraints', () => {
+  it('denies script and javascript: in constrained HTML', () => {
+    const bad = sanitizeConstrainedHtml('<p>x</p><script>alert(1)</script>', 'body');
+    expect(bad.issues.some((i) => i.code === 'UNSAFE_HTML')).toBe(true);
+    const page = validateCmsPayload('MARKETPLACE_PAGE', {
+      locales: { en: { title: 'X', bodyHtml: '<p>ok</p><script>alert(1)</script>' } },
+    });
+    expect(page.ok).toBe(false);
+    expect(page.issues.some((i) => i.code === 'UNSAFE_HTML')).toBe(true);
+  });
+
+  it('rejects unknown page-builder blocks and unsafe block HTML', () => {
+    expect(validatePageBlocks([{ type: 'customJs', props: { code: 'alert(1)' } }]).ok).toBe(false);
+    const unsafe = validatePageBlocks([{ type: 'richText', props: { bodyHtml: '<script>x</script><p>hi</p>' } }]);
+    expect(unsafe.ok).toBe(false);
+    expect(unsafe.issues.some((i) => i.code === 'UNSAFE_HTML')).toBe(true);
+    const ok = validatePageBlocks([{ type: 'hero', props: { title: 'Welcome' } }, { type: 'cta', props: { label: 'Book', href: '/en/eg' } }]);
+    expect(ok.ok).toBe(true);
+    expect(ok.blocks).toHaveLength(2);
+  });
+});
+
+describe('CMS-AT04 media library validation', () => {
+  it('allows public image MIME under size cap and refuses clinical attachments', () => {
+    expect(validateCmsMediaMeta({
+      mimeType: 'image/png', byteSize: 12_000, filename: 'hero.png',
+    }).ok).toBe(true);
+    expect(validateCmsMediaMeta({
+      mimeType: 'image/png', byteSize: 12_000, filename: 'scan.dcm', clinicalAttachment: true,
+    }).ok).toBe(false);
+    expect(validateCmsMediaMeta({
+      mimeType: 'application/dicom', byteSize: 100, filename: 'x.dcm',
+    }).issues.some((i) => i.code === 'MIME_NOT_ALLOWED' || i.code === 'CLINICAL_FORBIDDEN')).toBe(true);
+    expect(validateCmsMediaMeta({
+      mimeType: 'image/jpeg', byteSize: 9_000_000, filename: 'huge.jpg',
+    }).issues.some((i) => i.code === 'SIZE_TOO_LARGE')).toBe(true);
   });
 });

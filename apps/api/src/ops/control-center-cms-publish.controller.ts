@@ -20,8 +20,20 @@ export class ControlCenterCmsPublishController {
   @ApiOperation({ summary: 'CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS)' })
   catalogue(@CurrentUser() u: AuthUser) { return this.svc.catalogue(u); }
 
+  @Roles(...CMS_READ_ROLES) @Get('ops-summary') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)' })
+  opsSummary(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.opsSummary(u, q); }
+
+  @Roles(...CMS_WRITE_ROLES) @Post('media/validate') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets)' })
+  validateMedia(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.svc.validateMedia(u, body); }
+
+  @Roles(...CMS_WRITE_ROLES) @Post('blocks/validate') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML)' })
+  validateBlocks(@CurrentUser() u: AuthUser, @Body() body: { blocks?: unknown }) { return this.svc.validateBlocks(u, body); }
+
   @Roles(...CMS_READ_ROLES) @Get('documents') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'List CMS documents (type/status/surface/market filters)' })
+  @ApiOperation({ summary: 'List CMS documents (type/status/surface/market filters; surface ABAC applied)' })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
 
   @Roles(...CMS_READ_ROLES) @Get('documents/:id') @ApiOkResponse(OBJ)

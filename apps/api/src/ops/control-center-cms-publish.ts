@@ -78,10 +78,180 @@ export const CMS_TEMPLATES: Record<CmsContentType, readonly string[]> = {
 export const CMS_SURFACES = ['marketplace', 'business', 'shared'] as const;
 export type CmsSurface = (typeof CMS_SURFACES)[number];
 
+/** Control Center workspace that governs a CMS surface (CMS-01..03). `shared` = Global Content Governance. */
+export type CmsWorkspace = 'marketplace' | 'business' | 'global';
+
+export function workspaceForCmsSurface(surface: CmsSurface): CmsWorkspace {
+  if (surface === 'marketplace') return 'marketplace';
+  if (surface === 'business') return 'business';
+  return 'global';
+}
+
 export function defaultSurfaceFor(type: CmsContentType): CmsSurface {
   if (type === 'BUSINESS_PAGE' || type === 'HELP') return 'business';
   if (type === 'LEGAL' || type === 'ANNOUNCEMENT' || type === 'FAQ') return 'shared';
   return 'marketplace';
+}
+
+/**
+ * CMS-10 product-specific surface ABAC (mirrors SEO kiorex-marketplace / kiorly-site isolation).
+ * Marketplace editors cannot mutate Business content and vice versa.
+ * Global `shared` surface is Content Governance — permission-based (legal / break-glass), not unrestricted product supers.
+ */
+export const CMS_SURFACE_ACCESS: Record<CmsSurface, {
+  read: readonly string[];
+  write: readonly string[];
+  approve: readonly string[];
+}> = {
+  marketplace: {
+    read: [...BREAK_GLASS, 'marketplace_super_admin', 'growth_admin', 'marketing', 'legal'],
+    write: [...BREAK_GLASS, 'marketplace_super_admin', 'growth_admin', 'marketing', 'legal'],
+    approve: [...BREAK_GLASS, 'marketplace_super_admin', 'legal'],
+  },
+  business: {
+    read: [...BREAK_GLASS, 'business_super_admin', 'kiorly_marketing', 'kiorly_legal'],
+    write: [...BREAK_GLASS, 'business_super_admin', 'kiorly_marketing', 'kiorly_legal'],
+    approve: [...BREAK_GLASS, 'business_super_admin', 'kiorly_legal'],
+  },
+  shared: {
+    read: [...BREAK_GLASS, 'legal', 'kiorly_legal', 'marketplace_super_admin', 'business_super_admin', 'growth_admin', 'marketing', 'kiorly_marketing'],
+    write: [...BREAK_GLASS, 'legal', 'kiorly_legal'],
+    approve: [...BREAK_GLASS, 'legal', 'kiorly_legal'],
+  },
+};
+
+export function cmsCanAccessSurface(
+  roles: readonly string[],
+  surface: CmsSurface,
+  need: keyof CmsCapabilities,
+): boolean {
+  const row = CMS_SURFACE_ACCESS[surface];
+  return roles.some((r) => row[need].includes(r));
+}
+
+export function allowedCmsSurfaces(
+  roles: readonly string[],
+  need: keyof CmsCapabilities = 'read',
+): CmsSurface[] {
+  return CMS_SURFACES.filter((s) => cmsCanAccessSurface(roles, s, need));
+}
+
+// ── page-builder blocks (constrained; no arbitrary JS / unsafe HTML) ───────────────────────────
+
+export const CMS_PAGE_BLOCKS = ['hero', 'richText', 'cta', 'faqList', 'image', 'seo'] as const;
+export type CmsPageBlockType = (typeof CMS_PAGE_BLOCKS)[number];
+
+export interface CmsPageBlock {
+  type: CmsPageBlockType;
+  props: Record<string, unknown>;
+}
+
+/** Validate constrained page-builder blocks. Rejects unknown block types and unsafe HTML/script. */
+export function validatePageBlocks(raw: unknown, path = 'blocks'): { ok: boolean; issues: CmsIssue[]; blocks: CmsPageBlock[] } {
+  const issues: CmsIssue[] = [];
+  if (raw == null) return { ok: true, issues, blocks: [] };
+  if (!Array.isArray(raw)) {
+    return { ok: false, issues: [{ path, code: 'BLOCKS_ARRAY', message: 'blocks must be an array of constrained block objects' }], blocks: [] };
+  }
+  if (raw.length > 40) {
+    issues.push({ path, code: 'BLOCKS_TOO_MANY', message: 'at most 40 page-builder blocks' });
+  }
+  const blocks: CmsPageBlock[] = [];
+  for (let i = 0; i < Math.min(raw.length, 40); i++) {
+    const item = raw[i];
+    const p = `${path}[${i}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      issues.push({ path: p, code: 'BLOCK_OBJECT', message: 'each block must be an object' });
+      continue;
+    }
+    const type = String((item as { type?: unknown }).type ?? '');
+    if (!(CMS_PAGE_BLOCKS as readonly string[]).includes(type)) {
+      issues.push({ path: `${p}.type`, code: 'BLOCK_TYPE', message: `block type must be one of ${CMS_PAGE_BLOCKS.join(', ')}` });
+      continue;
+    }
+    const propsIn = (item as { props?: unknown }).props;
+    if (propsIn != null && (typeof propsIn !== 'object' || Array.isArray(propsIn))) {
+      issues.push({ path: `${p}.props`, code: 'BLOCK_PROPS', message: 'props must be an object' });
+      continue;
+    }
+    const props: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries((propsIn ?? {}) as Record<string, unknown>)) {
+      if (!/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(k)) {
+        issues.push({ path: `${p}.props.${k}`, code: 'BLOCK_PROP_KEY', message: 'prop keys must be alphanumeric' });
+        continue;
+      }
+      if (typeof v === 'string' && (k.toLowerCase().includes('html') || k === 'body' || k === 'text')) {
+        const { html, issues: hi } = sanitizeConstrainedHtml(v, `${p}.props.${k}`);
+        issues.push(...hi.filter((x) => x.code !== 'TAG_STRIPPED'));
+        if (hi.some((x) => x.code === 'UNSAFE_HTML' || x.code === 'UNSAFE_HREF' || x.code === 'HTML_NOT_STRING')) continue;
+        props[k] = html;
+        continue;
+      }
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || v === null) {
+        props[k] = typeof v === 'string' ? v.slice(0, 2000) : v;
+        continue;
+      }
+      issues.push({ path: `${p}.props.${k}`, code: 'BLOCK_PROP_VALUE', message: 'prop values must be string|number|boolean|null (no nested objects/JS)' });
+    }
+    blocks.push({ type: type as CmsPageBlockType, props });
+  }
+  const blocking = issues.filter((i) => i.code !== 'TAG_STRIPPED');
+  return { ok: blocking.length === 0, issues: blocking, blocks };
+}
+
+// ── media library validation (public assets only; no clinical attachments) ─────────────────────
+
+export const CMS_MEDIA_ALLOWED_MIME = [
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf',
+] as const;
+export type CmsMediaMime = (typeof CMS_MEDIA_ALLOWED_MIME)[number];
+/** 5 MiB hard cap for public CMS assets. */
+export const CMS_MEDIA_MAX_BYTES = 5 * 1024 * 1024;
+const CLINICAL_MIME_HINT = /dicom|hl7|fhir|clinical|phi|x-ray|radiolog|patholog|ecg|ehr/i;
+const CLINICAL_NAME_HINT = /\.(dcm|hl7|fhir)$|clinical|patient.?scan|radiolog|patholog|dicom/i;
+
+/**
+ * Validate media metadata for the CMS media library. Refuses clinical attachments as public assets.
+ * Does not store blobs — MIME + size + filename hygiene only.
+ */
+export function validateCmsMediaMeta(input: {
+  mimeType?: unknown;
+  byteSize?: unknown;
+  filename?: unknown;
+  clinicalAttachment?: unknown;
+}): { ok: boolean; issues: CmsIssue[]; mimeType?: CmsMediaMime; byteSize?: number; filename?: string } {
+  const issues: CmsIssue[] = [];
+  if (input.clinicalAttachment === true) {
+    issues.push({ path: 'clinicalAttachment', code: 'CLINICAL_FORBIDDEN', message: 'clinical attachments cannot be published as public CMS assets' });
+  }
+  const mime = typeof input.mimeType === 'string' ? input.mimeType.trim().toLowerCase() : '';
+  if (!mime || !(CMS_MEDIA_ALLOWED_MIME as readonly string[]).includes(mime)) {
+    issues.push({
+      path: 'mimeType',
+      code: 'MIME_NOT_ALLOWED',
+      message: `mimeType must be one of ${CMS_MEDIA_ALLOWED_MIME.join(', ')}`,
+    });
+  } else if (CLINICAL_MIME_HINT.test(mime)) {
+    issues.push({ path: 'mimeType', code: 'CLINICAL_FORBIDDEN', message: 'clinical MIME types are not allowed as public CMS assets' });
+  }
+  const size = Number(input.byteSize);
+  if (!Number.isInteger(size) || size < 1) {
+    issues.push({ path: 'byteSize', code: 'SIZE_REQUIRED', message: 'byteSize must be a positive integer' });
+  } else if (size > CMS_MEDIA_MAX_BYTES) {
+    issues.push({ path: 'byteSize', code: 'SIZE_TOO_LARGE', message: `byteSize must be ≤ ${CMS_MEDIA_MAX_BYTES}` });
+  }
+  const filename = typeof input.filename === 'string' ? input.filename.trim() : '';
+  if (!filename || filename.length > 180 || /[\\/\0]/.test(filename) || filename.includes('..')) {
+    issues.push({ path: 'filename', code: 'FILENAME_INVALID', message: 'filename must be 1..180 chars without path separators' });
+  } else if (CLINICAL_NAME_HINT.test(filename)) {
+    issues.push({ path: 'filename', code: 'CLINICAL_FORBIDDEN', message: 'filename looks clinical and cannot be a public CMS asset' });
+  }
+  const ok = issues.length === 0;
+  return {
+    ok,
+    issues,
+    ...(ok ? { mimeType: mime as CmsMediaMime, byteSize: size, filename } : {}),
+  };
 }
 
 // ── workflow states (Final Directive §37 ENT-02) ───────────────────────────────────────────────
@@ -195,7 +365,13 @@ export interface CmsLocalePayload {
 
 export interface CmsDocumentPayload {
   locales: Partial<Record<CmsLocale, CmsLocalePayload>>;
+  /** Optional constrained page-builder blocks (page types only). */
+  blocks?: CmsPageBlock[];
 }
+
+const PAGE_TYPES_WITH_BLOCKS: ReadonlySet<CmsContentType> = new Set([
+  'MARKETPLACE_PAGE', 'BUSINESS_PAGE', 'VERTICAL_PAGE', 'COUNTRY_PAGE',
+]);
 
 /** Validate + normalize a document payload against the constrained template for its type. */
 export function validateCmsPayload(type: CmsContentType, raw: unknown): { ok: boolean; issues: CmsIssue[]; payload: CmsDocumentPayload } {
@@ -204,6 +380,16 @@ export function validateCmsPayload(type: CmsContentType, raw: unknown): { ok: bo
   const locales: CmsDocumentPayload['locales'] = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, issues: [{ path: 'payload', code: 'PAYLOAD_OBJECT', message: 'payload must be an object with locales.en / locales.ar' }], payload: { locales: {} } };
+  }
+  let blocks: CmsPageBlock[] | undefined;
+  if ('blocks' in (raw as object)) {
+    if (!PAGE_TYPES_WITH_BLOCKS.has(type)) {
+      issues.push({ path: 'blocks', code: 'BLOCKS_NOT_ALLOWED', message: `page-builder blocks are not allowed on content type ${type}` });
+    } else {
+      const vb = validatePageBlocks((raw as { blocks?: unknown }).blocks);
+      issues.push(...vb.issues);
+      if (vb.ok) blocks = vb.blocks;
+    }
   }
   const locIn = (raw as { locales?: unknown }).locales;
   if (!locIn || typeof locIn !== 'object' || Array.isArray(locIn)) {
@@ -289,7 +475,11 @@ export function validateCmsPayload(type: CmsContentType, raw: unknown): { ok: bo
   if (!locales.en && !locales.ar) issues.push({ path: 'locales', code: 'LOCALES_EMPTY', message: 'at least one of locales.en or locales.ar is required' });
   // blocking issues exclude TAG_STRIPPED-only noise (already filtered)
   const blocking = issues.filter((i) => i.code !== 'TAG_STRIPPED');
-  return { ok: blocking.length === 0, issues: blocking, payload: { locales } };
+  return {
+    ok: blocking.length === 0,
+    issues: blocking,
+    payload: { locales, ...(blocks && blocks.length ? { blocks } : {}) },
+  };
 }
 
 export function assertSlug(slug: unknown): string {

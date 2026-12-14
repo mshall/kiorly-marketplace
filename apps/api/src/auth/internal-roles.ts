@@ -175,9 +175,10 @@ const CS_RENEWALS: readonly AllowRoute[] = [
   g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv'),
 ];
 const CS_READ: readonly AllowRoute[] = [...CS_WORK.filter((r) => r.m === 'GET'), ...CS_RENEWALS.filter((r) => r.m === 'GET')];
-/** ENT-02 CMS publishing (content hub). Approve/publish/rollback stay on @Roles for supers + legal; scoped marketing gets draft/validate/preview/submit. */
+/** ENT-02 CMS publishing (content hub). Approve/publish/rollback stay on @Roles for supers + legal; scoped marketing gets draft/validate/preview/submit. Surface ABAC (CMS-10) in service. */
 const CMS_READ: readonly AllowRoute[] = [
-  g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/documents'), g('admin/internal/control-center/cms/documents/:id'),
+  g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/ops-summary'),
+  g('admin/internal/control-center/cms/documents'), g('admin/internal/control-center/cms/documents/:id'),
   g('admin/internal/control-center/cms/documents/:id/history'), g('admin/internal/control-center/cms/documents/:id/compare'), g('admin/internal/control-center/cms/staging'),
 ];
 const CMS_WRITE: readonly AllowRoute[] = [
@@ -186,6 +187,7 @@ const CMS_WRITE: readonly AllowRoute[] = [
   p('admin/internal/control-center/cms/documents/:id/validate'), p('admin/internal/control-center/cms/documents/:id/preview'),
   p('admin/internal/control-center/cms/documents/:id/submit'), p('admin/internal/control-center/cms/documents/:id/schedule'),
   p('admin/internal/control-center/cms/documents/:id/withdraw'),
+  p('admin/internal/control-center/cms/media/validate'), p('admin/internal/control-center/cms/blocks/validate'),
 ];
 const CMS_APPROVE: readonly AllowRoute[] = [
   ...CMS_WRITE,
