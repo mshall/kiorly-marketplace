@@ -95,7 +95,7 @@
       "search": 1,
       "approvals": 1,
       "shell": 39,
-      "cs": 16,
+      "cs": 17,
       "jit": 8,
       "patient_admin": 1,
       "support": 5,
@@ -106,20 +106,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 824
+    "operationCount": 825
   },
   "counts": {
     "GLOBAL": 276,
     "MARKETPLACE": 246,
-    "BUSINESS": 194,
+    "BUSINESS": 195,
     "SHARED": 32,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 98,
-  "opsPathEntries": 72,
-=======
-  "opsPathEntries": 72,
->>>>>>> bd952d55 (docs(ops): refresh CC inventory after OPS-02 rebase onto main)
+  "apiPrefixEntries": 99,
+  "opsPathEntries": 74,
   "routes": [
     {
       "method": "POST",
@@ -31884,6 +31881,39 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial/apply",
       "operationId": "InternalDashboardsController_commercialApplyStub"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterCustomerSuccessController",
+      "handler": "adoption",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/adoption",
+      "resource": "customer-success/adoption",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/adoption",
+      "operationId": "ControlCenterCustomerSuccessController_adoption"
     },
     {
       "repository": "mshall/kiorly-marketplace",
