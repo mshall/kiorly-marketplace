@@ -441,7 +441,7 @@ export function enrichAdminOperation(input: InventoryRouteInput): AdminOperation
     mfaRequirement: mfaLevel(input.route, domain, gateMeta),
     approvalRequirement: approvalLevel(input.route, domain, gateMeta),
     auditRequirement: audit,
-    tests: DOMAIN_TESTS[domain] ?? ['apps/api/src/auth/admin-operation-inventory.unit.spec.ts'],
+    tests: DOMAIN_TESTS[domain] ?? ['apps/api/src/ops/admin-operation-inventory.unit.spec.ts'],
     emergencyGate: gateMeta,
     class: input.class,
     openapiPath: input.openapiPath,

@@ -14,6 +14,12 @@ import {
   enrichAdminOperation,
   type AdminOperationRecord,
 } from '../src/ops/admin-operation-inventory';
+import {
+  assertInventoryEmergencyGateParity,
+  assertInventoryLinkedTestsExist,
+  assertInventoryMutationGateConsistency,
+  assertInventoryTupleEnforcementEvidence,
+} from '../src/ops/admin-operation-inventory-enforcement';
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const inventoryOut = path.join(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
@@ -57,10 +63,17 @@ const operations: AdminOperationRecord[] = doc.routes.map((r) =>
 
 const drop = assertNoSilentInventoryDrop(operations);
 const cov = assertDomainCoverage(operations);
-if (drop.length || cov.length) {
-  console.error('SEC-02 admin-operation-inventory fitness failed:');
-  for (const v of [...drop, ...cov].slice(0, 40)) console.error(`  ${v}`);
-  if (drop.length + cov.length > 40) console.error(`  … +${drop.length + cov.length - 40} more`);
+const final015 = [
+  ...assertInventoryEmergencyGateParity(operations),
+  ...assertInventoryMutationGateConsistency(operations),
+  ...assertInventoryLinkedTestsExist(operations, { repoRoot }),
+  ...assertInventoryTupleEnforcementEvidence(operations),
+];
+if (drop.length || cov.length || final015.length) {
+  console.error('SEC-02 / FINAL-015 admin-operation-inventory fitness failed:');
+  for (const v of [...drop, ...cov, ...final015].slice(0, 40)) console.error(`  ${v}`);
+  const n = drop.length + cov.length + final015.length;
+  if (n > 40) console.error(`  … +${n - 40} more`);
   process.exit(1);
 }
 
@@ -73,10 +86,22 @@ const out = {
   notes: [
     'Generated from committed OpenAPI (apps/api/openapi/kiorex-api.v1.openapi.json) + control-center-workspaces / admin-route-classification rules.',
     'Live Nest controller metadata is enforced separately by apps/api/test/admin-route-classification.int.spec.ts.',
-    'Field values for MFA/approval are hints for operators — runtime enforcement lives in jwt-auth.guard + domain maker-checker.',
+    'Field values for MFA/approval: elevation/financialMutations mutations are FINAL-015 fitness-checked against @StepUp + emergency gates; other MFA/approval values remain operator hints (jwt-auth.guard + domain maker-checker).',
     'SEC-02: `operations[]` is the administrative operation inventory (Final Directive §20). Unmapped admin prefixes fail closed via admin-route-classification; inventory enrichment never silently drops required security fields (assertNoSilentInventoryDrop).',
+    'FINAL-015: inventory→enforcement fitness — emergency-gate parity, mutation/gate consistency, linked-test existence, tuple-enforcement evidence (admin-operation-inventory-enforcement.ts). Does not flip LEGACY_BROAD.',
     'SEC-01 ABAC core is not rebuilt here — scopeDimensions mirrors apps/api/src/common/abac-dimensions.ts / assignment-scoped-query.ts.',
   ],
+  final015: {
+    requirement: 'FINAL-015 inventory → enforcement fitness',
+    evidence: 'BUILT / FIXTURE_TESTED',
+    checks: [
+      'assertInventoryEmergencyGateParity',
+      'assertInventoryMutationGateConsistency',
+      'assertInventoryLinkedTestsExist',
+      'assertInventoryTupleEnforcementEvidence',
+      'assertInventoryMfaStepUpDeclarations (unit + live Nest Reflector int)',
+    ],
+  },
   scopeDimensions: {
     query: [...SEC02_SCOPE_DIMENSIONS.query],
     obligation: [...SEC02_SCOPE_DIMENSIONS.obligation],

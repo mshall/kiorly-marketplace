@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '../../common/auth';
 import { cfg } from '../../common/config';
 import { ApiError } from '../../common/errors';
 import { subRefOf } from '../../common/privacy-hash';
@@ -65,7 +65,7 @@ export class RewardsAdminController {
     return (await this.prisma.rewardLedgerEntry.findMany({ where: { lotId: id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })).map((e) => ({ id: e.id, type: e.type, amountMinor: e.amountMinor, reasonCode: e.reasonCode, bookingId: e.bookingId, refundId: e.refundId, actor: e.actor, idempotencyKey: e.idempotencyKey, createdAt: e.createdAt }));
   }
 
-  @Roles(...rolesFor('manage')) @RequiresFlag(GROWTH_FLAG.REWARDS) @Post('rewards/manual-issue') @ApiOperation({ summary: 'GRW-P2-B2 manual issuance: reason, daily cap per actor, second approver above the threshold' }) @ApiOkResponse(OBJ)
+  @Roles(...rolesFor('manage')) @RequiresFlag(GROWTH_FLAG.REWARDS) @StepUp() @Post('rewards/manual-issue') @ApiOperation({ summary: 'GRW-P2-B2 manual issuance: reason, daily cap per actor, second approver above the threshold' }) @ApiOkResponse(OBJ)
   manualIssue(@CurrentUser() u: AuthUser, @Body() b: ManualIssueBody) { return this.goodwill.manualIssue(u, b); }
   @Roles(...rolesFor('manage')) @Post('rewards/lots/:id/hold') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-B2 freeze the available part of a lot (fraud review)' }) @ApiOkResponse(OBJ)
   hold(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: HoldBody) { return this.holds.hold(id, (b.reasonCode ?? 'FRAUD_HOLD').replace(/[^A-Z0-9_]/gi, '_').toUpperCase(), u.sub); }
@@ -77,7 +77,7 @@ export class RewardsAdminController {
 
   @Get('rewards/approvals') @ApiOperation({ summary: 'GRW-P2-B2 pending second-approver requests (manual issue, goodwill)' }) @ApiOkResponse(ARR)
   approvals() { return this.goodwill.pending(); }
-  @Roles(...rolesFor('manage')) @Post('rewards/approvals/:id/decide') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-B2 approve or reject (never the requester)' }) @ApiOkResponse(OBJ)
+  @Roles(...rolesFor('manage')) @StepUp() @Post('rewards/approvals/:id/decide') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-B2 approve or reject (never the requester)' }) @ApiOkResponse(OBJ)
   decide(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: DecideBody) { return this.goodwill.decide(u, id, b.decision, b.note); }
 
   @Roles(...rolesFor('readFinance')) @Get('rewards/finance') @ApiOperation({ summary: 'GRW-P2-B2 finance report for a month (YYYY-MM): issued, redeemed, reversed, expired, outstanding; format=csv exports' }) @ApiOkResponse(OBJ)
@@ -94,7 +94,7 @@ export class RewardsAdminController {
   // ───────────── credit (patient credit system) ─────────────
   @Get('credit/lots') @ApiOperation({ summary: 'GRW-P2-B2 credit lots (CREDIT mode, refund credit, restored) with the refund-credit liability apart' }) @ApiOkResponse(ARR)
   creditLots(@Query('take') take?: string) { return this.lots(undefined, undefined, undefined, take).then((l) => l.filter((x) => x.mode === 'CREDIT' || x.funding === 'PATIENT_REFUND')); }
-  @Roles(...rolesFor('reviewFraud')) @Post('credit/goodwill') @ApiOperation({ summary: 'GRW-P2-B2 support goodwill (flag growth.support_goodwill, second approver above the threshold)' }) @ApiOkResponse(OBJ)
+  @Roles(...rolesFor('reviewFraud')) @StepUp() @Post('credit/goodwill') @ApiOperation({ summary: 'GRW-P2-B2 support goodwill (flag growth.support_goodwill, second approver above the threshold)' }) @ApiOkResponse(OBJ)
   grantGoodwill(@CurrentUser() u: AuthUser, @Body() b: GoodwillBody) { return this.goodwill.grant(u, b); }
   @Get('credit/reconcile') @ApiOperation({ summary: 'GRW-P2-B2 reconcile runs (RC-1 to RC-7), newest first' }) @ApiOkResponse(ARR)
   reconcileRuns() { return this.reconcile.latest(); }
