@@ -5566,10 +5566,20 @@ model ControlCenterSeatAssignmentApplyRun {
   status         String   @default("APPLIED") // APPLIED
   results        Json
   createdAt      DateTime @default(now())
+  /// CLOSE-001: provenance + durable execution state (null on pre-CLOSE-001 rows).
+  structuredDigest String? // sha256 of every projected seat dimension (STRUCTURED_SEAT_DIGEST_VERSION)
+  requestKey       String? // sha256(approvalId|mappingsDigest|structuredDigest): idempotent retry vs replay
+  deploymentEnv    String? // server-derived KX_ENV binding, never client-supplied
+  identityRealm    String?
+  provenance       Json? // Passport record ids/statuses/digests (no PHI)
+  revocationStatus String? // PENDING | DONE (post-commit session/JIT revocation via outbox)
+  revokedAt        DateTime?
+  updatedAt        DateTime @default(now()) @updatedAt
 
   assignments ControlCenterSeatAssignment[]
 
   @@index([createdAt])
+  @@index([revocationStatus])
 }
 
 /// FINAL-013: durable structured seat assignment rows written by MAPR-gated apply (not JWT claim synthesis).

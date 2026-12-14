@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles, StepUp, SUPER_ADMIN_ROLES } from '../common/auth';
 import { InternalDashboardsService } from './internal-dashboards.service';
@@ -48,8 +48,10 @@ export class InternalDashboardsController {
   migrationPreview(@CurrentUser() u: AuthUser) { return this.svc.controlCenterMigrationPreview(u); }
 
   @Roles(...SUPER_ADMIN_ROLES) @StepUp() @Post('control-center/seat-assignments/apply') @HttpCode(200) @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched)' })
-  seatAssignmentApply(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) { return this.seatApply.apply(u, body ?? {}); }
+  @ApiOperation({ summary: 'CLOSE-001: project structured CC seats under a Passport-executed MAPR (approvalId reference only; record fetched from Passport server-to-server; server-derived env; dryRun:true returns structuredAssignmentsDigest; single consumption; does not flip LEGACY_BROAD; IdP tables untouched)' })
+  seatAssignmentApply(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>, @Headers('authorization') authorization?: string) {
+    return this.seatApply.apply(u, body ?? {}, { authorization: authorization ?? null });
+  }
 
   @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/seat-assignments') @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited)' })

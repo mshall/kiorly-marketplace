@@ -13,6 +13,31 @@ import {
   restrictionsOf,
 } from './control-center-patient-admin';
 
+describe('CLOSE-007 healthcare field masking for Control Center admins', () => {
+  it('masked card JSON never carries raw phone, email or full legal name', () => {
+    const card = buildMaskedPatientAccountCard({
+      accountId: 'acct_x',
+      accountRef: 'acct_testref',
+      nameEn: 'Ahmed Mohamed',
+      phone: '+201234567890',
+      email: 'secret@example.com',
+      sanctions: [],
+      activeSessionCount: 1,
+      revokedSessionCount: 0,
+      bookings: [],
+      pharmacyOrders: [],
+      supportTickets: [],
+      resolvedVia: 'booking:kx_bk_1',
+    });
+    const json = JSON.stringify(card);
+    expect(json).not.toContain('+201234567890');
+    expect(json).not.toContain('secret@example.com');
+    expect(json).not.toContain('Ahmed Mohamed');
+    expect(card.masked).toBe(true);
+    expect(card.clinical).toBe(false);
+  });
+});
+
 describe('Control Center patient account admin (masking + authz)', () => {
   it('masks phone, email and display name', () => {
     expect(maskPhoneAdmin('+201234567890')).toBe('+201****890');

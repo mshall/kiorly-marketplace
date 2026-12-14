@@ -8,6 +8,7 @@ import {
   inventoryMigratableAccounts,
   invokeMigrationSessionRevocation,
   legacyBroadRetirementPlan,
+  legacyBroadSafeDisableReadiness,
   MAX_MIGRATION_APPLY_MAPPINGS,
   MIGRATION_APPROVAL_ID_PATTERN,
   migrationRollbackNotes,
@@ -112,6 +113,28 @@ describe('legacy broad retirement impact (dry-run)', () => {
     expect(p.withLegacyBroad).toEqual(['marketplace']);
     expect(p.withoutLegacyBroad).toEqual(['marketplace']);
     expect(p.workspacesLostOnRetirement).toEqual([]);
+  });
+
+  it('CLOSE-005: safe-disable readiness blocks LEGACY_BROAD off without evidence (no env flip)', () => {
+    const r = legacyBroadSafeDisableReadiness({
+      env: { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'true' },
+      rehearsalScenarioDGreen: false,
+      structuredSeatCoverageComplete: false,
+      founderApprovalRecorded: false,
+      syntheticMigrationVerified: false,
+    });
+    expect(r.currentlyEnabled).toBe(true);
+    expect(r.ok).toBe(false);
+    expect(r.blockers.length).toBeGreaterThanOrEqual(3);
+    expect(
+      legacyBroadSafeDisableReadiness({
+        env: { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'true' },
+        rehearsalScenarioDGreen: true,
+        structuredSeatCoverageComplete: true,
+        founderApprovalRecorded: true,
+        syntheticMigrationVerified: true,
+      }).ok,
+    ).toBe(true);
   });
 
   it('exposes retirement plan metadata without flipping the env', () => {

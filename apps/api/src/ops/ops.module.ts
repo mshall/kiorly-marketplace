@@ -22,6 +22,8 @@ import { ControlCenterJitService } from './control-center-jit.service';
 import { ControlCenterClinicalDenyService } from './control-center-clinical-deny.service';
 import { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
 import { ControlCenterSeatAssignmentApplyService } from './control-center-seat-assignment-apply.service';
+import { PASSPORT_MAPR_READER, PassportMaprHttpReader } from './control-center-seat-assignment-passport';
+import { PassportServiceTokens } from '../imaging/imaging-public';
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
@@ -63,6 +65,9 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     ControlCenterJitService,
     ControlCenterClinicalDenyService,
     ControlCenterSeatAssignmentApplyService,
+    PassportServiceTokens,
+    PassportMaprHttpReader,
+    { provide: PASSPORT_MAPR_READER, useExisting: PassportMaprHttpReader },
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
