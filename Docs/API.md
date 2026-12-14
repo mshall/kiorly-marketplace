@@ -902,7 +902,7 @@
 | GET | `/api/v1/admin/internal/me` | Internal roles of the caller, the dashboards they may open (per brand) and whether their step-up is fresh |
 | GET | `/api/v1/admin/internal/dashboards/{key}` | One role dashboard (operations, marketing, sales, finance, legal, hr, support, access-review): aggregates only, no patient data; every view is audited |
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
-| POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
+| POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD) |
 | POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
 | GET | `/api/v1/admin/internal/control-center/seat-assignments` | FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited) |
@@ -921,14 +921,14 @@
 | PATCH | `/api/v1/admin/internal/control-center/support-tickets/{id}` | P1: update support ticket status / note (out-of-scope → 404) |
 | GET | `/api/v1/admin/internal/control-center/jit` | PAM: JIT requests and grants (platform owner sees all; others see their own); open rows past their window are swept to EXPIRED |
 | POST | `/api/v1/admin/internal/control-center/jit` | PAM (legacy path): files a JIT REQUEST (PENDING_APPROVAL); it no longer grants directly. Same body as /jit/requests |
-| POST | `/api/v1/admin/internal/control-center/jit/requests` | PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated |
+| POST | `/api/v1/admin/internal/control-center/jit/requests` | PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated; fresh MFA step-up |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/approve` | PAM: approve a pending request (platform owner; never the requester or the grantee; fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/reject` | PAM: reject a pending request with a note (platform owner; fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/cancel` | PAM: requester or grantee withdraws a pending or approved request |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/activate` | PAM: grantee activates an approved elevation; the TTL starts now (fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/jit/{id}/revoke` | PAM: revoke an open request or grant (platform owner, or the grantee giving it up; fresh MFA) |
 | POST | `/api/v1/admin/internal/control-center/commercial-simulate` | Wave 2: dry-run SaaS + marketplace commercial simulation (SIMULATED only; no writes) |
-| POST | `/api/v1/admin/internal/control-center/commercial/apply` | R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D |
+| POST | `/api/v1/admin/internal/control-center/commercial/apply` | R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/control-center/markets` | P2 shell: allowed markets for this principal (EG pilot default) |
 | GET | `/api/v1/admin/internal/control-center/clinical/encounters/{id}` | Scenario H: clinical encounter read via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA); Control Plane ≠ Data Plane |
 | GET | `/api/v1/admin/internal/control-center/clinical/prescriptions/{id}` | Scenario H: prescription content via Control Center is always denied (403 FORBIDDEN_CLINICAL_DATA) |
@@ -1238,7 +1238,7 @@
 | POST | `/api/v1/admin/payments/{paymentId}/dispute` | Record a dispute / chargeback from the PSP dashboard (OPEN, WON, LOST); idempotent per reference |
 | POST | `/api/v1/admin/payments/{paymentId}/capture` | Manual capture mode: capture an authorised payment |
 | POST | `/api/v1/admin/payments/{paymentId}/void` | Void an authorised payment |
-| POST | `/api/v1/admin/payments/refunds/{refundId}/retry` | Retry a FAILED refund |
+| POST | `/api/v1/admin/payments/refunds/{refundId}/retry` | Retry a FAILED refund (fresh MFA step-up) |
 | GET | `/api/v1/admin/payments/test-scenarios` | The sandbox test scenario matrix (what to run and what Kiorly must show) |
 | GET | `/api/v1/admin/payments/webhook-inbox` | WS2 durable PSP webhook inbox (KX_PAY_WEBHOOK_INBOX): metadata of received, failed and dead-lettered events; never the event body |
 | POST | `/api/v1/admin/payments/webhook-inbox/{id}/replay` | Replay a FAILED or DEAD PSP event through the idempotent state machine; a written reason is required and audited |

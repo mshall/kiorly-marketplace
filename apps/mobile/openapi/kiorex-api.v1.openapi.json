@@ -15261,7 +15261,7 @@
             }
           }
         },
-        "summary": "Retry a FAILED refund",
+        "summary": "Retry a FAILED refund (fresh MFA step-up)",
         "tags": [
           "ops"
         ]
@@ -32850,7 +32850,7 @@
             "bearer": []
           }
         ],
-        "summary": "Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role)",
+        "summary": "Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up)",
         "tags": [
           "internal back office"
         ]
@@ -33498,7 +33498,7 @@
             "bearer": []
           }
         ],
-        "summary": "PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated",
+        "summary": "PAM: request a scoped, time-boxed elevation for yourself (platform owner: for a verified workforce member). Grants nothing until approved and activated; fresh MFA step-up",
         "tags": [
           "internal back office"
         ]
@@ -33739,7 +33739,7 @@
             "bearer": []
           }
         ],
-        "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D",
+        "summary": "R-13: gated stub for future live CC commercial writers — asserts FINANCIAL_MUTATIONS kill switch; never writes ledger / Gate D; fresh MFA step-up",
         "tags": [
           "internal back office"
         ]
