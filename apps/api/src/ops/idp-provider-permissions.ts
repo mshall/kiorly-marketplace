@@ -10,6 +10,7 @@
  *   identity.provider.rollback.plan   ↔ (CC split of identity.provider.rollback)
  *   identity.provider.rollback.execute↔ identity.provider.rollback
  *   identity.provider.audit.read      ↔ (CC audit surface; Account has no dedicated key yet)
+ *   identity.provider.recovery        ↔ identity.provider.recovery (FINAL-GAP-07 / IDP-10 / IDP-L)
  *
  * Marketplace / Business super admins must NOT auto-get these powers.
  * Grant path: explicit `identity_provider_steward` or platform_owner / Passport super_admin break-glass.
@@ -24,6 +25,8 @@ export const IDENTITY_PROVIDER_PERMISSIONS = {
   ROLLBACK_PLAN: 'identity.provider.rollback.plan',
   ROLLBACK_EXECUTE: 'identity.provider.rollback.execute',
   AUDIT_READ: 'identity.provider.audit.read',
+  /** FINAL-GAP-07: admin lockout prevention / recovery preflight (Passport SoR). */
+  RECOVERY: 'identity.provider.recovery',
 } as const;
 
 export type IdentityProviderPermission =

@@ -71,6 +71,15 @@ export class IdpProviderOpsController {
     return this.svc.health(u, operatorBearer(req));
   }
 
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('recovery') @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'FINAL-GAP-07 / IDP-10 / IDP-L: Passport administrative recovery config (lockout prevention; no secrets; Cognito default / cutover OFF)',
+  })
+  recovery(@CurrentUser() u: AuthUser, @Req() req: Request) {
+    return this.svc.recovery(u, operatorBearer(req));
+  }
+
   @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('modes') @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'IDP-04: Passport operating mode for this deployment scope' })
   modes(@CurrentUser() u: AuthUser, @Req() req: Request) {
