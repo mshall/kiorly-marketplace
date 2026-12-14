@@ -717,7 +717,7 @@ Extends `control-center-export-ttl.ts` (4h TTL, signed download, size-class audi
 | Leakage guards | Cross-tenant/country/product via scope + reauth; clinical columns denylist; formula-injection `csvCell`; post-offboard deny |
 | Audit | `internal.export_requested` / `_approved` / `_generated` / `_download` / `_revoked` / `internal.reporting_*` — never CSV/PHI payload |
 
-Helpers/tests: `control-center-reporting.ts`, `control-center-secure-export.ts`, `control-center-reporting.unit.spec.ts`. Migration `20270925000000_control_center_reporting_exports` (additive). Does **not** flip Gate D, AI, secrets, or live Pay.
+Helpers/tests: `control-center-reporting.ts`, `control-center-secure-export.ts`, `control-center-reporting.unit.spec.ts`. Migration `20270925010000_control_center_reporting_exports` (additive). Does **not** flip Gate D, AI, secrets, or live Pay.
 
 ## Follow-ups
 
