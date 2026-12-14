@@ -57,6 +57,7 @@ describe('R10-04 Commercial resource ABAC', () => {
       env,
     });
     expect(denyEg.ok).toBe(false);
+    if (denyEg.ok) throw new Error('expected EG deny');
     expect(denyEg.reason).toMatch(/FORBIDDEN_SCOPE|NO_MATCHING|COUNTRY/);
 
     const okSa = assertComResourceAccess({
@@ -76,6 +77,7 @@ describe('R10-04 Commercial resource ABAC', () => {
     };
     const deny = assertComResourceAccess({ principal, action: 'propose', market: 'EG', env });
     expect(deny.ok).toBe(false);
+    if (deny.ok) throw new Error('expected propose deny');
     expect(['FORBIDDEN_WORKSPACE', 'FORBIDDEN_ROLE', 'FORBIDDEN_SCOPE']).toContain(deny.reason);
   });
 

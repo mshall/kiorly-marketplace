@@ -49,6 +49,7 @@ describe('R10-03 CMS resource ABAC', () => {
       env,
     });
     expect(denySa.ok).toBe(false);
+    if (denySa.ok) throw new Error('expected deny');
     expect(denySa.reason).toMatch(/FORBIDDEN_SCOPE|NO_MATCHING|COUNTRY/);
 
     const okEg = assertCmsResourceAccess({
@@ -148,6 +149,7 @@ describe('R10-03 CMS resource ABAC', () => {
       env,
     });
     expect(denyAr.ok).toBe(false);
+    if (denyAr.ok) throw new Error('expected locale deny');
     expect(denyAr.reason).toBe('LOCALE_DENIED');
 
     const okEn = assertCmsResourceAccess({
