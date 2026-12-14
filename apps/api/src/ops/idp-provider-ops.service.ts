@@ -133,9 +133,35 @@ export class IdpProviderOpsService {
     return {
       ...stubs,
       configuration: { ...stubs.configuration, status: 'WIRED' },
-      migrationCenter: { ...stubs.migrationCenter, status: 'PARTIAL' },
+      migrationCenter: { ...stubs.migrationCenter, status: 'WIRED' },
       securityHealth: { ...stubs.securityHealth, status: 'WIRED', oidcProbe: 'PASSPORT_CP' },
     };
+  }
+
+  private async passportCall<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e instanceof PassportIdpControlPlaneError) {
+        if (e.status >= 500) throw unavailable('PASSPORT_IDP_UNAVAILABLE', e.message, { code: e.code });
+        if (e.status === 403) throw forbidden(e.code, e.message, e.detail ?? {});
+        if (e.status === 404) throw badRequest(e.code, e.message, e.detail ?? {});
+        if (e.status === 409) throw badRequest(e.code, e.message, e.detail ?? {});
+        throw badRequest(e.code, e.message, e.detail ?? {});
+      }
+      throw e;
+    }
+  }
+
+  private assertWrites(): void {
+    const writeDeny = identityProviderMutationDenial();
+    if (writeDeny) {
+      throw forbidden(writeDeny.code, writeDeny.message, {
+        key: writeDeny.key,
+        scope: writeDeny.scope,
+        capability: writeDeny.capability,
+      });
+    }
   }
 
   summary(u: AuthUser, operatorBearer?: string) {
@@ -263,5 +289,135 @@ export class IdpProviderOpsService {
       approvalId: body.approvalId ?? undefined,
     });
     return { ...next, note: body.note != null ? String(body.note).slice(0, 500) : next.note };
+  }
+
+  /** FINAL-GAP-09: Passport-authoritative provider management aggregate (no process-local Maps). */
+  async providerManagement(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportCall(() => this.passportIdp.providerManagement(this.requireBearer(operatorBearer)));
+  }
+
+  async migrationReadiness(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportCall(() => this.passportIdp.migrationReadiness(this.requireBearer(operatorBearer)));
+  }
+
+  async listMigrationJobs(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportCall(() => this.passportIdp.listMigrationJobs(this.requireBearer(operatorBearer)));
+  }
+
+  async getMigrationJob(u: AuthUser, operatorBearer: string | undefined, jobId: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportCall(() => this.passportIdp.getMigrationJob(this.requireBearer(operatorBearer), jobId));
+  }
+
+  async createSyntheticCohort(u: AuthUser, operatorBearer: string | undefined, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_PLAN);
+    const result = await this.passportCall(() =>
+      this.passportIdp.createSyntheticCohort(this.requireBearer(operatorBearer), body),
+    );
+    await this.audit(u, 'identity_providers.migration.cohort_created', String((result as { id?: string }).id ?? ''), {
+      sourceProvider: body.sourceProvider,
+      count: body.count,
+    });
+    return result;
+  }
+
+  async createMigrationJob(u: AuthUser, operatorBearer: string | undefined, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_PLAN);
+    const result = await this.passportCall(() =>
+      this.passportIdp.createMigrationJob(this.requireBearer(operatorBearer), body),
+    );
+    await this.audit(u, 'identity_providers.migration.job_created', String((result as { jobId?: string }).jobId ?? ''), {
+      direction: body.direction,
+      cohortId: body.cohortId,
+    });
+    return result;
+  }
+
+  async migrationPreview(u: AuthUser, operatorBearer: string | undefined, jobId: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_PLAN);
+    return this.passportCall(() => this.passportIdp.migrationPreview(this.requireBearer(operatorBearer), jobId));
+  }
+
+  async migrationExecute(u: AuthUser, operatorBearer: string | undefined, jobId: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_APPLY);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationExecute(this.requireBearer(operatorBearer), jobId, body),
+    );
+    await this.audit(u, 'identity_providers.migration.execute', jobId, { approvalId: body.approvalId });
+    return result;
+  }
+
+  async migrationResume(u: AuthUser, operatorBearer: string | undefined, jobId: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_APPLY);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationResume(this.requireBearer(operatorBearer), jobId, body),
+    );
+    await this.audit(u, 'identity_providers.migration.resume', jobId, { approvalId: body.approvalId });
+    return result;
+  }
+
+  async migrationRetry(u: AuthUser, operatorBearer: string | undefined, jobId: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_APPLY);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationRetry(this.requireBearer(operatorBearer), jobId, body),
+    );
+    await this.audit(u, 'identity_providers.migration.retry', jobId, { approvalId: body.approvalId });
+    return result;
+  }
+
+  async migrationReconcile(u: AuthUser, operatorBearer: string | undefined, jobId: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_APPLY);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationReconcile(this.requireBearer(operatorBearer), jobId, body),
+    );
+    await this.audit(u, 'identity_providers.migration.reconcile', jobId, { canonicalSub: body.canonicalSub });
+    return result;
+  }
+
+  async migrationRollback(u: AuthUser, operatorBearer: string | undefined, jobId: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.assertWrites();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK_EXECUTE);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationRollback(this.requireBearer(operatorBearer), jobId, body),
+    );
+    await this.audit(u, 'identity_providers.migration.rollback', jobId, { approvalId: body.approvalId });
+    return result;
+  }
+
+  async migrationHistory(u: AuthUser, operatorBearer: string | undefined, jobId: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.AUDIT_READ);
+    return this.passportCall(() => this.passportIdp.migrationHistory(this.requireBearer(operatorBearer), jobId));
+  }
+
+  async migrationEvidence(u: AuthUser, operatorBearer: string | undefined, jobId: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.AUDIT_READ);
+    const result = await this.passportCall(() =>
+      this.passportIdp.migrationEvidence(this.requireBearer(operatorBearer), jobId),
+    );
+    await this.audit(u, 'identity_providers.migration.evidence_export', jobId, { secretsIncluded: false });
+    return result;
   }
 }

@@ -108,9 +108,9 @@ export type IdpProviderOpsHub = {
   caller: IdpOpsCapabilities;
   lifecycle: ProviderLifecycleRecord[];
   stubs: {
-    configuration: { path: string; status: 'STUB' };
-    migrationCenter: { path: string; status: 'STUB'; engine: 'IDP-08' };
-    securityHealth: { path: string; status: 'STUB'; oidcProbe: 'NOT_WIRED' };
+    configuration: { path: string; status: 'STUB' | 'WIRED' | 'PARTIAL' };
+    migrationCenter: { path: string; status: 'STUB' | 'WIRED' | 'PARTIAL'; engine: 'IDP-08' };
+    securityHealth: { path: string; status: 'STUB' | 'WIRED' | 'PARTIAL'; oidcProbe: 'NOT_WIRED' | 'PASSPORT_CP' };
   };
   governance: {
     makerChecker: true;

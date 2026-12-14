@@ -121,6 +121,63 @@ export class PassportIdpControlPlaneClient {
     return this.request(operatorBearer, 'POST', `/configs/${encodeURIComponent(configId)}/activate`, { approvalId });
   }
 
+  /** FINAL-GAP-09 — Passport remains SoR for provider management + migration jobs. */
+  async providerManagement(operatorBearer: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', '/provider-management');
+  }
+
+  async migrationReadiness(operatorBearer: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', '/migration/readiness');
+  }
+
+  async listMigrationJobs(operatorBearer: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', '/migration/jobs');
+  }
+
+  async getMigrationJob(operatorBearer: string, jobId: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', `/migration/jobs/${encodeURIComponent(jobId)}`);
+  }
+
+  async createSyntheticCohort(operatorBearer: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', '/cohorts/synthetic', body);
+  }
+
+  async createMigrationJob(operatorBearer: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', '/migration/jobs', body);
+  }
+
+  async migrationPreview(operatorBearer: string, jobId: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/preview`, {});
+  }
+
+  async migrationExecute(operatorBearer: string, jobId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/execute`, body);
+  }
+
+  async migrationResume(operatorBearer: string, jobId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/resume`, body);
+  }
+
+  async migrationRetry(operatorBearer: string, jobId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/retry`, body);
+  }
+
+  async migrationReconcile(operatorBearer: string, jobId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/reconcile`, body);
+  }
+
+  async migrationRollback(operatorBearer: string, jobId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'POST', `/migration/jobs/${encodeURIComponent(jobId)}/rollback`, body);
+  }
+
+  async migrationHistory(operatorBearer: string, jobId: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', `/migration/jobs/${encodeURIComponent(jobId)}/history`);
+  }
+
+  async migrationEvidence(operatorBearer: string, jobId: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', `/migration/jobs/${encodeURIComponent(jobId)}/evidence`);
+  }
+
   private attestationHeaders(): Record<string, string> {
     const c = cfg();
     const secret = resolveSecretRef(c.passportIdpServiceKeyRef);

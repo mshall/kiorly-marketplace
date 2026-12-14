@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
@@ -15,13 +15,10 @@ function operatorBearer(req: Request): string {
 }
 
 /**
- * IDP-05 Identity Provider Management Center (Global Workspace).
- * Roles: platform_owner / super_admin / identity_provider_steward only —
- * marketplace_super_admin and business_super_admin are intentionally excluded from @Roles
- * and re-checked via identity.provider.* permission helpers.
- *
+ * IDP-05 / FINAL-GAP-09 Identity Provider + Migration Management Center (Global Workspace).
+ * Roles: platform_owner / super_admin / identity_provider_steward only.
+ * Passport `/api/v1/idp/*` is SoR for config/job state — no process-local lifecycle Maps.
  * OFF unless CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true. Mutations need @StepUp + admin-writes kill switch.
- * Lifecycle authority: Passport `/api/v1/idp/*` (Account #72) — operator bearer forwarded; S2S attestation when configured.
  */
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -39,6 +36,15 @@ export class IdpProviderOpsController {
   @ApiOperation({ summary: 'IDP-05: operating mode + multi-provider summary (Passport SoR)' })
   summary(@CurrentUser() u: AuthUser, @Req() req: Request) {
     return this.svc.summary(u, operatorBearer(req));
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('provider-management') @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery',
+  })
+  providerManagement(@CurrentUser() u: AuthUser, @Req() req: Request) {
+    return this.svc.providerManagement(u, operatorBearer(req));
   }
 
   @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('capabilities') @ApiOkResponse(OBJ)
@@ -83,6 +89,36 @@ export class IdpProviderOpsController {
     return this.svc.auditLog(u, operatorBearer(req));
   }
 
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('migration/readiness') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: migration readiness + exact risks (Passport SoR)' })
+  migrationReadiness(@CurrentUser() u: AuthUser, @Req() req: Request) {
+    return this.svc.migrationReadiness(u, operatorBearer(req));
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('migration/jobs') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: list Passport synthetic migration jobs' })
+  listMigrationJobs(@CurrentUser() u: AuthUser, @Req() req: Request) {
+    return this.svc.listMigrationJobs(u, operatorBearer(req));
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('migration/jobs/:id') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: Passport migration job detail (no secrets)' })
+  getMigrationJob(@CurrentUser() u: AuthUser, @Req() req: Request, @Param('id') id: string) {
+    return this.svc.getMigrationJob(u, operatorBearer(req), id);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('migration/jobs/:id/history') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: Passport migration job audit history' })
+  migrationHistory(@CurrentUser() u: AuthUser, @Req() req: Request, @Param('id') id: string) {
+    return this.svc.migrationHistory(u, operatorBearer(req), id);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @Get('migration/jobs/:id/evidence') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: authorized migration evidence export (no passwords/OTP/keys/tokens)' })
+  migrationEvidence(@CurrentUser() u: AuthUser, @Req() req: Request, @Param('id') id: string) {
+    return this.svc.migrationEvidence(u, operatorBearer(req), id);
+  }
+
   @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('lifecycle/transition') @HttpCode(200) @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
@@ -90,5 +126,78 @@ export class IdpProviderOpsController {
   })
   transition(@CurrentUser() u: AuthUser, @Req() req: Request, @Body() body: Record<string, unknown>) {
     return this.svc.transition(u, operatorBearer(req), body as { id?: string; to?: string; note?: string; approvalId?: string });
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/cohorts/synthetic') @HttpCode(201) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: create synthetic cohort in Passport (no real users)' })
+  createSyntheticCohort(@CurrentUser() u: AuthUser, @Req() req: Request, @Body() body: Record<string, unknown>) {
+    return this.svc.createSyntheticCohort(u, operatorBearer(req), body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs') @HttpCode(201) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: create Passport synthetic migration job' })
+  createMigrationJob(@CurrentUser() u: AuthUser, @Req() req: Request, @Body() body: Record<string, unknown>) {
+    return this.svc.createMigrationJob(u, operatorBearer(req), body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/preview') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: dry-run preview with conflicts and credential limitations' })
+  migrationPreview(@CurrentUser() u: AuthUser, @Req() req: Request, @Param('id') id: string) {
+    return this.svc.migrationPreview(u, operatorBearer(req), id);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/execute') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: execute synthetic migration batch (trusted approval required)' })
+  migrationExecute(
+    @CurrentUser() u: AuthUser,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.svc.migrationExecute(u, operatorBearer(req), id, body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/resume') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: resume paused Passport migration job (trusted approval)' })
+  migrationResume(
+    @CurrentUser() u: AuthUser,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.svc.migrationResume(u, operatorBearer(req), id, body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/retry') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: retry failed synthetic migration items (trusted approval)' })
+  migrationRetry(
+    @CurrentUser() u: AuthUser,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.svc.migrationRetry(u, operatorBearer(req), id, body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/reconcile') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: reconcile conflicts after MFA re-enrollment' })
+  migrationReconcile(
+    @CurrentUser() u: AuthUser,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.svc.migrationReconcile(u, operatorBearer(req), id, body);
+  }
+
+  @Roles(...IDP_PROVIDER_OPS_ROLES) @StepUp() @Post('migration/jobs/:id/rollback') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'FINAL-GAP-09: controlled rollback of synthetic migration (trusted approval)' })
+  migrationRollback(
+    @CurrentUser() u: AuthUser,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.svc.migrationRollback(u, operatorBearer(req), id, body);
   }
 }

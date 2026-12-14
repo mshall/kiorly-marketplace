@@ -92,8 +92,17 @@ export const CONTROL_CENTER_EMERGENCY_GATES: readonly EmergencyGate[] = [
   g('POST identity/migration/proposals/:id/approve', 'adminWrites', 'migration_apply'),
   g('POST admin/empi/migration/apply', 'adminWrites', 'migration_apply'),
   g('POST admin/empi/migration/:runId/rollback', 'adminWrites', 'migration_apply'),
-  // IDP-05 / IDP-07: provider lifecycle mutations (no boolean toggle; maker-checker + step-up on route)
+  // IDP-05 / IDP-07 / FINAL-GAP-09: provider lifecycle + synthetic migration mutations (no boolean toggle; maker-checker + step-up)
   g('POST admin/internal/control-center/identity-providers/lifecycle/transition', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/cohorts/synthetic', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/preview', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/execute', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/resume', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/retry', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/reconcile', 'adminWrites', 'migration_apply', true),
+  g('POST admin/internal/control-center/identity-providers/migration/jobs/:id/rollback', 'adminWrites', 'migration_apply', true),
+  g('GET admin/internal/control-center/identity-providers/migration/jobs/:id/evidence', 'adminWrites', 'sensitive_export'),
   g('GET admin/leads/export.csv', 'adminWrites', 'sensitive_export'),
   g('GET admin/leads/exports/download', 'adminWrites', 'sensitive_export'),
   g('GET admin/commissions/export/:view', 'adminWrites', 'sensitive_export'),
