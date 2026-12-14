@@ -22,10 +22,12 @@ import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
 import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
+import { BillingReadController } from './billing-read.controller';
+import { BillingReadService } from './billing-read.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
-  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, IdpProviderOpsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController],
+  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, IdpProviderOpsController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController, BillingReadController],
   providers: [
     AuditIntegrityService,
     InternalDashboardsService,
@@ -37,8 +39,9 @@ import { ExecutiveDashboardService } from './executive-dashboard.service';
     ControlCenterClinicalDenyService,
     OpsQueueBoardService,
     ExecutiveDashboardService,
+    BillingReadService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
-  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterPatientAdminService, ControlCenterJitService, ControlCenterClinicalDenyService],
+  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterPatientAdminService, ControlCenterJitService, ControlCenterClinicalDenyService, BillingReadService],
 })
 export class OpsModule {}
