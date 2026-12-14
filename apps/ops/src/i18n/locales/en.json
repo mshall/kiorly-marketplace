@@ -66,6 +66,7 @@
     "ccCompliance": "Compliance hub",
     "ccCommercial": "Commercial simulate",
     "ccAudit": "Audit Center",
+    "ccReporting": "Reporting Center",
     "ccMigration": "CC migration",
     "groupPeople": "People"
   },
@@ -2195,6 +2196,31 @@
       "colOutcome": "Outcome",
       "colRoute": "Route / resource",
       "colCorrelation": "Correlation"
+    },
+    "reporting": {
+      "title": "Reporting Center",
+      "hint": "Unified administrative reporting across authorized domains. Reuses existing systems of record — no warehouse. Secure exports expire, revoke, and re-check auth on download.",
+      "noWarehouse": "Aggregates and exports reuse executive, Customer Success, finance, audit and related SoRs. Missing sources stay empty.",
+      "disabled": "Reporting Center is off (CONTROL_CENTER_REPORTING_ENABLED).",
+      "loadFailed": "Could not load the reporting catalogue.",
+      "domain": "Domain",
+      "market": "Market",
+      "groupBy": "Group by",
+      "run": "Run report",
+      "requestExport": "Request secure export",
+      "sensitivity": "Sensitivity",
+      "source": "Source",
+      "needsApproval": "This export requires a second-person approval before generation.",
+      "running": "Running report…",
+      "runFailed": "Report run failed.",
+      "authOk": "Auth revalidated",
+      "rows": "rows",
+      "empty": "No aggregate rows for this scope (source may be unavailable — zeros are never invented).",
+      "exportsTitle": "Secure exports",
+      "exportId": "Export id",
+      "status": "Status",
+      "expires": "Expires",
+      "noExports": "No export requests yet."
     }
   }
 }

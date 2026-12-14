@@ -37,6 +37,7 @@ import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
 import { CONTROL_CENTER_CAPABILITY_ENV } from './control-center-enablement';
 import { validateMigrationApplyRequest } from './control-center-migration';
 import { InternalDashboardsController } from './internal-dashboards.controller';
+import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { OpsController } from './ops.controller';
 import { OpsModule } from './ops.module';
 
@@ -44,7 +45,7 @@ const CONTROLLERS = [
   InternalDashboardsController, OpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
   MarketplaceCommissionController, PayOpsController, PayFinanceController, PayControlPlaneController, RevenueAssuranceController, RewardsAdminController,
   IdentityController, PartnerOnboardingController, EmpiController, LeadsAdminController, OnboardingImportController, ProvidersController,
-  ReliabilityOpsController, ControlPlaneController,
+  ReliabilityOpsController, ControlPlaneController, ControlCenterReportingController,
 ];
 type Handler = { cls: Function; handler: object; key: string };
 const HANDLERS: Handler[] = (CONTROLLERS as Function[]).flatMap((cls) => {

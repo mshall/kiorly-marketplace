@@ -56427,6 +56427,468 @@
           "professional"
         ]
       }
+    },
+    "/api/v1/admin/internal/control-center/reporting/catalogue": {
+      "get": {
+        "operationId": "ControlCenterReportingController_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-03 Unified Reporting Center: catalogue of authorized report domains. Reuses existing SoRs — no warehouse. OFF unless CONTROL_CENTER_REPORTING_ENABLED=true.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/run": {
+      "get": {
+        "operationId": "ControlCenterReportingController_run",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vertical",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run an authorized report aggregate/drill-down with filters + grouping. Auth revalidated at run time; clinical forbidden; audited.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/saved": {
+      "get": {
+        "operationId": "ControlCenterReportingController_saved",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the caller's saved report views",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_saveView",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a report view (filters + authorized columns); optional authorized sharing; admin-writes kill switch",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/schedules": {
+      "get": {
+        "operationId": "ControlCenterReportingController_schedules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List scheduled reports (generation status, next run)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_createSchedule",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a scheduled report (daily|weekly|monthly). Auth revalidated on each run and before delivery; assignment revoke / offboard stops disclosure.",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/schedules/run-due": {
+      "post": {
+        "operationId": "ControlCenterReportingController_runDue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Process due scheduled reports (async generation). Revalidates auth; stops disclosure after assignment revoke. Ops governor only.",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports": {
+      "get": {
+        "operationId": "ControlCenterReportingController_exports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-04: list the caller's secure export requests (status, expiry, revoke)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterReportingController_requestExport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-04: request a secure export (authorized rows/columns, resource scope, sensitivity). May require approval. Async generation into TTL-bound artifact; formula-injection safe; audited.",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/approve": {
+      "post": {
+        "operationId": "ControlCenterReportingController_approve",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a pending export (second person; then async generation)",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/revoke": {
+      "post": {
+        "operationId": "ControlCenterReportingController_revoke",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke an export (drops artifact; download denied thereafter; audited)",
+        "tags": [
+          "internal back office"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/download": {
+      "get": {
+        "operationId": "ControlCenterReportingController_download",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited.",
+        "tags": [
+          "internal back office"
+        ]
+      }
     }
   },
   "info": {

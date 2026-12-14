@@ -399,19 +399,19 @@ Operators must still run Passport seat reassign / IdP revoke for Cognito refresh
 
 Helpers: `apps/api/src/ops/control-center-resource-scope.ts` (`resolveResourceMarkets`, `marketScopeWhere`, `RESOURCE_PRODUCT` + `canAccessWorkspace`). Missing/invalid country ⇒ empty result (fail closed), never expands to all markets. Ticket row ABAC remains #136; country header always-on remains #138. Does **not** edit `jwt-auth.guard.ts` (#139).
 
-## Export download TTL + download auditing (P0 §24 / §38-O residual)
+## Export download TTL + download auditing (P0 §24 / §38-O residual + ENT-04)
 
-**BUILT / FIXTURE_TESTED** (extends existing leads CSV export; no new search cluster or warehouse).
+**BUILT / FIXTURE_TESTED** (extends existing leads CSV export + Unified Reporting secure exports; no new search cluster or warehouse).
 
 | Rule | Detail |
 |---|---|
 | TTL | `CONTROL_CENTER_EXPORT_TTL_HOURS = 4` (hours, not days). Response headers: `X-Export-Expires-At`, `X-Export-Ttl-Hours`, `X-Export-Id`, `X-Export-Size-Class`, `X-Export-Download-Token`. |
-| Artifact | Process-local in-memory body keyed by export id; expired entries swept on read/write. |
-| Signed re-download | `GET admin/leads/exports/download?token=…` — HMAC token bound to actor + export id + expiry; every attempt audited. |
-| Audit | Generation → `lead.exported` (`outcome: GENERATED`); each download attempt → `lead.export_download` (`DOWNLOADED` / `EXPIRED` / `DENIED` / `BAD_TOKEN`). Metadata: actor (AuditLog.actor), scope, rows, sizeClass, byteLength, markets, expiresAt — **never** PHI/CSV payload. |
-| ABAC | Unchanged: workspace + `#157` market scope still gate generation; unauthorized callers do not receive bodies. |
+| Artifact | Process-local in-memory body keyed by export id; expired entries swept on read/write; `revokeExportArtifact` / `revokeExportArtifactsForActor` drop bodies on revoke/offboard. |
+| Signed re-download | `GET admin/leads/exports/download?token=…` and `GET …/reporting/exports/:id/download?token=…` — HMAC token bound to actor + export id + expiry; every attempt audited; reporting path also revalidates assignment auth. |
+| Audit | Generation → `lead.exported` / `internal.export_generated` (`outcome: GENERATED`); each download attempt → `lead.export_download` / `internal.export_download` (`DOWNLOADED` / `EXPIRED` / `DENIED` / `BAD_TOKEN` / `REVOKED`). Metadata: actor (AuditLog.actor), scope, rows, sizeClass, byteLength, markets, expiresAt — **never** PHI/CSV payload. |
+| ABAC | Unchanged: workspace + `#157` market scope still gate generation; unauthorized callers do not receive bodies. ENT-04 adds sensitivity, approval, retention, clinical column deny, formula injection. |
 
-Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `.unit.spec.ts`.
+Helpers/tests: `apps/api/src/ops/control-center-export-ttl.ts` + `control-center-secure-export.ts` + unit specs. See [Unified Reporting Center + Secure Export](#unified-reporting-center--secure-export-ent-03--ent-04--built--fixture_tested).
 
 ## Security regression matrix (BUILT / FIXTURE_TESTED)
 
@@ -514,6 +514,41 @@ Unified Audit Center over the **existing** `AuditLog` (no second store; integrit
 | Ops UI | `/control-center/audit` — filters + table; EN+AR i18n |
 
 Helpers/tests: `apps/api/src/ops/control-center-audit-center.ts` + `.unit.spec.ts`. Does **not** flip Gate D, AI, secrets, or live Pay.
+
+## Unified Reporting Center + Secure Export (ENT-03 / ENT-04 — BUILT / FIXTURE_TESTED)
+
+Reusable administrative reporting and hardened secure exports over **existing** SoRs — **no warehouse**. Flag `CONTROL_CENTER_REPORTING_ENABLED` defaults **OFF** (`403 FEATURE_DISABLED`).
+
+### ENT-03 — Reporting Center
+
+| Item | Evidence |
+|---|---|
+| Domains | `executive`, `marketplace`, `business`, `finance`, `subscription`, `cs`, `adoption`, `retention`, `marketing`, `support`, `compliance`, `ops`, `identity_security`, `audit`, `country`, `vertical` — each points at an existing source path |
+| Filtering / grouping | `GET …/reporting/run?domain=&market=&product=&vertical=&groupBy=&period=` |
+| Saved views | `GET\|POST …/reporting/saved` (filters + authorized columns; optional share) |
+| Scheduled reports | `GET\|POST …/reporting/schedules`; `POST …/schedules/run-due` (async). Auth revalidated on run and before delivery |
+| Generation status | `IDLE` / `QUEUED` / `RUNNING` / `READY` / `FAILED` / `REVOKED` / `EXPIRED` on schedule rows |
+| Authorized sharing | `ControlCenterReportShare`; revoked on offboard / assignment revoke |
+| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download |
+| Assignment revoke | Offboard / seat end calls `revokeDisclosureForPrincipal` — schedules + shares + ready exports stop disclosing |
+| Classification | Route **SHARED** (`admin/internal/control-center/reporting`); per-domain workspace checked in service |
+| Ops UI | `/control-center/reporting` (EN+AR) |
+
+### ENT-04 — Secure Export framework depth
+
+Extends `control-center-export-ttl.ts` (4h TTL, signed download, size-class audit):
+
+| Capability | Detail |
+|---|---|
+| Request | `POST …/reporting/exports` — authorized rows/columns, resource scope snapshot, sensitivity |
+| Approval | FINANCIAL / SENSITIVE domains → `PENDING_APPROVAL` (second person; self-approve refused) |
+| Async gen | In-process queue → `GENERATING` → `READY`; body in process-local artifact registry |
+| Download auth | `GET …/exports/:id/download?token=` — token + fresh `revalidateReportAuth` + market subset check |
+| Expiry / revoke / retention | TTL hours; `POST …/exports/:id/revoke` drops artifact; retention metadata 24h; offboard revokes actor artifacts |
+| Leakage guards | Cross-tenant/country/product via scope + reauth; clinical columns denylist; formula-injection `csvCell`; post-offboard deny |
+| Audit | `internal.export_requested` / `_approved` / `_generated` / `_download` / `_revoked` / `internal.reporting_*` — never CSV/PHI payload |
+
+Helpers/tests: `control-center-reporting.ts`, `control-center-secure-export.ts`, `control-center-reporting.unit.spec.ts`. Migration `20270925000000_control_center_reporting_exports` (additive). Does **not** flip Gate D, AI, secrets, or live Pay.
 
 ## Wave 2 C — patient account administration (BUILT / FIXTURE_TESTED)
 

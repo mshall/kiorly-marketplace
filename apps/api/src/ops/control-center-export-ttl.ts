@@ -210,6 +210,26 @@ export function getExportArtifact(id: string, now = new Date()): ExportArtifact 
   return a;
 }
 
+/**
+ * Revoke (drop) an artifact body immediately. Used after assignment revoke / offboard /
+ * explicit export revoke so signed tokens cannot re-download (ENT-04).
+ */
+export function revokeExportArtifact(id: string): boolean {
+  return artifacts.delete(id);
+}
+
+/** Drop every artifact owned by actor (offboard / seat revoke). Returns count removed. */
+export function revokeExportArtifactsForActor(actor: string): number {
+  let n = 0;
+  for (const [id, a] of artifacts) {
+    if (a.actor === actor) {
+      artifacts.delete(id);
+      n += 1;
+    }
+  }
+  return n;
+}
+
 /** Test helper — clears the in-memory registry. */
 export function clearExportArtifactsForTests(): void {
   artifacts.clear();

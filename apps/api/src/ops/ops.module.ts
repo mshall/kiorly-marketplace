@@ -20,10 +20,12 @@ import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
 import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
+import { ControlCenterReportingController } from './control-center-reporting.controller';
+import { ControlCenterReportingService } from './control-center-reporting.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
-  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController],
+  controllers: [OpsController, AuditIntegrityController, InternalDashboardsController, ControlCenterCustomerSuccessController, DashboardLayoutController, PatientDashboardLayoutController, OpsQueueBoardController, ExecutiveDashboardController, ControlCenterReportingController],
   providers: [
     AuditIntegrityService,
     InternalDashboardsService,
@@ -34,8 +36,9 @@ import { ExecutiveDashboardService } from './executive-dashboard.service';
     ControlCenterClinicalDenyService,
     OpsQueueBoardService,
     ExecutiveDashboardService,
+    ControlCenterReportingService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
-  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterPatientAdminService, ControlCenterJitService, ControlCenterClinicalDenyService],
+  exports: [AuditIntegrityService, ControlCenterP12Service, ControlCenterPatientAdminService, ControlCenterJitService, ControlCenterClinicalDenyService, ControlCenterReportingService],
 })
 export class OpsModule {}

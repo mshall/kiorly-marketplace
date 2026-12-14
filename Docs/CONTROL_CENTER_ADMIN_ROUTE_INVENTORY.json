@@ -7,14 +7,14 @@
     "Field values for MFA/approval are hints for operators — runtime enforcement lives in jwt-auth.guard + domain maker-checker."
   ],
   "counts": {
-    "GLOBAL": 252,
+    "GLOBAL": 261,
     "MARKETPLACE": 246,
     "BUSINESS": 187,
     "SHARED": 31,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 98,
-  "opsPathEntries": 70,
+  "opsPathEntries": 71,
   "routes": [
     {
       "method": "POST",
@@ -9310,6 +9310,282 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/reporting/catalogue",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/catalogue",
+      "operationId": "ControlCenterReportingController_catalogue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "ENT-03 Unified Reporting Center: catalogue of authorized report domains. Reuses existing SoRs — no warehouse. OFF unless CONTROL_CENTER_REPORTING_ENABLED=true.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/reporting/exports",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports",
+      "operationId": "ControlCenterReportingController_exports",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "ENT-04: list the caller's secure export requests (status, expiry, revoke)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/exports",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports",
+      "operationId": "ControlCenterReportingController_requestExport",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "ENT-04: request a secure export (authorized rows/columns, resource scope, sensitivity). May require approval. Async generation into TTL-bound artifact; formula-injection safe; audited.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/exports/<built-in function id>/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/approve",
+      "operationId": "ControlCenterReportingController_approve",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Approve a pending export (second person; then async generation)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/reporting/exports/<built-in function id>/download",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/download",
+      "operationId": "ControlCenterReportingController_download",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/exports/<built-in function id>/revoke",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/<built-in function id>/revoke",
+      "operationId": "ControlCenterReportingController_revoke",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Revoke an export (drops artifact; download denied thereafter; audited)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/reporting/run",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/run",
+      "operationId": "ControlCenterReportingController_run",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Run an authorized report aggregate/drill-down with filters + grouping. Auth revalidated at run time; clinical forbidden; audited.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/reporting/saved",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/saved",
+      "operationId": "ControlCenterReportingController_saved",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "List the caller's saved report views",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/saved",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/saved",
+      "operationId": "ControlCenterReportingController_saveView",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Save a report view (filters + authorized columns); optional authorized sharing; admin-writes kill switch",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/reporting/schedules",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules",
+      "operationId": "ControlCenterReportingController_schedules",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "List scheduled reports (generation status, next run)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/schedules",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules",
+      "operationId": "ControlCenterReportingController_createSchedule",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Create a scheduled report (daily|weekly|monthly). Auth revalidated on each run and before delivery; assignment revoke / offboard stops disclosure.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/reporting/schedules/run-due",
+      "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules/run-due",
+      "operationId": "ControlCenterReportingController_runDue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Process due scheduled reports (async generation). Revalidates auth; stops disclosure after assignment revoke. Ops governor only.",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/support-tickets",
       "openapiPath": "/api/v1/admin/internal/control-center/support-tickets",
       "operationId": "InternalDashboardsController_listTickets",
@@ -9349,6 +9625,29 @@
       "audit": {
         "required": true,
         "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/support-tickets/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/support-tickets/{id}",
+      "operationId": "InternalDashboardsController_getTicket",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "P1: one masked support ticket; one assignment tuple must cover its product + country + org + tenant (out-of-scope → 404)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "support tickets: SHARED shell; productScope+market ABAC on each row",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,

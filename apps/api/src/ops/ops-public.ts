@@ -32,6 +32,8 @@ export {
   issueExportDownloadToken,
   newExportId,
   putExportArtifact,
+  revokeExportArtifact,
+  revokeExportArtifactsForActor,
   verifyExportDownloadToken,
 } from './control-center-export-ttl';
 export type {
@@ -42,6 +44,26 @@ export type {
   ExportTokenCheck,
   SignedExportClaims,
 } from './control-center-export-ttl';
+export {
+  REPORTING_ENABLE_ENV,
+  REPORT_DOMAINS,
+  REPORT_DOMAIN_CATALOGUE,
+  catalogueForPrincipal,
+  revalidateReportAuth,
+  reportingDenial,
+  reportingEnabled,
+  shouldDiscloseScheduled,
+} from './control-center-reporting';
+export type { ReportDomain, ReportDomainDef } from './control-center-reporting';
+export {
+  CONTROL_CENTER_EXPORT_RETENTION_HOURS,
+  authorizeExportDownload,
+  csvCell,
+  planExportRequest,
+  planRevokeExport,
+  sealGeneratedExport,
+  toCsv,
+} from './control-center-secure-export';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
