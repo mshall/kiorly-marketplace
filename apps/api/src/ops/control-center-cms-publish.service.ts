@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { createCdnPurgePort } from '../platform/platform-public';
-import { siteCfg } from '../public-site/site.config';
+import { siteCfg } from '../public-site/public-site-public';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
