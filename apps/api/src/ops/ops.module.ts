@@ -29,6 +29,7 @@ import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 import { BillingReadController } from './billing-read.controller';
 import { BillingReadService } from './billing-read.service';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
 import { ControlCenterReportingJob } from './control-center-reporting.job';
@@ -66,6 +67,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterReportingService,
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
@@ -79,6 +81,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     ControlCenterClinicalDenyService,
     ControlCenterSeatAssignmentApplyService,
     BillingReadService,
+    ProductPartnerReadClient,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
   ],

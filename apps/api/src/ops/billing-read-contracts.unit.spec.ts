@@ -15,22 +15,21 @@ describe('FIN-01 billing-read-contracts', () => {
     expect(verts).toEqual(['CLINIC', 'DENTAL', 'LAB', 'NURSING', 'PHARMACY', 'RADIOLOGY']);
   });
 
-  it('summariseVerticalSor: real SoT vs not_discovered; Marketplace never authoritative today', () => {
+  it('summariseVerticalSor: signed partner-read verticals vs Dental (no SaaS SoR)', () => {
     const rows = summariseVerticalSor();
     const by = Object.fromEntries(rows.map((r) => [r.vertical, r]));
     expect(by.CLINIC.productSor).toBe('real');
-    expect(by.CLINIC.marketplaceRead).toBe('unavailable');
+    expect(by.CLINIC.marketplaceRead).toBe('authoritative');
     expect(by.NURSING.productSor).toBe('real');
-    expect(by.NURSING.marketplaceRead).toBe('unavailable');
+    expect(by.NURSING.marketplaceRead).toBe('authoritative');
     expect(by.PHARMACY.productSor).toBe('real');
-    expect(by.PHARMACY.marketplaceRead).toBe('estimated_aggregate');
+    expect(by.PHARMACY.marketplaceRead).toBe('authoritative');
     expect(by.LAB.productSor).toBe('real');
-    expect(by.LAB.marketplaceRead).toBe('estimated_aggregate');
+    expect(by.LAB.marketplaceRead).toBe('authoritative');
     expect(by.DENTAL.productSor).toBe('not_discovered');
     expect(by.DENTAL.marketplaceRead).toBe('unavailable');
-    expect(by.RADIOLOGY.productSor).toBe('not_discovered');
-    expect(by.RADIOLOGY.marketplaceRead).toBe('unavailable');
-    expect(rows.every((r) => r.marketplaceRead !== 'authoritative')).toBe(true);
+    expect(by.RADIOLOGY.productSor).toBe('real');
+    expect(by.RADIOLOGY.marketplaceRead).toBe('authoritative');
   });
 
   it('unavailableSubscriptionProjection never invents zeros or fake subscription ids', () => {
@@ -40,7 +39,7 @@ describe('FIN-01 billing-read-contracts', () => {
     expect(p.subscriptionStatus).toBe('UNAVAILABLE');
     expect(p.revenueKind).toBe('unavailable');
     expect(p.authority).toBe('unavailable');
-    expect(p.reasonCode).toBe('CLINIC_BILLING_SOR_OUT_OF_PROCESS');
+    expect(p.reasonCode).toBe('CLINIC_PARTNER_READ_UNAVAILABLE');
   });
 
   it('projectEstimatedAggregatesFromOverview labels estimated — not authoritative contracted MRR', () => {
@@ -161,6 +160,6 @@ describe('FIN-01 billing-read-contracts', () => {
       expect(k.limitations.length).toBeGreaterThan(5);
     }
     expect(billingVerticalSource('PHARMACY').estimatedAggregate).toBe('available');
-    expect(billingVerticalSource('CLINIC').recognizedMrr).toBe('unavailable');
+    expect(billingVerticalSource('CLINIC').recognizedMrr).toBe('available');
   });
 });

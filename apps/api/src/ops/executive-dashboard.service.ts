@@ -15,6 +15,10 @@ import {
   executiveMetricDefinitions, previousEqualWindow, trendOf, unavailableFin02Kpis, type ExecTrendPoint,
 } from './executive-intelligence';
 import { canAccessWorkspace } from '../auth/auth-public';
+import { toPartnerBillingResult } from './billing-read.service';
+import { assembleAuthoritativeBilling, type AuthoritativeBillingAssembly } from './partner-read-contracts';
+import { pushAuthoritativeBillingMetrics } from './executive-authoritative-billing';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { isControlCenterBreakGlass } from './control-center-migration';
 
 const GBV_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'] as const;
@@ -35,6 +39,7 @@ export class ExecutiveDashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly products: ProductPlansClient,
+    private readonly partners: ProductPartnerReadClient,
   ) {}
 
   async overview(u: AuthUser, f: ExecFilters, now = new Date()) {
@@ -671,7 +676,13 @@ export class ExecutiveDashboardService {
       }));
     }
 
+    // CLOSE-018: authoritative contracted MRR / ARR / paid counts from signed product billing reads.
+    const assembly = await this.authoritativeBilling(market);
+    pushAuthoritativeBillingMetrics(metrics, assembly);
+
+    const have = new Set(metrics.map((m) => m.key));
     for (const spec of unavailableSubscriptionMovementKpis()) {
+      if (have.has(spec.key)) continue;
       metrics.push(metricUnavailable(spec.key, 'business', spec.reasonCode, {
         unit: spec.unit,
         currency: spec.currency,
@@ -684,15 +695,11 @@ export class ExecutiveDashboardService {
     if (!projectionOn) {
       metrics.push(metricUnavailable('subscription.mrrMinor', 'business', 'BILLING_PROJECTION_DISABLED', {
         unit: 'minor', currency: 'EGP', revenueKind: 'unavailable',
-        limitation: `Set ${EXEC_BILLING_PROJECTION_ENV}=true to project Pharmacy/Lab estimated contracted MRR from product plan overviews. Clinic recognized MRR stays out of process.`,
+        limitation: `Set ${EXEC_BILLING_PROJECTION_ENV}=true to project Pharmacy/Lab estimated contracted MRR from product plan overviews. Authoritative MRR is subscription.mrrContractedAuthoritativeMinor.`,
       }));
       metrics.push(metricUnavailable('subscription.arrMinor', 'business', 'BILLING_PROJECTION_DISABLED', {
         unit: 'minor', currency: 'EGP', revenueKind: 'unavailable',
         limitation: 'ARR = 12 × estimated contracted MRR when projection is enabled',
-      }));
-      metrics.push(metricUnavailable('subscription.mrrRecognizedMinor', 'business', 'CLINIC_BILLING_SOR_OUT_OF_PROCESS', {
-        unit: 'minor', currency: 'EGP', revenueKind: 'unavailable',
-        limitation: 'Clinic PA-05 / Subscription + PlanPrice is the recognized MRR SoR; marketplace signed /plans has no tenant billing aggregate yet',
       }));
       return;
     }
@@ -725,11 +732,15 @@ export class ExecutiveDashboardService {
         unit: 'minor', currency: projected.currency, revenueKind: 'unavailable', limitation: projected.limitation,
       }));
     }
+  }
 
-    metrics.push(metricUnavailable('subscription.mrrRecognizedMinor', 'business', 'CLINIC_BILLING_SOR_OUT_OF_PROCESS', {
-      unit: 'minor', currency: 'EGP', revenueKind: 'unavailable',
-      limitation: 'Clinic PA-05 PlatformGrowthService / Subscription.status×PlanPrice is authoritative recognized MRR; needs a signed partner billing-projection read API',
-    }));
+  private async authoritativeBilling(market: string): Promise<AuthoritativeBillingAssembly> {
+    try {
+      const results = (await this.partners.billingAll(market)).map(toPartnerBillingResult);
+      return assembleAuthoritativeBilling({ market, results });
+    } catch {
+      return assembleAuthoritativeBilling({ market, results: [] });
+    }
   }
 
   private async loadProductSlices(): Promise<ProductPlansSlice[]> {
@@ -905,3 +916,4 @@ export class ExecutiveDashboardService {
     return out;
   }
 }
+

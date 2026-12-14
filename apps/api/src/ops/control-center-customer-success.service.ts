@@ -19,6 +19,11 @@ import {
   PRODUCT_ADOPTION_ENABLE_ENV, VERTICAL_MILESTONE_DEFINITIONS, buildAdoptionReport, checkStatusOf,
   productAdoptionDenial, productAdoptionEnabled, projectProductAdoption, readinessCountsOf, verticalMilestoneCatalogue,
 } from './control-center-product-adoption';
+import {
+  adoptionReadsToPartnerPayload,
+  enrichProductAdoptionWithPartnerSignals,
+} from './product-adoption-partner-enrichment';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 
 const DAY = 86_400_000;
 const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
@@ -50,7 +55,10 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
  */
 @Injectable()
 export class ControlCenterCustomerSuccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly partners: ProductPartnerReadClient,
+  ) {}
 
   private assertEnabled() {
     const d = customerSuccessDenial();
@@ -261,11 +269,20 @@ export class ControlCenterCustomerSuccessService {
     }
   }
 
-  private productAdoptionPayload(f: CsOrgFacts) {
+  private async partnerAdoptionReadsForMarket(market: string) {
+    const outcomes = await this.partners.adoptionAll(market, CS_THRESHOLDS.adoptionWindowDays);
+    return adoptionReadsToPartnerPayload(
+      outcomes.map((o) => (o.ok ? { kind: o.kind, ok: true, data: o.data } : { kind: o.kind, ok: false })),
+    );
+  }
+
+  private async productAdoptionPayload(f: CsOrgFacts, partnerReads?: Awaited<ReturnType<ControlCenterCustomerSuccessService['partnerAdoptionReadsForMarket']>>) {
     if (!productAdoptionEnabled()) {
       return { enabled: false as const, denial: productAdoptionDenial(), key: PRODUCT_ADOPTION_ENABLE_ENV };
     }
-    return projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays);
+    const reads = partnerReads ?? (await this.partnerAdoptionReadsForMarket(f.market));
+    const facts = enrichProductAdoptionWithPartnerSignals(productAdoptionFactsFromCs(f), reads);
+    return projectProductAdoption(facts, CS_THRESHOLDS.adoptionWindowDays);
   }
 
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {
@@ -299,7 +316,7 @@ export class ControlCenterCustomerSuccessService {
       organisation: { orgRef: f.orgRef, name: f.name, nameAr: f.nameAr, product: f.product, market: f.market, canonicalOrgId: f.canonicalOrgId, applicationId: f.application?.id ?? null, partnerConnectionId: f.connection?.id ?? null },
       health: overallHealth(indicators), indicators,
       onboarding: onboardingProgress(f, now), milestones: milestonesFor(f), adoption: adoptionOf(f),
-      productAdoption: this.productAdoptionPayload(f),
+      productAdoption: await this.productAdoptionPayload(f),
       renewals: renewalsOf(f, now),
       support: f.support,
       account: { ownerSub: f.account?.ownerSub ?? null, revision: f.account?.revision ?? null },
@@ -315,9 +332,21 @@ export class ControlCenterCustomerSuccessService {
     if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
     const vertical = q.vertical ? q.vertical.trim().toUpperCase() : null;
     const facts = await this.loadFacts(this.scopeOf(u), now);
-    const projected = facts
-      .map((f) => projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays))
-      .filter((r) => !vertical || r.vertical === vertical);
+    const readsByMarket = new Map<string, Awaited<ReturnType<ControlCenterCustomerSuccessService['partnerAdoptionReadsForMarket']>>>();
+    const readsFor = async (market: string) => {
+      const m = market.toUpperCase();
+      if (!readsByMarket.has(m)) readsByMarket.set(m, await this.partnerAdoptionReadsForMarket(m));
+      return readsByMarket.get(m)!;
+    };
+    const projected = [];
+    for (const f of facts) {
+      const enriched = enrichProductAdoptionWithPartnerSignals(
+        productAdoptionFactsFromCs(f),
+        await readsFor(f.market),
+      );
+      const row = projectProductAdoption(enriched, CS_THRESHOLDS.adoptionWindowDays);
+      if (!vertical || row.vertical === vertical) projected.push(row);
+    }
     const limit = Math.min(Math.max(Number(q.limit) || 200, 1), 500);
     await this.audit(u, 'customer_success.adoption_viewed', null, { organisations: projected.length, vertical });
     return {
@@ -436,7 +465,18 @@ export class ControlCenterCustomerSuccessService {
       const denial = productAdoptionDenial();
       if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
       const facts = await this.loadFacts(this.scopeOf(u), now);
-      const projected = facts.map((f) => projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays));
+      const readsByMarket = new Map<string, Awaited<ReturnType<ControlCenterCustomerSuccessService['partnerAdoptionReadsForMarket']>>>();
+      const projected = [];
+      for (const f of facts) {
+        const m = f.market.toUpperCase();
+        if (!readsByMarket.has(m)) readsByMarket.set(m, await this.partnerAdoptionReadsForMarket(m));
+        projected.push(
+          projectProductAdoption(
+            enrichProductAdoptionWithPartnerSignals(productAdoptionFactsFromCs(f), readsByMarket.get(m)!),
+            CS_THRESHOLDS.adoptionWindowDays,
+          ),
+        );
+      }
       return buildAdoptionReport(projected);
     }
     const scope = this.scopeOf(u);

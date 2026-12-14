@@ -34,7 +34,7 @@ export type ExecProductFilter = (typeof EXEC_PRODUCTS)[number];
 
 export const EXEC_TZ = 'Africa/Cairo';
 
-export type MetricProvenance = 'measured' | 'estimated' | 'unavailable';
+export type MetricProvenance = 'measured' | 'estimated' | 'authoritative' | 'unavailable';
 export type MetricState = 'ok' | 'unavailable' | 'forbidden' | 'estimated';
 
 export interface ExecMetric {
@@ -49,7 +49,7 @@ export interface ExecMetric {
   /** True only for marketplace GBV — never treat as Kiorex revenue. */
   isRevenue?: false;
   /** SaaS / money classification when present (never blend kinds). */
-  revenueKind?: 'contracted_estimated' | 'recognized' | 'cash' | 'unavailable';
+  revenueKind?: 'contracted_estimated' | 'contracted_authoritative' | 'recognized' | 'cash' | 'unavailable';
   note?: string;
   limitation?: string;
 }
