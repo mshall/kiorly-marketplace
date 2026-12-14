@@ -91,6 +91,90 @@ describe('Control Center CMS publishing (ENT-02)', () => {
   it('denies support and anonymous callers', async () => {
     expect((await c.http().get(`${B}/catalogue`)).status).toBe(401);
     const r = await c.http().get(`${B}/catalogue`).set(await tok(['support']));
-    expect([r.status, ['FORBIDDEN_ROLE', 'FORBIDDEN_WORKSPACE'].includes(r.body.code)]).toEqual([403, true]);
+    expect([r.status, ['FORBIDDEN_ROLE', 'FORBIDDEN_WORKSPACE', 'FORBIDDEN_SURFACE'].includes(r.body.code)]).toEqual([403, true]);
+  });
+
+  it('CMS-AT01/AT02: marketplace and business editors create on their own surface', async () => {
+    const mx = await tok(['marketing'], 'cms_mx_editor');
+    const biz = await tok(['kiorly_marketing'], 'cms_biz_editor');
+
+    const mxDoc = await c.http().post(`${B}/documents`).set(mx).send({
+      type: 'MARKETPLACE_PAGE', slug: 'mx-home', surface: 'marketplace', reason: 'marketplace draft',
+      payload: { locales: { en: { title: 'Marketplace home', bodyHtml: '<p>Safe</p>' } } },
+    });
+    expect([mxDoc.status, mxDoc.body.document?.surface]).toEqual([201, 'marketplace']);
+
+    const bizDoc = await c.http().post(`${B}/documents`).set(biz).send({
+      type: 'BUSINESS_PAGE', slug: 'biz-home', surface: 'business', reason: 'business draft',
+      payload: { locales: { en: { title: 'Business home', bodyHtml: '<p>Safe</p>' } } },
+    });
+    expect([bizDoc.status, bizDoc.body.document?.surface]).toEqual([201, 'business']);
+
+    const summary = await c.http().get(`${B}/ops-summary`).set(mx);
+    expect(summary.status).toBe(200);
+    expect(summary.body.contract).toBe('kiorly.cms-ops-summary.v1');
+    expect(typeof summary.body.documents).toBe('number');
+    expect(summary.body.note).toMatch(/no fabricated traffic/i);
+  });
+
+  it('CMS-AT03/AT10: marketplace editor cannot mutate business content (and vice versa)', async () => {
+    const owner = await tok(['platform_owner'], 'cms_owner');
+    const mx = await tok(['marketing'], 'cms_mx_deny');
+    const biz = await tok(['kiorly_marketing'], 'cms_biz_deny');
+
+    const bizDoc = await c.http().post(`${B}/documents`).set(owner).send({
+      type: 'BUSINESS_PAGE', slug: 'biz-locked', surface: 'business', reason: 'seed business',
+      payload: { locales: { en: { title: 'Locked business', bodyHtml: '<p>x</p>' } } },
+    });
+    expect(bizDoc.status).toBe(201);
+    const bizId = bizDoc.body.document.id as string;
+
+    const mxDenied = await c.http().patch(`${B}/documents/${bizId}`).set(mx).send({
+      reason: 'cross product',
+      payload: { locales: { en: { title: 'Hijack', bodyHtml: '<p>no</p>' } } },
+    });
+    expect([mxDenied.status, mxDenied.body.code]).toEqual([403, 'FORBIDDEN_SURFACE']);
+
+    const mxDoc = await c.http().post(`${B}/documents`).set(owner).send({
+      type: 'MARKETPLACE_PAGE', slug: 'mx-locked', surface: 'marketplace', reason: 'seed marketplace',
+      payload: { locales: { en: { title: 'Locked marketplace', bodyHtml: '<p>x</p>' } } },
+    });
+    expect(mxDoc.status).toBe(201);
+    const mxDeniedBiz = await c.http().patch(`${B}/documents/${mxDoc.body.document.id}`).set(biz).send({
+      reason: 'cross product',
+      payload: { locales: { en: { title: 'Hijack', bodyHtml: '<p>no</p>' } } },
+    });
+    expect([mxDeniedBiz.status, mxDeniedBiz.body.code]).toEqual([403, 'FORBIDDEN_SURFACE']);
+
+    const createCross = await c.http().post(`${B}/documents`).set(mx).send({
+      type: 'BUSINESS_PAGE', slug: 'mx-tries-biz', surface: 'business', reason: 'should fail',
+      payload: { locales: { en: { title: 'Nope', bodyHtml: '<p>x</p>' } } },
+    });
+    expect([createCross.status, createCross.body.code]).toEqual([403, 'FORBIDDEN_SURFACE']);
+  });
+
+  it('CMS-AT04: unsafe HTML and clinical media are refused', async () => {
+    const mx = await tok(['marketing'], 'cms_mx_html');
+    const badHtml = await c.http().post(`${B}/documents`).set(mx).send({
+      type: 'MARKETPLACE_PAGE', slug: 'unsafe-html', surface: 'marketplace', reason: 'probe',
+      payload: { locales: { en: { title: 'Bad', bodyHtml: '<script>alert(1)</script><p>x</p>' } } },
+    });
+    expect([badHtml.status, badHtml.body.code]).toEqual([422, 'CMS_PAYLOAD_INVALID']);
+
+    const badBlocks = await c.http().post(`${B}/blocks/validate`).set(mx).send({
+      blocks: [{ type: 'richText', props: { bodyHtml: '<script>x</script>' } }],
+    });
+    expect([badBlocks.status, badBlocks.body.code]).toEqual([422, 'CMS_BLOCKS_INVALID']);
+
+    const badMedia = await c.http().post(`${B}/media/validate`).set(mx).send({
+      mimeType: 'image/png', byteSize: 1000, filename: 'patient-scan.dcm', clinicalAttachment: true,
+    });
+    expect([badMedia.status, badMedia.body.code]).toEqual([422, 'CMS_MEDIA_INVALID']);
+
+    const okMedia = await c.http().post(`${B}/media/validate`).set(mx).send({
+      mimeType: 'image/webp', byteSize: 2048, filename: 'hero.webp',
+    });
+    expect(okMedia.status).toBe(200);
+    expect(okMedia.body.ok).toBe(true);
   });
 });

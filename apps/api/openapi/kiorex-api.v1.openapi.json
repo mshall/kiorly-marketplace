@@ -35858,6 +35858,90 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/cms/ops-summary": {
+      "get": {
+        "operationId": "ControlCenterCmsPublishController_opsSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/cms/media/validate": {
+      "post": {
+        "operationId": "ControlCenterCmsPublishController_validateMedia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/cms/blocks/validate": {
+      "post": {
+        "operationId": "ControlCenterCmsPublishController_validateBlocks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/cms/documents": {
       "get": {
         "operationId": "ControlCenterCmsPublishController_list",
@@ -35880,7 +35964,7 @@
             "bearer": []
           }
         ],
-        "summary": "List CMS documents (type/status/surface/market filters)",
+        "summary": "List CMS documents (type/status/surface/market filters; surface ABAC applied)",
         "tags": [
           "internal back office"
         ]
