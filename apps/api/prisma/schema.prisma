@@ -5409,6 +5409,8 @@ model CustomerSuccessLifecycleNote {
   @@index([orgRef, kind, status])
   @@index([market, kind, status])
   @@index([status, offerExpiresAt])
+}
+
 /// ENT-03: saved report / view (filters + authorized columns). No warehouse — points at existing SoRs.
 model ControlCenterSavedReport {
   id        String   @id // kx_srv_<id>
@@ -5489,10 +5491,13 @@ model ControlCenterExportRequest {
   failureCode    String?
   retentionUntil DateTime?
   scheduleId     String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   @@index([actorSub, status])
   @@index([status, createdAt])
   @@index([artifactId])
+  @@index([domain])
 }
 
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
