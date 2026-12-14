@@ -11,6 +11,10 @@ describe('admin route classification (fail closed)', () => {
   it('classifies workspace-tagged admin routes', () => {
     expect(classifyAdminRoute('admin/bookings')?.class).toBe('MARKETPLACE');
     expect(classifyAdminRoute('admin/kiorly-plans')?.class).toBe('BUSINESS');
+    expect(classifyAdminRoute('admin/kiorly-offers')?.class).toBe('BUSINESS');
+    expect(classifyAdminRoute('admin/status/events')?.class).toBe('GLOBAL');
+    expect(classifyAdminRoute('admin/support/guest-tickets')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/support/policy/EG')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/payments/control-plane')?.class).toBe('GLOBAL');
     expect(classifyAdminRoute('identity/governance/queues')?.class).toBe('GLOBAL');
   });

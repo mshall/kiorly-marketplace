@@ -152,7 +152,7 @@ resource "aws_cloudfront_function" "spa_rewrite" {
       };
       var p = uri.replace(/\/+$/, "");
       // information pages (apps/web/scripts/info-shells.mjs): /ar/<slug> and /en/<slug>; a web unit test keeps this slug list equal to src/info/content.en.json
-      var info = /^\/(ar|en)\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status)$/.exec(p);
+      var info = /^\/(ar|en)\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status|trust)$/.exec(p);
       if (info) {
         request.uri = "/prerender/" + info[1] + "/" + info[2] + ".html";
         return request;

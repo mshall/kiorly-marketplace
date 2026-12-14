@@ -74,6 +74,9 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   // Business (Kiorly for Business)
   ['admin/kiorly-markets', 'business'],
   ['admin/kiorly-plans', 'business'],
+  ['admin/kiorly-offers', 'business'],
+  // Platform status page events (ops console; not product-workspace isolated)
+  ['admin/status', 'global'],
   ['admin/providers', 'business'],
   ['admin/orders', 'business'],
   ['admin/onboarding', 'business'],

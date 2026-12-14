@@ -7,7 +7,6 @@ export { SiteRenderer } from './ssr-renderer';
 export type { SsrInput, SsrOutput } from './ssr-renderer';
 export type { PageData, LoadResult, ProviderCard } from './site-data.types';
 export { buildPath, canonicalUrl, hreflangAlternates, parsePublicPath, PRIVATE_PATH_PREFIXES } from './url-policy';
-export { siteCfg } from './site.config';
 export { CmsPublicService } from './cms-public.service';
 export {
   cmsContentKey,
