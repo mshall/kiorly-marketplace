@@ -18,8 +18,8 @@ See Account: `Docs/IDP_CONTROL_PLANE_API.md`.
 | ID | Gap |
 |---|---|
 | CLOSE-013 | **CLOSED (engineering):** `verifyCoexistenceToken` is wired into live Passport API bearer validation (`kiorly-account` `apps/dev-idp` `authenticate()` → coexistence path). Evidence: **BUILT** / **FIXTURE_TESTED**. Cognito remains default; Keycloak cutover still **OFF**. Coexistence must not be treated as production-ready until operator mode enablement + IDP-A..L acceptance. |
-| CLOSE-012 | Full synthetic migration execute/rollback UX in Control Center (partial: approvals list only). |
-| IDP-08 | Bidirectional migration operator console beyond Passport-native APIs. |
+| CLOSE-012 / FINAL-GAP-09 | **CLOSED (engineering):** Control Center Migration Center wizard + job operations proxy Passport `/api/v1/idp/migration/*` and `/provider-management` (list/get/preview/execute/resume/retry/reconcile/rollback/history/evidence). Evidence: **BUILT** / **FIXTURE_TESTED** (ops UI + Passport client unit tests). Real-user migration / live cutover remain **BLOCKED_FOUNDER**. No process-local lifecycle Maps. |
+| IDP-08 | Engine remains Passport-native; Control Center is the operator console over those APIs (FINAL-GAP-09). Live cutover still **BLOCKED_FOUNDER**. |
 
 ## Permissions
 

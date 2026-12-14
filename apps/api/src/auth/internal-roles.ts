@@ -224,11 +224,28 @@ const IDENTITY_STEWARD: readonly AllowRoute[] = [
   p('identity/migration/runs/:id/proposals'), p('identity/migration/proposals/:id/approve'),
 ];
 
-/** IDP-05 Identity Provider Management Center — only identity_provider_steward (not org/workforce stewards). Product supers do not inherit. */
+/** IDP-05 / FINAL-GAP-09 Identity Provider + Migration Management — only identity_provider_steward (not org/workforce stewards). Product supers do not inherit. */
 const IDP_PROVIDER_OPS: readonly AllowRoute[] = [
   g('admin/internal/control-center/identity-providers'), g('admin/internal/control-center/identity-providers/summary'),
+  g('admin/internal/control-center/identity-providers/provider-management'),
   g('admin/internal/control-center/identity-providers/capabilities'), g('admin/internal/control-center/identity-providers/lifecycle'),
-  g('admin/internal/control-center/identity-providers/audit'), p('admin/internal/control-center/identity-providers/lifecycle/transition'),
+  g('admin/internal/control-center/identity-providers/configs'), g('admin/internal/control-center/identity-providers/health'),
+  g('admin/internal/control-center/identity-providers/modes'), g('admin/internal/control-center/identity-providers/approvals'),
+  g('admin/internal/control-center/identity-providers/audit'),
+  g('admin/internal/control-center/identity-providers/migration/readiness'),
+  g('admin/internal/control-center/identity-providers/migration/jobs'),
+  g('admin/internal/control-center/identity-providers/migration/jobs/:id'),
+  g('admin/internal/control-center/identity-providers/migration/jobs/:id/history'),
+  g('admin/internal/control-center/identity-providers/migration/jobs/:id/evidence'),
+  p('admin/internal/control-center/identity-providers/lifecycle/transition'),
+  p('admin/internal/control-center/identity-providers/migration/cohorts/synthetic'),
+  p('admin/internal/control-center/identity-providers/migration/jobs'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/preview'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/execute'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/resume'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/retry'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/reconcile'),
+  p('admin/internal/control-center/identity-providers/migration/jobs/:id/rollback'),
 ];
 
 const ALL_DASHBOARDS = DASHBOARDS;

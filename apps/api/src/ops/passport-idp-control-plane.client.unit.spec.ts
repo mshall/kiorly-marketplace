@@ -20,4 +20,34 @@ describe('PassportIdpControlPlaneClient', () => {
     await client.listConfigs(bearer, 'cache-key');
     expect(calls).toBe(2);
   });
+
+  it('FINAL-GAP-09: migration client methods hit Passport paths (no local Maps)', async () => {
+    const seen: string[] = [];
+    const fetchImpl = jest.fn(async (url: string, init?: RequestInit) => {
+      seen.push(`${init?.method ?? 'GET'} ${url}`);
+      return new Response(JSON.stringify({ ok: true, jobs: [], secretsIncluded: false }), { status: 200 });
+    });
+    const client = new PassportIdpControlPlaneClient().withFetch(fetchImpl as unknown as typeof fetch);
+    const bearer = 'op-token';
+    await client.providerManagement(bearer);
+    await client.migrationReadiness(bearer);
+    await client.listMigrationJobs(bearer);
+    await client.getMigrationJob(bearer, 'MIGJ-1');
+    await client.createSyntheticCohort(bearer, { count: 1 });
+    await client.createMigrationJob(bearer, { cohortId: 'IDPCOH-1' });
+    await client.migrationPreview(bearer, 'MIGJ-1');
+    await client.migrationExecute(bearer, 'MIGJ-1', { approvalId: 'IDPAPR-1' });
+    await client.migrationResume(bearer, 'MIGJ-1', { approvalId: 'IDPAPR-1' });
+    await client.migrationRetry(bearer, 'MIGJ-1', { approvalId: 'IDPAPR-1' });
+    await client.migrationReconcile(bearer, 'MIGJ-1', { canonicalSub: 's1' });
+    await client.migrationRollback(bearer, 'MIGJ-1', { approvalId: 'IDPAPR-1' });
+    await client.migrationHistory(bearer, 'MIGJ-1');
+    await client.migrationEvidence(bearer, 'MIGJ-1');
+    expect(seen.some((s) => s.includes('/provider-management'))).toBe(true);
+    expect(seen.some((s) => s.includes('/migration/readiness'))).toBe(true);
+    expect(seen.some((s) => s.includes('/migration/jobs'))).toBe(true);
+    expect(seen.some((s) => s.includes('/preview'))).toBe(true);
+    expect(seen.some((s) => s.includes('/evidence'))).toBe(true);
+    expect(seen.join('\n')).not.toMatch(/password|otp|refresh_token|recovery/i);
+  });
 });
