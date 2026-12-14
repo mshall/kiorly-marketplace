@@ -30166,7 +30166,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Sanitized HTML document (dir=rtl for ar)",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "summary": "Public CMS HTML document (EN or AR) for CDN / Lighthouse",

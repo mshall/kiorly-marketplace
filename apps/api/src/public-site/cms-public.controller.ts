@@ -28,6 +28,10 @@ export class CmsPublicController {
 
   @Get(':surface/:type/:market/:slug/html')
   @ApiOperation({ summary: 'Public CMS HTML document (EN or AR) for CDN / Lighthouse' })
+  @ApiOkResponse({
+    description: 'Sanitized HTML document (dir=rtl for ar)',
+    content: { 'text/html': { schema: { type: 'string' } } },
+  })
   @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
   async html(
     @Param('surface') surface: string,
