@@ -273,7 +273,9 @@ module "waf" {
   providers = { aws = aws, aws.us_east_1 = aws.us_east_1 }
 
   name                = local.name
-  waf_rules           = coalesce(var.waf_rules, { rules = [] })
+  # Pass through as-is. Default is { rules = [] }; live stacks pass decoded waf-rules.json
+  # (description/region/rules). Do not coalesce with a thinner object — types must match.
+  waf_rules           = var.waf_rules
   geo_count_countries = var.waf_geo_count_countries
   tags                = local.tags
 }
