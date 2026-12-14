@@ -53,7 +53,7 @@ export default function ControlCenterReportingPage() {
     retry: false,
   });
 
-  const domains = catalogue.data?.domains ?? [];
+  const domains = useMemo(() => catalogue.data?.domains ?? [], [catalogue.data?.domains]);
   const selected = useMemo(() => domains.find((d) => d.domain === domain), [domains, domain]);
 
   const run = useQuery({
