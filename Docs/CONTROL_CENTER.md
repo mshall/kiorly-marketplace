@@ -192,17 +192,21 @@ Hard rules (enforced in unit tests):
 
 Ops UI: `/control-center/commercial` (EN+AR). Legacy flat body fields (`currentMrrMinor` / `proposedMrrMinor` / `commissionBps` / `bookingsPerMonth`) still map for Scenario E/N; without ATV, marketplace commission stays 0 rather than inventing MRR×volume.
 
-## Account migration dry-run (BUILT / FIXTURE_TESTED)
+## Account migration dry-run (BUILT / FIXTURE_TESTED) — SEC-04 generalized persistent roles
 
 `GET /api/v1/admin/internal/control-center/migration-preview` (Control Center supers only; audited). Ops UI: `/control-center/migration`.
 
 Per directory / signed-in ops contact:
 
-- **mapping** — `current` / `proposed` / `added` / `removed` / `notes` / `privilegeExpansion` (auto-map never mints product supers).
-- **workspaceAccess** — workspaces with `NX-CC-LEGACY-BROAD-WORKSPACE` ON vs OFF.
-- Payload also includes **legacyBroadRetirement** (owner, kill env, removal condition, rollback) and **breakGlass** constraints (step-up, max 8h exceptional access; cannot bypass residency/tenant/clinical/contractual boundaries).
+- **mapping** — `current` / `proposed` / `added` / `removed` / `notes` / `privilegeExpansion` / `requiresFounderDecision` (auto-map never mints product supers; **does not** auto-convert every historical `super_admin` into unrestricted `platform_owner` — founder-named holders only).
+- **structuredAssignments** — exact binding per proposed role: `productScope` / `countries` / `verticals` / `organizations` / `tenants` / `resources` / `permissions` / `effectivity` / `env` / `version` (`cc-mig-sec04-v1`).
+- **permissionImpact** — finance scopes + dashboards + workspace loss on `NX-CC-LEGACY-BROAD-WORKSPACE` retirement.
+- **workspaceAccess** — workspaces with the legacy-broad exception ON vs OFF.
+- Payload also includes **inventory** (role families), **legacyBroadRetirement** (owner, kill env, removal condition, rollback), **breakGlass** constraints, and **rollback** compensating notes.
 
-Does **not** write Passport. Founder applies seats via Passport / `passport:apply-cc-holders` after review.
+Helpers (pure, Nest-free) in `control-center-migration.ts`: inventory, dry-run enrich, privilege-expansion detection, `validateMigrationApplyRequest` (reuses Account **#59** trusted `MigrationApproval` / `MAPR-` path — do not rebuild), `protectLastPlatformOwner`, `invokeMigrationSessionRevocation` (reuses `endMarketplaceAccess`), `verifyMigratedAccount`.
+
+Does **not** write Passport. Does **not** flip `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE` (founder activation). Founder applies seats via Passport trusted approval after review.
 
 ## Founder holders (APPLIED in Passport seed)
 

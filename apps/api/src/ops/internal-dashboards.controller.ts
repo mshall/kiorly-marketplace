@@ -42,7 +42,7 @@ private readonly patientAdmin: ControlCenterPatientAdminService,
   @Roles(...HR) @Get('staff') @ApiOkResponse(ARR) @ApiOperation({ summary: 'Internal staff directory of one brand (HR, super admin)' })
   staff(@CurrentUser() u: AuthUser, @Query('brand') brand: string) { return this.svc.listStaff(u, brand); }
 
-  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/migration-preview') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate)' })
+  @Roles(...SUPER_ADMIN_ROLES) @Get('control-center/migration-preview') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD)' })
   migrationPreview(@CurrentUser() u: AuthUser) { return this.svc.controlCenterMigrationPreview(u); }
 
   @Roles(...SUPER_ADMIN_ROLES, 'ops_admin') @Get('control-center/approvals-inbox') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited)' })

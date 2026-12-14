@@ -32878,7 +32878,7 @@
             "bearer": []
           }
         ],
-        "summary": "Control Center: dry-run map of legacy super_admin holders → proposed roles (no writes; Passport grants remain separate)",
+        "summary": "Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD)",
         "tags": [
           "internal back office"
         ]
