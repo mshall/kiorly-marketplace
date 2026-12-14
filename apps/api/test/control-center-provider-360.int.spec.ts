@@ -84,12 +84,15 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(ok.body.allowedTabs).toEqual(expect.arrayContaining(['overview', 'activity']));
   });
 
-  it('PROV-AT14: ACTIVITY_UNKNOWN for lastLogin when login source unavailable; meaningful usage from ops timestamps', async () => {
+  it('PROV-AT14: ACTIVITY_UNKNOWN for lastLogin when ActivitySignalPort unavailable; meaningful usage from ops timestamps', async () => {
     const h = await tok(['kiorly_ops']);
     const r = await c.http().get(`${B}/prov_org_live`).set(h);
     expect(r.status).toBe(200);
+    // Default ActivitySignalPort is UNAVAILABLE → honest ACTIVITY_UNKNOWN (R10-02; no invented login).
     expect(r.body.activity.lastLogin.status).toBe('ACTIVITY_UNKNOWN');
     expect(r.body.activity.lastLogin.sourceDetail).toBe('LOGIN_SOURCE_UNAVAILABLE');
+    expect(r.body.activity.lastLogin.coverage).toBe('UNKNOWN');
+    expect(r.body.activity.signalSource).toBe('UNAVAILABLE');
     // LIVE connection supplies meaningful usage via CONNECTION_LIVE
     expect(r.body.activity.lastMeaningfulUsage.status).toBe('KNOWN');
     expect(r.body.activity.lastMeaningfulUsage.eventKinds).toEqual(expect.arrayContaining(['CONNECTION_LIVE']));

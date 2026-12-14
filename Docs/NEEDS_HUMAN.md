@@ -399,8 +399,16 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 ## Provider 360° Management Center (PROV-01..15, 14 Dec 2026)
 
 - **Ops:** set `CONTROL_CENTER_PROVIDER_360_ENABLED=true` per environment only after Business ops review (default OFF). Reuses CS thresholds (`CS_THRESHOLDS`) for stale / stall — same `PROPOSED_DEFAULT` as CS.
-- **Identity / Passport:** partner/org last-login SoR is not available in marketplace tip → Provider 360 returns `ACTIVITY_UNKNOWN` for lastLogin until a privacy-minimized login signal is wired (Cognito default; no invent).
+- **Identity / Passport (R10-02):** Marketplace now has a real `ActivitySignalPort` + typed DTO (not forever-null `loginOpts` as design). Default adapter is UNAVAILABLE → Provider 360 keeps `ACTIVITY_UNKNOWN` (never invents timestamps). Live Passport org-scoped last-auth read remains **BLOCKED_FOUNDER (FA-18)** — Cognito default; `PASSPORT_ACTIVITY_SIGNAL_ENABLED` / `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` stay OFF. See [ACTIVITY_SIGNAL.md](ACTIVITY_SIGNAL.md).
 - **Founder:** confirm no auto high-risk financial bulk actions from Provider 360 (shipped allow-list: ASSIGN_OWNER, ADD_CS_TAG, EXPORT_SELECTION only).
+
+## R10-02 Activity signal — live Passport enablement (FA-18)
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| R10-02-A | Org-scoped last successful auth / interactive session from Passport | Founder FA-18 + signed internal read (privacy-minimized; no PHI) | `BLOCKED_FOUNDER_FA18` | Founder + Passport |
+| R10-02-B | Live cutover of Marketplace → Passport activity port | Explicit cutover flag after FA-18; Cognito remains default until then | `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` default OFF | Founder |
+| R10-02-C | Historical backfill | Out of scope — do not invent or backfill timestamps | `NO_HISTORICAL_BACKFILL` | — |
 
 ## OPS-03 Renewal & Retention (14 Dec 2026)
 

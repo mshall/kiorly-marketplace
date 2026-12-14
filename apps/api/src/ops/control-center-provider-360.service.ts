@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
+import { loginOptsFromActivitySignal } from './activity-signal-contract';
+import { ACTIVITY_SIGNAL_PORT, type ActivitySignalPort } from './activity-signal.port';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import {
   CS_THRESHOLDS,
@@ -30,6 +32,7 @@ import {
   sortProvRows,
   statusDimensionsOf,
   provHealthScore,
+  type ProvActivityOpts,
   type ProvCapabilities,
   type ProvListFilter,
 } from './control-center-provider-360';
@@ -39,13 +42,16 @@ const MAX_SAVED = 25;
 /**
  * Provider 360° Management Center — Business workspace operational registry.
  * Reuses CS fact loading + Passport IdentityMapping org identity. No clinical payloads.
- * Login SoR is not available in-process → lastLogin is ACTIVITY_UNKNOWN (never invented).
+ *
+ * R10-02: activity timestamps come from injectable ActivitySignalPort (default UNAVAILABLE
+ * → ACTIVITY_UNKNOWN). Never invent login history; live Passport enablement is BLOCKED_FOUNDER (FA-18).
  */
 @Injectable()
 export class ControlCenterProvider360Service {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cs: ControlCenterCustomerSuccessService,
+    @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
   ) {}
 
   private assertEnabled() {
@@ -71,9 +77,21 @@ export class ControlCenterProvider360Service {
     });
   }
 
-  /** Login SoR is not wired in marketplace tip → always unavailable (ACTIVITY_UNKNOWN). */
-  private loginOpts(): { lastLoginAt: null; loginSourceAvailable: false } {
-    return { lastLoginAt: null, loginSourceAvailable: false };
+  /** Resolve privacy-minimized activity opts from ActivitySignalPort (fail closed). */
+  private async activityOptsFor(f: CsOrgFacts): Promise<ProvActivityOpts> {
+    const avail = await this.activitySignals.getOrgActivitySignal({
+      orgRef: f.orgRef,
+      productKey: f.product,
+      canonicalOrgId: f.canonicalOrgId,
+    });
+    return loginOptsFromActivitySignal(avail);
+  }
+
+  private async activityOptsBatch(facts: readonly CsOrgFacts[]): Promise<Map<string, ProvActivityOpts>> {
+    const entries = await Promise.all(
+      facts.map(async (f) => [f.orgRef, await this.activityOptsFor(f)] as const),
+    );
+    return new Map(entries);
   }
 
   private async factsForOrg(u: AuthUser, orgRef: string, now: Date): Promise<CsOrgFacts> {
@@ -97,8 +115,8 @@ export class ControlCenterProvider360Service {
     const caps = this.caps(u, 'read');
     const filter = parseProvListQuery(raw);
     const { facts, portfolioScope } = await this.cs.packageScopedFacts(u, now);
-    const login = this.loginOpts();
-    const all = sortProvRows(facts.map((f) => registryRowOf(f, login, now)));
+    const optsByOrg = await this.activityOptsBatch(facts);
+    const all = sortProvRows(facts.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)));
     const filtered = filterProvRows(all, filter, u.sub);
     const page = paginateProvRows(filtered, filter.page, filter.pageSize);
     await this.audit(u, 'provider_360.registry_listed', null, {
@@ -120,7 +138,8 @@ export class ControlCenterProvider360Service {
       capabilities: caps,
       tabs: allowedProvTabs(u.roles),
       statusDimensions: ['acquisition', 'onboarding', 'commercial', 'activity', 'marketplace', 'compliance'],
-      activityRule: 'lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source unavailable; no PHI',
+      activityRule:
+        'R10-02 ActivitySignalPort → lastSuccessfulAuthAt / lastInteractiveSessionAt / lastMeaningfulUsageAt; ACTIVITY_UNKNOWN when UNAVAILABLE; refresh/health/poll/M2M excluded from meaningful; no PHI; live Passport FA-18 BLOCKED_FOUNDER',
       healthRule: 'OB-36 activation score from CS signals; null until evaluator has run; no AI',
       thresholds: { staleActivityDays: CS_THRESHOLDS.staleActivityDays, activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow },
       portfolioScope,
@@ -133,7 +152,7 @@ export class ControlCenterProvider360Service {
     this.assertEnabled();
     const caps = this.caps(u, 'read');
     const f = await this.factsForOrg(u, orgRef, now);
-    const login = this.loginOpts();
+    const login = await this.activityOptsFor(f);
     const activity = activityOf(f, login, now);
     const statuses = statusDimensionsOf(f, activity, now);
     const health = provHealthScore(f);
@@ -315,8 +334,10 @@ export class ControlCenterProvider360Service {
     }
 
     if (action === 'EXPORT_SELECTION') {
+      const scoped = facts.filter((f) => inScope.includes(f.orgRef));
+      const optsByOrg = await this.activityOptsBatch(scoped);
       const rows = sortProvRows(
-        facts.filter((f) => inScope.includes(f.orgRef)).map((f) => registryRowOf(f, this.loginOpts(), now)),
+        scoped.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)),
       );
       await this.audit(u, 'provider_360.bulk_export', null, { count: rows.length });
       return { action, processed: rows.length, denied: denied.length, organisations: rows };
@@ -371,7 +392,8 @@ export class ControlCenterProvider360Service {
     this.assertEnabled();
     this.caps(u, 'reports');
     const { facts, portfolioScope } = await this.cs.packageScopedFacts(u, now);
-    const rows = facts.map((f) => registryRowOf(f, this.loginOpts(), now));
+    const optsByOrg = await this.activityOptsBatch(facts);
+    const rows = facts.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now));
     const byDim = (key: keyof typeof rows[0]['statuses']) => {
       const m: Record<string, number> = {};
       for (const r of rows) {
