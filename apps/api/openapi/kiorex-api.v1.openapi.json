@@ -30071,6 +30071,173 @@
         ]
       }
     },
+    "/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair": {
+      "get": {
+        "operationId": "CmsPublicController_pair",
+        "parameters": [
+          {
+            "name": "surface",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public CMS document pair (en + ar) for bilingual verification",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html": {
+      "get": {
+        "operationId": "CmsPublicController_html",
+        "parameters": [
+          {
+            "name": "surface",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sanitized HTML document (dir=rtl for ar)",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public CMS HTML document (EN or AR) for CDN / Lighthouse",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms/{surface}/{type}/{market}/{slug}": {
+      "get": {
+        "operationId": "CmsPublicController_json",
+        "parameters": [
+          {
+            "name": "surface",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public CMS document JSON (single locale, default en)",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
     "/api/v1/widget/v1/session": {
       "post": {
         "operationId": "WidgetController_session",
