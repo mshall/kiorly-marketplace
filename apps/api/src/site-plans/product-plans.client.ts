@@ -4,8 +4,11 @@ import { cfg } from '../common/config';
 import { ApiError, unavailable } from '../common/errors';
 import { partnerRequest, PartnerHttpError, PartnerTransientError } from '../common/partner-http';
 
-/** Pharmacy + Lab (built) and Dental (COM-15 publish path; empty until founder publishes). */
+/** Pharmacy + Lab (built) and Dental (R10-15 / COM-15 signed commercial admin; empty until founder publishes). */
 export type ProductKind = 'PHARMACY' | 'LAB' | 'DENTAL';
+
+/** Dental SaaS catalogue editions (Dental SoR — not Pharmacy/Lab PRO/CHAIN). */
+export const DENTAL_PLAN_EDITIONS = ['LITE', 'DENTAL_PRO'] as const;
 
 export interface ProductPriceRow { id: string; edition: string; marketCode: string; interval: string; currency: string; amount: string; validFrom: string; validTo: string | null; priceVersion: number; proposalId: string | null; proposedBy: string | null; publishedBy: string | null; createdAt: string }
 export interface ProductPlansOverview { editions: string[]; prices: ProductPriceRow[]; organisations: Array<{ edition: string; marketCode: string; count: number }> }
@@ -13,6 +16,7 @@ export interface ProductPlansOverview { editions: string[]; prices: ProductPrice
 /**
  * Signed, platform-level door to the plan prices of Pharmacy, Lab, and Dental (the products own the rows).
  * One credential pair (KIORLY_PLANS_ADMIN_CLIENT_KEY/SECRET); host from the partner / plans-admin URL.
+ * Dental path is Dental's partner prefix `/api/v1/marketplace/v1/plans` (not Pharmacy's bare `/marketplace/v1/plans`).
  * Dental stays NO_ACTIVE_PRICE until founder publishes — this client never invents amounts.
  */
 @Injectable()
@@ -39,7 +43,11 @@ export class ProductPlansClient {
   }
 
   private path(kind: ProductKind, rest: string) {
-    // Dental uses the same marketplace plans door shape as Pharmacy when a host is configured.
+    // Discoverable product routes — do not invent contract names.
+    // Pharmacy: PARTNER_API_PATH.pharmacy + /plans → /marketplace/v1/plans
+    // Lab: PARTNER_API_PATH.lab + /plans → /api/v1/integration/v1/plans
+    // Dental: /api/v1/marketplace/v1/plans (same prefix as Dental billing-subscriptions HMAC door)
+    if (kind === 'DENTAL') return `/api/v1/marketplace/v1/plans${rest}`;
     const root = kind === 'LAB' ? PARTNER_API_PATH.lab : PARTNER_API_PATH.pharmacy;
     return `${root}/plans${rest}`;
   }

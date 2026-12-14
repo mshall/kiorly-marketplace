@@ -34758,6 +34758,258 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/providers": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/saved-views": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_savedViews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: list operator saved registry views (server-side filters)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterProvider360Controller_saveView",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: create a saved registry view (filters applied server-side)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/saved-views/{id}": {
+      "delete": {
+        "operationId": "ControlCenterProvider360Controller_deleteView",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: delete own saved registry view",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/saved-views/{id}/results": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_savedResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: run a saved view through server-side list/filter/pagination",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/analytics": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_analytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/bulk": {
+      "post": {
+        "operationId": "ControlCenterProvider360Controller_bulk",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/{orgRef}": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_profile",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/identity-providers": {
       "get": {
         "operationId": "IdpProviderOpsController_hub",
@@ -35858,6 +36110,90 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/cms/ops-summary": {
+      "get": {
+        "operationId": "ControlCenterCmsPublishController_opsSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/cms/media/validate": {
+      "post": {
+        "operationId": "ControlCenterCmsPublishController_validateMedia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/cms/blocks/validate": {
+      "post": {
+        "operationId": "ControlCenterCmsPublishController_validateBlocks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/cms/documents": {
       "get": {
         "operationId": "ControlCenterCmsPublishController_list",
@@ -35880,7 +36216,7 @@
             "bearer": []
           }
         ],
-        "summary": "List CMS documents (type/status/surface/market filters)",
+        "summary": "List CMS documents (type/status/surface/market filters; surface ABAC applied)",
         "tags": [
           "internal back office"
         ]
@@ -36737,7 +37073,7 @@
             "bearer": []
           }
         ],
-        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
+        "summary": "FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry (Clinic+Nurse, Pharmacy, Lab, Dental, Radiology), KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) when signed partner billing reads are unconfigured or fail. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes.",
         "tags": [
           "internal back office"
         ]
@@ -37203,7 +37539,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices.",
+        "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11).",
         "tags": [
           "internal back office"
         ]

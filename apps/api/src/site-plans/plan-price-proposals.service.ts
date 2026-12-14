@@ -6,10 +6,10 @@ import { assertControlCenterCapability } from '../ops/ops-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { catalogueWarnings, priceWarnings, type PriceInterval, type PriceProduct, type PriceRow, type PriceWarning } from './price-checks';
 import { parsePriceInput, type PriceInput } from './price-input';
-import { ProductPlansClient, type ProductKind, type ProductPlansOverview } from './product-plans.client';
+import { DENTAL_PLAN_EDITIONS, ProductPlansClient, type ProductKind, type ProductPlansOverview } from './product-plans.client';
 import { SitePlansService } from './site-plans.service';
 
-const EDITION_ORDER: Record<string, number> = { LITE: 10, PRO: 20, CHAIN: 30 };
+const EDITION_ORDER: Record<string, number> = { LITE: 10, PRO: 20, CHAIN: 30, DENTAL_PRO: 20 };
 /**
  * Who may read, preview and propose a price: Kiorex ops, marketing (draft), a super admin (platform owner, legacy super_admin, the Business super admin),
  * and the Kiorly-only roles (ADR-062). The guard's workspace check still decides which of these reach the route.
@@ -57,10 +57,10 @@ export class PlanPriceProposalService {
       const c = await this.sitePlans.call<ClinicState>('GET', '/plans');
       return this.fromClinic(c);
     }
-    // Dental (COM-15): when the product door is unset, expose empty editions so drafts can be proposed
-    // without inventing amounts. Publish still needs a configured product host.
+    // Dental (COM-15 / R10-15): when the product door is unset, expose Dental SaaS editions so drafts can be proposed
+    // without inventing amounts. Publish still needs a configured product host (signed /api/v1/marketplace/v1/plans).
     if (product === 'DENTAL' && !this.products.configured('DENTAL')) {
-      return this.fromProduct('DENTAL', { editions: ['LITE', 'PRO', 'CHAIN'], prices: [], organisations: [] });
+      return this.fromProduct('DENTAL', { editions: [...DENTAL_PLAN_EDITIONS], prices: [], organisations: [] });
     }
     const o = await this.products.overview(product);
     return this.fromProduct(product, o);
@@ -96,7 +96,7 @@ export class PlanPriceProposalService {
   async extras(u: AuthUser, clinic: { available: boolean; markets?: unknown[]; plans?: unknown[] }) {
     const mine = (kind: ProductKind) => this.products.configured(kind)
       ? this.products.overview(kind).then((o) => ({ available: true as const, configured: true as const, ...o })).catch((e) => ({ available: false as const, configured: true as const, code: e instanceof ApiError ? e.code : 'ERROR', editions: [] as string[], prices: [] as unknown[], organisations: [] as unknown[] }))
-      : Promise.resolve({ available: false as const, configured: false as const, code: kind === 'DENTAL' ? 'NO_ACTIVE_PRICE' : 'PRODUCT_PRICES_NOT_CONFIGURED', editions: kind === 'DENTAL' ? ['LITE', 'PRO', 'CHAIN'] : [] as string[], prices: [] as unknown[], organisations: [] as unknown[] });
+      : Promise.resolve({ available: false as const, configured: false as const, code: kind === 'DENTAL' ? 'NO_ACTIVE_PRICE' : 'PRODUCT_PRICES_NOT_CONFIGURED', editions: kind === 'DENTAL' ? [...DENTAL_PLAN_EDITIONS] : [] as string[], prices: [] as unknown[], organisations: [] as unknown[] });
     const [pharmacy, lab, dental, proposals] = await Promise.all([mine('PHARMACY'), mine('LAB'), mine('DENTAL'), this.list(u, {})]);
     const rows: PriceRow[] = [];
     if (clinic.available) rows.push(...this.fromClinic({ markets: (clinic.markets ?? []) as ClinicState['markets'], plans: (clinic.plans ?? []) as ClinicPlan[] }).rows);

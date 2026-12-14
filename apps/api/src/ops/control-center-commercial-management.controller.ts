@@ -45,7 +45,7 @@ export class ControlCenterCommercialManagementController {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices.',
+      'COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11).',
   })
   dental(@CurrentUser() u: AuthUser, @Query('market') market?: string) {
     return this.svc.dentalStatus(u, market ?? 'EG');
