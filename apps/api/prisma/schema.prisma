@@ -5409,6 +5409,90 @@ model CustomerSuccessLifecycleNote {
   @@index([orgRef, kind, status])
   @@index([market, kind, status])
   @@index([status, offerExpiresAt])
+/// ENT-03: saved report / view (filters + authorized columns). No warehouse — points at existing SoRs.
+model ControlCenterSavedReport {
+  id        String   @id // kx_srv_<id>
+  ownerSub  String
+  name      String
+  domain    String
+  filters   Json
+  columns   String[]
+  revision  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerSub])
+  @@index([domain])
+}
+
+/// ENT-03: authorized share of a saved view or schedule. Revoked on assignment revoke / offboard.
+model ControlCenterReportShare {
+  id            String    @id // kx_rsh_<id>
+  savedReportId String?
+  scheduleId    String?
+  sharedWithSub String
+  sharedBySub   String
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([sharedWithSub])
+  @@index([savedReportId])
+  @@index([scheduleId])
+}
+
+/// ENT-03: scheduled report (async). Generation revalidates auth; disclosure stops after assignment revoke.
+model ControlCenterScheduledReport {
+  id               String    @id // kx_sch_<id>
+  ownerSub         String
+  domain           String
+  cron             String // daily | weekly | monthly
+  filters          Json
+  columns          String[]
+  status           String    @default("ACTIVE") // ACTIVE | PAUSED | REVOKED
+  generationStatus String    @default("IDLE") // IDLE | QUEUED | RUNNING | READY | FAILED | REVOKED | EXPIRED
+  nextRunAt        DateTime
+  lastRunAt        DateTime?
+  lastExportId     String?
+  lastFailureCode  String?
+  revokedAt        DateTime?
+  revokedBy        String?
+  revokeReason     String?
+  revision         Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([ownerSub, status])
+  @@index([status, nextRunAt])
+}
+
+/// ENT-04: secure export request lifecycle metadata. Artifact body stays in process-local export registry.
+model ControlCenterExportRequest {
+  id             String    @id // cxr_<id>
+  domain         String
+  status         String // REQUESTED | PENDING_APPROVAL | APPROVED | QUEUED | GENERATING | READY | FAILED | EXPIRED | REVOKED
+  sensitivity    String
+  actorSub       String
+  approverSub    String?
+  approvedAt     DateTime?
+  filters        Json
+  columns        String[]
+  markets        String[]
+  resourceScope  Json
+  artifactId     String?
+  byteLength     Int       @default(0)
+  rows           Int       @default(0)
+  truncated      Boolean   @default(false)
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  revokedBy      String?
+  revokeReason   String?
+  failureCode    String?
+  retentionUntil DateTime?
+  scheduleId     String?
+
+  @@index([actorSub, status])
+  @@index([status, createdAt])
+  @@index([artifactId])
 }
 
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.

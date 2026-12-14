@@ -46,6 +46,8 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/control-center/support", "global"], ["/control-center/patient-accounts", "marketplace"], ["/control-center/customer-success", "business"], ["/control-center/renewals", "business"], ["/control-center/jit", "global"], ["/control-center/content", "global"], ["/control-center/health", "global"],
   ["/control-center/compliance", "global"], ["/control-center/commercial", "global"],
   ["/control-center/audit", "global"], ["/control-center/identity-providers", "global"],
+  ["/control-center/audit", "global"],
+  ["/control-center/reporting", "global"],
   ["/bookings", "marketplace"], ["/moderation", "marketplace"], ["/reviews", "marketplace"], ["/liquidity", "marketplace"],
   ["/safety", "marketplace"], ["/held-deposits", "marketplace"], ["/home-gate", "marketplace"], ["/availability", "marketplace"],
   ["/acquisition", "marketplace"], ["/growth", "marketplace"], ["/growth-analytics", "marketplace"], ["/resolution", "marketplace"],

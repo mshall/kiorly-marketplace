@@ -58,6 +58,24 @@ export {
   supportSlaSummary,
 } from './control-center-support-sla';
 export type { SupportAgeBucket, SupportPriority } from './control-center-support-sla';
+  REPORTING_ENABLE_ENV,
+  REPORT_DOMAINS,
+  REPORT_DOMAIN_CATALOGUE,
+  catalogueForPrincipal,
+  revalidateReportAuth,
+  reportingDenial,
+  reportingEnabled,
+  shouldDiscloseScheduled,
+} from './control-center-reporting';
+export type { ReportDomain, ReportDomainDef } from './control-center-reporting';
+  CONTROL_CENTER_EXPORT_RETENTION_HOURS,
+  authorizeExportDownload,
+  csvCell,
+  planExportRequest,
+  planRevokeExport,
+  sealGeneratedExport,
+  toCsv,
+} from './control-center-secure-export';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';

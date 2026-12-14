@@ -28,6 +28,8 @@ import { ExecutiveDashboardController } from './executive-dashboard.controller';
 import { ExecutiveDashboardService } from './executive-dashboard.service';
 import { BillingReadController } from './billing-read.controller';
 import { BillingReadService } from './billing-read.service';
+import { ControlCenterReportingController } from './control-center-reporting.controller';
+import { ControlCenterReportingService } from './control-center-reporting.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
@@ -44,6 +46,7 @@ import { BillingReadService } from './billing-read.service';
     OpsQueueBoardController,
     ExecutiveDashboardController,
     BillingReadController,
+    ControlCenterReportingController,
   ],
   providers: [
     AuditIntegrityService,
@@ -59,6 +62,7 @@ import { BillingReadService } from './billing-read.service';
     OpsQueueBoardService,
     ExecutiveDashboardService,
     BillingReadService,
+    ControlCenterReportingService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
   exports: [
@@ -69,6 +73,7 @@ import { BillingReadService } from './billing-read.service';
     ControlCenterClinicalDenyService,
     BillingReadService,
     ControlCenterRenewalRetentionService,
+    ControlCenterReportingService,
   ],
 })
 export class OpsModule {}

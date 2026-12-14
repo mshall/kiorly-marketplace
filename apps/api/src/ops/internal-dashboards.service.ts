@@ -41,6 +41,7 @@ import {
   normalizeAdminSearchQuery,
   type AdminSearchCategory,
 } from './control-center-admin-search';
+import { ControlCenterReportingService } from './control-center-reporting.service';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -69,14 +70,23 @@ export class InternalDashboardsService {
     private readonly integrity: AuditIntegrityService,
     @Optional() private readonly jit?: ControlCenterJitService,
     @Optional() private readonly sessions?: AuthSessionService,
+    @Optional() private readonly reporting?: ControlCenterReportingService,
   ) {}
 
-  /** Offboarding / seat move: a person who leaves a seat keeps no JIT elevation and no live marketplace session. */
-  private async endAccessOf(actor: string, passportSub: string | null, reason: string): Promise<{ jitRevoked: number; sessionsRevoked: number }> {
+  /** Offboarding / seat move: a person who leaves a seat keeps no JIT elevation, no live marketplace session, and no reporting/export disclosure. */
+  private async endAccessOf(
+    actor: string,
+    passportSub: string | null,
+    reason: string,
+  ): Promise<{ jitRevoked: number; sessionsRevoked: number; reportingRevoked?: { schedules: number; exports: number; artifactsDropped: number } }> {
     if (!passportSub) return { jitRevoked: 0, sessionsRevoked: 0 };
     const jitRevoked = this.jit ? await this.jit.revokeAllForGrantee(actor, passportSub, reason) : 0;
     const sessionsRevoked = this.sessions ? (await this.sessions.revokeAllForSub(passportSub)).count : 0;
-    return { jitRevoked, sessionsRevoked };
+    let reportingRevoked: { schedules: number; exports: number; artifactsDropped: number } | undefined;
+    if (this.reporting) {
+      reportingRevoked = await this.reporting.revokeDisclosureForPrincipal(actor, passportSub, reason);
+    }
+    return { jitRevoked, sessionsRevoked, ...(reportingRevoked ? { reportingRevoked } : {}) };
   }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
