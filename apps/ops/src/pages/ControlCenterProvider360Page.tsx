@@ -36,9 +36,9 @@ export default function ControlCenterProvider360Page() {
   if (profile.isError) {
     const err = profile.error;
     if (err instanceof ApiError && err.code === "FEATURE_DISABLED") {
-      return <EmptyState title={t("controlCenter.prov.disabled")} description={t("controlCenter.prov.disabledHint")} />;
+      return <EmptyState title={t("controlCenter.prov.disabled")} hint={t("controlCenter.prov.disabledHint")} />;
     }
-    return <ErrorState message={err instanceof Error ? err.message : t("controlCenter.prov.loadFailed")} />;
+    return <ErrorState error={err instanceof Error ? err : t("controlCenter.prov.loadFailed")} onRetry={() => void profile.refetch()} />;
   }
 
   const data = profile.data!;
@@ -54,7 +54,7 @@ export default function ControlCenterProvider360Page() {
           ← {t("controlCenter.prov.title")}
         </Link>
       </div>
-      <PageHeader title={title} subtitle={t("controlCenter.prov.profileSubtitle")} />
+      <PageHeader title={title} hint={t("controlCenter.prov.profileSubtitle")} />
 
       <div className="flex flex-wrap gap-3 text-sm">
         <span className={cn("font-medium", healthTone(data.overview?.health.overall ?? "UNKNOWN"))}>
@@ -123,7 +123,7 @@ export default function ControlCenterProvider360Page() {
         <section className="space-y-2 text-sm">
           <h2 className="font-medium">{t(`controlCenter.prov.tab.${activeTab}`, { defaultValue: activeTab })}</h2>
           {(data as Record<string, unknown>)[activeTab] == null ? (
-            <EmptyState title={t("controlCenter.prov.tabDenied")} description={t("controlCenter.prov.tabDeniedHint")} />
+            <EmptyState title={t("controlCenter.prov.tabDenied")} hint={t("controlCenter.prov.tabDeniedHint")} />
           ) : (
             <pre className="text-xs bg-muted/30 rounded p-3 overflow-x-auto max-h-[28rem]">
               {JSON.stringify((data as Record<string, unknown>)[activeTab], null, 2)}

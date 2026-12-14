@@ -58,12 +58,12 @@ export default function ControlCenterProviderRegistryPage() {
     if (disabled) {
       return (
         <div className="space-y-4">
-          <PageHeader title={t("controlCenter.prov.title")} subtitle={t("controlCenter.prov.disabledHint")} />
-          <EmptyState title={t("controlCenter.prov.disabled")} description={t("controlCenter.prov.disabledHint")} />
+          <PageHeader title={t("controlCenter.prov.title")} hint={t("controlCenter.prov.disabledHint")} />
+          <EmptyState title={t("controlCenter.prov.disabled")} hint={t("controlCenter.prov.disabledHint")} />
         </div>
       );
     }
-    return <ErrorState message={err instanceof Error ? err.message : t("controlCenter.prov.loadFailed")} />;
+    return <ErrorState error={err instanceof Error ? err : t("controlCenter.prov.loadFailed")} onRetry={() => void list.refetch()} />;
   }
 
   const data = list.data!;
@@ -73,7 +73,7 @@ export default function ControlCenterProviderRegistryPage() {
     <div className="space-y-4">
       <PageHeader
         title={t("controlCenter.prov.title")}
-        subtitle={t("controlCenter.prov.subtitle")}
+        hint={t("controlCenter.prov.subtitle")}
       />
 
       <div className="flex flex-wrap gap-2 items-end">
@@ -131,7 +131,7 @@ export default function ControlCenterProviderRegistryPage() {
       </p>
 
       {!rows.length ? (
-        <EmptyState title={t("controlCenter.prov.empty")} description={t("controlCenter.prov.emptyHint")} />
+        <EmptyState title={t("controlCenter.prov.empty")} hint={t("controlCenter.prov.emptyHint")} />
       ) : (
         <div className="overflow-x-auto border rounded">
           <table className="w-full text-sm">
