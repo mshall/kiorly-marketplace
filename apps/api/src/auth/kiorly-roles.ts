@@ -80,6 +80,7 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   p('admin/reference-catalogues/:kind/imports', 'admin'), p('admin/reference-catalogues/:kind/restore', 'admin'),
   // Customer Success Center (business workspace): organisation references and CS-owned state only, no patient identifiers. Ownership / CS dates and CSV export are admin.
   g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/adoption'),
   g('admin/internal/control-center/customer-success/tasks'), p('admin/internal/control-center/customer-success/tasks'),
   { m: 'PATCH', path: 'admin/internal/control-center/customer-success/tasks/:id', level: 'ops' }, g('admin/internal/control-center/customer-success/reports/:kind'),
   { m: 'PUT', path: 'admin/internal/control-center/customer-success/orgs/:orgRef/account', level: 'admin', note: 'CS owner and CS-recorded renewal / trial dates' },

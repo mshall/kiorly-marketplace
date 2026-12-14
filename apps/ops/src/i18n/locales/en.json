@@ -74,7 +74,8 @@
     "groupPeople": "People",
     "groupIdentity": "Identity & Access",
     "ccCustomerSuccess": "Customer Success",
-    "ccReporting": "Reporting Center"
+    "ccReporting": "Reporting Center",
+    "ccProductAdoption": "Product Adoption Analytics"
   },
   "auth": {
     "signingIn": "Signing you in…",
@@ -1843,9 +1844,9 @@
       "business": "Business"
     },
     "exec": {
-      "title": "Executive Intelligence",
-      "hint": "Authoritative aggregates for authorized product and country scopes. Missing sources stay unavailable — never invented. Definitions list formula, SoT, currency, period, TZ, freshness, scope, and limitations.",
-      "disclaimer": "Marketplace GBV is not revenue. Subscription MRR/ARR: Pharmacy/Lab estimated contracted when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true; Clinic recognized MRR stays out of process. Cash SaaS is Pay ledger only. Expanded customer/ops pack + trends need CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED=true (default OFF). Marketplace and Business money are never summed. No clinical PHI. Gate D live Pay stays separate.",
+      "title": "Executive overview",
+      "hint": "Authoritative aggregates for authorized product and country scopes. Missing sources stay unavailable — never invented.",
+      "disclaimer": "Marketplace GBV is not revenue. Subscription MRR/ARR: Pharmacy/Lab estimated contracted when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true; Clinic recognized MRR stays out of process. Cash SaaS is Pay ledger only. Marketplace and Business money are never summed. No clinical PHI. Gate D live Pay stays separate.",
       "noScopes": "Your roles do not open any workspace metrics.",
       "loadFailed": "Could not load the executive dashboard.",
       "period": "Period",
@@ -1899,8 +1900,8 @@
         "orgs.standaloneVsConnected": "Standalone vs connected",
         "onboarding.conversionPct": "Onboarding conversion",
         "onboarding.acceptancePct": "Onboarding acceptance",
-        "subscription.mrrMinor": "Subscription MRR (estimated)",
-        "subscription.arrMinor": "Subscription ARR (estimated)",
+        "subscription.mrrMinor": "Subscription MRR",
+        "subscription.arrMinor": "Subscription ARR",
         "business.commissionClaimsMinor": "Clinic commission claims",
         "ops.outboxDead": "Outbox dead",
         "ops.flagRequestsPending": "Flag requests",
@@ -2519,6 +2520,30 @@
       "status": "Status",
       "expires": "Expires",
       "noExports": "No export requests yet."
+    },
+    "productAdoption": {
+      "title": "Product Adoption Analytics",
+      "hint": "Vertical-specific activation milestones and operational usage for Clinic, Nursing, Pharmacy, Lab, Radiology and Dental. Operational metadata only — no clinical records.",
+      "disabled": "Product adoption is off (set {{key}}=true). Customer Success must also be enabled.",
+      "loading": "Loading product adoption…",
+      "catalogue": "Milestone catalogue",
+      "firstWorkflow": "First successful workflow",
+      "utilization": "Utilization (window)",
+      "activeOrgs": "Active organisations",
+      "workforce": "Active workforce",
+      "branches": "Branches / facilities",
+      "seats": "Seat utilization",
+      "entitlement": "Entitlement",
+      "onboarding": "Onboarding completion",
+      "integration": "Integration adoption",
+      "milestones": "Activation milestones",
+      "reached": "Reached",
+      "open": "Open",
+      "vertical": "Vertical",
+      "empty": "No organisations in scope.",
+      "forbidden": "Your roles cannot open Product Adoption.",
+      "envHint": "Flags stay OFF by default: CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED and CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED.",
+      "nav": "Product Adoption Analytics"
     }
   },
   "identityProviders": {

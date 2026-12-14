@@ -4,7 +4,13 @@
  * Every health indicator is deterministic: it names its system of record and its formula, and its thresholds are the PROPOSED_DEFAULT constants below
  * (Docs/NEEDS_HUMAN.md). There is no weighted "AI score": the overall health of an organisation is the worst status among its applicable indicators.
  * Subscription billing stays in each Kiorly product (`needs_domain_api`); renewal and trial dates here are what Customer Success recorded, labelled as such.
+ * OPS-02 product adoption (vertical-specific activation milestones) lives in control-center-product-adoption.ts and is projected into CS org/report surfaces.
  */
+
+import {
+  normalizeAdoptionVertical, projectProductAdoption, readinessCountsOf,
+  type ProductAdoptionFacts,
+} from './control-center-product-adoption';
 
 export const CS_ENABLE_ENV = 'CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED';
 
@@ -72,10 +78,23 @@ export interface CsOrgFacts {
     facts: { agreementsSigned?: boolean; subscriptionReady?: boolean; payReady?: boolean; workspaceProvisioned?: boolean; marketplaceEligible?: boolean };
     submittedAt: string | null; activatedAt: string | null;
   } | null;
-  connection: { id: string; kind: string; status: string; approvedAt: string | null; liveAt: string | null; stepsDone: number; stepsTotal: number } | null;
-  listings: { live: number; paused: number };
+  connection: {
+    id: string; kind: string; status: string; approvedAt: string | null; liveAt: string | null;
+    stepsDone: number; stepsTotal: number; registrationId: string | null;
+    readinessSteps: Array<{ key: string; status: string }>;
+    readinessCounts: Record<string, number>;
+    handshakeStatus: string | null; credentialsStatus: string | null;
+  } | null;
+  listings: { live: number; paused: number; hasFees: boolean; hasNextSlot: boolean };
   bookingsInWindow: number;
   firstBookingAt: string | null;
+  /** OPS-02: VerticalBooking CONFIRMED counts / first-at for DENTAL|RADIOLOGY|NURSE (operational metadata only). */
+  verticalBookingsInWindow: number;
+  firstVerticalBookingAt: string | null;
+  /** OPS-02: inbound integration event counts for PHARMACY|LAB (eventType + orgId only; payload never read). */
+  integrationEventsInWindow: number;
+  firstIntegrationEventAt: string | null;
+  partnerRegistrationActive: boolean | null;
   openSignals: string[];
   /** Score of the OB-36 provider-success rule (100 − weights of open signal kinds); null when the evaluator has never run. */
   activationScore: number | null;
@@ -99,7 +118,7 @@ export const INDICATOR_CATALOGUE: ReadonlyArray<{ key: IndicatorKey; source: str
   { key: 'activation_milestones', source: 'ProviderApplication + PartnerConnection + Provider + BookingIntent', formula: 'milestones reached ÷ applicable milestones (see MILESTONES)', thresholds: `GREEN every applicable milestone reached; AMBER activated with later milestones open; RED not activated ${CS_THRESHOLDS.onboardingStallDays} days after the application started; UNKNOWN without application or connection` },
   { key: 'setup_signals', source: 'ProviderSuccessSignal (resolvedAt IS NULL), OB-36 rule', formula: '100 − Σ weight(open signal kinds) (provider-success healthScore)', thresholds: `GREEN 100; AMBER ${CS_THRESHOLDS.activationScoreRedBelow}–99; RED below ${CS_THRESHOLDS.activationScoreRedBelow}; UNKNOWN until the OB-36 evaluator has run` },
   { key: 'listing_status', source: 'PartnerConnection.status + Provider.status (tenantId = orgRef)', formula: 'connection status, or count of LIVE listings', thresholds: 'GREEN LIVE; AMBER connection in onboarding / APPROVED; RED PAUSED; NOT_APPLICABLE without connection or listing' },
-  { key: 'adoption_bookings', source: 'BookingIntent (tenantId = orgRef, status CONFIRMED|CHECKED_IN|COMPLETED)', formula: `bookings created in the last ${CS_THRESHOLDS.adoptionWindowDays} days`, thresholds: `GREEN ≥ 1; RED 0 when LIVE for more than ${CS_THRESHOLDS.adoptionWindowDays} days; AMBER 0 when LIVE more recently; NOT_APPLICABLE when not LIVE` },
+  { key: 'adoption_bookings', source: 'OPS-02 vertical workflow utilization (BookingIntent / VerticalBooking / inbound integration events — no clinical payloads)', formula: `successful workflows in the last ${CS_THRESHOLDS.adoptionWindowDays} days for the org vertical`, thresholds: `GREEN ≥ 1; RED 0 when LIVE for more than ${CS_THRESHOLDS.adoptionWindowDays} days; AMBER 0 when LIVE more recently; NOT_APPLICABLE when not LIVE` },
   { key: 'subscription_readiness', source: 'ProviderApplication.record.facts.subscriptionReady (provisioning engine)', formula: 'subscriptionReady fact (billing itself stays in the product: needs_domain_api)', thresholds: 'GREEN true; RED false after activation; AMBER false during onboarding; UNKNOWN without an application' },
   { key: 'support_load', source: 'ControlCenterSupportTicket (productScope business, status OPEN|IN_PROGRESS, tenantId = orgRef or organizationId = canonical org)', formula: 'count of open tickets; count of HIGH', thresholds: `GREEN 0; AMBER 1–${CS_THRESHOLDS.supportRedOpen - 1}; RED ≥ ${CS_THRESHOLDS.supportRedOpen} or any HIGH` },
   { key: 'escalations', source: 'CustomerSuccessTask (kind ESCALATION, status OPEN|IN_PROGRESS|BLOCKED)', formula: 'count of open escalations; HIGH/URGENT; overdue tasks', thresholds: 'GREEN none; AMBER any open LOW/NORMAL; RED any HIGH/URGENT escalation or any overdue task' },
@@ -118,13 +137,55 @@ export const MILESTONES = [
   'APPLICATION_SUBMITTED', 'DOCUMENTS_VERIFIED', 'AGREEMENTS_SIGNED', 'WORKSPACE_PROVISIONED', 'SUBSCRIPTION_READY', 'ACTIVATED', 'MARKETPLACE_LIVE', 'FIRST_BOOKING',
 ] as const;
 export type MilestoneKey = (typeof MILESTONES)[number];
-export interface Milestone { key: MilestoneKey; reached: boolean; at: string | null; applicable: boolean; source: string }
+export interface Milestone { key: string; reached: boolean; at: string | null; applicable: boolean; source: string; labelEn?: string; labelAr?: string }
+
+/** Map CS org facts onto OPS-02 product-adoption facts (operational metadata only). */
+export function productAdoptionFactsFromCs(f: CsOrgFacts): ProductAdoptionFacts {
+  const vertical = normalizeAdoptionVertical(f.product ?? f.connection?.kind ?? null);
+  const ob = f.application
+    ? (f.application.mandatoryTotal > 0
+      ? Math.floor((f.application.mandatoryVerified * 100) / f.application.mandatoryTotal)
+      : ACTIVATED.includes(f.application.status) ? 100 : 0)
+    : null;
+  return {
+    orgRef: f.orgRef, market: f.market, vertical, name: f.name, nameAr: f.nameAr,
+    connectionStatus: f.connection?.status ?? null, liveAt: f.connection?.liveAt ?? null,
+    registrationId: f.connection?.registrationId ?? null, partnerRegistrationActive: f.partnerRegistrationActive,
+    handshakeStatus: f.connection?.handshakeStatus ?? null, credentialsStatus: f.connection?.credentialsStatus ?? null,
+    readinessSteps: f.connection?.readinessSteps ?? [],
+    readinessCounts: f.connection?.readinessCounts ?? readinessCountsOf(null),
+    listingsLive: f.listings.live, listingHasFees: f.listings.hasFees, listingHasNextSlot: f.listings.hasNextSlot,
+    applicationStatus: f.application?.status ?? null, onboardingPct: ob,
+    subscriptionReady: f.application ? !!f.application.facts.subscriptionReady : null,
+    workspaceProvisioned: f.application ? !!f.application.facts.workspaceProvisioned : null,
+    firstMarketplaceBookingAt: f.firstBookingAt, marketplaceBookingsInWindow: f.bookingsInWindow,
+    firstVerticalBookingAt: f.firstVerticalBookingAt, verticalBookingsInWindow: f.verticalBookingsInWindow,
+    integrationEventsInWindow: f.integrationEventsInWindow, firstIntegrationEventAt: f.firstIntegrationEventAt,
+  };
+}
+
+/** Workflow utilization count used by the adoption_bookings indicator (vertical-specific). */
+export function workflowUtilizationOf(f: CsOrgFacts): number {
+  const v = normalizeAdoptionVertical(f.product ?? f.connection?.kind ?? null);
+  if (v === 'CLINIC') return f.bookingsInWindow;
+  if (v === 'NURSE' || v === 'DENTAL' || v === 'RADIOLOGY') return f.verticalBookingsInWindow;
+  if (v === 'PHARMACY' || v === 'LAB') return f.integrationEventsInWindow;
+  return f.bookingsInWindow || f.verticalBookingsInWindow || f.integrationEventsInWindow;
+}
 
 /**
- * Activation milestones in order. The application milestones apply when the organisation onboarded through the provider application; the marketplace
- * milestones apply when it has a partner connection or a listing. An organisation that only connected (no application) is judged on the marketplace ones.
+ * Activation milestones. When the organisation's product vertical is known, OPS-02 vertical-specific
+ * milestones are used (Clinic ≠ Pharmacy ≠ Lab ≠ Radiology ≠ Dental ≠ Nursing). Otherwise the legacy
+ * application + marketplace milestone set applies.
  */
 export function milestonesFor(f: CsOrgFacts): Milestone[] {
+  const vertical = normalizeAdoptionVertical(f.product ?? f.connection?.kind ?? null);
+  if (vertical) {
+    const projected = projectProductAdoption(productAdoptionFactsFromCs(f), CS_THRESHOLDS.adoptionWindowDays);
+    return projected.milestones.map((m) => ({
+      key: m.key, reached: m.reached, at: m.at, applicable: m.applicable, source: m.source, labelEn: m.labelEn, labelAr: m.labelAr,
+    }));
+  }
   const a = f.application; const hasApp = !!a; const onMarket = !!f.connection || f.listings.live + f.listings.paused > 0;
   const live = f.connection?.status === 'LIVE' || f.listings.live > 0;
   const app = (key: MilestoneKey, reached: boolean, at: string | null, source: string): Milestone => ({ key, reached: hasApp && reached, at: hasApp && reached ? at : null, applicable: hasApp, source });
@@ -176,8 +237,9 @@ export function indicatorsFor(f: CsOrgFacts, now: Date, t: CsThresholds = CS_THR
   else if (c && c.status !== 'REJECTED') out.push(ind('listing_status', 'AMBER', c.status));
   else out.push(ind('listing_status', 'NOT_APPLICABLE', c?.status ?? null));
 
+  const workflows = workflowUtilizationOf(f);
   if (!live) out.push(ind('adoption_bookings', 'NOT_APPLICABLE', null));
-  else if (f.bookingsInWindow > 0) out.push(ind('adoption_bookings', 'GREEN', f.bookingsInWindow));
+  else if (workflows > 0) out.push(ind('adoption_bookings', 'GREEN', workflows));
   else {
     const liveSince = c?.liveAt ? Date.parse(c.liveAt) : null;
     const longLive = liveSince === null || nowMs - liveSince > t.adoptionWindowDays * DAY;
@@ -224,6 +286,9 @@ export function adoptionOf(f: CsOrgFacts, t: CsThresholds = CS_THRESHOLDS) {
   return {
     listingsLive: f.listings.live, listingsPaused: f.listings.paused,
     bookingsInWindow: f.bookingsInWindow, windowDays: t.adoptionWindowDays,
+    verticalBookingsInWindow: f.verticalBookingsInWindow,
+    integrationEventsInWindow: f.integrationEventsInWindow,
+    workflowsInWindow: workflowUtilizationOf(f),
     setupStepsDone: c?.stepsDone ?? 0, setupStepsTotal: c?.stepsTotal ?? 0,
     setupPct: c && c.stepsTotal > 0 ? Math.floor((c.stepsDone * 100) / c.stepsTotal) : null,
     openSignals: [...f.openSignals].sort(), activationScore: f.activationScore,
@@ -439,7 +504,7 @@ export function parseAccountPatch(b: Record<string, unknown>, currentRevision: n
 
 // ── reports ──
 
-export const CS_REPORT_KINDS = ['portfolio', 'renewals', 'escalations', 'onboarding'] as const;
+export const CS_REPORT_KINDS = ['portfolio', 'renewals', 'escalations', 'onboarding', 'adoption'] as const;
 export type CsReportKind = (typeof CS_REPORT_KINDS)[number];
 
 export interface ReportTask { id: string; orgRef: string; kind: string; status: string; priority: string; escalationLevel: number; escalationReason: string | null; assigneeSub: string | null; dueAt: Date | null; createdAt: Date }
@@ -483,11 +548,14 @@ export function buildReport(kind: CsReportKind, i: { rows: readonly CsOrgRow[]; 
         .sort((a, b) => Number(b.overdue) - Number(a.overdue) || CS_PRIORITIES.indexOf(b.priority as CsPriority) - CS_PRIORITIES.indexOf(a.priority as CsPriority) || b.ageHours - a.ageHours),
     };
   }
-  const funnel = Object.fromEntries(MILESTONES.map((m) => [m, 0])) as Record<MilestoneKey, number>;
-  const applicable = Object.fromEntries(MILESTONES.map((m) => [m, 0])) as Record<MilestoneKey, number>;
+  const funnel: Record<string, number> = {};
+  const applicable: Record<string, number> = {};
   const stalled: Array<{ orgRef: string; name: string | null; stage: string; daysSinceActivity: number | null; onboardingPct: number | null }> = [];
   for (const f of i.facts) {
-    for (const m of milestonesFor(f)) { if (m.applicable) applicable[m.key]++; if (m.reached) funnel[m.key]++; }
+    for (const m of milestonesFor(f)) {
+      if (m.applicable) applicable[m.key] = (applicable[m.key] ?? 0) + 1;
+      if (m.reached) funnel[m.key] = (funnel[m.key] ?? 0) + 1;
+    }
     const ob = onboardingProgress(f, now);
     if (f.application && !ACTIVATED.includes(f.application.status) && !TERMINAL_APP.includes(f.application.status) && (ob.daysSinceActivity ?? 0) > t.staleActivityDays) {
       stalled.push({ orgRef: f.orgRef, name: f.name, stage: ob.stage, daysSinceActivity: ob.daysSinceActivity, onboardingPct: ob.pct });

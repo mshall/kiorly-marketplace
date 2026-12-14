@@ -111,12 +111,21 @@
   "counts": {
     "GLOBAL": 276,
     "MARKETPLACE": 246,
+<<<<<<< HEAD
     "BUSINESS": 194,
     "SHARED": 32,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 98,
   "opsPathEntries": 72,
+=======
+    "BUSINESS": 188,
+    "SHARED": 31,
+    "PUBLIC": 17
+  },
+  "apiPrefixEntries": 99,
+  "opsPathEntries": 71,
+>>>>>>> 17857e2a (feat(ops): OPS-02 product adoption analytics across healthcare verticals)
   "routes": [
     {
       "method": "POST",
@@ -9343,6 +9352,29 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/customer-success/adoption",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/adoption",
+      "operationId": "ControlCenterCustomerSuccessController_adoption",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-02 Product Adoption Analytics: vertical-specific activation milestones and operational usage projection (Clinic/Dental/Pharmacy/Lab/Radiology/Nursing); OFF unless CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED; no clinical payloads; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/customer-success/orgs/{orgRef}",
       "openapiPath": "/api/v1/admin/internal/control-center/customer-success/orgs/{orgRef}",
       "operationId": "ControlCenterCustomerSuccessController_org",
@@ -9602,7 +9634,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller's scope; organisation references only, no patient data; audited",
+      "summary": "Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",

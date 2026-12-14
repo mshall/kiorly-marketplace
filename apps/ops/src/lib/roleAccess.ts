@@ -85,6 +85,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/compliance", [...SUPERS, "ops_admin", "legal", "hr", "kiorly_legal", "kiorly_hr"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
   ["/control-center/renewals", [...SUPERS, "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
+  ["/control-center/customer-success/adoption", [...SUPERS, "business_super_admin", "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],
   ["/control-center/reporting", ALL],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],

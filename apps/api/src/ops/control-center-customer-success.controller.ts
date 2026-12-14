@@ -23,6 +23,9 @@ export class ControlCenterCustomerSuccessController {
   @Roles(...CS_READ_ROLES) @Get('orgs/:orgRef') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Customer Success: one organisation — indicators, activation milestones, onboarding progress, adoption, renewal/trial windows, support load and CS tasks; out of scope ⇒ 404; audited' })
   org(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string) { return this.svc.org(u, orgRef); }
 
+  @Roles(...CS_READ_ROLES) @Get('adoption') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OPS-02 Product Adoption Analytics: vertical-specific activation milestones and operational usage projection (Clinic/Dental/Pharmacy/Lab/Radiology/Nursing); OFF unless CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED; no clinical payloads; audited' })
+  adoption(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.adoption(u, q); }
+
   @Roles(...CS_ACCOUNT_WRITE_ROLES) @Put('orgs/:orgRef/account') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Customer Success: set the CS owner and CS-recorded renewal / trial-end dates (send revision once the account exists; 409 REVISION_CONFLICT); admin-writes kill switch; audited before/after' })
   account(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() body: Record<string, unknown>) { return this.svc.updateAccount(u, orgRef, body); }
 
@@ -35,7 +38,7 @@ export class ControlCenterCustomerSuccessController {
   @Roles(...CS_TASK_WRITE_ROLES) @Patch('tasks/:id') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited' })
   patchTask(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) { return this.svc.patchTask(u, id, body); }
 
-  @Roles(...CS_REPORT_ROLES) @Get('reports/:kind') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Customer Success: authorized report (portfolio | renewals | escalations | onboarding) over the caller\'s scope; organisation references only, no patient data; audited' })
+  @Roles(...CS_REPORT_ROLES) @Get('reports/:kind') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller\'s scope; organisation references only, no patient data; audited' })
   report(@CurrentUser() u: AuthUser, @Param('kind') kind: string) { return this.svc.report(u, kind); }
 
   @Roles(...CS_EXPORT_ROLES) @Get('reports/:kind/export.csv') @Header('Content-Type', 'text/csv; charset=utf-8') @Header('Cache-Control', 'no-store')
