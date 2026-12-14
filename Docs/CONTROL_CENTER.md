@@ -29,6 +29,20 @@
 - **Effective access explainability (§35):** `GET admin/internal/me` → `effectivePermissions.explanation` attributes each workspace/dashboard/step-up to the granting role(s), and flags when `NX-CC-LEGACY-BROAD-WORKSPACE` is the only reason for cross-workspace access (no Cartesian product narrative).
 - Fitness: `node apps/api/scripts/lint-admin-route-classification.mjs` (wired into API `lint`) — classifies every OpenAPI `admin/*` + `identity/*` path, fails on SPA/API `OPS_PATH_WORKSPACE` drift, and writes machine-readable [`Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json`](CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json). Live Nest controller metadata is covered by `apps/api/test/admin-route-classification.int.spec.ts` (GENERATED from `ModulesContainer`, not a hand list).
 
+### SEC-02 administrative operation inventory — BUILT / FIXTURE_TESTED
+
+Final Directive §20 SEC-02: every administrative OpenAPI operation is enriched into an `operations[]` record with repository, domain, controller/handler, method, route, resource, required permission, applicable scope dimensions, authorization / query / mutation enforcement, sensitive-field policy, MFA / approval / audit requirements, emergency-gate binding, and linked tests.
+
+| Piece | Location | Notes |
+|---|---|---|
+| Domain map + enrich | `apps/api/src/ops/admin-operation-inventory.ts` | Required CC domains (providers → IdP mgmt); `assertNoSilentInventoryDrop` / `assertDomainCoverage` fail closed |
+| Generator | `lint-admin-route-classification.mjs` → `sec02-enrich-inventory.ts` | Regenerates inventory schemaVersion 2 + `operations[]` |
+| Scope catalog | `scopeDimensions` in inventory JSON | Mirrors SEC-01 planes; does **not** rebuild ABAC evaluators (SEC-01 PR) |
+| Emergency gates | `control-center-emergency-gates.ts` | Mutation enforcement binds gated routes; ungated high-risk stay documented |
+| Tests | `admin-operation-inventory.unit.spec.ts` | Domain mapping, enrichment fields, committed JSON coverage |
+
+Unmapped admin prefixes still fail closed via `admin-route-classification` (`403 FORBIDDEN_WORKSPACE`). Residual gaps (subscriptions SoR ownership, entitlement product SoR, branch column coverage) are explicit in `sec02.residualGaps` — never silently dropped. Does **not** enable flags or flip `LEGACY_BROAD`.
+
 ## Assignment-scoped authorization (P0 §7.1–7.2) — BUILT / FIXTURE_TESTED
 
 Multiple role assignments are evaluated as **atomic** (role + product + country + vertical [+ org/tenant/resource]) tuples. A request is allowed only when **one** assignment covers every dimension present in the context. Independently scoped seats must **not** form a Cartesian product (e.g. Marketplace Ops×EG×Pharmacy + Business Finance×AE×Clinic must not grant Marketplace Finance EG, Business Ops AE, Marketplace Ops AE, Business Finance EG, Pharmacy in AE, or Clinic in EG).
