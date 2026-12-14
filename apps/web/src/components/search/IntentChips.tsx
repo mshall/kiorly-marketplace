@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { areaLabel } from "@/lib/areas";
-import { pick } from "@/lib/format";
+import { specialtyLabel } from "@/lib/specialties";
 import type { IntentChip } from "@/lib/searchIntent";
 import { useSpecialties } from "@/api/hooks";
 
@@ -12,7 +12,7 @@ export function IntentChips({ chips, onRemove }: { chips: IntentChip[]; onRemove
   if (!chips.length) return null;
   const label = (c: IntentChip): string => {
     switch (c.kind) {
-      case "specialty": { const s = specialties.data?.find((x) => x.code === c.value); return s ? pick(s, "name", i18n.language) : String(c.value); }
+      case "specialty": return specialtyLabel(String(c.value), i18n.language, specialties.data); // never the raw code
       case "gender": return t("sr.intent.gender_F");
       case "area": return areaLabel(String(c.value), i18n.language);
       case "maxFee": return t("sr.intent.maxFee", { amount: c.value });
@@ -48,7 +48,7 @@ export function SpecialtyClarify({ options, onPick }: { options: string[]; onPic
     <section role="group" aria-label={t("sr.intent.askSpecialty")} className="space-y-2" data-testid="specialty-clarify">
       <p className="text-sm font-medium">{t("sr.intent.askSpecialty")}</p>
       <div className="flex flex-wrap gap-2">
-        {options.map((code) => { const s = specialties.data?.find((x) => x.code === code); return <button key={code} type="button" className="kx-chip min-h-11" onClick={() => onPick(code)} data-testid={`clarify-${code}`}>{s ? pick(s, "name", i18n.language) : code}</button>; })}
+        {options.map((code) => <button key={code} type="button" className="kx-chip min-h-11" onClick={() => onPick(code)} data-testid={`clarify-${code}`}>{specialtyLabel(code, i18n.language, specialties.data)}</button>)}
       </div>
     </section>
   );
