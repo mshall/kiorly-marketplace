@@ -188,6 +188,19 @@ Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts` (18), `ap
 
 Follow-ups: real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox; richer support-history drill-down beyond open/high counts.
 
+## OPS-03 Renewal & Retention (Final Directive §31) — BUILT / FIXTURE_TESTED
+
+Integrates subscription lifecycle into Business CS without inventing billing dates. Reuses FIN-01 billing read contracts. Flag `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED` default **OFF**.
+
+| Piece | Location |
+|---|---|
+| Contracts | `apps/api/src/ops/renewal-retention-contracts.ts` |
+| API | `…/customer-success/renewals/*` (overview, org snapshot, notes, follow-ups, reports/CSV) |
+| Ops UI | `/control-center/renewals` (EN + AR; workspace `business`) |
+| Docs | [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md) |
+
+**Authorities:** CS-recorded renewal/trial dates + lifecycle notes (`CS_RECORDED`); product `renewalAt`, grace, payment failures, cancel/churn/downgrade events, trial conversion, product-approved retention offers → **UNAVAILABLE** (`null` + `reasonCode`). Executive drilldown hook → `/control-center/renewals`. Assignment markets via `allowedMarketsForAssignmentsEnv` (SEC-03).
+
 ## Commercial simulation Wave 2 (BUILT / FIXTURE_TESTED)
 
 Workstream D enhances the dry-run beyond simplified MRR×bps math. Pure helpers live in `apps/api/src/ops/control-center-commercial-sim.ts` (re-exported from `control-center-p12`).

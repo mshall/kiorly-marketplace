@@ -111,12 +111,12 @@
   "counts": {
     "GLOBAL": 258,
     "MARKETPLACE": 246,
-    "BUSINESS": 187,
+    "BUSINESS": 194,
     "SHARED": 32,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 98,
-  "opsPathEntries": 71,
+  "opsPathEntries": 72,
   "routes": [
     {
       "method": "POST",
@@ -8993,6 +8993,190 @@
         "level": "read"
       },
       "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/customer-success/renewals/notes/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/notes/{id}",
+      "operationId": "ControlCenterRenewalRetentionController_patchNote",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: update a CS lifecycle note (revision required); audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}",
+      "operationId": "ControlCenterRenewalRetentionController_org",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups",
+      "operationId": "ControlCenterRenewalRetentionController_followUp",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: authorized follow-up workflow — creates a Customer Success task linked to a lifecycle note (CS_RECORDED); audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "operationId": "ControlCenterRenewalRetentionController_notes",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "operationId": "ControlCenterRenewalRetentionController_createNote",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: create a CS-recorded lifecycle note (cancel/churn/downgrade reason, retention offer, etc.). Never writes product billing SoT; admin-writes kill switch; audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/overview",
+      "operationId": "ControlCenterRenewalRetentionController_overview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/reports/{kind}",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}",
+      "operationId": "ControlCenterRenewalRetentionController_report",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv",
+      "operationId": "ControlCenterRenewalRetentionController_reportCsv",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
       "approvalHint": null,
       "source": "openapi"
     },

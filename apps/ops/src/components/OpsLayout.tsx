@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, Crosshair, HandCoins, House, Siren, Building2, Flag, Languages, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
+import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, Languages, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/auth/AuthProvider";
 import { useTheme } from "@/hooks/useTheme";
@@ -98,6 +98,7 @@ const NAV = [
   { to: "/control-center/health", icon: HeartPulse, key: "ccHealth" },
   { to: "/control-center/compliance", icon: ScrollText, key: "ccCompliance" },
   { to: "/control-center/commercial", icon: Banknote, key: "ccCommercial" },
+  { to: "/control-center/renewals", icon: CalendarRange, key: "ccRenewals" },
   { to: "/control-center/audit", icon: ClipboardCheck, key: "ccAudit" },
   { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
   { to: "/control-center/identity-providers", icon: ShieldCheck, key: "identityProviders" },
@@ -113,7 +114,7 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Ide
   staff: "People", accessReview: "People", supportLookup: "Operate",
   identity: "Identity", identityGovernance: "Identity", identityProviders: "Identity",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
-  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccHealth: "Operate", ccCommercial: "Money",
+  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccHealth: "Operate", ccCommercial: "Money", ccRenewals: "Money",
   ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccAudit: "People",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "Identity", "System", "More"] as const;
