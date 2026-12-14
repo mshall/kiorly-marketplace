@@ -313,8 +313,19 @@ describe('Canonical assignments across ABAC call sites (CC-SUP-004)', () => {
     const structured = claim([seat({ role: 'ops_admin', countries: ['EG'] })]);
     expect(resolveResourceMarkets({ roles: ['ops_admin'], assignments: structured, product: RESOURCE_PRODUCT.bookings, env })).toEqual(['EG']);
     expect(resolveResourceMarkets({ roles: ['ops_admin'], assignments: structured, product: RESOURCE_PRODUCT.providers, env })).toEqual([]);
+    // FINAL-GAP-03: tuple scope matches market helper — roleCanAccess alone must not reopen business providers.
+    const roleOk = () => true;
+    expect(providerScopeWhere(resourceScopeTuplesFor({
+      roles: ['ops_admin'], assignments: structured, family: 'providers', roleCanAccess: roleOk, env,
+    }))).toEqual({ OR: [] });
+    expect(providerScopeWhere(resourceScopeTuplesFor({
+      roles: ['ops_admin'], assignments: structured, family: 'bookings', roleCanAccess: roleOk, env,
+    }))).toEqual({ OR: [{ market: { in: ['EG'] } }] });
     const legacy = resolveRoleAssignments({ kxRoles: ['ops_admin'], deploymentMarkets: ['EG', 'SA', 'AE'] });
     expect(resolveResourceMarkets({ roles: ['ops_admin'], assignments: legacy, product: RESOURCE_PRODUCT.providers, env })).toEqual(['EG']);
+    expect(providerScopeWhere(resourceScopeTuplesFor({
+      roles: ['ops_admin'], assignments: legacy, family: 'providers', roleCanAccess: roleOk, env,
+    }))).toEqual({ OR: [{ market: { in: ['EG'] } }] });
     // Fail-closed claim: the guard attaches no seats and strips internal roles, so nothing is reachable.
     expect(resolveResourceMarkets({ roles: [], assignments: [], product: RESOURCE_PRODUCT.bookings, env })).toEqual([]);
   });
