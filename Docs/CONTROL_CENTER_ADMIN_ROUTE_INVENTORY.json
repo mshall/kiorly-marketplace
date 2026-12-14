@@ -94,8 +94,8 @@
       "facilities": 5,
       "search": 1,
       "approvals": 1,
-      "shell": 19,
-      "cs": 8,
+      "shell": 39,
+      "cs": 16,
       "jit": 8,
       "patient_admin": 1,
       "support": 5,
@@ -106,10 +106,10 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 796
+    "operationCount": 824
   },
   "counts": {
-    "GLOBAL": 258,
+    "GLOBAL": 276,
     "MARKETPLACE": 246,
     "BUSINESS": 194,
     "SHARED": 32,
@@ -8882,6 +8882,420 @@
       "source": "openapi"
     },
     {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/catalogue",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/catalogue",
+      "operationId": "ControlCenterCmsPublishController_catalogue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
+      "operationId": "ControlCenterCmsPublishController_list",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "List CMS documents (type/status/surface/market filters)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
+      "operationId": "ControlCenterCmsPublishController_create",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Create a CMS document draft (constrained template; EN+AR locales; audited)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
+      "operationId": "ControlCenterCmsPublishController_get",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "CMS document detail with version history and publish staging rows",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/cms/documents/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
+      "operationId": "ControlCenterCmsPublishController_edit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Edit draft/rejected payload in place (preserves prior published versions)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/approve",
+      "operationId": "ControlCenterCmsPublishController_approve",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Maker-checker approve → APPROVED (different person from author)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}/compare",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/compare",
+      "operationId": "ControlCenterCmsPublishController_compare",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Compare two versions (field-level diffs)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}/history",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/history",
+      "operationId": "ControlCenterCmsPublishController_history",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Full version history with payloads",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/preview",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/preview",
+      "operationId": "ControlCenterCmsPublishController_preview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Mint a preview token → PREVIEWED (preview-only is not complete; publish path required)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/publish",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/publish",
+      "operationId": "ControlCenterCmsPublishController_publish",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Publish → PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/reject",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/reject",
+      "operationId": "ControlCenterCmsPublishController_reject",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Maker-checker reject → REJECTED",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/rollback",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/rollback",
+      "operationId": "ControlCenterCmsPublishController_rollback",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Rollback: new DRAFT version cloned from an older version (history preserved)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/schedule",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/schedule",
+      "operationId": "ControlCenterCmsPublishController_schedule",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Schedule publish (+ optional expiration) → SCHEDULED",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/submit",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/submit",
+      "operationId": "ControlCenterCmsPublishController_submit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Submit for review → IN_REVIEW",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/validate",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/validate",
+      "operationId": "ControlCenterCmsPublishController_validate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Validate constrained template + HTML allow-list → VALIDATED",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/verify",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/verify",
+      "operationId": "ControlCenterCmsPublishController_verify",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Verify staging rows present → VERIFIED (Test-env render check remains manual follow-up)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/withdraw",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/withdraw",
+      "operationId": "ControlCenterCmsPublishController_withdraw",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Withdraw a non-published workflow → WITHDRAWN",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/staging",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/staging",
+      "operationId": "ControlCenterCmsPublishController_staging",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Published staging store for the SEO/static pipeline (non-expired rows)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
       "method": "POST",
       "route": "admin/internal/control-center/commercial-simulate",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial-simulate",
@@ -9303,7 +9717,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission/refunds/settlement liabilities, business commission claims, SaaS cash + optional Pharmacy/Lab estimated contracted MRR). Clinic recognized MRR stays unavailable until a product billing read API exists. Filters period, product, market from AuthUser.assignments scopes — never invents missing sources. GLOBAL workspace.",
+      "summary": "FIN-02 Executive Intelligence: documented KPI definitions (formula/SoT/currency/period/TZ/freshness/scope/limitations). Marketplace GBV + gross/net commission + refunds/chargebacks/settlement; business claims; SaaS cash + optional Pharmacy/Lab estimated contracted MRR; customer/ops pack + period trends behind CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED (default OFF). Recognized MRR / NRR / GRR / ARPC / margin / CAC / LTV stay unavailable (never fabricated zeros). Filters from AuthUser.assignments. GLOBAL workspace.",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9752,6 +10166,52 @@
         "level": "read"
       },
       "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/seat-assignments",
+      "openapiPath": "/api/v1/admin/internal/control-center/seat-assignments",
+      "operationId": "InternalDashboardsController_seatAssignments",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/seat-assignments/apply",
+      "openapiPath": "/api/v1/admin/internal/control-center/seat-assignments/apply",
+      "operationId": "InternalDashboardsController_seatAssignmentApply",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
       "approvalHint": null,
       "source": "openapi"
     },
@@ -30759,6 +31219,582 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "catalogue",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/catalogue",
+      "resource": "cms/catalogue",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/catalogue",
+      "operationId": "ControlCenterCmsPublishController_catalogue"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents",
+      "resource": "cms/documents",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
+      "operationId": "ControlCenterCmsPublishController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents",
+      "resource": "cms/documents",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
+      "operationId": "ControlCenterCmsPublishController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "get",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}",
+      "resource": "cms/documents/:id",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
+      "operationId": "ControlCenterCmsPublishController_get"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "edit",
+      "method": "PATCH",
+      "route": "admin/internal/control-center/cms/documents/{id}",
+      "resource": "cms/documents/:id",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
+      "operationId": "ControlCenterCmsPublishController_edit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "approve",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/approve",
+      "resource": "cms/documents/:id/approve",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "step_up",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/approve",
+      "operationId": "ControlCenterCmsPublishController_approve"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "compare",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}/compare",
+      "resource": "cms/documents/:id/compare",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/compare",
+      "operationId": "ControlCenterCmsPublishController_compare"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "history",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/documents/{id}/history",
+      "resource": "cms/documents/:id/history",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/history",
+      "operationId": "ControlCenterCmsPublishController_history"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "preview",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/preview",
+      "resource": "cms/documents/:id/preview",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/preview",
+      "operationId": "ControlCenterCmsPublishController_preview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "publish",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/publish",
+      "resource": "cms/documents/:id/publish",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/publish",
+      "operationId": "ControlCenterCmsPublishController_publish"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "reject",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/reject",
+      "resource": "cms/documents/:id/reject",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/reject",
+      "operationId": "ControlCenterCmsPublishController_reject"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "rollback",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/rollback",
+      "resource": "cms/documents/:id/rollback",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/rollback",
+      "operationId": "ControlCenterCmsPublishController_rollback"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "schedule",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/schedule",
+      "resource": "cms/documents/:id/schedule",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/schedule",
+      "operationId": "ControlCenterCmsPublishController_schedule"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "submit",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/submit",
+      "resource": "cms/documents/:id/submit",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/submit",
+      "operationId": "ControlCenterCmsPublishController_submit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "validate",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/validate",
+      "resource": "cms/documents/:id/validate",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/validate",
+      "operationId": "ControlCenterCmsPublishController_validate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "verify",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/verify",
+      "resource": "cms/documents/:id/verify",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/verify",
+      "operationId": "ControlCenterCmsPublishController_verify"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "withdraw",
+      "method": "POST",
+      "route": "admin/internal/control-center/cms/documents/{id}/withdraw",
+      "resource": "cms/documents/:id/withdraw",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/withdraw",
+      "operationId": "ControlCenterCmsPublishController_withdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCmsPublishController",
+      "handler": "staging",
+      "method": "GET",
+      "route": "admin/internal/control-center/cms/staging",
+      "resource": "cms/staging",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/cms/staging",
+      "operationId": "ControlCenterCmsPublishController_staging"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
       "controller": "InternalDashboardsController",
       "handler": "commercialSimulate",
       "method": "POST",
@@ -30921,6 +31957,270 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/customer-success/overview",
       "operationId": "ControlCenterCustomerSuccessController_overview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "patchNote",
+      "method": "PATCH",
+      "route": "admin/internal/control-center/customer-success/renewals/notes/{id}",
+      "resource": "customer-success/renewals/notes/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/notes/{id}",
+      "operationId": "ControlCenterRenewalRetentionController_patchNote"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "org",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}",
+      "resource": "customer-success/renewals/orgs/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}",
+      "operationId": "ControlCenterRenewalRetentionController_org"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "followUp",
+      "method": "POST",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups",
+      "resource": "customer-success/renewals/orgs/:id/follow-ups",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups",
+      "operationId": "ControlCenterRenewalRetentionController_followUp"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "notes",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "resource": "customer-success/renewals/orgs/:id/notes",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "operationId": "ControlCenterRenewalRetentionController_notes"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "createNote",
+      "method": "POST",
+      "route": "admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "resource": "customer-success/renewals/orgs/:id/notes",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes",
+      "operationId": "ControlCenterRenewalRetentionController_createNote"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "overview",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/overview",
+      "resource": "customer-success/renewals/overview",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/overview",
+      "operationId": "ControlCenterRenewalRetentionController_overview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "report",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/reports/{kind}",
+      "resource": "customer-success/renewals/reports/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}",
+      "operationId": "ControlCenterRenewalRetentionController_report"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterRenewalRetentionController",
+      "handler": "reportCsv",
+      "method": "GET",
+      "route": "admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv",
+      "resource": "customer-success/renewals/reports/:id/export.csv",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv",
+      "operationId": "ControlCenterRenewalRetentionController_reportCsv"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -31774,6 +33074,73 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/queue-board",
       "operationId": "OpsQueueBoardController_board"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "InternalDashboardsController",
+      "handler": "seatAssignments",
+      "method": "GET",
+      "route": "admin/internal/control-center/seat-assignments",
+      "resource": "seat-assignments",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/seat-assignments",
+      "operationId": "InternalDashboardsController_seatAssignments"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "InternalDashboardsController",
+      "handler": "seatAssignmentApply",
+      "method": "POST",
+      "route": "admin/internal/control-center/seat-assignments/apply",
+      "resource": "seat-assignments/apply",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "elevation",
+        "category": "migration_apply"
+      },
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/seat-assignments/apply",
+      "operationId": "InternalDashboardsController_seatAssignmentApply"
     },
     {
       "repository": "mshall/kiorly-marketplace",
