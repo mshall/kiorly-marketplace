@@ -425,6 +425,15 @@ Helpers (extend, do not invent parallel infra):
 | `adminWrites` | migration_apply | `POST admin/empi/migration/apply` |
 | `adminWrites` | migration_apply | `POST admin/empi/migration/:runId/rollback` |
 | `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/lifecycle/transition` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/cohorts/synthetic` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/preview` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/execute` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/resume` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/retry` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/reconcile` |
+| `adminWrites` | migration_apply | `POST admin/internal/control-center/identity-providers/migration/jobs/:id/rollback` |
+| `adminWrites` | sensitive_export | `GET admin/internal/control-center/identity-providers/migration/jobs/:id/evidence` |
 | `adminWrites` | sensitive_export | `GET admin/leads/export.csv` |
 | `adminWrites` | sensitive_export | `GET admin/leads/exports/download` |
 | `adminWrites` | sensitive_export | `GET admin/commissions/export/:view` |
