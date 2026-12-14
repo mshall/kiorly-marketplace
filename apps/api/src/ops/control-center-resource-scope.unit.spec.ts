@@ -139,12 +139,48 @@ describe('CC-SUP-002 provider-backed resources use assignment tuples', () => {
     expect(providerScopeWhere(s)).toEqual({ OR: [] });
   });
 
-  it('gates seats by role workspace access, not seat product (LEGACY_BROAD synthesized seats keep their reach)', () => {
-    const s = resourceScopeTuplesFor({
+  it('FINAL-GAP-03: structured marketplace seat cannot reach business providers via roleCanAccess alone', () => {
+    // LEGACY_BROAD makes ops_admin pass roleCanAccess for business, but the claim seat is marketplace-bound.
+    const structured = resourceScopeTuplesFor({
       roles: ['ops_admin'],
-      assignments: [seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'] })],
+      assignments: [seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], source: 'claim' })],
       family: 'providers', roleCanAccess: (r) => r === 'ops_admin', env,
     });
-    expect(providerScopeWhere(s)).toEqual({ OR: [{ market: { in: ['EG'] } }] });
+    expect(providerScopeWhere(structured)).toEqual({ OR: [] });
+  });
+
+  it('FINAL-GAP-03: legacy-synthesized seats stay product-unbound (assignmentCoversProduct wildcard)', () => {
+    const legacy = resourceScopeTuplesFor({
+      roles: ['ops_admin'],
+      assignments: [seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], source: 'legacy' })],
+      family: 'providers', roleCanAccess: (r) => r === 'ops_admin', env,
+    });
+    expect(providerScopeWhere(legacy)).toEqual({ OR: [{ market: { in: ['EG'] } }] });
+  });
+
+  it('FINAL-GAP-03: one seat must cover role workspace + family product + country (+ tenant); omit market only narrows', () => {
+    const seats = [
+      seat({ role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], source: 'claim' }),
+      seat({ role: 'kiorly_support', productScope: 'business', countries: ['SA'], tenants: ['tn_b'], source: 'claim' }),
+    ];
+    const all = resourceScopeTuplesFor({
+      roles: ['ops_admin', 'kiorly_support'],
+      assignments: seats,
+      family: 'providers',
+      roleCanAccess: business,
+      env,
+    });
+    // Marketplace ops_admin seat dropped; only the business support seat remains (SA × tn_b).
+    expect(providerScopeWhere(all)).toEqual({ OR: [{ market: { in: ['SA'] }, tenantId: { in: ['tn_b'] } }] });
+    const eg = resourceScopeTuplesFor({
+      roles: ['ops_admin', 'kiorly_support'],
+      assignments: seats,
+      family: 'providers',
+      roleCanAccess: business,
+      requestedMarket: 'EG',
+      env,
+    });
+    // Requesting EG does not fall back to the marketplace seat or broaden to all markets.
+    expect(providerScopeWhere(eg)).toEqual({ OR: [] });
   });
 });

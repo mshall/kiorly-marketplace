@@ -10,7 +10,11 @@
  * Product-family defence-in-depth uses RESOURCE_PRODUCT + canAccessWorkspace (auth-public)
  * at the controller.
  */
-import { allowedMarketsForAssignments, type RoleAssignment } from '../auth/assignments-public';
+import {
+  allowedMarketsForAssignments,
+  assignmentCoversProduct,
+  type RoleAssignment,
+} from '../auth/assignments-public';
 import {
   SCOPE_ANY,
   buildScopeTuples,
@@ -168,13 +172,22 @@ export type ResourceTupleScope = {
 };
 
 /**
- * CC-SUP-002 for provider-backed resources (providers, bookings): one tuple per `AuthUser.assignments` seat whose
- * role may open the resource's product family, carrying that seat's own countries and tenants. Seats are not
- * filtered by their own product — `roleCanAccess` (controllers pass `canAccessWorkspace([role], family product)`)
- * is the per-seat workspace gate, so LEGACY_BROAD seats keep their current reach. A bare role list (no seat list
- * attached) keeps the single market-only tuple from `resolveResourceMarkets`; an attached but empty seat list
- * (fail-closed claim, or no internal role) yields no tuples. A requested market only narrows; outside
- * every tuple ⇒ empty.
+ * CC-SUP-002 / FINAL-GAP-03 for provider-backed resources (providers, bookings, …): one tuple per
+ * `AuthUser.assignments` seat that authorizes the full operation for that family.
+ *
+ * Per-seat gates (both required — do not drop either):
+ * 1. `roleCanAccess` — controllers pass `canAccessWorkspace([role], family product)` (LEGACY_BROAD
+ *    workspace reach for synthesized department roles).
+ * 2. `assignmentCoversProduct(seat, RESOURCE_PRODUCT[family])` — structured claim / JIT seats stay
+ *    product-bound; legacy-synthesized seats (`source: 'legacy'`) remain product-unbound via the
+ *    shared SEC-01 helper (never invent a second product kernel).
+ *
+ * Query models for these families have no product column, so tuples project `product: null` on the
+ * row plane after the seat filter — never `products: () => null` *without* the product filter (that
+ * was the FINAL-GAP-03 bypass). A bare role list (no seat list attached) keeps the single market-only
+ * tuple from `resolveResourceMarkets`; an attached but empty / non-covering seat list fails closed
+ * (no tuples). A requested market only narrows; outside every tuple ⇒ empty. Omitting the client
+ * market filter never expands beyond the seat allow-list.
  */
 export function resourceScopeTuplesFor(opts: {
   roles: readonly string[];
@@ -192,9 +205,14 @@ export function resourceScopeTuplesFor(opts: {
     return { source: 'legacy-roles', markets, tuples };
   }
   const deployment = deploymentSupportedMarkets(opts.env);
-  const seats = opts.assignments.filter((a) => opts.roleCanAccess(a.role));
+  const needed = RESOURCE_PRODUCT[opts.family];
+  // FINAL-GAP-03: role workspace gate ∧ per-assignment product coverage (shared assignmentCoversProduct).
+  const seats = opts.assignments.filter(
+    (a) => opts.roleCanAccess(a.role) && assignmentCoversProduct(a, needed),
+  );
   let tuples = buildScopeTuples(seats, {
     heldRoles: opts.roles,
+    // Row plane: no product column on Provider / PartnerConnection / Lead — product auth is the seat filter above.
     products: () => null,
     countries: (a) => {
       const list = (a.countries ?? []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);

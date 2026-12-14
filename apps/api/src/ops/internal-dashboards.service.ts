@@ -726,8 +726,9 @@ export class InternalDashboardsService {
       }
     }
 
-    // CC-SUP-002: partner / lead search is bounded by the caller's tuples for that product family (market only on these
-    // models, so org- / tenant-restricted seats match none). Legacy flat roles keep the role-derived market list.
+    // CC-SUP-002 / FINAL-GAP-03: partner / lead search is bounded by assignment tuples for that product family
+    // (role workspace gate + assignmentCoversProduct; market only on these models, so org-/tenant-restricted
+    // seats match none). Legacy-synthesized seats stay product-unbound via the shared SEC-01 helper.
     const familyWhere = (family: ResourceFamily) => scopeTuplesWhere(resourceScopeTuplesFor({
       roles: u.roles,
       assignments: u.assignments,

@@ -20,9 +20,10 @@ import { TrustService } from '../trust/trust-public';
 import { RESOURCE_PRODUCT, providerScopeWhere, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
 
 /**
- * CC-SUP-002: assignment-tuple scope for provider-backed resources from `AuthUser.assignments`. No seat-product
- * filter — the per-seat workspace check isolates Business vs Marketplace (LEGACY_BROAD ops_admin seats are
- * marketplace-scoped but may still enter Business while the exception is ON).
+ * CC-SUP-002 / FINAL-GAP-03: assignment-tuple scope from `AuthUser.assignments`.
+ * `roleCanAccess` is the workspace gate; `resourceScopeTuplesFor` also requires
+ * `assignmentCoversProduct` for the family product so structured seats cannot bypass
+ * product isolation via LEGACY_BROAD role reach + `products: () => null` on the row plane.
  */
 const tupleScopeOf = (u: AuthUser, family: ResourceFamily, requestedMarket?: string) =>
   resourceScopeTuplesFor({
