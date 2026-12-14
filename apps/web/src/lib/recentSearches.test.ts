@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearRecent, recentEnabled, recentList, rememberSearch, setRecentEnabled } from "./recentSearches";
+import { clearRecent, recentEnabled, recentList, rememberSearch, setRecentEnabled, subscribeRecent } from "./recentSearches";
 
 describe("recent searches are opt-in and local", () => {
   beforeEach(() => window.localStorage.clear());
@@ -16,5 +16,15 @@ describe("recent searches are opt-in and local", () => {
   it("turning it off deletes the list; clear deletes it too", () => {
     setRecentEnabled(true); rememberSearch("name one"); clearRecent(); expect(recentList()).toEqual([]);
     rememberSearch("name two"); setRecentEnabled(false); expect(window.localStorage.getItem("kx.recent")).toBeNull(); expect(recentList()).toEqual([]);
+  });
+  it("subscribe fires when opt-in or list changes", () => {
+    let n = 0;
+    const unsub = subscribeRecent(() => { n += 1; });
+    setRecentEnabled(true);
+    rememberSearch("sync check");
+    clearRecent();
+    setRecentEnabled(false);
+    unsub();
+    expect(n).toBeGreaterThanOrEqual(4);
   });
 });

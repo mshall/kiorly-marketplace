@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { isEmergencyQuery } from "@/lib/emergency";
 import { mapKeywordToSpecialty, track } from "@/lib/analytics";
 import { searchUrlFor } from "@/lib/searchIntent";
-import { clearRecent, recentEnabled, recentList, rememberSearch, setRecentEnabled } from "@/lib/recentSearches";
+import { clearRecent, getRecentEnabledSnapshot, getRecentListSnapshot, rememberSearch, setRecentEnabled, subscribeRecent } from "@/lib/recentSearches";
 import { AREAS, areaLabel } from "@/lib/areas";
 import { useSpecialties } from "@/api/hooks";
 import { pick } from "@/lib/format";
@@ -26,13 +26,13 @@ export function SearchBar({ initialQ = "", autoFocus }: { initialQ?: string; aut
     setEmergency(false);
     track("search_started", { specialtyCode: mapKeywordToSpecialty(q) });
     // Egyptian-Arabic / English request -> visible, editable chips + structured filters. The sentence itself is not kept: only filters and any unmatched words reach the URL.
-    rememberSearch(q); setRecent(recentList());
+    rememberSearch(q);
     nav(searchUrlFor(q));
   };
   const specialties = useSpecialties();
   const lang = i18n.language;
-  const [recent, setRecent] = useState<string[]>(recentList);
-  const [remember, setRemember] = useState(recentEnabled);
+  const remember = useSyncExternalStore(subscribeRecent, getRecentEnabledSnapshot, () => false);
+  const recent = useSyncExternalStore(subscribeRecent, getRecentListSnapshot, () => []);
   // suggestions come from the closed catalogue (specialty and area names), never from other people's searches
   const suggestions = [...(specialties.data ?? []).map((s) => pick(s, "name", lang)), ...AREAS.map((a) => areaLabel(a, lang))];
   return (
@@ -50,9 +50,9 @@ export function SearchBar({ initialQ = "", autoFocus }: { initialQ?: string; aut
         {remember && recent.length > 0 && <>
           <span className="text-muted-foreground">{t("sr.recentTitle")}</span>
           {recent.map((r) => <button key={r} type="button" className="kx-chip min-h-10" onClick={() => nav(searchUrlFor(r))}>{r}</button>)}
-          <button type="button" className="text-xs underline" data-testid="recent-clear" onClick={() => { clearRecent(); setRecent([]); }}>{t("sr.recentClear")}</button>
+          <button type="button" className="text-xs underline" data-testid="recent-clear" onClick={() => clearRecent()}>{t("sr.recentClear")}</button>
         </>}
-        <label className="ms-auto inline-flex min-h-10 items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={remember} data-testid="recent-optin" onChange={(e) => { setRecentEnabled(e.target.checked); setRemember(e.target.checked); setRecent(recentList()); }} />{t("sr.recentOptIn")}</label>
+        <label className="ms-auto inline-flex min-h-10 items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={remember} data-testid="recent-optin" onChange={(e) => setRecentEnabled(e.target.checked)} />{t("sr.recentOptIn")}</label>
       </div>
     </div>
   );
