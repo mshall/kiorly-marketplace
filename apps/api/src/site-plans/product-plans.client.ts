@@ -4,29 +4,48 @@ import { cfg } from '../common/config';
 import { ApiError, unavailable } from '../common/errors';
 import { partnerRequest, PartnerHttpError, PartnerTransientError } from '../common/partner-http';
 
-export type ProductKind = 'PHARMACY' | 'LAB';
+/** Pharmacy + Lab (built) and Dental (COM-15 publish path; empty until founder publishes). */
+export type ProductKind = 'PHARMACY' | 'LAB' | 'DENTAL';
 
 export interface ProductPriceRow { id: string; edition: string; marketCode: string; interval: string; currency: string; amount: string; validFrom: string; validTo: string | null; priceVersion: number; proposalId: string | null; proposedBy: string | null; publishedBy: string | null; createdAt: string }
 export interface ProductPlansOverview { editions: string[]; prices: ProductPriceRow[]; organisations: Array<{ edition: string; marketCode: string; count: number }> }
 
 /**
- * Signed, platform-level door to the plan prices of the Pharmacy and the Lab (the products own the rows). One credential pair for both products
- * (KIORLY_PLANS_ADMIN_CLIENT_KEY/SECRET), the host from the partner base URL. Nothing is cached here beyond what the caller keeps; an unset credential means "not configured".
+ * Signed, platform-level door to the plan prices of Pharmacy, Lab, and Dental (the products own the rows).
+ * One credential pair (KIORLY_PLANS_ADMIN_CLIENT_KEY/SECRET); host from the partner / plans-admin URL.
+ * Dental stays NO_ACTIVE_PRICE until founder publishes — this client never invents amounts.
  */
 @Injectable()
 export class ProductPlansClient {
   private readonly log = new Logger('product-plans');
 
-  configured(): boolean { const c = cfg(); return !!c.plansAdminClientKey && c.plansAdminClientSecret.length >= 24; }
+  configured(kind?: ProductKind): boolean {
+    const c = cfg();
+    if (!c.plansAdminClientKey || c.plansAdminClientSecret.length < 24) return false;
+    if (!kind) return true;
+    return !!this.baseUrl(kind);
+  }
+
+  private baseUrl(kind: ProductKind): string {
+    const c = cfg();
+    if (kind === 'PHARMACY') return c.plansAdminPharmacyUrl || c.pharmacyBaseUrl;
+    if (kind === 'LAB') return c.plansAdminLabUrl || c.labBaseUrl;
+    return c.plansAdminDentalUrl || c.dentalBaseUrl || '';
+  }
 
   private conn(kind: ProductKind) {
     const c = cfg();
-    return { baseUrl: kind === 'PHARMACY' ? c.plansAdminPharmacyUrl || c.pharmacyBaseUrl : c.plansAdminLabUrl || c.labBaseUrl, clientKey: c.plansAdminClientKey, clientSecret: c.plansAdminClientSecret, timeoutMs: Math.min(c.partnerTimeoutMs, 6000) };
+    return { baseUrl: this.baseUrl(kind), clientKey: c.plansAdminClientKey, clientSecret: c.plansAdminClientSecret, timeoutMs: Math.min(c.partnerTimeoutMs, 6000) };
   }
-  private path(kind: ProductKind, rest: string) { return `${kind === 'PHARMACY' ? PARTNER_API_PATH.pharmacy : PARTNER_API_PATH.lab}/plans${rest}`; }
+
+  private path(kind: ProductKind, rest: string) {
+    // Dental uses the same marketplace plans door shape as Pharmacy when a host is configured.
+    const root = kind === 'LAB' ? PARTNER_API_PATH.lab : PARTNER_API_PATH.pharmacy;
+    return `${root}/plans${rest}`;
+  }
 
   private async call<T>(kind: ProductKind, method: string, rest: string, body?: unknown): Promise<T> {
-    if (!this.configured()) throw unavailable('PRODUCT_PRICES_NOT_CONFIGURED', 'The price connection to this product is not configured; nothing was changed.');
+    if (!this.configured(kind)) throw unavailable('PRODUCT_PRICES_NOT_CONFIGURED', 'The price connection to this product is not configured; nothing was changed.');
     try {
       return (await partnerRequest<T>(this.conn(kind), { method, path: this.path(kind, rest), body })).data;
     } catch (e) {
@@ -45,7 +64,7 @@ export class ProductPlansClient {
   async cachedOverview(kind: ProductKind): Promise<ProductPlansOverview | null> {
     const hit = this.cache.get(kind);
     if (hit && Date.now() - hit.at < 60_000) return hit.value;
-    if (!this.configured()) return null;
+    if (!this.configured(kind)) return null;
     try {
       const value = await this.overview(kind);
       this.cache.set(kind, { at: Date.now(), value });

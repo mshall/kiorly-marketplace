@@ -135,6 +135,9 @@ export const cfg = () => ({
   /** Hosts of the product plan price routes (from the URL registry); unset falls back to the partner host above (local development). */
   plansAdminPharmacyUrl: env('KIORLY_PLANS_ADMIN_PHARMACY_URL', ''),
   plansAdminLabUrl: env('KIORLY_PLANS_ADMIN_LAB_URL', ''),
+  /** Dental PlanPrice admin host (COM-15). Unset = NO_ACTIVE_PRICE until founder configures + publishes; never invent Egypt amounts. */
+  plansAdminDentalUrl: env('KIORLY_PLANS_ADMIN_DENTAL_URL', ''),
+  dentalBaseUrl: env('KIORLY_DENTAL_BASE_URL', ''),
   partnerTimeoutMs: num('PARTNER_TIMEOUT_MS', 8000),
   /** NEEDS_HUMAN (KX-12): marketplace take rates in basis points. 0 = unset. KX-03 §08 lists 4% / 8% only as "test points" — never final. */
   pharmacyTakeRateBps: num('PHARMACY_TAKE_RATE_BPS', 0),

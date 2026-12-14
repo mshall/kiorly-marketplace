@@ -2,7 +2,7 @@
  * Advisory checks of a proposed plan price (pure, no I/O). They WARN and never block: the founder decides. A warning is recorded on the proposal and shown to the approver.
  * Rows come from the product that owns the price (Clinic, Pharmacy or Lab); nothing here knows or invents a number.
  */
-export type PriceProduct = 'CLINIC' | 'PHARMACY' | 'LAB';
+export type PriceProduct = 'CLINIC' | 'PHARMACY' | 'LAB' | 'DENTAL';
 export type PriceInterval = 'MONTHLY' | 'ANNUAL';
 export interface PriceRow { product: PriceProduct; planKey: string; planOrder: number; market: string; interval: PriceInterval; unit: string; amount: string; currency: string; validFrom: Date; validTo: Date | null; cohortKey?: string | null }
 export interface PriceCandidate { product: PriceProduct; planKey: string; planOrder: number; market: string; interval: PriceInterval; unit: string; amount: string; currency: string; effectiveFrom: Date }

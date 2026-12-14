@@ -9,6 +9,6 @@ import { ProductPlansClient } from './product-plans.client';
 @Module({
   controllers: [SitePlansPublicController, SitePlansAdminController, OffersAdminController],
   providers: [SitePlansService, PlanPriceProposalService, ProductPlansClient, OffersService],
-  exports: [ProductPlansClient, SitePlansService, PlanPriceProposalService],
+  exports: [ProductPlansClient, SitePlansService, PlanPriceProposalService, OffersService],
 })
 export class SitePlansModule {}

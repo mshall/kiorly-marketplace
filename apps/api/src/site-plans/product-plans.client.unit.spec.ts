@@ -55,4 +55,11 @@ describe('ProductPlansClient: signed, platform-level door to Pharmacy and Lab pr
       expect(seen).toHaveLength(0);
     } finally { process.env.KIORLY_PLANS_ADMIN_CLIENT_KEY = k; }
   });
+  it('COM-15 Dental stays unconfigured (NO_ACTIVE_PRICE) until a Dental plans host is set — never invents amounts', async () => {
+    const c = new ProductPlansClient();
+    expect(c.configured('PHARMACY')).toBe(true);
+    expect(c.configured('DENTAL')).toBe(false);
+    await expect(c.overview('DENTAL')).rejects.toMatchObject({ code: 'PRODUCT_PRICES_NOT_CONFIGURED' });
+    expect(seen).toHaveLength(0);
+  });
 });

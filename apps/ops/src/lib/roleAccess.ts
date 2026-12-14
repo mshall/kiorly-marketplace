@@ -86,6 +86,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/health", [...SUPERS, "ops_admin"]],
   ["/control-center/compliance", [...SUPERS, "ops_admin", "legal", "hr", "kiorly_legal", "kiorly_hr"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
+  ["/control-center/commercial-management", [...SUPERS.filter((r) => r !== "marketplace_super_admin"), "ops_admin", "finance", "marketing", "pricing_publisher", "kiorly_admin", "kiorly_ops", "kiorly_finance", "kiorly_marketing"]],
   ["/control-center/renewals", [...SUPERS, "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/customer-success/adoption", [...SUPERS, "business_super_admin", "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],

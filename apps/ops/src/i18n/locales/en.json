@@ -77,7 +77,8 @@
     "groupIdentity": "Identity & Access",
     "ccCustomerSuccess": "Customer Success",
     "ccReporting": "Reporting Center",
-    "ccProductAdoption": "Product Adoption Analytics"
+    "ccProductAdoption": "Product Adoption Analytics",
+    "ccComMgmt": "Commercial Management"
   },
   "auth": {
     "signingIn": "Signing you in…",
@@ -2558,6 +2559,40 @@
       "forbidden": "Your roles cannot open Product Adoption.",
       "envHint": "Flags stay OFF by default: CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED and CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED.",
       "nav": "Product Adoption Analytics"
+    },
+    "comMgmt": {
+      "title": "Commercial Management",
+      "hint": "Business workspace hub for package and price lifecycle. Reuses Commerce Kernel, plan-prices, offers and the commercial simulator — no competing catalogue.",
+      "panels": "Commercial panels",
+      "noCompeting": "Authoritative prices live in each product PlanPrice. CMS text is never a financial amount.",
+      "reuses": "Reuses",
+      "disabled": "Commercial Management is off (CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED).",
+      "loadFailed": "Could not load Commercial Management.",
+      "pendingProposals": "Pending price proposals",
+      "scheduled": "Scheduled changes",
+      "offersPending": "Offers awaiting decision",
+      "publicSync": "Public pricing syncs from the product catalogue.",
+      "dentalResidual": "Dental PlanPrice stays NO_ACTIVE_PRICE until the founder publishes amounts. Do not invent Egypt prices.",
+      "founderAmount": "Founder amount (EGP, optional draft)",
+      "proposeDental": "Propose Dental draft",
+      "draftCreated": "Dental price draft proposed (awaiting second publisher).",
+      "draftFailed": "Could not create the draft.",
+      "marketplaceDenied": "Marketplace seats cannot mutate Business commercial changes.",
+      "openSimulator": "Open commercial simulator",
+      "openApprovals": "Open approvals inbox",
+      "openPlans": "Open Plans (packages, prices, offers)",
+      "openRenewals": "Open renewals / subscriptions",
+      "openExecutive": "Open executive analytics",
+      "historyEmpty": "No proposal history yet.",
+      "col": {
+        "id": "Id",
+        "product": "Product",
+        "plan": "Plan",
+        "market": "Market",
+        "amount": "Amount",
+        "status": "Status",
+        "from": "Effective from"
+      }
     }
   },
   "identityProviders": {
