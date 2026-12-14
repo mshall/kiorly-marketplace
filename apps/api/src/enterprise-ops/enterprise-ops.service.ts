@@ -6,13 +6,8 @@ import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from '../ops/ops-public';
-import {
-  ControlCenterPatientAdminService,
-  assertTicketInScope,
-  supportSlaSummary,
-  ticketScopeFor,
-  ticketScopeWhere,
-} from '../ops/ops-public';
+import { assertTicketInScope, canAccessPatientAccountAdmin, supportSlaSummary, ticketScopeFor, ticketScopeWhere } from '../ops/ops-public';
+import { maskedPatientAccountLookup } from './patient-account-lookup';
 import { assertEnterpriseDomain } from './enterprise-ops-flags';
 import { configSnapshot } from './config-governance';
 import { complianceSignalKey, refusePhiShapedNote } from './compliance-ops';
@@ -34,7 +29,6 @@ export class EnterpriseOpsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly flags: FlagsService,
-    private readonly patientAdmin: ControlCenterPatientAdminService,
   ) {}
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -78,7 +72,10 @@ export class EnterpriseOpsService {
   async patientLookup(u: AuthUser, ref: string) {
     assertEnterpriseDomain('patientActions');
     assertControlCenterCapability('adminWrites');
-    return this.patientAdmin.lookup(u, ref);
+    if (!canAccessPatientAccountAdmin(u.roles)) throw forbidden('FORBIDDEN', 'Patient account administration requires support or ops authorization');
+    const card = await maskedPatientAccountLookup(this.prisma, ref);
+    await this.audit(u, 'internal.patient_account_lookup', card.accountId, { found: true, masked: true, via: card.resolvedVia });
+    return card;
   }
 
   // ── CLOSE-030 support ops ──

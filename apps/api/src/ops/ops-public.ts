@@ -78,12 +78,16 @@ export {
   sealGeneratedExport,
   toCsv,
 } from './control-center-secure-export';
-export { OpsModule } from './ops.module';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
 export { jitActiveGrantQuery, resolveActiveJitRoles } from './control-center-jit';
-export { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
+export {
+  assertPatientLookupRef,
+  buildMaskedPatientAccountCard,
+  canAccessPatientAccountAdmin,
+  type MaskedPatientAccountCard,
+} from './control-center-patient-admin';
 export {
   TICKET_SCOPE_FIELDS,
   assertTicketInScope,
