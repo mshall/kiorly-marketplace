@@ -395,3 +395,15 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 - **Founder or Business ops:** confirm the escalation SLA hours used when no due date is given (URGENT 4, HIGH 24, NORMAL 72, LOW 168). `PROPOSED_DEFAULT`.
 - **Products:** expose subscription / renewal state through a product API; until then renewal and trial dates are what Customer Success recorded (`datesSource: CS_RECORDED`, billing `needs_domain_api`).
 - **Ops:** set `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` per environment only after the above sign-off (default OFF).
+
+## OPS-03 Renewal & Retention (14 Dec 2026)
+
+See [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md). Built adapters + CS notes; product billing lifecycle still UNAVAILABLE.
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| OPS-03-A | Authoritative renewalAt / grace / payment failures | Signed product billing-projection read | `NO_SIGNED_BILLING_PROJECTION_READ` | Clinic / Pharmacy / Lab |
+| OPS-03-B | Product cancel/churn/downgrade reasons | Subscription event projection | `NO_SUBSCRIPTION_EVENT_PROJECTION` | Product billing |
+| OPS-03-C | Product-approved retention offers | Commercial offer API | `NO_PRODUCT_RETENTION_OFFER_API` | Product billing + CS |
+| OPS-03-D | Trial conversion rate | Status history / cohort | `NO_STATUS_BREAKDOWN_IN_PLANS_OVERVIEW` | Product + CFO |
+| OPS-03-E | Enablement | Founder/CFO review before `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED=true` | Flag default OFF | Founder |

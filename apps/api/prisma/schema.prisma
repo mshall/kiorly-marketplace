@@ -5308,6 +5308,31 @@ model CustomerSuccessTask {
   @@index([market, kind, status])
 }
 
+/// OPS-03: CS-owned renewal/retention lifecycle notes (reasons, offers, follow-ups).
+/// Always CS_RECORDED — never a substitute for product billing cancel/churn/grace state.
+model CustomerSuccessLifecycleNote {
+  id             String    @id // kx_csln_<id>
+  orgRef         String
+  market         String
+  kind           String // RENEWAL_NOTE | TRIAL_CONVERSION_NOTE | CANCEL_REASON | CHURN_REASON | DOWNGRADE_REASON | RETENTION_OFFER | EXPANSION_OPPORTUNITY | PAYMENT_FAILURE_FOLLOWUP | GRACE_FOLLOWUP
+  status         String    @default("OPEN") // OPEN | APPROVED | DECLINED | EXPIRED | DONE | CANCELLED
+  reasonCode     String?
+  title          String
+  detail         String?
+  offerExpiresAt DateTime?
+  followUpTaskId String?
+  createdBy      String
+  updatedBy      String
+  revision       Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  closedAt       DateTime?
+
+  @@index([orgRef, kind, status])
+  @@index([market, kind, status])
+  @@index([status, offerExpiresAt])
+}
+
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
 /// PAM (13 Dec 2026): request → approve (a second person) → activate (grantee, fresh MFA) → expire / revoke. `grantedRoles` stays EMPTY until
 /// activation (the auth guard merges grantedRoles of every non-revoked, non-expired row), the asked-for roles live in `requestedRoles`.

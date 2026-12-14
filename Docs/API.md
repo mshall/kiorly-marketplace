@@ -948,6 +948,15 @@
 | GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort) |
 | POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch) |
+
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/overview` | OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}` | OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes) |
+| POST | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: create a CS-recorded lifecycle note (cancel/churn/downgrade reason, retention offer, etc.). Never writes product billing SoT; admin-writes kill switch; audited |
+| PATCH | `/api/v1/admin/internal/control-center/customer-success/renewals/notes/{id}` | OPS-03: update a CS lifecycle note (revision required); audited |
+| POST | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups` | OPS-03: authorized follow-up workflow — creates a Customer Success task linked to a lifecycle note (CS_RECORDED); audited |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}` | OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv` | OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited) |
 | GET | `/api/v1/admin/dashboard-layouts/{dashboardId}` | The caller's saved arrangement of one dashboard (layout null when never saved) |
 | PUT | `/api/v1/admin/dashboard-layouts/{dashboardId}` | Save the caller's own arrangement; `revision` is the one that was edited (null for a first save) |
 | GET | `/api/v1/admin/internal/control-center/queue-board` | Operations Center: existing domain queues the caller may open, with count, oldest item, owners (mine / unassigned) and SLA badge from domain deadlines; filters workspace, owner (mine|unassigned), sla (breached|at_risk), market. Read-only and audited; decisions stay on each domain route |
