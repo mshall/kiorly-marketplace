@@ -34957,6 +34957,34 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/identity-providers/recovery": {
+      "get": {
+        "operationId": "IdpProviderOpsController_recovery",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "FINAL-GAP-07 / IDP-10 / IDP-L: Passport administrative recovery config (lockout prevention; no secrets; Cognito default / cutover OFF)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/identity-providers/modes": {
       "get": {
         "operationId": "IdpProviderOpsController_modes",
