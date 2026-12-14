@@ -62,8 +62,13 @@ export type AssignmentClaimState =
 export const FAIL_CLOSED_CLAIM_STATES: readonly AssignmentClaimState[] = ['EMPTY', 'INVALID', 'EXPIRED', 'REVOKED'];
 
 /**
- * Authoritative scoped role assignment (§7.1). Adapt to Passport/workforce rows
+ * Authoritative scoped role assignment (§7.1 / SEC-01). Adapt to Passport/workforce rows
  * or JWT claims — do not invent a second IdP.
+ *
+ * Extended query / relationship dimensions (legalEntity, facility, branch, resourceType,
+ * resources-as-resourceId) are authoritative when present even if a given model has no column.
+ * Obligation fields (dataClassification, sessionAssurance, approvalRequired) do not authorize
+ * alone — see `evaluateAbacAccess` / `obligationsFromAssignment` in `common/abac-dimensions.ts`.
  */
 export interface RoleAssignment {
   /** Opaque id when stored; optional on claim-only paths. */
@@ -77,7 +82,19 @@ export interface RoleAssignment {
   verticals: readonly string[];
   organizations?: readonly string[];
   tenants?: readonly string[];
+  /** Resource ids (query dim `resourceId`). */
   resources?: readonly string[];
+  /** SEC-01 extended query / relationship dimensions. */
+  legalEntities?: readonly string[];
+  facilities?: readonly string[];
+  branches?: readonly string[];
+  resourceTypes?: readonly string[];
+  /** Obligation plane: allowed data classifications for this seat. */
+  dataClassifications?: readonly string[];
+  /** Obligation plane: required session assurance (e.g. `mfa`, `step_up`). */
+  sessionAssurance?: string | null;
+  /** Obligation plane: seat requires an approval ref before the action proceeds. */
+  approvalRequired?: boolean | string | null;
   effectiveFrom?: Date | string | null;
   effectiveUntil?: Date | string | null;
   status?: AssignmentStatus;
@@ -86,7 +103,7 @@ export interface RoleAssignment {
   source?: AssignmentSource;
 }
 
-/** Request / resource context for evaluation (§7.2). Absent fields are not checked. */
+/** Request / resource context for evaluation (§7.2 / SEC-01). */
 export interface AssignmentEvalContext {
   role?: string;
   /** Any-of role need (like @Roles). */
@@ -97,6 +114,16 @@ export interface AssignmentEvalContext {
   organization?: string;
   tenant?: string;
   resource?: string;
+  legalEntity?: string;
+  facility?: string;
+  branch?: string;
+  resourceType?: string;
+  /**
+   * When true (default), a vertical-restricted seat cannot match a context that omits vertical
+   * (SEC-01: client omit must not widen past the seat). Set false only for coarse probes that
+   * intentionally ignore vertical — prefer `marketsForProductVertical` for market unions.
+   */
+  enforceVerticalRestriction?: boolean;
   /** Optional wall clock for effective window (defaults to now). */
   now?: Date;
 }
@@ -109,9 +136,14 @@ export type AssignmentDenyReason =
   | 'PRODUCT_MISMATCH'
   | 'COUNTRY_MISMATCH'
   | 'VERTICAL_MISMATCH'
+  | 'VERTICAL_REQUIRED'
   | 'ORGANIZATION_MISMATCH'
   | 'TENANT_MISMATCH'
   | 'RESOURCE_MISMATCH'
+  | 'LEGAL_ENTITY_MISMATCH'
+  | 'FACILITY_MISMATCH'
+  | 'BRANCH_MISMATCH'
+  | 'RESOURCE_TYPE_MISMATCH'
   | 'ROLE_MISMATCH';
 
 export interface AssignmentEvalResult {
@@ -179,6 +211,9 @@ function roleMatchesNeed(a: RoleAssignment, ctx: AssignmentEvalContext): boolean
 /**
  * Evaluate whether ANY single assignment covers the full request context.
  * Dimensions present on the context must all match the same assignment.
+ *
+ * SEC-01: when `enforceVerticalRestriction` is not false, a vertical-restricted seat
+ * does not match a context that omits vertical (client omit must not widen the seat).
  */
 export function evaluateAssignmentAccess(
   assignments: readonly RoleAssignment[],
@@ -186,6 +221,8 @@ export function evaluateAssignmentAccess(
 ): AssignmentEvalResult {
   if (!assignments.length) return { allowed: false, reason: 'NO_ASSIGNMENTS', detail: 'no role assignments' };
   const now = ctx.now ?? new Date();
+  const enforceVertical = ctx.enforceVerticalRestriction !== false;
+  let sawVerticalRequired = false;
 
   for (const a of assignments) {
     if (!isAssignmentEffective(a, now)) continue;
@@ -199,8 +236,12 @@ export function evaluateAssignmentAccess(
       if (!listIncludes(a.countries, String(ctx.country), normCountry)) continue;
     }
 
-    if (ctx.vertical != null && String(ctx.vertical).trim() !== '') {
+    const verticalProvided = ctx.vertical != null && String(ctx.vertical).trim() !== '';
+    if (verticalProvided) {
       if (!listIncludes(a.verticals, String(ctx.vertical), normVertical)) continue;
+    } else if (enforceVertical && assignmentDimensionRestricted(a.verticals)) {
+      sawVerticalRequired = true;
+      continue;
     }
 
     if (ctx.organization != null && String(ctx.organization).trim() !== '') {
@@ -216,7 +257,31 @@ export function evaluateAssignmentAccess(
       if (a.resources?.length && !listIncludes(a.resources, String(ctx.resource), (s) => s.trim())) continue;
     }
 
+    if (ctx.legalEntity != null && String(ctx.legalEntity).trim() !== '') {
+      if (a.legalEntities?.length && !listIncludes(a.legalEntities, String(ctx.legalEntity), (s) => s.trim())) continue;
+    }
+
+    if (ctx.facility != null && String(ctx.facility).trim() !== '') {
+      if (a.facilities?.length && !listIncludes(a.facilities, String(ctx.facility), (s) => s.trim())) continue;
+    }
+
+    if (ctx.branch != null && String(ctx.branch).trim() !== '') {
+      if (a.branches?.length && !listIncludes(a.branches, String(ctx.branch), (s) => s.trim())) continue;
+    }
+
+    if (ctx.resourceType != null && String(ctx.resourceType).trim() !== '') {
+      if (a.resourceTypes?.length && !listIncludes(a.resourceTypes, String(ctx.resourceType), (s) => s.trim().toLowerCase())) continue;
+    }
+
     return { allowed: true, matched: a };
+  }
+
+  if (sawVerticalRequired && !(ctx.vertical != null && String(ctx.vertical).trim() !== '')) {
+    return {
+      allowed: false,
+      reason: 'VERTICAL_REQUIRED',
+      detail: 'vertical-restricted seat cannot authorize when client omits vertical',
+    };
   }
 
   return {
@@ -513,11 +578,33 @@ function parseAssignmentRow(row: unknown): Parsed<RoleAssignment> {
   if (!tenants.ok) return tenants;
   const resources = parseIdListStrict(r.resources ?? r.resourceIds);
   if (!resources.ok) return resources;
+  const legalEntities = parseIdListStrict(r.legalEntities ?? r.legalEntityIds);
+  if (!legalEntities.ok) return legalEntities;
+  const facilities = parseIdListStrict(r.facilities ?? r.facilityIds);
+  if (!facilities.ok) return facilities;
+  const branches = parseIdListStrict(r.branches ?? r.branchIds);
+  if (!branches.ok) return branches;
+  const resourceTypes = parseIdListStrict(r.resourceTypes);
+  if (!resourceTypes.ok) return resourceTypes;
+  const dataClassifications = parseIdListStrict(r.dataClassifications);
+  if (!dataClassifications.ok) return dataClassifications;
   const from = parseDateStrict(r.effectiveFrom);
   if (!from.ok) return from;
   const until = parseDateStrict(r.effectiveUntil);
   if (!until.ok) return until;
   if (from.value && until.value && new Date(from.value) >= new Date(until.value)) return fail('WINDOW_INVALID');
+
+  let sessionAssurance: string | null | undefined;
+  if (r.sessionAssurance !== undefined && r.sessionAssurance !== null) {
+    if (typeof r.sessionAssurance !== 'string' || !r.sessionAssurance.trim()) return fail('LIST_INVALID');
+    sessionAssurance = r.sessionAssurance.trim();
+  }
+  let approvalRequired: boolean | string | null | undefined;
+  if (r.approvalRequired !== undefined && r.approvalRequired !== null) {
+    if (typeof r.approvalRequired === 'boolean') approvalRequired = r.approvalRequired;
+    else if (typeof r.approvalRequired === 'string' && r.approvalRequired.trim()) approvalRequired = r.approvalRequired.trim();
+    else return fail('LIST_INVALID');
+  }
 
   return ok({
     id: typeof r.id === 'string' ? r.id : undefined,
@@ -528,6 +615,13 @@ function parseAssignmentRow(row: unknown): Parsed<RoleAssignment> {
     organizations: organizations.value,
     tenants: tenants.value,
     resources: resources.value,
+    legalEntities: legalEntities.value,
+    facilities: facilities.value,
+    branches: branches.value,
+    resourceTypes: resourceTypes.value,
+    dataClassifications: dataClassifications.value,
+    sessionAssurance: sessionAssurance ?? null,
+    approvalRequired: approvalRequired ?? null,
     effectiveFrom: from.value,
     effectiveUntil: until.value,
     status,

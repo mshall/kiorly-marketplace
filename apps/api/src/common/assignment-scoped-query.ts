@@ -1,10 +1,16 @@
 /**
- * CC-SUP-002: assignment-preserving query policy (Control Center P0 §7.1–7.2 applied to row queries).
+ * CC-SUP-002 / SEC-01: assignment-preserving query policy (Control Center P0 §7.1–7.2 applied to row queries).
  *
- * Every structured assignment becomes ONE scope tuple (role + product + country + organization + tenant).
- * A row is visible when a single tuple covers every dimension of that row. Queries are an OR of complete
- * tuples — never `{ org: { in: unionOfOrgs } } AND { tenant: { in: unionOfTenants } }`, which would
- * cross-multiply separate seats and let a wildcard on one seat lift the restriction of another.
+ * Every structured assignment becomes ONE scope tuple. A row is visible when a single tuple covers every
+ * dimension of that row. Queries are an OR of complete tuples — never `{ org: { in: unionOfOrgs } } AND
+ * { tenant: { in: unionOfTenants } }`, which would cross-multiply separate seats and let a wildcard on
+ * one seat lift the restriction of another.
+ *
+ * SEC-01 extends the query plane beyond product|country|organization|tenant with vertical, legalEntity,
+ * facility, branch, resourceType, resourceId. Dimensions without a column on the model fail closed
+ * when restricted (see `tupleEnforceable`) — never silently dropped. Obligation dimensions
+ * (dataClassification, sessionAssurance, approvalRequired) and effectivity live in `abac-dimensions.ts`
+ * and are not query filters.
  *
  * Shared kernel (no Nest, no auth-module internals) so ops/auth/catalog/booking callers and pure unit specs
  * can all use it. Effective-window semantics mirror `auth/scoped-role-assignments` (`isAssignmentEffective`),
@@ -14,12 +20,45 @@ import type { AuthRoleAssignment } from './auth';
 
 export const SCOPE_ANY = '*' as const;
 
-export type ScopeDimension = 'product' | 'country' | 'organization' | 'tenant';
-export const SCOPE_DIMENSIONS: readonly ScopeDimension[] = ['product', 'country', 'organization', 'tenant'];
+/** Query-plane dimensions (Prisma / row match). */
+export const QUERY_SCOPE_DIMENSIONS = [
+  'product',
+  'country',
+  'organization',
+  'tenant',
+  'vertical',
+  'legalEntity',
+  'facility',
+  'branch',
+  'resourceType',
+  'resourceId',
+] as const;
+export type QueryScopeDimension = (typeof QUERY_SCOPE_DIMENSIONS)[number];
+
+/** Session-obligation dimensions (not Prisma filters). */
+export const OBLIGATION_DIMENSIONS = [
+  'dataClassification',
+  'sessionAssurance',
+  'approvalRequired',
+] as const;
+export type ObligationDimension = (typeof OBLIGATION_DIMENSIONS)[number];
+
+/** Meta evaluation (assignment status / effective window — handled by isAssignmentEffective). */
+export const META_EVAL_DIMENSIONS = ['effectivity'] as const;
+export type MetaEvalDimension = (typeof META_EVAL_DIMENSIONS)[number];
 
 /**
- * One authorization tuple. Per dimension: `null` = unrestricted, otherwise the allowed values
- * (an empty list allows nothing, so the tuple contributes no rows).
+ * Full SEC-01 dimension catalog. Query helpers iterate `SCOPE_DIMENSIONS` (= query plane only).
+ * Obligation / effectivity are documented here so fitness tests can pin the complete set.
+ */
+export type ScopeDimension = QueryScopeDimension | ObligationDimension | MetaEvalDimension;
+
+/** Back-compat alias: query-plane dimensions used by tupleWhere / tupleMatchesRow / ScopeFieldMap. */
+export const SCOPE_DIMENSIONS: readonly QueryScopeDimension[] = QUERY_SCOPE_DIMENSIONS;
+
+/**
+ * One authorization tuple. Per query dimension: `null` / omitted = unrestricted, otherwise the allowed
+ * values (an empty list allows nothing, so the tuple contributes no rows).
  */
 export interface ScopeTuple {
   role: string;
@@ -27,11 +66,18 @@ export interface ScopeTuple {
   country: readonly string[] | null;
   organization: readonly string[] | null;
   tenant: readonly string[] | null;
+  /** SEC-01 extended query dims — omit or null = unrestricted. */
+  vertical?: readonly string[] | null;
+  legalEntity?: readonly string[] | null;
+  facility?: readonly string[] | null;
+  branch?: readonly string[] | null;
+  resourceType?: readonly string[] | null;
+  resourceId?: readonly string[] | null;
   source: 'assignment' | 'legacy-role';
 }
 
-/** Column that carries each dimension on a given model. An unmapped dimension cannot be enforced on that model. */
-export type ScopeFieldMap = Partial<Record<ScopeDimension, string>>;
+/** Column that carries each *query* dimension on a given model. An unmapped restricted dimension fails closed. */
+export type ScopeFieldMap = Partial<Record<QueryScopeDimension, string>>;
 
 export type ScopeRow = Record<string, unknown>;
 
@@ -56,15 +102,27 @@ export function isAssignmentEffective(a: Effectivity, now: Date = new Date()): b
   return true;
 }
 
-const normalizers: Record<ScopeDimension, (s: string) => string> = {
+const normalizers: Record<QueryScopeDimension, (s: string) => string> = {
   product: (s) => s.trim().toLowerCase(),
   country: (s) => s.trim().toUpperCase(),
   organization: (s) => s.trim(),
   tenant: (s) => s.trim(),
+  vertical: (s) => s.trim().toLowerCase(),
+  legalEntity: (s) => s.trim(),
+  facility: (s) => s.trim(),
+  branch: (s) => s.trim(),
+  resourceType: (s) => s.trim().toLowerCase(),
+  resourceId: (s) => s.trim(),
 };
 
-export function normalizeScopeValue(dim: ScopeDimension, v: unknown): string {
+export function normalizeScopeValue(dim: QueryScopeDimension, v: unknown): string {
   return v == null ? '' : normalizers[dim](String(v));
+}
+
+/** Read a query dimension from a tuple (omitted ⇒ unrestricted null). */
+export function tupleDimension(t: ScopeTuple, dim: QueryScopeDimension): readonly string[] | null {
+  const v = t[dim];
+  return v === undefined ? null : v;
 }
 
 /** Organization / tenant list of an assignment: empty or containing `*` ⇒ unrestricted (`null`). */
@@ -74,10 +132,23 @@ export function ownershipList(list: readonly string[] | null | undefined, dim: '
   return out.length ? out : null;
 }
 
+function scopedList(
+  list: readonly string[] | null | undefined,
+  dim: QueryScopeDimension,
+): string[] | null {
+  if (dim === 'organization' || dim === 'tenant') return ownershipList(list, dim);
+  if (!list?.length || list.some((x) => String(x).trim() === SCOPE_ANY)) return null;
+  const out = [...new Set(list.map((x) => normalizeScopeValue(dim, x)).filter(Boolean))];
+  return out.length ? out : null;
+}
+
 /**
  * Build tuples from structured assignments. Callers decide which products / countries a single assignment
- * yields on their resource (e.g. ticket product scopes of the seat's role); org / tenant come from the seat.
- * `heldRoles`, when given, drops seats whose role the principal no longer holds (directory / token wins).
+ * yields on their resource (e.g. ticket product scopes of the seat's role); org / tenant / SEC-01 extended
+ * dims come from the seat. `heldRoles`, when given, drops seats whose role the principal no longer holds.
+ *
+ * Vertical (and other extended) restrictions are always projected onto the tuple. Models whose
+ * ScopeFieldMap cannot carry a restricted dimension fail closed via `tupleEnforceable` — never silent drop.
  */
 export function buildScopeTuples(
   assignments: readonly AuthRoleAssignment[],
@@ -102,6 +173,12 @@ export function buildScopeTuples(
       country: country == null ? null : [...new Set(country.map((c) => normalizeScopeValue('country', c)).filter(Boolean))],
       organization: ownershipList(a.organizations, 'organization'),
       tenant: ownershipList(a.tenants, 'tenant'),
+      vertical: scopedList(a.verticals, 'vertical'),
+      legalEntity: scopedList(a.legalEntities, 'legalEntity'),
+      facility: scopedList(a.facilities, 'facility'),
+      branch: scopedList(a.branches, 'branch'),
+      resourceType: scopedList(a.resourceTypes, 'resourceType'),
+      resourceId: scopedList(a.resources, 'resourceId'),
       source: 'assignment',
     });
   }
@@ -111,7 +188,7 @@ export function buildScopeTuples(
 /** False when the tuple can never match a row on this model (empty allow-list, or a restriction the model cannot carry). */
 export function tupleEnforceable(t: ScopeTuple, fields: ScopeFieldMap): boolean {
   for (const dim of SCOPE_DIMENSIONS) {
-    const allowed = t[dim];
+    const allowed = tupleDimension(t, dim);
     if (allowed == null) continue;
     if (!allowed.length || !fields[dim]) return false;
   }
@@ -123,7 +200,7 @@ export function tupleWhere(t: ScopeTuple, fields: ScopeFieldMap): Record<string,
   if (!tupleEnforceable(t, fields)) return null;
   const where: Record<string, unknown> = {};
   for (const dim of SCOPE_DIMENSIONS) {
-    const allowed = t[dim];
+    const allowed = tupleDimension(t, dim);
     if (allowed == null) continue;
     where[fields[dim]!] = { in: [...allowed] };
   }
@@ -152,12 +229,12 @@ export function scopeTuplesWhere(tuples: readonly ScopeTuple[], fields: ScopeFie
 /**
  * Row check for one tuple. A restricted dimension needs the row value to be present AND listed — a ticket with
  * no organization is not inside an organization-restricted seat (unlike request-context evaluation, where an
- * absent dimension is simply not checked).
+ * absent dimension is simply not checked — except SEC-01 vertical, which action auth enforces on omit).
  */
 export function tupleMatchesRow(t: ScopeTuple, fields: ScopeFieldMap, row: ScopeRow): boolean {
   if (!tupleEnforceable(t, fields)) return false;
   for (const dim of SCOPE_DIMENSIONS) {
-    const allowed = t[dim];
+    const allowed = tupleDimension(t, dim);
     if (allowed == null) continue;
     const v = normalizeScopeValue(dim, row[fields[dim]!]);
     if (!v || !allowed.includes(v)) return false;
@@ -174,21 +251,21 @@ export function matchScopeTuple(tuples: readonly ScopeTuple[], fields: ScopeFiel
  * Narrow every tuple on one dimension to `value` (a filter that may only shrink scope, e.g. a requested market
  * or productScope query param). Tuples that do not allow the value are dropped.
  */
-export function narrowScopeTuples(tuples: readonly ScopeTuple[], dim: ScopeDimension, value: string): ScopeTuple[] {
+export function narrowScopeTuples(tuples: readonly ScopeTuple[], dim: QueryScopeDimension, value: string): ScopeTuple[] {
   const v = normalizeScopeValue(dim, value);
   if (!v) return [];
   return tuples.flatMap((t) => {
-    const allowed = t[dim];
+    const allowed = tupleDimension(t, dim);
     if (allowed != null && !allowed.includes(v)) return [];
     return [{ ...t, [dim]: [v] }];
   });
 }
 
 /** Union of one dimension across tuples, for display and coarse request validation only — never as a query filter. `null` = some tuple is unrestricted. */
-export function scopeDimensionUnion(tuples: readonly ScopeTuple[], dim: ScopeDimension): string[] | null {
+export function scopeDimensionUnion(tuples: readonly ScopeTuple[], dim: QueryScopeDimension): string[] | null {
   const out = new Set<string>();
   for (const t of tuples) {
-    const allowed = t[dim];
+    const allowed = tupleDimension(t, dim);
     if (allowed == null) return null;
     for (const v of allowed) out.add(v);
   }
@@ -197,12 +274,19 @@ export function scopeDimensionUnion(tuples: readonly ScopeTuple[], dim: ScopeDim
 
 /** Audit-friendly projection (ids only, no PHI). */
 export function describeScopeTuples(tuples: readonly ScopeTuple[]): Array<Record<string, unknown>> {
-  return tuples.map((t) => ({
-    role: t.role,
-    product: t.product ?? SCOPE_ANY,
-    country: t.country ?? SCOPE_ANY,
-    organization: t.organization ?? SCOPE_ANY,
-    tenant: t.tenant ?? SCOPE_ANY,
-    source: t.source,
-  }));
+  return tuples.map((t) => {
+    const row: Record<string, unknown> = {
+      role: t.role,
+      product: t.product ?? SCOPE_ANY,
+      country: t.country ?? SCOPE_ANY,
+      organization: t.organization ?? SCOPE_ANY,
+      tenant: t.tenant ?? SCOPE_ANY,
+      source: t.source,
+    };
+    for (const dim of ['vertical', 'legalEntity', 'facility', 'branch', 'resourceType', 'resourceId'] as const) {
+      const v = tupleDimension(t, dim);
+      if (v != null) row[dim] = v;
+    }
+    return row;
+  });
 }

@@ -33,9 +33,23 @@
 
 Multiple role assignments are evaluated as **atomic** (role + product + country + vertical [+ org/tenant/resource]) tuples. A request is allowed only when **one** assignment covers every dimension present in the context. Independently scoped seats must **not** form a Cartesian product (e.g. Marketplace Ops×EG×Pharmacy + Business Finance×AE×Clinic must not grant Marketplace Finance EG, Business Ops AE, Marketplace Ops AE, Business Finance EG, Pharmacy in AE, or Clinic in EG).
 
+### SEC-01 full-dimensional ABAC — BUILT / FIXTURE_TESTED
+
+Shared query kernel `ScopeDimension` extends beyond `product|country|organization|tenant` to the full catalog in `apps/api/src/common/abac-dimensions.ts` + `assignment-scoped-query.ts`:
+
+| Plane | Dimensions | Behaviour |
+|---|---|---|
+| Query restrictions | `product`, `country`, `organization`, `tenant`, `vertical`, `legalEntity`, `facility`, `branch`, `resourceType`, `resourceId` | Prisma `where` / row match via OR of complete tuples. A restricted dimension the model cannot carry **fails closed** (`tupleEnforceable`) — never silently dropped (`assertNoSilentRestrictionDrop`). |
+| Action authorization | Same query dims + role + effectivity | `evaluateAssignmentAccess` / `evaluateAbacAccess`: one seat must cover the whole operation. **Vertical-restricted seats deny when the client omits vertical** (`VERTICAL_REQUIRED`). |
+| Session obligations | `dataClassification`, `sessionAssurance`, `approvalRequired` | Collected from the matched seat; do not authorize alone. Unsatisfied ⇒ `OBLIGATION_UNSATISFIED`. |
+| Meta | `effectivity` | `isAssignmentEffective` (status + window) — single definition shared by query + action. |
+
+CONTROL_CENTER feature flags are unchanged by SEC-01. SEC-02 route inventory documents the same dimension catalog in [`CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json`](CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json) notes (no generated mega-inventory rewrite).
+
 | Piece | Location | Notes |
 |---|---|---|
 | Evaluator | `apps/api/src/auth/scoped-role-assignments.ts` | `evaluateAssignmentAccess`, `marketsForProductVertical`, `rolesInContext` |
+| SEC-01 catalog | `apps/api/src/common/abac-dimensions.ts` (+ `assignment-scoped-query.ts`) | Full `ScopeDimension` set; query vs obligation vs meta planes; Cartesian + silent-drop fitness |
 | Façade | `auth-public.ts` (+ `ops-public` re-exports) | Guard/services import façades only |
 | Claim seam | optional Passport `kx_role_assignments` | Falls back to synthesizing one EG/`*` assignment per flat `kx_roles` entry |
 | JIT seam | `assignmentFromJitScope` | Maps #139 PAM scope `{product,market,vertical,orgId}` into an assignment |
@@ -43,7 +57,7 @@ Multiple role assignments are evaluated as **atomic** (role + product + country 
 | Guard (R-06 / CC-SUP-003) | `jwt-auth.guard.ts` + `AuthUser.assignments` | One canonical seat list (replaces `AuthUser.roleAssignments`). `classifyRoleAssignmentClaim` → LEGACY_ABSENT / STRUCTURED_VALID / EMPTY / INVALID / EXPIRED / REVOKED. Only LEGACY_ABSENT synthesizes EG seats from flat `kx_roles`; EMPTY / INVALID / EXPIRED / REVOKED strip every internal role and answer `403 FORBIDDEN_ASSIGNMENT_CLAIM` on administrative surfaces (audited `auth.denied.FORBIDDEN_ASSIGNMENT_CLAIM`). Under STRUCTURED_VALID internal roles = seats in force (a flat `kx_roles` entry cannot override a structured denial). Country via `allowedMarketsForAssignmentsEnv` |
 | JIT seats (CC-SUP-004) | `assignmentFromJitScope` | Legacy seats synthesized from pre-JIT roles, so a JIT role is represented only by its scoped seat (product / market / vertical / org). Null `scopeMarket` pins to the matched request market, never `*` |
 | Call sites (CC-SUP-004) | tickets / resource-scope / ops providers+bookings+timeline+liquidity / leads / partner connections / queue board / executive / audit / search / `FinanceScopeGuard` | Row scope is the CC-SUP-002 tuple model (`resourceScopeTuplesFor` → `providerScopeWhere`, ticket `tuples`): one complete tuple per seat, OR-ed, never cross-multiplied. A claim state never widens a tuple: an attached but empty seat list (fail-closed claim) yields no tuples / markets — flat-role fallback only when no seat list is attached. Market-only lists, pickers and audit search use the same `AuthUser.assignments` (`allowedMarketsForPrincipal`, `resolveResourceMarkets`). `FinanceScopeGuard` counts only roles whose seat is in force for the scope's product and the authorized market |
-| Tests | `assignment-claims.unit.spec.ts`, `scoped-role-assignments.unit.spec.ts`, `jwt-auth.guard.unit.spec.ts`, `control-center-tickets.unit.spec.ts`, `test/control-center-assignment-claims.int.spec.ts` | Founder §7.2 denial matrix; CC-SUP-SEC-009..013 + 020 (empty / malformed / invalid dates / revoked denied, JIT scope preserved, legacy cannot override structured denial) |
+| Tests | `assignment-claims.unit.spec.ts`, `scoped-role-assignments.unit.spec.ts`, `abac-dimensions.unit.spec.ts`, `assignment-scoped-query.unit.spec.ts`, `jwt-auth.guard.unit.spec.ts`, `control-center-tickets.unit.spec.ts`, `test/control-center-assignment-claims.int.spec.ts` | Founder §7.2 denial matrix; SEC-01 Cartesian / vertical-omit / silent-drop; CC-SUP-SEC-009..013 + 020 (empty / malformed / invalid dates / revoked denied, JIT scope preserved, legacy cannot override structured denial) |
 
 Passport seat catalog (kiorly-account) defaults **EG only**; do not invent SA/AE seat assignments without founder. Cognito claim emission remains a separate Cognito-apply step.
 
