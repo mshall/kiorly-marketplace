@@ -22,8 +22,25 @@ describe("search page, closed then open market (T01)", () => {
     expect(screen.queryByTestId("results-list")).toBeNull();
     expect(screen.queryByTestId("no-market-live")).toBeNull(); // the in-page duplicate banner is gone: the strip above is the only notice
     expect(screen.getAllByRole("status").filter((n) => /الحجز متوقف حتى الإطلاق/.test(n.textContent ?? "")).length).toBe(1);
+    expect(document.body.textContent).not.toMatch(/الحجز في مصر سيتاح قريبًا/); // panel body hidden while the strip carries availability
     expect(screen.getByTestId("prelaunch-notify")).toBeInTheDocument();
     expect(screen.getByTestId("prelaunch-explore")).toHaveAttribute("href", "/discover");
+  });
+
+  it("closed: specialty and area stay visible and echo in the success message", async () => {
+    server.use(closedMarkets, closedSearch, http.post("/api/v1/launch-interest", () => HttpResponse.json({ status: "REGISTERED", withdrawToken: "t".repeat(32) }, { status: 201 })));
+    renderApp(<ResultsPage />, { route: "/search?specialty=paediatrics&area=Maadi", lang: "ar" });
+    const u = userEvent.setup();
+    expect(await screen.findByTestId("intent-chip-specialty")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("intent-chip-specialty")).toHaveTextContent("أطفال"));
+    expect(screen.getByTestId("intent-chip-area")).toHaveTextContent("المعادي");
+    await u.click(screen.getByTestId("prelaunch-notify"));
+    await u.type(screen.getByTestId("prelaunch-contact"), "01012345678");
+    await u.click(screen.getByTestId("prelaunch-consent"));
+    await u.click(screen.getByTestId("prelaunch-submit"));
+    const done = await screen.findByTestId("prelaunch-done");
+    expect(done.textContent).toMatch(/أطفال/);
+    expect(done.textContent).toMatch(/المعادي/);
   });
 
   it("closed: the launch notification needs explicit consent and a valid contact, then confirms once", async () => {

@@ -29,6 +29,12 @@ describe("V5 pre-launch demand copy", () => {
     expect(srEn.coverage.explore).toBe("Explore services");
   });
 
+  it("patient-facing prelaunch JSON never exposes draft editorial phrases", () => {
+    const banned = /صياغة مقترحة|Proposed wording/i;
+    expect(srAr.prelaunch.marketing).not.toMatch(banned);
+    expect(srEn.prelaunch.marketing).not.toMatch(banned);
+  });
+
   it("searchDepth JSON files declare each notice key once (no duplicate coverage objects)", () => {
     const dir = path.resolve(__dirname, "../i18n");
     for (const file of ["searchDepth.ar.json", "searchDepth.en.json"]) {

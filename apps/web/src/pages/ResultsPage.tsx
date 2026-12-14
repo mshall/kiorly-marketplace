@@ -68,14 +68,17 @@ export default function ResultsPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
 
   const chips = chipsFromParams(params);
+  const interestDistrict = params.district ?? params.area;
+  const prelaunchService = params.svc === "imaging" ? "imaging" : params.svc ?? (params.careType === "PHYSIOTHERAPY" ? "physiotherapy" : params.careType === "HOME_NURSING" ? "home_nursing" : "any");
 
-  // A closed market: ONE prelaunch panel and nothing else (no search box, filters, count, cards or booking promise). The global strip above is the only other mention.
+  // A closed market: ONE prelaunch panel and nothing else (no search box, filters, count, cards or booking promise). The global strip above is the only market-availability message.
   if (view.kind === "closed_market") {
     return (
       <div className="space-y-5">
         <meta name="referrer" content="same-origin" />
-        <PageHeader title={t("results.title")} hint={t("sr.subtitleClosed")} />
-        <PrelaunchPanel service={params.svc === "imaging" ? "imaging" : params.svc ?? (params.careType === "PHYSIOTHERAPY" ? "physiotherapy" : params.careType === "HOME_NURSING" ? "home_nursing" : "any")} />
+        <PageHeader title={t("results.title")} />
+        {chips.length > 0 && <IntentChips chips={chips} onRemove={(c) => apply(removeChip(params, c))} />}
+        <PrelaunchPanel companionStrip service={prelaunchService} specialty={params.specialty} area={params.area} district={interestDistrict} />
       </div>
     );
   }
