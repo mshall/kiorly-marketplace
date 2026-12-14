@@ -213,6 +213,20 @@ export class IdpProviderOpsService {
     return this.passportIdp.health(this.requireBearer(operatorBearer));
   }
 
+  /** FINAL-GAP-07 / IDP-10 / IDP-L: Passport recovery config (no secrets). */
+  async recovery(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
+    try {
+      return await this.passportIdp.recoveryConfig(this.requireBearer(operatorBearer));
+    } catch (e) {
+      if (e instanceof PassportIdpControlPlaneError) {
+        throw unavailable('PASSPORT_IDP_UNAVAILABLE', e.message, { code: e.code, status: e.status });
+      }
+      throw e;
+    }
+  }
+
   async modes(u: AuthUser, operatorBearer?: string) {
     this.assertEnabled();
     this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);

@@ -33,6 +33,14 @@ type Hub = {
 
 type ConfigsResponse = { configs: Array<{ id: string; provider: string; revision: number; state: string; configDigest: string }> };
 type HealthResponse = { evidence?: string; persistence?: string; operatingMode?: string; realUserMigrationGate?: string };
+type RecoveryResponse = {
+  evidence?: string;
+  keycloakCutover?: string;
+  liveRealUserMigration?: boolean;
+  principalCount?: number;
+  lastSuccessfulDrillAt?: string | null;
+  outOfBandBoundary?: { kind?: string };
+};
 type ProviderManagement = {
   operatingMode?: string;
   environment?: string;
@@ -112,12 +120,19 @@ export default function IdentityProvidersPage() {
     enabled: panel === "security",
   });
 
+  const recoveryQ = useQuery({
+    queryKey: ["idp-provider-recovery"],
+    queryFn: () => rawApi<RecoveryResponse>("GET", "/admin/internal/control-center/identity-providers/recovery"),
+    retry: false,
+    enabled: panel === "security",
+  });
+
   const loading =
     (panel === "overview" && (hubQ.isLoading || mgmtQ.isLoading)) ||
     (panel === "configuration" && configsQ.isLoading) ||
-    (panel === "security" && healthQ.isLoading);
+    (panel === "security" && (healthQ.isLoading || recoveryQ.isLoading));
 
-  const error = hubQ.error ?? mgmtQ.error ?? configsQ.error ?? healthQ.error;
+  const error = hubQ.error ?? mgmtQ.error ?? configsQ.error ?? healthQ.error ?? recoveryQ.error;
 
   return (
     <div data-testid="identity-providers" className="space-y-6">
@@ -185,6 +200,20 @@ export default function IdentityProvidersPage() {
           <p className="mt-3 text-xs text-muted-foreground" data-testid="idp-no-toggle">
             {t("identityProviders.migration.noImmediateSwitch")}
           </p>
+          <div className="mt-4 border-t pt-4" data-testid="idp-recovery-live">
+            <h3 className="mb-1 text-sm font-semibold">{t("identityProviders.recoveryTitle")}</h3>
+            <p className="mb-3 text-sm text-muted-foreground">{t("identityProviders.recoveryHint")}</p>
+            {recoveryQ.data ? (
+              <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                <div><dt className="text-muted-foreground">{t("identityProviders.recoveryPrincipals")}</dt><dd className="font-mono">{String(recoveryQ.data.principalCount ?? "—")}</dd></div>
+                <div><dt className="text-muted-foreground">{t("identityProviders.recoveryCutover")}</dt><dd className="font-mono">{recoveryQ.data.keycloakCutover ?? "—"}</dd></div>
+                <div><dt className="text-muted-foreground">{t("identityProviders.recoveryOob")}</dt><dd className="font-mono">{recoveryQ.data.outOfBandBoundary?.kind ?? "—"}</dd></div>
+                <div><dt className="text-muted-foreground">{t("identityProviders.recoveryDrill")}</dt><dd className="font-mono">{recoveryQ.data.lastSuccessfulDrillAt ?? "—"}</dd></div>
+              </dl>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("identityProviders.recoveryUnavailable")}</p>
+            )}
+          </div>
         </section>
       ) : null}
 
@@ -198,7 +227,10 @@ export default function IdentityProvidersPage() {
               void mgmtQ.refetch();
             }
             if (panel === "configuration") void configsQ.refetch();
-            if (panel === "security") void healthQ.refetch();
+            if (panel === "security") {
+              void healthQ.refetch();
+              void recoveryQ.refetch();
+            }
           }}
         />
       ) : null}

@@ -954,6 +954,7 @@
 | GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle from Passport configs |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/configs` | IDP-05: Passport provider config revisions (secret refs only) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/health` | IDP-05: Passport IdP control-plane health |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/recovery` | FINAL-GAP-07 / IDP-10 / IDP-L: Passport administrative recovery config (lockout prevention; no secrets; Cognito default / cutover OFF) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/modes` | IDP-04: Passport operating mode for this deployment scope |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/approvals` | IDP-05: recent Passport IdP change approvals |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events from Passport |
