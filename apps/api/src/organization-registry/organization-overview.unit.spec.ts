@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import type { AuthUser } from '../common/auth';
-import { participationState, partnerLookups, subscriptionSection, verificationOf, type MappingRef } from './organization-overview';
+import {
+  facilityLicenceBucket, facilityLicenceHealth, participationState, partnerLookups, subscriptionSection, verificationOf, type MappingRef,
+} from './organization-overview';
 import { OrganizationOverviewService } from './organization-overview.service';
 
 const mapping = (over: Partial<MappingRef>): MappingRef => ({ id: 'm1', entityType: 'ORGANIZATION', canonicalId: 'org_1', product: 'KIORLY_CLINIC', localId: 'clinic_9', sourceOrgRef: '', status: 'ACTIVE', ...over });
@@ -32,6 +34,26 @@ describe('organization overview: pure rules', () => {
   it('subscriptions are owned by the products: the section lists tenants to look up, never a made-up plan', () => {
     const s = subscriptionSection([mapping({}), mapping({ id: 'x', product: 'KIOREX', localId: 'p1' }), mapping({ id: 'y', status: 'SUSPENDED', product: 'KIORLY_LAB' })]);
     expect(s).toEqual({ state: 'needs_domain_api', owner: 'product', tenants: [{ product: 'KIORLY_CLINIC', localId: 'clinic_9' }] });
+  });
+  it('facility licence health buckets existing licenceValidTo without inventing dates', () => {
+    const now = new Date('2026-12-14T00:00:00.000Z');
+    expect(facilityLicenceBucket(null, now)).toBe('missing');
+    expect(facilityLicenceBucket(new Date('2026-12-01T00:00:00.000Z'), now)).toBe('expired');
+    expect(facilityLicenceBucket(new Date('2026-12-20T00:00:00.000Z'), now)).toBe('expiring_30d');
+    expect(facilityLicenceBucket(new Date('2027-06-01T00:00:00.000Z'), now)).toBe('valid');
+    const h = facilityLicenceHealth(
+      [
+        { id: 'a', status: 'VERIFIED', licenceValidTo: null },
+        { id: 'b', status: 'VERIFIED', licenceValidTo: new Date('2026-11-01T00:00:00.000Z') },
+        { id: 'c', status: 'DRAFT', licenceValidTo: new Date('2027-01-01T00:00:00.000Z') },
+      ],
+      now,
+    );
+    expect(h.total).toBe(3);
+    expect(h.licence.missing).toBe(1);
+    expect(h.licence.expired).toBe(1);
+    expect(h.licence.expiring_30d).toBe(1);
+    expect(h.attention).toBe(3);
   });
 });
 
