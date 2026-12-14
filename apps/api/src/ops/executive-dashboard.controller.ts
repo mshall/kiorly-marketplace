@@ -32,7 +32,7 @@ export class ExecutiveDashboardController {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'Control Center executive dashboard: privacy-preserving aggregates (patients/providers/orgs, bookings rates, marketplace GBV + commission/refunds/settlement liabilities, business commission claims, SaaS cash + optional Pharmacy/Lab estimated contracted MRR). Clinic recognized MRR stays unavailable until a product billing read API exists. Filters period, product, market from AuthUser.assignments scopes — never invents missing sources. GLOBAL workspace.',
+      'FIN-02 Executive Intelligence: documented KPI definitions (formula/SoT/currency/period/TZ/freshness/scope/limitations). Marketplace GBV + gross/net commission + refunds/chargebacks/settlement; business claims; SaaS cash + optional Pharmacy/Lab estimated contracted MRR; customer/ops pack + period trends behind CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED (default OFF). Recognized MRR / NRR / GRR / ARPC / margin / CAC / LTV stay unavailable (never fabricated zeros). Filters from AuthUser.assignments. GLOBAL workspace.',
   })
   overview(@CurrentUser() u: AuthUser, @Query() q: Record<string, unknown>) {
     return this.svc.overview(u, this.parse(u, q));

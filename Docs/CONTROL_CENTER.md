@@ -496,18 +496,27 @@ Authoritative cross-vertical Business SaaS **read contracts** — see [`BILLING_
 
 **Vertical SoT vs Marketplace read:** Clinic + Nursing = real product SoT, Marketplace **UNAVAILABLE**; Pharmacy + Lab = real SoT, Marketplace **estimated aggregate only**; Dental + Radiology = SaaS SoT **not discovered**, **UNAVAILABLE**.
 
-## Executive dashboard (Wave 2/3 Workstream F + Workstream B billing projections — BUILT / FIXTURE_TESTED)
+## Executive Intelligence Center (FIN-02 — BUILT / FIXTURE_TESTED)
 
-Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`. Distinguishes **contracted_estimated** vs **recognized** vs **cash** SaaS money (`revenueKind` on metrics).
+Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`. Distinguishes **contracted_estimated** vs **recognized** vs **cash** SaaS money (`revenueKind` on metrics). Every KPI in the catalog carries formula, SoT, currency, period, TZ (`Africa/Cairo`), freshness, scope, and limitations.
 
 | Surface | Detail |
 |---|---|
-| API | `GET /api/v1/admin/internal/control-center/executive?period=7d\|30d\|90d\|mtd&product=marketplace\|business\|all&market=EG` — GLOBAL workspace; product/country from **`AuthUser.assignments`** (R-06 tuples via `allowedMarketsForAssignmentsEnv`) when present, else flat `allowedMarketsForRoles`. Client headers never expand authority |
+| API | `GET /api/v1/admin/internal/control-center/executive?period=7d\|30d\|90d\|mtd&product=marketplace\|business\|all&market=EG` — GLOBAL workspace; product/country from **`AuthUser.assignments`** (R-06 tuples via `allowedMarketsForAssignmentsEnv`) when present, else flat `allowedMarketsForRoles`. Client headers never expand authority. Response includes `definitions[]`, `intelligence`, optional `trends` / `comparisons` |
 | CSV | `GET …/executive/export.csv` — same filters/scopes; formula-injection guarded; audited `internal.executive_dashboard_exported` |
-| Ops | `/executive` — KPI cards, period / product / country filters, CSV export, drill-down hooks (EN+AR) |
-| Pure rules | `executive-dashboard.ts` + `executive-billing-projection.ts` (+ unit specs) |
+| Ops | `/executive` — KPI cards, period / product / country filters, CSV export, definitions table, period trends when intelligence ON, drill-down hooks (EN+AR) |
+| Pure rules | `executive-dashboard.ts` + `executive-billing-projection.ts` + `executive-intelligence.ts` (+ unit specs) |
 | Service | `executive-dashboard.service.ts` — isolated Prisma + ProductPlansClient; failing source → unavailable, never zero |
-| Kill-switch | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` **defaults OFF (safe)**. When OFF, contracted MRR/ARR stay `BILLING_PROJECTION_DISABLED`. Cash SaaS + marketplace ledgers still measure. Does **not** flip Gate D / Cognito / `LEGACY_BROAD` |
+| Kill-switch (billing) | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` **defaults OFF (safe)**. When OFF, contracted MRR/ARR stay `BILLING_PROJECTION_DISABLED`. Cash SaaS + marketplace ledgers still measure. Does **not** flip Gate D / Cognito / `LEGACY_BROAD` |
+| Kill-switch (intelligence) | `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` **defaults OFF (safe)**. When OFF: core aggregates + UNAVAILABLE stubs + definition catalog still return; chargebacks / pharmacy orders / active·returning patients / onboarding rates / support SLA / integration backlog / incidents / period trends stay gated. Does **not** flip Gate D |
+
+### FIN-02 evidence matrix (catalog)
+
+**BUILT (measured or estimated when flag allows):** `marketplace.gmvMinor`, `marketplace.grossCommissionMinor`, `marketplace.commissionNetMinor`, `marketplace.ledgerFeesNetMinor`, `marketplace.refundsSettledMinor`, `marketplace.chargebacksOpenedMinor` / `Lost` (intel ON), `marketplace.settlementLiabilityPayableMinor`, `subscription.mrrMinor`/`arrMinor` (billing projection ON → estimated), `subscription.cashSaasMinor`, `business.commissionClaimsMinor`, `patients` / `patients.active` / `returning` (intel ON), `providers` / `providers.verified` (intel ON), `orgs.partnerLive` / `identityActive` / onboarding conversion·acceptance (intel ON), `bookings.*`, `orders.pharmacy.*` (intel ON), `support.*` / `ops.integrationHealthDead` / `ops.backlogOpen` / `ops.incidentsOpen` (intel ON), `ops.outboxDead` / `ops.flagRequestsPending`.
+
+**UNAVAILABLE (null + reason — never zero):** `subscription.mrrRecognizedMinor`, `subscription.activePaidCount` / `trialCount` / `trialConversionPct`, expansion·contraction·churned MRR, `nrrPct` / `grrPct`, `financial.arpcMinor`, `financial.marginPct`, `orgs.paying`, `orgs.standaloneVsConnected`, `customer.retentionPct`, `customer.cacMinor`, `customer.ltvMinor`, `ops.complianceExceptions`.
+
+FIN-01 billing-read contracts (`Docs/BILLING_READ_CONTRACTS.md`, PR #215) remain the cross-vertical subscription projection contract — this surface reuses revenue-kind vocabulary and does **not** duplicate per-org billing rows.
 
 ### Revenue kinds (do not blend)
 
@@ -588,6 +597,7 @@ Audit action: `internal.patient_account_lookup`.
 - Finance scopes: when Passport seats migrate off `ops_admin`, drop its `BUSINESS_FINANCE` / `MARKETPLACE_FINANCE` grants together with `LEGACY_BROAD_WORKSPACE_EXCEPTION`; consider a dedicated `marketplace_finance` seat (`admin/commissions/marketplace` is now tagged MARKETPLACE, so it only needs the role and its grant).
 - Clinic recognized SaaS MRR/ARR partner read API (signed marketplace route) — see NEEDS_HUMAN CC-EXEC-BILLING-1; until then `subscription.mrrRecognizedMinor` stays unavailable.
 - Founder enable `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` on kx-test after reviewing Pharmacy/Lab estimated contracted figures.
+- Founder enable `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED=true` on kx-test after reviewing chargeback / pharmacy fulfillment / support SLA / trend figures (FIN-02).
 - OpenAPI + admin route inventory include `executive` and `executive/export.csv` (regenerated with this change).
 - Dedicated patient-account suspend/restore domain API (today: `needs_domain_api`).
 - Business-scoped patient account admin for `kiorly_support` / Business workspace (`needs_product_api`).

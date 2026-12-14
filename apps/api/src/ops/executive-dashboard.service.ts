@@ -10,11 +10,18 @@ import {
   EXEC_BILLING_PROJECTION_ENV, execBillingProjectionEnabled, executiveDrilldownHooks, executiveMetricsToCsv,
   projectContractedMrrFromProductSlices, unavailableSubscriptionMovementKpis, type ProductPlansSlice,
 } from './executive-billing-projection';
+import {
+  EXEC_INTELLIGENCE_ENV, EXEC_TREND_KEYS, builtVsUnavailableSummary, comparisonPeriods, execIntelligenceEnabled,
+  executiveMetricDefinitions, previousEqualWindow, trendOf, unavailableFin02Kpis, type ExecTrendPoint,
+} from './executive-intelligence';
 import { canAccessWorkspace } from '../auth/auth-public';
 import { isControlCenterBreakGlass } from './control-center-migration';
 
 const GBV_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'] as const;
 const REVENUE_STATUSES = ['CONFIRMED', 'BILLED'] as const;
+const PHARMACY_FULFILLED = ['DISPENSED', 'PARTIALLY_FULFILLED'] as const;
+const SUPPORT_OPEN = ['OPEN', 'IN_PROGRESS'] as const;
+const SUPPORT_SLA_MS = 48 * 86_400_000;
 
 type Measured = { metrics: ExecMetric[] };
 
@@ -35,6 +42,8 @@ export class ExecutiveDashboardService {
     const metrics: ExecMetric[] = [];
     const slices = slicesFor(f.product);
     const projectionOn = execBillingProjectionEnabled();
+    const intelligenceOn = execIntelligenceEnabled();
+    const prevWindow = previousEqualWindow(window.from, window.to);
 
     for (const slice of slices) {
       const allowed = canAccessWorkspace(u.roles, slice) || isControlCenterBreakGlass(u.roles) || canAccessWorkspace(u.roles, 'global');
@@ -43,18 +52,30 @@ export class ExecutiveDashboardService {
         continue;
       }
       if (slice === 'marketplace') {
-        metrics.push(...(await this.marketplace(f, window.from, window.to)).metrics);
+        metrics.push(...(await this.marketplace(f, window.from, window.to, intelligenceOn)).metrics);
       } else {
-        metrics.push(...(await this.business(f, window.from, window.to, now, projectionOn)).metrics);
+        metrics.push(...(await this.business(f, window.from, window.to, now, projectionOn, intelligenceOn)).metrics);
       }
     }
 
-    metrics.push(...(await this.sharedOps()).metrics);
+    metrics.push(...(await this.sharedOps(f, intelligenceOn)).metrics);
+    this.appendFin02Unavailable(metrics, slices);
 
     const guard = assertNoMoneyDoubleCount(metrics);
     const drilldowns = executiveDrilldownHooks().filter((h) => {
       if (h.product === 'shared') return true;
       return slices.includes(h.product);
+    });
+
+    let trends: ExecTrendPoint[] = [];
+    if (intelligenceOn) {
+      trends = await this.computeTrends(u, f, metrics, prevWindow.from, prevWindow.to, now, projectionOn);
+    }
+
+    const definitions = executiveMetricDefinitions().filter((d) => {
+      if (d.product === 'shared') return true;
+      if (f.product === 'all') return true;
+      return d.product === f.product;
     });
 
     await this.prisma.auditLog.create({
@@ -69,6 +90,8 @@ export class ExecutiveDashboardService {
           metricKeys: metrics.map((m) => m.key),
           moneyGuardOk: guard.ok,
           billingProjectionEnabled: projectionOn,
+          intelligenceEnabled: intelligenceOn,
+          trendCount: trends.length,
         } as object,
       },
     });
@@ -85,6 +108,18 @@ export class ExecutiveDashboardService {
         enableWith: `${EXEC_BILLING_PROJECTION_ENV}=true`,
         defaultSafe: true,
       },
+      intelligence: {
+        enabled: intelligenceOn,
+        killSwitch: `${EXEC_INTELLIGENCE_ENV}=false`,
+        enableWith: `${EXEC_INTELLIGENCE_ENV}=true`,
+        defaultSafe: true,
+        summary: builtVsUnavailableSummary(definitions),
+      },
+      definitions,
+      comparisons: intelligenceOn
+        ? comparisonPeriods(f.period, { from: window.from, to: window.to }, prevWindow)
+        : null,
+      trends,
       drilldowns,
       metrics,
       byProduct: {
@@ -122,7 +157,7 @@ export class ExecutiveDashboardService {
     };
   }
 
-  private async marketplace(f: ExecFilters, from: Date, to: Date): Promise<Measured> {
+  private async marketplace(f: ExecFilters, from: Date, to: Date, intelligenceOn: boolean): Promise<Measured> {
     const metrics: ExecMetric[] = [];
     const market = f.market;
 
@@ -137,16 +172,30 @@ export class ExecutiveDashboardService {
     }
 
     let providerIds: string[] | null = null;
+    let providers: Array<{ id: string; status: string; verificationRegister: string | null }> | null = null;
     try {
-      const providers = await this.prisma.provider.findMany({ where: { market }, select: { id: true, status: true } });
+      providers = await this.prisma.provider.findMany({
+        where: { market },
+        select: { id: true, status: true, verificationRegister: true },
+      });
       providerIds = providers.map((p) => p.id);
       const live = providers.filter((p) => p.status === 'LIVE').length;
       metrics.push(metricOk('providers', 'marketplace', live, {
         note: 'LIVE Provider listings',
         limitation: 'Mirrored catalogue; status LIVE only',
       }));
+      if (intelligenceOn) {
+        const verified = providers.filter((p) => p.status === 'LIVE' && p.verificationRegister).length;
+        metrics.push(metricOk('providers.verified', 'marketplace', verified, {
+          note: 'LIVE providers with verificationRegister set',
+          limitation: 'Register presence ≠ KYC decision',
+        }));
+      }
     } catch {
       metrics.push(metricUnavailable('providers', 'marketplace', 'Provider source unavailable'));
+      if (intelligenceOn) {
+        metrics.push(metricUnavailable('providers.verified', 'marketplace', 'Provider source unavailable'));
+      }
     }
 
     const bookingMarket = providerIds ? { providerId: { in: providerIds } } : null;
@@ -226,8 +275,13 @@ export class ExecutiveDashboardService {
         status: r.status,
         amountMinor: r.amountMinor,
       })));
+      metrics.push(metricOk('marketplace.grossCommissionMinor', 'marketplace', net.chargedMinor, {
+        unit: 'minor', currency: 'EGP', revenueKind: 'recognized',
+        note: 'GrowthRevenueFact CONFIRMED|BILLED charges before reversals',
+        limitation: 'Gross commission — not GBV; PENDING excluded',
+      }));
       metrics.push(metricOk('marketplace.commissionNetMinor', 'marketplace', net.revenueMinor, {
-        unit: 'minor', currency: 'EGP',
+        unit: 'minor', currency: 'EGP', revenueKind: 'recognized',
         note: 'GrowthRevenueFact CONFIRMED|BILLED charges minus reversals',
         limitation: 'Pending/disputed/waived charges excluded; not SaaS subscription revenue',
       }));
@@ -236,6 +290,9 @@ export class ExecutiveDashboardService {
         note: 'PENDING charges not yet revenue',
       }));
     } catch {
+      metrics.push(metricUnavailable('marketplace.grossCommissionMinor', 'marketplace', 'GrowthRevenueFact source unavailable', {
+        unit: 'minor', currency: 'EGP', revenueKind: 'unavailable',
+      }));
       metrics.push(metricUnavailable('marketplace.commissionNetMinor', 'marketplace', 'GrowthRevenueFact source unavailable', {
         unit: 'minor', currency: 'EGP',
       }));
@@ -317,10 +374,140 @@ export class ExecutiveDashboardService {
       }));
     }
 
+    if (intelligenceOn) {
+      await this.appendMarketplaceIntelligence(metrics, market, from, to, providerIds);
+    }
+
     return { metrics };
   }
 
-  private async business(f: ExecFilters, from: Date, to: Date, now: Date, projectionOn: boolean): Promise<Measured> {
+  private async appendMarketplaceIntelligence(
+    metrics: ExecMetric[],
+    market: string,
+    from: Date,
+    to: Date,
+    providerIds: string[] | null,
+  ) {
+    if (providerIds) {
+      try {
+        const rows = providerIds.length === 0
+          ? []
+          : await this.prisma.bookingIntent.findMany({
+            where: { createdAt: { gte: from, lt: to }, providerId: { in: providerIds } },
+            select: { sub: true },
+            distinct: ['sub'],
+          });
+        const active = rows.length;
+        metrics.push(metricOk('patients.active', 'marketplace', active, {
+          note: 'Distinct BookingIntent.sub in period for market providers',
+          limitation: 'Booking activity only — not pharmacy/lab/imaging identity merge',
+        }));
+
+        const prev = previousEqualWindow(from, to);
+        const prevSubs = providerIds.length === 0
+          ? new Set<string>()
+          : new Set((await this.prisma.bookingIntent.findMany({
+            where: { createdAt: { gte: prev.from, lt: prev.to }, providerId: { in: providerIds } },
+            select: { sub: true },
+            distinct: ['sub'],
+          })).map((r) => r.sub));
+        const returning = rows.filter((r) => prevSubs.has(r.sub)).length;
+        metrics.push(metricOk('patients.returning', 'marketplace', returning, {
+          note: 'Subs with bookings in both current and prior equal window',
+          limitation: 'Booking proxy — not SaaS retention',
+        }));
+        const rate = active > 0 ? Math.round((returning / active) * 10000) / 100 : null;
+        metrics.push(rate == null
+          ? metricUnavailable('patients.returningRatePct', 'marketplace', 'No active bookers in period', { unit: 'percent' })
+          : metricOk('patients.returningRatePct', 'marketplace', rate, { unit: 'percent' }));
+      } catch {
+        metrics.push(metricUnavailable('patients.active', 'marketplace', 'BookingIntent source unavailable'));
+        metrics.push(metricUnavailable('patients.returning', 'marketplace', 'BookingIntent source unavailable'));
+        metrics.push(metricUnavailable('patients.returningRatePct', 'marketplace', 'BookingIntent source unavailable', { unit: 'percent' }));
+      }
+    } else {
+      metrics.push(metricUnavailable('patients.active', 'marketplace', 'Provider market index unavailable'));
+      metrics.push(metricUnavailable('patients.returning', 'marketplace', 'Provider market index unavailable'));
+      metrics.push(metricUnavailable('patients.returningRatePct', 'marketplace', 'Provider market index unavailable', { unit: 'percent' }));
+    }
+
+    try {
+      const opened = await this.prisma.paymentDispute.aggregate({
+        where: { openedAt: { gte: from, lt: to } },
+        _sum: { amountMinor: true },
+        _count: { _all: true },
+      });
+      metrics.push(metricOk('marketplace.chargebacksOpenedMinor', 'marketplace', opened._sum.amountMinor ?? 0, {
+        unit: 'minor', currency: 'EGP', isRevenue: false,
+        note: 'PaymentDispute openedAt in period (platform-wide)',
+        limitation: 'Not market-sliced; opened amount ≠ lost amount; Gate D separate',
+      }));
+      metrics.push(metricOk('marketplace.chargebacksOpenedCount', 'marketplace', opened._count._all, {
+        note: 'Opened dispute count',
+      }));
+    } catch {
+      metrics.push(metricUnavailable('marketplace.chargebacksOpenedMinor', 'marketplace', 'PaymentDispute source unavailable', {
+        unit: 'minor', currency: 'EGP', isRevenue: false,
+      }));
+    }
+
+    try {
+      const lost = await this.prisma.paymentDispute.aggregate({
+        where: { state: 'LOST', resolvedAt: { gte: from, lt: to } },
+        _sum: { amountMinor: true },
+        _count: { _all: true },
+      });
+      metrics.push(metricOk('marketplace.chargebacksLostMinor', 'marketplace', lost._sum.amountMinor ?? 0, {
+        unit: 'minor', currency: 'EGP', isRevenue: false,
+        note: 'PaymentDispute LOST with resolvedAt in period',
+        limitation: 'Not market-sliced; Gate D separate',
+      }));
+      metrics.push(metricOk('marketplace.chargebacksLostCount', 'marketplace', lost._count._all));
+    } catch {
+      metrics.push(metricUnavailable('marketplace.chargebacksLostMinor', 'marketplace', 'PaymentDispute source unavailable', {
+        unit: 'minor', currency: 'EGP', isRevenue: false,
+      }));
+    }
+
+    try {
+      const regs = await this.prisma.partnerConnection.findMany({
+        where: { market, kind: 'PHARMACY', status: 'LIVE', registrationId: { not: null } },
+        select: { registrationId: true },
+      });
+      const regIds = regs.map((r) => r.registrationId!).filter(Boolean);
+      if (!regIds.length) {
+        metrics.push(metricOk('orders.pharmacy.total', 'marketplace', 0, {
+          note: 'No LIVE pharmacy partners with registrationId in market',
+        }));
+        metrics.push(metricUnavailable('orders.pharmacy.fulfillmentRatePct', 'marketplace', 'No pharmacy orders in period', { unit: 'percent' }));
+      } else {
+        const byStatus = await this.prisma.pharmacyOrder.groupBy({
+          by: ['status'],
+          where: { createdAt: { gte: from, lt: to }, registrationId: { in: regIds } },
+          _count: { _all: true },
+        });
+        const total = byStatus.reduce((a, r) => a + r._count._all, 0);
+        const fulfilled = byStatus
+          .filter((r) => (PHARMACY_FULFILLED as readonly string[]).includes(r.status))
+          .reduce((a, r) => a + r._count._all, 0);
+        metrics.push(metricOk('orders.pharmacy.total', 'marketplace', total, {
+          note: 'PharmacyOrder created in period for LIVE pharmacy registrations in market',
+        }));
+        const rate = total > 0 ? Math.round((fulfilled / total) * 10000) / 100 : null;
+        metrics.push(rate == null
+          ? metricUnavailable('orders.pharmacy.fulfillmentRatePct', 'marketplace', 'No pharmacy orders in period', { unit: 'percent' })
+          : metricOk('orders.pharmacy.fulfillmentRatePct', 'marketplace', rate, {
+            unit: 'percent',
+            note: 'DISPENSED + PARTIALLY_FULFILLED ÷ total',
+          }));
+      }
+    } catch {
+      metrics.push(metricUnavailable('orders.pharmacy.total', 'marketplace', 'PharmacyOrder source unavailable'));
+      metrics.push(metricUnavailable('orders.pharmacy.fulfillmentRatePct', 'marketplace', 'PharmacyOrder source unavailable', { unit: 'percent' }));
+    }
+  }
+
+  private async business(f: ExecFilters, from: Date, to: Date, now: Date, projectionOn: boolean, intelligenceOn: boolean): Promise<Measured> {
     const metrics: ExecMetric[] = [];
     const market = f.market;
 
@@ -404,7 +591,52 @@ export class ExecutiveDashboardService {
       }));
     }
 
+    if (intelligenceOn) {
+      await this.appendBusinessIntelligence(metrics, market, from, to);
+    }
+
     return { metrics };
+  }
+
+  private async appendBusinessIntelligence(metrics: ExecMetric[], market: string, from: Date, to: Date) {
+    try {
+      const cohort = await this.prisma.partnerConnection.findMany({
+        where: { market, createdAt: { gte: from, lt: to } },
+        select: { status: true },
+      });
+      const total = cohort.length;
+      const live = cohort.filter((c) => c.status === 'LIVE').length;
+      const rate = total > 0 ? Math.round((live / total) * 10000) / 100 : null;
+      metrics.push(rate == null
+        ? metricUnavailable('onboarding.conversionPct', 'business', 'No partner connections created in period', { unit: 'percent' })
+        : metricOk('onboarding.conversionPct', 'business', rate, {
+          unit: 'percent',
+          note: 'Share of period-created PartnerConnection now LIVE',
+          limitation: 'Point-in-time cohort status — not Kaplan–Meier time-to-live',
+        }));
+    } catch {
+      metrics.push(metricUnavailable('onboarding.conversionPct', 'business', 'PartnerConnection source unavailable', { unit: 'percent' }));
+    }
+
+    try {
+      const approved = await this.prisma.partnerConnection.count({
+        where: { market, approvedAt: { gte: from, lt: to } },
+      });
+      const rejected = await this.prisma.partnerConnection.count({
+        where: { market, status: 'REJECTED', updatedAt: { gte: from, lt: to } },
+      });
+      const den = approved + rejected;
+      const rate = den > 0 ? Math.round((approved / den) * 10000) / 100 : null;
+      metrics.push(rate == null
+        ? metricUnavailable('onboarding.acceptancePct', 'business', 'No approve/reject decisions in period', { unit: 'percent' })
+        : metricOk('onboarding.acceptancePct', 'business', rate, {
+          unit: 'percent',
+          note: 'approved / (approved + rejected) in period',
+          limitation: 'Rejected uses updatedAt as decision proxy (no rejectedAt column)',
+        }));
+    } catch {
+      metrics.push(metricUnavailable('onboarding.acceptancePct', 'business', 'PartnerConnection source unavailable', { unit: 'percent' }));
+    }
   }
 
   private async appendSubscriptionMetrics(
@@ -538,20 +770,138 @@ export class ExecutiveDashboardService {
     return Promise.all([one('PHARMACY'), one('LAB')]);
   }
 
-  private async sharedOps(): Promise<Measured> {
+  private async sharedOps(f: ExecFilters, intelligenceOn: boolean): Promise<Measured> {
     const metrics: ExecMetric[] = [];
+    let dead = 0;
+    let flags = 0;
     try {
-      const dead = await this.prisma.outboxEvent.count({ where: { status: 'DEAD' } });
+      dead = await this.prisma.outboxEvent.count({ where: { status: 'DEAD' } });
       metrics.push(metricOk('ops.outboxDead', 'shared', dead, { note: 'OutboxEvent DEAD' }));
     } catch {
       metrics.push(metricUnavailable('ops.outboxDead', 'shared', 'OutboxEvent source unavailable'));
     }
     try {
-      const flags = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
+      flags = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
       metrics.push(metricOk('ops.flagRequestsPending', 'shared', flags, { note: 'FlagChangeRequest PENDING' }));
     } catch {
       metrics.push(metricUnavailable('ops.flagRequestsPending', 'shared', 'FlagChangeRequest source unavailable'));
     }
+
+    if (!intelligenceOn) return { metrics };
+
+    try {
+      const inboundFailed = await this.prisma.inboundEventInbox.count({ where: { state: { in: ['FAILED', 'DEAD'] } } });
+      metrics.push(metricOk('ops.integrationHealthDead', 'shared', dead + inboundFailed, {
+        note: 'OutboxEvent DEAD + InboundEventInbox FAILED|DEAD',
+        limitation: 'Composite health signal — not a full SLO board',
+      }));
+    } catch {
+      metrics.push(metricUnavailable('ops.integrationHealthDead', 'shared', 'Integration inbox source unavailable'));
+    }
+
+    let supportOpen = 0;
+    try {
+      supportOpen = await this.prisma.controlCenterSupportTicket.count({
+        where: { market: f.market, status: { in: [...SUPPORT_OPEN] } },
+      });
+      metrics.push(metricOk('support.openCount', 'shared', supportOpen, {
+        note: 'ControlCenterSupportTicket OPEN|IN_PROGRESS in market',
+      }));
+      const breach = await this.prisma.controlCenterSupportTicket.count({
+        where: {
+          market: f.market,
+          status: { in: [...SUPPORT_OPEN] },
+          updatedAt: { lt: new Date(Date.now() - SUPPORT_SLA_MS) },
+        },
+      });
+      metrics.push(metricOk('support.slaBreachCount', 'shared', breach, {
+        note: 'Open tickets idle > 48h (COMPLAINT_SLA_HOURS placeholder)',
+        limitation: 'Placeholder SLA — not a contractual commitment',
+      }));
+    } catch {
+      metrics.push(metricUnavailable('support.openCount', 'shared', 'SupportTicket source unavailable'));
+      metrics.push(metricUnavailable('support.slaBreachCount', 'shared', 'SupportTicket source unavailable'));
+    }
+
+    try {
+      const partnersOpen = await this.prisma.partnerConnection.count({
+        where: { market: f.market, status: { notIn: ['LIVE', 'REJECTED'] } },
+      });
+      metrics.push(metricOk('ops.backlogOpen', 'shared', flags + partnersOpen + supportOpen + dead, {
+        note: 'flag PENDING + partners in flight + support open + outbox DEAD',
+        limitation: 'Heterogeneous work-item sum',
+      }));
+    } catch {
+      metrics.push(metricUnavailable('ops.backlogOpen', 'shared', 'Backlog sources unavailable'));
+    }
+
+    try {
+      const incidents = await this.prisma.safetyAlert.count({ where: { status: { not: 'RESOLVED' } } });
+      metrics.push(metricOk('ops.incidentsOpen', 'shared', incidents, {
+        note: 'SafetyAlert not RESOLVED',
+        limitation: 'Home-visit safety alerts only — not a general incident SoR',
+      }));
+    } catch {
+      metrics.push(metricUnavailable('ops.incidentsOpen', 'shared', 'SafetyAlert source unavailable'));
+    }
+
     return { metrics };
+  }
+
+  private appendFin02Unavailable(metrics: ExecMetric[], slices: Array<'marketplace' | 'business'>) {
+    const existing = new Set(metrics.map((m) => m.key));
+    const wantBiz = slices.includes('business');
+    const wantShared = true;
+    for (const spec of unavailableFin02Kpis()) {
+      if (existing.has(spec.key)) continue;
+      const product: ExecMetric['product'] =
+        spec.key.startsWith('ops.') || spec.key.startsWith('customer.') || spec.key.startsWith('financial.margin')
+          ? 'shared'
+          : 'business';
+      if (product === 'business' && !wantBiz) continue;
+      if (product === 'shared' && !wantShared) continue;
+      metrics.push(metricUnavailable(spec.key, product, spec.reasonCode, {
+        unit: spec.unit,
+        currency: spec.currency,
+        revenueKind: spec.unit === 'minor' ? 'unavailable' : undefined,
+        limitation: spec.limitation,
+        note: `${spec.reasonCode}: ${spec.note}`,
+      }));
+    }
+  }
+
+  private async computeTrends(
+    u: AuthUser,
+    f: ExecFilters,
+    currentMetrics: readonly ExecMetric[],
+    prevFrom: Date,
+    prevTo: Date,
+    now: Date,
+    projectionOn: boolean,
+  ): Promise<ExecTrendPoint[]> {
+    const prevMetrics: ExecMetric[] = [];
+    const slices = slicesFor(f.product);
+    for (const slice of slices) {
+      const allowed = canAccessWorkspace(u.roles, slice) || isControlCenterBreakGlass(u.roles) || canAccessWorkspace(u.roles, 'global');
+      if (!allowed) continue;
+      if (slice === 'marketplace') {
+        prevMetrics.push(...(await this.marketplace(f, prevFrom, prevTo, true)).metrics);
+      } else {
+        prevMetrics.push(...(await this.business(f, prevFrom, prevTo, now, projectionOn, true)).metrics);
+      }
+    }
+    const curBy = new Map(currentMetrics.map((m) => [m.key, m]));
+    const prevBy = new Map(prevMetrics.map((m) => [m.key, m]));
+    const out: ExecTrendPoint[] = [];
+    for (const key of EXEC_TREND_KEYS) {
+      const c = curBy.get(key);
+      const p = prevBy.get(key);
+      if (!c && !p) continue;
+      const product = c?.product ?? p?.product ?? 'shared';
+      const curVal = c && c.state !== 'unavailable' && c.state !== 'forbidden' ? c.value : null;
+      const prevVal = p && p.state !== 'unavailable' && p.state !== 'forbidden' ? p.value : null;
+      out.push(trendOf(key, product, curVal, prevVal, { unit: c?.unit ?? p?.unit, currency: c?.currency ?? p?.currency }));
+    }
+    return out;
   }
 }
