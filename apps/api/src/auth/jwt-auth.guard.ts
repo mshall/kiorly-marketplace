@@ -19,6 +19,11 @@ import { TOKEN_VERIFIER, TokenVerifier } from './token-verifier';
 import { hasKiorlyRole, kiorlyDecision, routeKeyOf } from './kiorly-roles';
 import { mfaClaims } from './mfa-claims';
 import { PrivilegedUse, PrivilegedUseLedger, elevatingRolesOf, mayCarryElevation, privilegedUseOf, requiresBreakGlassStepUp } from './break-glass';
+import {
+  privilegedNotifyOutboxEvent,
+  privilegedSessionPolicy,
+  requiresPrivilegedSessionCheck,
+} from './privileged-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   allowedMarketsForAssignmentsEnv, assertMarketAllowed, conflictingMarketHeaders,
@@ -166,6 +171,14 @@ export class JwtAuthGuard implements CanActivate {
     };
     if (user.sid) {
       if (await this.sessions.isRevoked(user.sid)) throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
+      // SEC-05: privileged idle / max-age — opt-in (`CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE=true`). Default off = BLOCKED_FOUNDER (Cognito UAT).
+      const sessPolicy = privilegedSessionPolicy();
+      if (sessPolicy.enforced && requiresPrivilegedSessionCheck({ tokenRoles, jitGrantIds })) {
+        const live = await this.sessions.privilegedLiveness(user.sid, sessPolicy);
+        if (live === 'idle') throw new ApiError(401, 'SESSION_IDLE', 'Privileged session idle timeout');
+        if (live === 'max_age') throw new ApiError(401, 'SESSION_EXPIRED', 'Privileged session max age exceeded');
+        if (live === 'revoked') throw new ApiError(401, 'SESSION_REVOKED', 'Session has been signed out');
+      }
       await this.sessions.touch(user.sub, user.sid, { clientId: user.clientId, device: String(req.headers['user-agent'] ?? '').slice(0, 200), ip: req.ip });
     }
     req.user = user;
@@ -339,6 +352,31 @@ export class JwtAuthGuard implements CanActivate {
         data: { actor: user.sub, action: use.action, resource: 'control-center', resourceId: jitGrantIds[0] ?? undefined, metadata: { roles: user.roles, ...metadata } as object },
       });
     } catch { /* audit table unavailable on a mid-migrate node; the structured log line above still carries the event */ }
+    // SEC-05 security notification: record-only outbox (mock delivery). Best-effort; never converts allow → deny.
+    try {
+      const evt = privilegedNotifyOutboxEvent({
+        kind: 'USED',
+        useKind: use.kind,
+        actorSub: user.sub,
+        routeKey,
+        method: metadata.method,
+        mutating: use.mutating,
+        grantId: jitGrantIds[0] ?? null,
+        jitGrantIds,
+        stepUpFresh: metadata.stepUpFresh,
+        legacyAlias: use.legacyAlias,
+      });
+      await this.prisma.outboxEvent.create({
+        data: {
+          type: evt.type,
+          aggregateType: evt.aggregateType,
+          aggregateId: evt.aggregateId,
+          target: evt.target,
+          payload: evt.payload as object,
+          dedupeKey: evt.dedupeKey,
+        },
+      });
+    } catch { /* outbox unavailable / duplicate dedupe — structured log above still carries the security notification */ }
   }
 }
 
