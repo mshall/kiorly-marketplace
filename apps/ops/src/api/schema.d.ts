@@ -15441,7 +15441,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF when CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=false. */
+        /** COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. */
         get: operations["ControlCenterCommercialManagementController_catalogue"];
         put?: never;
         post?: never;

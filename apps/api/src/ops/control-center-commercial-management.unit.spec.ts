@@ -2,6 +2,7 @@ import {
   COM_PANELS,
   comCapabilities,
   commercialManagementDenial,
+  commercialManagementEnabled,
   denyMarketplaceCommercialMutation,
   dentalPlanPriceStatus,
 } from './control-center-commercial-management';
@@ -54,12 +55,22 @@ describe('COM-01..15 Commercial Management pure helpers', () => {
     expect(comCapabilities(['ops_admin']).canPropose).toBe(true);
   });
 
-  it('flag OFF returns FEATURE_DISABLED denial', () => {
+  it('flag defaults OFF when env absent; explicit true enables', () => {
+    expect(commercialManagementEnabled({})).toBe(false);
+    expect(commercialManagementDenial({})).toMatchObject({
+      code: 'FEATURE_DISABLED',
+      key: 'CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED',
+      scope: 'env',
+    });
     expect(commercialManagementDenial({ CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED: 'false' })).toMatchObject({
       code: 'FEATURE_DISABLED',
       key: 'CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED',
       scope: 'env',
     });
-    expect(commercialManagementDenial({})).toBeNull();
+    for (const v of ['true', '1', 'on', ' TRUE ']) {
+      expect(commercialManagementEnabled({ CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED: v })).toBe(true);
+      expect(commercialManagementDenial({ CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED: v })).toBeNull();
+    }
+    expect(commercialManagementEnabled({ CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED: 'yes' })).toBe(false);
   });
 });
