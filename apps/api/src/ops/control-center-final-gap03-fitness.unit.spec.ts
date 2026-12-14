@@ -77,7 +77,7 @@ describe('FINAL-GAP-03 architecture fitness (assignment-preserving ABAC call sit
 
   it('empty covering seats yield empty markets (liquidity / partner markets-only paths fail closed)', () => {
     const env = { CONTROL_CENTER_MARKETS: 'EG,SA' };
-    const seat = (o: Partial<RoleAssignment>): RoleAssignment => ({
+    const seat = (o: Partial<RoleAssignment> = {}): RoleAssignment => ({
       role: 'ops_admin',
       productScope: 'marketplace',
       countries: ['EG'],
