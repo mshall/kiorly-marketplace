@@ -116,7 +116,7 @@
     "PUBLIC": 17
   },
   "apiPrefixEntries": 98,
-  "opsPathEntries": 71,
+  "opsPathEntries": 72,
   "routes": [
     {
       "method": "POST",
