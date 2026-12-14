@@ -21,6 +21,7 @@ import {
   shouldDiscloseScheduled,
   type ReportAuthPrincipal,
   type ReportDomain,
+  type ReportFilters,
 } from './control-center-reporting';
 import {
   assertNoClinicalColumns,
@@ -31,6 +32,9 @@ import {
   planRevokeExport,
   renderAggregateCsv,
   sealGeneratedExport,
+  type ExportSensitivity,
+  type ExportStatus,
+  type SecureExportRequest,
 } from './control-center-secure-export';
 import {
   revokeExportArtifact,
@@ -153,7 +157,7 @@ export class ControlCenterReportingService {
         );
         if (!parsed.ok) return [];
         const overview = await this.executive.overview(u, parsed.value);
-        const metrics = (overview as { metrics?: Array<Record<string, unknown>> })?.metrics ?? [];
+        const metrics = ((overview as unknown as { metrics?: Array<Record<string, unknown>> }).metrics) ?? [];
         return metrics.slice(0, 200).map((m) => ({
           key: m.key,
           product: m.product,
@@ -223,7 +227,7 @@ export class ControlCenterReportingService {
     const count = await this.prisma.controlCenterSavedReport.count({ where: { ownerSub: u.sub } });
     if (count >= MAX_SAVED) throw badRequest('SAVED_LIMIT', `At most ${MAX_SAVED} saved views per operator`);
 
-    const id = `kx_srv_${newId()}`;
+    const id = newId('kx_srv');
     const row = await this.prisma.controlCenterSavedReport.create({
       data: {
         id,
@@ -231,13 +235,13 @@ export class ControlCenterReportingService {
         name: parsed.name,
         domain: parsed.domain,
         filters: parsed.filters as object,
-        columns: parsed.columns,
+        columns: [...parsed.columns],
       },
     });
     if (parsed.sharedWithSubs?.length) {
       await this.prisma.controlCenterReportShare.createMany({
         data: parsed.sharedWithSubs.map((sub) => ({
-          id: `kx_rsh_${newId()}`,
+          id: newId('kx_rsh'),
           savedReportId: id,
           sharedWithSub: sub,
           sharedBySub: u.sub,
@@ -291,7 +295,7 @@ export class ControlCenterReportingService {
     });
     if (count >= MAX_SCHEDULES) throw badRequest('SCHEDULE_LIMIT', `At most ${MAX_SCHEDULES} active schedules`);
 
-    const id = `kx_sch_${newId()}`;
+    const id = newId('kx_sch');
     const now = new Date();
     const row = await this.prisma.controlCenterScheduledReport.create({
       data: {
@@ -300,7 +304,7 @@ export class ControlCenterReportingService {
         domain: parsed.domain,
         cron: parsed.cron,
         filters: parsed.filters as object,
-        columns: parsed.columns,
+        columns: [...parsed.columns],
         status: 'ACTIVE',
         generationStatus: 'IDLE',
         nextRunAt: nextRunAt(parsed.cron, now),
@@ -309,7 +313,7 @@ export class ControlCenterReportingService {
     if (parsed.shareWithSubs.length) {
       await this.prisma.controlCenterReportShare.createMany({
         data: parsed.shareWithSubs.map((sub) => ({
-          id: `kx_rsh_${newId()}`,
+          id: newId('kx_rsh'),
           scheduleId: id,
           sharedWithSub: sub,
           sharedBySub: u.sub,
@@ -511,7 +515,7 @@ export class ControlCenterReportingService {
     opts: { scheduleId?: string; skipApproval?: boolean },
   ) {
     const planned = planExportRequest(this.principal(u), body, {});
-    if (!('ok' in planned) || !planned.ok) {
+    if (!('ok' in planned)) {
       throw new ApiError(planned.status ?? 400, planned.code, planned.message);
     }
     const clinical = assertNoClinicalColumns(planned.input.columns);
@@ -530,8 +534,8 @@ export class ControlCenterReportingService {
         sensitivity: row.sensitivity,
         actorSub: row.actorSub,
         filters: row.filters as object,
-        columns: row.columns,
-        markets: row.markets,
+        columns: [...row.columns],
+        markets: [...row.markets],
         resourceScope: row.resourceScope as object,
         scheduleId: opts.scheduleId,
       },
@@ -561,14 +565,7 @@ export class ControlCenterReportingService {
       requireEffectiveAssignment: true,
     });
     if (!auth.ok) this.throwAuth(auth);
-    const planned = planApproveExport(
-      {
-        ...(existing as never),
-        filters: existing.filters as never,
-        resourceScope: existing.resourceScope as never,
-      },
-      u.sub,
-    );
+    const planned = planApproveExport(this.asSecureExport(existing), u.sub);
     if ('code' in planned) throw new ApiError(planned.status ?? 400, planned.code, planned.message);
     await this.prisma.controlCenterExportRequest.update({
       where: { id },
@@ -635,28 +632,19 @@ export class ControlCenterReportingService {
       filters,
       existing.markets,
     );
-    const columns = existing.columns.length ? existing.columns : auth.domain.columns;
+    const columns = existing.columns.length ? [...existing.columns] : [...auth.domain.columns];
     const { csv, rows } = renderAggregateCsv(columns, dataRows);
     const sealed = sealGeneratedExport(
       {
-        id: existing.id,
-        domain: existing.domain as ReportDomain,
+        ...this.asSecureExport(existing),
         status: 'GENERATING',
-        sensitivity: existing.sensitivity as never,
-        actorSub: existing.actorSub,
-        approverSub: existing.approverSub,
-        approvedAt: existing.approvedAt,
-        filters: filters as never,
+        filters,
         columns,
-        markets: existing.markets,
-        resourceScope: existing.resourceScope as never,
         artifactId: null,
         downloadToken: null,
         byteLength: 0,
         rows: 0,
         truncated: false,
-        createdAt: existing.createdAt,
-        updatedAt: existing.updatedAt,
         expiresAt: null,
         revokedAt: null,
         revokedBy: null,
@@ -711,11 +699,7 @@ export class ControlCenterReportingService {
       throw forbidden('FORBIDDEN_ROLE', 'Only the requester or an ops governor may revoke this export');
     }
     const planned = planRevokeExport(
-      {
-        ...(existing as never),
-        filters: existing.filters as never,
-        resourceScope: existing.resourceScope as never,
-      },
+      this.asSecureExport(existing),
       u.sub,
       String(body?.reason ?? ''),
     );
@@ -747,12 +731,7 @@ export class ControlCenterReportingService {
 
     const result = authorizeExportDownload(
       this.principal(u),
-      {
-        ...(existing as never),
-        filters: existing.filters as never,
-        resourceScope: existing.resourceScope as never,
-        downloadToken: null,
-      },
+      this.asSecureExport(existing),
       token,
       { verifyToken: verifyExportDownloadToken },
     );
@@ -770,6 +749,77 @@ export class ControlCenterReportingService {
       expiresAt: result.artifact.expiresAt.toISOString(),
       sizeClass: result.artifact.sizeClass,
       rows: result.artifact.rows,
+    };
+  }
+
+  private asSecureExport(existing: {
+    id: string;
+    domain: string;
+    status: string;
+    sensitivity: string;
+    actorSub: string;
+    approverSub: string | null;
+    approvedAt: Date | null;
+    filters: unknown;
+    columns: string[];
+    markets: string[];
+    resourceScope: unknown;
+    artifactId: string | null;
+    byteLength: number;
+    rows: number;
+    truncated: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    expiresAt: Date | null;
+    revokedAt: Date | null;
+    revokedBy: string | null;
+    revokeReason: string | null;
+    failureCode: string | null;
+    retentionUntil: Date | null;
+  }): SecureExportRequest {
+    const filtersRaw = (existing.filters ?? {}) as Partial<ReportFilters>;
+    const scopeRaw = (existing.resourceScope ?? {}) as {
+      product?: string | null;
+      organizations?: string[];
+      tenants?: string[];
+    };
+    return {
+      id: existing.id,
+      domain: existing.domain as ReportDomain,
+      status: existing.status as ExportStatus,
+      sensitivity: existing.sensitivity as ExportSensitivity,
+      actorSub: existing.actorSub,
+      approverSub: existing.approverSub,
+      approvedAt: existing.approvedAt,
+      filters: {
+        domain: (filtersRaw.domain ?? existing.domain) as ReportDomain,
+        market: filtersRaw.market ?? null,
+        product: filtersRaw.product ?? null,
+        vertical: filtersRaw.vertical ?? null,
+        groupBy: filtersRaw.groupBy,
+        period: filtersRaw.period ?? null,
+        q: filtersRaw.q ?? null,
+      },
+      columns: [...existing.columns],
+      markets: [...existing.markets],
+      resourceScope: {
+        product: scopeRaw.product ?? null,
+        organizations: [...(scopeRaw.organizations ?? [])],
+        tenants: [...(scopeRaw.tenants ?? [])],
+      },
+      artifactId: existing.artifactId,
+      downloadToken: null,
+      byteLength: existing.byteLength,
+      rows: existing.rows,
+      truncated: existing.truncated,
+      createdAt: existing.createdAt,
+      updatedAt: existing.updatedAt,
+      expiresAt: existing.expiresAt,
+      revokedAt: existing.revokedAt,
+      revokedBy: existing.revokedBy,
+      revokeReason: existing.revokeReason,
+      failureCode: existing.failureCode,
+      retentionUntil: existing.retentionUntil,
     };
   }
 
