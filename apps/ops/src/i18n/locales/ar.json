@@ -77,7 +77,8 @@
     "groupIdentity": "الهوية والوصول",
     "ccCustomerSuccess": "نجاح العملاء",
     "ccReporting": "مركز التقارير",
-    "ccProductAdoption": "تحليلات تبني المنتج"
+    "ccProductAdoption": "تحليلات تبني المنتج",
+    "ccComMgmt": "الإدارة التجارية"
   },
   "auth": {
     "signingIn": "جارٍ تسجيل دخولك…",
@@ -2558,6 +2559,40 @@
       "forbidden": "أدوارك لا تسمح بفتح تبني المنتج.",
       "envHint": "الأعلام تبقى مطفأة افتراضياً: CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED و CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED.",
       "nav": "تحليلات تبني المنتج"
+    },
+    "comMgmt": {
+      "title": "الإدارة التجارية",
+      "hint": "مركز مساحة العمل للأعمال لدورة حياة الحزم والأسعار. يعيد استخدام نواة التجارة ومسارات الأسعار والعروض والمحاكي — دون كتالوج منافس.",
+      "panels": "لوحات تجارية",
+      "noCompeting": "الأسعار الموثوقة في PlanPrice لكل منتج. نص المحتوى ليس مبلغاً مالياً.",
+      "reuses": "يعيد استخدام",
+      "disabled": "الإدارة التجارية متوقفة (CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED).",
+      "loadFailed": "تعذر تحميل الإدارة التجارية.",
+      "pendingProposals": "مقترحات أسعار معلّقة",
+      "scheduled": "تغييرات مجدولة",
+      "offersPending": "عروض بانتظار القرار",
+      "publicSync": "يتزامن التسعير العام من كتالوج المنتج.",
+      "dentalResidual": "أسعار باقات طب الأسنان تبقى NO_ACTIVE_PRICE حتى ينشر المؤسس المبالغ. لا تخترع أسعار مصر.",
+      "founderAmount": "مبلغ المؤسس (جنيه، مسودة اختيارية)",
+      "proposeDental": "اقتراح مسودة لطب الأسنان",
+      "draftCreated": "تم اقتراح مسودة سعر طب الأسنان (بانتظار ناشر ثانٍ).",
+      "draftFailed": "تعذر إنشاء المسودة.",
+      "marketplaceDenied": "مقاعد السوق لا يجوز لها تغيير الإدارة التجارية للأعمال.",
+      "openSimulator": "فتح المحاكي التجاري",
+      "openApprovals": "فتح صندوق الموافقات",
+      "openPlans": "فتح الخطط (الحزم والأسعار والعروض)",
+      "openRenewals": "فتح التجديدات / الاشتراكات",
+      "openExecutive": "فتح تحليلات الإدارة",
+      "historyEmpty": "لا يوجد سجل مقترحات بعد.",
+      "col": {
+        "id": "المعرّف",
+        "product": "المنتج",
+        "plan": "الخطة",
+        "market": "السوق",
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "from": "ساري من"
+      }
     }
   },
   "identityProviders": {

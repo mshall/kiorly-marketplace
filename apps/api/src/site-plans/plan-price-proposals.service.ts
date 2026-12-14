@@ -57,6 +57,11 @@ export class PlanPriceProposalService {
       const c = await this.sitePlans.call<ClinicState>('GET', '/plans');
       return this.fromClinic(c);
     }
+    // Dental (COM-15): when the product door is unset, expose empty editions so drafts can be proposed
+    // without inventing amounts. Publish still needs a configured product host.
+    if (product === 'DENTAL' && !this.products.configured('DENTAL')) {
+      return this.fromProduct('DENTAL', { editions: ['LITE', 'PRO', 'CHAIN'], prices: [], organisations: [] });
+    }
     const o = await this.products.overview(product);
     return this.fromProduct(product, o);
   }
@@ -73,7 +78,7 @@ export class PlanPriceProposalService {
     };
   }
 
-  fromProduct(product: ProductKind, o: ProductPlansOverview): Catalogue {
+  fromProduct(product: Exclude<PriceProduct, 'CLINIC'>, o: ProductPlansOverview): Catalogue {
     return {
       product,
       plans: o.editions.map((e) => ({ ref: e, key: e, order: EDITION_ORDER[e] ?? 99 })),
@@ -89,16 +94,17 @@ export class PlanPriceProposalService {
   // ───────────── overview extras for the console ─────────────
 
   async extras(u: AuthUser, clinic: { available: boolean; markets?: unknown[]; plans?: unknown[] }) {
-    const mine = (kind: ProductKind) => this.products.configured()
+    const mine = (kind: ProductKind) => this.products.configured(kind)
       ? this.products.overview(kind).then((o) => ({ available: true as const, configured: true as const, ...o })).catch((e) => ({ available: false as const, configured: true as const, code: e instanceof ApiError ? e.code : 'ERROR', editions: [] as string[], prices: [] as unknown[], organisations: [] as unknown[] }))
-      : Promise.resolve({ available: false as const, configured: false as const, code: 'PRODUCT_PRICES_NOT_CONFIGURED', editions: [] as string[], prices: [] as unknown[], organisations: [] as unknown[] });
-    const [pharmacy, lab, proposals] = await Promise.all([mine('PHARMACY'), mine('LAB'), this.list(u, {})]);
+      : Promise.resolve({ available: false as const, configured: false as const, code: kind === 'DENTAL' ? 'NO_ACTIVE_PRICE' : 'PRODUCT_PRICES_NOT_CONFIGURED', editions: kind === 'DENTAL' ? ['LITE', 'PRO', 'CHAIN'] : [] as string[], prices: [] as unknown[], organisations: [] as unknown[] });
+    const [pharmacy, lab, dental, proposals] = await Promise.all([mine('PHARMACY'), mine('LAB'), mine('DENTAL'), this.list(u, {})]);
     const rows: PriceRow[] = [];
     if (clinic.available) rows.push(...this.fromClinic({ markets: (clinic.markets ?? []) as ClinicState['markets'], plans: (clinic.plans ?? []) as ClinicPlan[] }).rows);
     if (pharmacy.available) rows.push(...this.fromProduct('PHARMACY', pharmacy as unknown as ProductPlansOverview).rows);
     if (lab.available) rows.push(...this.fromProduct('LAB', lab as unknown as ProductPlansOverview).rows);
+    if (dental.available) rows.push(...this.fromProduct('DENTAL', dental as unknown as ProductPlansOverview).rows);
     return {
-      pharmacy, lab, proposals,
+      pharmacy, lab, dental, proposals,
       capabilities: { canPropose: isOps(u), canApprove: canPublish(u), you: u.sub },
       catalogueWarnings: catalogueWarnings(rows),
     };
@@ -130,7 +136,13 @@ export class PlanPriceProposalService {
       const cur = cat.rows.find((x) => x.planKey === plan.key && x.market === input.marketCode && x.interval === input.interval && x.unit === input.unit && !x.cohortKey && x.validFrom <= at && (!x.validTo || x.validTo > at));
       return { priceVersion: r.priceVersion, supersedes: r.supersedes, validFrom: at.toISOString(), affected: r.impact?.tenantsAffected ?? 0, mrrDelta: r.impact?.mrrDelta ?? null, from: cur ? { amount: cur.amount, currency: cur.currency, priceVersion: 0 } : null };
     }
-    const r = await this.products.price<{ priceVersion: number; supersedes: boolean; validFrom: string; impact: { organisationsAffected: number; from: { amount: string; currency: string; priceVersion: number } | null } }>(input.product, {
+    // Dental without a configured host: local draft preview only (NO_ACTIVE_PRICE residual; no invented impact).
+    if (input.product === 'DENTAL' && !this.products.configured('DENTAL')) {
+      const at = from ?? new Date();
+      const cur = cat.rows.find((x) => x.planKey === plan.key && x.market === input.marketCode && x.interval === input.interval && x.unit === input.unit && !x.cohortKey && x.validFrom <= at && (!x.validTo || x.validTo > at));
+      return { priceVersion: (cur ? 1 : 0) + 1, supersedes: !!cur, validFrom: at.toISOString(), affected: 0, mrrDelta: null, from: cur ? { amount: cur.amount, currency: cur.currency, priceVersion: 0 } : null };
+    }
+    const r = await this.products.price<{ priceVersion: number; supersedes: boolean; validFrom: string; impact: { organisationsAffected: number; from: { amount: string; currency: string; priceVersion: number } | null } }>(input.product as ProductKind, {
       edition: plan.key, marketCode: input.marketCode, interval: input.interval, currency: input.currency, amount: input.amount, ...(from ? { validFrom: from.toISOString() } : {}), preview: true, actor: actorOf(u),
     });
     return { priceVersion: r.priceVersion, supersedes: r.supersedes, validFrom: r.validFrom, affected: r.impact.organisationsAffected, mrrDelta: null, from: r.impact.from };
@@ -268,7 +280,7 @@ export class PlanPriceProposalService {
     if (!isOps(u)) throw forbidden('FORBIDDEN', 'Not allowed');
     const where: Record<string, unknown> = {};
     if (q.status && STATUSES.includes(q.status.toUpperCase())) where.status = q.status.toUpperCase();
-    if (q.product && ['CLINIC', 'PHARMACY', 'LAB'].includes(q.product.toUpperCase())) where.product = q.product.toUpperCase();
+    if (q.product && ['CLINIC', 'PHARMACY', 'LAB', 'DENTAL'].includes(q.product.toUpperCase())) where.product = q.product.toUpperCase();
     const rows = await this.prisma.kiorlyPlanPriceProposal.findMany({ where, orderBy: { proposedAt: 'desc' }, take: 200 });
     return rows.map((r) => this.view(r));
   }

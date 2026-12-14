@@ -88,7 +88,7 @@ export class BillingReadService {
     };
   }
 
-  private async loadOverview(kind: ProductKind): Promise<{
+  private async loadOverview(kind: Extract<ProductKind, 'PHARMACY' | 'LAB'>): Promise<{
     prices: OverviewPriceFact[];
     organisations: OverviewOrgCount[];
   } | null> {

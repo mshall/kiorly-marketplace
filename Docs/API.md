@@ -1019,6 +1019,11 @@
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
 | GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF when CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=false. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/overview` | COM-01 Overview: packages, pending proposals, offers, Dental NO_ACTIVE_PRICE residual, deep-links to existing commercial surfaces. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=). |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue` | ENT-08: governed action catalogue (maker-checker for enterprise ops mutations) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
 | POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |

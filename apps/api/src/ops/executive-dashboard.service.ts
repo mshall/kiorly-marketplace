@@ -744,8 +744,9 @@ export class ExecutiveDashboardService {
   }
 
   private async loadProductSlices(): Promise<ProductPlansSlice[]> {
-    const one = async (kind: ProductKind): Promise<ProductPlansSlice> => {
-      if (!this.products.configured()) {
+    // Executive contracted-MRR projection stays Pharmacy+Lab only (FIN-01). Dental is COM-15 NO_ACTIVE_PRICE until founder publish.
+    const one = async (kind: 'PHARMACY' | 'LAB'): Promise<ProductPlansSlice> => {
+      if (!this.products.configured(kind)) {
         return { product: kind, available: false, reason: 'PRODUCT_PRICES_NOT_CONFIGURED', prices: [], organisations: [] };
       }
       try {

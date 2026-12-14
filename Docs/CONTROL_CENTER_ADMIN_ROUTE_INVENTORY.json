@@ -106,7 +106,7 @@
       "facilities": 5,
       "search": 1,
       "approvals": 1,
-      "shell": 102,
+      "shell": 103,
       "cs": 17,
       "jit": 8,
       "patient_admin": 1,
@@ -118,17 +118,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 909
+    "operationCount": 910
   },
   "counts": {
-    "GLOBAL": 295,
+    "GLOBAL": 296,
     "MARKETPLACE": 248,
     "BUSINESS": 204,
     "SHARED": 74,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 101,
-  "opsPathEntries": 74,
+  "apiPrefixEntries": 102,
+  "opsPathEntries": 75,
   "routes": [
     {
       "method": "POST",
@@ -11110,6 +11110,29 @@
         "internal back office"
       ],
       "summary": "FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "IDENTITY",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/recovery",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/recovery",
+      "operationId": "IdpProviderOpsController_recovery",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "FINAL-GAP-07 / IDP-10 / IDP-L: Passport administrative recovery config (lockout prevention; no secrets; Cognito default / cutover OFF)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -36370,6 +36393,38 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/provider-management",
       "operationId": "IdpProviderOpsController_providerManagement"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "IdpProviderOpsController",
+      "handler": "recovery",
+      "method": "GET",
+      "route": "admin/internal/control-center/identity-providers/recovery",
+      "resource": "identity-providers/recovery",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/identity-providers/recovery",
+      "operationId": "IdpProviderOpsController_recovery"
     },
     {
       "repository": "mshall/kiorly-marketplace",
