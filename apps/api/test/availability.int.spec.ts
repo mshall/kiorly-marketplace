@@ -134,11 +134,13 @@ describe('availability decision (T01)', () => {
     await c.http().post('/api/v1/launch-interest').send({ ...body, service: 'knee pain' }).expect(400);
     const a = (await c.http().post('/api/v1/launch-interest').send(body).expect(201)).body;
     const b = (await c.http().post('/api/v1/launch-interest').send({ ...body, contact: '+20 101 234 5678' }).expect(201)).body;
-    expect(b.withdrawToken).toBe(a.withdrawToken); // the same person, the same sign-up
+    expect(b.withdrawToken).not.toBe(a.withdrawToken); // a repeat never receives the stored token
     const row = await c.prisma.launchInterest.findFirstOrThrow({});
     expect(row.contactEnc).not.toContain('1012345678');
     expect(await c.prisma.launchInterest.count()).toBe(1);
     expect((await c.http().get('/api/v1/admin/availability/EG/interest').set(admin).expect(200)).body).toEqual([{ service: 'lab', district: null, kind: 'LAUNCH', waiting: 1 }]);
+    await c.http().post('/api/v1/launch-interest/withdraw').send({ token: b.withdrawToken }).expect(200); // the decoy withdraws nothing
+    expect((await c.http().get('/api/v1/admin/availability/EG/interest').set(admin).expect(200)).body).toHaveLength(1);
     await c.http().post('/api/v1/launch-interest/withdraw').send({ token: a.withdrawToken }).expect(200);
     expect((await c.http().post('/api/v1/launch-interest/withdraw').send({ token: a.withdrawToken }).expect(200)).body).toEqual({ status: 'ALREADY_WITHDRAWN' });
     expect((await c.http().get('/api/v1/admin/availability/EG/interest').set(admin).expect(200)).body).toEqual([]);

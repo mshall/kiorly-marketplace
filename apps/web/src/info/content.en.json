@@ -520,23 +520,23 @@
   },
   "support": {
    "title": "Support",
-   "lead": "How to reach the Kiorly team.",
+   "lead": "How to reach the Kiorly team, even when you cannot sign in.",
    "points": [
     {
      "t": "From your account",
-     "b": "Sign in and open a help case so we can see the booking or order concerned."
+     "b": "Sign in and open a help case so we can see the booking or order you mean."
+    },
+    {
+     "t": "Without an account",
+     "b": "If you cannot sign in, leave your number or e-mail in the form below and keep the reference number."
     },
     {
      "t": "In an emergency",
      "b": "In an emergency call 123. Do not wait for a reply from Kiorly."
-    },
-    {
-     "t": "Support hours",
-     "b": "Support hours and response times are not announced yet, so we state no figure."
     }
    ],
    "steps": [],
-   "note": "A written support policy is not published yet."
+   "note": "Support hours and response times appear here once approved. The written support policy is not published yet."
   },
   "complaints": {
    "title": "Complaints",
@@ -600,23 +600,43 @@
   },
   "status": {
    "title": "Service status",
-   "lead": "What you can know about availability.",
+   "lead": "The state of each component as we actually measured it, and when we last did.",
    "points": [
     {
-     "t": "No public status page yet",
-     "b": "We show no availability figure we have not measured."
+     "t": "Real measurements",
+     "b": "The state comes from periodic checks and is never typed in by hand."
     },
     {
-     "t": "If you cannot book or sign in",
-     "b": "Open a help case and we will look into it."
+     "t": "Unknown",
+     "b": "A component not measured recently shows as unknown; we do not assume it works."
     },
     {
-     "t": "Availability by area",
-     "b": "Booking availability differs from one area to another."
+     "t": "A closed market is not an outage",
+     "b": "Booking not being open in a region is a launch decision, shown apart from component health."
     }
    ],
    "steps": [],
-   "note": "A public status page is not published yet."
+   "note": "What we have not measured reads unknown. A percentage appears only from enough checks within the last day."
+  },
+  "trust": {
+   "title": "Trust Center",
+   "lead": "Where to find everything about trust in Kiorly: verification, who sees your data, service resilience, support and incidents.",
+   "points": [
+    {
+     "t": "Links only",
+     "b": "Each item leads to the page that explains it and says whether it is published or awaiting approval."
+    },
+    {
+     "t": "No claims",
+     "b": "We name no certificate, licence or approval that has not happened."
+    },
+    {
+     "t": "Support is always there",
+     "b": "If you need help with any item, open the support page."
+    }
+   ],
+   "steps": [],
+   "note": "We state no certificate or approval that does not exist. Anything not yet approved says so."
   }
  },
  "extras": {

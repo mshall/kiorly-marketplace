@@ -1,4 +1,5 @@
 export { PublicSiteModule } from './public-site.module';
+export { siteCfg } from './site.config';
 export { PublicSiteCache } from './cache-tags';
 export { registerGuard } from './thin-page-guard';
 export type { GuardFn, GuardInput, GuardResult, GuardParams } from './thin-page-guard';

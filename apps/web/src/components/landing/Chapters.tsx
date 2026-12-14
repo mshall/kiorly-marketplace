@@ -195,7 +195,7 @@ export function Ecosystem() {
       <div className="kx-lp-glass mx-auto max-w-2xl space-y-2 p-6" aria-live="polite" data-testid="eco-detail">
         <h3 className="text-lg font-semibold">{t(`lp.eco.nodes.${selected}.name`)}</h3>
         <p className="leading-relaxed text-muted-foreground">{t(`lp.eco.nodes.${selected}.body`)}</p>
-        <Link to={selected === "clinics" ? "/search" : "/services"} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">
+        <Link to={selected === "clinics" ? "/search" : "/discover"} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">
           {t("lp.eco.open")}
         </Link>
         <p className="text-sm text-muted-foreground">

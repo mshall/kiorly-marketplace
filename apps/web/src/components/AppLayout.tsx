@@ -122,7 +122,7 @@ export function AppLayout() {
             </nav>
             <nav aria-label={t("lp.footer.legal")} className="flex flex-col items-start">
               <Link to="/preferences" className="inline-flex min-h-11 items-center hover:underline" data-testid="footer-preferences">{t("consent.banner.preferences")}</Link>
-              {(["privacy", "terms", "support", "complaints", "refunds", "data-access", "status"] as const).map((s) => (
+              {(["trust", "privacy", "terms", "support", "complaints", "refunds", "data-access", "status"] as const).map((s) => (
                 <Link key={s} to={`/${s}`} className="inline-flex min-h-11 items-center hover:underline" data-testid={`footer-${s}`}>{t(`lp.footer.pages.${s}`)}</Link>
               ))}
             </nav>

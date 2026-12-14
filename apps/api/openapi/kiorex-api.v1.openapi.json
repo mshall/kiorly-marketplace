@@ -22237,6 +22237,57 @@
         ]
       }
     },
+    "/api/v1/admin/continuity/handoffs/tracking": {
+      "get": {
+        "operationId": "ContinuityOpsController_tracking",
+        "parameters": [
+          {
+            "name": "health",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/continuity/completion": {
       "get": {
         "operationId": "ContinuityOpsController_completion",
@@ -22312,6 +22363,173 @@
         },
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/api/v1/partner/continuity/shares": {
+      "get": {
+        "operationId": "ContinuityPartnerController_shares",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "description": "Partner client key (Clinic: the Clinic key; Pharmacy, Lab, Radiology, Dental: the registered client key)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "description": "Unix milliseconds, within 5 minutes of the server clock",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "description": "One-time value; a replay is 401",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "description": "Kiorly request HMAC over method, path (query excluded) and body hash",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "description": "Clinic: the tenant id (required). Others: optional centre reference",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
+          },
+          "403": {
+            "description": "PARTNER_ORG_MISMATCH: another organisation was named"
+          },
+          "429": {
+            "description": "PARTNER_RATE_LIMITED, with Retry-After"
+          }
+        },
+        "summary": "Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/continuity/shares/{id}": {
+      "get": {
+        "operationId": "ContinuityPartnerController_view",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "description": "Partner client key (Clinic: the Clinic key; Pharmacy, Lab, Radiology, Dental: the registered client key)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "description": "Unix milliseconds, within 5 minutes of the server clock",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "description": "One-time value; a replay is 401",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "description": "Kiorly request HMAC over method, path (query excluded) and body hash",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "description": "Clinic: the tenant id (required). Others: optional centre reference",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
+          },
+          "403": {
+            "description": "PARTNER_ORG_MISMATCH: another organisation was named"
+          },
+          "429": {
+            "description": "PARTNER_RATE_LIMITED, with Retry-After"
+          }
+        },
+        "summary": "The records named in one share, at their latest version, while it is active. Revoked, expired or another organisation's share is 404 SHARE_NOT_FOUND; every read is in the patient's access history",
+        "tags": [
+          "partner"
         ]
       }
     },
@@ -22548,6 +22766,382 @@
         "summary": "DEV: send sample booking-confirmation / reminder / waitlist-offer / deposit-refund messages through the WhatsApp, SMS and email mocks",
         "tags": [
           "dev"
+        ]
+      }
+    },
+    "/api/v1/me/passport/tokens": {
+      "post": {
+        "operationId": "PassportController_issue",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportIssueBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issue a kxhp1 token (120 s, single use) for yourself or, as guardian, a dependant",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/tokens/revoke-all": {
+      "post": {
+        "operationId": "PassportController_revokeAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lost device: revoke every outstanding token and deny pending approvals",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/tokens/{jti}/revoke": {
+      "post": {
+        "operationId": "PassportController_revoke",
+        "parameters": [
+          {
+            "name": "jti",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke one outstanding token",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/shares": {
+      "get": {
+        "operationId": "PassportController_shares",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sharing history: grants (who may read which fields) and events (ids and codes only)",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/shares/{id}/revoke": {
+      "post": {
+        "operationId": "PassportController_revokeShare",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke a grant: the provider's next scan asks for approval again",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/pending-approvals": {
+      "get": {
+        "operationId": "PassportController_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Providers waiting for your decision after scanning an IDENTITY_SHARE QR",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/me/passport/approvals/{id}": {
+      "post": {
+        "operationId": "PassportController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportDecideBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve (optionally a subset of the fields) or deny a pending request",
+        "tags": [
+          "passport"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/redeem": {
+      "post": {
+        "operationId": "PassportPartnerController_redeem",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "description": "Partner client key (Clinic: the Clinic key; Pharmacy and Lab: the registered client key)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "description": "Unix milliseconds, within 5 minutes of the server clock",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "description": "One-time value; a replay is 401",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "description": "Kiorly request HMAC over method, path and body hash (same scheme as the settlement statement route)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "description": "Clinic: the tenant id (required). Pharmacy and Lab: optional, must equal the registration",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportRedeemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
+          },
+          "429": {
+            "description": "PARTNER_RATE_LIMITED or PASSPORT_RATE_LIMITED, with Retry-After"
+          }
+        },
+        "summary": "Redeem a scanned kxhp1 token: 200 with ONLY the granted demographics, or 202 PENDING_PATIENT_APPROVAL when this provider has no grant yet",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/approvals/{id}": {
+      "get": {
+        "operationId": "PassportPartnerController_poll",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "description": "Partner client key (Clinic: the Clinic key; Pharmacy and Lab: the registered client key)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "description": "Unix milliseconds, within 5 minutes of the server clock",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "description": "One-time value; a replay is 401",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "description": "Kiorly request HMAC over method, path and body hash (same scheme as the settlement statement route)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "description": "Clinic: the tenant id (required). Pharmacy and Lab: optional, must equal the registration",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
+          },
+          "429": {
+            "description": "PARTNER_RATE_LIMITED or PASSPORT_RATE_LIMITED, with Retry-After"
+          }
+        },
+        "summary": "Poll a pending request: 202 while waiting; 200 GRANTED with the data once (after approval), DENIED, EXPIRED or REVOKED",
+        "tags": [
+          "partner"
         ]
       }
     },
@@ -28062,382 +28656,6 @@
         "summary": "PARTNER (signed): the activation decision (risk, unmet requirements, gates with reason codes)",
         "tags": [
           "provider-applications-partner"
-        ]
-      }
-    },
-    "/api/v1/me/passport/tokens": {
-      "post": {
-        "operationId": "PassportController_issue",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PassportIssueBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Issue a kxhp1 token (120 s, single use) for yourself or, as guardian, a dependant",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/tokens/revoke-all": {
-      "post": {
-        "operationId": "PassportController_revokeAll",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Lost device: revoke every outstanding token and deny pending approvals",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/tokens/{jti}/revoke": {
-      "post": {
-        "operationId": "PassportController_revoke",
-        "parameters": [
-          {
-            "name": "jti",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Revoke one outstanding token",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/shares": {
-      "get": {
-        "operationId": "PassportController_shares",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Sharing history: grants (who may read which fields) and events (ids and codes only)",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/shares/{id}/revoke": {
-      "post": {
-        "operationId": "PassportController_revokeShare",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Revoke a grant: the provider's next scan asks for approval again",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/pending-approvals": {
-      "get": {
-        "operationId": "PassportController_pending",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Providers waiting for your decision after scanning an IDENTITY_SHARE QR",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/me/passport/approvals/{id}": {
-      "post": {
-        "operationId": "PassportController_decide",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PassportDecideBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Approve (optionally a subset of the fields) or deny a pending request",
-        "tags": [
-          "passport"
-        ]
-      }
-    },
-    "/api/v1/partner/passport/redeem": {
-      "post": {
-        "operationId": "PassportPartnerController_redeem",
-        "parameters": [
-          {
-            "name": "X-Kiorly-Client-Key",
-            "in": "header",
-            "description": "Partner client key (Clinic: the Clinic key; Pharmacy and Lab: the registered client key)",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Timestamp",
-            "in": "header",
-            "description": "Unix milliseconds, within 5 minutes of the server clock",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Nonce",
-            "in": "header",
-            "description": "One-time value; a replay is 401",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Signature",
-            "in": "header",
-            "description": "Kiorly request HMAC over method, path and body hash (same scheme as the settlement statement route)",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Org-Ref",
-            "in": "header",
-            "description": "Clinic: the tenant id (required). Pharmacy and Lab: optional, must equal the registration",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PassportRedeemBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
-          },
-          "429": {
-            "description": "PARTNER_RATE_LIMITED or PASSPORT_RATE_LIMITED, with Retry-After"
-          }
-        },
-        "summary": "Redeem a scanned kxhp1 token: 200 with ONLY the granted demographics, or 202 PENDING_PATIENT_APPROVAL when this provider has no grant yet",
-        "tags": [
-          "partner"
-        ]
-      }
-    },
-    "/api/v1/partner/passport/approvals/{id}": {
-      "get": {
-        "operationId": "PassportPartnerController_poll",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Client-Key",
-            "in": "header",
-            "description": "Partner client key (Clinic: the Clinic key; Pharmacy and Lab: the registered client key)",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Timestamp",
-            "in": "header",
-            "description": "Unix milliseconds, within 5 minutes of the server clock",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Nonce",
-            "in": "header",
-            "description": "One-time value; a replay is 401",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Signature",
-            "in": "header",
-            "description": "Kiorly request HMAC over method, path and body hash (same scheme as the settlement statement route)",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Kiorly-Org-Ref",
-            "in": "header",
-            "description": "Clinic: the tenant id (required). Pharmacy and Lab: optional, must equal the registration",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
-          },
-          "429": {
-            "description": "PARTNER_RATE_LIMITED or PASSPORT_RATE_LIMITED, with Retry-After"
-          }
-        },
-        "summary": "Poll a pending request: 202 while waiting; 200 GRANTED with the data once (after approval), DENIED, EXPIRED or REVOKED",
-        "tags": [
-          "partner"
         ]
       }
     },
@@ -39539,6 +39757,297 @@
         "summary": "OP: back to DRAFT after a rejection or cancellation (the same single row)",
         "tags": [
           "ops-leads"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers": {
+      "get": {
+        "operationId": "OffersAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "All offers with their history",
+        "tags": [
+          "ops"
+        ]
+      },
+      "post": {
+        "operationId": "OffersAdminController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a draft offer. Nothing is published",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/preview": {
+      "post": {
+        "operationId": "OffersAdminController_previewBody",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview an offer body against the live catalogue: per plan and period, before and after. Writes nothing",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/preview": {
+      "get": {
+        "operationId": "OffersAdminController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview a stored offer against the live catalogue",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}": {
+      "patch": {
+        "operationId": "OffersAdminController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit a draft",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/submit": {
+      "post": {
+        "operationId": "OffersAdminController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit a draft for approval",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/withdraw": {
+      "post": {
+        "operationId": "OffersAdminController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw a draft or a pending offer",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/approve": {
+      "post": {
+        "operationId": "OffersAdminController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "A publisher other than the proposer approves and publishes (future start, no overlap)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/reject": {
+      "post": {
+        "operationId": "OffersAdminController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "A publisher other than the proposer rejects",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/kiorly-offers/{id}/rollback": {
+      "post": {
+        "operationId": "OffersAdminController_rollback",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take a published offer out now, with a reason. Prices and existing subscriptions are untouched",
+        "tags": [
+          "ops"
         ]
       }
     },
@@ -58176,9 +58685,41 @@
         ]
       }
     },
-    "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue": {
+    "/api/v1/admin/availability/{market}/demand": {
       "get": {
-        "operationId": "EnterpriseOpsController_governedCatalogue",
+        "operationId": "InterestPreferencesController_demand",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld",
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/api/v1/admin/status/events": {
+      "get": {
+        "operationId": "StatusAdminController_events",
         "parameters": [],
         "responses": {
           "200": {
@@ -58186,14 +58727,477 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
-                  }
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "post": {
+        "operationId": "StatusAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/status/events/{id}": {
+      "patch": {
+        "operationId": "StatusAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/guest-tickets": {
+      "get": {
+        "operationId": "SupportAdminController_queue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/guest-tickets/{id}": {
+      "get": {
+        "operationId": "SupportAdminController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "patch": {
+        "operationId": "SupportAdminController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/policy/{market}": {
+      "get": {
+        "operationId": "SupportAdminController_policy",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      },
+      "put": {
+        "operationId": "SupportAdminController_setPolicy",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Draft the support hours and response expectations; they stay unpublished until a different super administrator approves",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/support/policy/{market}/approve": {
+      "post": {
+        "operationId": "SupportAdminController_approve",
+        "parameters": [
+          {
+            "name": "market",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/launch-interest/preferences": {
+      "post": {
+        "operationId": "InterestPreferencesController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterestPrefsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent",
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/api/v1/status/components": {
+      "get": {
+        "operationId": "StatusPublicController_components",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately.",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/status/probes": {
+      "post": {
+        "operationId": "StatusPublicController_probe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured)",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/guest-tickets": {
+      "post": {
+        "operationId": "StatusPublicController_open",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestTicketBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/guest-tickets/lookup": {
+      "post": {
+        "operationId": "StatusPublicController_lookup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestLookupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where is my request: reference plus the contact it was opened with",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/support/policy": {
+      "get": {
+        "operationId": "StatusPublicController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approved support hours and response expectations; null until approved",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles": {
+      "get": {
+        "operationId": "EnterpriseOpsController_customRoles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
           }
         },
         "security": [
@@ -58201,7 +59205,165 @@
             "bearer": []
           }
         ],
-        "summary": "ENT-08: governed action catalogue (maker-checker for enterprise ops mutations)",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "EnterpriseOpsController_createCustomRole",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit": {
+      "post": {
+        "operationId": "EnterpriseOpsController_submitCustomRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/access/delegations": {
+      "post": {
+        "operationId": "EnterpriseOpsController_createDelegation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/business/overview": {
+      "get": {
+        "operationId": "EnterpriseOpsController_businessOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/items": {
+      "post": {
+        "operationId": "EnterpriseOpsController_complianceCreate",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/overview": {
+      "get": {
+        "operationId": "EnterpriseOpsController_complianceOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/sync-signals": {
+      "post": {
+        "operationId": "EnterpriseOpsController_complianceSync",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/config": {
+      "get": {
+        "operationId": "EnterpriseOpsController_configGovernance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "internal back office"
         ]
@@ -58266,6 +59428,37 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue": {
+      "get": {
+        "operationId": "EnterpriseOpsController_governedCatalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ENT-08: governed action catalogue (maker-checker for enterprise ops mutations)",
         "tags": [
           "internal back office"
         ]
@@ -58379,6 +59572,42 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry": {
+      "post": {
+        "operationId": "EnterpriseOpsController_governedRetry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw": {
       "post": {
         "operationId": "EnterpriseOpsController_governedWithdraw",
@@ -58415,14 +59644,124 @@
         ]
       }
     },
-    "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry": {
+    "/api/v1/admin/internal/control-center/enterprise-ops/incidents": {
+      "get": {
+        "operationId": "EnterpriseOpsController_incidents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      },
       "post": {
-        "operationId": "EnterpriseOpsController_governedRetry",
+        "operationId": "EnterpriseOpsController_createIncident",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/incidents/{id}/notes": {
+      "post": {
+        "operationId": "EnterpriseOpsController_incidentNote",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/marketing/overview": {
+      "get": {
+        "operationId": "EnterpriseOpsController_marketingOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview": {
+      "get": {
+        "operationId": "EnterpriseOpsController_marketplaceOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/patient-accounts/lookup": {
+      "get": {
+        "operationId": "EnterpriseOpsController_patientLookup",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": false,
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -58439,6 +59778,26 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "CLOSE-029 OPS-05 masked patient account lookup (no clinical 360)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/platform-health": {
+      "get": {
+        "operationId": "EnterpriseOpsController_platformHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
           }
         },
         "security": [
@@ -58523,43 +59882,6 @@
         ]
       }
     },
-    "/api/v1/admin/internal/control-center/enterprise-ops/patient-accounts/lookup": {
-      "get": {
-        "operationId": "EnterpriseOpsController_patientLookup",
-        "parameters": [
-          {
-            "name": "ref",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "CLOSE-029 OPS-05 masked patient account lookup (no clinical 360)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
     "/api/v1/admin/internal/control-center/enterprise-ops/support/queues": {
       "get": {
         "operationId": "EnterpriseOpsController_supportQueues",
@@ -58583,61 +59905,6 @@
           }
         ],
         "summary": "CLOSE-030 OPS-06 domain queue board with SLA summary",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/unified": {
-      "get": {
-        "operationId": "EnterpriseOpsController_unifiedOps",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/route": {
-      "post": {
-        "operationId": "EnterpriseOpsController_routeTicket",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
           "internal back office"
         ]
@@ -58674,6 +59941,34 @@
     "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response": {
       "post": {
         "operationId": "EnterpriseOpsController_firstResponse",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/route": {
+      "post": {
+        "operationId": "EnterpriseOpsController_routeTicket",
         "parameters": [
           {
             "name": "id",
@@ -58755,9 +60050,9 @@
         ]
       }
     },
-    "/api/v1/admin/internal/control-center/enterprise-ops/marketing/overview": {
+    "/api/v1/admin/internal/control-center/enterprise-ops/unified": {
       "get": {
-        "operationId": "EnterpriseOpsController_marketingOverview",
+        "operationId": "EnterpriseOpsController_unifiedOps",
         "parameters": [],
         "responses": {
           "200": {
@@ -58770,286 +60065,6 @@
                 }
               }
             }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/overview": {
-      "get": {
-        "operationId": "EnterpriseOpsController_complianceOverview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/items": {
-      "post": {
-        "operationId": "EnterpriseOpsController_complianceCreate",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/compliance/sync-signals": {
-      "post": {
-        "operationId": "EnterpriseOpsController_complianceSync",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/platform-health": {
-      "get": {
-        "operationId": "EnterpriseOpsController_platformHealth",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/incidents": {
-      "get": {
-        "operationId": "EnterpriseOpsController_incidents",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "post": {
-        "operationId": "EnterpriseOpsController_createIncident",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/incidents/{id}/notes": {
-      "post": {
-        "operationId": "EnterpriseOpsController_incidentNote",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles": {
-      "get": {
-        "operationId": "EnterpriseOpsController_customRoles",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "post": {
-        "operationId": "EnterpriseOpsController_createCustomRole",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit": {
-      "post": {
-        "operationId": "EnterpriseOpsController_submitCustomRole",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/access/delegations": {
-      "post": {
-        "operationId": "EnterpriseOpsController_createDelegation",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/config": {
-      "get": {
-        "operationId": "EnterpriseOpsController_configGovernance",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview": {
-      "get": {
-        "operationId": "EnterpriseOpsController_marketplaceOverview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/enterprise-ops/business/overview": {
-      "get": {
-        "operationId": "EnterpriseOpsController_businessOverview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
           }
         },
         "security": [
@@ -69966,6 +70981,97 @@
           "templates"
         ]
       },
+      "PassportIssueBody": {
+        "type": "object",
+        "properties": {
+          "dependantId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "IDENTITY_SHARE",
+              "CHECK_IN"
+            ]
+          },
+          "providerScope": {
+            "type": "string",
+            "pattern": "^(ANY_ON_SCAN|[A-Za-z0-9_-]{3,64})$"
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "PassportDecideBody": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "deny"
+            ]
+          },
+          "fields": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresInDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3650
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "PassportRedeemBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "providerProduct": {
+            "type": "string",
+            "enum": [
+              "CLINIC",
+              "PHARMACY",
+              "LAB",
+              "RADIOLOGY",
+              "DENTAL"
+            ]
+          },
+          "requestedFields": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "IDENTITY_SHARE",
+              "CHECK_IN"
+            ]
+          },
+          "providerName": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "token",
+          "providerProduct"
+        ]
+      },
       "AddressDto": {
         "type": "object",
         "properties": {
@@ -72969,97 +74075,6 @@
         },
         "required": [
           "evidenceRef"
-        ]
-      },
-      "PassportIssueBody": {
-        "type": "object",
-        "properties": {
-          "dependantId": {
-            "type": "string",
-            "maxLength": 64
-          },
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "IDENTITY_SHARE",
-              "CHECK_IN"
-            ]
-          },
-          "providerScope": {
-            "type": "string",
-            "pattern": "^(ANY_ON_SCAN|[A-Za-z0-9_-]{3,64})$"
-          }
-        },
-        "required": [
-          "purpose"
-        ]
-      },
-      "PassportDecideBody": {
-        "type": "object",
-        "properties": {
-          "decision": {
-            "type": "string",
-            "enum": [
-              "approve",
-              "deny"
-            ]
-          },
-          "fields": {
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "expiresInDays": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 3650
-          }
-        },
-        "required": [
-          "decision"
-        ]
-      },
-      "PassportRedeemBody": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "maxLength": 4096
-          },
-          "providerProduct": {
-            "type": "string",
-            "enum": [
-              "CLINIC",
-              "PHARMACY",
-              "LAB",
-              "RADIOLOGY",
-              "DENTAL"
-            ]
-          },
-          "requestedFields": {
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "IDENTITY_SHARE",
-              "CHECK_IN"
-            ]
-          },
-          "providerName": {
-            "type": "string",
-            "maxLength": 80
-          }
-        },
-        "required": [
-          "token",
-          "providerProduct"
         ]
       },
       "ReliabilityDisputeBody": {
@@ -82550,7 +83565,325 @@
           "orgRef",
           "active"
         ]
+      },
+      "InterestPrefsBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "sharqia",
+              "dakahlia",
+              "beheira",
+              "gharbia",
+              "monufia",
+              "kafr-el-sheikh",
+              "damietta",
+              "port-said",
+              "ismailia",
+              "suez",
+              "north-sinai",
+              "south-sinai",
+              "fayoum",
+              "beni-suef",
+              "minya",
+              "assiut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red-sea",
+              "new-valley",
+              "matrouh"
+            ]
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "any",
+              "doctors",
+              "physiotherapy",
+              "home_nursing",
+              "dental",
+              "lab",
+              "imaging",
+              "pharmacy"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "EMAIL"
+            ]
+          },
+          "altContact": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ProbeBody": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DEGRADED",
+              "DOWN"
+            ]
+          },
+          "latencyMs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "measuredAt": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "component",
+          "state"
+        ]
+      },
+      "GuestTicketBody": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "LOCKED_OUT",
+              "COMPLAINT",
+              "REFUND",
+              "OTHER"
+            ]
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "contact",
+          "consent"
+        ]
+      },
+      "GuestLookupBody": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "ref",
+          "contact"
+        ]
+      },
+      "EventBody": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INCIDENT",
+              "MAINTENANCE"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "DEGRADED",
+              "OUTAGE",
+              "MAINTENANCE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVESTIGATING",
+              "IDENTIFIED",
+              "MONITORING",
+              "RESOLVED",
+              "SCHEDULED"
+            ]
+          },
+          "titleAr": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "bodyAr": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bodyEn": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "startsAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "endsAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "component",
+          "kind",
+          "impact",
+          "titleAr",
+          "titleEn"
+        ]
+      },
+      "EventPatch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVESTIGATING",
+              "IDENTIFIED",
+              "MONITORING",
+              "RESOLVED",
+              "SCHEDULED"
+            ]
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "bodyAr": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "bodyEn": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "resolve": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TicketPatch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "ownerSub": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "escalate": {
+            "type": "boolean"
+          },
+          "complaintStatus": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refundStatus": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "contacted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PolicyBody": {
+        "type": "object",
+        "properties": {
+          "hoursAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "hoursEn": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "firstResponseHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "complaintDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "refundDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          }
+        }
       }
-    }
+    },
+    "responses": {},
+    "parameters": {},
+    "requestBodies": {},
+    "headers": {},
+    "examples": {},
+    "links": {},
+    "callbacks": {}
   }
 }

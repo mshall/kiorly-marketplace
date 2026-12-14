@@ -85,6 +85,8 @@
 | GET | `/api/v1/availability/decision` | The one availability decision for a market (a market): state, bookingOpen, whether a provider count may be shown, the one public notice and the one local action |
 | POST | `/api/v1/launch-interest` | Public: ask to be told once at launch (or to have a district covered). Explicit consent, a closed vocabulary, no medical data; idempotent; 429 RATE_LIMITED |
 | POST | `/api/v1/launch-interest/withdraw` | Public: withdraw a launch-interest consent with the token returned at sign-up |
+| POST | `/api/v1/launch-interest/preferences` | Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent |
+| GET | `/api/v1/admin/availability/{market}/demand` | Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld |
 
 ## booking
 
@@ -904,7 +906,7 @@
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD) |
-| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
+| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | CLOSE-001/002: project structured CC seats under a Passport-**executed** MAPR (`approvalId` reference only; record fetched server-to-server; server-derived env; structured digest; single consumption; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
 | GET | `/api/v1/admin/internal/control-center/seat-assignments` | FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited) |
 | GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
@@ -1314,6 +1316,7 @@
 | POST | `/api/v1/admin/continuity/exceptions/{id}/replay` | Safe replay of a failed patient notification (same message, same dedupe key, capped) |
 | POST | `/api/v1/admin/continuity/exceptions/{id}/resolve` |  |
 | POST | `/api/v1/admin/continuity/handoffs/{ref}/events` | Record an event for the responsible team (accepted, doctor reviewed, follow-up done, partner unavailable). Idempotent per stage and version. |
+| GET | `/api/v1/admin/continuity/handoffs/tracking` | Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only) |
 | GET | `/api/v1/admin/continuity/completion` | Completion per required step, lab and imaging chains |
 | POST | `/api/v1/admin/continuity/recall-instructions` | Register a clinician-approved recall (repeat care, vaccination, follow-up); an approval reference is mandatory |
 | POST | `/api/v1/admin/continuity/recalls/run` |  |
@@ -1425,6 +1428,16 @@
 | POST | `/api/v1/admin/kiorly-plans/proposals/{id}/reject` | A publisher other than the proposer rejects a proposal; it stays in the history |
 | POST | `/api/v1/admin/kiorly-plans/proposals/{id}/withdraw` | The proposer withdraws a pending proposal; it stays in the history |
 | PUT | `/api/v1/admin/kiorly-plans/content` | Super admin: save the site text of the Pharmacy and Lab editions. Send { version, config }; 409 PLAN_CONTENT_STALE when someone saved first. Carries no price |
+| GET | `/api/v1/admin/kiorly-offers` | All offers with their history |
+| POST | `/api/v1/admin/kiorly-offers` | Create a draft offer. Nothing is published |
+| POST | `/api/v1/admin/kiorly-offers/preview` | Preview an offer body against the live catalogue: per plan and period, before and after. Writes nothing |
+| GET | `/api/v1/admin/kiorly-offers/{id}/preview` | Preview a stored offer against the live catalogue |
+| PATCH | `/api/v1/admin/kiorly-offers/{id}` | Edit a draft |
+| POST | `/api/v1/admin/kiorly-offers/{id}/submit` | Submit a draft for approval |
+| POST | `/api/v1/admin/kiorly-offers/{id}/withdraw` | Withdraw a draft or a pending offer |
+| POST | `/api/v1/admin/kiorly-offers/{id}/approve` | A publisher other than the proposer approves and publishes (future start, no overlap) |
+| POST | `/api/v1/admin/kiorly-offers/{id}/reject` | A publisher other than the proposer rejects |
+| POST | `/api/v1/admin/kiorly-offers/{id}/rollback` | Take a published offer out now, with a reason. Prices and existing subscriptions are untouched |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |
@@ -1460,6 +1473,15 @@
 | POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
+| GET | `/api/v1/admin/status/events` |  |
+| POST | `/api/v1/admin/status/events` |  |
+| PATCH | `/api/v1/admin/status/events/{id}` |  |
+| GET | `/api/v1/admin/support/guest-tickets` |  |
+| GET | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| PATCH | `/api/v1/admin/support/guest-tickets/{id}` |  |
+| GET | `/api/v1/admin/support/policy/{market}` |  |
+| PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
+| POST | `/api/v1/admin/support/policy/{market}/approve` |  |
 | POST | `/api/v1/admin/provider-signals/{providerId}/dispute` | Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited. |
 | POST | `/api/v1/admin/provider-signals/{providerId}/dispute/resolve` | Resolve a dispute; the figures show again if the sample is sufficient |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
@@ -1582,12 +1604,14 @@
 | POST | `/api/v1/partner/empi/mappings/revoke` | Revoke a mapping of your own |
 | GET | `/api/v1/vertical/medical-travel/coordinations` | Open requests for the calling organisation |
 | POST | `/api/v1/vertical/medical-travel/coordinations/{id}/response` | Accept, decline or complete a request |
+| GET | `/api/v1/partner/continuity/shares` | Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content) |
+| GET | `/api/v1/partner/continuity/shares/{id}` | The records named in one share, at their latest version, while it is active. Revoked, expired or another organisation's share is 404 SHARE_NOT_FOUND; every read is in the patient's access history |
+| POST | `/api/v1/partner/passport/redeem` | Redeem a scanned kxhp1 token: 200 with ONLY the granted demographics, or 202 PENDING_PATIENT_APPROVAL when this provider has no grant yet |
+| GET | `/api/v1/partner/passport/approvals/{id}` | Poll a pending request: 202 while waiting; 200 GRANTED with the data once (after approval), DENIED, EXPIRED or REVOKED |
 | GET | `/api/v1/partner/commissions/settlement-statement` | Settlement statement of the signed partner's own organisation and period (same figures and shape as the ops route; Clinic: tenant in X-Kiorly-Org-Ref; Pharmacy and Lab: the partner registration) |
 | GET | `/api/v1/partner/commissions/settlement-statement/export` | CSV of the same statement (audited) |
 | GET | `/api/v1/vertical/reviews` | The calling organisation's reviews (newest first, 20 per page; unreplied=true filters) |
 | PUT | `/api/v1/vertical/reviews/{id}/reply` | Public reply to one review (one per review, editable; 422 REPLY_NEEDS_REPHRASE) |
-| POST | `/api/v1/partner/passport/redeem` | Redeem a scanned kxhp1 token: 200 with ONLY the granted demographics, or 202 PENDING_PATIENT_APPROVAL when this provider has no grant yet |
-| GET | `/api/v1/partner/passport/approvals/{id}` | Poll a pending request: 202 while waiting; 200 GRANTED with the data once (after approval), DENIED, EXPIRED or REVOKED |
 | POST | `/api/v1/vertical/reliability/indicator` | The simple reliability indicator for the patient of one active booking at the calling organisation (RELIABLE | NEW | NOTE with factual text). Audited. Never public. |
 | POST | `/api/v1/vertical/reliability/excuse` | Mark a no-show or late cancellation at your organisation as excused (patient illness, provider fault) |
 | POST | `/api/v1/vertical/reliability/badge` | Recognise a patient who attended at your organisation as a valued patient (positive only; shown only with the patient's consent) |
@@ -1964,6 +1988,16 @@
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/journey` | The patient own journey: package contents, travel and connected services |
 | POST | `/api/v1/revenue-assurance/my/cases/{caseId}/direct-payments/{id}/answer` | Confirm or deny a payment a partner says you made |
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/payments` | The patient own payment record |
+
+## status
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/status/components` | Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately. |
+| POST | `/api/v1/status/probes` | Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured) |
+| GET | `/api/v1/support/policy` | Approved support hours and response expectations; null until approved |
+| POST | `/api/v1/support/guest-tickets` | Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically |
+| POST | `/api/v1/support/guest-tickets/lookup` | Where is my request: reference plus the contact it was opened with |
 
 ## surgical-care
 

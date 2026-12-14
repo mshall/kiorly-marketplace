@@ -5,6 +5,8 @@ import { CurrentUser, OpsOnly, Public, SuperAdminOnly, type AuthUser } from '../
 import { badRequest } from '../common/errors';
 import { AvailabilityService } from './availability.service';
 import { INTEREST_SERVICES } from './launch-interest';
+import { InterestPreferencesService } from './interest-preferences.service';
+import { CHANNELS, REGIONS } from './interest-preferences';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
@@ -92,4 +94,28 @@ export class AvailabilityAdminController {
   @SuperAdminOnly() @Post(':market/resume') @HttpCode(201) @ApiOkResponse(OBJ)
   @ApiOperation({ summary: 'Draft the end of a pause; a different super administrator approves it' })
   resume(@CurrentUser() u: AuthUser, @Param('market') market: string, @Body() b: AvailabilityNoteBody) { return this.svc.resume(u.sub, market, b.note); }
+}
+
+class InterestPrefsBody {
+  @IsString() @MinLength(16) @MaxLength(128) token!: string;
+  @IsOptional() @IsIn([...REGIONS]) region?: string;
+  @IsOptional() @IsString() @MaxLength(40) district?: string;
+  @IsOptional() @IsIn([...INTEREST_SERVICES]) service?: string;
+  @IsOptional() @IsIn([...CHANNELS]) channel?: string;
+  @IsOptional() @IsString() @MaxLength(254) altContact?: string;
+}
+
+/** Optional second step after a launch sign-up, and the aggregated demand view. */
+@ApiTags('availability')
+@Controller()
+export class InterestPreferencesController {
+  constructor(private readonly svc: InterestPreferencesService) {}
+
+  @Public() @Post('launch-interest/preferences') @HttpCode(200) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent' })
+  save(@Body() b: InterestPrefsBody, @Req() req: { ip?: string }) { return this.svc.save(b, req.ip); }
+
+  @OpsOnly() @Get('admin/availability/:market/demand') @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld' })
+  demand(@Param('market') market: string) { return this.svc.demand(market); }
 }
