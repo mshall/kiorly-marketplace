@@ -76,6 +76,7 @@
     "groupPeople": "People",
     "groupIdentity": "Identity & Access",
     "ccCustomerSuccess": "Customer Success",
+    "ccProvider360": "Provider Registry",
     "ccReporting": "Reporting Center",
     "ccProductAdoption": "Product Adoption Analytics",
     "ccComMgmt": "Commercial Management"
@@ -2593,6 +2594,49 @@
         "status": "Status",
         "from": "Effective from"
       }
+    },
+    "prov": {
+      "title": "Provider Registry",
+      "subtitle": "Business Workspace operational registry with independent status dimensions. Reuses Customer Success and Passport org identity — no clinical SoR.",
+      "profileSubtitle": "Provider 360° profile (permission-gated tabs). Operational metadata only.",
+      "disabled": "Provider 360 is off",
+      "disabledHint": "Set CONTROL_CENTER_PROVIDER_360_ENABLED=true to enable. Default remains OFF.",
+      "loadFailed": "Could not load the Provider Registry.",
+      "search": "Search",
+      "market": "Market",
+      "any": "Any",
+      "serverFilterNote": "Filters and pagination run on the server (never browser-only)",
+      "results": "results",
+      "empty": "No organisations match",
+      "emptyHint": "Widen filters or check your assignment scope.",
+      "prev": "Previous",
+      "next": "Next",
+      "col": { "org": "Organisation", "health": "Health" },
+      "dim": {
+        "acquisition": "Acquisition",
+        "onboarding": "Onboarding",
+        "commercial": "Commercial",
+        "activity": "Activity",
+        "marketplace": "Marketplace",
+        "compliance": "Compliance"
+      },
+      "tab": {
+        "overview": "Overview",
+        "acquisition": "Acquisition / CRM",
+        "onboarding": "Onboarding",
+        "commercial": "Commercial",
+        "activity": "Activity",
+        "marketplace": "Marketplace",
+        "compliance": "Compliance",
+        "adoption": "Adoption",
+        "support": "Support / CS"
+      },
+      "lastLogin": "Last login",
+      "lastMeaningful": "Last meaningful usage",
+      "activityNote": "Login and meaningful usage are separate. ACTIVITY_UNKNOWN when a source is unavailable — never invented.",
+      "noClinical": "No clinical data",
+      "tabDenied": "Tab not available",
+      "tabDeniedHint": "Your roles do not open this tab, or the payload was omitted by the API."
     }
   },
   "identityProviders": {

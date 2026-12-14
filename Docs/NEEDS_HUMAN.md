@@ -396,6 +396,12 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 - **Products:** expose subscription / renewal state through a product API; until then renewal and trial dates are what Customer Success recorded (`datesSource: CS_RECORDED`, billing `needs_domain_api`).
 - **Ops:** set `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` per environment only after the above sign-off (default OFF).
 
+## Provider 360° Management Center (PROV-01..15, 14 Dec 2026)
+
+- **Ops:** set `CONTROL_CENTER_PROVIDER_360_ENABLED=true` per environment only after Business ops review (default OFF). Reuses CS thresholds (`CS_THRESHOLDS`) for stale / stall — same `PROPOSED_DEFAULT` as CS.
+- **Identity / Passport:** partner/org last-login SoR is not available in marketplace tip → Provider 360 returns `ACTIVITY_UNKNOWN` for lastLogin until a privacy-minimized login signal is wired (Cognito default; no invent).
+- **Founder:** confirm no auto high-risk financial bulk actions from Provider 360 (shipped allow-list: ASSIGN_OWNER, ADD_CS_TAG, EXPORT_SELECTION only).
+
 ## OPS-03 Renewal & Retention (14 Dec 2026)
 
 See [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md). Built adapters + CS notes; product billing lifecycle still UNAVAILABLE.

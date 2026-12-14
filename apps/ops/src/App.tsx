@@ -64,6 +64,8 @@ const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenter
 const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
 const ControlCenterCustomerSuccessPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessPage"));
 const ControlCenterCustomerSuccessOrgPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessOrgPage"));
+const ControlCenterProviderRegistryPage = lazy(() => import("@/pages/ControlCenterProviderRegistryPage"));
+const ControlCenterProvider360Page = lazy(() => import("@/pages/ControlCenterProvider360Page"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
 const ControlCenterHealthPage = lazy(() => import("@/pages/ControlCenterHealthPage"));
@@ -185,6 +187,8 @@ export function AppRoutes() {
           <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
           <Route path="control-center/customer-success" element={<ControlCenterCustomerSuccessPage />} />
           <Route path="control-center/customer-success/orgs/:orgRef" element={<ControlCenterCustomerSuccessOrgPage />} />
+          <Route path="control-center/providers" element={<ControlCenterProviderRegistryPage />} />
+          <Route path="control-center/providers/:orgRef" element={<ControlCenterProvider360Page />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />
           <Route path="control-center/content/:surface" element={<ControlCenterContentPage />} />

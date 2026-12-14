@@ -1,0 +1,99 @@
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import {
+  PROV_BULK_ROLES,
+  PROV_READ_ROLES,
+  PROV_REPORT_ROLES,
+} from './control-center-provider-360';
+import { ControlCenterProvider360Service } from './control-center-provider-360.service';
+
+const OBJ = { schema: { type: 'object', additionalProperties: true } };
+const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
+
+/**
+ * PROV-01..15 Provider 360° Management Center (Business workspace).
+ * OFF unless CONTROL_CENTER_PROVIDER_360_ENABLED=true. Reuses CS scope/facts; no clinical SoR.
+ */
+@ApiTags('internal back office')
+@ApiBearerAuth()
+@Controller('admin/internal/control-center/providers')
+export class ControlCenterProvider360Controller {
+  constructor(private readonly svc: ControlCenterProvider360Service) {}
+
+  @Roles(...PROV_READ_ROLES)
+  @Get()
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited',
+  })
+  list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
+    return this.svc.list(u, q);
+  }
+
+  @Roles(...PROV_READ_ROLES)
+  @Get('saved-views')
+  @ApiOkResponse(ARR)
+  @ApiOperation({ summary: 'PROV: list operator saved registry views (server-side filters)' })
+  savedViews(@CurrentUser() u: AuthUser) {
+    return this.svc.listSavedViews(u);
+  }
+
+  @Roles(...PROV_READ_ROLES)
+  @Post('saved-views')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'PROV: create a saved registry view (filters applied server-side)' })
+  saveView(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
+    return this.svc.saveView(u, body);
+  }
+
+  @Roles(...PROV_READ_ROLES)
+  @Delete('saved-views/:id')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'PROV: delete own saved registry view' })
+  deleteView(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    return this.svc.deleteSavedView(u, id);
+  }
+
+  @Roles(...PROV_READ_ROLES)
+  @Get('saved-views/:id/results')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'PROV: run a saved view through server-side list/filter/pagination' })
+  savedResults(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query() q: Record<string, string>) {
+    return this.svc.listFromSavedView(u, id, q);
+  }
+
+  @Roles(...PROV_REPORT_ROLES)
+  @Get('analytics')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI)',
+  })
+  analytics(@CurrentUser() u: AuthUser) {
+    return this.svc.analytics(u);
+  }
+
+  @Roles(...PROV_BULK_ROLES)
+  @Post('bulk')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes',
+  })
+  bulk(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
+    return this.svc.bulk(u, body);
+  }
+
+  @Roles(...PROV_READ_ROLES)
+  @Get(':orgRef')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404',
+  })
+  profile(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string) {
+    return this.svc.profile(u, orgRef);
+  }
+}

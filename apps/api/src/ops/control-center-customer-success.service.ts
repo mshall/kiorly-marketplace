@@ -347,6 +347,15 @@ export class ControlCenterCustomerSuccessService {
     return projectProductAdoption(facts, CS_THRESHOLDS.adoptionWindowDays);
   }
 
+  /**
+   * Package seam for sibling Business CC surfaces (Provider 360).
+   * Reuses FINAL-012 tuple-scoped fact loading; does not assert CS enablement
+   * (callers gate on their own feature flag).
+   */
+  async packageScopedFacts(u: AuthUser, now = new Date(), only?: string): Promise<LoadFactsBundle> {
+    return this.loadFacts(this.scopeOf(u), now, only);
+  }
+
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {
     this.assertEnabled();
     const caps = this.caps(u, 'read');

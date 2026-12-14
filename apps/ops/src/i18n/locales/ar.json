@@ -76,6 +76,7 @@
     "groupPeople": "الأشخاص",
     "groupIdentity": "الهوية والوصول",
     "ccCustomerSuccess": "نجاح العملاء",
+    "ccProvider360": "سجل مقدّمي الخدمة",
     "ccReporting": "مركز التقارير",
     "ccProductAdoption": "تحليلات تبني المنتج",
     "ccComMgmt": "الإدارة التجارية"
@@ -2593,6 +2594,49 @@
         "status": "الحالة",
         "from": "ساري من"
       }
+    },
+    "prov": {
+      "title": "سجل مقدّمي الخدمة",
+      "subtitle": "سجل تشغيلي لمساحة عمل الأعمال بأبعاد حالة مستقلة. يعيد استخدام نجاح العملاء وهوية المنظمة في Passport — بلا مصدر سريري.",
+      "profileSubtitle": "ملف مقدّم الخدمة 360° (تبويبات حسب الصلاحية). بيانات تشغيلية فقط.",
+      "disabled": "إدارة مقدّمي الخدمة متوقفة",
+      "disabledHint": "اضبط CONTROL_CENTER_PROVIDER_360_ENABLED=true للتفعيل. الافتراضي يبقى مطفأً.",
+      "loadFailed": "تعذّر تحميل سجل مقدّمي الخدمة.",
+      "search": "بحث",
+      "market": "السوق",
+      "any": "الكل",
+      "serverFilterNote": "التصفية والترقيم على الخادم فقط (ليست متصفّحاً فقط)",
+      "results": "نتائج",
+      "empty": "لا منظمات مطابقة",
+      "emptyHint": "وسّع عوامل التصفية أو راجع نطاق تعيينك.",
+      "prev": "السابق",
+      "next": "التالي",
+      "col": { "org": "المنظمة", "health": "الصحة" },
+      "dim": {
+        "acquisition": "الاستحواذ",
+        "onboarding": "الانضمام",
+        "commercial": "التجاري",
+        "activity": "النشاط",
+        "marketplace": "السوق",
+        "compliance": "الامتثال"
+      },
+      "tab": {
+        "overview": "نظرة عامة",
+        "acquisition": "الاستحواذ / CRM",
+        "onboarding": "الانضمام",
+        "commercial": "التجاري",
+        "activity": "النشاط",
+        "marketplace": "السوق",
+        "compliance": "الامتثال",
+        "adoption": "التبني",
+        "support": "الدعم / نجاح العملاء"
+      },
+      "lastLogin": "آخر تسجيل دخول",
+      "lastMeaningful": "آخر استخدام ذي معنى",
+      "activityNote": "تسجيل الدخول والاستخدام ذو المعنى منفصلان. ACTIVITY_UNKNOWN عند غياب المصدر — بلا اختلاق.",
+      "noClinical": "بلا بيانات سريرية",
+      "tabDenied": "التبويب غير متاح",
+      "tabDeniedHint": "أدوارك لا تفتح هذا التبويب، أو حذفه واجهة البرمجة."
     }
   },
   "identityProviders": {

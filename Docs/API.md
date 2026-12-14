@@ -947,6 +947,14 @@
 | PATCH | `/api/v1/admin/internal/control-center/customer-success/tasks/{id}` | Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}` | Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
+| GET | `/api/v1/admin/internal/control-center/providers` | PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited |
+| GET | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: list operator saved registry views (server-side filters) |
+| POST | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: create a saved registry view (filters applied server-side) |
+| DELETE | `/api/v1/admin/internal/control-center/providers/saved-views/{id}` | PROV: delete own saved registry view |
+| GET | `/api/v1/admin/internal/control-center/providers/saved-views/{id}/results` | PROV: run a saved view through server-side list/filter/pagination |
+| GET | `/api/v1/admin/internal/control-center/providers/analytics` | PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI) |
+| POST | `/api/v1/admin/internal/control-center/providers/bulk` | PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes |
+| GET | `/api/v1/admin/internal/control-center/providers/{orgRef}` | PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 |
 | GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: operating mode + multi-provider summary (Passport SoR) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/provider-management` | FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery |
