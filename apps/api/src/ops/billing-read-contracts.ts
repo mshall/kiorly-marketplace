@@ -170,18 +170,19 @@ export const BILLING_VERTICAL_SOURCES: readonly BillingVerticalSource[] = [
     vertical: 'DENTAL',
     productFamily: 'business',
     product: 'Kiorly Dental',
-    sorAvailability: 'SOT_NOT_DISCOVERED',
+    sorAvailability: 'SOT_READABLE',
     owningRepo: 'mshall/kiorly-dental',
-    sorArtefacts: [],
+    sorArtefacts: ['OrgSubscription', 'PlanPrice', 'SubscriptionInvoice', 'SubscriptionEvent'],
     approvedIngress: [
-      'Signed GET /marketplace/v1/billing-subscriptions answers guards.noSaasBillingSor = true (KX_DENTAL_BILLING_*)',
+      'Signed GET /marketplace/v1/billing-subscriptions (PlatformAdminHmacGuard; KX_DENTAL_BILLING_*)',
+      'Commerce Kernel subscription × plan_prices (FINAL-GAP-12 / Dental #31–#32)',
     ],
-    reasonCode: 'DENTAL_SAAS_BILLING_SOR_NOT_BUILT',
+    reasonCode: 'DENTAL_PARTNER_READ_UNAVAILABLE',
     limitation:
-      'Dental has no org_subscriptions / plan_prices SoR yet. It is excluded from SaaS MRR (not counted as zero). Patient-side treatment billing is not Business SaaS revenue.',
-    perOrgProjection: 'unavailable',
+      'OrgSubscription × active PlanPrice via the signed door is authoritative. Empty SoR / NO_ACTIVE_PRICE is empty subscriptions (not DENTAL_SAAS_BILLING_SOR_NOT_BUILT). Patient-side treatment billing is not Business SaaS revenue.',
+    perOrgProjection: 'available',
     estimatedAggregate: 'unavailable',
-    recognizedMrr: 'unavailable',
+    recognizedMrr: 'available',
   },
   {
     vertical: 'RADIOLOGY',
@@ -299,7 +300,7 @@ export function billingKpiDefinitions(): BillingKpiDefinition[] {
       revenueKind: 'contracted_authoritative',
       authority: 'authoritative',
       limitations:
-        'Per vertical from signed product billing-projection reads (CLOSE-017). Total only when every vertical with a SoR answered; Dental excluded (no SaaS SoR). Must not use orgCount×catalogue.',
+        'Per vertical from signed product billing-projection reads (CLOSE-017 / FINAL-GAP-12). Total only when every SoR vertical (Clinic+Nurse, Pharmacy, Lab, Dental, Radiology) answered; UNAVAILABLE never coerced to zero. Must not use orgCount×catalogue.',
     },
     {
       key: 'subscription.mrrRecognizedMinor',

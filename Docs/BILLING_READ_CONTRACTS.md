@@ -35,8 +35,8 @@ Today **every vertical returns zero per-org rows** from Marketplace; slots are l
 | **Nursing** | **Real** — Clinic edition (`NURSE_*` plans, same Subscription SoT) | **UNAVAILABLE** | Shares Clinic out-of-process SoT |
 | **Pharmacy** | **Real** — `OrgSubscription` + `PlanPrice` + `SubscriptionInvoice` | **Estimated aggregate only** | Overview org×price; not contractual per-sub |
 | **Lab** | **Real** — same pattern as Pharmacy | **Estimated aggregate only** | Same as Pharmacy |
-| **Dental** | **Not discovered** — no OrgSubscription/PlanPrice SaaS models found | **UNAVAILABLE** | `DENTAL_SAAS_BILLING_SOR_NOT_DISCOVERED` |
-| **Radiology** | **Not discovered** — no OrgSubscription/PlanPrice SaaS models found | **UNAVAILABLE** | `RADIOLOGY_SAAS_BILLING_SOR_NOT_DISCOVERED` |
+| **Dental** | **Real** — `OrgSubscription` × `PlanPrice` via Commerce Kernel (FINAL-GAP-12 / Dental #31–#32) | **Authoritative** when `KX_DENTAL_BILLING_*` signed read succeeds; else UNAVAILABLE (never zero) | `DENTAL_PARTNER_READ_UNAVAILABLE` |
+| **Radiology** | **Real** — commerce-kernel `org_subscriptions` × `plan_prices` | **Authoritative** when signed read succeeds; else UNAVAILABLE | `RADIOLOGY_PARTNER_READ_UNAVAILABLE` |
 | **Cash (cross)** | Marketplace Pay `LedgerEntry` `SAAS:*:SALES` | **Measured** on executive dashboard | Cash ≠ contracted/recognized |
 
 Kill-switch: `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` (default **OFF**). When OFF, the FIN-01 snapshot still returns the registry + UNAVAILABLE slots; estimated Pharmacy/Lab lines are omitted.

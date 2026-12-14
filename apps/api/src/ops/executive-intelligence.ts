@@ -160,10 +160,10 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
       key: 'subscription.mrrContractedAuthoritativeMinor',
       category: 'financial', product: 'business',
       formula: 'Σ monthlyEquivalent(subscription × bound plan price) over ACTIVE|PAST_DUE|GRACE|READ_ONLY rows from every vertical with a SaaS billing SoR',
-      sourceOfTruth: 'Signed product billing-subscriptions reads: Clinic (+Nurse) Subscription×PlanPrice, Pharmacy/Lab OrgSubscription×PlanPrice, Radiology org_subscriptions×plan_prices',
+      sourceOfTruth: 'Signed product billing-subscriptions reads: Clinic (+Nurse) Subscription×PlanPrice, Pharmacy/Lab/Dental OrgSubscription×PlanPrice, Radiology org_subscriptions×plan_prices',
       currency: EGP, period: 'point_in_time', timeZone: TZ, freshness: 'request_time',
       scope: 'business SaaS authoritative contracted (market)',
-      limitations: 'UNAVAILABLE (PARTNER_BILLING_READ_INCOMPLETE) unless every SoR vertical answered; Dental excluded (no SaaS SoR, not zero); contracted ≠ cash ≠ GAAP recognized; ≤60s cache, ≤15m stale on outage',
+      limitations: 'UNAVAILABLE (PARTNER_BILLING_READ_INCOMPLETE) unless every SoR vertical answered (Clinic+Nurse, Pharmacy, Lab, Dental, Radiology); never coerce missing reads to zero; contracted ≠ cash ≠ GAAP recognized; ≤60s cache, ≤15m stale on outage',
       evidence: 'BUILT', unit: 'minor', revenueKind: 'contracted_authoritative',
     },
     {

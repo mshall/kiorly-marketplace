@@ -136,7 +136,7 @@ export interface ValidatedBillingSnapshot {
   asOf: string;
   rows: BillingSubscriptionProjection[];
   droppedRows: number;
-  /** Product-declared unavailable slots (e.g. Dental: no SaaS SoR yet). */
+  /** Product-declared unavailable slots (null-bound fields; never fabricated zeros). */
   unavailable: PartnerUnavailableSlot[];
   /** True when the product declares it has no SaaS billing SoR (nothing to sum — not a zero). */
   noBillingSor: boolean;

@@ -106,9 +106,7 @@ export function productBillingIngressCatalogue(env: NodeJS.ProcessEnv = process.
     env: productBillingEnvKeys(kind),
     status: readProductBillingCredential(kind, env) ? 'CONFIGURED' : 'NOT_CONFIGURED',
     limitation:
-      kind === 'dental'
-        ? 'Dental has no SaaS subscription SoR yet: the billing door answers no_billing_sor (excluded, not zero). Adoption signals are live.'
-        : 'Signed HMAC read; unset credentials keep the vertical UNAVAILABLE (never invented).',
+      'Signed HMAC read; unset credentials keep the vertical UNAVAILABLE (never invented). Dental SoR is OrgSubscription×PlanPrice (FINAL-GAP-12).',
   }));
 }
 
