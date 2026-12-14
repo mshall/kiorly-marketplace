@@ -11,7 +11,7 @@
  * scheduled disclosure (`shouldDiscloseScheduled` / `revokeSchedulesForPrincipal` plan).
  */
 import type { RoleAssignment } from '../auth/assignments-public';
-import { canAccessWorkspace, type ProductScope } from '../auth/internal-roles';
+import { canAccessWorkspace, type ProductScope } from '../auth/auth-public';
 import { isAssignmentEffective } from '../common/assignment-scoped-query';
 import { resolveResourceMarkets } from './control-center-resource-scope';
 
