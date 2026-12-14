@@ -955,6 +955,28 @@
 | GET | `/api/v1/admin/internal/control-center/providers/analytics` | PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI) |
 | POST | `/api/v1/admin/internal/control-center/providers/bulk` | PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes |
 | GET | `/api/v1/admin/internal/control-center/providers/{orgRef}` | PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; flag OFF |
+| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: create prospect (UNREGISTERED) |
+| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/import` | R10-17: authorized lead import batch |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: prospect + history |
+| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: lifecycle patch (qualification → conversion / lost / re-engagement / handoff) |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17: duplicate investigation (no auto-merge) |
+| GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default thresholds / meaningful kinds / milestones |
+| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: list versioned activity policies |
+| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: create DRAFT policy version |
+| POST | `/api/v1/admin/internal/control-center/activity-policies/{id}/activate` | R10-19: activate policy (AUTHORIZED); retires prior ACTIVE |
+| POST | `/api/v1/admin/internal/control-center/activity-policies/classify` | R10-19: classify bucket; ACTIVITY_UNKNOWN when signal unavailable |
+| GET | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: list follow-up rules |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/seed` | R10-20: seed default disabled rules |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: upsert rule (financial/external messaging blocked) |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable` | R10-20: enable rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable` | R10-20: disable rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause` | R10-20: pause rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume` | R10-20: resume rule |
+| GET | `/api/v1/admin/internal/control-center/provider-followups/runs` | R10-20: run history |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20: evaluate triggers for one target |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20: approve → internal CS task / notification draft |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel pending/approved run |
 | GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: operating mode + multi-provider summary (Passport SoR) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/provider-management` | FINAL-GAP-09: provider management — active provider/scope, mode, versions, issuer/client refs, capabilities, MFA, readiness, approvals, previous config, recovery |

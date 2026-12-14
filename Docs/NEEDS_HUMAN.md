@@ -399,7 +399,7 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 ## Provider 360° Management Center (PROV-01..15, 14 Dec 2026)
 
 - **Ops:** set `CONTROL_CENTER_PROVIDER_360_ENABLED=true` per environment only after Business ops review (default OFF). Reuses CS thresholds (`CS_THRESHOLDS`) for stale / stall — same `PROPOSED_DEFAULT` as CS.
-- **Identity / Passport (R10-02):** Marketplace now has a real `ActivitySignalPort` + typed DTO (not forever-null `loginOpts` as design). Default adapter is UNAVAILABLE → Provider 360 keeps `ACTIVITY_UNKNOWN` (never invents timestamps). Live Passport org-scoped last-auth read remains **BLOCKED_FOUNDER (FA-18)** — Cognito default; `PASSPORT_ACTIVITY_SIGNAL_ENABLED` / `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` stay OFF. See [ACTIVITY_SIGNAL.md](ACTIVITY_SIGNAL.md).
+- **Identity / Passport (R10-02):** Marketplace now has a real `ActivitySignalPort` + typed DTO (not forever-null `loginOpts` as design). Default adapter is UNAVAILABLE → Provider 360 keeps `ACTIVITY_UNKNOWN` (never invents timestamps). Live Passport org-scoped last-auth read remains **BLOCKED_FOUNDER (FA-18)** — Cognito default; `PASSPORT_ACTIVITY_SIGNAL_ENABLED` / `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` stay OFF. Coordinates with R10-19 activity policies — never invent timestamps. See [ACTIVITY_SIGNAL.md](ACTIVITY_SIGNAL.md).
 - **Founder:** confirm no auto high-risk financial bulk actions from Provider 360 (shipped allow-list: ASSIGN_OWNER, ADD_CS_TAG, EXPORT_SELECTION only).
 
 ## R10-02 Activity signal — live Passport enablement (FA-18)
@@ -409,6 +409,17 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 | R10-02-A | Org-scoped last successful auth / interactive session from Passport | Founder FA-18 + signed internal read (privacy-minimized; no PHI) | `BLOCKED_FOUNDER_FA18` | Founder + Passport |
 | R10-02-B | Live cutover of Marketplace → Passport activity port | Explicit cutover flag after FA-18; Cognito remains default until then | `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` default OFF | Founder |
 | R10-02-C | Historical backfill | Out of scope — do not invent or backfill timestamps | `NO_HISTORICAL_BACKFILL` | — |
+
+## R10-17 / R10-19 / R10-20 — CRM / activity policies / follow-ups (15 Dec 2026)
+
+See [PROVIDER_ACQUISITION_CRM.md](PROVIDER_ACQUISITION_CRM.md). Flags default OFF.
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| R10-17-A | Provider 360 acquisition tab ↔ CRM prospect join | Thin UI/API wiring (deferred to avoid #279/#281/#282 conflicts) | `NO_PROV360_CRM_TAB_JOIN` | Marketplace ops |
+| R10-19-A | Live ActivitySignalPort / Passport org auth | FA-18 signed read (same as R10-02-A) | `BLOCKED_FOUNDER_FA18` | Passport + founder |
+| R10-20-A | Live external messaging / financial automation | Explicit founder authorization | `NO_LIVE_MESSAGING_OR_FINANCIAL_AUTO` | Founder + counsel |
+| R10-*-B | Enablement | Business ops review before flipping env flags | Flags default OFF | Founder / Business ops |
 
 ## OPS-03 Renewal & Retention (14 Dec 2026)
 
