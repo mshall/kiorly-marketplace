@@ -2,7 +2,7 @@
  * CLOSE-009: Marketplace → Passport IdP control plane (`/api/v1/idp/*`).
  * Operator bearer is forwarded (actor derived in Passport); optional S2S attestation when configured.
  */
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { unavailable } from '../common/errors';
 import { resolveRef } from '../imaging/passport-service-token';
@@ -42,8 +42,8 @@ export class PassportIdpControlPlaneClient {
   private static readonly CACHE_TTL_MS = 30_000;
   private static readonly CACHE_MAX = 32;
 
-  constructor(fetchImpl: FetchImpl = fetch) {
-    this.fetchImpl = fetchImpl;
+  constructor(@Optional() fetchImpl?: FetchImpl) {
+    this.fetchImpl = fetchImpl ?? fetch;
   }
 
   invalidateLifecycleCache(cacheKey?: string): void {
