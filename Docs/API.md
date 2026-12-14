@@ -1040,33 +1040,11 @@
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
 | GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 ABAC. |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/overview` | COM-01 Overview: packages, pending proposals, offers, Dental NO_ACTIVE_PRICE residual, deep-links to existing commercial surfaces. |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=). |
-| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). |
-| GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
-| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: list versioned activity policies |
-| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: create a DRAFT activity policy version (authorized CC workflow) |
-| POST | `/api/v1/admin/internal/control-center/activity-policies/{id}/activate` | R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED |
-| POST | `/api/v1/admin/internal/control-center/activity-policies/classify` | R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent) |
-| GET | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: list follow-up automation rules (enable/pause/history via runs) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: create/update a follow-up rule (financial/external messaging blocked) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/seed` | R10-20: seed default disabled rules (registration/trial/usage/renewal/payment) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable` | R10-20: enable a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable` | R10-20: disable a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause` | R10-20: pause a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume` | R10-20: resume a paused rule |
-| GET | `/api/v1/admin/internal/control-center/provider-followups/runs` | R10-20: follow-up run history (audit trail) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20: evaluate deterministic triggers for one target (cooldown/dedupe/idempotency); creates pending or executes approved internal actions |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20: approve a pending run → internal CS task or notification draft |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI |
-| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: create a provider prospect (UNREGISTERED; not a verified provider) |
-| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/import` | R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: prospect detail + stage history |
-| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff) |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17: duplicate investigation (commercial name match; no auto-merge) |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices. Default market EG does not imply authorization (R10-04 ABAC). |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04). |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). R10-04 market/product ABAC on the wrapper. |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue` | ENT-08: governed action catalogue (maker-checker for enterprise ops mutations) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
 | POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |

@@ -21,7 +21,7 @@ export class ControlCenterCmsPublishController {
   catalogue(@CurrentUser() u: AuthUser) { return this.svc.catalogue(u); }
 
   @Roles(...CMS_READ_ROLES) @Get('ops-summary') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)' })
+  @ApiOperation({ summary: 'Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic' })
   opsSummary(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.opsSummary(u, q); }
 
   @Roles(...CMS_WRITE_ROLES) @Post('media/validate') @HttpCode(200) @ApiOkResponse(OBJ)
@@ -45,7 +45,7 @@ export class ControlCenterCmsPublishController {
   }
 
   @Roles(...CMS_READ_ROLES) @Get('documents') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'List CMS documents (type/status/surface/market filters; surface ABAC applied)' })
+  @ApiOperation({ summary: 'List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden)' })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
 
   @Roles(...CMS_READ_ROLES) @Get('documents/:id') @ApiOkResponse(OBJ)
