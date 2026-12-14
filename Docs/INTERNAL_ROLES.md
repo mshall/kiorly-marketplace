@@ -27,14 +27,23 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `identity_provider_steward` | kiorex | global | operations | yes | no |  | 47 |
 | `identity_org_steward` | kiorex | global | operations | yes | no |  | 41 |
 | `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 41 |
+<<<<<<< HEAD
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 8 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 8 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 34 |
 | `kiorly_sales` | kiorly | business | sales | yes | no | sales | 15 |
 | `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 10 |
 | `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 27 |
+=======
+| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 7 |
+| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 7 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 21 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 16 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 9 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 9 |
+>>>>>>> e8982159 (fix(ops): align OPS-02 adoption page with shared UI props)
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 13 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 19 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 20 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.

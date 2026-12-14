@@ -72,21 +72,22 @@ export default function ControlCenterProductAdoptionPage() {
   const catalogue = useMemo(() => q.data?.catalogue ?? [], [q.data?.catalogue]);
 
   if (q.isLoading) return <LoadingState label={t("controlCenter.productAdoption.loading")} />;
-  if (q.error instanceof ApiError && q.error.status === 403) {
-    const key = String((q.error.details as { key?: string } | undefined)?.key ?? "CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED");
-    const body = q.error.code === "FEATURE_DISABLED"
-      ? t("controlCenter.productAdoption.disabled", { key })
-      : t("controlCenter.productAdoption.forbidden");
+  if (q.error instanceof ApiError && q.error.isFeatureDisabled) {
     return (
       <div data-testid="cc-product-adoption-disabled" className="space-y-4 p-4">
-        <PageHeader title={t("controlCenter.productAdoption.title")} />
-        <ErrorState title={t("controlCenter.productAdoption.title")} message={body} />
+        <PageHeader title={t("controlCenter.productAdoption.title")} hint={t("controlCenter.productAdoption.hint")} />
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         <p className="text-xs text-muted-foreground">{t("controlCenter.productAdoption.envHint")}</p>
       </div>
     );
   }
   if (q.error || !q.data) {
-    return <ErrorState title={t("controlCenter.productAdoption.title")} message={q.error instanceof Error ? q.error.message : "—"} />;
+    return (
+      <div className="space-y-4 p-4">
+        <PageHeader title={t("controlCenter.productAdoption.title")} hint={t("controlCenter.productAdoption.hint")} />
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      </div>
+    );
   }
 
   const d = q.data;
@@ -94,7 +95,7 @@ export default function ControlCenterProductAdoptionPage() {
 
   return (
     <div className="space-y-6 p-4" data-testid="cc-product-adoption">
-      <PageHeader title={t("controlCenter.productAdoption.title")} description={t("controlCenter.productAdoption.hint")} />
+      <PageHeader title={t("controlCenter.productAdoption.title")} hint={t("controlCenter.productAdoption.hint")} />
       <p className="text-xs text-muted-foreground">{t("controlCenter.productAdoption.envHint")}</p>
 
       <Figures
