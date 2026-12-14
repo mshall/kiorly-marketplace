@@ -22237,6 +22237,57 @@
         ]
       }
     },
+    "/api/v1/admin/continuity/handoffs/tracking": {
+      "get": {
+        "operationId": "ContinuityOpsController_tracking",
+        "parameters": [
+          {
+            "name": "health",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/continuity/completion": {
       "get": {
         "operationId": "ContinuityOpsController_completion",

@@ -5,6 +5,7 @@ import { EngagementService } from '../engagement/engagement-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { CONTINUITY_FLAG } from './continuity.service';
+import { trackChain, type Party } from './handoff-tracking.core';
 import { completionByStep, DEFAULT_HANDOFF_CONFIG, evaluateHandoff, STAGES, type HandoffConfig, type HandoffEvent, type Stage } from './handoff.core';
 
 const MARKET = 'EG';
@@ -56,9 +57,9 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Lab orders: the order, its booking, its released report and the notification of it. Imaging: the referral, its booking and report. */
-  async chains(now: Date): Promise<Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string }>> {
+  async chains(now: Date): Promise<Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string; sender: Party; recipient: Party }>> {
     const since = new Date(now.getTime() - 120 * D);
-    const out: Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string }> = [];
+    const out: Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string; sender: Party; recipient: Party }> = [];
     const orders = await this.prisma.labOrder.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
     for (const o of orders) {
       const ref = `lab:${o.labOrderId}`;
@@ -76,7 +77,7 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
           }
         }
       }
-      out.push({ ref, kind: 'lab', sub: o.sub, events: [...ev, ...(await this.logged(ref))] });
+      out.push({ ref, kind: 'lab', sub: o.sub, sender: { type: 'FACILITY', id: o.clinicId }, recipient: b ? { type: 'FACILITY', id: b.labId } : null, events: [...ev, ...(await this.logged(ref))] });
     }
     const refs = await this.prisma.imagingReferral.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
     for (const r of refs) {
@@ -87,7 +88,7 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
         ev.push({ eventId: `scheduled:${b.id}`, stage: 'SCHEDULED', at: b.createdAt });
         if (b.status === 'REPORT_RELEASED' && b.reportId) ev.push({ eventId: `released:${b.id}`, stage: 'RELEASED', at: b.updatedAt, version: 1 });
       }
-      out.push({ ref, kind: 'img', sub: r.sub, events: [...ev, ...(await this.logged(ref))] });
+      out.push({ ref, kind: 'img', sub: r.sub, sender: { type: 'FACILITY', id: r.clinicId }, recipient: b ? { type: 'FACILITY', id: b.facilityId } : null, events: [...ev, ...(await this.logged(ref))] });
     }
     return out;
   }
@@ -179,6 +180,24 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     }
     await this.prisma.auditLog.create({ data: { actor, action: 'continuity.exception_replay', resource: 'ContinuityException', resourceId: id, metadata: { attempt: x.replays + 1, retried: failed.length, delivered } } });
     return { id, retried: failed.length, delivered };
+  }
+
+  /**
+   * 12.2 handoff tracking: sender, recipient, state, accountable owner, elapsed time, last confirmed update and safe corrective actions for every open chain.
+   * Read only; ids and codes only (no patient identifiers, no clinical text). Optional filters keep the page small.
+   */
+  async tracking(f: { health?: string; kind?: 'lab' | 'img'; limit?: number }) {
+    await this.on();
+    const now = new Date();
+    const cfg = await this.config();
+    const claims = new Map((await this.prisma.continuityException.findMany({ where: { status: 'CLAIMED' }, select: { ref: true, claimedBy: true } })).map((c) => [c.ref, c.claimedBy]));
+    const rows = (await this.chains(now))
+      .filter((c) => !f.kind || c.kind === f.kind)
+      .map((c) => trackChain({ ref: c.ref, sender: c.sender, recipient: c.recipient, events: c.events, claimedBy: claims.get(c.ref) ?? null }, now, { ...cfg, required: REQUIRED[c.kind] }))
+      .filter((t) => t.state !== 'COMPLETED' && (!f.health || t.health === f.health))
+      .sort((a, b) => b.elapsedMinutes - a.elapsedMinutes)
+      .slice(0, Math.min(200, Math.max(1, f.limit ?? 100)));
+    return rows.map((t) => ({ ...t, sentAt: t.sentAt.toISOString(), lastConfirmedAt: t.lastConfirmedAt?.toISOString() ?? null }));
   }
 
   async completion() {

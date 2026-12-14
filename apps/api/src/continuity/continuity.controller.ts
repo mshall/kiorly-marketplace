@@ -91,6 +91,8 @@ export class ContinuityOpsController {
   @Post('exceptions/:id/resolve') @HttpCode(200) @ApiOkResponse(OBJ) resolve(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ContinuityResolveBody) { return this.handoffs.resolve(u.sub, id, b.resolution); }
   @Post('handoffs/:ref/events') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Record an event for the responsible team (accepted, doctor reviewed, follow-up done, partner unavailable). Idempotent per stage and version.' })
   event(@CurrentUser() u: AuthUser, @Param('ref') ref: string, @Body() b: ContinuityHandoffEventBody) { return this.handoffs.recordEvent(u.sub, ref, b); }
+  @Get('handoffs/tracking') @ApiOkResponse(LIST) @ApiOperation({ summary: 'Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only)' })
+  tracking(@Query('health') health?: string, @Query('kind') kind?: string, @Query('limit') limit?: string) { return this.handoffs.tracking({ health, kind: kind === 'lab' || kind === 'img' ? kind : undefined, limit: limit ? Number(limit) : undefined }); }
   @Get('completion') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Completion per required step, lab and imaging chains' })
   completion() { return this.handoffs.completion(); }
   @Post('recall-instructions') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Register a clinician-approved recall (repeat care, vaccination, follow-up); an approval reference is mandatory' })

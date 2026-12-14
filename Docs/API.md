@@ -1281,6 +1281,7 @@
 | POST | `/api/v1/admin/continuity/exceptions/{id}/replay` | Safe replay of a failed patient notification (same message, same dedupe key, capped) |
 | POST | `/api/v1/admin/continuity/exceptions/{id}/resolve` |  |
 | POST | `/api/v1/admin/continuity/handoffs/{ref}/events` | Record an event for the responsible team (accepted, doctor reviewed, follow-up done, partner unavailable). Idempotent per stage and version. |
+| GET | `/api/v1/admin/continuity/handoffs/tracking` | Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only) |
 | GET | `/api/v1/admin/continuity/completion` | Completion per required step, lab and imaging chains |
 | POST | `/api/v1/admin/continuity/recall-instructions` | Register a clinician-approved recall (repeat care, vaccination, follow-up); an approval reference is mandatory |
 | POST | `/api/v1/admin/continuity/recalls/run` |  |
