@@ -372,8 +372,9 @@ function mutationEnforcement(
 }
 
 function sensitivePolicy(domain: CcAdminDomain, dataSensitivity: string | undefined): EnforcementStatus {
+  // patient_admin is always masked (never clinical_deny here — clinical_deny is for explicit CLINICAL tags on other domains)
   if (domain === 'patient_admin') return 'masked';
-  if (dataSensitivity === 'CLINICAL' || domain === 'patient_admin') return 'clinical_deny';
+  if (dataSensitivity === 'CLINICAL') return 'clinical_deny';
   if (domain === 'audit' || domain === 'search' || domain === 'support') return 'redact_allowlist';
   if (dataSensitivity === 'FINANCIAL' || domain === 'finance' || domain === 'exports') return 'redact_allowlist';
   if (dataSensitivity === 'IDENTITY' || domain === 'workforce' || domain === 'identity_provider_management') return 'redact_allowlist';
