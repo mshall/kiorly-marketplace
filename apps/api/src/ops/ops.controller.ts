@@ -4,7 +4,8 @@ import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { SafetyService } from '../homecare/homecare-public';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, StepUp } from '../common/auth';
+import { canAccessWorkspace } from '../auth/auth-public';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { EngagementService } from '../engagement/engagement-public';
@@ -16,6 +17,21 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { TrustService } from '../trust/trust-public';
+import { RESOURCE_PRODUCT, providerScopeWhere, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
+
+/**
+ * CC-SUP-002: assignment-tuple scope for provider-backed resources from `AuthUser.assignments`. No seat-product
+ * filter — the per-seat workspace check isolates Business vs Marketplace (LEGACY_BROAD ops_admin seats are
+ * marketplace-scoped but may still enter Business while the exception is ON).
+ */
+const tupleScopeOf = (u: AuthUser, family: ResourceFamily, requestedMarket?: string) =>
+  resourceScopeTuplesFor({
+    roles: u.roles,
+    assignments: u.assignments,
+    family,
+    roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT[family]),
+    requestedMarket,
+  });
 
 class RefundBody { @IsString() paymentId!: string; @IsString() @MinLength(3) @MaxLength(300) reason!: string; @IsOptional() @IsInt() @Min(1) @Max(2_147_483_647) amountMinor?: number }
 class PaymentReviewBody { @IsString() reason!: string }
@@ -44,18 +60,42 @@ export class OpsController {
 
   @ApiOkResponse({ type: OpsProviderListDto })
 
-  @Get('providers') @ApiOperation({ summary: 'KXM-OP-01 provider directory' })
-  providers(@Query('status') status?: string, @Query('q') q?: string, @Query('page') page?: string) { return this.catalog.opsList({ status, q, page: page ? Number(page) : 1 }); }
+  @Get('providers') @ApiOperation({ summary: 'KXM-OP-01 provider directory (market-scoped to caller allowedMarkets)' })
+  providers(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('q') q?: string,
+    @Query('page') page?: string,
+    @Query('market') market?: string,
+  ) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.providers)) return { total: 0, items: [] };
+    const scope = tupleScopeOf(u, 'providers', market);
+    return this.catalog.opsList({ status, q, page: page ? Number(page) : 1, markets: scope.markets, scopeWhere: providerScopeWhere(scope) });
+  }
   @ApiOkResponse({ type: SyncResultDto })
   @Post('providers/sync') @HttpCode(200) syncProviders(@Query('full') full?: string) { return this.catalog.syncOnce({ full: full === 'true' }); }
 
   @ApiOkResponse({ type: OpsBookingDto, isArray: true })
 
-  @Get('bookings') @ApiOperation({ summary: 'KXM-OP-02 bookings' })
-  bookingsList(@Query('status') status?: string, @Query('clinicId') clinicId?: string, @Query('sub') sub?: string) { return this.bookings.opsList({ status, clinicId, sub }); }
+  @Get('bookings') @ApiOperation({ summary: 'KXM-OP-02 bookings (scoped by provider market / product workspace)' })
+  bookingsList(
+    @CurrentUser() u: AuthUser,
+    @Query('status') status?: string,
+    @Query('clinicId') clinicId?: string,
+    @Query('sub') sub?: string,
+    @Query('market') market?: string,
+  ) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return [];
+    const scope = tupleScopeOf(u, 'bookings', market);
+    return this.bookings.opsList({ status, clinicId, sub, markets: scope.markets, providerScopeWhere: providerScopeWhere(scope) });
+  }
   @ApiOkResponse({ type: BookingTimelineOpsDto })
   @Get('bookings/:id/timeline') @ApiOperation({ summary: 'KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments' })
-  timeline(@Param('id') id: string) { return this.bookings.opsTimeline(id); }
+  timeline(@CurrentUser() u: AuthUser, @Param('id') id: string) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.bookings)) return this.bookings.opsTimeline(id, []);
+    const scope = tupleScopeOf(u, 'bookings');
+    return this.bookings.opsTimeline(id, scope.markets, providerScopeWhere(scope));
+  }
 
   @ApiOkResponse({ type: OutboxListDto })
 
@@ -73,7 +113,7 @@ export class OpsController {
   @Get('payments/dashboard') @ApiOperation({ summary: 'KXM-OP-04 refunds, payouts, reconciliation dashboard' })
   payments() { return this.pay.dashboard(); }
   @ApiOkResponse({ type: RefundDto })
-  @Post('payments/refund') @HttpCode(200)
+  @StepUp() @Post('payments/refund') @HttpCode(200) @ApiOperation({ summary: 'KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP)' })
   async refund(@CurrentUser() u: AuthUser, @Body() b: RefundBody) {
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'pay.ops_refund', resource: 'PaymentIntent', resourceId: b.paymentId, metadata: { reason: b.reason, amountMinor: b.amountMinor } } });
     return this.pay.refund(b.paymentId, { reason: `OPS:${b.reason}`, amountMinor: b.amountMinor, idempotencyKey: `ops-refund:${b.paymentId}:${b.amountMinor ?? 'full'}:${b.reason}` });
@@ -82,10 +122,10 @@ export class OpsController {
   @Get('payments/held-for-review') @ApiOperation({ summary: 'KXMPAY07 deposits of unsafe-aborted home visits held for ops review (never auto-forfeited)' })
   heldForReview() { return this.pay.heldForReview(); }
   @ApiOkResponse({ type: ReviewDecisionDto })
-  @Post('payments/:paymentId/review/release') @HttpCode(200) @ApiOperation({ summary: 'KXMPAY07 review decision: release the held deposit to the provider (reason required, audited)' })
+  @StepUp() @Post('payments/:paymentId/review/release') @HttpCode(200) @ApiOperation({ summary: 'KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA)' })
   reviewRelease(@CurrentUser() u: AuthUser, @Param('paymentId') id: string, @Body() b: PaymentReviewBody) { return this.pay.reviewRelease(id, u.sub, b.reason); }
   @ApiOkResponse({ type: ReviewDecisionDto })
-  @Post('payments/:paymentId/review/refund') @HttpCode(200) @ApiOperation({ summary: 'KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited)' })
+  @StepUp() @Post('payments/:paymentId/review/refund') @HttpCode(200) @ApiOperation({ summary: 'KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA)' })
   reviewRefund(@CurrentUser() u: AuthUser, @Param('paymentId') id: string, @Body() b: PaymentReviewBody) { return this.pay.reviewRefund(id, u.sub, b.reason); }
   @ApiOkResponse({ type: HomeGateMetricDto })
   @Get('home-visits/gate-metric') @ApiOperation({ summary: 'Home-visit release gate: >=50 home-enabled providers per launch cluster, GHV1/GHV2 evidence state, safety console live. The metric never satisfies a gate' })
@@ -104,7 +144,8 @@ export class OpsController {
     return this.pay.feeStatement({ from: f, to: t });
   }
   @ApiOkResponse({ type: PayoutRunDto })
-  @Post('payouts/run') @HttpCode(200) runPayouts() { return this.pay.runPayouts(); }
+  @StepUp() @Post('payouts/run') @HttpCode(200) @ApiOperation({ summary: 'Run provider payouts (fresh MFA step-up)' })
+  runPayouts() { return this.pay.runPayouts(); }
   @ApiOkResponse({ type: ReconciliationRunDto })
   @Post('reconciliation/psp/run') @HttpCode(200) reconcilePsp(@Query('date') date?: string) { return this.pay.reconcileDaily(date ? new Date(date) : new Date()); }
   @ApiOkResponse({ type: ImportResultDto })
@@ -126,7 +167,19 @@ export class OpsController {
 
   @ApiOkResponse({ type: LiquidityDto })
 
-  @Get('liquidity') @ApiOperation({ summary: 'KXM-OP-06 cluster liquidity metrics' }) liquidity(@Query('days') days?: string) { return this.bookings.liquidity(days ? Number(days) : 30); }
+  @Get('liquidity') @ApiOperation({ summary: 'KXM-OP-06 cluster liquidity metrics (market-scoped)' })
+  liquidity(@CurrentUser() u: AuthUser, @Query('days') days?: string, @Query('market') market?: string) {
+    if (!canAccessWorkspace(u.roles, RESOURCE_PRODUCT.liquidity)) {
+      return {
+        byCareType: [], homeEnabledByDistrict: [], safetyAlerts: { total: 0, byKind: {}, unsafeAborts: 0 },
+        windowDays: days ? Number(days) : 30, listedDoctors: 0, liveDoctors: 0, bookingsByStatus: [],
+        searchToBook: null, searches: 0, confirmedBookings: 0, attended: 0, noShow: 0, noShowRate: null,
+        slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)',
+      };
+    }
+    const markets = tupleScopeOf(u, 'liquidity', market).markets;
+    return this.bookings.liquidity(days ? Number(days) : 30, markets);
+  }
   @ApiOkResponse({ type: CircuitDto, isArray: true })
   @Get('circuits') circuits() { return this.kiorly.circuitStates(); }
   @ApiOkResponse({ type: OpsMessageDto, isArray: true })

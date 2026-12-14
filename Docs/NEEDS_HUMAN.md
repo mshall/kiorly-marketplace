@@ -358,6 +358,26 @@ The details are in [PATIENT_RELIABILITY.md](PATIENT_RELIABILITY.md). All three f
   - offer "excuse", "valued patient" and "report conduct";
   - emit `VerticalVisitOutcome` (contracts 1.65.0).
 
+## Control Center executive billing (Workstream B, 13 Dec 2026)
+
+| # | Area | What is missing | Placeholder in code | Flag | Owner |
+|---|---|---|---|---|---|
+| CC-EXEC-BILLING-1 | Clinic recognized SaaS MRR/ARR | Signed partner **billing projection** read on Clinic (`marketplace/v1/plans` today returns catalogue only — no tenant Subscription×PlanPrice aggregate / paid vs trial counts / expansion·churn). Clinic PA-05 `PlatformGrowthService` is Cognito platform-admin, not the marketplace HMAC door | `subscription.mrrRecognizedMinor` / activePaid / trial / NRR·GRR → `unavailable` with `CLINIC_BILLING_SOR_OUT_OF_PROCESS` or `NO_SUBSCRIPTION_COHORT_SNAPSHOTS`; Pharmacy/Lab **estimated contracted** MRR only behind `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` (default OFF) | Keep projection OFF until CFO reviews estimated figures; do not treat estimated as recognized | Clinic + CFO |
+| CC-EXEC-BILLING-2 | Vertical payout cadence | Open `PAYABLE:*` snapshot is shown; partner payout rails/cadence for pharmacy/lab remain unset (see vertical money row #25) | `marketplace.settlementLiabilityPayableMinor` labelled snapshot liability | — | CFO |
+| CC-EXEC-FIN02-1 | ARPC / margin / CAC / LTV / compliance register | Paying-org denominator, COGS ledger, acquisition spend attribution, LTV model, and compliance exception register are missing or unreliable | FIN-02 catalog marks `financial.arpcMinor`, `financial.marginPct`, `customer.cacMinor`, `customer.ltvMinor`, `ops.complianceExceptions` as **UNAVAILABLE** (never invent 0) | Do not enable as “built” until SoT exists | CFO / Growth / Counsel |
+| CC-EXEC-FIN02-2 | Intelligence pack enablement | Expanded customer/ops KPIs + period trends behind `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` (default OFF) | Core executive aggregates remain available when OFF | Founder enable on kx-test after reviewing chargeback/order/support figures | Founder / CFO |
+
+## FIN-01 billing read contracts (14 Dec 2026)
+
+FIN-01 contracts + `GET …/billing-subscriptions` are BUILT (see [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md)). Still human/product:
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| FIN-01-A | Clinic/Nurse per-org projection | Signed partner billing-projection API (Subscription×PlanPrice, status, invoices, trials) | `CLINIC_BILLING_SOR_OUT_OF_PROCESS` / `NURSING_SHARES_CLINIC_…` | Clinic |
+| FIN-01-B | Pharmacy/Lab authoritative contracted | Per-org OrgSubscription read (not overview org×catalogue) | `PHARMACY_OVERVIEW_NOT_AUTHORITATIVE_CONTRACT` / `LAB_…` | Pharmacy + Lab |
+| FIN-01-C | Dental/Radiology SaaS SoT | No OrgSubscription/PlanPrice discovered — decide if stand-alone SaaS seats exist | `DENTAL_SAAS_BILLING_SOR_NOT_DISCOVERED` / `RADIOLOGY_…` | Dental + Radiology + founder |
+| FIN-01-D | Estimated aggregates enablement | CFO review before `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` | Flag default OFF | CFO |
+
 ## Onboarding funnel KPIs and provider success (OB-19, OB-36, 4 Dec 2026)
 
 The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md).
@@ -367,3 +387,23 @@ The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND
 - **Alarms:** create `ONBOARDING_METRICS_TOKEN`, install the `kx-onboarding-metrics` timer, apply the `onboarding_alarms` module, and choose the SNS recipients.
 - **Products:** emit a staff-invitation-accepted event (Clinic ON-06 and the others), so that staff activation can be measured.
 
+## Customer Success Center (CC-ENT-CS, 13 Dec 2026)
+
+The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center-cc-ent-cs).
+
+- **Founder or Business ops:** confirm the indicator thresholds (`CS_THRESHOLDS`: stale activity 7 days, onboarding stall 30 days, adoption window 30 days, setup score red below 60, support red at 3 open tickets, renewal red 30 / amber 90 days, trial red 7 / amber 14 days, report horizon 90 days). All are `PROPOSED_DEFAULT`.
+- **Founder or Business ops:** confirm the escalation SLA hours used when no due date is given (URGENT 4, HIGH 24, NORMAL 72, LOW 168). `PROPOSED_DEFAULT`.
+- **Products:** expose subscription / renewal state through a product API; until then renewal and trial dates are what Customer Success recorded (`datesSource: CS_RECORDED`, billing `needs_domain_api`).
+- **Ops:** set `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` per environment only after the above sign-off (default OFF).
+
+## OPS-03 Renewal & Retention (14 Dec 2026)
+
+See [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md). Built adapters + CS notes; product billing lifecycle still UNAVAILABLE.
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| OPS-03-A | Authoritative renewalAt / grace / payment failures | Signed product billing-projection read | `NO_SIGNED_BILLING_PROJECTION_READ` | Clinic / Pharmacy / Lab |
+| OPS-03-B | Product cancel/churn/downgrade reasons | Subscription event projection | `NO_SUBSCRIPTION_EVENT_PROJECTION` | Product billing |
+| OPS-03-C | Product-approved retention offers | Commercial offer API | `NO_PRODUCT_RETENTION_OFFER_API` | Product billing + CS |
+| OPS-03-D | Trial conversion rate | Status history / cohort | `NO_STATUS_BREAKDOWN_IN_PLANS_OVERVIEW` | Product + CFO |
+| OPS-03-E | Enablement | Founder/CFO review before `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED=true` | Flag default OFF | Founder |

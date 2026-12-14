@@ -85,6 +85,14 @@ export const cfg = () => ({
   /** Passport issuer for the service identity; empty = OIDC_ISSUER (the same Passport that signs patient tokens). */
   passportServiceIssuer: env('PASSPORT_SERVICE_ISSUER', ''),
   passportServiceSecretRef: env('PASSPORT_SERVICE_CLIENT_SECRET_REF', 'env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE'),
+  /** CLOSE-009: Passport IdP control-plane (`/api/v1/idp/*`). Empty = OIDC_ISSUER with `/api/v1/idp` appended. */
+  passportIdpApiBase: (() => {
+    const explicit = env('PASSPORT_IDP_API_BASE', '').replace(/\/+$/, '');
+    if (explicit) return explicit;
+    return `${env('OIDC_ISSUER', 'http://localhost:4400').replace(/\/+$/, '')}/api/v1/idp`;
+  })(),
+  passportIdpServiceName: env('PASSPORT_IDP_SERVICE_NAME', 'kiorly-marketplace'),
+  passportIdpServiceKeyRef: env('PASSPORT_IDP_SERVICE_KEY_REF', 'env:KX_SECRET_PASSPORT_IDP_MARKETPLACE_SERVICE'),
   inboundMaxAttempts: num('KX_INBOUND_MAX_ATTEMPTS', 5),
   whatsappSessionMinutes: num('WHATSAPP_SESSION_MINUTES', 30),
   waitlistOfferMinutes: num('WAITLIST_OFFER_MINUTES', 15),

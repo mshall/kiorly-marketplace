@@ -99,7 +99,7 @@ export class PayOpsController {
   void(@CurrentUser() u: AuthUser, @Param('paymentId') id: string, @Body() b: PayReasonBody) { return this.pay.voidAuthorized(id, u.sub, b.reason ?? 'OPS_VOID'); }
 
   @ApiOkResponse(OBJ)
-  @Post('refunds/:refundId/retry') @HttpCode(200) @ApiOperation({ summary: 'Retry a FAILED refund' })
+  @StepUp() @Post('refunds/:refundId/retry') @HttpCode(200) @ApiOperation({ summary: 'Retry a FAILED refund (fresh MFA step-up)' })
   retry(@CurrentUser() u: AuthUser, @Param('refundId') id: string) { return this.pay.retryRefund(id, u.sub); }
 
   @ApiOkResponse(ARR)
@@ -118,14 +118,14 @@ export class PayOpsController {
   inboxDrain() { return this.inbox.drain(); }
   // ───────────── WS2 payouts (G3, KX_PAY_PAYOUT_LIFECYCLE) and dispute intake (G8) ─────────────
   @ApiOkResponse(OBJ) @StepUp() @Post('payouts/:id/approve') @HttpCode(200) payoutApprove(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayPayoutApproveBody) { return this.payouts.approve(id, u.sub, b.beneficiaryRef); }
-  @ApiOkResponse(OBJ) @Post('payouts/batches') @HttpCode(201) @ApiOperation({ summary: 'Submit approved payouts as one payout-file batch (another person than the approver); returns the bank-agnostic CSV. Moves no money by itself' })
+  @ApiOkResponse(OBJ) @StepUp() @Post('payouts/batches') @HttpCode(201) @ApiOperation({ summary: 'Submit approved payouts as one payout-file batch (another person than the approver); returns the bank-agnostic CSV. Moves no money by itself' })
   payoutBatch(@CurrentUser() u: AuthUser, @Body() b: PayPayoutBatchBody) { return this.payouts.submitBatch(b.payoutIds, u.sub); }
   @ApiOkResponse(OBJ) @Post('payouts/:id/confirm') @HttpCode(200) payoutConfirm(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayPayoutEvidenceBody) { return this.payouts.confirm(id, u.sub, b.evidenceRef); }
   @ApiOkResponse(OBJ) @Post('payouts/:id/returned') @HttpCode(200) payoutReturned(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayPayoutCodeBody) { return this.payouts.returned(id, u.sub, b.code); }
   @ApiOkResponse(OBJ) @Post('payouts/:id/failed') @HttpCode(200) payoutFailed(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayPayoutCodeBody) { return this.payouts.fail(id, u.sub, b.code); }
   @ApiOkResponse(OBJ) @Post('payouts/:id/reconciled') @HttpCode(200) payoutReconciled(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.payouts.reconcile(id, u.sub); }
   @ApiOkResponse(OBJ) @Post('disputes/:id/evidence') @HttpCode(200) disputeEvidence(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayPayoutEvidenceBody) { return this.payouts.submitDisputeEvidence(id, u.sub, b.evidenceRef); }
-  @ApiOkResponse(OBJ) @Post('disputes/:id/liability') @HttpCode(200) disputeLiability(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayLiabilityBody) { return this.payouts.decideLiability(id, u.sub, b.liability); }
+  @ApiOkResponse(OBJ) @StepUp() @Post('disputes/:id/liability') @HttpCode(200) disputeLiability(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: PayLiabilityBody) { return this.payouts.decideLiability(id, u.sub, b.liability); }
   @ApiOkResponse(ARR) @Get('disputes-due') disputesDue(@Query('days') days?: string) { return this.payouts.disputesDueSoon(days ? Math.min(Math.max(Number(days) || 3, 1), 30) : 3); }
   @ApiOkResponse(OBJ) @Get('metrics') @ApiOperation({ summary: 'Kiorly Pay metrics snapshot (aggregates only; no payer or clinical data)' }) metricsJson() { return this.metrics.snapshot(); }
   @ApiProduces('text/plain') @ApiOkResponse({ schema: { type: 'string' }, description: 'Prometheus text exposition' }) @Get('metrics.prom') @Header('content-type', 'text/plain; version=0.0.4') @ApiOperation({ summary: 'Kiorly Pay metrics in Prometheus text format' }) metricsProm() { return this.metrics.prometheus(); }

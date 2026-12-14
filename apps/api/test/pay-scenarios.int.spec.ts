@@ -196,7 +196,8 @@ describe('Kiorly Pay acceptance scenarios (mandate section 37)', () => {
     expect((await intent((await create('org_1', 1000).expect(201)).body.id)).providerAccountId).toBe('acct_paymob_eg');
     // kill switch: one person stops new payments on an account; lifting needs a different second person
     const ops = (s: string) => c.as(s, { roles: ['ops_admin'] });
-    const ks = await c.http().post('/api/v1/admin/payments/control-plane/kill-switches').set(await ops('ops_1')).send({ target: 'acct_paymob_eg', reason: 'provider incident INC-1 reported' }).expect(201);
+    expect((await c.http().post('/api/v1/admin/payments/control-plane/kill-switches').set(await ops('ops_1')).send({ target: 'acct_paymob_eg', reason: 'provider incident INC-1 reported' }).expect(401)).body.code).toBe('STEP_UP_REQUIRED');
+    const ks = await c.http().post('/api/v1/admin/payments/control-plane/kill-switches').set(await stepUp(c, 'ops_1', ['ops_admin'])).send({ target: 'acct_paymob_eg', reason: 'provider incident INC-1 reported' }).expect(201);
     expect((await intent((await create('org_1', 2000).expect(201)).body.id)).providerAccountId).toBe('acct_synth_eg');
     await c.http().post(`/api/v1/admin/payments/control-plane/kill-switches/${ks.body.id}/request-lift`).set(await ops('ops_1')).expect(200);
     await c.http().post(`/api/v1/admin/payments/control-plane/kill-switches/${ks.body.id}/lift`).set(await ops('ops_2')).expect(401); // a lift needs a fresh MFA step-up

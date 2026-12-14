@@ -51,7 +51,7 @@ export default function ResultsPage() {
   const sponsored = useSponsored(!localEmergency && !closedKnown && !params.svc);
   // ONE decision drives the headline, the count, the filters, the cards and the action (Depth Master 03/04/05).
   const view = resolveSearchView({
-    marketLive: marketPending ? undefined : marketLive, noMarketLive: !!data?.noMarketLive || data?.availability?.state === "PRELAUNCH", service: params.svc, needsDistrict, loading: isLoading || marketPending, online, failed: !!error, hasData: !!data,
+    marketLive: marketPending ? undefined : marketLive, marketPending, noMarketLive: !!data?.noMarketLive || data?.availability?.state === "PRELAUNCH", service: params.svc, needsDistrict, loading: isLoading || marketPending, online, failed: !!error, hasData: !!data,
     total: data?.total ?? 0, itemHasSlot: (data?.items ?? []).map((i) => (i.nextSlots?.length ?? 0) > 0 || i.bookable === false), homeSearchWithDistrict: params.serviceLocation === "HOME" && !!params.district,
     specialtyUnavailable: !!params.specialty && !!specialties.data && !specialties.data.some((s) => s.code === params.specialty),
   });
@@ -73,14 +73,28 @@ export default function ResultsPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
 
   const chips = chipsFromParams(params);
+  const interestDistrict = params.district ?? params.area;
+  const prelaunchService = params.svc === "imaging" ? "imaging" : params.svc ?? (params.careType === "PHYSIOTHERAPY" ? "physiotherapy" : params.careType === "HOME_NURSING" ? "home_nursing" : "any");
 
-  // A closed market: ONE prelaunch panel and nothing else (no search box, filters, count, cards or booking promise). The global strip above is the only other mention.
+  // R11: availability not known yet. A neutral header + skeleton only: no search box, filters, specialty chips or booking promise until the market resolves.
+  if (view.kind === "resolving" && !localEmergency) { // an emergency phrase never waits for the market: the guidance renders at once
+    return (
+      <div className="space-y-5" data-testid="search-resolving" aria-busy="true">
+        <meta name="referrer" content="same-origin" />
+        <PageHeader title={t("results.title")} />
+        <CardSkeleton />
+      </div>
+    );
+  }
+
+  // A closed market: ONE prelaunch panel and nothing else (no search box, filters, count, cards or booking promise). The global strip above is the only market-availability message.
   if (view.kind === "closed_market") {
     return (
       <div className="space-y-5">
         <meta name="referrer" content="same-origin" />
-        <PageHeader title={t("results.title")} hint={t("sr.subtitleClosed")} />
-        <PrelaunchPanel service={params.svc === "imaging" ? "imaging" : params.svc ?? (params.careType === "PHYSIOTHERAPY" ? "physiotherapy" : params.careType === "HOME_NURSING" ? "home_nursing" : "any")} />
+        <PageHeader title={t("results.title")} />
+        {chips.length > 0 && <IntentChips chips={chips} onRemove={(c) => apply(removeChip(params, c))} />}
+        <PrelaunchPanel companionStrip service={prelaunchService} specialty={params.specialty} area={params.area} district={interestDistrict} />
       </div>
     );
   }

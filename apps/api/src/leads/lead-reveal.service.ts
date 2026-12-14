@@ -81,19 +81,38 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
     if (!lead) throw notFound('LEAD_NOT_FOUND', 'Join request not found');
     const phone = this.dec(lead.phoneEnc); const email = this.dec(lead.emailEnc);
     if (!phone) throw conflict('LEAD_PHONE_MISSING', 'The join request has no phone number to verify');
-    const prior = r.enrolmentId ? await this.prisma.partnerEnrolment.findUnique({ where: { id: r.enrolmentId } }) : null;
+    // Snapshot the enrolment id the caller intends to replace (same pattern as reissueEnrolment).
+    // Without FOR UPDATE, two concurrent sendSecure calls can both pass the USED check and both win the
+    // conditional swap when enrolmentId is still null — the race test expects [200, 409].
+    const expectedEnrolmentId = r.enrolmentId;
+    const prior = expectedEnrolmentId ? await this.prisma.partnerEnrolment.findUnique({ where: { id: expectedEnrolmentId } }) : null;
     if (prior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
     const sent24 = await this.prisma.leadEnrolmentReveal.count({ where: { requestId, createdAt: { gt: new Date(Date.now() - 86_400_000) } } });
     if (sent24 >= MAX_LINKS_PER_DAY) throw new ApiError(429, 'LINK_LIMIT', `At most ${MAX_LINKS_PER_DAY} secure links per request in 24 hours`, { max: MAX_LINKS_PER_DAY });
 
     const token = newToken(); const tokenHash = hashToken(token); const revealId = newId('ler');
     await this.prisma.$transaction(async (tx) => {
-      const e = await this.enrolments.create(u.sub, { kind: r.kind!, label: `${r.legalName.slice(0, 95)} ${r.contactRef}`.slice(0, 120) }, tx);
-      const swap = await tx.leadOnboardingRequest.updateMany({ where: { id: requestId, status: 'APPROVED', enrolmentId: r.enrolmentId }, data: { enrolmentId: e.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub } });
+      await tx.$queryRawUnsafe(`SELECT id FROM "LeadOnboardingRequest" WHERE id = $1 FOR UPDATE`, requestId);
+      const locked = await tx.leadOnboardingRequest.findUniqueOrThrow({ where: { id: requestId } });
+      if (locked.status !== 'APPROVED' || locked.mode !== 'CONNECTED' || !locked.kind) {
+        throw conflict('NO_ENROLMENT_FOR_THIS_REQUEST', 'Only an approved connected request has an enrolment code', { status: locked.status, mode: locked.mode });
+      }
+      if (locked.enrolmentId !== expectedEnrolmentId) {
+        throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
+      }
+      const lockedPrior = locked.enrolmentId ? await tx.partnerEnrolment.findUnique({ where: { id: locked.enrolmentId } }) : null;
+      if (lockedPrior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
+      const e = await this.enrolments.create(u.sub, { kind: locked.kind, label: `${locked.legalName.slice(0, 95)} ${locked.contactRef}`.slice(0, 120) }, tx);
+      const swap = await tx.leadOnboardingRequest.updateMany({
+        where: { id: requestId, status: 'APPROVED', enrolmentId: expectedEnrolmentId },
+        data: { enrolmentId: e.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub },
+      });
       if (swap.count !== 1) throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
-      if (prior && prior.status === 'ACTIVE') await tx.partnerEnrolment.update({ where: { id: prior.id }, data: { status: 'REVOKED', revokedBy: u.sub, revokedAt: new Date() } });
+      if (lockedPrior && lockedPrior.status === 'ACTIVE') {
+        await tx.partnerEnrolment.update({ where: { id: lockedPrior.id }, data: { status: 'REVOKED', revokedBy: u.sub, revokedAt: new Date() } });
+      }
       await tx.leadEnrolmentReveal.updateMany({ where: { requestId, status: 'ACTIVE' }, data: { status: 'REVOKED', codeEnc: null, otpHash: null } }); // an older link stops working
-      await tx.leadEnrolmentReveal.create({ data: { id: revealId, requestId, leadId: r.leadId, enrolmentId: e.id, tokenHash, codeEnc: encryptField(e.code), expiresAt: new Date(Date.now() + REVEAL_TTL_MS), createdBy: u.sub } });
+      await tx.leadEnrolmentReveal.create({ data: { id: revealId, requestId, leadId: locked.leadId, enrolmentId: e.id, tokenHash, codeEnc: encryptField(e.code), expiresAt: new Date(Date.now() + REVEAL_TTL_MS), createdBy: u.sub } });
     });
 
     const url = `${cfg().publicBaseUrl.replace(/\/+$/, '')}/api/v1/public/lead-enrolment#${token}`;

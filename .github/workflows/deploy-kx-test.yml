@@ -98,7 +98,7 @@ jobs:
           push: true
           provenance: false
           build-args: |
-            VITE_OIDC_AUTHORITY=https://passport.test.kiorex.com
+            VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com
             VITE_OIDC_CLIENT_ID=kiorex-web
             VITE_MAP_PROVIDER=mock
           tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
@@ -113,7 +113,7 @@ jobs:
           # This workflow always comes from the default branch, but the checkout can be an older commit without the wrapper.
           BUILD=scripts/build-kx-test-web.sh
           [ -x "$BUILD" ] || BUILD=scripts/build-frontends.sh
-          VITE_OIDC_AUTHORITY=https://passport.test.kiorex.com \
+          VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com \
             VITE_KIORLY_SITE_URL=https://business.test.kiorly.com \
             VITE_BUILD_ID="${{ steps.meta.outputs.short_sha }}" \
             "$BUILD" web ops

@@ -14,7 +14,7 @@ test("entry points: Sign in, Join us, Find care and the provider path; nothing j
   const passportHits: string[] = []; page.on("request", (r) => { if (r.url().startsWith("http://localhost:4400")) passportHits.push(r.url()); });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Your entire healthcare journey");
   await expect(page.getByTestId("hero-find-care")).toBeVisible();
-  await expect(page.getByTestId("hero-join")).toBeVisible();
+  await expect(page.getByTestId("hero-join")).toHaveCount(0); // the header carries sign in and join; the hero repeats neither
   await expect(page.getByTestId("sign-in")).toBeVisible();
   await expect(page.getByTestId("join-us")).toBeVisible();
   const providers = page.getByTestId("landing-providers");
@@ -29,11 +29,13 @@ test("entry points: Sign in, Join us, Find care and the provider path; nothing j
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Create your Kiorex account");
 });
 
-test("honest market status: Egypt gate closed shows pilot copy, never live", async ({ page }) => {
+test("honest market status: Egypt gate closed leads with the launch notification, one message, never live", async ({ page }) => {
   await prep(page, "en");
   await page.goto("/");
-  await expect(page.getByTestId("hero-status")).toContainText("Pilot");
-  await expect(page.getByTestId("hero-status")).not.toContainText("open in Egypt");
+  await expect(page.getByTestId("hero-launch-notice")).toContainText("Egypt");
+  await expect(page.getByTestId("hero-status")).toHaveCount(0); // no second chip
+  await expect(page.getByTestId("market-not-live")).toHaveCount(0); // no second strip
+  await expect(page.getByTestId("hero-launch-notice")).not.toContainText("open in Egypt");
 });
 
 test("no invented numbers or names on the landing page", async ({ page }) => {
