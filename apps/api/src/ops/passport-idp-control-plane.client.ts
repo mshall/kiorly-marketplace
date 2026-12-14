@@ -93,6 +93,11 @@ export class PassportIdpControlPlaneClient {
     return this.request(operatorBearer, 'GET', '/audit');
   }
 
+  /** FINAL-GAP-07 / IDP-10: non-secret administrative recovery config from Passport. */
+  async recoveryConfig(operatorBearer: string): Promise<Record<string, unknown>> {
+    return this.request(operatorBearer, 'GET', '/recovery/config');
+  }
+
   async validateConfig(operatorBearer: string, configId: string): Promise<Record<string, unknown>> {
     this.invalidateLifecycleCache();
     return this.request(operatorBearer, 'POST', `/configs/${encodeURIComponent(configId)}/validate`, {});

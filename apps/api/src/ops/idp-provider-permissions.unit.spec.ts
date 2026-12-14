@@ -19,7 +19,8 @@ describe('IDP-06 identity.provider permissions (Marketplace adaptation)', () => 
     expect(IDENTITY_PROVIDER_PERMISSIONS.MIGRATION_APPLY).toBe('identity.provider.migration.apply');
     expect(IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK_EXECUTE).toBe('identity.provider.rollback.execute');
     expect(IDENTITY_PROVIDER_PERMISSIONS.AUDIT_READ).toBe('identity.provider.audit.read');
-    expect(ALL_IDENTITY_PROVIDER_PERMISSIONS.length).toBeGreaterThanOrEqual(8);
+    expect(IDENTITY_PROVIDER_PERMISSIONS.RECOVERY).toBe('identity.provider.recovery');
+    expect(ALL_IDENTITY_PROVIDER_PERMISSIONS.length).toBeGreaterThanOrEqual(9);
   });
 
   it('grants steward and platform break-glass', () => {
