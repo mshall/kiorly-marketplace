@@ -5,7 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { unavailable } from '../common/errors';
-import { resolveRef } from '../imaging/passport-service-token';
+import { resolveSecretRef } from './secret-ref';
 
 export const IDP_SERVICE_KEY_HEADER = 'x-kiorly-idp-service';
 export const IDP_SERVICE_SECRET_HEADER = 'x-kiorly-idp-service-key';
@@ -118,7 +118,7 @@ export class PassportIdpControlPlaneClient {
 
   private attestationHeaders(): Record<string, string> {
     const c = cfg();
-    const secret = resolveRef(c.passportIdpServiceKeyRef);
+    const secret = resolveSecretRef(c.passportIdpServiceKeyRef);
     if (!secret) return {};
     return {
       [IDP_SERVICE_KEY_HEADER]: c.passportIdpServiceName,
