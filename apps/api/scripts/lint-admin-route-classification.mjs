@@ -48,6 +48,8 @@ const SHARED_PREFIXES = [
   ['admin/commissions/capabilities', "caller's own commission capability flags; @Roles / allow-lists decide"],
   ['admin/internal/control-center/audit-events', 'Audit Center search; scoped by product/country; allow-list redaction'],
   ['admin/internal/control-center/admin-search', 'permission-aware admin search; categories gated by role; ticketScope ABAC; no PHI'],
+  ['admin/internal/control-center/reporting', 'Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse'],
+  ['admin/internal/control-center/enterprise-ops', 'WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker'],
 ];
 
 function parsePrefixTable(src, exportName) {

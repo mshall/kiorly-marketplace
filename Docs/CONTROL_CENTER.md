@@ -160,6 +160,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Customer Success Center (CC-ENT-CS) | **API + OPS UI BUILT / FIXTURE_TESTED (OPS-01).** `…/control-center/customer-success/*`, ops `/control-center/customer-success` (+ `/orgs/:orgRef`), business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators with explanations, CS ownership, tasks/escalations, reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
 | Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI partial (OPS-02 adoption page).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs). **OPS-02 Product Adoption** adds vertical-specific activation milestones (Clinic/Nursing/Pharmacy/Lab/Radiology/Dental); OFF unless `CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED=true` |
 | Identity Provider Management (IDP-05 / IDP-07) | **BUILT / FIXTURE_TESTED.** Global Workspace › Identity & Access › Identity Providers. API `admin/internal/control-center/identity-providers/*` forwards operator bearer + optional S2S attestation to Passport `/api/v1/idp/*` (Account **#72** @ `23aad33`) — **no** process-local lifecycle SoR. Ops UI (EN/AR): overview + live configuration / approvals / health tabs. OFF unless `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true`. Permissions `identity.provider.*` — **marketplace_super_admin / business_super_admin do not auto-get them**. Mutations `@StepUp` + `CONTROL_CENTER_ADMIN_WRITES_ENABLED`. Residual: CLOSE-013 coexistence verifier not in live OIDC; IDP-08 job console partial — [IDP_CONTROL_CENTER_PASSPORT_CLIENT.md](IDP_CONTROL_CENTER_PASSPORT_CLIENT.md). |
+| Enterprise operational depth (WS4 CLOSE-028..036) | **API BUILT / FIXTURE_TESTED.** `admin/internal/control-center/enterprise-ops/*` — governed-action maker-checker (ENT-08), registry lifecycle overview (OPS-04), masked patient admin (OPS-05), support domain queues + unified ops (OPS-06), Trust & Safety cases (OPS-07), marketing guard sweep (ENT-01), compliance register (ENT-05), platform health + incidents (ENT-06), custom roles/delegations (ENT-07), config governance snapshot (ENT-08). Per-domain env switches default OFF (`CONTROL_CENTER_*_ENABLED`). Migration `20270926400000_control_center_enterprise_ops` (additive). Ops SPA wiring **UNVERIFIED** this slice. |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
 
@@ -438,6 +439,18 @@ Helpers (extend, do not invent parallel infra):
 | `adminWrites` | bulk_operation | `POST admin/onboarding/imports/:id/tasks/resolve-many` |
 | `adminWrites` | bulk_operation | `POST admin/leads/test/remove` |
 | `adminWrites` | bulk_operation | `POST identity/governance/proposals/:id/approve` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions/:id/approve` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/governed-actions/:id/retry` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/support/tickets/:id/route` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/support/tickets/:id/escalate` |
+| `adminWrites` | suspension (+ service assert) | `POST admin/internal/control-center/enterprise-ops/trust-safety/cases` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/compliance/items` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/compliance/sync-signals` |
+| `adminWrites` | cc_admin_write (+ service assert) | `POST admin/internal/control-center/enterprise-ops/incidents` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/custom-roles` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/custom-roles/:id/submit` |
+| `elevation` | role_change (+ service assert) | `POST admin/internal/control-center/enterprise-ops/access/delegations` |
 
 ### High-risk routes NOT frozen by the finer switches (honest gap list)
 

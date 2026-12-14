@@ -67,6 +67,7 @@ const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/internal/control-center/admin-search', 'permission-aware admin search; categories gated by role; ticketScope ABAC; no PHI'],
   // ENT-03/04 Unified Reporting + Secure Export: SHARED shell; per-domain workspace + export auth in the service
   ['admin/internal/control-center/reporting', 'Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse'],
+  ['admin/internal/control-center/enterprise-ops', 'WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker'],
 ];
 
 function barePath(routePath: string): string {

@@ -82,6 +82,19 @@ export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
 export { jitActiveGrantQuery, resolveActiveJitRoles } from './control-center-jit';
+export {
+  assertPatientLookupRef,
+  buildMaskedPatientAccountCard,
+  canAccessPatientAccountAdmin,
+  type MaskedPatientAccountCard,
+} from './control-center-patient-admin';
+export {
+  TICKET_SCOPE_FIELDS,
+  assertTicketInScope,
+  ticketScopeFor,
+  ticketScopeWhere,
+} from './control-center-tickets';
+export type { TicketScope } from './control-center-tickets';
 
 /**
  * Assignment-scoped evaluators (P0 §7.1–7.2). Authority lives in auth; ops re-exports for

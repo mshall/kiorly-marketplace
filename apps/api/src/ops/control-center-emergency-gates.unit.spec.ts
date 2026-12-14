@@ -39,6 +39,7 @@ import { validateMigrationApplyRequest } from './control-center-migration';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { InternalDashboardsController } from './internal-dashboards.controller';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
+import { EnterpriseOpsController } from '../enterprise-ops/enterprise-ops.controller';
 import { OpsController } from './ops.controller';
 import { OpsModule } from './ops.module';
 
@@ -46,7 +47,7 @@ const CONTROLLERS = [
   InternalDashboardsController, OpsController, IdpProviderOpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
   MarketplaceCommissionController, PayOpsController, PayFinanceController, PayControlPlaneController, RevenueAssuranceController, RewardsAdminController,
   IdentityController, PartnerOnboardingController, EmpiController, LeadsAdminController, OnboardingImportController, ProvidersController,
-  ReliabilityOpsController, ControlPlaneController, ControlCenterReportingController,
+  ReliabilityOpsController, ControlPlaneController, ControlCenterReportingController, EnterpriseOpsController,
 ];
 type Handler = { cls: Function; handler: object; key: string };
 const HANDLERS: Handler[] = (CONTROLLERS as Function[]).flatMap((cls) => {

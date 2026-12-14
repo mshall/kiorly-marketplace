@@ -86,6 +86,45 @@ const CC_REPORTING_WRITE: readonly AllowRoute[] = [
   p('admin/internal/control-center/reporting/exports/:id/revoke'),
 ];
 
+/** WS4 CLOSE-028..036 enterprise ops (per-domain env flags + service ABAC; writes re-check emergency switches). */
+const CC_ENTERPRISE_OPS_READ: readonly AllowRoute[] = [
+  g('admin/internal/control-center/enterprise-ops/governed-actions/catalogue'),
+  g('admin/internal/control-center/enterprise-ops/governed-actions'),
+  g('admin/internal/control-center/enterprise-ops/governed-actions/:id'),
+  g('admin/internal/control-center/enterprise-ops/registry/overview'),
+  g('admin/internal/control-center/enterprise-ops/registry/records'),
+  g('admin/internal/control-center/enterprise-ops/patient-accounts/lookup'),
+  g('admin/internal/control-center/enterprise-ops/support/queues'),
+  g('admin/internal/control-center/enterprise-ops/unified'),
+  g('admin/internal/control-center/enterprise-ops/trust-safety/cases'),
+  g('admin/internal/control-center/enterprise-ops/marketing/overview'),
+  g('admin/internal/control-center/enterprise-ops/compliance/overview'),
+  g('admin/internal/control-center/enterprise-ops/platform-health'),
+  g('admin/internal/control-center/enterprise-ops/incidents'),
+  g('admin/internal/control-center/enterprise-ops/access/custom-roles'),
+  g('admin/internal/control-center/enterprise-ops/config'),
+  g('admin/internal/control-center/enterprise-ops/marketplace/overview'),
+  g('admin/internal/control-center/enterprise-ops/business/overview'),
+];
+const CC_ENTERPRISE_OPS_WRITE: readonly AllowRoute[] = [
+  p('admin/internal/control-center/enterprise-ops/governed-actions'),
+  p('admin/internal/control-center/enterprise-ops/governed-actions/:id/approve'),
+  p('admin/internal/control-center/enterprise-ops/governed-actions/:id/reject'),
+  p('admin/internal/control-center/enterprise-ops/governed-actions/:id/withdraw'),
+  p('admin/internal/control-center/enterprise-ops/governed-actions/:id/retry'),
+  p('admin/internal/control-center/enterprise-ops/support/tickets/:id/route'),
+  p('admin/internal/control-center/enterprise-ops/support/tickets/:id/escalate'),
+  p('admin/internal/control-center/enterprise-ops/support/tickets/:id/first-response'),
+  p('admin/internal/control-center/enterprise-ops/trust-safety/cases'),
+  p('admin/internal/control-center/enterprise-ops/compliance/items'),
+  p('admin/internal/control-center/enterprise-ops/compliance/sync-signals'),
+  p('admin/internal/control-center/enterprise-ops/incidents'),
+  p('admin/internal/control-center/enterprise-ops/incidents/:id/notes'),
+  p('admin/internal/control-center/enterprise-ops/access/custom-roles'),
+  p('admin/internal/control-center/enterprise-ops/access/custom-roles/:id/submit'),
+  p('admin/internal/control-center/enterprise-ops/access/delegations'),
+];
+
 /** Every internal role may read who it is and open the dashboards the service grants it. */
 const BASE: readonly AllowRoute[] = [
   g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
@@ -94,6 +133,7 @@ const BASE: readonly AllowRoute[] = [
   g('admin/internal/control-center/admin-search'),
   // ENT-03/04 reporting reads (domain ABAC + export capability re-checked in the service; flag OFF by default).
   ...CC_REPORTING_READ,
+  ...CC_ENTERPRISE_OPS_READ,
 ];
 /** FIN-01 Business SaaS billing read contracts (registry + projections; per-org rows unavailable until product APIs). */
 const CC_BILLING_READ: readonly AllowRoute[] = [g('admin/internal/control-center/billing-subscriptions')];
@@ -154,7 +194,7 @@ const CMS_APPROVE: readonly AllowRoute[] = [
   p('admin/internal/control-center/cms/documents/:id/rollback'),
 ];
 /** Marketplace-only patient account admin — not on kiorly_support / Business LOOKUP (needs_product_api for Business). */
-const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT];
+const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT, ...CC_ENTERPRISE_OPS_WRITE];
 const LEGAL_ACTIONS: readonly AllowRoute[] = [p('admin/internal/legal/seal-verify'), ...CC_AUDIT];
 /** Plan prices: read + propose/preview/withdraw (approve stays super_admin / pricing_publisher). */
 const PLANS_PROPOSE: readonly AllowRoute[] = [
@@ -209,13 +249,13 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   /** Delegated publisher for plan prices (maker-checker): may approve/reject proposals; never edits site content alone. */
   { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ] },
   { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
-  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE] },
-  { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS] },
-  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
-  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD] },
+  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
-  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE] },
+  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
   { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ] },
   { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE, ...CMS_WRITE] },
   { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, ...CS_READ] },

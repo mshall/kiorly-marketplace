@@ -109,6 +109,19 @@ export const CONTROL_CENTER_EMERGENCY_GATES: readonly EmergencyGate[] = [
   g('POST admin/onboarding/imports/:id/tasks/resolve-many', 'adminWrites', 'bulk_operation'),
   g('POST admin/leads/test/remove', 'adminWrites', 'bulk_operation'),
   g('POST identity/governance/proposals/:id/approve', 'adminWrites', 'bulk_operation'),
+  // WS4 enterprise ops (CLOSE-028..036) — service also asserts capability per governed-action catalogue
+  g('POST admin/internal/control-center/enterprise-ops/governed-actions', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/governed-actions/:id/approve', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/governed-actions/:id/retry', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/support/tickets/:id/route', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/support/tickets/:id/escalate', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/trust-safety/cases', 'adminWrites', 'suspension', true),
+  g('POST admin/internal/control-center/enterprise-ops/compliance/items', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/compliance/sync-signals', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/incidents', 'adminWrites', 'cc_admin_write', true),
+  g('POST admin/internal/control-center/enterprise-ops/access/custom-roles', 'elevation', 'role_change', true),
+  g('POST admin/internal/control-center/enterprise-ops/access/custom-roles/:id/submit', 'elevation', 'role_change', true),
+  g('POST admin/internal/control-center/enterprise-ops/access/delegations', 'elevation', 'role_change', true),
 ];
 
 /**

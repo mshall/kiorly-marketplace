@@ -106,7 +106,7 @@
       "facilities": 5,
       "search": 1,
       "approvals": 1,
-      "shell": 51,
+      "shell": 84,
       "cs": 17,
       "jit": 8,
       "patient_admin": 1,
@@ -118,13 +118,13 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 837
+    "operationCount": 870
   },
   "counts": {
-    "GLOBAL": 285,
+    "GLOBAL": 276,
     "MARKETPLACE": 246,
     "BUSINESS": 195,
-    "SHARED": 32,
+    "SHARED": 70,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 99,
@@ -9746,6 +9746,765 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "operationId": "EnterpriseOpsController_customRoles",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "operationId": "EnterpriseOpsController_createCustomRole",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit",
+      "operationId": "EnterpriseOpsController_submitCustomRole",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/delegations",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/delegations",
+      "operationId": "EnterpriseOpsController_createDelegation",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/business/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/business/overview",
+      "operationId": "EnterpriseOpsController_businessOverview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/items",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/items",
+      "operationId": "EnterpriseOpsController_complianceCreate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/overview",
+      "operationId": "EnterpriseOpsController_complianceOverview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/sync-signals",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/sync-signals",
+      "operationId": "EnterpriseOpsController_complianceSync",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/config",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/config",
+      "operationId": "EnterpriseOpsController_configGovernance",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions",
+      "operationId": "EnterpriseOpsController_governedList",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions",
+      "operationId": "EnterpriseOpsController_governedRequest",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}",
+      "operationId": "EnterpriseOpsController_governedGet",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/approve",
+      "operationId": "EnterpriseOpsController_governedApprove",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/reject",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/reject",
+      "operationId": "EnterpriseOpsController_governedReject",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry",
+      "operationId": "EnterpriseOpsController_governedRetry",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw",
+      "operationId": "EnterpriseOpsController_governedWithdraw",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/catalogue",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue",
+      "operationId": "EnterpriseOpsController_governedCatalogue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "ENT-08: governed action catalogue (maker-checker for enterprise ops mutations)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/incidents",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents",
+      "operationId": "EnterpriseOpsController_incidents",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/incidents",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents",
+      "operationId": "EnterpriseOpsController_createIncident",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/incidents/{id}/notes",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents/{id}/notes",
+      "operationId": "EnterpriseOpsController_incidentNote",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/marketing/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/marketing/overview",
+      "operationId": "EnterpriseOpsController_marketingOverview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/marketplace/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview",
+      "operationId": "EnterpriseOpsController_marketplaceOverview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/patient-accounts/lookup",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/patient-accounts/lookup",
+      "operationId": "EnterpriseOpsController_patientLookup",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "CLOSE-029 OPS-05 masked patient account lookup (no clinical 360)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CLINICAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/platform-health",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/platform-health",
+      "operationId": "EnterpriseOpsController_platformHealth",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/registry/overview",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/registry/overview",
+      "operationId": "EnterpriseOpsController_registryOverview",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "CLOSE-028 OPS-04 registry lifecycle overview (flag-gated)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/registry/records",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/registry/records",
+      "operationId": "EnterpriseOpsController_registryRecords",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/support/queues",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/queues",
+      "operationId": "EnterpriseOpsController_supportQueues",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "CLOSE-030 OPS-06 domain queue board with SLA summary",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/escalate",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/escalate",
+      "operationId": "EnterpriseOpsController_escalateTicket",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response",
+      "operationId": "EnterpriseOpsController_firstResponse",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/route",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/route",
+      "operationId": "EnterpriseOpsController_routeTicket",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "operationId": "EnterpriseOpsController_trustSafetyList",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "operationId": "EnterpriseOpsController_trustSafetyCreate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/unified",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/unified",
+      "operationId": "EnterpriseOpsController_unifiedOps",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": null,
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/executive",
       "openapiPath": "/api/v1/admin/internal/control-center/executive",
       "operationId": "ExecutiveDashboardController_overview",
@@ -10214,11 +10973,11 @@
       ],
       "summary": "ENT-03 Unified Reporting Center: catalogue of authorized report domains (executive, marketplace, business, finance, subscription, CS, adoption, retention, marketing, support, compliance, ops, identity/security, audit, country, vertical). Reuses existing SoRs — no warehouse. OFF unless CONTROL_CENTER_REPORTING_ENABLED=true.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10237,11 +10996,11 @@
       ],
       "summary": "ENT-04: list the caller's secure export requests (status, expiry, revoke)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10260,11 +11019,11 @@
       ],
       "summary": "ENT-04: request a secure export (authorized rows/columns, resource scope, sensitivity). May require approval. Async generation into TTL-bound artifact; formula-injection safe; audited.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -10283,11 +11042,11 @@
       ],
       "summary": "Approve a pending export (second person; then async generation)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -10306,11 +11065,11 @@
       ],
       "summary": "Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10329,11 +11088,11 @@
       ],
       "summary": "Revoke an export (drops artifact; download denied thereafter; audited)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -10352,11 +11111,11 @@
       ],
       "summary": "Run an authorized report aggregate/drill-down with filters + grouping. Auth revalidated at run time; scoped to caller markets/product; clinical forbidden; audited.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10375,11 +11134,11 @@
       ],
       "summary": "List the caller's saved report views",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10398,11 +11157,11 @@
       ],
       "summary": "Save a report view (filters + authorized columns); optional authorized sharing; admin-writes kill switch",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -10421,11 +11180,11 @@
       ],
       "summary": "List scheduled reports (generation status, next run)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -10444,11 +11203,11 @@
       ],
       "summary": "Create a scheduled report (daily|weekly|monthly). Auth is revalidated on each run and before delivery; assignment revoke / offboard stops disclosure.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -10467,11 +11226,11 @@
       ],
       "summary": "Process due scheduled reports (async generation). Revalidates auth; stops disclosure after assignment revoke. Ops governor only.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -32733,6 +33492,1098 @@
     },
     {
       "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "customRoles",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "resource": "enterprise-ops/access/custom-roles",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "operationId": "EnterpriseOpsController_customRoles"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "createCustomRole",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "resource": "enterprise-ops/access/custom-roles",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "elevation",
+        "category": "role_change"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles",
+      "operationId": "EnterpriseOpsController_createCustomRole"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "submitCustomRole",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit",
+      "resource": "enterprise-ops/access/custom-roles/:id/submit",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "elevation",
+        "category": "role_change"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/custom-roles/{id}/submit",
+      "operationId": "EnterpriseOpsController_submitCustomRole"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "createDelegation",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/access/delegations",
+      "resource": "enterprise-ops/access/delegations",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "elevation",
+        "category": "role_change"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/access/delegations",
+      "operationId": "EnterpriseOpsController_createDelegation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "businessOverview",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/business/overview",
+      "resource": "enterprise-ops/business/overview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/business/overview",
+      "operationId": "EnterpriseOpsController_businessOverview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "complianceCreate",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/items",
+      "resource": "enterprise-ops/compliance/items",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/items",
+      "operationId": "EnterpriseOpsController_complianceCreate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "complianceOverview",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/overview",
+      "resource": "enterprise-ops/compliance/overview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/overview",
+      "operationId": "EnterpriseOpsController_complianceOverview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "complianceSync",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/compliance/sync-signals",
+      "resource": "enterprise-ops/compliance/sync-signals",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/compliance/sync-signals",
+      "operationId": "EnterpriseOpsController_complianceSync"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "configGovernance",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/config",
+      "resource": "enterprise-ops/config",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/config",
+      "operationId": "EnterpriseOpsController_configGovernance"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedList",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions",
+      "resource": "enterprise-ops/governed-actions",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions",
+      "operationId": "EnterpriseOpsController_governedList"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedRequest",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions",
+      "resource": "enterprise-ops/governed-actions",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions",
+      "operationId": "EnterpriseOpsController_governedRequest"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedGet",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}",
+      "resource": "enterprise-ops/governed-actions/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}",
+      "operationId": "EnterpriseOpsController_governedGet"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedApprove",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/approve",
+      "resource": "enterprise-ops/governed-actions/:id/approve",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/approve",
+      "operationId": "EnterpriseOpsController_governedApprove"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedReject",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/reject",
+      "resource": "enterprise-ops/governed-actions/:id/reject",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/reject",
+      "operationId": "EnterpriseOpsController_governedReject"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedRetry",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry",
+      "resource": "enterprise-ops/governed-actions/:id/retry",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/retry",
+      "operationId": "EnterpriseOpsController_governedRetry"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedWithdraw",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw",
+      "resource": "enterprise-ops/governed-actions/:id/withdraw",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/{id}/withdraw",
+      "operationId": "EnterpriseOpsController_governedWithdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "governedCatalogue",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/governed-actions/catalogue",
+      "resource": "enterprise-ops/governed-actions/catalogue",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue",
+      "operationId": "EnterpriseOpsController_governedCatalogue"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "incidents",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/incidents",
+      "resource": "enterprise-ops/incidents",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents",
+      "operationId": "EnterpriseOpsController_incidents"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "createIncident",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/incidents",
+      "resource": "enterprise-ops/incidents",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents",
+      "operationId": "EnterpriseOpsController_createIncident"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "incidentNote",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/incidents/{id}/notes",
+      "resource": "enterprise-ops/incidents/:id/notes",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/incidents/{id}/notes",
+      "operationId": "EnterpriseOpsController_incidentNote"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "marketingOverview",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/marketing/overview",
+      "resource": "enterprise-ops/marketing/overview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/marketing/overview",
+      "operationId": "EnterpriseOpsController_marketingOverview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "marketplaceOverview",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/marketplace/overview",
+      "resource": "enterprise-ops/marketplace/overview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview",
+      "operationId": "EnterpriseOpsController_marketplaceOverview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "patientLookup",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/patient-accounts/lookup",
+      "resource": "enterprise-ops/patient-accounts/lookup",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "clinical_deny",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/patient-accounts/lookup",
+      "operationId": "EnterpriseOpsController_patientLookup"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "platformHealth",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/platform-health",
+      "resource": "enterprise-ops/platform-health",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/platform-health",
+      "operationId": "EnterpriseOpsController_platformHealth"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "registryOverview",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/registry/overview",
+      "resource": "enterprise-ops/registry/overview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/registry/overview",
+      "operationId": "EnterpriseOpsController_registryOverview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "registryRecords",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/registry/records",
+      "resource": "enterprise-ops/registry/records",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/registry/records",
+      "operationId": "EnterpriseOpsController_registryRecords"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "supportQueues",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/support/queues",
+      "resource": "enterprise-ops/support/queues",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/queues",
+      "operationId": "EnterpriseOpsController_supportQueues"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "escalateTicket",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/escalate",
+      "resource": "enterprise-ops/support/tickets/:id/escalate",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/escalate",
+      "operationId": "EnterpriseOpsController_escalateTicket"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "firstResponse",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response",
+      "resource": "enterprise-ops/support/tickets/:id/first-response",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/first-response",
+      "operationId": "EnterpriseOpsController_firstResponse"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "routeTicket",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/support/tickets/{id}/route",
+      "resource": "enterprise-ops/support/tickets/:id/route",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "cc_admin_write"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/support/tickets/{id}/route",
+      "operationId": "EnterpriseOpsController_routeTicket"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "trustSafetyList",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "resource": "enterprise-ops/trust-safety/cases",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "operationId": "EnterpriseOpsController_trustSafetyList"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "trustSafetyCreate",
+      "method": "POST",
+      "route": "admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "resource": "enterprise-ops/trust-safety/cases",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "adminWrites",
+        "category": "suspension"
+      },
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/trust-safety/cases",
+      "operationId": "EnterpriseOpsController_trustSafetyCreate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "EnterpriseOpsController",
+      "handler": "unifiedOps",
+      "method": "GET",
+      "route": "admin/internal/control-center/enterprise-ops/unified",
+      "resource": "enterprise-ops/unified",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/enterprise-ops/unified",
+      "operationId": "EnterpriseOpsController_unifiedOps"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
       "domain": "reporting",
       "controller": "ExecutiveDashboardController",
       "handler": "overview",
@@ -33427,13 +35278,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/catalogue",
       "resource": "reporting/catalogue",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33447,7 +35298,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/catalogue",
       "operationId": "ControlCenterReportingController_catalogue"
     },
@@ -33459,13 +35310,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/exports",
       "resource": "reporting/exports",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "hint_review",
@@ -33479,7 +35330,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports",
       "operationId": "ControlCenterReportingController_exports"
     },
@@ -33491,13 +35342,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/exports",
       "resource": "reporting/exports",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "emergency_gate",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "hint_review",
@@ -33514,7 +35365,7 @@
         "capability": "adminWrites",
         "category": "sensitive_export"
       },
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports",
       "operationId": "ControlCenterReportingController_requestExport"
     },
@@ -33526,13 +35377,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/exports/{id}/approve",
       "resource": "reporting/exports/:id/approve",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "step_up",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "hint_review",
@@ -33546,7 +35397,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/{id}/approve",
       "operationId": "ControlCenterReportingController_approve"
     },
@@ -33558,13 +35409,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/exports/{id}/download",
       "resource": "reporting/exports/:id/download",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "hint_review",
@@ -33581,7 +35432,7 @@
         "capability": "adminWrites",
         "category": "sensitive_export"
       },
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/{id}/download",
       "operationId": "ControlCenterReportingController_download"
     },
@@ -33593,13 +35444,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/exports/{id}/revoke",
       "resource": "reporting/exports/:id/revoke",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "hint_review",
@@ -33613,7 +35464,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke",
       "operationId": "ControlCenterReportingController_revoke"
     },
@@ -33625,13 +35476,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/run",
       "resource": "reporting/run",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33645,7 +35496,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/run",
       "operationId": "ControlCenterReportingController_run"
     },
@@ -33657,13 +35508,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/saved",
       "resource": "reporting/saved",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33677,7 +35528,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/saved",
       "operationId": "ControlCenterReportingController_saved"
     },
@@ -33689,13 +35540,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/saved",
       "resource": "reporting/saved",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "emergency_gate",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33712,7 +35563,7 @@
         "capability": "adminWrites",
         "category": "cc_admin_write"
       },
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/saved",
       "operationId": "ControlCenterReportingController_saveView"
     },
@@ -33724,13 +35575,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/reporting/schedules",
       "resource": "reporting/schedules",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33744,7 +35595,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules",
       "operationId": "ControlCenterReportingController_schedules"
     },
@@ -33756,13 +35607,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/schedules",
       "resource": "reporting/schedules",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "emergency_gate",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33779,7 +35630,7 @@
         "capability": "adminWrites",
         "category": "cc_admin_write"
       },
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules",
       "operationId": "ControlCenterReportingController_createSchedule"
     },
@@ -33791,13 +35642,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/reporting/schedules/run-due",
       "resource": "reporting/schedules/run-due",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -33811,7 +35662,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/reporting/schedules/run-due",
       "operationId": "ControlCenterReportingController_runDue"
     },

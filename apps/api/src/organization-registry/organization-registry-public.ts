@@ -7,6 +7,6 @@
  */
 export { OrganizationRegistryModule } from './organization-registry.module';
 export { OrganizationRegistryService } from './organization-registry.service';
-export { ENTITY_TYPES, MAPPING_PRODUCTS, ORG_CLASSIFICATIONS, PROFESSIONS, WORKFORCE_CATEGORIES } from './identity.types';
+export { ENTITY_TYPES, MAPPING_PRODUCTS, ORG_CLASSIFICATIONS, PROFESSIONS, WORKFORCE_CATEGORIES, TABLE } from './identity.types';
 export type { EntityType } from './identity.types';
 export { IDENTITY_ROLES, mayManage } from './identity-access';
