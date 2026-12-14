@@ -8,6 +8,7 @@ import {
   NO_SLA, queueMatchesFilters, slaFilterKeeps, summarizeDue, summarizeStamped, visibleQueues,
   type QueueDef, type QueueFilters, type QueueId, type SlaSummary,
 } from './ops-queue-board';
+import { supportSlaSummary } from './control-center-support-sla';
 
 /** Upper bound on rows read to compute deadline badges; counts themselves are exact. */
 const DUE_SAMPLE = 1000;
@@ -92,7 +93,7 @@ export class OpsQueueBoardService {
       case 'outbox': return this.simple(this.prisma.outboxEvent, { status: 'DEAD' }, 'createdAt');
       case 'labHolds': return this.simple(this.prisma.labResultHold, { status: 'HELD' }, 'createdAt');
       case 'leads': return this.leads(u, f, market);
-      case 'support': return this.support(u, f, market);
+      case 'support': return this.support(u, f, market, now);
       case 'safety': return this.safety(now);
       case 'resolution': return this.resolution(u, f, now);
       case 'identity': return this.identity(u);
@@ -125,19 +126,24 @@ export class OpsQueueBoardService {
     return { count, oldestAt: oldest?.createdAt ?? null, owner: { mine, unassigned }, sla: summarizeStamped(escalated, reminded) };
   }
 
-  /** Masked support tickets. Tickets carry a priority, not a deadline: HIGH is reported beside the count, the badge stays NO_SLA. */
-  private async support(u: AuthUser, f: QueueFilters, market: object): Promise<Measured> {
+  /**
+   * Masked support tickets (WS5 depth). Priority still lives on the row; SLA badge is derived from
+   * documented age windows (control-center-support-sla) — no stored deadline, no new scheduler.
+   */
+  private async support(u: AuthUser, f: QueueFilters, market: object, now: Date): Promise<Measured> {
     const base = { status: { in: ['OPEN', 'IN_PROGRESS'] }, ...market };
     const where = { ...base, ...ownerWhere({ ownerField: 'assigneeSub', sub: u.sub, owner: f.owner }) };
     const t = this.prisma.controlCenterSupportTicket;
-    const [count, oldest, mine, unassigned, highPriority] = await Promise.all([
+    const [count, oldest, mine, unassigned, highPriority, sample] = await Promise.all([
       t.count({ where }),
       t.findFirst({ where, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
       t.count({ where: { ...base, assigneeSub: u.sub } }),
       t.count({ where: { ...base, assigneeSub: null } }),
       t.count({ where: { ...where, priority: 'HIGH' } }),
+      t.findMany({ where, orderBy: { createdAt: 'asc' }, take: DUE_SAMPLE, select: { createdAt: true, priority: true } }),
     ]);
-    return { count, oldestAt: oldest?.createdAt ?? null, owner: { mine, unassigned }, sla: NO_SLA, highPriority };
+    const sla = supportSlaSummary(sample as { createdAt: Date; priority: string }[], now);
+    return { count, oldestAt: oldest?.createdAt ?? null, owner: { mine, unassigned }, sla, highPriority };
   }
 
   /** Open safety alerts. The deadline is the alert's own delivery window (raisedAt + deliverWithinSeconds) while it is undelivered. */

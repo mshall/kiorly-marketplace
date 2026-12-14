@@ -29,6 +29,7 @@ import {
   projectAuditEvent,
   type AuditCenterFilters,
 } from './control-center-audit-center';
+import { supportAgeBucket, supportDueAt } from './control-center-support-sla';
 
 const TICKET_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
 const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
@@ -81,7 +82,13 @@ export class ControlCenterP12Service {
       scopeSource: scope.source,
       scopeTuples: describeScopeTuples(scope.tuples),
     });
-    return rows;
+    // WS5: age / dueAt derived from priority policy (no stored deadline column).
+    const now = new Date();
+    return rows.map((r) => ({
+      ...r,
+      dueAt: supportDueAt(r.createdAt, r.priority).toISOString(),
+      ageBucket: supportAgeBucket(r.createdAt, r.priority, now),
+    }));
   }
 
   /** One ticket inside the caller's scope tuples; out of scope ⇒ 404 (existence not leaked) and audited. */

@@ -121,7 +121,7 @@ function fakePrisma(opts: { fail?: string[] } = {}) {
     outboxEvent: model('outboxEvent'),
     labResultHold: model('labResultHold'),
     lead: model('lead', [{ createdAt: new Date(now - 3_600_000) }]),
-    controlCenterSupportTicket: model('controlCenterSupportTicket', [{ createdAt: new Date(now - 7_200_000) }]),
+    controlCenterSupportTicket: model('controlCenterSupportTicket', [{ createdAt: new Date(now - 7_200_000), priority: 'NORMAL' }]),
     safetyAlert: model('safetyAlert', [{ raisedAt: new Date(now - 120_000), deliverWithinSeconds: 60, deliveredAt: null }]),
     resolutionCase: model('resolutionCase', [{ createdAt: new Date(now - 3_600_000), ackDueAt: new Date(now + 10 * 60_000), resolveDueAt: new Date(now + 86_400_000), acknowledgedAt: null }]),
     identityProposal: model('identityProposal'), identityDispute: model('identityDispute'),

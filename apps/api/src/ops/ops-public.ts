@@ -50,6 +50,14 @@ export {
   exportArtifactStorageKey,
 } from './control-center-export-durable';
 export type { DurableExportMeta } from './control-center-export-durable';
+export {
+  SUPPORT_SLA_DUE_MS,
+  normalizeSupportPriority,
+  supportAgeBucket,
+  supportDueAt,
+  supportSlaSummary,
+} from './control-center-support-sla';
+export type { SupportAgeBucket, SupportPriority } from './control-center-support-sla';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';

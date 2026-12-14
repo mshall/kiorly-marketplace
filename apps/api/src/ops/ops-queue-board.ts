@@ -41,7 +41,8 @@ export const QUEUE_DEFS: readonly QueueDef[] = [
   { id: 'outbox', to: '/outbox', workspace: 'global', roles: OPS_ROLES, owner: false, market: false, sla: 'NONE' },
   { id: 'safety', to: '/safety', workspace: 'marketplace', roles: OPS_ROLES, owner: false, market: false, sla: 'DUE' },
   { id: 'labHolds', to: '/lab-result-holds', workspace: 'business', roles: SUPER_ADMIN_ROLES, owner: false, market: false, sla: 'NONE' },
-  { id: 'support', to: '/control-center/support', workspace: 'global', roles: SUPPORT_ROLES, owner: true, market: true, sla: 'NONE' },
+  // WS5: SLA derived from priority age windows (control-center-support-sla.ts) — still no stored deadline column.
+  { id: 'support', to: '/control-center/support', workspace: 'global', roles: SUPPORT_ROLES, owner: true, market: true, sla: 'DUE' },
   { id: 'resolution', to: '/resolution', workspace: 'marketplace', roles: RESOLUTION_ROLES, owner: true, market: false, sla: 'DUE' },
   { id: 'identity', to: '/identity-governance', workspace: 'global', roles: IDENTITY_ROLES, owner: false, market: false, sla: 'NONE' },
 ];
