@@ -241,9 +241,25 @@ Code: `apps/api/src/auth/break-glass.ts` (pure policy) + `break-glass.unit.spec.
 Not covered here (owned elsewhere): scoped JIT (market / workspace / org) and the per-sub cache are in #139's `resolveJitRoles` handoff. Expiry notification (R-09) is BUILT as mock outbox-only (`ControlCenterJitExpired` / T-15m `ControlCenterJitExpiringSoon`) — see [`CONTROL_CENTER_JIT_PAM.md`](CONTROL_CENTER_JIT_PAM.md); periodic JIT review remains open.
 
 **EXTERNAL blockers (not closable by code):**
-- Cognito staff pool: holder MFA enrolment and `passport:apply-cc-holders` on the real pool are **UNVERIFIED** (needs founder AWS credentials; never from an agent host). Until each holder has a signed-in TOTP enrolment (`SIGNED_IN_VERIFIED`), `CONTROL_CENTER_BREAK_GLASS_STEP_UP` stays off.
+- Cognito staff pool: holder MFA enrolment and `passport:apply-cc-holders` on the real pool are **UNVERIFIED** / **BLOCKED_FOUNDER** (needs founder AWS credentials; never from an agent host). Until each holder has a signed-in TOTP enrolment (`SIGNED_IN_VERIFIED`), `CONTROL_CENTER_BREAK_GLASS_STEP_UP` stays off.
 - Alarm wiring: a CloudWatch metric filter + alarm on `CONTROL_CENTER_BREAK_GLASS_USED` is an infra change (OpenTofu, founder apply). Not done.
 - Retiring the legacy `super_admin` alias from day-to-day seats (R-03 / MP-P0-11) needs the founder-reviewed migration; the audit marks alias use with `legacyAlias: true` so it can be measured first.
+
+## SEC-05 — Final privileged MFA / JIT / Break Glass (provider-independent)
+
+Code: `apps/api/src/auth/privileged-access.ts` (+ `break-glass.ts`, JIT PAM, `mfa-claims.ts`, `jwt-auth.guard.ts`). Suite: `privileged-access.unit.spec.ts` (**FIXTURE_TESTED**).
+
+| Concern | Scaffolding | Evidence |
+|---|---|---|
+| Trusted MFA / fresh step-up | `trustedMfaAssurance`, `@StepUp` + opt-in `CONTROL_CENTER_BREAK_GLASS_STEP_UP` | FIXTURE_TESTED (synthetic claims). Live Cognito holder UAT → **BLOCKED_FOUNDER** |
+| Provider switch ≠ MFA bypass | `mfaClaimsForIssuer` / privileged-issuer-only `kiorex:acr` | FIXTURE_TESTED (`mfa-claims.unit.spec.ts` + SEC-05 suite) |
+| Session idle / max-age / revocation / offboard | `privilegedSessionPolicy` + `AuthSessionService.privilegedLiveness`; enforce via `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE=true` (default off); offboard still revokes sessions + JIT | FIXTURE_TESTED synthetic; live enforce → **BLOCKED_FOUNDER** until Cognito UAT |
+| JIT lifecycle + approvals inbox | Unchanged PAM (`ControlCenterJitService`) + inbox (#204); scope via `grantAppliesTo`; use-time `elevatingRolesOf`; obsolete P12 `grantJit` writers stay removed | FIXTURE_TESTED |
+| Break Glass completeness | Checklist: justification, exact scope, fresh MFA, approval, expiration, usage audit, security notification, revocation, post-use review | FIXTURE_TESTED (`breakGlassLifecycleStatus` / `planPostUseReview`) |
+| Security notification | Always: `AuditLog` + structured `CONTROL_CENTER_BREAK_GLASS_USED` / `CONTROL_CENTER_JIT_ELEVATION_USED` log. Record-only outbox builders (`ControlCenterBreakGlassUsed` / `ControlCenterJitElevationUsed` / post-use review) are FIXTURE_TESTED; live emit gated by `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX=true` (default off so SIMULATED / growth “no outbox” contracts stay clean) | FIXTURE_TESTED; live outbox emit → **BLOCKED_FOUNDER** until founder enables |
+| Standing Platform Owner ≠ unrestricted emergency | `standingOwnerLimits()` — `unrestrictedEmergency: false`, cannot bypass residency/tenant/clinical/contractual | FIXTURE_TESTED |
+
+**Not flipped:** `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE`, Gate D / live Pay, `CONTROL_CENTER_BREAK_GLASS_STEP_UP` (default), `CONTROL_CENTER_PRIVILEGED_SESSION_ENFORCE` (default), `CONTROL_CENTER_BREAK_GLASS_NOTIFY_OUTBOX` (default).
 
 ## Still separately gated (not flipped by Control Center enablement)
 
@@ -462,6 +478,7 @@ Workstream H pins OWASP-style Control Center auth denials without mocking the pe
 | Unauthorized search/export | `CC-SEC-S*` | `/control-center/search` + finance paths stay Global-gated |
 | JIT self-grant / self-approval / legacy broad scrub | `CC-SEC-J*` | `SELF_JIT`, second-person approval, no clinical/`platform_owner` mint; legacy `ops_admin`/`finance`/`support`/`growth_admin` → `ROLE_INVALID` (R-01×R-09) |
 | Missing MFA | `CC-SEC-M1` | Fresh step-up requires MFA acr/amr + recent `auth_time` |
+| Privileged MFA / standing owner / provider switch (SEC-05) | `CC-SEC-P1` / `CC-SEC-P2` | Standing owner ≠ unrestricted emergency; step-up flag default BLOCKED_FOUNDER; `kiorex:*` on non-privileged issuer cannot mint step-up (`privileged-access.unit.spec.ts`) |
 | Legacy broad kill | `CC-SEC-L1` | `NX-CC-LEGACY-BROAD-WORKSPACE` / `CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=false` |
 | Emergency gates at mutation boundaries | `CC-SUP-SEC-021`..`030` | elevation / financialMutations / adminWrites refuse the [gated routes](#gated-routes-built--fixture_tested-real-http-cases-local_e2e_tested) with `403 FEATURE_DISABLED`; end-exposure actions + commercial-simulate stay up; Scenario J booking unaffected; inventory pinned to live controllers (`control-center-emergency-gates.unit.spec.ts`, `test/control-center-emergency-gates.int.spec.ts`) |
 

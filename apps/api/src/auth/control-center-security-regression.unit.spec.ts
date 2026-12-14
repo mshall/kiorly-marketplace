@@ -28,6 +28,14 @@ import {
   rolesSatisfyNeed,
   scopedAllows,
 } from './internal-roles';
+import {
+  breakGlassStepUpActivation,
+  providerSwitchWouldBypassMfa,
+  standingOwnerIsUnrestrictedEmergency,
+  standingOwnerLimits,
+  trustedMfaAssurance,
+} from './privileged-access';
+import { privilegedUseOf } from './break-glass';
 
 /** Matrix row: OWASP-ish id → denial predicate that must stay true. */
 type Case = { id: string; owasp: string; title: string; deny: () => boolean };
@@ -288,6 +296,47 @@ const MATRIX: readonly Case[] = [
       );
     },
   },
+
+  // ── SEC-05: privileged MFA / standing owner / provider switch ──
+  {
+    id: 'CC-SEC-P1',
+    owasp: 'A07:2021-Identification and Authentication Failures (privileged MFA)',
+    title: 'SEC-05: standing Platform Owner is never unrestricted emergency; step-up flag default BLOCKED_FOUNDER',
+    deny: () => {
+      const use = privilegedUseOf({
+        tokenRoles: ['platform_owner'],
+        jitGrantIds: [],
+        method: 'POST',
+        routePath: 'admin/internal/staff/:id/offboard',
+      });
+      const lim = standingOwnerLimits();
+      const act = breakGlassStepUpActivation({});
+      return (
+        standingOwnerIsUnrestrictedEmergency(use) === false &&
+        lim.unrestrictedEmergency === false &&
+        lim.dailyOpsShortcut === false &&
+        act.enabled === false &&
+        act.evidence === 'BLOCKED_FOUNDER' &&
+        trustedMfaAssurance({ acr: STEP_UP_ACR, amr: ['mfa'], authTime: Math.floor(Date.now() / 1000) }).trusted === true
+      );
+    },
+  },
+  {
+    id: 'CC-SEC-P2',
+    owasp: 'A07:2021-Identification and Authentication Failures (provider switch)',
+    title: 'SEC-05: provider switch cannot mint step-up from kiorex:* stamps on a non-privileged issuer',
+    deny: () => {
+      const now = Math.floor(Date.now() / 1000);
+      const staff = 'https://staff.example.test';
+      const stamped = {
+        iss: 'https://patient.example.test',
+        auth_time: now,
+        'kiorex:acr': STEP_UP_ACR,
+        'kiorex:amr': ['mfa'],
+      };
+      return providerSwitchWouldBypassMfa(stamped, staff) === false;
+    },
+  },
 ];
 
 describe('Control Center security regression matrix (FIXTURE_TESTED)', () => {
@@ -304,6 +353,8 @@ describe('Control Center security regression matrix (FIXTURE_TESTED)', () => {
       'CC-SEC-J2',
       'CC-SEC-M1',
       'CC-SEC-L1',
+      'CC-SEC-P1',
+      'CC-SEC-P2',
     ]) {
       expect(ids).toContain(required);
     }
