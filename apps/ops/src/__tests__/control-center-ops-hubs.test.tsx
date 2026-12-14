@@ -32,9 +32,16 @@ describe("Control Center R-19 ops hubs", () => {
     expect(screen.getByTestId("cc-compliance-link-partner-verification")).toHaveAttribute("href", "/partner-onboarding");
   });
 
-  it("content hub reuses growth landing + growth SEO links for supers", () => {
+  it("content hub reuses growth landing + growth SEO links for supers and shows CMS publish panel", async () => {
+    server.use(
+      http.get("/api/v1/admin/internal/control-center/cms/catalogue", () =>
+        HttpResponse.json({ code: "FEATURE_DISABLED", key: "CONTROL_CENTER_CMS_PUBLISH_ENABLED" }, { status: 403 }),
+      ),
+    );
     renderOps(<ControlCenterContentPage />);
     expect(screen.getByTestId("cc-content-link-landing-pages")).toHaveAttribute("href", "/growth/landing-pages");
     expect(screen.getByTestId("cc-content-link-growth-seo")).toHaveAttribute("href", "/growth/seo");
+    expect(screen.getByTestId("cc-cms-publish-panel")).toBeInTheDocument();
+    expect(await screen.findByTestId("cc-cms-publish-flag-off")).toBeInTheDocument();
   });
 });

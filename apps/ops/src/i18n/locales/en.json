@@ -2165,7 +2165,11 @@
       "landing": "Growth landing pages",
       "landingHint": "Existing growth landing-page editor (reuse).",
       "growthSeo": "Growth SEO",
-      "growthSeoHint": "Existing growth SEO console (reuse)."
+      "growthSeoHint": "Existing growth SEO console (reuse).",
+      "publishTitle": "Publishing workflow (ENT-02)",
+      "publishHint": "Draft → Validate → Preview → Review → Approve → Schedule → Publish → Verify → Rollback. Constrained templates; EN+AR; writes the SEO/static staging store. Not a second CMS.",
+      "publishOff": "Activation flag {{key}} is OFF — catalogue and publish path stay disabled until founder enablement.",
+      "publishTypes": "{{count}} approved content types available when the flag is on."
     },
     "health": {
       "title": "Platform health",

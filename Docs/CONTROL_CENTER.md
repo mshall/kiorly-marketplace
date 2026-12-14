@@ -139,6 +139,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Approvals inbox expand | SEO pending + open support tickets added to inbox aggregates |
 | Approvals inbox actionable (§27) | Pending rows + domain decide bindings; ops Approve/Reject/Withdraw; self-approve blocked |
 | CMS hub | Ops `/control-center/content` links existing `/seo` + `/kiorly-plans` + growth landing pages + growth SEO (no second CMS) |
+| CMS publishing depth (ENT-02) | **API BUILT / FIXTURE_TESTED; flag OFF.** Extends the content hub with Draft→Validate→Preview→Review→Approve→Schedule→Publish→Verify→Rollback for approved types (marketplace/business/vertical/country pages, banners, FAQs, help, announcements, legal, SEO; EN+AR). Constrained templates + HTML allow-list (no scripts/tracking). Publish writes `CmsPublishStaging` for the SEO/static pipeline. OFF unless `CONTROL_CENTER_CMS_PUBLISH_ENABLED=true`. See [CMS publishing (ENT-02)](#cms-publishing-ent-02) |
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
@@ -146,6 +147,28 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Identity Provider Management (IDP-05 / IDP-07) | **BUILT / FIXTURE_TESTED (scaffolding).** Global Workspace › Identity & Access › Identity Providers (`/control-center/identity-providers`). API `admin/internal/control-center/identity-providers/*`. OFF unless `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true`. Thin DTO projection mirrored from Passport `@kiorly/idp-provider` (Account #67) — marketplace does **not** import Account packages. Cognito + Keycloak supported; default `COGNITO_ONLY`; no forced cutover; no cloud credentials/shell. Lifecycle (IDP-07): `DRAFT→…→ACTIVE` / `ROLLBACK_*` with transition validators + maker-checker (no boolean toggle). Permissions `identity.provider.read|configure|validate|migration.*|rollback.*|audit.read` — **marketplace_super_admin / business_super_admin do not auto-get them**. Mutations `@StepUp` + `CONTROL_CENTER_ADMIN_WRITES_ENABLED` emergency gate. Stubs: configuration / migration center / security&health. **Not** IDP-08 engine; **not** live OIDC probe. See [MULTI_PROVIDER_IDENTITY.md](https://github.com/mshall/kiorly-account/blob/cursor/cc-idp-multi-provider-1a69/Docs/MULTI_PROVIDER_IDENTITY.md) (Account). |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
+
+## CMS publishing (ENT-02)
+
+Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration). Ops hub panel on `/control-center/content`. Not ENABLED (flag OFF). Test-env HTML render verification remains open.
+
+Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline.
+
+| Piece | Location |
+|---|---|
+| Pure rules | `apps/api/src/ops/control-center-cms-publish.ts` |
+| Service / controller | `control-center-cms-publish.service.ts` / `.controller.ts` |
+| Models | `CmsContentDocument`, `CmsContentVersion`, `CmsPublishStaging` (migration `20270925000000_cms_publish_workflow`) |
+| Flag | `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (default OFF; `403 FEATURE_DISABLED`) |
+| Ops | `/control-center/content` publish panel (EN+AR) |
+
+**Workflow states:** `DRAFT` → `VALIDATED` → `PREVIEWED` → `IN_REVIEW` → `APPROVED` → `SCHEDULED` → `PUBLISHED` → `VERIFIED` (+ `REJECTED` / `WITHDRAWN` / `SUPERSEDED`). Maker-checker on approve/reject/publish/verify/rollback. Rollback creates a **new** draft version from an older payload (history preserved).
+
+**Content types:** `MARKETPLACE_PAGE`, `BUSINESS_PAGE`, `VERTICAL_PAGE`, `COUNTRY_PAGE`, `BANNER`, `FAQ`, `HELP`, `ANNOUNCEMENT`, `LEGAL`, `SEO` — constrained template fields only; HTML allow-list strips scripts, event handlers, tracking hosts, and non-allowlisted tags.
+
+**Routes** (`admin/internal/control-center/cms`): `GET catalogue`, `GET|POST documents`, `PATCH documents/:id`, `POST …/validate|preview|submit|approve|reject|schedule|publish|verify|withdraw|rollback`, `GET …/history|compare`, `GET staging`.
+
+Follow-ups: wire public-site / CDN render from `CmsPublishStaging` on kx-test; founder enablement of the flag; richer ops document editor UI.
 
 ## Customer Success Center (CC-ENT-CS)
 
