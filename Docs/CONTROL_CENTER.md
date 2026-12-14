@@ -143,11 +143,8 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
-<<<<<<< HEAD
 | Customer Success Center (CC-ENT-CS) | **API + OPS UI BUILT / FIXTURE_TESTED (OPS-01).** `…/control-center/customer-success/*`, ops `/control-center/customer-success` (+ `/orgs/:orgRef`), business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators with explanations, CS ownership, tasks/escalations, reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
-=======
 | Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI partial (OPS-02 adoption page).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs). **OPS-02 Product Adoption** adds vertical-specific activation milestones (Clinic/Nursing/Pharmacy/Lab/Radiology/Dental); OFF unless `CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED=true` |
->>>>>>> 17857e2a (feat(ops): OPS-02 product adoption analytics across healthcare verticals)
 | Identity Provider Management (IDP-05 / IDP-07) | **BUILT / FIXTURE_TESTED (scaffolding).** Global Workspace › Identity & Access › Identity Providers (`/control-center/identity-providers`). API `admin/internal/control-center/identity-providers/*`. OFF unless `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED=true`. Thin DTO projection mirrored from Passport `@kiorly/idp-provider` (Account #67) — marketplace does **not** import Account packages. Cognito + Keycloak supported; default `COGNITO_ONLY`; no forced cutover; no cloud credentials/shell. Lifecycle (IDP-07): `DRAFT→…→ACTIVE` / `ROLLBACK_*` with transition validators + maker-checker (no boolean toggle). Permissions `identity.provider.read|configure|validate|migration.*|rollback.*|audit.read` — **marketplace_super_admin / business_super_admin do not auto-get them**. Mutations `@StepUp` + `CONTROL_CENTER_ADMIN_WRITES_ENABLED` emergency gate. Stubs: configuration / migration center / security&health. **Not** IDP-08 engine; **not** live OIDC probe. See [MULTI_PROVIDER_IDENTITY.md](https://github.com/mshall/kiorly-account/blob/cursor/cc-idp-multi-provider-1a69/Docs/MULTI_PROVIDER_IDENTITY.md) (Account). |
 
 Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticket isolation `control-center-tickets.ts` + `.unit.spec.ts`. Migrations: `20270921000000_control_center_p12`, `20270922000000_control_center_ticket_scopes` (additive).
@@ -177,6 +174,7 @@ Follow-ups: wire public-site / CDN render from `CmsPublishStaging` on kx-test; f
 ## Customer Success Center (CC-ENT-CS)
 
 Evidence: **BUILT + FIXTURE_TESTED** (API + ops UI, OPS-01). Not DEPLOYED / ENABLED (flag default OFF).
+Evidence: **BUILT + FIXTURE_TESTED** (API). Ops SPA: **partial** (OPS-02 Product Adoption page). Not DEPLOYED / ENABLED (flags OFF).
 
 Kiorly for Business portfolio work surface. It reads the existing systems of record and stores only what Customer Success owns: `CustomerSuccessAccount` (CS owner, CS-recorded renewal / trial-end dates, revision) and `CustomerSuccessTask` (tasks and escalations, status, priority, tier 1–3, reason code, optional Business support ticket link, assignee, due date, revision). Migration `20270924000000_customer_success_center` is additive (two new tables, no existing table touched). No AI, no new DB cluster, no billing SoR: subscription billing stays in each product (`needs_domain_api`).
 
@@ -184,11 +182,8 @@ Kiorly for Business portfolio work surface. It reads the existing systems of rec
 
 **Switches.** `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` — default **OFF**; only `true` / `1` / `on` enables. Also inherits the Control Center shell kill switch; writes honour `CONTROL_CENTER_ADMIN_WRITES_ENABLED`.
 
-<<<<<<< HEAD
 **Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. **FINAL-012 / SEC-03:** scope is assignment **tuples** (`csScopeFor` + `common/assignment-scoped-query`) — one structured `kx_role_assignments` seat (or legacy flat role) must cover business product + market + canonical organization (`IdentityMapping`) + tenant (`orgRef`) together. Never `ownershipIdsFromAssignments` / independent ∪markets ∩ ∪orgs ∩ ∪tenants (Cartesian). Out of scope ⇒ `404` (audited `customer_success.access_denied`). Flag `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` stays **OFF** until gates are satisfied.
-=======
 **Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. Scope = caller's authorized markets via assignment-preserving `allowedMarketsForAssignmentsEnv(assignments, { product: 'business' })` (**SEC-03; never `allowedMarketsForRoles`**) AND, when Passport sends `kx_role_assignments`, their tenants (orgRef) / organizations (canonical org via `IdentityMapping`). Out of scope ⇒ `404` (audited `customer_success.access_denied`).
->>>>>>> 17857e2a (feat(ops): OPS-02 product adoption analytics across healthcare verticals)
 
 **Indicators** (thresholds are `PROPOSED_DEFAULT`, `CS_THRESHOLDS` in `control-center-customer-success.ts`; see NEEDS_HUMAN). Overall health = worst GREEN/AMBER/RED among applicable indicators; UNKNOWN / NOT_APPLICABLE ignored; no weights or scores.
 
@@ -239,7 +234,6 @@ Ops page: `/control-center/customer-success/adoption` (Business workspace). Pure
 | `kiorly_sales` | yes | no | no | no | no |
 | `marketplace_super_admin`, `support`, `ops_admin`, `finance`, other Marketplace seats | no (`FORBIDDEN_ROLE` / `FORBIDDEN_WORKSPACE`) | | | | |
 
-<<<<<<< HEAD
 Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts`, `control-center-customer-success-sec03.unit.spec.ts`, `control-center-customer-success-final012.unit.spec.ts` (tuple / no Cartesian), `apps/api/test/control-center-customer-success.int.spec.ts` (OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV), `control-center-customer-success-tuple-isolation.int.spec.ts` (FINAL-012 HTTP + persistence OrgA+TenantA vs OrgB+TenantB denial), `apps/ops/src/__tests__/customer-success.test.tsx` (OPS-01 UI: disabled state, portfolio/health, org profile, task create).
 
 Follow-ups: real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox; richer support-history drill-down beyond open/high counts.
@@ -256,11 +250,9 @@ Integrates subscription lifecycle into Business CS without inventing billing dat
 | Docs | [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md) |
 
 **Authorities:** CS-recorded renewal/trial dates + lifecycle notes (`CS_RECORDED`); product `renewalAt`, grace, payment failures, cancel/churn/downgrade events, trial conversion, product-approved retention offers → **UNAVAILABLE** (`null` + `reasonCode`). Executive drilldown hook → `/control-center/renewals`. Assignment markets via `allowedMarketsForAssignmentsEnv` (SEC-03).
-=======
 Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts`, `control-center-product-adoption.unit.spec.ts` (OPS-02), `control-center-customer-success-sec03.unit.spec.ts`, `apps/api/test/control-center-customer-success.int.spec.ts` (OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV).
 
 Follow-ups: full CS portfolio SPA (OPS-01 / ENT-02); real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox; product-emitted staff-seat events for richer workforce utilization.
->>>>>>> 17857e2a (feat(ops): OPS-02 product adoption analytics across healthcare verticals)
 
 ## Commercial simulation Wave 2 (BUILT / FIXTURE_TESTED)
 

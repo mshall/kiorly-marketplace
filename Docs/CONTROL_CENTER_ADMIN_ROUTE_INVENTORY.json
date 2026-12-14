@@ -111,7 +111,6 @@
   "counts": {
     "GLOBAL": 276,
     "MARKETPLACE": 246,
-<<<<<<< HEAD
     "BUSINESS": 194,
     "SHARED": 32,
     "PUBLIC": 17
@@ -119,13 +118,8 @@
   "apiPrefixEntries": 98,
   "opsPathEntries": 72,
 =======
-    "BUSINESS": 188,
-    "SHARED": 31,
-    "PUBLIC": 17
-  },
-  "apiPrefixEntries": 99,
-  "opsPathEntries": 71,
->>>>>>> 17857e2a (feat(ops): OPS-02 product adoption analytics across healthcare verticals)
+  "opsPathEntries": 72,
+>>>>>>> bd952d55 (docs(ops): refresh CC inventory after OPS-02 rebase onto main)
   "routes": [
     {
       "method": "POST",
