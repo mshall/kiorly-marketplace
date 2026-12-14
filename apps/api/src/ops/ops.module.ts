@@ -12,6 +12,7 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
+import { PassportIdpControlPlaneClient } from './passport-idp-control-plane.client';
 import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
@@ -59,6 +60,7 @@ import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     IdpProviderOpsService,
+    PassportIdpControlPlaneClient,
     ControlCenterRenewalRetentionService,
     ControlCenterCmsPublishService,
     ControlCenterP12Service,

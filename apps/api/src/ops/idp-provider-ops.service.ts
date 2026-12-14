@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
-import { forbidden, badRequest } from '../common/errors';
+import { forbidden, badRequest, unavailable } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   assertGovernedLifecycleTransition,
@@ -15,36 +15,29 @@ import {
   type IdentityProviderPermission,
 } from './idp-provider-permissions';
 import {
-  buildDefaultLifecycleProjection,
   buildIdpProviderOpsHub,
   identityProviderMutationDenial,
   identityProviderOpsDenial,
   permissionForLifecycleTarget,
 } from './idp-provider-ops';
-import { CAPABILITY_HIGHLIGHTS, buildMultiProviderConfigSummary } from './idp-provider-contract';
-
-/**
- * Process-local lifecycle projection (scaffolding). Not Passport SoR — IDP-08 will persist
- * and probe. Survives only for this API process; sufficient for unit/fixture demos.
- */
-const lifecycleStore = new Map<string, ProviderLifecycleRecord>();
-const auditStore: Array<Record<string, unknown>> = [];
-
-function ensureSeed(now = new Date()): void {
-  if (lifecycleStore.size > 0) return;
-  for (const row of buildDefaultLifecycleProjection(now.toISOString())) {
-    lifecycleStore.set(row.id, { ...row });
-  }
-}
+import { buildMultiProviderConfigSummary, CAPABILITY_HIGHLIGHTS } from './idp-provider-contract';
+import { applyPassportLifecycleTransition } from './idp-provider-lifecycle-bridge';
+import { lifecycleFromPassportConfigs } from './idp-provider-lifecycle-projection';
+import {
+  PassportIdpControlPlaneClient,
+  PassportIdpControlPlaneError,
+} from './passport-idp-control-plane.client';
 
 @Injectable()
 export class IdpProviderOpsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passportIdp: PassportIdpControlPlaneClient,
+  ) {}
 
-  /** Test helper: reset in-memory projection. */
-  static resetProjectionForTests(): void {
-    lifecycleStore.clear();
-    auditStore.length = 0;
+  /** Test helper: forget Passport lifecycle cache. */
+  static resetProjectionForTests(client?: PassportIdpControlPlaneClient): void {
+    client?.invalidateLifecycleCache();
   }
 
   private assertEnabled(): void {
@@ -61,8 +54,13 @@ export class IdpProviderOpsService {
     }
   }
 
+  private requireBearer(operatorBearer: string | undefined): string {
+    const t = String(operatorBearer ?? '').trim();
+    if (!t) throw forbidden('OPERATOR_BEARER_REQUIRED', 'Operator Passport bearer token is required for IdP control-plane calls');
+    return t;
+  }
+
   private async audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
-    auditStore.push({ at: new Date().toISOString(), actor: u.sub, action, resourceId, metadata });
     try {
       await this.prisma.auditLog.create({
         data: {
@@ -74,52 +72,141 @@ export class IdpProviderOpsService {
         },
       });
     } catch {
-      // Best-effort: local projection still records in-memory for the hub audit stub.
+      // Best-effort marketplace audit; Passport remains authoritative.
     }
   }
 
-  hub(u: AuthUser) {
-    this.assertEnabled();
-    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
-    ensureSeed();
-    return buildIdpProviderOpsHub(
-      { roles: u.roles ?? [] },
-      [...lifecycleStore.values()].sort((a, b) => a.id.localeCompare(b.id)),
-    );
+  private async fetchLifecycle(bearer: string): Promise<ProviderLifecycleRecord[]> {
+    try {
+      const configs = await this.passportIdp.listConfigs(bearer);
+      return lifecycleFromPassportConfigs(configs);
+    } catch (e) {
+      if (e instanceof PassportIdpControlPlaneError && e.status >= 500) {
+        throw unavailable('PASSPORT_IDP_UNAVAILABLE', e.message, { code: e.code });
+      }
+      throw e;
+    }
   }
 
-  summary(u: AuthUser) {
-    this.assertEnabled();
-    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
-    return buildMultiProviderConfigSummary();
+  private async passportSummary(bearer: string) {
+    try {
+      const [summary, modes] = await Promise.all([
+        this.passportIdp.summary(bearer),
+        this.passportIdp.modes(bearer),
+      ]);
+      const local = buildMultiProviderConfigSummary();
+      const operatingMode = String(modes.mode ?? summary.operatingMode ?? local.operatingMode);
+      return {
+        ...local,
+        operatingMode: operatingMode as typeof local.operatingMode,
+        notes: [
+          ...local.notes,
+          'Operating mode and lifecycle rows are authoritative from Passport /api/v1/idp (CLOSE-009).',
+        ],
+        contractSeam: {
+          ...local.contractSeam,
+          accountRef: 'mshall/kiorly-account#72',
+          accountSha: '23aad33',
+        },
+      };
+    } catch (e) {
+      if (e instanceof PassportIdpControlPlaneError) {
+        throw unavailable('PASSPORT_IDP_UNAVAILABLE', e.message, { code: e.code, status: e.status });
+      }
+      throw e;
+    }
   }
 
-  capabilities(u: AuthUser) {
+  async hub(u: AuthUser, operatorBearer?: string) {
     this.assertEnabled();
     this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
-    return CAPABILITY_HIGHLIGHTS;
+    const bearer = this.requireBearer(operatorBearer);
+    const lifecycle = await this.fetchLifecycle(bearer);
+    const summary = await this.passportSummary(bearer);
+    const hub = buildIdpProviderOpsHub({ roles: u.roles ?? [] }, lifecycle);
+    return { ...hub, summary, stubs: this.wiredStubs(hub.stubs) };
   }
 
-  lifecycle(u: AuthUser) {
+  private wiredStubs<T extends { configuration: { status: string }; migrationCenter: { status: string }; securityHealth: { status: string; oidcProbe: string } }>(
+    stubs: T,
+  ): T {
+    return {
+      ...stubs,
+      configuration: { ...stubs.configuration, status: 'WIRED' },
+      migrationCenter: { ...stubs.migrationCenter, status: 'PARTIAL' },
+      securityHealth: { ...stubs.securityHealth, status: 'WIRED', oidcProbe: 'PASSPORT_CP' },
+    };
+  }
+
+  summary(u: AuthUser, operatorBearer?: string) {
     this.assertEnabled();
     this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
-    ensureSeed();
-    return [...lifecycleStore.values()].sort((a, b) => a.id.localeCompare(b.id));
+    return this.passportSummary(this.requireBearer(operatorBearer));
   }
 
-  auditLog(u: AuthUser) {
+  async capabilities(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    try {
+      const cp = await this.passportIdp.capabilities(this.requireBearer(operatorBearer));
+      return { highlights: CAPABILITY_HIGHLIGHTS, passport: cp };
+    } catch {
+      return { highlights: CAPABILITY_HIGHLIGHTS, passport: null };
+    }
+  }
+
+  lifecycle(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.fetchLifecycle(this.requireBearer(operatorBearer));
+  }
+
+  async auditLog(u: AuthUser, operatorBearer?: string) {
     this.assertEnabled();
     this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.AUDIT_READ);
-    return auditStore.slice(-100);
+    try {
+      return await this.passportIdp.auditRecent(this.requireBearer(operatorBearer));
+    } catch (e) {
+      if (e instanceof PassportIdpControlPlaneError) {
+        throw unavailable('PASSPORT_IDP_UNAVAILABLE', e.message, { code: e.code });
+      }
+      throw e;
+    }
+  }
+
+  async configs(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    const configs = await this.passportIdp.listConfigs(this.requireBearer(operatorBearer));
+    return { configs };
+  }
+
+  async health(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportIdp.health(this.requireBearer(operatorBearer));
+  }
+
+  async modes(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportIdp.modes(this.requireBearer(operatorBearer));
+  }
+
+  async approvals(u: AuthUser, operatorBearer?: string) {
+    this.assertEnabled();
+    this.assertPerm(u, IDENTITY_PROVIDER_PERMISSIONS.READ);
+    return this.passportIdp.listApprovals(this.requireBearer(operatorBearer));
   }
 
   /**
-   * Propose / apply a governed lifecycle transition (scaffolding).
+   * Propose / apply a governed lifecycle transition via Passport control plane.
    * Requires fresh MFA step-up on the route; mutations honour admin-writes kill switch.
    */
   async transition(
     u: AuthUser,
-    body: { id?: string; to?: string; note?: string },
+    operatorBearer: string | undefined,
+    body: { id?: string; to?: string; note?: string; approvalId?: string },
   ): Promise<ProviderLifecycleRecord> {
     this.assertEnabled();
     const writeDeny = identityProviderMutationDenial();
@@ -131,7 +218,7 @@ export class IdpProviderOpsService {
       });
     }
 
-    ensureSeed();
+    const bearer = this.requireBearer(operatorBearer);
     const id = String(body.id ?? '').trim();
     if (!id) throw badRequest('IDP_LIFECYCLE_ID_REQUIRED', 'id is required');
     let to: IdpProviderLifecycleState;
@@ -141,7 +228,8 @@ export class IdpProviderOpsService {
       throw badRequest('IDP_LIFECYCLE_STATE_INVALID', 'to must be a known lifecycle state');
     }
 
-    const row = lifecycleStore.get(id);
+    const rows = await this.fetchLifecycle(bearer);
+    const row = rows.find((r) => r.id === id);
     if (!row) throw badRequest('IDP_LIFECYCLE_NOT_FOUND', `Unknown lifecycle id ${id}`);
 
     this.assertPerm(u, permissionForLifecycleTarget(to));
@@ -161,36 +249,19 @@ export class IdpProviderOpsService {
       throw e;
     }
 
-    const next: ProviderLifecycleRecord = {
-      ...row,
-      state: to,
-      updatedAt: new Date().toISOString(),
-      updatedBy: u.sub,
-      note: body.note != null ? String(body.note).slice(0, 500) : row.note,
-      makerSub: row.makerSub,
-      checkerSub: row.checkerSub,
-    };
+    await applyPassportLifecycleTransition(this.passportIdp, bearer, row.state, to, body);
+    this.passportIdp.invalidateLifecycleCache();
+    const nextRows = await this.fetchLifecycle(bearer);
+    const next = nextRows.find((r) => r.id === id) ?? nextRows.find((r) => r.provider === row.provider && r.revision === row.revision);
+    if (!next) throw unavailable('PASSPORT_IDP_STALE', 'Passport updated but lifecycle row not found after transition');
 
-    if (to === 'PENDING_APPROVAL' || to === 'PENDING_VALIDATION' || to === 'ROLLBACK_PENDING') {
-      next.makerSub = u.sub;
-      if (to === 'PENDING_APPROVAL' || to === 'ROLLBACK_PENDING') next.checkerSub = null;
-    }
-    if (to === 'APPROVED' || to === 'REJECTED' || to === 'ROLLBACK_IN_PROGRESS') {
-      next.checkerSub = u.sub;
-    }
-    if (to === 'DRAFT' && (row.state === 'REJECTED' || row.state === 'ROLLED_BACK' || row.state === 'VALIDATED')) {
-      next.makerSub = null;
-      next.checkerSub = null;
-    }
-
-    lifecycleStore.set(id, next);
     await this.audit(u, 'identity_providers.lifecycle.transition', id, {
       from: row.state,
       to,
       provider: row.provider,
       revision: row.revision,
-      // no secrets / PHI
+      approvalId: body.approvalId ?? undefined,
     });
-    return next;
+    return { ...next, note: body.note != null ? String(body.note).slice(0, 500) : next.note };
   }
 }

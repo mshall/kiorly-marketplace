@@ -2568,6 +2568,19 @@
     "colEnabled": "Enabled",
     "colIssuer": "Issuer",
     "colSecretRef": "Secret ref",
+    "colId": "Config id",
+    "colRevision": "Revision",
+    "colState": "State",
+    "colEvidence": "Evidence",
+    "colPersistence": "Persistence",
+    "colMigrationGate": "Real-user migration",
+    "configurationTitle": "Provider configuration",
+    "configurationHint": "Revision rows from Passport (secret refs only; edits via Passport control plane).",
+    "migrationTitle": "Migration & approvals",
+    "migrationHint": "Trusted IdP change approvals (IDPAPR-*) from Passport. Synthetic job execute remains Passport-native.",
+    "migrationEmpty": "No recent IdP approvals.",
+    "securityTitle": "Security & health",
+    "securityHint": "Passport IdP control-plane health (no secrets).",
     "lifecycleTitle": "Configuration lifecycle (IDP-07)",
     "lifecycleHint": "Activation is never a boolean toggle. Transitions follow DRAFT → … → ACTIVE / ROLLBACK_* with maker-checker and step-up.",
     "governanceTitle": "Governance",
@@ -2579,11 +2592,11 @@
     },
     "stubs": {
       "configurationTitle": "Provider configuration",
-      "configurationBody": "Stub: detailed endpoint editing stays secret-ref only. Live Passport Admin wiring is a later wave.",
+      "configurationBody": "Passport config revisions load on the Configuration tab.",
       "migrationTitle": "Migration Center",
-      "migrationBody": "Stub: IDP-08 bidirectional migration engine is not wired. No live migration from this console.",
+      "migrationBody": "Approvals list loads on the Migration tab; full IDP-08 job console is partial.",
       "securityTitle": "Security & health",
-      "securityBody": "Stub: real OIDC discovery/JWKS probe is not wired yet. Capability matrix is projection-only."
+      "securityBody": "Passport health loads on the Security tab. CLOSE-013 coexistence verifier is not in live OIDC yet."
     }
   }
 }
