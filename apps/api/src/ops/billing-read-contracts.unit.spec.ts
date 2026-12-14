@@ -15,7 +15,7 @@ describe('FIN-01 billing-read-contracts', () => {
     expect(verts).toEqual(['CLINIC', 'DENTAL', 'LAB', 'NURSING', 'PHARMACY', 'RADIOLOGY']);
   });
 
-  it('summariseVerticalSor: signed partner-read verticals vs Dental (no SaaS SoR)', () => {
+  it('summariseVerticalSor: all six verticals have real SaaS SoR (FINAL-GAP-12 Dental)', () => {
     const rows = summariseVerticalSor();
     const by = Object.fromEntries(rows.map((r) => [r.vertical, r]));
     expect(by.CLINIC.productSor).toBe('real');
@@ -26,8 +26,9 @@ describe('FIN-01 billing-read-contracts', () => {
     expect(by.PHARMACY.marketplaceRead).toBe('authoritative');
     expect(by.LAB.productSor).toBe('real');
     expect(by.LAB.marketplaceRead).toBe('authoritative');
-    expect(by.DENTAL.productSor).toBe('not_discovered');
-    expect(by.DENTAL.marketplaceRead).toBe('unavailable');
+    expect(by.DENTAL.productSor).toBe('real');
+    expect(by.DENTAL.marketplaceRead).toBe('authoritative');
+    expect(by.DENTAL.reasonCode).toBe('DENTAL_PARTNER_READ_UNAVAILABLE');
     expect(by.RADIOLOGY.productSor).toBe('real');
     expect(by.RADIOLOGY.marketplaceRead).toBe('authoritative');
   });

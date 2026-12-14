@@ -37,7 +37,9 @@ describe('executive-intelligence (FIN-02)', () => {
     // CLOSE-018: authoritative MRR / ARR / ARPC / paid counts come from signed product billing reads.
     expect(by['subscription.mrrRecognizedMinor'].evidence).toBe('BUILT');
     expect(by['subscription.mrrContractedAuthoritativeMinor'].revenueKind).toBe('contracted_authoritative');
-    expect(by['subscription.mrrContractedAuthoritativeMinor'].limitations).toMatch(/Dental excluded/);
+    expect(by['subscription.mrrContractedAuthoritativeMinor'].limitations).toMatch(/Dental/);
+    expect(by['subscription.mrrContractedAuthoritativeMinor'].limitations).not.toMatch(/Dental excluded/);
+    expect(by['subscription.mrrContractedAuthoritativeMinor'].sourceOfTruth).toMatch(/Dental/);
     expect(by['subscription.arrContractedAuthoritativeMinor'].formula).toMatch(/12 ×/);
     expect(by['subscription.mrrMinor'].limitations).toMatch(/never authoritative/);
     expect(by['subscription.nrrPct'].evidence).toBe('UNAVAILABLE');

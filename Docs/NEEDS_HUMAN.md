@@ -375,7 +375,7 @@ FIN-01 contracts + `GET …/billing-subscriptions` are BUILT (see [BILLING_READ_
 |---|---|---|---|---|
 | FIN-01-A | Clinic/Nurse per-org projection | Signed partner billing-projection API (Subscription×PlanPrice, status, invoices, trials) | `CLINIC_BILLING_SOR_OUT_OF_PROCESS` / `NURSING_SHARES_CLINIC_…` | Clinic |
 | FIN-01-B | Pharmacy/Lab authoritative contracted | Per-org OrgSubscription read (not overview org×catalogue) | `PHARMACY_OVERVIEW_NOT_AUTHORITATIVE_CONTRACT` / `LAB_…` | Pharmacy + Lab |
-| FIN-01-C | Dental/Radiology SaaS SoT | No OrgSubscription/PlanPrice discovered — decide if stand-alone SaaS seats exist | `DENTAL_SAAS_BILLING_SOR_NOT_DISCOVERED` / `RADIOLOGY_…` | Dental + Radiology + founder |
+| FIN-01-C | Dental PlanPrice publication | Dental SaaS SoR + partner billing door are BUILT (FINAL-GAP-12); Egypt PlanPrice remains unpublished until commercial approval via Control Center Commercial Management | `NO_ACTIVE_PRICE` (empty projections, not zero) | Founder / commercial approver |
 | FIN-01-D | Estimated aggregates enablement | CFO review before `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` | Flag default OFF | CFO |
 
 ## Onboarding funnel KPIs and provider success (OB-19, OB-36, 4 Dec 2026)
