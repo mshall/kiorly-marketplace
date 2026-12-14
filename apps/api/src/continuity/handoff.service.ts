@@ -128,6 +128,25 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     return { id: row.id, duplicate: false };
   }
 
+  /**
+   * Contracts 1.87.0 `ResultReviewed` from the ordering Clinic (or, when it exists, the Lab). Only a referral that THIS clinic issued can be marked: an order of another
+   * clinic, an unknown order or a non-referral reference is acknowledged and ignored. A repeat of the same event id is a no-op. Returns whether a review was recorded.
+   */
+  async onResultReviewed(env: { eventId?: unknown; data?: Record<string, unknown> }): Promise<'APPLIED' | 'IGNORED'> {
+    const d = env.data ?? {};
+    const ref = typeof d.referralRef === 'string' ? d.referralRef : '';
+    const clinicId = typeof d.clinicId === 'string' ? d.clinicId : '';
+    const version = typeof d.version === 'number' && Number.isInteger(d.version) && d.version >= 1 ? d.version : null;
+    const at = typeof d.reviewedAt === 'string' ? d.reviewedAt : undefined;
+    if (!REF_RE.test(ref) || !clinicId || !version || typeof env.eventId !== 'string' || !env.eventId) return 'IGNORED';
+    const owned = ref.startsWith('lab:')
+      ? await this.prisma.labOrder.findFirst({ where: { labOrderId: ref.slice(4), clinicId }, select: { labOrderId: true } })
+      : await this.prisma.imagingReferral.findFirst({ where: { referralId: ref.slice(4), clinicId }, select: { referralId: true } });
+    if (!owned) return 'IGNORED';
+    const r = await this.recordEvent('webhook:clinic', ref, { stage: 'DOCTOR_REVIEWED', version, eventId: env.eventId, at });
+    return r.duplicate ? 'IGNORED' : 'APPLIED';
+  }
+
   // ───────────── queue ─────────────
 
   async queue(f: { status?: string; ownerRole?: string }) {

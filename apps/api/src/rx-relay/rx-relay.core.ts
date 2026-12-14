@@ -5,7 +5,7 @@ import { assessControlled } from '@kiorly/erx-core';
  * pharmacy that holds, or was chosen for, that prescription. Everything here is a function of its arguments so the unit tests need no database.
  */
 
-export const RELAY_EVENT_TYPES = ['PrescriptionIssued', 'PrescriptionCancelled', 'PrescriptionSuperseded'] as const;
+export const RELAY_EVENT_TYPES = ['PrescriptionIssued', 'PrescriptionCancelled', 'PrescriptionSuperseded', 'PrescriptionClarificationAnswered'] as const;
 export type RelayEventType = (typeof RELAY_EVENT_TYPES)[number];
 export const isRelayEventType = (t: unknown): t is RelayEventType => typeof t === 'string' && (RELAY_EVENT_TYPES as readonly string[]).includes(t);
 
