@@ -5279,6 +5279,84 @@ model CustomerSuccessAccount {
   @@index([market])
 }
 
+/// ENT-02 CMS publishing document (extends Control Center content hub — not a second CMS).
+/// Workflow on CmsContentVersion: DRAFT → VALIDATED → PREVIEWED → IN_REVIEW → APPROVED → SCHEDULED → PUBLISHED → VERIFIED (+ REJECTED/WITHDRAWN/SUPERSEDED).
+model CmsContentDocument {
+  id                 String    @id // cmsd_<id>
+  type               String // MARKETPLACE_PAGE BUSINESS_PAGE VERTICAL_PAGE COUNTRY_PAGE BANNER FAQ HELP ANNOUNCEMENT LEGAL SEO
+  slug               String
+  surface            String // marketplace | business | shared
+  market             String    @default("EG")
+  status             String    @default("DRAFT")
+  currentVersion     Int       @default(1)
+  publishedVersion   Int?
+  scheduledPublishAt DateTime?
+  expiresAt          DateTime?
+  createdBy          String
+  updatedBy          String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  versions           CmsContentVersion[]
+  staging            CmsPublishStaging[]
+
+  @@unique([type, slug, market])
+  @@index([status, updatedAt])
+  @@index([surface, type])
+}
+
+/// Append-only version history for a CMS document. Rollback creates a NEW draft version; nothing is deleted.
+model CmsContentVersion {
+  id                    String    @id // cmsv_<id>
+  documentId            String
+  version               Int
+  status                String    @default("DRAFT")
+  payload               Json
+  checksum              String
+  previewToken          String?
+  createdBy             String
+  createdAt             DateTime  @default(now())
+  reason                String?
+  decidedBy             String?
+  decidedAt             DateTime?
+  decisionNote          String?
+  validatedAt           DateTime?
+  previewedAt           DateTime?
+  publishedAt           DateTime?
+  verifiedAt            DateTime?
+  scheduledPublishAt    DateTime?
+  expiresAt             DateTime?
+  rolledBackFromVersion Int?
+  document              CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@unique([documentId, version])
+  @@index([documentId, status])
+}
+
+/// Static publish staging store consumed by the SEO / public-site pipeline (flag-gated activation).
+model CmsPublishStaging {
+  id          String    @id // cmss_<id>
+  documentId  String
+  version     Int
+  contentKey  String    @unique // surface/type/market/slug/locale
+  locale      String
+  surface     String
+  type        String
+  market      String
+  slug        String
+  payload     Json
+  checksum    String
+  publishedAt DateTime  @default(now())
+  expiresAt   DateTime?
+  publishedBy String
+  verifiedAt  DateTime?
+  verifiedBy  String?
+  document    CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@index([surface, market, type])
+  @@index([documentId, version])
+  @@index([expiresAt])
+}
+
 /// Customer Success Center tasks and escalations (persisted workflow state). Titles are refused when they look like PHI (same heuristic as support tickets).
 model CustomerSuccessTask {
   id               String    @id // kx_cst_<id>

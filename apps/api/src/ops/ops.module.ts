@@ -14,6 +14,8 @@ import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
 import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
+import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
+import { ControlCenterCmsPublishService } from './control-center-cms-publish.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
@@ -36,6 +38,7 @@ import { BillingReadService } from './billing-read.service';
     ControlCenterCustomerSuccessController,
     IdpProviderOpsController,
     ControlCenterRenewalRetentionController,
+    ControlCenterCmsPublishController,
     DashboardLayoutController,
     PatientDashboardLayoutController,
     OpsQueueBoardController,
@@ -48,6 +51,7 @@ import { BillingReadService } from './billing-read.service';
     ControlCenterCustomerSuccessService,
     IdpProviderOpsService,
     ControlCenterRenewalRetentionService,
+    ControlCenterCmsPublishService,
     ControlCenterP12Service,
     ControlCenterPatientAdminService,
     ControlCenterJitService,
