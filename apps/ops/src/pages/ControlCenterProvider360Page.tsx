@@ -26,7 +26,7 @@ export default function ControlCenterProvider360Page() {
     retry: false,
   });
 
-  const allowed = profile.data?.allowedTabs ?? [];
+  const allowed = useMemo(() => profile.data?.allowedTabs ?? [], [profile.data?.allowedTabs]);
   const activeTab = useMemo(
     () => (allowed.includes(tab) ? tab : allowed[0] ?? "overview"),
     [allowed, tab],

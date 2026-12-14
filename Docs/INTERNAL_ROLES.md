@@ -30,11 +30,11 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 57 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 35 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 65 |
-| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 44 |
-| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 42 |
-| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 58 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 49 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 47 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 63 |
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 36 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 65 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 72 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.
