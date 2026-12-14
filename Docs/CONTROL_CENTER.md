@@ -157,7 +157,7 @@ Kiorly for Business portfolio work surface. It reads the existing systems of rec
 
 **Switches.** `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` — default **OFF**; only `true` / `1` / `on` enables. Also inherits the Control Center shell kill switch; writes honour `CONTROL_CENTER_ADMIN_WRITES_ENABLED`.
 
-**Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. Scope = caller's authorized markets via **assignment-preserving** `allowedMarketsForAssignmentsEnv(assignments, { product: 'business' })` (SEC-03; never `allowedMarketsForRoles`) AND, when Passport sends `kx_role_assignments`, their tenants (orgRef) / organizations (canonical org via `IdentityMapping`). Out of scope ⇒ `404` (audited `customer_success.access_denied`).
+**Organisation universe.** An orgRef with a non-terminal `ProviderApplication` (not REJECTED / WITHDRAWN / EXPIRED), a non-REJECTED `PartnerConnection`, or a CS account row. Market = connection market → application country → account market. **FINAL-012 / SEC-03:** scope is assignment **tuples** (`csScopeFor` + `common/assignment-scoped-query`) — one structured `kx_role_assignments` seat (or legacy flat role) must cover business product + market + canonical organization (`IdentityMapping`) + tenant (`orgRef`) together. Never `ownershipIdsFromAssignments` / independent ∪markets ∩ ∪orgs ∩ ∪tenants (Cartesian). Out of scope ⇒ `404` (audited `customer_success.access_denied`). Flag `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` stays **OFF** until gates are satisfied.
 
 **Indicators** (thresholds are `PROPOSED_DEFAULT`, `CS_THRESHOLDS` in `control-center-customer-success.ts`; see NEEDS_HUMAN). Overall health = worst GREEN/AMBER/RED among applicable indicators; UNKNOWN / NOT_APPLICABLE ignored; no weights or scores.
 
@@ -184,7 +184,7 @@ Kiorly for Business portfolio work surface. It reads the existing systems of rec
 | `kiorly_sales` | yes | no | no | no | no |
 | `marketplace_super_admin`, `support`, `ops_admin`, `finance`, other Marketplace seats | no (`FORBIDDEN_ROLE` / `FORBIDDEN_WORKSPACE`) | | | | |
 
-Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts` (18), `apps/api/src/ops/control-center-customer-success-sec03.unit.spec.ts` (SEC-03 markets), `apps/api/test/control-center-customer-success.int.spec.ts` (9: OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV), `apps/ops/src/__tests__/customer-success.test.tsx` (OPS-01 UI: disabled state, portfolio/health, org profile, task create).
+Tests: `apps/api/src/ops/control-center-customer-success.unit.spec.ts`, `control-center-customer-success-sec03.unit.spec.ts`, `control-center-customer-success-final012.unit.spec.ts` (tuple / no Cartesian), `apps/api/test/control-center-customer-success.int.spec.ts` (OFF default, authorized vs denied, scope, lifecycle, kill switch, account, R-10, reports/CSV), `control-center-customer-success-tuple-isolation.int.spec.ts` (FINAL-012 HTTP + persistence OrgA+TenantA vs OrgB+TenantB denial), `apps/ops/src/__tests__/customer-success.test.tsx` (OPS-01 UI: disabled state, portfolio/health, org profile, task create).
 
 Follow-ups: real subscription / renewal dates from product billing APIs; founder sign-off on thresholds and SLA hours; optional scheduled digest via outbox; richer support-history drill-down beyond open/high counts.
 

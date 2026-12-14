@@ -7,7 +7,8 @@ import { healthScore } from '../provider-success/provider-success-public';
 import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
-import { assertTicketInScope, ownershipIdsFromAssignments, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
+import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
+import { csOrgRowInScope, csScopeFor, type CsScope } from './control-center-customer-success-scope';
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
   adoptionOf, buildReport, csCapabilities, customerSuccessDenial, filterRows, indicatorsFor, isOverdue, milestonesFor, onboardingProgress,
@@ -22,7 +23,6 @@ const OPEN_TICKET = ['OPEN', 'IN_PROGRESS'];
 const CONNECTION_RANK: Record<string, number> = { LIVE: 0, APPROVED: 1, AWAITING_APPROVAL: 2, IN_REVIEW: 3, CHANGES_REQUESTED: 4, SUBMITTED: 5, PAUSED: 6 };
 const MAX_ORGS = 2000;
 
-type Scope = { markets: string[]; organizationIds: string[]; tenantIds: string[] };
 type AppRecord = {
   verticals?: string[]; status?: string; lastActivityAt?: string; createdAt?: string;
   tasks?: Record<string, { mandatory?: boolean; status?: string }>;
@@ -58,18 +58,12 @@ export class ControlCenterCustomerSuccessService {
   }
 
   /**
-   * SEC-03: markets from assignment-preserving helpers only — never
-   * `allowedMarketsForRoles` (legacy flat-role market derivation / Cartesian risk).
-   * Customer Success is Business-workspace only → product=business.
+   * FINAL-012 / SEC-03: complete assignment tuples only — never
+   * flat-role market helpers or ownership-id union filters (Cartesian risk).
+   * Customer Success is Business-workspace only → product=business via csScopeFor.
    */
-  private scopeOf(u: AuthUser): Scope {
-    const assignments = u.assignments ?? [];
-    const own = ownershipIdsFromAssignments(assignments);
-    return {
-      markets: allowedMarketsForAssignmentsEnv(assignments, { product: 'business' }),
-      organizationIds: own.organizationIds,
-      tenantIds: own.tenantIds,
-    };
+  private scopeOf(u: AuthUser): CsScope {
+    return csScopeFor(u);
   }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -77,7 +71,8 @@ export class ControlCenterCustomerSuccessService {
   }
 
   /** Facts per in-scope organisation. With `only`, the result is that one organisation or empty (unknown or out of scope look the same). */
-  private async loadFacts(scope: Scope, now: Date, only?: string): Promise<CsOrgFacts[]> {
+  private async loadFacts(scope: CsScope, now: Date, only?: string): Promise<CsOrgFacts[]> {
+    if (!scope.tuples.length) return [];
     const byOrg = only ? { orgRef: only } : {};
     const [apps, conns, accounts] = await Promise.all([
       this.prisma.providerApplication.findMany({ where: byOrg, select: { id: true, orgRef: true, countryCode: true, status: true, createdAt: true, record: true }, orderBy: { createdAt: 'desc' }, take: 5000 }),
@@ -95,13 +90,16 @@ export class ControlCenterCustomerSuccessService {
     const accountOf = new Map(accounts.map((a) => [a.orgRef, a]));
     const universe = new Set<string>([...[...appOf.values()].filter((a) => !EXCLUDED_APP.includes(a.status)).map((a) => a.orgRef), ...connOf.keys(), ...accountOf.keys()]);
     const marketOf = (o: string) => (connOf.get(o)?.market ?? appOf.get(o)?.countryCode ?? accountOf.get(o)?.market ?? 'EG').toUpperCase();
-    let orgRefs = [...universe].filter((o) => scope.markets.includes(marketOf(o)));
-    if (scope.tenantIds.length) orgRefs = orgRefs.filter((o) => scope.tenantIds.includes(o));
-    const mappings = orgRefs.length ? await this.prisma.identityMapping.findMany({ where: { entityType: 'ORGANIZATION', status: 'ACTIVE', localId: { in: orgRefs } }, select: { localId: true, canonicalId: true } }) : [];
+    // Coarse pre-filter by market union for mapping fetch only — authoritative filter is tuple match below.
+    const candidates = [...universe].filter((o) => scope.markets.includes(marketOf(o)));
+    const mappings = candidates.length ? await this.prisma.identityMapping.findMany({ where: { entityType: 'ORGANIZATION', status: 'ACTIVE', localId: { in: candidates } }, select: { localId: true, canonicalId: true } }) : [];
     const canonicalOf = new Map<string, string>();
     for (const m of mappings) if (!canonicalOf.has(m.localId)) canonicalOf.set(m.localId, m.canonicalId);
-    if (scope.organizationIds.length) orgRefs = orgRefs.filter((o) => scope.organizationIds.includes(canonicalOf.get(o) ?? ''));
-    orgRefs = orgRefs.sort().slice(0, MAX_ORGS);
+    // FINAL-012: ONE assignment tuple must cover market + canonical org + orgRef together.
+    let orgRefs = candidates
+      .filter((o) => csOrgRowInScope(scope, { orgRef: o, market: marketOf(o), canonicalOrgId: canonicalOf.get(o) ?? null }))
+      .sort()
+      .slice(0, MAX_ORGS);
     if (!orgRefs.length) return [];
 
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
@@ -217,13 +215,16 @@ export class ControlCenterCustomerSuccessService {
     this.assertEnabled();
     this.caps(u, 'read');
     const scope = this.scopeOf(u);
-    const restricted = scope.organizationIds.length > 0 || scope.tenantIds.length > 0;
-    const visible = restricted ? (await this.loadFacts(scope, now)).map((f) => f.orgRef) : null;
+    // Always resolve visible orgRefs through tuple-scoped loadFacts (never market-only when seats exist).
+    const visible = (await this.loadFacts(scope, now)).map((f) => f.orgRef);
     const status = q.status === 'open' || !q.status ? { in: [...CS_OPEN_STATUSES] } : q.status === 'all' ? undefined : q.status.toUpperCase();
+    const orgRefFilter = q.orgRef
+      ? { orgRef: visible.includes(q.orgRef) ? q.orgRef : '__none__' }
+      : { orgRef: { in: visible.length ? visible : ['__none__'] } };
     const rows = await this.prisma.customerSuccessTask.findMany({
       where: {
-        market: { in: scope.markets }, ...(visible ? { orgRef: { in: visible } } : {}),
-        ...(q.orgRef ? { orgRef: q.orgRef } : {}), ...(status ? { status } : {}), ...(q.kind ? { kind: q.kind.toUpperCase() } : {}),
+        market: { in: scope.markets }, ...orgRefFilter,
+        ...(status ? { status } : {}), ...(q.kind ? { kind: q.kind.toUpperCase() } : {}),
         ...(q.assignee === 'me' ? { assigneeSub: u.sub } : q.assignee === 'unassigned' ? { assigneeSub: null } : q.assignee ? { assigneeSub: q.assignee } : {}),
       },
       orderBy: [{ dueAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }], take: 500,
@@ -267,7 +268,7 @@ export class ControlCenterCustomerSuccessService {
     assertControlCenterCapability('adminWrites');
     const row = await this.prisma.customerSuccessTask.findUnique({ where: { id } });
     const scope = this.scopeOf(u);
-    const inScope = !!row && scope.markets.includes(row.market) && (!(scope.organizationIds.length || scope.tenantIds.length) || (await this.loadFacts(scope, now, row.orgRef)).length > 0);
+    const inScope = !!row && scope.markets.includes(row.market) && (await this.loadFacts(scope, now, row.orgRef)).length > 0;
     if (!row || !inScope) {
       await this.audit(u, 'customer_success.access_denied', id, { reason: 'TASK_NOT_IN_SCOPE' });
       throw notFound('TASK_NOT_FOUND', 'No Customer Success task with this id in your scope');
