@@ -5,6 +5,7 @@ import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { pushMarketingEvent } from "@/lib/marketing-events";
 import { useLaunchInterest } from "@/api/services";
 import { useSpecialties } from "@/api/hooks";
 import { regionName, useMarket } from "@/components/MarketSelector";
@@ -58,7 +59,10 @@ export function PrelaunchPanel({
     if (!consent || !contact.trim()) { setInvalid(true); return; }
     m.mutate(
       { market, service, district, kind, contact: contact.trim(), consent: true, marketingConsent: marketing, locale: i18n.language.startsWith("ar") ? "ar" : "en" },
-      { onError: (err) => { if ((err as Error).message === "400") setInvalid(true); } },
+      {
+        onSuccess: () => pushMarketingEvent("waitlist_optin", { surface: "search", platform: "web", locale: i18n.language.startsWith("ar") ? "ar" : "en" }),
+        onError: (err) => { if ((err as Error).message === "400") setInvalid(true); },
+      },
     );
   };
   return (

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/boot-snapshot.mjs && node scripts/share-shells.mjs && node scripts/prerender.mjs && node scripts/check-csp.mjs",
+    "build": "tsc -b && vite build && node scripts/boot-snapshot.mjs && node scripts/share-shells.mjs && node scripts/info-shells.mjs && node scripts/prerender.mjs && node scripts/check-csp.mjs",
     "build:public": "vite build --config ./vite.public.config.ts && vite build --config ./vite.public.config.ts --ssr src/entry-server.tsx",
     "build:site": "npm run build && npm run build:public",
     "dev:public": "concurrently -n client,ssr \"vite build --config ./vite.public.config.ts --watch\" \"vite build --config ./vite.public.config.ts --ssr src/entry-server.tsx --watch\"",

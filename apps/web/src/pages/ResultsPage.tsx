@@ -1,3 +1,4 @@
+import { bucket, pushMarketingEvent } from "@/lib/marketing-events";
 import { districtLabel } from "@/lib/districts";
 import { useEffect, useState } from "react";
 import { MapPin, List, Map as MapIcon } from "lucide-react";
@@ -59,7 +60,11 @@ export default function ResultsPage() {
   const apply = (p: SearchParams) => setSp(toQuery(p), { replace: false });
 
   useEffect(() => {
-    if (data) track("results_viewed", { specialtyCode: params.specialty ?? mapKeywordToSpecialty(params.q ?? "") });
+    if (data) {
+      track("results_viewed", { specialtyCode: params.specialty ?? mapKeywordToSpecialty(params.q ?? "") });
+      // marketing aggregate: the size class of the list only, never the query, filters or any provider
+      pushMarketingEvent("results_viewed", { surface: "search", result_bucket: bucket(data.total ?? 0), locale: document.documentElement.lang.startsWith("ar") ? "ar" : "en" });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 

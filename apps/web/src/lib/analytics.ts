@@ -3,6 +3,9 @@
  * whitelisted event names and whitelisted prop keys below survive `sanitize`.
  * Search keywords are mapped to specialty codes BEFORE logging (see mapKeywordToSpecialty).
  */
+import { pushMarketingEvent, type MarketingEvent } from "@/lib/marketing-events";
+const pageLocale = () => (document.documentElement.lang.startsWith("ar") ? "ar" : "en");
+
 export type AnalyticsEvent =
   | "search_started" | "results_viewed" | "slot_viewed" | "booking_started" | "booking_failed"
   | "review_submitted" | "waitlist_joined" | "vault_opened" | "whatsapp_link_clicked";
@@ -68,7 +71,11 @@ function flush() {
   try { sink?.(batch); } catch { /* analytics must never break the app */ }
 }
 
+/** Product events that also exist, as anonymous aggregates, in the marketing allowlist (lib/marketing-events.ts). Only the event name is carried over: no property of the product event (specialty, provider id) is. */
+const MARKETING_OF: Partial<Record<AnalyticsEvent, MarketingEvent>> = { search_started: "search_started", booking_started: "booking_started", waitlist_joined: "waitlist_optin" };
+
 export function track(name: AnalyticsEvent, props?: Props) {
+  const m = MARKETING_OF[name]; if (m) pushMarketingEvent(m, { locale: pageLocale(), platform: "web" });
   const canonical = CANONICAL[name]; if (canonical) trackGrowth(canonical, { careType: "DOCTORS" });
   queue.push({ name, props: sanitize(props) });
   timer ??= setTimeout(flush, 1500);

@@ -13,6 +13,8 @@ export function buildRobots(o: RobotsOpts): string {
   lines.push('Allow: /_p/', 'Allow: /.well-known/');
   for (const p of PRIVATE_PATH_PREFIXES) lines.push(`Disallow: ${p}`);
   for (const p of o.extraDisallow ?? []) if (/^\/[A-Za-z0-9\-._~/%]*$/.test(p)) lines.push(`Disallow: ${p}`);
-  lines.push('', `Sitemap: ${o.canonicalHost.replace(/\/+$/, '')}/sitemap.xml`, '');
+  const host = o.canonicalHost.replace(/\/+$/, '');
+  // the patient information pages are static files written by the web build (apps/web/scripts/info-shells.mjs)
+  lines.push('', `Sitemap: ${host}/sitemap.xml`, `Sitemap: ${host}/sitemap-info.xml`, '');
   return lines.join('\n');
 }
