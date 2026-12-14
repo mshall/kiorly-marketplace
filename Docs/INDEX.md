@@ -23,6 +23,7 @@ Start with the [README](../README.md), then pick a document.
 | [PRODUCT_AREAS.md](PRODUCT_AREAS.md) | Imaging marketplace (R-P0-10): centre verification, switch-gated listing, referral-only booking, contracts 1.19.0 events, mocked radiology adapter |
 | [PATIENT_RELIABILITY.md](PATIENT_RELIABILITY.md) | Private patient reliability record (no public patient rating): facts, window, who sees what, disputes, deposit rule, conduct reports, valued-patient badge, data-protection note for counsel |
 | [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md) | OB-19 onboarding funnel KPIs (definitions, segments, small-cell suppression, metrics scrape and alarms) and OB-36 provider success (signals, health score, reminders with consent, caps, opt-out and holdout) |
+| [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md) | FIN-01 cross-vertical Business SaaS billing read contracts: SoT registry, KPI definitions, estimated vs authoritative vs unavailable vs cash |
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
 | [VERTICALS.md](VERTICALS.md) | Pharmacy, Lab, telemedicine and records design notes |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens and UI rules |

@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { OutboxService } from '../src/outbox/outbox-public';
 import { AttributionService, GrowthEventsService, issueLinkToken, linkTokenKey, RetentionJobProbe } from './growth-probe';
-import { DAY, registerLink, seedBooking, seedTouch, unlockFlag } from './growth-helpers';
+import { awayFromWindowEdge, DAY, registerLink, seedBooking, seedTouch, unlockFlag } from './growth-helpers';
 
 const TOUCH = '/api/v1/growth/v1/touch';
 const EVENTS = '/api/v1/growth/v1/events';
@@ -112,13 +112,16 @@ describe('growth touch, events and visitor consent', () => {
     });
     it('rate limit per rotating ip hash through the shared Postgres limiter: 429 GROWTH_RATE_LIMITED with Retry-After; refused hits are not stored', async () => {
       process.env.GROWTH_RATE_TOUCH_PER_MIN = '3';
+      // Isolate from prior suite keys; stay away from the fixed 60s window edge so 4 hits share one bucket (CI flake: under-refuse across the edge).
+      await c.prisma.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'growth:touch:' } } });
+      await awayFromWindowEdge(60_000);
       for (let i = 0; i < 3; i++) await touch({ landingKind: 'HOME' }, consented).expect(202);
       const r = await touch({ landingKind: 'HOME' }, consented).expect(429);
       expect(r.body.code).toBe('GROWTH_RATE_LIMITED'); expect(Number(r.headers['retry-after'])).toBeGreaterThanOrEqual(1);
       expect(await c.prisma.growthTouchpoint.count()).toBe(3);
       expect(await c.prisma.rateLimitBucket.count({ where: { key: { startsWith: 'growth:touch:' } } })).toBe(1);
       expect(JSON.stringify(await c.prisma.rateLimitBucket.findMany())).not.toMatch(/127\.0\.0\.1|::1/); // the key holds the rotating hash, never the ip
-    });
+    }, 60_000);
     it('flag growth.attribution OFF: 403 FEATURE_DISABLED {key, scope} on touch and events; the consent endpoint still works', async () => {
       const admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
       await c.http().put('/api/v1/admin/flags/growth.attribution/values').set(admin).send({ reason: 't', ticket: 'T-1', emergency: true, scope: 'GLOBAL', value: 'OFF' }).expect(200);
@@ -188,10 +191,13 @@ describe('growth touch, events and visitor consent', () => {
       await ev([]).expect(400);
       await ev(Array.from({ length: 21 }, () => ({ name: 'PageViewed' }))).expect(400);
       process.env.GROWTH_RATE_EVENTS_PER_MIN = '2';
+      // PgRateLimiter fixed windows: a burst that straddles the minute edge can admit the 3rd event (CI main tip 92424682). Clear keys and wait for >=15s of window left.
+      await c.prisma.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'growth:events:' } } });
+      await awayFromWindowEdge(60_000);
       await ev([{ name: 'PageViewed' }]).expect(202); await ev([{ name: 'SearchStarted' }]).expect(202);
       const r = await ev([{ name: 'ResultsViewed' }]).expect(429);
       expect(r.body.code).toBe('GROWTH_RATE_LIMITED');
-    });
+    }, 60_000);
     it('server facts are written once whichever channel reports them (web, mobile, messaging, backend): same natural key, one row; PHI guard applies to backend writers too', async () => {
       const g = c.get(GrowthEventsService);
       const fact = { name: 'BookingConfirmed', naturalKey: 'kx_bk_1', bookingId: 'kx_bk_1', careType: 'DOCTORS' };
@@ -234,11 +240,12 @@ describe('growth touch, events and visitor consent', () => {
       await c.http().post(CONSENT).send({ analytics: 'yes' }).expect(400);
       await c.http().post(CONSENT).send({ analytics: true, source: 'carrier-pigeon' }).expect(400);
       expect((await c.http().get(`${CONSENT}/versions`).expect(200)).body).toMatchObject({ analytics: 'TODO_NEEDS_HUMAN_v0', marketing: 'TODO_NEEDS_HUMAN_v0' });
-      await c.prisma.rateLimitBucket.deleteMany();
+      await c.prisma.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'growth:consent:' } } });
       process.env.GROWTH_RATE_CONSENT_PER_MIN = '2';
+      await awayFromWindowEdge(60_000);
       await c.http().post(CONSENT).send({ analytics: true }).expect(201); await c.http().post(CONSENT).send({ analytics: true }).expect(201);
       await c.http().post(CONSENT).send({ analytics: true }).expect(429);
-    });
+    }, 60_000);
   });
 
   describe('retention and erasure', () => {

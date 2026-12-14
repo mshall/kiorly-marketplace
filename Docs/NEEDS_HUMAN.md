@@ -365,6 +365,17 @@ The details are in [PATIENT_RELIABILITY.md](PATIENT_RELIABILITY.md). All three f
 | CC-EXEC-BILLING-1 | Clinic recognized SaaS MRR/ARR | Signed partner **billing projection** read on Clinic (`marketplace/v1/plans` today returns catalogue only — no tenant Subscription×PlanPrice aggregate / paid vs trial counts / expansion·churn). Clinic PA-05 `PlatformGrowthService` is Cognito platform-admin, not the marketplace HMAC door | `subscription.mrrRecognizedMinor` / activePaid / trial / NRR·GRR → `unavailable` with `CLINIC_BILLING_SOR_OUT_OF_PROCESS` or `NO_SUBSCRIPTION_COHORT_SNAPSHOTS`; Pharmacy/Lab **estimated contracted** MRR only behind `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` (default OFF) | Keep projection OFF until CFO reviews estimated figures; do not treat estimated as recognized | Clinic + CFO |
 | CC-EXEC-BILLING-2 | Vertical payout cadence | Open `PAYABLE:*` snapshot is shown; partner payout rails/cadence for pharmacy/lab remain unset (see vertical money row #25) | `marketplace.settlementLiabilityPayableMinor` labelled snapshot liability | — | CFO |
 
+## FIN-01 billing read contracts (14 Dec 2026)
+
+FIN-01 contracts + `GET …/billing-subscriptions` are BUILT (see [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md)). Still human/product:
+
+| # | Area | What is missing | Placeholder | Owner |
+|---|---|---|---|---|
+| FIN-01-A | Clinic/Nurse per-org projection | Signed partner billing-projection API (Subscription×PlanPrice, status, invoices, trials) | `CLINIC_BILLING_SOR_OUT_OF_PROCESS` / `NURSING_SHARES_CLINIC_…` | Clinic |
+| FIN-01-B | Pharmacy/Lab authoritative contracted | Per-org OrgSubscription read (not overview org×catalogue) | `PHARMACY_OVERVIEW_NOT_AUTHORITATIVE_CONTRACT` / `LAB_…` | Pharmacy + Lab |
+| FIN-01-C | Dental/Radiology SaaS SoT | No OrgSubscription/PlanPrice discovered — decide if stand-alone SaaS seats exist | `DENTAL_SAAS_BILLING_SOR_NOT_DISCOVERED` / `RADIOLOGY_…` | Dental + Radiology + founder |
+| FIN-01-D | Estimated aggregates enablement | CFO review before `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED=true` | Flag default OFF | CFO |
+
 ## Onboarding funnel KPIs and provider success (OB-19, OB-36, 4 Dec 2026)
 
 The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md).

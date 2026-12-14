@@ -472,6 +472,18 @@ Unit: `apps/api/src/auth/control-center-sup-sec-regression.unit.spec.ts` (real h
 | 021 | Trusted server-held founder approval record (the `FOUNDER-<digest16>` ref is body-derivable) | TODO — not on tip |
 | 022–025 | Export token forgery / expiry / TTL, audit-center redaction + cross-scope hiding, clinical deny (even `platform_owner`), raw-identifier lookup / search refusal, elevation kill switch | GREEN |
 
+## FIN-01 billing read contracts (BUILT / FIXTURE_TESTED)
+
+Authoritative cross-vertical Business SaaS **read contracts** — see [`BILLING_READ_CONTRACTS.md`](BILLING_READ_CONTRACTS.md).
+
+| Surface | Detail |
+|---|---|
+| API | `GET /api/v1/admin/internal/control-center/billing-subscriptions?market=EG` — vertical SoT registry, KPI definitions, Pharmacy/Lab **estimated** aggregates only when `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` is ON; per-org rows stay empty with UNAVAILABLE slots (null, never fabricated zeros) |
+| Pure contracts | `billing-read-contracts.ts` (+ unit spec) — schemas `kiorly.billing-subscription-projection.v1` / `kiorly.billing-estimated-aggregate.v1` / `kiorly.billing-read-snapshot.v1` |
+| Guard | Org-count × catalogue is **never** labelled authoritative contracted MRR; no competing Marketplace ledger; Business products keep their own billing SoT |
+
+**Vertical SoT vs Marketplace read:** Clinic + Nursing = real product SoT, Marketplace **UNAVAILABLE**; Pharmacy + Lab = real SoT, Marketplace **estimated aggregate only**; Dental + Radiology = SaaS SoT **not discovered**, **UNAVAILABLE**.
+
 ## Executive dashboard (Wave 2/3 Workstream F + Workstream B billing projections — BUILT / FIXTURE_TESTED)
 
 Privacy-preserving executive aggregates for authorized Global seats. **Never fabricates** missing sources; labels `unavailable` / `forbidden` / `estimated`. Distinguishes **contracted_estimated** vs **recognized** vs **cash** SaaS money (`revenueKind` on metrics).
