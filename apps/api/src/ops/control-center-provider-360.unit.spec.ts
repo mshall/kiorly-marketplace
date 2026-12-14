@@ -2,11 +2,13 @@ import {
   PROV_ENABLE_ENV,
   PROV_EXPORT_COLUMNS,
   PROV_STATUS_DIMENSIONS,
+  PROV_SUBSCRIPTION_STATUSES,
   PROV_TABS,
   activityOf,
   allowedProvTabs,
   assertProvBulkAction,
   assertProvExportColumns,
+  commercialReadinessOf,
   filterProvRows,
   paginateProvRows,
   parseProvListQuery,
@@ -16,6 +18,7 @@ import {
   provider360Enabled,
   registryRowOf,
   statusDimensionsOf,
+  subscriptionStatusOf,
   provHealthScore,
 } from './control-center-provider-360';
 import type { CsOrgFacts } from './control-center-customer-success';
@@ -121,10 +124,15 @@ describe('PROV Provider 360 (pure)', () => {
     expect(a.activityStatus).toBe('ACTIVE');
   });
 
-  it('PROV-AT05: independent status dimensions cover all six axes', () => {
+  it('PROV-AT05: independent status dimensions cover readiness + subscription axes', () => {
     expect(PROV_STATUS_DIMENSIONS).toEqual([
-      'acquisition', 'onboarding', 'commercial', 'activity', 'marketplace', 'compliance',
+      'acquisition', 'onboarding', 'commercialReadiness', 'subscription', 'activity', 'marketplace', 'compliance',
     ]);
+    expect(PROV_SUBSCRIPTION_STATUSES).toEqual(expect.arrayContaining([
+      'NEVER_SUBSCRIBED', 'FREE', 'ACTIVE_TRIAL', 'EXPIRED_TRIAL', 'ACTIVE_PAID',
+      'PENDING_ACTIVATION', 'PENDING_PAYMENT', 'PAST_DUE', 'GRACE', 'SUSPENDED',
+      'CANCEL_SCHEDULED', 'CANCELLED', 'EXPIRED', 'CHURNED', 'REACTIVATED', 'UNKNOWN',
+    ]));
     const f = facts({
       connection: {
         id: 'pc_1', kind: 'DENTAL', status: 'LIVE', approvedAt: ago(60), liveAt: ago(60),
@@ -136,11 +144,85 @@ describe('PROV Provider 360 (pure)', () => {
       openSignals: [],
     });
     const act = activityOf(f, { loginSourceAvailable: false }, NOW);
-    const dims = statusDimensionsOf(f, act, NOW);
+    const dims = statusDimensionsOf(f, act, NOW, { available: false });
     expect(dims.acquisition).toBe('WON');
     expect(dims.marketplace).toBe('LIVE');
     expect(dims.compliance).toBe('CLEAR');
+    expect(dims.commercialReadiness).toBe('NOT_READY');
     expect(dims.commercial).toBe('NOT_READY');
+    expect(dims.subscription).toBe('UNKNOWN');
+  });
+
+  it('R10-01: READY commercial readiness never invents ACTIVE_PAID; missing billing ⇒ UNKNOWN', () => {
+    const readyApp = facts({
+      application: {
+        id: 'pap', status: 'ACTIVATED', createdAt: ago(10), lastActivityAt: ago(1),
+        mandatoryTotal: 1, mandatoryVerified: 1,
+        facts: { subscriptionReady: true, payReady: true },
+        submittedAt: ago(10), activatedAt: ago(5),
+      },
+    });
+    expect(commercialReadinessOf(readyApp)).toBe('READY');
+    const rowUnknown = registryRowOf(readyApp, { billing: { available: false } }, NOW);
+    expect(rowUnknown.statuses.commercialReadiness).toBe('READY');
+    expect(rowUnknown.subscriptionStatus).toBe('UNKNOWN');
+    expect(rowUnknown.statuses.subscription).toBe('UNKNOWN');
+
+    expect(subscriptionStatusOf({ available: false })).toBe('UNKNOWN');
+    expect(subscriptionStatusOf({ available: true, projection: null, orgAbsentFromSnapshot: true })).toBe('NEVER_SUBSCRIBED');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: { subscriptionStatus: 'ACTIVE', contractedRecurringMinor: 15_000 },
+    })).toBe('ACTIVE_PAID');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: { subscriptionStatus: 'ACTIVE', contractedRecurringMinor: 0 },
+    })).toBe('FREE');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: { subscriptionStatus: 'ACTIVE', contractedRecurringMinor: null },
+    })).toBe('UNKNOWN');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: { subscriptionStatus: 'TRIALING', trialEndsAt: ago(-1) },
+      now: NOW,
+    })).toBe('ACTIVE_TRIAL');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: { subscriptionStatus: 'TRIALING', trialEndsAt: ago(2) },
+      now: NOW,
+    })).toBe('EXPIRED_TRIAL');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: {
+        subscriptionStatus: 'ACTIVE',
+        contractedRecurringMinor: 9000,
+        cancelExpandContract: { cancelAtPeriodEnd: true },
+      },
+    })).toBe('CANCEL_SCHEDULED');
+    expect(subscriptionStatusOf({ available: true, projection: { subscriptionStatus: 'UNAVAILABLE' } })).toBe('UNKNOWN');
+
+    // Dental SoR path: readable ACTIVE row with null amount stays UNKNOWN money-wise (no invented Egypt prices).
+    const dental = registryRowOf(
+      facts({ product: 'DENTAL', connection: {
+        id: 'pc_d', kind: 'DENTAL', status: 'LIVE', approvedAt: ago(10), liveAt: ago(10),
+        stepsDone: 1, stepsTotal: 1, registrationId: null, readinessSteps: [], readinessCounts: {},
+        handshakeStatus: null, credentialsStatus: null,
+      } }),
+      {
+        billing: {
+          available: true,
+          projection: {
+            subscriptionStatus: 'ACTIVE',
+            contractedRecurringMinor: null,
+            reasonCode: 'NO_ACTIVE_PRICE',
+          },
+        },
+      },
+      NOW,
+    );
+    expect(dental.statuses.commercialReadiness).toBe('NOT_READY');
+    expect(dental.subscriptionStatus).toBe('UNKNOWN');
   });
 
   it('PROV-AT06: health score is OB-36 activation score only — null when unevaluated (never invent)', () => {

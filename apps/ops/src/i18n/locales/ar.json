@@ -2652,7 +2652,9 @@
       "dim": {
         "acquisition": "الاستحواذ",
         "onboarding": "الانضمام",
-        "commercial": "التجاري",
+        "commercial": "الجاهزية التجارية",
+        "commercialReadiness": "الجاهزية التجارية",
+        "subscription": "الاشتراك",
         "activity": "النشاط",
         "marketplace": "السوق",
         "compliance": "الامتثال"

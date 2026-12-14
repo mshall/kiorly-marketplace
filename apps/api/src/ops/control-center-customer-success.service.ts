@@ -46,6 +46,22 @@ const PROVIDER_LISTING_PAGE = 500;
 
 type LoadFactsBundle = { facts: CsOrgFacts[]; portfolioScope: CsPortfolioScopeMeta };
 
+/** Lightweight org rows for Provider 360 registry index / DB-side pagination (R10-16). */
+export type CsOrgIndexRow = {
+  orgRef: string;
+  market: string;
+  product: string | null;
+  name: string | null;
+  nameAr: string | null;
+  canonicalOrgId: string | null;
+  ownerSub: string | null;
+};
+
+export type LoadOrgIndexBundle = {
+  organisations: CsOrgIndexRow[];
+  portfolioScope: CsPortfolioScopeMeta;
+};
+
 type AppRecord = {
   verticals?: string[]; status?: string; lastActivityAt?: string; createdAt?: string;
   tasks?: Record<string, { mandatory?: boolean; status?: string }>;
@@ -118,8 +134,120 @@ export class ControlCenterCustomerSuccessService {
     return out;
   }
 
-  /** Facts per in-scope organisation. With `only`, the result is that one organisation or empty (unknown or out of scope look the same). */
-  private async loadFacts(scope: CsScope, now: Date, only?: string): Promise<LoadFactsBundle> {
+  /** Normalize single / multi orgRef restriction for prefetch. */
+  private onlyOpts(only?: string | readonly string[]): { orgRef?: string; orgRefIn?: string[] | null } {
+    if (only == null) return {};
+    if (typeof only === 'string') return { orgRef: only };
+    const refs = [...new Set(only.filter((x) => typeof x === 'string' && x.length > 0))];
+    return { orgRefIn: refs.length ? refs : ['__none__'] };
+  }
+
+  /**
+   * Assignment-preserving org index over applications / connections / CS accounts + Passport mappings.
+   * No bookings, signals, tickets, or listing enrichment — used for R10-16 registry pagination.
+   */
+  private async loadOrgIndex(scope: CsScope, only?: string | readonly string[]): Promise<LoadOrgIndexBundle> {
+    const empty: LoadOrgIndexBundle = { organisations: [], portfolioScope: { matchedOrgs: 0, capped: false, cap: MAX_ORGS } };
+    if (!scope.tuples.length) return empty;
+
+    const orgUnion = scopeDimensionUnion(scope.tuples, 'organization');
+    const canonicalLocalIds =
+      orgUnion === null
+        ? null
+        : orgUnion.length
+          ? [...new Set(
+            (await this.prisma.identityMapping.findMany({
+              where: { entityType: 'ORGANIZATION', status: 'ACTIVE', canonicalId: { in: orgUnion } },
+              select: { localId: true },
+            })).map((m) => m.localId),
+          )]
+          : [];
+    const restrict = this.onlyOpts(only);
+    const orgRefIn = restrict.orgRef || restrict.orgRefIn ? (restrict.orgRefIn ?? null) : csPrefetchOrgRefIn(scope, canonicalLocalIds);
+    const prefetch = { orgRef: restrict.orgRef, orgRefIn: restrict.orgRef ? null : orgRefIn };
+    const appWhere = csRecordPrefetchWhere(scope, CS_APPLICATION_DB_FIELDS, prefetch);
+    const connWhere = csRecordPrefetchWhere(scope, CS_CONNECTION_DB_FIELDS, prefetch);
+    const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, prefetch);
+
+    const [apps, conns, accounts] = await Promise.all([
+      this.prisma.providerApplication.findMany({
+        where: appWhere,
+        select: { orgRef: true, countryCode: true, status: true, record: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        distinct: ['orgRef'],
+      }),
+      this.prisma.partnerConnection.findMany({
+        where: connWhere,
+        select: { orgRef: true, kind: true, name: true, nameAr: true, market: true, status: true },
+      }),
+      this.prisma.customerSuccessAccount.findMany({
+        where: accountWhere,
+        select: { orgRef: true, market: true, ownerSub: true },
+      }),
+    ]);
+    const appOf = new Map<string, (typeof apps)[number]>();
+    for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);
+    const connOf = new Map<string, (typeof conns)[number]>();
+    for (const c of conns) {
+      if (c.status === 'REJECTED') continue;
+      const cur = connOf.get(c.orgRef);
+      if (!cur || (CONNECTION_RANK[c.status] ?? 9) < (CONNECTION_RANK[cur.status] ?? 9)) connOf.set(c.orgRef, c);
+    }
+    const accountOf = new Map(accounts.map((a) => [a.orgRef, a]));
+    const universe = new Set<string>([
+      ...[...appOf.values()].filter((a) => !EXCLUDED_APP.includes(a.status)).map((a) => a.orgRef),
+      ...connOf.keys(),
+      ...accountOf.keys(),
+    ]);
+    const marketOf = (o: string) => (connOf.get(o)?.market ?? appOf.get(o)?.countryCode ?? accountOf.get(o)?.market ?? 'EG').toUpperCase();
+    const candidates = [...universe].filter((o) => scope.markets.includes(marketOf(o)));
+    const mappings = candidates.length
+      ? await this.prisma.identityMapping.findMany({
+          where: { entityType: 'ORGANIZATION', status: 'ACTIVE', localId: { in: candidates } },
+          select: { localId: true, canonicalId: true },
+        })
+      : [];
+    const canonicalOf = new Map<string, string>();
+    for (const m of mappings) if (!canonicalOf.has(m.localId)) canonicalOf.set(m.localId, m.canonicalId);
+    const matchedOrgs = candidates.filter((o) =>
+      csOrgRowInScope(scope, { orgRef: o, market: marketOf(o), canonicalOrgId: canonicalOf.get(o) ?? null }),
+    );
+    const portfolioScope: CsPortfolioScopeMeta = {
+      matchedOrgs: matchedOrgs.length,
+      capped: matchedOrgs.length > MAX_ORGS,
+      cap: MAX_ORGS,
+    };
+    const orgRefs = matchedOrgs.sort().slice(0, MAX_ORGS);
+    const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
+    const orgs = canonicalIds.length
+      ? await this.prisma.masterOrganization.findMany({
+          where: { id: { in: canonicalIds } },
+          select: { id: true, legalName: true, legalNameAr: true },
+        })
+      : [];
+    const orgName = new Map(orgs.map((o) => [o.id, o]));
+    const organisations: CsOrgIndexRow[] = orgRefs.map((orgRef) => {
+      const a = appOf.get(orgRef);
+      const c = connOf.get(orgRef);
+      const acc = accountOf.get(orgRef);
+      const canonical = canonicalOf.get(orgRef) ?? null;
+      const rec = (a?.record ?? {}) as AppRecord;
+      const legal = canonical ? orgName.get(canonical) : undefined;
+      return {
+        orgRef,
+        market: marketOf(orgRef),
+        product: c?.kind ?? rec.verticals?.[0] ?? null,
+        name: c?.name ?? legal?.legalName ?? null,
+        nameAr: c?.nameAr ?? legal?.legalNameAr ?? null,
+        canonicalOrgId: canonical,
+        ownerSub: acc?.ownerSub ?? null,
+      };
+    });
+    return { organisations, portfolioScope };
+  }
+
+  /** Facts per in-scope organisation. With `only`, restrict to that org (or set); unknown / out of scope look the same (empty). */
+  private async loadFacts(scope: CsScope, now: Date, only?: string | readonly string[]): Promise<LoadFactsBundle> {
     const empty: LoadFactsBundle = { facts: [], portfolioScope: { matchedOrgs: 0, capped: false, cap: MAX_ORGS } };
     if (!scope.tuples.length) return empty;
 
@@ -135,10 +263,14 @@ export class ControlCenterCustomerSuccessService {
             })).map((m) => m.localId),
           )]
           : [];
-    const orgRefIn = only ? null : csPrefetchOrgRefIn(scope, canonicalLocalIds);
-    const appWhere = csRecordPrefetchWhere(scope, CS_APPLICATION_DB_FIELDS, { orgRef: only, orgRefIn });
-    const connWhere = csRecordPrefetchWhere(scope, CS_CONNECTION_DB_FIELDS, { orgRef: only, orgRefIn });
-    const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, { orgRef: only, orgRefIn });
+    const restrict = this.onlyOpts(only);
+    const orgRefIn = restrict.orgRef || restrict.orgRefIn
+      ? (restrict.orgRefIn ?? null)
+      : csPrefetchOrgRefIn(scope, canonicalLocalIds);
+    const prefetch = { orgRef: restrict.orgRef, orgRefIn: restrict.orgRef ? null : orgRefIn };
+    const appWhere = csRecordPrefetchWhere(scope, CS_APPLICATION_DB_FIELDS, prefetch);
+    const connWhere = csRecordPrefetchWhere(scope, CS_CONNECTION_DB_FIELDS, prefetch);
+    const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, prefetch);
 
     const [apps, conns, accounts] = await Promise.all([
       this.prisma.providerApplication.findMany({
@@ -438,9 +570,18 @@ export class ControlCenterCustomerSuccessService {
    * Package seam for sibling Business CC surfaces (Provider 360).
    * Reuses FINAL-012 tuple-scoped fact loading; does not assert CS enablement
    * (callers gate on their own feature flag).
+   * `only` may be one orgRef or a page of orgRefs (R10-16 page-scoped enrichment).
    */
-  async packageScopedFacts(u: AuthUser, now = new Date(), only?: string): Promise<LoadFactsBundle> {
+  async packageScopedFacts(u: AuthUser, now = new Date(), only?: string | readonly string[]): Promise<LoadFactsBundle> {
     return this.loadFacts(this.scopeOf(u), now, only);
+  }
+
+  /**
+   * Cheap assignment-preserving org index for Provider 360 registry pagination (R10-16).
+   * Does not load bookings / signals / tickets / listing enrichment.
+   */
+  async packageScopedOrgIndex(u: AuthUser, only?: string | readonly string[]): Promise<LoadOrgIndexBundle> {
+    return this.loadOrgIndex(this.scopeOf(u), only);
   }
 
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {

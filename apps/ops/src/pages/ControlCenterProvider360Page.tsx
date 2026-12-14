@@ -85,12 +85,16 @@ export default function ControlCenterProvider360Page() {
         <section className="space-y-3 text-sm">
           <h2 className="font-medium">{t("controlCenter.prov.tab.overview")}</h2>
           <dl className="grid gap-2 sm:grid-cols-2">
-            {Object.entries(data.overview.statuses).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-2 border-b border-dashed py-1">
-                <dt className="text-muted-foreground">{t(`controlCenter.prov.dim.${k}`, { defaultValue: k })}</dt>
-                <dd className="font-medium">{v}</dd>
-              </div>
-            ))}
+            {(["acquisition", "onboarding", "commercialReadiness", "subscription", "activity", "marketplace", "compliance"] as const).map((k) => {
+              const v = data.overview!.statuses[k] ?? (k === "commercialReadiness" ? data.overview!.statuses.commercial : undefined);
+              if (v == null) return null;
+              return (
+                <div key={k} className="flex justify-between gap-2 border-b border-dashed py-1">
+                  <dt className="text-muted-foreground">{t(`controlCenter.prov.dim.${k}`, { defaultValue: k })}</dt>
+                  <dd className="font-medium">{v}</dd>
+                </div>
+              );
+            })}
           </dl>
           <p className="text-xs text-muted-foreground">{data.overview.health.source}</p>
         </section>

@@ -16,14 +16,24 @@ import {
   type CsOrgFacts,
 } from './control-center-customer-success';
 import { csOrgRowInScope, csScopeFor } from './control-center-customer-success-scope';
+import type { BillingSubscriptionProjection, BillingVertical } from './billing-read-contracts';
+import {
+  partnerKindForVertical,
+  pickOrgSubscriptionProjection,
+  ProductPartnerReadClient,
+  type ProductBillingKind,
+} from './product-billing-projection.client';
 import {
   ORG_REF_RE,
   PROV_EXPORT_DOMAIN,
   PROV_SAVED_VIEW_DOMAIN,
+  PROV_STATUS_DIMENSIONS,
+  PROV_SUBSCRIPTION_STATUSES,
   activityOf,
   allowedProvTabs,
   assertProvBulkAction,
   assertProvExportColumns,
+  filterProvIndexRows,
   filterProvRows,
   paginateProvRows,
   parseBulkRevisions,
@@ -31,15 +41,18 @@ import {
   parseSavedViewBody,
   provCapabilities,
   provExportRowOf,
+  provFilterNeedsEnrichedFacts,
   provider360Denial,
   registryRowOf,
   sortProvRows,
   statusDimensionsOf,
   provHealthScore,
   type ProvActivityOpts,
+  type ProvBillingInput,
   type ProvBulkItemOutcome,
   type ProvCapabilities,
   type ProvListFilter,
+  type ProvRegistryRow,
 } from './control-center-provider-360';
 import {
   assertNoClinicalColumns,
@@ -57,10 +70,16 @@ import {
 
 const MAX_SAVED = 25;
 
+type BillingCacheEntry =
+  | { available: true; rows: BillingSubscriptionProjection[] }
+  | { available: false; reasonCode: string };
+
 /**
  * Provider 360° Management Center — Business workspace operational registry.
  * Reuses CS fact loading + Passport IdentityMapping org identity. No clinical payloads.
  *
+ * R10-01: subscriptionStatus from signed product billing projections (never from onboarding facts).
+ * R10-16: cheap org-index pagination when dimension filters are absent; page-scoped fact enrichment.
  * R10-02: activity timestamps come from injectable ActivitySignalPort (default UNAVAILABLE
  * → ACTIVITY_UNKNOWN). Never invent login history; live Passport enablement is BLOCKED_FOUNDER (FA-18).
  */
@@ -70,6 +89,7 @@ export class ControlCenterProvider360Service {
     private readonly prisma: PrismaService,
     private readonly cs: ControlCenterCustomerSuccessService,
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
+    private readonly partners: ProductPartnerReadClient,
   ) {}
 
   private assertEnabled() {
@@ -128,26 +148,152 @@ export class ControlCenterProvider360Service {
     return f;
   }
 
+  /** Per-request cache of signed billing snapshots keyed by kind+market (never invent zeros). */
+  private async billingSnapshot(
+    cache: Map<string, BillingCacheEntry>,
+    kind: ProductBillingKind,
+    market: string,
+  ): Promise<BillingCacheEntry> {
+    const key = `${kind}:${market.toUpperCase()}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const read = await this.partners.billing(kind, market);
+    const entry: BillingCacheEntry = read.ok
+      ? { available: true, rows: read.data.rows }
+      : { available: false, reasonCode: read.reasonCode };
+    cache.set(key, entry);
+    return entry;
+  }
+
+  private billingInputForOrg(
+    f: Pick<CsOrgFacts, 'orgRef' | 'product' | 'canonicalOrgId' | 'market'>,
+    snap: BillingCacheEntry | null,
+  ): ProvBillingInput {
+    if (!snap) return { available: false };
+    if (!snap.available) return { available: false };
+    const verticalHint =
+      (f.product ?? '').toUpperCase() === 'NURSE' || (f.product ?? '').toUpperCase() === 'NURSING'
+        ? ('NURSING' as BillingVertical)
+        : ((f.product ?? '').toUpperCase() as BillingVertical | undefined);
+    const alsoMatch = [f.orgRef, f.canonicalOrgId].filter((x): x is string => !!x);
+    const projection = pickOrgSubscriptionProjection(
+      { subscriptions: snap.rows },
+      f.canonicalOrgId ?? f.orgRef,
+      verticalHint && ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'].includes(verticalHint)
+        ? verticalHint
+        : undefined,
+      alsoMatch,
+    );
+    if (projection) {
+      return {
+        available: true,
+        projection: {
+          subscriptionStatus: projection.subscriptionStatus,
+          contractedRecurringMinor: projection.contractedRecurringMinor,
+          trialEndsAt: projection.trialEndsAt,
+          cancelExpandContract: projection.cancelExpandContract,
+          reasonCode: projection.reasonCode,
+        },
+      };
+    }
+    // Door answered; org simply has no subscription row.
+    return { available: true, projection: null, orgAbsentFromSnapshot: true };
+  }
+
+  private async billingForFacts(
+    facts: readonly CsOrgFacts[],
+    cache: Map<string, BillingCacheEntry>,
+  ): Promise<Map<string, ProvBillingInput>> {
+    const out = new Map<string, ProvBillingInput>();
+    for (const f of facts) {
+      const kind = partnerKindForVertical(f.product);
+      if (!kind) {
+        out.set(f.orgRef, { available: false });
+        continue;
+      }
+      const snap = await this.billingSnapshot(cache, kind, f.market);
+      out.set(f.orgRef, this.billingInputForOrg(f, snap));
+    }
+    return out;
+  }
+
+  private async rowsFromFacts(
+    facts: readonly CsOrgFacts[],
+    billingByOrg: Map<string, ProvBillingInput>,
+    now: Date,
+  ): Promise<ProvRegistryRow[]> {
+    const optsByOrg = await this.activityOptsBatch(facts);
+    return facts.map((f) =>
+      registryRowOf(
+        f,
+        {
+          ...(optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }),
+          billing: billingByOrg.get(f.orgRef) ?? { available: false },
+        },
+        now,
+      ),
+    );
+  }
+
   async list(u: AuthUser, raw: Record<string, string>, now = new Date()) {
     this.assertEnabled();
     const caps = this.caps(u, 'read');
     const filter = parseProvListQuery(raw);
-    const { facts, portfolioScope } = await this.cs.packageScopedFacts(u, now);
-    const optsByOrg = await this.activityOptsBatch(facts);
-    const all = sortProvRows(facts.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)));
-    const filtered = filterProvRows(all, filter, u.sub);
-    const page = paginateProvRows(filtered, filter.page, filter.pageSize);
+    const billingCache = new Map<string, BillingCacheEntry>();
+    const needsEnriched = provFilterNeedsEnrichedFacts(filter);
+
+    let organisations: ProvRegistryRow[];
+    let portfolioScope: { matchedOrgs: number; capped: boolean; cap: number };
+    let pagination: { page: number; pageSize: number; total: number; totalPages: number };
+    let queryPath: 'ORG_INDEX_PAGE' | 'ENRICHED_PORTFOLIO';
+
+    if (!needsEnriched) {
+      // R10-16 cheap path: indexed apps/conns/accounts + Passport mappings → filter → paginate → enrich page only.
+      const index = await this.cs.packageScopedOrgIndex(u);
+      portfolioScope = index.portfolioScope;
+      const indexed = filterProvIndexRows(index.organisations, filter, u.sub);
+      // Stable sort by orgRef for deterministic pages (full health sort needs enriched facts — residual).
+      indexed.sort((a, b) => a.orgRef.localeCompare(b.orgRef));
+      const pageMeta = paginateProvRows(indexed, filter.page, filter.pageSize);
+      const pageRefs = pageMeta.items.map((r) => r.orgRef);
+      const { facts } = pageRefs.length
+        ? await this.cs.packageScopedFacts(u, now, pageRefs)
+        : { facts: [] as CsOrgFacts[] };
+      const billingByOrg = await this.billingForFacts(facts, billingCache);
+      organisations = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
+      pagination = {
+        page: pageMeta.page,
+        pageSize: pageMeta.pageSize,
+        total: pageMeta.total,
+        totalPages: pageMeta.totalPages,
+      };
+      queryPath = 'ORG_INDEX_PAGE';
+    } else {
+      // Dimension / health / subscription filters still need enriched facts (+ billing) before pagination.
+      const { facts, portfolioScope: scope } = await this.cs.packageScopedFacts(u, now);
+      portfolioScope = scope;
+      const billingByOrg = await this.billingForFacts(facts, billingCache);
+      const all = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
+      const filtered = filterProvRows(all, filter, u.sub);
+      const page = paginateProvRows(filtered, filter.page, filter.pageSize);
+      organisations = page.items;
+      pagination = { page: page.page, pageSize: page.pageSize, total: page.total, totalPages: page.totalPages };
+      queryPath = 'ENRICHED_PORTFOLIO';
+    }
+
     await this.audit(u, 'provider_360.registry_listed', null, {
-      total: all.length,
-      filtered: filtered.length,
-      page: page.page,
-      pageSize: page.pageSize,
+      total: pagination.total,
+      page: pagination.page,
+      pageSize: pagination.pageSize,
+      queryPath,
       filters: {
         q: filter.q ? true : null,
         market: filter.market ?? null,
         product: filter.product ?? null,
         activity: filter.activity ?? null,
         acquisition: filter.acquisition ?? null,
+        commercialReadiness: filter.commercialReadiness ?? null,
+        subscription: filter.subscription ?? null,
       },
     });
     return {
@@ -155,14 +301,22 @@ export class ControlCenterProvider360Service {
       generatedAt: now.toISOString(),
       capabilities: caps,
       tabs: allowedProvTabs(u.roles),
-      statusDimensions: ['acquisition', 'onboarding', 'commercial', 'activity', 'marketplace', 'compliance'],
+      statusDimensions: [...PROV_STATUS_DIMENSIONS],
+      subscriptionStatuses: [...PROV_SUBSCRIPTION_STATUSES],
       activityRule:
         'R10-02 ActivitySignalPort → lastSuccessfulAuthAt / lastInteractiveSessionAt / lastMeaningfulUsageAt; ACTIVITY_UNKNOWN when UNAVAILABLE; refresh/health/poll/M2M excluded from meaningful; no PHI; live Passport FA-18 BLOCKED_FOUNDER',
       healthRule: 'OB-36 activation score from CS signals; null until evaluator has run; no AI',
+      commercialRule:
+        'commercialReadiness from onboarding facts (subscriptionReady/payReady); subscriptionStatus from signed product billing projections — READY ≠ ACTIVE_PAID; missing billing ⇒ UNKNOWN',
+      queryPath,
+      queryPathNote:
+        queryPath === 'ORG_INDEX_PAGE'
+          ? 'DB/index predicates + page-scoped fact enrichment (R10-16). Health-ordered sort residual when enriched filters absent.'
+          : 'Enriched portfolio filter path — residual full-scope enrichment when status/health/subscription filters are set.',
       thresholds: { staleActivityDays: CS_THRESHOLDS.staleActivityDays, activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow },
       portfolioScope,
-      pagination: { page: page.page, pageSize: page.pageSize, total: page.total, totalPages: page.totalPages },
-      organisations: page.items,
+      pagination,
+      organisations,
     };
   }
 
@@ -171,8 +325,12 @@ export class ControlCenterProvider360Service {
     const caps = this.caps(u, 'read');
     const f = await this.factsForOrg(u, orgRef, now);
     const login = await this.activityOptsFor(f);
+    const billingCache = new Map<string, BillingCacheEntry>();
+    const kind = partnerKindForVertical(f.product);
+    const snap = kind ? await this.billingSnapshot(billingCache, kind, f.market) : null;
+    const billing = this.billingInputForOrg(f, snap);
     const activity = activityOf(f, login, now);
-    const statuses = statusDimensionsOf(f, activity, now);
+    const statuses = statusDimensionsOf(f, activity, now, billing);
     const health = provHealthScore(f);
     const tabs = allowedProvTabs(u.roles);
     const tabPayload: Record<string, unknown> = {
@@ -210,10 +368,19 @@ export class ControlCenterProvider360Service {
     if (tabs.includes('commercial') && caps.commercial) {
       tabPayload.commercial = {
         ...renewalsOf(f, now),
-        commercialStatus: statuses.commercial,
+        commercialReadiness: statuses.commercialReadiness,
+        /** @deprecated Alias of commercialReadiness */
+        commercialStatus: statuses.commercialReadiness,
+        subscriptionStatus: statuses.subscription,
         subscriptionReady: f.application?.facts.subscriptionReady ?? null,
         payReady: f.application?.facts.payReady ?? null,
-        note: 'Billing remains in product SoR (needs_domain_api); no high-risk financial mutation from Provider 360',
+        billingAuthority: billing.available
+          ? (billing.projection ? 'PRODUCT_BILLING_PROJECTION' : 'PRODUCT_BILLING_NO_ORG_ROW')
+          : 'UNAVAILABLE',
+        contractedRecurringMinor: billing.projection?.contractedRecurringMinor ?? null,
+        trialEndsAt: billing.projection?.trialEndsAt ?? null,
+        note:
+          'commercialReadiness is onboarding only; subscriptionStatus is product OrgSubscription×PlanPrice / Subscription×PlanPrice via signed billing door. Missing billing ⇒ UNKNOWN. No high-risk financial mutation from Provider 360. Dental SoR readable without inventing Egypt prices.',
       };
     }
     if (tabs.includes('activity')) {
@@ -494,10 +661,9 @@ export class ControlCenterProvider360Service {
     if (clinical) throw forbidden(clinical.code, clinical.message);
 
     const scoped = facts.filter((f) => inScope.includes(f.orgRef));
-    const optsByOrg = await this.activityOptsBatch(scoped);
-    const registry = sortProvRows(
-      scoped.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)),
-    );
+    const billingCache = new Map<string, BillingCacheEntry>();
+    const billingByOrg = await this.billingForFacts(scoped, billingCache);
+    const registry = sortProvRows(await this.rowsFromFacts(scoped, billingByOrg, now));
     const dataRows = registry.map(provExportRowOf);
     const { csv, rows } = renderAggregateCsv(columns, dataRows);
 
@@ -683,8 +849,9 @@ export class ControlCenterProvider360Service {
     this.assertEnabled();
     this.caps(u, 'reports');
     const { facts, portfolioScope } = await this.cs.packageScopedFacts(u, now);
-    const optsByOrg = await this.activityOptsBatch(facts);
-    const rows = facts.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now));
+    const billingCache = new Map<string, BillingCacheEntry>();
+    const billingByOrg = await this.billingForFacts(facts, billingCache);
+    const rows = await this.rowsFromFacts(facts, billingByOrg, now);
     const byDim = (key: keyof typeof rows[0]['statuses']) => {
       const m: Record<string, number> = {};
       for (const r of rows) {
@@ -702,7 +869,10 @@ export class ControlCenterProvider360Service {
       byHealth: rows.reduce((acc, r) => { acc[r.health] = (acc[r.health] ?? 0) + 1; return acc; }, {} as Record<string, number>),
       byAcquisition: byDim('acquisition'),
       byOnboarding: byDim('onboarding'),
-      byCommercial: byDim('commercial'),
+      byCommercialReadiness: byDim('commercialReadiness'),
+      bySubscription: byDim('subscription'),
+      /** @deprecated Alias of byCommercialReadiness */
+      byCommercial: byDim('commercialReadiness'),
       byActivity: byDim('activity'),
       byMarketplace: byDim('marketplace'),
       byCompliance: byDim('compliance'),

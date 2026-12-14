@@ -2652,7 +2652,9 @@
       "dim": {
         "acquisition": "Acquisition",
         "onboarding": "Onboarding",
-        "commercial": "Commercial",
+        "commercial": "Commercial readiness",
+        "commercialReadiness": "Commercial readiness",
+        "subscription": "Subscription",
         "activity": "Activity",
         "marketplace": "Marketplace",
         "compliance": "Compliance"

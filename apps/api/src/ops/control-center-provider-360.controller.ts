@@ -28,7 +28,7 @@ export class ControlCenterProvider360Controller {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited',
+      'PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited',
   })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
     return this.svc.list(u, q);
@@ -115,7 +115,7 @@ export class ControlCenterProvider360Controller {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404',
+      'PROV: Provider 360° profile shell — permission-gated tabs; commercial tab shows commercialReadiness + subscriptionStatus (billing SoR); lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404',
   })
   profile(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string) {
     return this.svc.profile(u, orgRef);

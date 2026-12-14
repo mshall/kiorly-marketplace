@@ -66,8 +66,54 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(eg.body.organisations.map((o: { orgRef: string }) => o.orgRef)).toEqual(['prov_org_live']);
     expect(eg.body.pagination).toEqual(expect.objectContaining({ page: 1, total: 1 }));
     expect(eg.body.statusDimensions).toEqual([
-      'acquisition', 'onboarding', 'commercial', 'activity', 'marketplace', 'compliance',
+      'acquisition', 'onboarding', 'commercialReadiness', 'subscription', 'activity', 'marketplace', 'compliance',
     ]);
+    expect(eg.body.subscriptionStatuses).toEqual(expect.arrayContaining(['UNKNOWN', 'ACTIVE_PAID', 'NEVER_SUBSCRIBED']));
+    expect(eg.body.queryPath).toBe('ORG_INDEX_PAGE');
+    // R10-01: without billing credentials, subscription stays UNKNOWN even when org is LIVE.
+    expect(eg.body.organisations[0].subscriptionStatus).toBe('UNKNOWN');
+    expect(eg.body.organisations[0].statuses.commercialReadiness).toMatch(/READY|NOT_READY|UNKNOWN/);
+    expect(eg.body.organisations[0].statuses.subscription).toBe('UNKNOWN');
+  });
+
+  it('R10-01/R10-16: READY readiness ≠ ACTIVE_PAID; page path does not invent paid; subscription filter uses enriched path', async () => {
+    await c.prisma.providerApplication.create({
+      data: {
+        id: 'pap_prov_ready',
+        orgRef: 'prov_org_live',
+        countryCode: 'EG',
+        verticalsKey: 'DENTAL',
+        status: 'ACTIVATED',
+        verificationMode: 'STANDARD',
+        createdBy: 'prov_seed',
+        record: {
+          verticals: ['DENTAL'],
+          facts: { subscriptionReady: true, payReady: true },
+          lastActivityAt: new Date().toISOString(),
+          history: [{ at: new Date().toISOString(), kind: 'APPLICATION', to: 'ACTIVATED' }],
+        },
+      },
+    });
+    const h = await tok(['business_super_admin']);
+    const listed = await c.http().get(B).set(h);
+    expect(listed.status).toBe(200);
+    const live = listed.body.organisations.find((o: { orgRef: string }) => o.orgRef === 'prov_org_live');
+    expect(live.statuses.commercialReadiness).toBe('READY');
+    expect(live.subscriptionStatus).toBe('UNKNOWN');
+    expect(live.statuses.subscription).toBe('UNKNOWN');
+
+    const profile = await c.http().get(`${B}/prov_org_live`).set(await tok(['kiorly_finance']));
+    expect(profile.status).toBe(200);
+    expect(profile.body.commercial.commercialReadiness).toBe('READY');
+    expect(profile.body.commercial.subscriptionStatus).toBe('UNKNOWN');
+    expect(profile.body.commercial.billingAuthority).toBe('UNAVAILABLE');
+    expect(profile.body.commercial.contractedRecurringMinor).toBeNull();
+
+    const filtered = await c.http().get(`${B}?subscription=UNKNOWN`).set(h);
+    expect(filtered.status).toBe(200);
+    expect(filtered.body.queryPath).toBe('ENRICHED_PORTFOLIO');
+    expect(filtered.body.pagination.total).toBeGreaterThanOrEqual(1);
+    expect(filtered.body.organisations.every((o: { subscriptionStatus: string }) => o.subscriptionStatus === 'UNKNOWN')).toBe(true);
   });
 
   it('PROV-AT13: out-of-scope profile → 404 ORG_NOT_FOUND and audited access_denied', async () => {
