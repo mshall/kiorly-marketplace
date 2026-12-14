@@ -904,6 +904,8 @@
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD) |
+| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | FINAL-013: apply structured CC seat assignments under a trusted Passport MAPR approval (marketplace durable rows; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
+| GET | `/api/v1/admin/internal/control-center/seat-assignments` | FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited) |
 | GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
 | POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
@@ -949,6 +951,14 @@
 | GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort) |
 | POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch) |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/overview` | OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}` | OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes) |
+| POST | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: create a CS-recorded lifecycle note (cancel/churn/downgrade reason, retention offer, etc.). Never writes product billing SoT; admin-writes kill switch; audited |
+| PATCH | `/api/v1/admin/internal/control-center/customer-success/renewals/notes/{id}` | OPS-03: update a CS lifecycle note (revision required); audited |
+| POST | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/follow-ups` | OPS-03: authorized follow-up workflow — creates a Customer Success task linked to a lifecycle note (CS_RECORDED); audited |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}` | OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE |
+| GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv` | OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/catalogue` | CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS) |
 | GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters) |
 | POST | `/api/v1/admin/internal/control-center/cms/documents` | Create a CMS document draft (constrained template; EN+AR locales; audited) |
@@ -973,6 +983,18 @@
 | GET | `/api/v1/admin/internal/control-center/executive` | FIN-02 Executive Intelligence: documented KPI definitions (formula/SoT/currency/period/TZ/freshness/scope/limitations). Marketplace GBV + gross/net commission + refunds/chargebacks/settlement; business claims; SaaS cash + optional Pharmacy/Lab estimated contracted MRR; customer/ops pack + period trends behind CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED (default OFF). Recognized MRR / NRR / GRR / ARPC / margin / CAC / LTV stay unavailable (never fabricated zeros). Filters from AuthUser.assignments. GLOBAL workspace. |
 | GET | `/api/v1/admin/internal/control-center/executive/export.csv` | Authorized CSV export of executive metrics (formula-injection guarded). Same filters and scopes as GET …/executive; audited. |
 | GET | `/api/v1/admin/internal/control-center/billing-subscriptions` | FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes. |
+| GET | `/api/v1/admin/internal/control-center/reporting/catalogue` | ENT-03 Unified Reporting Center: catalogue of authorized report domains (executive, marketplace, business, finance, subscription, CS, adoption, retention, marketing, support, compliance, ops, identity/security, audit, country, vertical). Reuses existing SoRs — no warehouse. OFF unless CONTROL_CENTER_REPORTING_ENABLED=true. |
+| GET | `/api/v1/admin/internal/control-center/reporting/run` | Run an authorized report aggregate/drill-down with filters + grouping. Auth revalidated at run time; scoped to caller markets/product; clinical forbidden; audited. |
+| GET | `/api/v1/admin/internal/control-center/reporting/saved` | List the caller's saved report views |
+| POST | `/api/v1/admin/internal/control-center/reporting/saved` | Save a report view (filters + authorized columns); optional authorized sharing; admin-writes kill switch |
+| GET | `/api/v1/admin/internal/control-center/reporting/schedules` | List scheduled reports (generation status, next run) |
+| POST | `/api/v1/admin/internal/control-center/reporting/schedules` | Create a scheduled report (daily|weekly|monthly). Auth is revalidated on each run and before delivery; assignment revoke / offboard stops disclosure. |
+| POST | `/api/v1/admin/internal/control-center/reporting/schedules/run-due` | Process due scheduled reports (async generation). Revalidates auth; stops disclosure after assignment revoke. Ops governor only. |
+| GET | `/api/v1/admin/internal/control-center/reporting/exports` | ENT-04: list the caller's secure export requests (status, expiry, revoke) |
+| POST | `/api/v1/admin/internal/control-center/reporting/exports` | ENT-04: request a secure export (authorized rows/columns, resource scope, sensitivity). May require approval. Async generation into TTL-bound artifact; formula-injection safe; audited. |
+| POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
+| POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
+| GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
 
 ## kiorly-pay
 
