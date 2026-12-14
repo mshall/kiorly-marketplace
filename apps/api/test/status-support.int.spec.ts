@@ -3,7 +3,7 @@ import { createCtx, TestCtx } from './harness';
 /** Depth Master 03.3 / T20: measured component health with freshness, honest UNKNOWN, market closure kept apart from outage, and the guest support path. */
 describe('status freshness and guest support (T20)', () => {
   let c: TestCtx; let ops: { Authorization: string }; let admin: { Authorization: string }; let admin2: { Authorization: string };
-  const KEY = ['probe', 'fixture', String(process.pid), 'abc'].join('-');
+  const KEY = ['probe', 'fixture', String(process.pid).padStart(8, '0'), 'abcdefgh'].join('-'); // >=24 chars (assertProbeKey)
   beforeAll(async () => { process.env.STATUS_PROBE_KEY = KEY; c = await createCtx(); });
   afterAll(async () => { delete process.env.STATUS_PROBE_KEY; await c.close(); });
   beforeEach(async () => { await c.reset(); ops = await c.as('ops_a', { roles: ['ops_admin'] }); admin = await c.as('adm_a', { roles: ['super_admin', 'ops_admin'] }); admin2 = await c.as('adm_b', { roles: ['super_admin', 'ops_admin'] }); });

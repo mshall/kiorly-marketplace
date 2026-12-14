@@ -28,3 +28,7 @@ process.env.KIORLY_LAB_CLIENT_SECRET ??= PARTNER_DEV_DEFAULTS.lab.clientSecret;
 process.env.KIORLY_LAB_WEBHOOK_SECRET ??= PARTNER_DEV_DEFAULTS.lab.webhookSecret;
 process.env.KIORLY_LAB_NURSE_CLIENT_KEY ??= PARTNER_DEV_DEFAULTS.labNurse.clientKey;
 process.env.KIORLY_LAB_NURSE_CLIENT_SECRET ??= PARTNER_DEV_DEFAULTS.labNurse.clientSecret;
+
+// Harness sets KX_ENV=test (non-local): rxSecretProblem() refuses the published RX_VERIFY default, so pin a
+// fixture-only HMAC (>=32 chars, not a placeholder) so prescription QR /me/prescriptions stays exercisable in CI.
+process.env.RX_VERIFY_HMAC_SECRET ??= 'kx_test_rx_verify_hmac_secret_32b_min_ok';

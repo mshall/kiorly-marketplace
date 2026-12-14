@@ -17,7 +17,11 @@ describe('Rx verification token security (eRx P0-4)', () => {
     // harness sets KX_ENV=test (non-local); keep issue/verify on local except the fail-closed staging case
     process.env.KX_ENV = 'local';
   });
-  afterEach(() => { for (const k of ENV) delete process.env[k]; });
+  afterEach(() => {
+    for (const k of ENV) delete process.env[k];
+    // env-setup pins a fixture RX secret for KX_ENV=test; restore after the fail-closed case overrides it
+    process.env.RX_VERIFY_HMAC_SECRET ??= 'kx_test_rx_verify_hmac_secret_32b_min_ok';
+  });
   const send = (enc = 'enc_1', extra: Record<string, unknown> = {}) => c.webhook('PRESCRIPTION_SHARED', { patientId: 'pat_1', scope: 'PRESCRIPTIONS', encounterId: enc, clinicId: 'cl_1', signedAt: '2026-11-18T10:00:00.000Z', ...extra }, { aggregateType: 'Encounter', aggregateId: enc });
   const card = async () => { const l = (await c.http().get('/api/v1/me/prescriptions').set(auth).expect(200)).body[0]; return { id: l.id as string, token: l.verification.token as string }; };
   const verify = (t: string, p?: string) => c.http().get(`/api/v1/rx/verify?t=${encodeURIComponent(t)}${p ? `&p=${p}` : ''}`);
@@ -142,6 +146,7 @@ describe('Rx verification token security (eRx P0-4)', () => {
     await send();
     const { id, token } = await card();
     process.env.KX_ENV = 'staging';
+    process.env.RX_VERIFY_HMAC_SECRET = 'rx_dev_verify_secret_change_me'; // published default must fail closed outside local
     await c.http().get('/api/v1/me/prescriptions').set(auth).expect(503).expect((r) => expect(r.body.code).toBe('RX_VERIFY_NOT_CONFIGURED'));
     await c.http().post(`/api/v1/me/vault/${id}/rx-token`).set(auth).send({}).expect(503);
     await verify(token).expect(503);
