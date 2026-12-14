@@ -46,11 +46,16 @@ const seedById = (id: string) => seeds.find((s) => s.id === id);
 const newFeatureDefaults = [
   http.get("/api/v1/search/sponsored", () => HttpResponse.json({ items: [], sponsored: true, label: "SPONSORED" })),
   http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true, flag: "market.eg.live", state: "LIVE" }])),
+  // Slice C: ResultsPage / booking UI reads hold length via useHoldMinutes (default 5).
+  http.get("/api/v1/booking-policy", () => HttpResponse.json({ holdMinutes: 5, source: "DEFAULT" })),
   http.get("/api/v1/waitlist", () => HttpResponse.json([])),
   http.get("/api/v1/me/vault", () => HttpResponse.json({ items: [], readOnly: false })),
   http.get("/api/v1/me/prescriptions", () => HttpResponse.json([])),
+  http.get("/api/v1/me/prescriptions/:id/pharmacy", () => HttpResponse.json({ pharmacyId: null })),
   http.get("/api/v1/me/follow-ups", () => HttpResponse.json([])),
   http.get("/api/v1/me/record-sharing", () => HttpResponse.json({ canGrant: true, scopes: [] })),
+  http.get("/api/v1/me/saved-methods", () => HttpResponse.json([])),
+  http.get("/api/v1/feedback/ratings", () => HttpResponse.json({ items: [] })),
   http.get("/api/v1/pharmacy/pharmacies", () => HttpResponse.json([])),
   http.get("/api/v1/pharmacy/cart", () => HttpResponse.json({ pharmacyId: null, items: [], deliveryMethod: "PICKUP", prescriptionRecordId: null, subtotalMinor: 0, deliveryFeeMinor: 0, totalMinor: 0, currency: "EGP", rxRequired: false })),
   http.get("/api/v1/pharmacy/orders", () => HttpResponse.json([])),

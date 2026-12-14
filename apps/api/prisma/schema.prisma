@@ -2009,6 +2009,9 @@ model OpsStaffContact {
   leadsSeenAt DateTime?
   lastSeenAt  DateTime  @default(now())
   createdAt   DateTime  @default(now())
+  /// CC-SUP-005: structured kx_role_assignments seen on the contact's last Control Center ticket request (NULL = flat roles only).
+  /// Used to check a ticket assignee against the exact ticket scope; never a source of roles by itself.
+  roleAssignments Json?
 }
 
 /// Singleton ("global"): the ops switch for lead alerts and which channels may be used at all.
@@ -4313,6 +4316,7 @@ model Lead {
   contactTime        String?
   noteEnc            String?
   extra              Json                   @default("{}") // answers specific to the provider type (whitelisted keys, no personal data)
+  commercial         Json? // the commercial selection the visitor made, as the platform recalculated it { selection, preview, verifiedAt }; null when none was sent
   consentTextVersion String
   consentAt          DateTime
   sourceEnv          String?
@@ -5233,36 +5237,381 @@ model InternalAccessReview {
 
 /// Control Center P1: masked support tickets (no PHI / clinical 360). Optional `ref` links to support-lookup.
 model ControlCenterSupportTicket {
-  id          String    @id @default(cuid())
-  ref         String?
-  subject     String
-  status      String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
-  priority    String    @default("NORMAL") // LOW | NORMAL | HIGH
-  market      String    @default("EG")
-  assigneeSub String?
-  createdBy   String
-  note        String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  resolvedAt  DateTime?
+  id             String    @id @default(cuid())
+  ref            String?
+  subject        String
+  status         String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  priority       String    @default("NORMAL") // LOW | NORMAL | HIGH
+  market         String    @default("EG")
+  /// marketplace | business | global — authoritative product scope for list/read/mutate isolation.
+  /// The service always writes it; the default only covers rows from before scoping (global = break-glass only).
+  productScope   String    @default("global")
+  organizationId String?
+  tenantId       String?
+  assigneeSub    String?
+  createdBy      String
+  note           String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  resolvedAt     DateTime?
 
   @@index([status, updatedAt])
   @@index([market, status])
+  @@index([productScope, market, status])
+}
+
+/// Kiorly for Business Customer Success Center: CS ownership and CS-recorded commercial dates per Business organisation. `orgRef` is the product's own
+/// organisation id (same key as ProviderApplication, PartnerConnection and ProviderSuccessSignal). Billing stays in each product; these dates are what CS
+/// recorded, never a subscription projection.
+model CustomerSuccessAccount {
+  orgRef          String    @id
+  market          String
+  ownerSub        String?
+  ownerAssignedBy String?
+  ownerAssignedAt DateTime?
+  renewalDueAt    DateTime?
+  trialEndsAt     DateTime?
+  revision        Int       @default(0)
+  updatedBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([ownerSub])
+  @@index([market])
+}
+
+/// ENT-02 CMS publishing document (extends Control Center content hub — not a second CMS).
+/// Workflow on CmsContentVersion: DRAFT → VALIDATED → PREVIEWED → IN_REVIEW → APPROVED → SCHEDULED → PUBLISHED → VERIFIED (+ REJECTED/WITHDRAWN/SUPERSEDED).
+model CmsContentDocument {
+  id                 String    @id // cmsd_<id>
+  type               String // MARKETPLACE_PAGE BUSINESS_PAGE VERTICAL_PAGE COUNTRY_PAGE BANNER FAQ HELP ANNOUNCEMENT LEGAL SEO
+  slug               String
+  surface            String // marketplace | business | shared
+  market             String    @default("EG")
+  status             String    @default("DRAFT")
+  currentVersion     Int       @default(1)
+  publishedVersion   Int?
+  scheduledPublishAt DateTime?
+  expiresAt          DateTime?
+  createdBy          String
+  updatedBy          String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  versions           CmsContentVersion[]
+  staging            CmsPublishStaging[]
+  publishRuns        CmsPublishRun[]
+
+  @@unique([type, slug, market])
+  @@index([status, updatedAt])
+  @@index([surface, type])
+}
+
+/// Append-only version history for a CMS document. Rollback creates a NEW draft version; nothing is deleted.
+model CmsContentVersion {
+  id                    String    @id // cmsv_<id>
+  documentId            String
+  version               Int
+  status                String    @default("DRAFT")
+  payload               Json
+  checksum              String
+  previewToken          String?
+  createdBy             String
+  createdAt             DateTime  @default(now())
+  reason                String?
+  decidedBy             String?
+  decidedAt             DateTime?
+  decisionNote          String?
+  validatedAt           DateTime?
+  previewedAt           DateTime?
+  publishedAt           DateTime?
+  verifiedAt            DateTime?
+  scheduledPublishAt    DateTime?
+  expiresAt             DateTime?
+  rolledBackFromVersion Int?
+  document              CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@unique([documentId, version])
+  @@index([documentId, status])
+}
+
+/// Static publish staging store consumed by the SEO / public-site pipeline (flag-gated activation).
+model CmsPublishStaging {
+  id          String    @id // cmss_<id>
+  documentId  String
+  version     Int
+  contentKey  String    @unique // surface/type/market/slug/locale
+  locale      String
+  surface     String
+  type        String
+  market      String
+  slug        String
+  payload     Json
+  checksum    String
+  publishedAt DateTime  @default(now())
+  expiresAt   DateTime?
+  publishedBy String
+  verifiedAt  DateTime?
+  verifiedBy  String?
+  document    CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@index([surface, market, type])
+  @@index([documentId, version])
+  @@index([expiresAt])
+}
+
+/// Durable CMS publish pipeline runs (CLOSE-024): idempotent per document version, lease for multi-instance workers.
+model CmsPublishRun {
+  id             String             @id // cmsr_<id>
+  documentId     String
+  version        Int
+  idempotencyKey String             @unique
+  status         String             @default("QUEUED") // QUEUED | PUBLISHING | STAGED | CACHE_PURGED | VERIFIED | FAILED
+  leaseHolder    String?
+  leaseUntil     DateTime?
+  lastError      String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  document       CmsContentDocument @relation(fields: [documentId], references: [id])
+
+  @@index([status, updatedAt])
+  @@index([documentId, version])
+}
+
+/// Customer Success Center tasks and escalations (persisted workflow state). Titles are refused when they look like PHI (same heuristic as support tickets).
+model CustomerSuccessTask {
+  id               String    @id // kx_cst_<id>
+  orgRef           String
+  market           String
+  kind             String    @default("TASK") // TASK | ESCALATION
+  category         String // ONBOARDING | ACTIVATION | ADOPTION | RENEWAL | TRIAL | SUPPORT | OTHER
+  title            String
+  status           String    @default("OPEN") // OPEN | IN_PROGRESS | BLOCKED | DONE | CANCELLED
+  priority         String    @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  /// 0 for a task; 1..3 escalation tier (raised only, never lowered).
+  escalationLevel  Int       @default(0)
+  escalationReason String? // CUSTOMER_AT_RISK | ONBOARDING_BLOCKED | PRODUCT_ISSUE | BILLING_QUESTION | RENEWAL_RISK | OTHER
+  supportTicketId  String?
+  assigneeSub      String?
+  dueAt            DateTime?
+  createdBy        String
+  updatedBy        String
+  revision         Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  closedAt         DateTime?
+
+  @@index([orgRef, status])
+  @@index([status, dueAt])
+  @@index([assigneeSub, status])
+  @@index([market, kind, status])
+}
+
+/// OPS-03: CS-owned renewal/retention lifecycle notes (reasons, offers, follow-ups).
+/// Always CS_RECORDED — never a substitute for product billing cancel/churn/grace state.
+model CustomerSuccessLifecycleNote {
+  id             String    @id // kx_csln_<id>
+  orgRef         String
+  market         String
+  kind           String // RENEWAL_NOTE | TRIAL_CONVERSION_NOTE | CANCEL_REASON | CHURN_REASON | DOWNGRADE_REASON | RETENTION_OFFER | EXPANSION_OPPORTUNITY | PAYMENT_FAILURE_FOLLOWUP | GRACE_FOLLOWUP
+  status         String    @default("OPEN") // OPEN | APPROVED | DECLINED | EXPIRED | DONE | CANCELLED
+  reasonCode     String?
+  title          String
+  detail         String?
+  offerExpiresAt DateTime?
+  followUpTaskId String?
+  createdBy      String
+  updatedBy      String
+  revision       Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  closedAt       DateTime?
+
+  @@index([orgRef, kind, status])
+  @@index([market, kind, status])
+  @@index([status, offerExpiresAt])
+}
+
+/// ENT-03: saved report / view (filters + authorized columns). No warehouse — points at existing SoRs.
+model ControlCenterSavedReport {
+  id        String   @id // kx_srv_<id>
+  ownerSub  String
+  name      String
+  domain    String
+  filters   Json
+  columns   String[]
+  revision  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerSub])
+  @@index([domain])
+}
+
+/// ENT-03: authorized share of a saved view or schedule. Revoked on assignment revoke / offboard.
+model ControlCenterReportShare {
+  id            String    @id // kx_rsh_<id>
+  savedReportId String?
+  scheduleId    String?
+  sharedWithSub String
+  sharedBySub   String
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([sharedWithSub])
+  @@index([savedReportId])
+  @@index([scheduleId])
+}
+
+/// ENT-03: scheduled report (async). Generation revalidates auth; disclosure stops after assignment revoke.
+model ControlCenterScheduledReport {
+  id               String    @id // kx_sch_<id>
+  ownerSub         String
+  domain           String
+  cron             String // daily | weekly | monthly
+  filters          Json
+  columns          String[]
+  status           String    @default("ACTIVE") // ACTIVE | PAUSED | REVOKED
+  generationStatus String    @default("IDLE") // IDLE | QUEUED | RUNNING | READY | FAILED | REVOKED | EXPIRED
+  nextRunAt        DateTime
+  lastRunAt        DateTime?
+  lastExportId     String?
+  lastFailureCode  String?
+  revokedAt        DateTime?
+  revokedBy        String?
+  revokeReason     String?
+  revision         Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([ownerSub, status])
+  @@index([status, nextRunAt])
+}
+
+/// ENT-04: secure export request lifecycle metadata. Artifact body stays in process-local export registry.
+model ControlCenterExportRequest {
+  id             String    @id // cxr_<id>
+  domain         String
+  status         String // REQUESTED | PENDING_APPROVAL | APPROVED | QUEUED | GENERATING | READY | FAILED | EXPIRED | REVOKED
+  sensitivity    String
+  actorSub       String
+  approverSub    String?
+  approvedAt     DateTime?
+  filters        Json
+  columns        String[]
+  markets        String[]
+  resourceScope  Json
+  artifactId     String?
+  byteLength     Int       @default(0)
+  rows           Int       @default(0)
+  truncated      Boolean   @default(false)
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  revokedBy      String?
+  revokeReason   String?
+  failureCode    String?
+  retentionUntil DateTime?
+  scheduleId     String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([actorSub, status])
+  @@index([status, createdAt])
+  @@index([artifactId])
+  @@index([domain])
 }
 
 /// Control Center P1: time-boxed JIT elevation (break-glass). Merged into effective roles until expiry/revoke.
+/// PAM (13 Dec 2026): request → approve (a second person) → activate (grantee, fresh MFA) → expire / revoke. `grantedRoles` stays EMPTY until
+/// activation (the auth guard merges grantedRoles of every non-revoked, non-expired row), the asked-for roles live in `requestedRoles`.
+/// Pre-PAM rows keep status ACTIVE (they were single-step grants). See apps/api/src/ops/control-center-jit.ts.
 model ControlCenterJitGrant {
-  id           String    @id @default(cuid())
-  granteeSub   String
-  grantedRoles String[]
-  reason       String
-  grantedBy    String
-  expiresAt    DateTime
-  revokedAt    DateTime?
-  revokedBy    String?
-  createdAt    DateTime  @default(now())
+  id             String    @id @default(cuid())
+  granteeSub     String
+  grantedRoles   String[]
+  reason         String
+  grantedBy      String
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  revokedBy      String?
+  createdAt      DateTime  @default(now())
+  status         String    @default("ACTIVE") // PENDING_APPROVAL | APPROVED | ACTIVE | EXPIRED | REVOKED | REJECTED | CANCELLED
+  requestedRoles String[]  @default([])
+  requestedBy    String?
+  approvedBy     String?
+  approvedAt     DateTime?
+  rejectedBy     String?
+  rejectedAt     DateTime?
+  decisionNote   String?
+  activatedAt    DateTime?
+  ttlMinutes     Int?
+  scopeProduct   String? // marketplace | business | global
+  scopeMarket    String?
+  scopeVertical  String?
+  scopeOrgId     String?
+  staffMemberId  String?
+  ticketRef      String?
+  revokeReason   String?
 
   @@index([granteeSub, expiresAt])
+  @@index([status, createdAt])
+}
+
+/// FINAL-013: one consume of a Passport MAPR approval that materialises structured CC seat rows in marketplace.
+/// Separate from Passport IdP persistence (`idp_*`). Unique on approvalId → replay-safe.
+model ControlCenterSeatAssignmentApplyRun {
+  id             String   @id // kx_csar_<id>
+  approvalId     String   @unique // MAPR-<ulid>
+  mappingsDigest String
+  policyVersion  String
+  actorSub       String
+  status         String   @default("APPLIED") // APPLIED
+  results        Json
+  createdAt      DateTime @default(now())
+  /// CLOSE-001: provenance + durable execution state (null on pre-CLOSE-001 rows).
+  structuredDigest String? // sha256 of every projected seat dimension (STRUCTURED_SEAT_DIGEST_VERSION)
+  requestKey       String? // sha256(approvalId|mappingsDigest|structuredDigest): idempotent retry vs replay
+  deploymentEnv    String? // server-derived KX_ENV binding, never client-supplied
+  identityRealm    String?
+  provenance       Json? // Passport record ids/statuses/digests (no PHI)
+  revocationStatus String? // PENDING | DONE (post-commit session/JIT revocation via outbox)
+  revokedAt        DateTime?
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  assignments ControlCenterSeatAssignment[]
+
+  @@index([createdAt])
+  @@index([revocationStatus])
+}
+
+/// FINAL-013: durable structured seat assignment rows written by MAPR-gated apply (not JWT claim synthesis).
+model ControlCenterSeatAssignment {
+  id             String    @id // kx_csa_<id>
+  passportSub    String
+  role           String
+  productScope   String
+  countries      String[]
+  verticals      String[]
+  organizations  String[]
+  tenants        String[]
+  resources      String[]
+  permissions    String[]
+  status         String    @default("ACTIVE") // ACTIVE | SUPERSEDED | REVOKED
+  effectiveFrom  DateTime?
+  effectiveUntil DateTime?
+  env            String
+  policyVersion  String
+  approvalId     String
+  mappingsDigest String
+  applyRunId     String
+  source         String    @default("mapr_apply")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  applyRun ControlCenterSeatAssignmentApplyRun @relation(fields: [applyRunId], references: [id])
+
+  @@index([passportSub, status])
+  @@index([approvalId])
+  @@index([applyRunId])
 }
 
 /// Marketing-editable SEO settings (3 Dec 2026): one row per version of a section of a surface. Append-only history; rollback writes a new version.

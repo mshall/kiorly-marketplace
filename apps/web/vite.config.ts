@@ -26,12 +26,15 @@ const spaShellRoutes: Record<string, string> = {
   ...JSON.parse(readFileSync(path.join(import.meta.dirname, "scripts/share-routes.json"), "utf8")),
   ...JSON.parse(readFileSync(path.join(import.meta.dirname, "scripts/prerender-routes.json"), "utf8")),
 };
+const INFO_SLUGS = Object.keys(JSON.parse(readFileSync(path.join(import.meta.dirname, "src/info/content.en.json"), "utf8")).pages);
 const servePrerender: Plugin = {
   name: "kx-serve-prerender",
   configurePreviewServer(server) {
     if (process.env.KX_PRERENDER_OFF === "1") return; // the prerender script itself renders from the plain shell
     server.middlewares.use((req, _res, next) => {
-      const file = spaShellRoutes[(req.url ?? "").split("?")[0].replace(/\/+$/, "")];
+      const urlPath = (req.url ?? "").split("?")[0].replace(/\/+$/, "");
+      const info = /^\/(ar|en)\/([a-z-]+)$/.exec(urlPath); // information pages (scripts/info-shells.mjs); the CDN function holds the same slug list
+      const file = spaShellRoutes[urlPath] ?? (info && INFO_SLUGS.includes(info[2]!) ? `prerender/${info[1]}/${info[2]}.html` : undefined);
       if (file && existsSync(path.join(server.config.build.outDir ? path.resolve(server.config.root, server.config.build.outDir) : "dist", file))) req.url = `/${file}`;
       next();
     });

@@ -79,7 +79,7 @@ export const PRIVATE_SPA_ROUTES = [
 
 /** Public patient information pages of the SPA (apps/web/src/info). Signed-out readable; no two-letter name, which would read as a country code. */
 export const INFO_SPA_ROUTES = [
-  "/discover", "/doctors", "/specialties", "/clinics", "/anatomy", "/laboratory", "/radiology", "/nursing", "/physiotherapy", "/surgery", "/medical-tourism", "/health-passport", "/family", "/insurance", "/payments", "/assistant", "/download", "/help", "/about", "/contact", "/privacy", "/terms", "/support", "/complaints", "/refunds", "/data-access", "/status",
+  "/discover", "/doctors", "/specialties", "/clinics", "/anatomy", "/laboratory", "/radiology", "/nursing", "/physiotherapy", "/surgery", "/medical-tourism", "/health-passport", "/family", "/insurance", "/payments", "/assistant", "/download", "/help", "/about", "/contact", "/privacy", "/terms", "/support", "/complaints", "/refunds", "/data-access", "/status", "/trust",
 ] as const;
 
 /** Pages under /{locale}/{cc}/ that the SPA renders itself (mirrors SPA_PASSTHROUGH_PAGES in the API). */

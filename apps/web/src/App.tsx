@@ -133,6 +133,12 @@ function PassportRoute() {
   return status === "signedOut" ? <Navigate to="/health-passport" replace /> : guard(<PassportPage />);
 }
 
+/** /services is the signed-in service hub. A signed-out visitor reads the ONE public explanation (/discover), so the two never compete as the same page. */
+function ServicesRoute() {
+  const { status } = useAuth();
+  return status === "signedOut" ? <Navigate to="/discover" replace /> : <ServicesPage />;
+}
+
 /** A service address shared by the public page and the app screen: a signed-out visitor reads about the service, a signed-in one uses it. */
 function PublicOr({ slug, children }: { slug: string; children: React.JSX.Element }) {
   const { status } = useAuth();
@@ -156,7 +162,7 @@ export function AppRoutes() {
           <Route path="appointments" element={guard(<AppointmentsPage />)} />
           <Route path="appointments/:id" element={guard(<AppointmentPage />)} />
           <Route path="appointments/:id/review" element={guard(<ReviewPage />)} />
-          <Route path="services" element={<ServicesPage />} />
+          <Route path="services" element={<ServicesRoute />} />
           <Route path="waitlist" element={guard(<WaitlistPage />)} />
           <Route path="records" element={guard(<RecordsPage />)} />
           {(HealthWorkspacePage || HealthTwinPage) && (
@@ -262,6 +268,7 @@ export function AppRoutes() {
           <Route path="refunds" element={<InfoPage slug="refunds" />} />
           <Route path="data-access" element={<InfoPage slug="data-access" />} />
           <Route path="status" element={<InfoPage slug="status" />} />
+          <Route path="trust" element={<InfoPage slug="trust" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

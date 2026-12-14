@@ -1,15 +1,47 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, flagConsoleOf,
-  internalRole, scopesOf, type Brand, type DashboardKey, type ProductScope,
+  AuthSessionService,
+  DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, financeScopesOf, flagConsoleOf,
+  internalRole, normalizeBrandKey, scopesOf, type Brand, type DashboardKey, type ProductScope,
 } from '../auth/auth-public';
 import { AuditIntegrityService } from './audit-integrity.service';
-import { isControlCenterBreakGlass, proposeControlCenterRoles } from './control-center-migration';
+import { ControlCenterJitService } from './control-center-jit.service';
+import {
+  breakGlassConstraints,
+  enrichMigrationAccount,
+  inventoryMigratableAccounts,
+  isControlCenterBreakGlass,
+  legacyBroadRetirementPlan,
+  migrationRollbackNotes,
+  SEC04_MIGRATION_POLICY_VERSION,
+} from './control-center-migration';
 import { controlCenterEnablement } from './control-center-enablement';
+import { stripClinicalFieldsFromAdminResponse } from './control-center-clinical-deny';
 import { allowedMarketsForRoles } from './control-center-p12';
+import { ticketScopeFor, ticketScopeWhere } from './control-center-tickets';
+import { shouldRevokePreviousHolder } from './control-center-offboard-access';
+import { RESOURCE_PRODUCT, marketScopeWhere, resolveResourceMarkets, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
+import { scopeTuplesWhere } from '../common/assignment-scoped-query';
+import {
+  APPROVALS_INBOX_TAKE,
+  campaignApprovalItem,
+  flagItem,
+  jitItem,
+  partnerItem,
+  planProposalItem,
+  seoVersionItem,
+  type ActionableApprovalItem,
+} from './control-center-approvals';
+import {
+  adminSearchCategoriesForRoles,
+  assertAdminSearchCategory,
+  normalizeAdminSearchQuery,
+  type AdminSearchCategory,
+} from './control-center-admin-search';
+import { ControlCenterReportingService } from './control-center-reporting.service';
 
 /**
  * Internal back-office dashboards (3 Dec 2026). Aggregates only: counts, sums and references. No patient identifier is returned by any dashboard;
@@ -33,17 +65,42 @@ const REG_CHECKLIST = ['pdpl_registration', 'dpo_appointed', 'cross_border_trans
 
 @Injectable()
 export class InternalDashboardsService {
-  constructor(private readonly prisma: PrismaService, private readonly integrity: AuditIntegrityService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly integrity: AuditIntegrityService,
+    @Optional() private readonly jit?: ControlCenterJitService,
+    @Optional() private readonly sessions?: AuthSessionService,
+    @Optional() private readonly reporting?: ControlCenterReportingService,
+  ) {}
+
+  /** Offboarding / seat move: a person who leaves a seat keeps no JIT elevation, no live marketplace session, and no reporting/export disclosure. */
+  private async endAccessOf(
+    actor: string,
+    passportSub: string | null,
+    reason: string,
+  ): Promise<{ jitRevoked: number; sessionsRevoked: number; reportingRevoked?: { schedules: number; exports: number; artifactsDropped: number } }> {
+    if (!passportSub) return { jitRevoked: 0, sessionsRevoked: 0 };
+    const jitRevoked = this.jit ? await this.jit.revokeAllForGrantee(actor, passportSub, reason) : 0;
+    const sessionsRevoked = this.sessions ? (await this.sessions.revokeAllForSub(passportSub)).count : 0;
+    let reportingRevoked: { schedules: number; exports: number; artifactsDropped: number } | undefined;
+    if (this.reporting) {
+      reportingRevoked = await this.reporting.revokeDisclosureForPrincipal(actor, passportSub, reason);
+    }
+    return { jitRevoked, sessionsRevoked, ...(reportingRevoked ? { reportingRevoked } : {}) };
+  }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({ data: { actor: u.sub, action, resource: 'InternalBackOffice', resourceId: resourceId ?? undefined, metadata: { roles: u.roles, ...metadata } as object } });
   }
 
+
   me(u: AuthUser) {
     const roles = u.roles.filter((r) => internalRole(r));
     const productScopes = scopesOf(u.roles);
+    const ticketScope = ticketScopeFor(u);
     const workspaces = (['global', 'marketplace', 'business'] as const).filter((w) => canAccessWorkspace(u.roles, w));
     const flagConsole = flagConsoleOf(u.roles);
+    const financeScopes = financeScopesOf(u.roles);
     return {
       sub: u.sub, roles,
       roleInfo: roles.map((r) => {
@@ -52,16 +109,24 @@ export class InternalDashboardsService {
       }),
       dashboards: dashboardsOf(u.roles),
       productScopes,
+      /** Support-ticket product scopes (may be broader than workspace scopes for platform_owner). */
+      ticketProductScopes: ticketScope.productScopes,
       workspaces,
       flagConsole,
+      financeScopes,
       effectivePermissions: {
         workspaces,
         productScopes,
+        ticketProductScopes: ticketScope.productScopes,
         flagConsole,
+        financeScopes,
         canMutateFlags: roles.some((r) => CONTROL_SUPERS.has(r)),
         canOpenMigrationPreview: roles.some((r) => CONTROL_SUPERS.has(r)),
         canSupportLookup: roles.some((r) => CONTROL_SUPERS.has(r) || r === 'support' || r === 'kiorly_support'),
+        adminSearchCategories: adminSearchCategoriesForRoles(roles),
         breakGlass: isControlCenterBreakGlass(u.roles),
+        /** §35: why this principal has access (role attribution; no Cartesian expansion). */
+        explanation: explainEffectiveAccess(u.roles),
       },
       stepUpFresh: isFreshStepUp(u),
       controlCenter: controlCenterEnablement(),
@@ -70,55 +135,155 @@ export class InternalDashboardsService {
   }
 
   /**
-   * Unified pending-approvals inbox: counts from existing maker-checker queues only.
+   * Unified pending-approvals inbox (Master Prompt §27): queue counts + actionable rows from
+   * existing maker-checker SoR only. Decisions stay on domain APIs (paths on each row).
    * Never invents GMV or PHI; failed sources are omitted (state unavailable).
    */
   async approvalsInbox(u: AuthUser) {
     const items: Array<{ id: string; label: string; to: string; count: number; workspace: ProductScope }> = [];
+    const pending: ActionableApprovalItem[] = [];
+    const now = new Date();
+    // Wave-1 resource ABAC: partner/lead (and nested campaign market) stay country-scoped.
+    const markets = resolveResourceMarkets({ roles: u.roles });
+    const marketWhere = marketScopeWhere(markets);
+    const allow = (workspace: ProductScope) => canAccessWorkspace(u.roles, workspace) || isControlCenterBreakGlass(u.roles);
     const push = (id: string, label: string, to: string, count: number, workspace: ProductScope) => {
-      if (!canAccessWorkspace(u.roles, workspace) && !isControlCenterBreakGlass(u.roles)) return;
+      // Product workspace filter: Marketplace seats never see Business-only inbox rows (and vice versa).
+      if (!allow(workspace)) return;
       items.push({ id, label, to, count, workspace });
     };
     try {
-      const n = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } }),
+        allow('global')
+          ? this.prisma.flagChangeRequest.findMany({
+            where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, flagKey: true, scope: true, scopeId: true, requestedBy: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('flag-requests', 'Flag change requests', '/flags', n, 'global');
+      for (const r of rows) pending.push(flagItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.partnerConnection.count({ where: { status: 'AWAITING_APPROVAL' } });
+      // Org registry counts/rows are market-scoped (EG-only admin must not see SA awaiting rows).
+      const partnerWhere = { status: 'AWAITING_APPROVAL' as const, ...marketWhere };
+      const [n, rows] = await Promise.all([
+        this.prisma.partnerConnection.count({ where: partnerWhere }),
+        allow('business')
+          ? this.prisma.partnerConnection.findMany({
+            where: partnerWhere, orderBy: { updatedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, kind: true, name: true, market: true, requestedBy: true, updatedAt: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('partner-approvals', 'Partner onboarding awaiting approval', '/partner-onboarding', n, 'business');
+      for (const r of rows) pending.push(partnerItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } }),
+        allow('business')
+          ? this.prisma.kiorlyPlanPriceProposal.findMany({
+            where: { status: 'PENDING' }, orderBy: { proposedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, product: true, planKey: true, marketCode: true, interval: true, amount: true, currency: true, proposedBy: true, proposedAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('plan-proposals', 'Plan price proposals', '/kiorly-plans', n, 'business');
+      for (const r of rows) pending.push(planProposalItem(r, now));
     } catch { /* source unavailable */ }
     try {
       const n = await this.prisma.outboxEvent.count({ where: { status: 'DEAD' } });
       push('outbox-dead', 'Outbox dead letters', '/outbox', n, 'global');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.lead.count({ where: { status: 'NEW' } });
+      const n = await this.prisma.lead.count({ where: { status: 'NEW', ...marketWhere } });
       push('join-requests', 'New join requests', '/leads', n, 'business');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } });
+      const [n, rows] = await Promise.all([
+        this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } }),
+        allow('global')
+          ? this.prisma.seoSettingVersion.findMany({
+            where: { status: 'PENDING_APPROVAL' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: { id: true, surface: true, section: true, version: true, createdBy: true, createdAt: true },
+          })
+          : Promise.resolve([]),
+      ]);
       push('seo-approvals', 'SEO settings awaiting approval', '/seo', n, 'global');
+      for (const r of rows) pending.push(seoVersionItem(r, now));
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.controlCenterSupportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
-      push('support-tickets', 'Open support tickets', '/control-center/support', n, 'global');
+      const campaignWhere = { decision: null, campaign: marketWhere };
+      const [n, rows] = await Promise.all([
+        this.prisma.growthCampaignApproval.count({ where: campaignWhere }),
+        allow('marketplace')
+          ? this.prisma.growthCampaignApproval.findMany({
+            where: campaignWhere, orderBy: { requestedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: {
+              id: true, campaignId: true, kind: true, requestedBy: true, requestedAt: true, snapshotHash: true,
+              campaign: { select: { name: true, market: true, key: true } },
+            },
+          })
+          : Promise.resolve([]),
+      ]);
+      push('campaign-approvals', 'Growth campaign approvals', '/growth/approvals', n, 'marketplace');
+      for (const r of rows) pending.push(campaignApprovalItem(r, now));
     } catch { /* source unavailable */ }
-    await this.audit(u, 'internal.approvals_inbox_viewed', null, { itemCount: items.length, total: items.reduce((a, x) => a + x.count, 0) });
+    try {
+      // JIT approve/reject is break-glass-only; still show the queue count under global for owners.
+      await this.jit?.sweepExpired?.();
+      const jitWhere = { status: 'PENDING_APPROVAL' as const, revokedAt: null, expiresAt: { gt: now } };
+      const [n, rows] = await Promise.all([
+        this.prisma.controlCenterJitGrant.count({ where: jitWhere }),
+        allow('global') && isControlCenterBreakGlass(u.roles)
+          ? this.prisma.controlCenterJitGrant.findMany({
+            where: jitWhere, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            select: {
+              id: true, granteeSub: true, requestedBy: true, requestedRoles: true, reason: true,
+              scopeMarket: true, scopeProduct: true, createdAt: true,
+            },
+          })
+          : Promise.resolve([]),
+      ]);
+      push('jit-approvals', 'JIT elevation requests', '/control-center/jit', n, 'global');
+      for (const r of rows) pending.push(jitItem(r, now));
+    } catch { /* source unavailable */ }
+    try {
+      const scope = ticketScopeFor(u);
+      const n = await this.prisma.controlCenterSupportTicket.count({
+        where: { AND: [ticketScopeWhere(scope), { status: { in: ['OPEN', 'IN_PROGRESS'] } }] },
+      });
+      // Tickets are SHARED (row ABAC); inbox workspace tag must be one the seat can open.
+      const pushWs: ProductScope = scope.productScopes.includes('marketplace')
+        ? 'marketplace'
+        : scope.productScopes.includes('business')
+          ? 'business'
+          : 'global';
+      push('support-tickets', 'Open support tickets', '/control-center/support', n, pushWs);
+    } catch { /* source unavailable */ }
+    pending.sort((a, b) => b.ageSeconds - a.ageSeconds);
+    await this.audit(u, 'internal.approvals_inbox_viewed', null, {
+      itemCount: items.length,
+      total: items.reduce((a, x) => a + x.count, 0),
+      actionable: pending.length,
+      markets,
+    });
     return {
       generatedAt: new Date().toISOString(),
       totalPending: items.reduce((a, x) => a + x.count, 0),
       items,
+      /** Actionable maker-checker rows; decide via `decide.paths` on each domain API (no second SoR). */
+      pending,
+      viewerSub: u.sub,
     };
   }
 
   async dashboard(u: AuthUser, key: string, brandQ?: string): Promise<Dashboard> {
     if (!(DASHBOARDS as readonly string[]).includes(key)) throw notFound('DASHBOARD_NOT_FOUND', 'Unknown dashboard');
     const mine = dashboardsOf(u.roles).filter((d) => d.key === key);
-    const brand = (brandQ === 'kiorex' || brandQ === 'kiorly' ? brandQ : mine[0]?.brand) as Brand | undefined;
+    const brand = (normalizeBrandKey(brandQ) ?? mine[0]?.brand) as Brand | undefined;
     if (!brand || !canOpenDashboard(u.roles, key, brand)) throw forbidden('FORBIDDEN_DASHBOARD', 'This dashboard is not part of your role', { key, brand: brand ?? null });
     const k = key as DashboardKey;
     const sections = await this.build(k, brand);
@@ -320,38 +485,78 @@ export class InternalDashboardsService {
   }
 
   /**
-   * Control Center account migration dry-run (P0). Lists directory + signed-in ops contacts that hold legacy
-   * `super_admin` (or other mapped roles) with a proposed replacement. Does not write Passport or staff rows.
+   * Control Center account migration dry-run (P0 / SEC-04). Lists directory + signed-in ops contacts that hold
+   * legacy / Control Center roles with proposed flat roles + structured assignment bindings. Does not write Passport
+   * or staff rows. Does not flip CONTROL_CENTER_LEGACY_BROAD_WORKSPACE (founder activation).
    */
   async controlCenterMigrationPreview(u: AuthUser) {
     if (!isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin') && !u.roles.includes('business_super_admin')) {
       throw forbidden('FORBIDDEN_ROLE', 'Control Center migration preview needs a Control Center super');
     }
+    const legacyRoles = ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin', 'finance', 'support', 'growth_admin'];
     const [staff, contacts] = await Promise.all([
       this.prisma.internalStaffMember.findMany({
-        where: { status: 'ACTIVE', roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
+        where: { status: 'ACTIVE', roles: { hasSome: legacyRoles } },
         select: { id: true, brand: true, displayName: true, workEmail: true, roles: true, passportSub: true, status: true },
         take: 500,
       }),
       this.prisma.opsStaffContact.findMany({
-        where: { roles: { hasSome: ['super_admin', 'platform_owner', 'marketplace_super_admin', 'business_super_admin', 'ops_admin'] } },
+        where: { roles: { hasSome: legacyRoles } },
         select: { sub: true, roles: true, lastSeenAt: true },
         take: 500,
       }),
     ]);
-    const directory = staff.map((s) => ({ source: 'internalStaffMember' as const, ...s, mapping: proposeControlCenterRoles(s.roles) }));
-    const signedIn = contacts.map((c) => ({ source: 'opsStaffContact' as const, passportSub: c.sub, roles: c.roles, updatedAt: c.lastSeenAt, mapping: proposeControlCenterRoles(c.roles) }));
-    await this.audit(u, 'internal.control_center_migration_preview', null, { directory: directory.length, signedIn: signedIn.length });
+    const directory = staff.map((s) => ({
+      source: 'internalStaffMember' as const,
+      ...s,
+      ...enrichMigrationAccount(s.roles, { workEmail: s.workEmail, passportSub: s.passportSub ?? undefined }),
+    }));
+    const signedIn = contacts.map((c) => ({
+      source: 'opsStaffContact' as const,
+      passportSub: c.sub,
+      roles: c.roles,
+      updatedAt: c.lastSeenAt,
+      ...enrichMigrationAccount(c.roles, { passportSub: c.sub }),
+    }));
+    const inventory = inventoryMigratableAccounts([
+      ...staff.map((s) => ({ passportSub: s.passportSub, workEmail: s.workEmail, displayName: s.displayName, roles: s.roles })),
+      ...contacts.map((c) => ({ passportSub: c.sub, workEmail: null, displayName: null, roles: c.roles })),
+    ]);
+    const expansions = [...directory, ...signedIn].filter((r) => r.mapping.privilegeExpansion).length;
+    const needsFounder = [...directory, ...signedIn].filter((r) => r.mapping.requiresFounderDecision).length;
+    await this.audit(u, 'internal.control_center_migration_preview', null, {
+      directory: directory.length,
+      signedIn: signedIn.length,
+      privilegeExpansions: expansions,
+      needsFounderDecision: needsFounder,
+      policyVersion: SEC04_MIGRATION_POLICY_VERSION,
+    });
     return {
-      evidence: 'BUILT: dry-run only; Passport role grants stay in Passport until founder applies the mapping',
+      evidence: 'BUILT / FIXTURE_TESTED (SEC-04): dry-run only; Passport role grants stay in Passport until founder applies via trusted MigrationApproval (Account #59 / MAPR)',
       generatedAt: new Date().toISOString(),
+      policyVersion: SEC04_MIGRATION_POLICY_VERSION,
       directory,
       signedIn,
+      inventory,
+      privilegeExpansionBlockedCount: expansions,
+      needsFounderDecisionCount: needsFounder,
+      legacyBroadRetirement: legacyBroadRetirementPlan(),
+      breakGlass: breakGlassConstraints(),
+      rollback: migrationRollbackNotes(),
       policy: {
-        legacySuperAdmin: 'map to platform_owner (break-glass); do not grant for day-to-day work',
+        legacySuperAdmin:
+          'SEC-04: do NOT auto-convert every historical super_admin into unrestricted platform_owner; founder-named holders only (HOLDERS.md / namedPlatformOwnerSubs)',
         marketplaceSuper: 'founder-named Marketplace operators only',
         businessSuper: 'founder-named Business operators only',
-        opsAdmin: 'keep; multi-workspace during migration',
+        opsAdmin: 'keep productScope=marketplace structured seat; do not auto-promote to marketplace_super_admin',
+        finance: 'keep productScope=global structured seat (EG countries); never mint Business money scopes',
+        support: 'keep productScope=marketplace structured seat',
+        growthAdmin: 'keep productScope=marketplace structured seat',
+        noPrivilegeExpansion: 'dry-run refuses mappings that mint marketplace_super_admin / business_super_admin or unnamed platform_owner',
+        lastPlatformOwner: 'refuse batches that would leave zero platform_owner/super_admin',
+        apply: 'Passport flat roles apply via trusted MigrationApproval (MAPR); marketplace FINAL-013 POST …/seat-assignments/apply materialises durable structured seats under the same MAPR (IdP tables untouched; elevation kill-switch)',
+        sessions: 'after seat apply, invokeMigrationSessionRevocation → endMarketplaceAccess (reuse offboard hooks)',
+        rollback: 're-grant prior roles via a new MAPR; set CONTROL_CENTER_LEGACY_BROAD_WORKSPACE=true only as temporary founder rollback — never flip false from this API',
       },
     };
   }
@@ -381,10 +586,16 @@ export class InternalDashboardsService {
     const reason = String(body?.reason ?? '').trim().slice(0, 300);
     if (!reason) throw badRequest('REASON_REQUIRED', 'A reason is required');
     if (row.passportSub && row.passportSub === u.sub) throw forbidden('SELF_OFFBOARD', 'You cannot offboard yourself');
-    if (row.status === 'OFFBOARDED') return row;
+    if (row.status === 'OFFBOARDED') {
+      // Residual revoke (idempotent) for rows offboarded before session/JIT wiring.
+      const ended = await this.endAccessOf(u.sub, row.passportSub, `offboard revoke replay: ${reason}`);
+      await this.audit(u, 'internal.staff_offboard_revoke_replay', id, { brand: row.brand, roles: row.roles, ...ended });
+      return { ...row, ...ended };
+    }
     const out = await this.prisma.internalStaffMember.update({ where: { id }, data: { status: 'OFFBOARDED', offboardedBy: u.sub, offboardedAt: new Date(), offboardReason: reason } });
-    await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles });
-    return out;
+    const ended = await this.endAccessOf(u.sub, row.passportSub, `offboarded: ${reason}`);
+    await this.audit(u, 'internal.staff_offboarded', id, { brand: row.brand, roles: row.roles, ...ended });
+    return { ...out, ...ended };
   }
 
   /**
@@ -411,11 +622,15 @@ export class InternalDashboardsService {
       where: { id },
       data: { displayName, passportSub },
     });
+    const ended = shouldRevokePreviousHolder(row.passportSub, passportSub)
+      ? await this.endAccessOf(u.sub, row.passportSub, `seat reassigned: ${reason}`)
+      : { jitRevoked: 0, sessionsRevoked: 0 };
     await this.audit(u, 'internal.staff_seat_reassigned', id, {
-      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason,
+      brand: row.brand, workEmail: row.workEmail, roles: row.roles, previous, reason, previousHolder: ended,
       passportHint: 'Also run Passport POST /api/ops/control-center-seats/reassign for the seat e-mail',
+      cognitoRefreshRevoke: 'EXTERNAL — Passport/Cognito admin revoke not called from marketplace',
     });
-    return { ...out, previous, passportReassignRequired: true };
+    return { ...out, previous, previousHolder: ended, passportReassignRequired: true };
   }
   listReviews(u: AuthUser, brand: string) {
     const b = this.hrBrandOf(u, brand);
@@ -442,18 +657,215 @@ export class InternalDashboardsService {
   async lookup(u: AuthUser, refQ: string) {
     const ref = String(refQ ?? '').trim();
     if (!/^[A-Za-z0-9_-]{4,64}$/.test(ref)) throw badRequest('REF_INVALID', 'Use a booking, order, payment, join-request or partner reference');
-    const kiorlyOnly = u.roles.some((r) => r.startsWith('kiorly_') || r === 'business_super_admin') && !isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin');
-    let card: Record<string, unknown> | null = null;
-    if (!kiorlyOnly && ref.startsWith('kx_bk_')) { const r = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } }); if (r) card = { kind: 'booking', status: r.status, channel: r.channel, date: r.startsAt.toISOString().slice(0, 10) }; }
-    else if (!kiorlyOnly && ref.startsWith('kx_ph_')) { const r = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { status: true, createdAt: true } }); if (r) card = { kind: 'pharmacy_order', status: r.status, date: r.createdAt.toISOString().slice(0, 10) }; }
-    else if (!kiorlyOnly && ref.startsWith('pay_')) { const r = await this.prisma.paymentIntent.findUnique({ where: { id: ref }, select: { status: true, amountMinor: true, currency: true } }); if (r) card = { kind: 'payment', status: r.status, amountMinor: r.amountMinor, currency: r.currency }; }
-    else {
-      const l = await this.prisma.lead.findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
-      if (l) card = { kind: 'join_request', status: l.status, providerType: l.providerType, market: l.market };
-      else { const c = await this.prisma.partnerConnection.findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } }); if (c) card = { kind: 'partner', status: c.status, partnerKind: c.kind, market: c.market }; }
-    }
+    const card = await this.maskedReferenceCard(u, ref);
     await this.audit(u, 'internal.support_lookup', ref, { found: !!card });
     if (!card) throw notFound('REF_NOT_FOUND', 'No record with this reference');
-    return { ref, ...card, masked: true };
+    // Defense in depth: allow-list strip (Scenario H / MP-P0-07) — never clinical fields.
+    return stripClinicalFieldsFromAdminResponse({ ref, ...card, masked: true });
+  }
+
+  private async maskedReferenceCard(u: AuthUser, ref: string): Promise<Record<string, unknown> | null> {
+    const kiorlyOnly = u.roles.some((r) => r.startsWith('kiorly_') || r === 'business_super_admin') && !isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin');
+    if (!kiorlyOnly && ref.startsWith('kx_bk_')) {
+      const r = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } });
+      if (r) return { kind: 'booking', status: r.status, channel: r.channel, date: r.startsAt.toISOString().slice(0, 10) };
+      return null;
+    }
+    if (!kiorlyOnly && ref.startsWith('kx_ph_')) {
+      const r = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { status: true, createdAt: true } });
+      if (r) return { kind: 'pharmacy_order', status: r.status, date: r.createdAt.toISOString().slice(0, 10) };
+      return null;
+    }
+    if (!kiorlyOnly && ref.startsWith('pay_')) {
+      const r = await this.prisma.paymentIntent.findUnique({ where: { id: ref }, select: { status: true, amountMinor: true, currency: true } });
+      if (r) return { kind: 'payment', status: r.status, amountMinor: r.amountMinor, currency: r.currency };
+      return null;
+    }
+    const l = await this.prisma.lead.findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
+    if (l) return { kind: 'join_request', status: l.status, providerType: l.providerType, market: l.market };
+    const c = await this.prisma.partnerConnection.findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } });
+    if (c) return { kind: 'partner', status: c.status, partnerKind: c.kind, market: c.market };
+    return null;
+  }
+
+  /**
+   * Permission-aware Control Center admin search (Wave 3).
+   * Categories are decided from roles before any query; markets from seat ABAC; results capped and masked.
+   * Never accepts phone/national-id shaped queries; never returns clinical fields or encrypted contact blobs.
+   */
+  async adminSearch(u: AuthUser, qRaw: string, categoryRaw?: string) {
+    const normalized = normalizeAdminSearchQuery(qRaw);
+    if (!normalized.ok) throw badRequest(normalized.reason, 'Use a short alphanumeric query; never a phone or national id');
+    let category: AdminSearchCategory | 'all';
+    try {
+      category = assertAdminSearchCategory(u.roles, categoryRaw);
+    } catch (e) {
+      const err = e as { code?: string; allowed?: string[]; requested?: string };
+      throw forbidden(err.code ?? 'FORBIDDEN_SEARCH_CATEGORY', 'Category not permitted for this seat', {
+        allowed: err.allowed, requested: err.requested,
+      });
+    }
+    const allowedCats = adminSearchCategoriesForRoles(u.roles);
+    const markets = allowedMarketsForRoles(u.roles);
+    const ticketScope = ticketScopeFor(u);
+    const run = (c: AdminSearchCategory) => category === 'all' || category === c;
+    const take = 8;
+    const q = normalized.q;
+    const results: Array<{ category: AdminSearchCategory; id: string; title: string; subtitle?: string; meta?: Record<string, string> }> = [];
+
+    if (run('reference') && allowedCats.includes('reference') && /^[A-Za-z0-9_-]{4,64}$/.test(q)) {
+      const card = await this.maskedReferenceCard(u, q);
+      if (card) {
+        results.push({
+          category: 'reference',
+          id: q,
+          title: String(card.kind ?? 'reference'),
+          subtitle: String(card.status ?? ''),
+          meta: Object.fromEntries(Object.entries(card).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, String(v)])),
+        });
+      }
+    }
+
+    // CC-SUP-002: partner / lead search is bounded by the caller's tuples for that product family (market only on these
+    // models, so org- / tenant-restricted seats match none). Legacy flat roles keep the role-derived market list.
+    const familyWhere = (family: ResourceFamily) => scopeTuplesWhere(resourceScopeTuplesFor({
+      roles: u.roles,
+      assignments: u.assignments,
+      family,
+      roleCanAccess: (role) => canAccessWorkspace([role], RESOURCE_PRODUCT[family]),
+    }).tuples, { country: 'market' });
+
+    if (run('partners') && allowedCats.includes('partners')) {
+      const rows = await this.prisma.partnerConnection.findMany({
+        where: {
+          market: { in: markets },
+          AND: [familyWhere('partner_connections')],
+          OR: [
+            { id: { contains: q, mode: 'insensitive' } },
+            { name: { contains: q, mode: 'insensitive' } },
+            { orgRef: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, name: true, kind: true, status: true, market: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'partners',
+          id: r.id,
+          title: r.name,
+          subtitle: `${r.kind} · ${r.status}`,
+          meta: { market: r.market, kind: r.kind, status: r.status },
+        });
+      }
+    }
+
+    if (run('leads') && allowedCats.includes('leads')) {
+      const rows = await this.prisma.lead.findMany({
+        where: {
+          market: { in: markets },
+          AND: [familyWhere('leads')],
+          OR: [
+            { ref: { contains: q, mode: 'insensitive' } },
+            { id: { contains: q, mode: 'insensitive' } },
+            { legalName: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, ref: true, status: true, providerType: true, market: true, legalName: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        // legalName is an org/trade name on join requests — not a patient identifier.
+        results.push({
+          category: 'leads',
+          id: r.id,
+          title: r.ref,
+          subtitle: `${r.providerType} · ${r.status}`,
+          meta: { market: r.market, legalName: r.legalName.slice(0, 80), status: r.status },
+        });
+      }
+    }
+
+    if (run('tickets') && allowedCats.includes('tickets')) {
+      const rows = await this.prisma.controlCenterSupportTicket.findMany({
+        where: {
+          AND: [
+            ticketScopeWhere(ticketScope),
+            {
+              OR: [
+                { id: { contains: q, mode: 'insensitive' } },
+                { subject: { contains: q, mode: 'insensitive' } },
+                { ref: { contains: q, mode: 'insensitive' } },
+              ],
+            },
+          ],
+        },
+        select: { id: true, subject: true, status: true, market: true, ref: true, priority: true, productScope: true },
+        take,
+        orderBy: { updatedAt: 'desc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'tickets',
+          id: r.id,
+          title: r.subject.slice(0, 120),
+          subtitle: `${r.status} · ${r.priority}`,
+          meta: { market: r.market, ...(r.ref ? { ref: r.ref } : {}), status: r.status },
+        });
+      }
+    }
+
+    if (run('staff') && allowedCats.includes('staff')) {
+      const brands: Brand[] = isControlCenterBreakGlass(u.roles)
+        ? ['kiorex', 'kiorly']
+        : u.roles.some((r) => r === 'business_super_admin' || r.startsWith('kiorly_'))
+          ? ['kiorly']
+          : ['kiorex'];
+      const rows = await this.prisma.internalStaffMember.findMany({
+        where: {
+          brand: { in: brands },
+          OR: [
+            { displayName: { contains: q, mode: 'insensitive' } },
+            { workEmail: { contains: q, mode: 'insensitive' } },
+            { id: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, displayName: true, workEmail: true, brand: true, department: true, status: true },
+        take,
+        orderBy: { displayName: 'asc' },
+      });
+      for (const r of rows) {
+        results.push({
+          category: 'staff',
+          id: r.id,
+          title: r.displayName,
+          subtitle: `${r.brand} · ${r.department} · ${r.status}`,
+          meta: { workEmail: r.workEmail, brand: r.brand, status: r.status },
+        });
+      }
+    }
+
+    await this.audit(u, 'internal.admin_search', null, {
+      qLen: q.length,
+      category,
+      allowedCats,
+      markets,
+      ticketProductScopes: ticketScope.productScopes,
+      resultCount: results.length,
+      // Never log the raw query when it might contain free text — only length + category.
+    });
+
+    return {
+      q,
+      category,
+      allowedCategories: allowedCats,
+      markets,
+      ticketProductScopes: ticketScope.productScopes,
+      // Cap total payload; never expose unrestricted totals (no facet counts).
+      results: results.slice(0, 24),
+      masked: true,
+    };
   }
 }

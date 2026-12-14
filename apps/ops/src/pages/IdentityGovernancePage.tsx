@@ -210,6 +210,7 @@ function RecordsTab({ open }: { open: (id: string) => void }) {
           {!!d.previousNames.length && <Block title={t("idg.previousNames")}><ul className="text-sm">{d.previousNames.map((n) => <li key={n.id}><bdi>{n.legalName}</bdi> · <bdi>{n.legalNameAr}</bdi></li>)}</ul></Block>}
           {!!d.disputes?.length && <Block id="idg-record-disputes" title={t("idg.disputes")}><List>{d.disputes.map((x) => <Row key={x.id}><span><bdi>{x.reason}</bdi></span><span className="flex flex-wrap items-center gap-2"><StatusChip tone={x.status === "OPEN" ? "warning" : "neutral"}>{t(`idg.states.${x.status}`, { defaultValue: x.status })}</StatusChip>
             {x.status === "OPEN" && (["UPHELD", "DISMISSED"] as const).map((o) => <Button key={o} size="sm" variant="outline" disabled={busy || ev.reason.trim().length < 3} onClick={() => run(`disputes/${x.id}/resolve`, { outcome: o, resolution: ev.reason.trim() })}>{t(`idg.actions.${o}`)}</Button>)}</span></Row>)}</List></Block>}
+          {ref.type === "ORGANIZATION" && <Link to={`${ROUTE}/organizations/${encodeURIComponent(ref.id)}`} className="text-sm font-medium text-primary underline-offset-2 hover:underline" data-testid="idg-org-overview-link">{t("orgOverview.open")}</Link>}
           {ref.type === "ORGANIZATION" && <Units key={ref.id} organizationId={ref.id} units={d.units ?? []} />}
           <Evidence value={ev} onChange={setEv} />
           <div className="flex flex-wrap gap-2">
@@ -267,7 +268,7 @@ export default function IdentityGovernancePage() {
   const { t } = useTranslation(); const q = useQueues(); const [proposal, setProposal] = useState<string | null>(null);
   return (
     <div className="space-y-6" data-testid="ops-identity-governance">
-      <PageHeader title={t("idg.title")} hint={t("idg.hint")} icon={<Fingerprint />} />
+      <PageHeader title={t("idg.title")} hint={t("idg.hint")} icon={<Fingerprint />} actions={<Link to={`${ROUTE}/organizations`} className="inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium hover:bg-accent" data-testid="idg-org-overview-nav">{t("orgOverview.title")}</Link>} />
       {q.isLoading ? <CardSkeleton rows={4} /> : !q.data ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
         {q.data.locks.merge && <p className="kx-card p-3 text-sm" role="status" data-testid="idg-locked">{t("idg.mergeLocked")}</p>}
         {proposal && <ProposalPanel key={proposal} id={proposal} onClose={() => setProposal(null)} />}

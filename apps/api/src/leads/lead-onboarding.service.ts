@@ -198,18 +198,32 @@ export class LeadOnboardingService {
   async reissueEnrolment(u: AuthUser, id: string) {
     const r = await this.row(id);
     if (r.status !== 'APPROVED' || r.mode !== 'CONNECTED' || !r.kind) throw conflict('NO_ENROLMENT_FOR_THIS_REQUEST', 'Only an approved connected request has an enrolment code', { status: r.status, mode: r.mode });
-    const prior = r.enrolmentId ? await this.prisma.partnerEnrolment.findUnique({ where: { id: r.enrolmentId } }) : null;
-    if (prior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
+    // Snapshot the enrolment id the caller intends to replace. Under FOR UPDATE, a second concurrent
+    // reissue must see a changed id and 409 — re-reading after the lock alone would let both win [200,200].
+    const expectedEnrolmentId = r.enrolmentId;
     const e = await this.prisma.$transaction(async (tx) => {
-      const created = await this.enrolments.create(u.sub, { kind: r.kind!, label: this.enrolmentLabel(r) }, tx);
-      const swap = await tx.leadOnboardingRequest.updateMany({ where: { id, status: 'APPROVED', enrolmentId: r.enrolmentId }, data: { enrolmentId: created.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub } });
+      await tx.$queryRawUnsafe(`SELECT id FROM "LeadOnboardingRequest" WHERE id = $1 FOR UPDATE`, id);
+      const locked = await tx.leadOnboardingRequest.findUniqueOrThrow({ where: { id } });
+      if (locked.status !== 'APPROVED' || locked.mode !== 'CONNECTED' || !locked.kind) {
+        throw conflict('NO_ENROLMENT_FOR_THIS_REQUEST', 'Only an approved connected request has an enrolment code', { status: locked.status, mode: locked.mode });
+      }
+      if (locked.enrolmentId !== expectedEnrolmentId) {
+        throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
+      }
+      const prior = locked.enrolmentId ? await tx.partnerEnrolment.findUnique({ where: { id: locked.enrolmentId } }) : null;
+      if (prior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
+      const created = await this.enrolments.create(u.sub, { kind: locked.kind, label: this.enrolmentLabel(locked) }, tx);
+      const swap = await tx.leadOnboardingRequest.updateMany({
+        where: { id, status: 'APPROVED', enrolmentId: expectedEnrolmentId },
+        data: { enrolmentId: created.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub },
+      });
       if (swap.count !== 1) throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
       if (prior && prior.status === 'ACTIVE') await tx.partnerEnrolment.update({ where: { id: prior.id }, data: { status: 'REVOKED', revokedBy: u.sub, revokedAt: new Date() } });
-      return created;
+      return { created, priorId: prior?.status === 'ACTIVE' ? prior.id : null, leadId: locked.leadId };
     });
-    await this.audit(u.sub, 'enrolment_issued', id, { enrolmentId: e.id, kind: e.kind, via: 'reissue', revoked: prior?.status === 'ACTIVE' ? prior.id : null });
-    await this.trail(r.leadId, u.sub, u.name ?? null, { action: 'ENROLMENT_ISSUED', requestId: id, enrolmentId: e.id });
-    return { ...(await this.withLead(await this.row(id))), enrolmentCode: e.code, shownOnce: true };
+    await this.audit(u.sub, 'enrolment_issued', id, { enrolmentId: e.created.id, kind: e.created.kind, via: 'reissue', revoked: e.priorId });
+    await this.trail(e.leadId, u.sub, u.name ?? null, { action: 'ENROLMENT_ISSUED', requestId: id, enrolmentId: e.created.id });
+    return { ...(await this.withLead(await this.row(id))), enrolmentCode: e.created.code, shownOnce: true };
   }
 
   /**

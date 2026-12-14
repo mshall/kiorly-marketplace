@@ -40,10 +40,11 @@ describe('Control Center product scopes', () => {
     expect(dashboardsOf(['business_super_admin']).every((d) => d.brand === 'kiorly')).toBe(true);
   });
 
-  it('legacy ops_admin may enter every workspace during migration (OpsOnly parity)', () => {
+  it('legacy ops_admin may enter every workspace while exception enabled (OpsOnly parity)', () => {
     expect(canAccessWorkspace(['ops_admin'], 'marketplace')).toBe(true);
     expect(canAccessWorkspace(['ops_admin'], 'business')).toBe(true);
     expect(canAccessWorkspace(['ops_admin'], 'global')).toBe(true);
+    expect(canAccessWorkspace(['ops_admin'], 'business', { CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'false' })).toBe(false);
   });
 
   it('refuses mixed marketplace + Business families without break-glass', () => {
@@ -75,7 +76,7 @@ describe('Control Center product scopes', () => {
   it('Scenario C: workspace tags keep Marketplace vs Business routes distinct', () => {
     expect(workspaceForApiRoute('admin/bookings')).toBe('marketplace');
     expect(workspaceForApiRoute('admin/kiorly-plans')).toBe('business');
-    // flags/gates untagged — ownership is flagOwner console, not Global workspace
+    // flags/gates intentionally untagged at workspace map — classified SHARED via admin-route-classification
     expect(workspaceForApiRoute('admin/flags')).toBeUndefined();
     expect(workspaceForApiRoute('admin/gates')).toBeUndefined();
   });
@@ -101,6 +102,9 @@ describe('Control Center workspace catalogue', () => {
     expect(workspaceForOpsPath('/bookings')).toBe('marketplace');
     expect(workspaceForOpsPath('/providers')).toBe('business');
     expect(workspaceForOpsPath('/growth/campaigns')).toBe('marketplace');
+    expect(workspaceForOpsPath('/control-center/patient-accounts')).toBe('marketplace');
+    expect(workspaceForApiRoute('admin/internal/control-center/patient-accounts/lookup')).toBe('marketplace');
+    expect(workspaceForApiRoute('admin/internal/control-center/support-tickets')).toBe('global');
   });
 
   it('lists required ops prefixes without duplicates', () => {

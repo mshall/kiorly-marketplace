@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, Crosshair, HandCoins, House, Siren, Building2, Flag, Languages, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
+import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, Languages, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/auth/AuthProvider";
 import { useTheme } from "@/hooks/useTheme";
@@ -18,6 +18,7 @@ import { CommandPalette, RailToggle, useDensity, useRail, type Command } from "@
 import { GROWTH_SECTIONS } from "@/components/growth/sections";
 import NoAccessPage from "@/pages/NoAccessPage";
 import { canAccessWorkspace, defaultWorkspace, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
+import { isControlCenterShellPath } from "@/lib/control-center-shell-paths";
 import { readFavorites, toggleFavorite } from "@/lib/favorites";
 import { useQuery } from "@tanstack/react-query";
 import { rawApi } from "@/api/client";
@@ -90,34 +91,40 @@ const NAV = [
   { to: "/control-center/search", icon: SearchCheck, key: "ccSearch" },
   { to: "/control-center/permissions", icon: ShieldCheck, key: "ccPermissions" },
   { to: "/control-center/support", icon: SearchCheck, key: "ccSupport" },
+  { to: "/control-center/patient-accounts", icon: Users, key: "ccPatientAccounts" },
+  { to: "/control-center/customer-success", icon: Handshake, key: "ccCustomerSuccess" },
   { to: "/control-center/jit", icon: ShieldCheck, key: "ccJit" },
   { to: "/control-center/content", icon: Globe2, key: "ccContent" },
+  { to: "/control-center/health", icon: HeartPulse, key: "ccHealth" },
+  { to: "/control-center/compliance", icon: ScrollText, key: "ccCompliance" },
   { to: "/control-center/commercial", icon: Banknote, key: "ccCommercial" },
+  { to: "/control-center/renewals", icon: CalendarRange, key: "ccRenewals" },
+  { to: "/control-center/customer-success/adoption", icon: BarChart3, key: "ccProductAdoption" },
+  { to: "/control-center/audit", icon: ClipboardCheck, key: "ccAudit" },
+  { to: "/control-center/reporting", icon: LayoutDashboard, key: "ccReporting" },
   { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
+  { to: "/control-center/identity-providers", icon: ShieldCheck, key: "identityProviders" },
   { to: "/providers", icon: Building2, key: "providers" }, { to: "/staff", icon: Users, key: "staff" }, { to: "/access-review", icon: ClipboardCheck, key: "accessReview" }, { to: "/support-lookup", icon: SearchCheck, key: "supportLookup" }, { to: "/bookings", icon: Route, key: "bookings" }, { to: "/outbox", icon: Activity, key: "outbox" },
   { to: "/finance", icon: Banknote, key: "finance" }, { to: "/moderation", icon: ShieldCheck, key: "moderation" }, { to: "/onboarding-kpis", icon: BarChart3, key: "onboardingKpis" }, { to: "/provider-success", icon: HeartPulse, key: "providerSuccess" }, { to: "/reviews", icon: Star, key: "reviews" }, { to: "/resolution", icon: ShieldCheck, key: "resolution" }, { to: "/identity", icon: ShieldCheck, key: "identity" }, { to: "/identity-governance", icon: ShieldCheck, key: "identityGovernance" }, { to: "/qualification", icon: ShieldCheck, key: "qualification" }, { to: "/reliability", icon: ShieldCheck, key: "reliability" }, { to: "/liquidity", icon: Waves, key: "liquidity" }, { to: "/messaging", icon: MessagesSquare, key: "messaging" }, { to: "/integrations", icon: Plug, key: "integrationsCenter" }, { to: "/automation", icon: Workflow, key: "automation" }, { to: "/orders", icon: PackageCheck, key: "orders" }, { to: "/fees", icon: Receipt, key: "fees" }, { to: "/policy", icon: Scale, key: "policy" }, { to: "/operations", icon: Settings2, key: "operations" }, { to: "/safety", icon: Siren, key: "safety" }, { to: "/held-deposits", icon: HandCoins, key: "held" }, { to: "/payments-connection", icon: Plug, key: "payConn" }, { to: "/reconciliation", icon: Scale, key: "recon" }, { to: "/revenue-assurance", icon: ShieldCheck, key: "revenueAssurance" }, { to: "/pay-control", icon: CreditCard, key: "payControl" }, { to: "/pay-ops", icon: Scale, key: "payOps" }, { to: "/commissions", icon: Banknote, key: "commissions" }, { to: "/commission-policy", icon: Scale, key: "commissionPolicy" }, { to: "/home-gate", icon: House, key: "homeGate" }, { to: "/availability", icon: Globe2, key: "availability" }, { to: "/flags", icon: Flag, key: "flags" }, { to: "/onboarding", icon: DatabaseZap, key: "onboarding" }, { to: "/partner-onboarding", icon: Handshake, key: "partnerOnboarding" }, { to: "/provider-ops", icon: Workflow, key: "providerOps" }, { to: "/partner-leads", icon: UserPlus, key: "partnerLeads" }, { to: "/leads", icon: Inbox, key: "siteLeads" }, { to: "/kiorly-markets", icon: Globe2, key: "kiorlyMarkets" }, { to: "/kiorly-plans", icon: Tags, key: "kiorlyPlans" }, { to: "/reference-catalogues", icon: BookMarked, key: "referenceCatalogues" }, { to: "/lab-facilities", icon: FlaskConical, key: "labFacilities" }, { to: "/rx-relay", icon: Send, key: "rxRelay" }, { to: "/imaging-links", icon: Building2, key: "imagingLinks" }, { to: "/lab-result-holds", icon: FlaskConical, key: "labHolds" }, { to: "/comms", icon: MessagesSquare, key: "comms" }, { to: "/seo", icon: Globe2, key: "seoSettings" }, { to: "/growth-analytics", icon: BarChart3, key: "growthAnalytics" }, { to: "/acquisition", icon: Crosshair, key: "acquisition" },
 ] as const;
 
 /** Sidebar sections (order of first appearance); a key not listed lands in "More" so a new route is never hidden. */
-const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "System"> = {
-  providers: "Operate", bookings: "Operate", outbox: "Operate", orders: "Operate", moderation: "Operate", onboardingKpis: "Operate", providerSuccess: "Operate", reviews: "Operate", resolution: "Operate", identityGovernance: "Operate", reliability: "Operate", safety: "Operate", held: "Operate", homeGate: "Operate", availability: "Operate", liquidity: "Operate", messaging: "Operate",
+const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Identity" | "System"> = {
+  providers: "Operate", bookings: "Operate", outbox: "Operate", orders: "Operate", moderation: "Operate", onboardingKpis: "Operate", providerSuccess: "Operate", reviews: "Operate", resolution: "Operate", reliability: "Operate", safety: "Operate", held: "Operate", homeGate: "Operate", availability: "Operate", liquidity: "Operate", messaging: "Operate",
   finance: "Money", fees: "Money", commissions: "Money", commissionPolicy: "Money", recon: "Money", revenueAssurance: "Money", payControl: "Money", payOps: "Money", payConn: "Money", policy: "Money",
   partnerLeads: "Growth", siteLeads: "Growth", kiorlyPlans: "Growth", referenceCatalogues: "Operate", labFacilities: "Operate", rxRelay: "Operate", imagingLinks: "Operate", labHolds: "Operate", seoSettings: "Growth", comms: "Operate", acquisition: "Growth", onboarding: "Growth", partnerOnboarding: "Growth", kiorlyMarkets: "Growth", kiorlyPrices: "Growth",
   staff: "People", accessReview: "People", supportLookup: "Operate",
+  identity: "Identity", identityGovernance: "Identity", identityProviders: "Identity",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
-  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccCommercial: "Money",
-  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccContent: "Growth",
+  executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccProductAdoption: "Operate", ccHealth: "Operate", ccCommercial: "Money", ccRenewals: "Money",
+  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccAudit: "People", ccReporting: "Operate",
 };
-const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "System", "More"] as const;
-
-const CC_SHELL_PREFIXES = ["/control-center/", "/executive", "/queues"] as const;
-function isControlCenterShellPath(path: string): boolean {
-  return CC_SHELL_PREFIXES.some((p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`) || path.startsWith("/control-center/"));
-}
+const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "Identity", "System", "More"] as const;
 
 export function OpsLayout() {
   const { t, i18n } = useTranslation();
-  usePageTitle(t("controlCenter.title"));
+  // R-18: marketplace host uses an explicit Control Center product title (not legacy "Kiorex Ops").
+  usePageTitle(isKiorly ? t("edition.kiorlyTitle") : t("edition.marketplaceTitle"));
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();

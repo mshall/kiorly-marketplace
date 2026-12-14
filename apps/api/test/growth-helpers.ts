@@ -39,3 +39,16 @@ export async function activateConfig(c: TestCtx, kind: string, payload: Record<s
   return svc.approve(SUPER_B, d.id, now);
 }
 export const DAY = 86_400_000;
+
+/**
+ * The shared Postgres limiter (PgRateLimiter) counts in fixed clock windows (floor(now / windowMs)).
+ * A burst that straddles a window edge is split across two buckets and can under-refuse (up to ~2x limit).
+ * Wait until every listed window has at least 15 s left so L+1 hits land in one bucket (same pattern as partner-leads).
+ */
+export async function awayFromWindowEdge(...windowsMs: number[]): Promise<void> {
+  for (;;) {
+    const left = Math.min(...windowsMs.map((w) => w - (Date.now() % w)));
+    if (left >= 15_000) return;
+    await new Promise((r) => setTimeout(r, left + 50));
+  }
+}

@@ -10,7 +10,7 @@ import { MarketService } from '../market/market-public';
 import { decideAvailability, defaultMode, publicDecision, type AvailabilityDecision, type AvailabilityMode, type DecisionInput } from './availability.decision';
 import { assertCanApprove, buildPause, buildResume, buildRollback, inForce, PolicyError, upcoming, validateDraft, type NewVersion, type PolicyVersion } from './availability.policy';
 import { CONSENT_TEXT_VERSION, LAUNCH_NOTICE_PROPOSED, MARKETING_TEXT_VERSION, cleanInterest, InterestError, type InterestInput } from './launch-interest';
-import { MessagingHub } from '../messaging/messaging-public';
+import { MessagingHub, channelMode } from '../messaging/messaging-public';
 import { Optional } from '@nestjs/common';
 
 type DecisionInputFacts = DecisionInput;
@@ -190,6 +190,14 @@ export class AvailabilityService {
    * Refuses unless the one decision says booking is open. Transactional by default (the notice is what they asked for); MARKETING reaches only people who ticked the separate marketing consent.
    * dryRun (default) counts without sending. Wording is PROPOSED until the founder and counsel approve it.
    */
+  /** Launch notices are operational test traffic: no real SMS/e-mail unless every outbound channel is mock (same rule as lifecycle test-send). */
+  private assertLaunchNoticeSandbox() {
+    for (const ch of ['SMS', 'EMAIL'] as const) {
+      const mode = this.hub?.channelMode(ch) ?? channelMode(ch);
+      if (mode !== 'mock') throw conflict('LAUNCH_NOTICE_MOCK_ONLY', 'Launch notices with dryRun:false require SMS and EMAIL in mock mode (sandbox only)');
+    }
+  }
+
   async sendLaunchNotices(actor: string, market: string, o: { service?: string; dryRun?: boolean; messageClass?: 'TRANSACTIONAL' | 'MARKETING' } = {}) {
     const cc = market.trim().toUpperCase();
     const service = o.service && o.service !== 'any' ? o.service : undefined;
@@ -202,6 +210,7 @@ export class AvailabilityService {
     });
     const dryRun = o.dryRun !== false;
     if (dryRun || !this.hub) return { dryRun: true, wouldSend: rows.length, messageClass: klass, hubAvailable: !!this.hub, wording: 'PROPOSED' as const };
+    this.assertLaunchNoticeSandbox();
     let sent = 0; let failed = 0;
     for (const r of rows) {
       const to = decryptField(r.contactEnc);

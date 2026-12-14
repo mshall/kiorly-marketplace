@@ -41,14 +41,26 @@ describe('availability decision (T01)', () => {
 
   it('launch sender: refused while the market is closed; dry run counts; marketing reaches only people with the separate consent; the notice is sent once through the hub', async () => {
     const reg = (contact: string, marketingConsent?: boolean) => c.http().post('/api/v1/launch-interest').send({ market: 'EG', service: 'doctors', contact, consent: true, ...(marketingConsent ? { marketingConsent } : {}) }).expect(201);
-    await reg('01012345678'); await reg('01112345678', true);
+    const a = (await reg('01012345678')).body;
+    await reg('01112345678', true);
+    await c.http().post('/api/v1/launch-interest/withdraw').send({ token: a.withdrawToken }).expect(200); // withdrawn before launch: must not be counted or sent
     const post = (body: object) => c.http().post('/api/v1/admin/availability/EG/launch-notices').set(admin).send(body);
-    expect((await post({ dryRun: true }).expect(200)).body).toMatchObject({ dryRun: true, wouldSend: 2, wording: 'PROPOSED' });
+    expect((await post({ dryRun: true }).expect(200)).body).toMatchObject({ dryRun: true, wouldSend: 1, wording: 'PROPOSED' }); // only the active consents
     expect((await post({ dryRun: true, messageClass: 'MARKETING' }).expect(200)).body).toMatchObject({ wouldSend: 1 }); // only the person who ticked the separate marketing consent
-    expect((await post({ dryRun: false }).expect(200)).body).toMatchObject({ dryRun: false, sent: 2, failed: 0 });
+    expect((await post({ dryRun: false }).expect(200)).body).toMatchObject({ dryRun: false, sent: 1, failed: 0 });
     expect((await post({ dryRun: false }).expect(200)).body).toMatchObject({ sent: 0 }); // once, never again
     await c.flags.revokeGate('t', 'market.eg.live', 'test');
     await post({ dryRun: true }).expect(409); // never before the market is open
+  });
+
+  it('launch sender: a failed mock delivery can be retried; withdrawal answers neutrally when repeated', async () => {
+    await c.http().post('/api/v1/launch-interest').send({ market: 'EG', service: 'doctors', contact: '01099000000', consent: true }).expect(201); // mock hub treats *0000 as bounce
+    const post = (body: object) => c.http().post('/api/v1/admin/availability/EG/launch-notices').set(admin).send(body);
+    expect((await post({ dryRun: false }).expect(200)).body).toMatchObject({ sent: 0, failed: 1 });
+    expect((await post({ dryRun: false }).expect(200)).body).toMatchObject({ sent: 0, failed: 1 }); // still not marked notified — ops can retry
+    const tok = (await c.http().post('/api/v1/launch-interest').send({ market: 'EG', service: 'lab', contact: 'lab@example.com', consent: true }).expect(201)).body.withdrawToken;
+    expect((await c.http().post('/api/v1/launch-interest/withdraw').send({ token: tok }).expect(200)).body).toEqual({ status: 'WITHDRAWN' });
+    expect((await c.http().post('/api/v1/launch-interest/withdraw').send({ token: tok }).expect(200)).body).toEqual({ status: 'ALREADY_WITHDRAWN' });
   });
 
   it('policy: a draft needs a different approver, takes effect on its date, and a rollback is a new version; the market flag can never be overridden into open', async () => {
@@ -130,6 +142,7 @@ describe('availability decision (T01)', () => {
     await c.http().post('/api/v1/launch-interest/withdraw').send({ token: b.withdrawToken }).expect(200); // the decoy withdraws nothing
     expect((await c.http().get('/api/v1/admin/availability/EG/interest').set(admin).expect(200)).body).toHaveLength(1);
     await c.http().post('/api/v1/launch-interest/withdraw').send({ token: a.withdrawToken }).expect(200);
+    expect((await c.http().post('/api/v1/launch-interest/withdraw').send({ token: a.withdrawToken }).expect(200)).body).toEqual({ status: 'ALREADY_WITHDRAWN' });
     expect((await c.http().get('/api/v1/admin/availability/EG/interest').set(admin).expect(200)).body).toEqual([]);
   });
 });

@@ -1,5 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
+  AO_API_EVIDENCE,
   AO_SCENARIOS,
   aoA_standaloneClinicIsolation,
   aoB_dualProductOrgPaths,
@@ -17,6 +20,9 @@ import {
   aoN_simulateDoesNotMutate,
   aoO_exportRespectsMarketBoundary,
   evaluateAllAo,
+  isControlCenterAdminWriteAction,
+  isControlCenterElevationAction,
+  isControlCenterFinancialMutationAction,
   isControlCenterKillSwitchPath,
 } from './control-center-ao';
 
@@ -69,7 +75,7 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     expect(aoJ_killSwitchIndependent()).toBe(true);
   });
 
-  it('Scenario K: JIT cannot mint clinical/patient roles', () => {
+  it('Scenario K: JIT cannot mint clinical/patient or legacy broad roles', () => {
     expect(aoK_jitCannotMintClinicalRoles()).toBe(true);
   });
 
@@ -96,10 +102,46 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
     }
   });
 
+  it('every letter has real-API evidence pointing at an existing suite (drift guard)', () => {
+    expect(Object.keys(AO_API_EVIDENCE).sort().join('')).toBe('ABCDEFGHIJKLMNO');
+    for (const [letter, ev] of Object.entries(AO_API_EVIDENCE)) {
+      expect({ letter, tests: ev.tests.length > 0 }).toEqual({ letter, tests: true });
+      if (ev.status !== 'LOCAL_E2E_TESTED') expect({ letter, gaps: (ev.gaps ?? []).length > 0 }).toEqual({ letter, gaps: true });
+      for (const t of ev.tests) {
+        const file = t.split(' ')[0];
+        expect({ letter, file, exists: existsSync(join(__dirname, '..', '..', file)) }).toEqual({ letter, file, exists: true });
+      }
+    }
+  });
+
   it('kill-switch path matcher covers control-center APIs but not me', () => {
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/support-tickets')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/control-center/jit')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/internal/me')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/internal/dashboards/operations')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/staff')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/access-reviews')).toBe(true);
+    expect(isControlCenterKillSwitchPath('admin/internal/support/lookup')).toBe(true);
     expect(isControlCenterKillSwitchPath('admin/bookings')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/providers')).toBe(false);
+    expect(isControlCenterKillSwitchPath('admin/payments/refund')).toBe(false);
+  });
+
+  it('Scenario J finer switches do not classify product booking / non-decide Business plan paths', () => {
+    expect(aoJ_killSwitchIndependent({ CONTROL_CENTER_ENABLED: 'false' })).toBe(true);
+    expect(isControlCenterAdminWriteAction('POST', 'admin/bookings')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/bookings')).toBe(false);
+    expect(isControlCenterFinancialMutationAction('PATCH', 'admin/kiorly-plans')).toBe(false);
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans')).toBe(false);
+    // CC-governed plan decides are intentionally classified (service assert), without shell expansion.
+    expect(isControlCenterFinancialMutationAction('POST', 'admin/kiorly-plans/proposals/kpp_x/approve')).toBe(true);
+  });
+
+  it('elevation classifier covers JIT request / approve / activate and excludes end paths', () => {
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/requests')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/approve')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/activate')).toBe(true);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/revoke')).toBe(false);
+    expect(isControlCenterElevationAction('POST', 'admin/internal/control-center/jit/abc/reject')).toBe(false);
   });
 });

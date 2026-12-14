@@ -20,7 +20,11 @@ export const INTERNAL_CONTRACT_EVENTS = [
 /** Kiorex-private domain events with no cross-product contract and no subscriber yet: the outbox row is the durable record. Refs only, no identity data. */
 export const RECORD_ONLY_EVENTS = ['EmpiMergeApplied', 'EmpiMergeUndone', 'EmpiRecordLinked', 'EmpiRecordUnlinked', 'IdentityRelationshipChanged', 'IdentityCredentialChanged', 'IdentityCreated', 'IdentityVerified', 'IdentityCorrected', 'IdentityMerged', 'IdentityUnmerged', 'IdentityMappingChanged',
   // Surgical V2 revenue assurance: refs only (case id, versions); the audit log and RaTimeline are the history
-  'SurgicalAttributionRecorded', 'SurgicalAttributionCorrected', 'SurgicalLeakageAlerted', 'SurgicalFeeStateChanged', 'SurgicalDisputeChanged', 'SurgicalInvestigationResolved'] as const;
+  'SurgicalAttributionRecorded', 'SurgicalAttributionCorrected', 'SurgicalLeakageAlerted', 'SurgicalFeeStateChanged', 'SurgicalDisputeChanged', 'SurgicalInvestigationResolved',
+  // Control Center JIT PAM (R-09): expiry / T-15m warning — mock notify path (outbox only, no live WhatsApp/email)
+  'ControlCenterJitExpired', 'ControlCenterJitExpiringSoon',
+  // SEC-05 privileged MFA / Break Glass: usage + post-use review — record-only (no live WhatsApp/email)
+  'ControlCenterBreakGlassUsed', 'ControlCenterBreakGlassPostUseReview', 'ControlCenterJitElevationUsed'] as const;
 export type InternalContractEvent = (typeof INTERNAL_CONTRACT_EVENTS)[number];
 
 const log = new Logger('internal-events');
