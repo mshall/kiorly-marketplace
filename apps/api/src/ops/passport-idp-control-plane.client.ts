@@ -5,7 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { unavailable } from '../common/errors';
-import { resolveRef } from '../imaging/passport-service-token';
+import { resolveSecretRef } from './secret-ref';
 
 export const IDP_SERVICE_KEY_HEADER = 'x-kiorly-idp-service';
 export const IDP_SERVICE_SECRET_HEADER = 'x-kiorly-idp-service-key';
@@ -37,13 +37,16 @@ type FetchImpl = typeof fetch;
 
 @Injectable()
 export class PassportIdpControlPlaneClient {
-  private readonly fetchImpl: FetchImpl;
+  /** Nest must not treat fetch as a constructor DI token (design:paramtypes → undefined). */
+  private fetchImpl: FetchImpl = fetch;
   private lifecycleCache = new Map<string, { at: number; configs: PassportIdpConfigRow[] }>();
   private static readonly CACHE_TTL_MS = 30_000;
   private static readonly CACHE_MAX = 32;
 
-  constructor(fetchImpl: FetchImpl = fetch) {
+  /** Test seam — keep constructor empty so Nest can construct the provider. */
+  withFetch(fetchImpl: FetchImpl): this {
     this.fetchImpl = fetchImpl;
+    return this;
   }
 
   invalidateLifecycleCache(cacheKey?: string): void {
@@ -118,7 +121,7 @@ export class PassportIdpControlPlaneClient {
 
   private attestationHeaders(): Record<string, string> {
     const c = cfg();
-    const secret = resolveRef(c.passportIdpServiceKeyRef);
+    const secret = resolveSecretRef(c.passportIdpServiceKeyRef);
     if (!secret) return {};
     return {
       [IDP_SERVICE_KEY_HEADER]: c.passportIdpServiceName,
