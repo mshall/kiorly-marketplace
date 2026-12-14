@@ -4316,6 +4316,7 @@ model Lead {
   contactTime        String?
   noteEnc            String?
   extra              Json                   @default("{}") // answers specific to the provider type (whitelisted keys, no personal data)
+  commercial         Json? // the commercial selection the visitor made, as the platform recalculated it { selection, preview, verifiedAt }; null when none was sent
   consentTextVersion String
   consentAt          DateTime
   sourceEnv          String?

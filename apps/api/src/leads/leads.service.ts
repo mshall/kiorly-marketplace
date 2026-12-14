@@ -8,6 +8,8 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common
 import { OPS_ROLES, type AuthUser } from '../common/auth';
 import { maskRecipient } from '../messaging/messaging-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { SitePlansService } from '../site-plans/site-plans-public';
+import { modulesAgree, resolveCommercial } from '../site-plans/site-plans-public';
 import { LeadConfigService } from './lead-config.service';
 import { LEAD_INTENTS, LEAD_STATUSES, LEAD_TRANSITIONS, LICENCE_FIELDS, REQUIRABLE_FIELDS, TYPE_FIELDS, type LeadConfig, type LeadStatus } from './lead-config';
 import { toCsv } from './lead-csv';
@@ -48,7 +50,7 @@ interface Filters {
 export class LeadsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('leads');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly config: LeadConfigService, private readonly notifier: LeadNotifier, private readonly onboarding: LeadOnboardingService, private readonly routing: LeadRoutingService) {
+  constructor(private readonly prisma: PrismaService, private readonly config: LeadConfigService, private readonly notifier: LeadNotifier, private readonly onboarding: LeadOnboardingService, private readonly routing: LeadRoutingService, private readonly plans: SitePlansService) {
     limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   onModuleInit() {
@@ -93,6 +95,14 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
       if (prior.payloadHash !== hash) throw conflict('IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was used for a different request');
       return { reference: prior.ref, status: 'RECEIVED', replayed: true };
     }
+    // a commercial selection is recalculated against the live catalogue BEFORE any counter moves or row is written: a mismatch has no side effect at all
+    let commercial: Record<string, unknown> | null = null;
+    if (value.commercial) {
+      const res = resolveCommercial(value.commercial, await this.plans.publicPlans(value.commercial.country), new Date());
+      if (!res.ok) throw conflict(res.code, res.message, { field: res.field, currentRevision: res.currentRevision ?? null });
+      if (!modulesAgree(res.selection.product, value.modules)) throw conflict('SELECTION_MISMATCH', 'The product you priced is not the one you are registering', { field: 'modules', currentRevision: res.currentRevision });
+      commercial = { selection: res.selection, preview: res.preview, verifiedAt: new Date().toISOString() };
+    }
     const g = await limiter.hit('lead-global', lim('LEADS_RATE_GLOBAL_PER_HOUR', 300), 3_600_000); if (!g.ok) throw tooMany(g.retryAfterSec);
     const a = await limiter.hit(`lead-ip10:${ipKey}`, lim('LEADS_RATE_IP_PER_10MIN', 6), 600_000); if (!a.ok) throw tooMany(a.retryAfterSec);
     const d = await limiter.hit(`lead-ipday:${ipKey}`, lim('LEADS_RATE_IP_PER_DAY', 20), 86_400_000); if (!d.ok) throw tooMany(d.retryAfterSec);
@@ -112,7 +122,7 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
             emailEnc: value.email ? encryptField(value.email) : null, emailHash, country: value.market, governorate: value.governorate ?? null, city: value.city ?? null, market: value.market,
             branches: value.branches ?? null, staffCount: value.staffCount ?? null, specialties: value.specialties, services: value.services ?? null, currentSoftware: value.currentSoftware ?? null,
             licencesEnc: Object.keys(value.licences).length ? encryptField(JSON.stringify(value.licences)) : null, modules: value.modules, goLive: value.goLive ?? null, locale: value.locale,
-            contactChannel: value.contactChannel ?? null, contactTime: value.contactTime ?? null, noteEnc: value.note ? encryptField(value.note) : null, extra: value.extra as never,
+            contactChannel: value.contactChannel ?? null, contactTime: value.contactTime ?? null, noteEnc: value.note ? encryptField(value.note) : null, extra: value.extra as never, commercial: (commercial ?? undefined) as never,
             consentTextVersion: value.consentTextVersion, consentAt: new Date(), sourceEnv: value.sourceEnv ?? null, idempotencyKey: key, payloadHash: hash, ipHash: ipKey,
             tags: [...(test ? ['test'] : []), ...(dupOf ? ['duplicate'] : [])], isTest: test, duplicateOfId: dupOf?.id ?? null,
           },
@@ -128,6 +138,10 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     }
     if (!created) throw new ApiError(503, 'TRY_AGAIN', 'Please try again');
     await this.prisma.leadEvent.create({ data: { id: newId('le'), leadId: created.id, kind: 'CREATED', actor: 'public', data: { intent: value.intent, mode: value.mode, providerType: value.providerType, locale: value.locale, test, duplicateOf: dupOf?.id ?? null } as never } });
+    if (commercial) {
+      const sel = commercial.selection as { product: string; plan: string | null; cadence: string | null; intent: string; catalogRevision: string; country: string; currency: string };
+      await this.prisma.auditLog.create({ data: { actor: 'public', action: 'leads.commercial_selection', resource: 'Lead', resourceId: created.id, metadata: { outcome: 'OK', ref: created.ref, ...sel, previewAmountMinor: (commercial.preview as { amountMinor?: number } | null)?.amountMinor ?? null } as never } }).catch(() => undefined);
+    }
     if (dupOf) await this.prisma.leadEvent.create({ data: { id: newId('le'), leadId: dupOf.id, kind: 'DUPLICATE', actor: 'system', data: { newLeadId: created.id, newRef: created.ref } as never } });
     try { await this.routing.assignNew(created.id); } catch (e) { this.log.warn(`routing failed lead=${created.id}: ${(e as Error).message}`); } // round-robin owner (never throws; off or nobody eligible = unassigned, flagged when nobody was eligible)
     if (!test || process.env.LEADS_NOTIFY_TEST === 'true') void this.notifier.onNewLead({ id: created.id, ref: created.ref, providerType: value.providerType, mode: value.mode, locale: value.locale, email: value.email }, config);
@@ -232,7 +246,7 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     const spec = TYPE_FIELDS[r.providerType] ?? TYPE_FIELDS.OTHER!;
     return {
       ...this.summary(r, await this.routing.current()), phone: this.dec(r.phoneEnc), email: this.dec(r.emailEnc), contactRole: r.contactRole, country: r.country, branches: r.branches, staffCount: r.staffCount, specialties: r.specialties, services: r.services,
-      currentSoftware: r.currentSoftware, licences: this.licences(r), goLive: r.goLive, contactChannel: r.contactChannel, contactTime: r.contactTime, note: this.dec(r.noteEnc), answers: r.extra,
+      currentSoftware: r.currentSoftware, licences: this.licences(r), goLive: r.goLive, contactChannel: r.contactChannel, contactTime: r.contactTime, note: this.dec(r.noteEnc), answers: r.extra, commercial: r.commercial ?? null,
       answerFields: Object.keys(spec.answers), consentTextVersion: r.consentTextVersion, consentAt: r.consentAt, sourceEnv: r.sourceEnv, lostReason: r.lostReason,
       duplicates: dups, events: events.map((e) => ({ id: e.id, kind: e.kind, actor: e.actor, actorName: e.actorName, data: e.data, createdAt: e.createdAt })),
       allowedTransitions: LEAD_TRANSITIONS[r.status as LeadStatus] ?? [], onboardingRequest: await this.onboarding.summaryForLead(r.id), onboardingDraftOn: draftStatuses(),

@@ -1393,6 +1393,16 @@
 | POST | `/api/v1/admin/kiorly-plans/proposals/{id}/reject` | A publisher other than the proposer rejects a proposal; it stays in the history |
 | POST | `/api/v1/admin/kiorly-plans/proposals/{id}/withdraw` | The proposer withdraws a pending proposal; it stays in the history |
 | PUT | `/api/v1/admin/kiorly-plans/content` | Super admin: save the site text of the Pharmacy and Lab editions. Send { version, config }; 409 PLAN_CONTENT_STALE when someone saved first. Carries no price |
+| GET | `/api/v1/admin/kiorly-offers` | All offers with their history |
+| POST | `/api/v1/admin/kiorly-offers` | Create a draft offer. Nothing is published |
+| POST | `/api/v1/admin/kiorly-offers/preview` | Preview an offer body against the live catalogue: per plan and period, before and after. Writes nothing |
+| GET | `/api/v1/admin/kiorly-offers/{id}/preview` | Preview a stored offer against the live catalogue |
+| PATCH | `/api/v1/admin/kiorly-offers/{id}` | Edit a draft |
+| POST | `/api/v1/admin/kiorly-offers/{id}/submit` | Submit a draft for approval |
+| POST | `/api/v1/admin/kiorly-offers/{id}/withdraw` | Withdraw a draft or a pending offer |
+| POST | `/api/v1/admin/kiorly-offers/{id}/approve` | A publisher other than the proposer approves and publishes (future start, no overlap) |
+| POST | `/api/v1/admin/kiorly-offers/{id}/reject` | A publisher other than the proposer rejects |
+| POST | `/api/v1/admin/kiorly-offers/{id}/rollback` | Take a published offer out now, with a reason. Prices and existing subscriptions are untouched |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |
