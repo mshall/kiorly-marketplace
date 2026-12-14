@@ -8,7 +8,18 @@ import { healthScore } from '../provider-success/provider-success-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
-import { csOrgRowInScope, csScopeFor, type CsScope } from './control-center-customer-success-scope';
+import {
+  CS_ACCOUNT_DB_FIELDS,
+  CS_APPLICATION_DB_FIELDS,
+  CS_CONNECTION_DB_FIELDS,
+  csOrgRowInScope,
+  csPrefetchOrgRefIn,
+  csRecordPrefetchWhere,
+  csScopeFor,
+  type CsPortfolioScopeMeta,
+  type CsScope,
+} from './control-center-customer-success-scope';
+import { scopeDimensionUnion } from '../common/assignment-scoped-query';
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
   adoptionOf, buildReport, csCapabilities, customerSuccessDenial, filterRows, indicatorsFor, isOverdue, milestonesFor, onboardingProgress,
@@ -31,6 +42,9 @@ const EXCLUDED_APP = ['REJECTED', 'WITHDRAWN', 'EXPIRED'];
 const OPEN_TICKET = ['OPEN', 'IN_PROGRESS'];
 const CONNECTION_RANK: Record<string, number> = { LIVE: 0, APPROVED: 1, AWAITING_APPROVAL: 2, IN_REVIEW: 3, CHANGES_REQUESTED: 4, SUBMITTED: 5, PAUSED: 6 };
 const MAX_ORGS = 2000;
+const PROVIDER_LISTING_PAGE = 500;
+
+type LoadFactsBundle = { facts: CsOrgFacts[]; portfolioScope: CsPortfolioScopeMeta };
 
 type AppRecord = {
   verticals?: string[]; status?: string; lastActivityAt?: string; createdAt?: string;
@@ -84,14 +98,60 @@ export class ControlCenterCustomerSuccessService {
     return this.prisma.auditLog.create({ data: { actor: u.sub, action, resource: 'customer-success', resourceId: resourceId ?? undefined, metadata: metadata as object } });
   }
 
+  /** Paginated LIVE listing projection for tenant ids — no silent row cap. */
+  private async liveListingMetaForTenants(tenantIds: readonly string[]) {
+    if (!tenantIds.length) return [] as Array<{ tenantId: string | null; minFeeMinor: number | null; nextSlotAt: Date | null }>;
+    const out: Array<{ tenantId: string | null; minFeeMinor: number | null; nextSlotAt: Date | null }> = [];
+    let cursor: string | undefined;
+    for (;;) {
+      const page = await this.prisma.provider.findMany({
+        where: { tenantId: { in: [...tenantIds] }, status: 'LIVE' },
+        select: { id: true, tenantId: true, minFeeMinor: true, nextSlotAt: true },
+        orderBy: { id: 'asc' },
+        take: PROVIDER_LISTING_PAGE,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      });
+      out.push(...page.map((p) => ({ tenantId: p.tenantId, minFeeMinor: p.minFeeMinor, nextSlotAt: p.nextSlotAt })));
+      if (page.length < PROVIDER_LISTING_PAGE) break;
+      cursor = page[page.length - 1]!.id;
+    }
+    return out;
+  }
+
   /** Facts per in-scope organisation. With `only`, the result is that one organisation or empty (unknown or out of scope look the same). */
-  private async loadFacts(scope: CsScope, now: Date, only?: string): Promise<CsOrgFacts[]> {
-    if (!scope.tuples.length) return [];
-    const byOrg = only ? { orgRef: only } : {};
+  private async loadFacts(scope: CsScope, now: Date, only?: string): Promise<LoadFactsBundle> {
+    const empty: LoadFactsBundle = { facts: [], portfolioScope: { matchedOrgs: 0, capped: false, cap: MAX_ORGS } };
+    if (!scope.tuples.length) return empty;
+
+    const orgUnion = scopeDimensionUnion(scope.tuples, 'organization');
+    const canonicalLocalIds =
+      orgUnion === null
+        ? null
+        : orgUnion.length
+          ? [...new Set(
+            (await this.prisma.identityMapping.findMany({
+              where: { entityType: 'ORGANIZATION', status: 'ACTIVE', canonicalId: { in: orgUnion } },
+              select: { localId: true },
+            })).map((m) => m.localId),
+          )]
+          : [];
+    const orgRefIn = only ? null : csPrefetchOrgRefIn(scope, canonicalLocalIds);
+    const appWhere = csRecordPrefetchWhere(scope, CS_APPLICATION_DB_FIELDS, { orgRef: only, orgRefIn });
+    const connWhere = csRecordPrefetchWhere(scope, CS_CONNECTION_DB_FIELDS, { orgRef: only, orgRefIn });
+    const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, { orgRef: only, orgRefIn });
+
     const [apps, conns, accounts] = await Promise.all([
-      this.prisma.providerApplication.findMany({ where: byOrg, select: { id: true, orgRef: true, countryCode: true, status: true, createdAt: true, record: true }, orderBy: { createdAt: 'desc' }, take: 5000 }),
-      this.prisma.partnerConnection.findMany({ where: byOrg, select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true, updatedAt: true } }),
-      this.prisma.customerSuccessAccount.findMany({ where: byOrg }),
+      this.prisma.providerApplication.findMany({
+        where: appWhere,
+        select: { id: true, orgRef: true, countryCode: true, status: true, createdAt: true, record: true },
+        orderBy: { createdAt: 'desc' },
+        distinct: ['orgRef'],
+      }),
+      this.prisma.partnerConnection.findMany({
+        where: connWhere,
+        select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true, updatedAt: true },
+      }),
+      this.prisma.customerSuccessAccount.findMany({ where: accountWhere }),
     ]);
     const appOf = new Map<string, (typeof apps)[number]>();
     for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);
@@ -110,11 +170,16 @@ export class ControlCenterCustomerSuccessService {
     const canonicalOf = new Map<string, string>();
     for (const m of mappings) if (!canonicalOf.has(m.localId)) canonicalOf.set(m.localId, m.canonicalId);
     // FINAL-012: ONE assignment tuple must cover market + canonical org + orgRef together.
-    let orgRefs = candidates
-      .filter((o) => csOrgRowInScope(scope, { orgRef: o, market: marketOf(o), canonicalOrgId: canonicalOf.get(o) ?? null }))
-      .sort()
-      .slice(0, MAX_ORGS);
-    if (!orgRefs.length) return [];
+    const matchedOrgs = candidates.filter((o) =>
+      csOrgRowInScope(scope, { orgRef: o, market: marketOf(o), canonicalOrgId: canonicalOf.get(o) ?? null }),
+    );
+    const portfolioScope: CsPortfolioScopeMeta = {
+      matchedOrgs: matchedOrgs.length,
+      capped: matchedOrgs.length > MAX_ORGS,
+      cap: MAX_ORGS,
+    };
+    const orgRefs = matchedOrgs.sort().slice(0, MAX_ORGS);
+    if (!orgRefs.length) return { facts: [], portfolioScope };
 
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const since = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY);
@@ -130,11 +195,7 @@ export class ControlCenterCustomerSuccessService {
     ];
     const [listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, inboundWindow, inboundFirst, partners, signals, evaluated, tickets, tasks, orgs] = await Promise.all([
       this.prisma.provider.groupBy({ by: ['tenantId', 'status'], where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } }, _count: { _all: true } }),
-      this.prisma.provider.findMany({
-        where: { tenantId: { in: orgRefs }, status: 'LIVE' },
-        select: { tenantId: true, minFeeMinor: true, nextSlotAt: true },
-        take: 5000,
-      }),
+      this.liveListingMetaForTenants(orgRefs),
       this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } }, _count: { _all: true } }),
       this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } }, _min: { createdAt: true } }),
       this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } }, _count: { _all: true } }),
@@ -172,8 +233,8 @@ export class ControlCenterCustomerSuccessService {
       return {
         live: listings.filter((l) => l.tenantId === o && l.status === 'LIVE').reduce((s, l) => s + l._count._all, 0),
         paused: listings.filter((l) => l.tenantId === o && l.status === 'PAUSED').reduce((s, l) => s + l._count._all, 0),
-        hasFees: liveRows.some((l) => typeof l.minFeeMinor === 'number' && l.minFeeMinor >= 0),
-        hasNextSlot: liveRows.some((l) => !!l.nextSlotAt),
+        hasFees: liveRows.some((l) => l.minFeeMinor != null && l.minFeeMinor >= 0),
+        hasNextSlot: liveRows.some((l) => l.nextSlotAt != null),
       };
     };
     const bookingsOf = new Map(bookings.map((b) => [b.tenantId, b._count._all]));
@@ -204,7 +265,7 @@ export class ControlCenterCustomerSuccessService {
       if (!cur || at < cur) inboundFirstByOrg.set(orgRef, at);
     }
 
-    return orgRefs.map((orgRef): CsOrgFacts => {
+    const facts = orgRefs.map((orgRef): CsOrgFacts => {
       const a = appOf.get(orgRef); const c = connOf.get(orgRef); const acc = accountOf.get(orgRef); const canonical = canonicalOf.get(orgRef) ?? null;
       const rec = (a?.record ?? {}) as AppRecord;
       const mandatory = Object.values(rec.tasks ?? {}).filter((t) => t && t.mandatory);
@@ -245,11 +306,12 @@ export class ControlCenterCustomerSuccessService {
         account: acc ? { ownerSub: acc.ownerSub, renewalDueAt: iso(acc.renewalDueAt), trialEndsAt: iso(acc.trialEndsAt), revision: acc.revision } : null,
       };
     });
+    return { facts, portfolioScope };
   }
 
   private async factsForOrg(u: AuthUser, orgRef: string, now: Date): Promise<CsOrgFacts> {
     if (!ORG_REF_RE.test(orgRef)) throw badRequest('ORG_REF_INVALID', 'orgRef is invalid');
-    const [f] = await this.loadFacts(this.scopeOf(u), now, orgRef);
+    const { facts: [f] } = await this.loadFacts(this.scopeOf(u), now, orgRef);
     if (!f) {
       await this.audit(u, 'customer_success.access_denied', orgRef, { reason: 'ORG_NOT_IN_SCOPE' });
       throw notFound('ORG_NOT_FOUND', 'No Business organisation with this reference in your scope');
@@ -288,7 +350,7 @@ export class ControlCenterCustomerSuccessService {
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {
     this.assertEnabled();
     const caps = this.caps(u, 'read');
-    const facts = await this.loadFacts(this.scopeOf(u), now);
+    const { facts, portfolioScope } = await this.loadFacts(this.scopeOf(u), now);
     const all = facts.map((f) => orgRow(f, now));
     const limit = Math.min(Math.max(Number(q.limit) || 200, 1), 500);
     const filtered = sortRows(filterRows(all, q, u.sub));
@@ -299,7 +361,10 @@ export class ControlCenterCustomerSuccessService {
       productAdoption: productAdoptionEnabled()
         ? { enabled: true, catalogue: VERTICAL_MILESTONE_DEFINITIONS, envKey: PRODUCT_ADOPTION_ENABLE_ENV }
         : { enabled: false, denial: productAdoptionDenial(), envKey: PRODUCT_ADOPTION_ENABLE_ENV },
-      summary: portfolioSummary(all, u.sub),
+      summary: portfolioScope.capped
+        ? { ...portfolioSummary(all, u.sub), portfolioIncomplete: true as const, note: `Portfolio facts capped at ${MAX_ORGS} organisations; summary counts only the included slice` }
+        : portfolioSummary(all, u.sub),
+      portfolioScope,
       organisations: filtered.slice(0, limit), truncated: filtered.length > limit,
     };
   }
@@ -331,7 +396,7 @@ export class ControlCenterCustomerSuccessService {
     const denial = productAdoptionDenial();
     if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
     const vertical = q.vertical ? q.vertical.trim().toUpperCase() : null;
-    const facts = await this.loadFacts(this.scopeOf(u), now);
+    const { facts } = await this.loadFacts(this.scopeOf(u), now);
     const readsByMarket = new Map<string, Awaited<ReturnType<ControlCenterCustomerSuccessService['partnerAdoptionReadsForMarket']>>>();
     const readsFor = async (market: string) => {
       const m = market.toUpperCase();
@@ -363,7 +428,8 @@ export class ControlCenterCustomerSuccessService {
     this.caps(u, 'read');
     const scope = this.scopeOf(u);
     // Always resolve visible orgRefs through tuple-scoped loadFacts (never market-only when seats exist).
-    const visible = (await this.loadFacts(scope, now)).map((f) => f.orgRef);
+    const { facts: scopeFacts } = await this.loadFacts(scope, now);
+    const visible = scopeFacts.map((f) => f.orgRef);
     const status = q.status === 'open' || !q.status ? { in: [...CS_OPEN_STATUSES] } : q.status === 'all' ? undefined : q.status.toUpperCase();
     const orgRefFilter = q.orgRef
       ? { orgRef: visible.includes(q.orgRef) ? q.orgRef : '__none__' }
@@ -415,7 +481,7 @@ export class ControlCenterCustomerSuccessService {
     assertControlCenterCapability('adminWrites');
     const row = await this.prisma.customerSuccessTask.findUnique({ where: { id } });
     const scope = this.scopeOf(u);
-    const inScope = !!row && scope.markets.includes(row.market) && (await this.loadFacts(scope, now, row.orgRef)).length > 0;
+    const inScope = !!row && scope.markets.includes(row.market) && (await this.loadFacts(scope, now, row.orgRef)).facts.length > 0;
     if (!row || !inScope) {
       await this.audit(u, 'customer_success.access_denied', id, { reason: 'TASK_NOT_IN_SCOPE' });
       throw notFound('TASK_NOT_FOUND', 'No Customer Success task with this id in your scope');
@@ -464,7 +530,7 @@ export class ControlCenterCustomerSuccessService {
     if (kind === 'adoption') {
       const denial = productAdoptionDenial();
       if (denial) throw forbidden(denial.code, denial.message, { key: denial.key, scope: denial.scope });
-      const facts = await this.loadFacts(this.scopeOf(u), now);
+      const { facts } = await this.loadFacts(this.scopeOf(u), now);
       const readsByMarket = new Map<string, Awaited<ReturnType<ControlCenterCustomerSuccessService['partnerAdoptionReadsForMarket']>>>();
       const projected = [];
       for (const f of facts) {
@@ -480,7 +546,7 @@ export class ControlCenterCustomerSuccessService {
       return buildAdoptionReport(projected);
     }
     const scope = this.scopeOf(u);
-    const facts = await this.loadFacts(scope, now);
+    const { facts } = await this.loadFacts(scope, now);
     const rows = sortRows(facts.map((f) => orgRow(f, now)));
     const tasks = kind === 'escalations' && facts.length
       ? await this.prisma.customerSuccessTask.findMany({ where: { orgRef: { in: facts.map((f) => f.orgRef) }, kind: 'ESCALATION', status: { in: [...CS_OPEN_STATUSES] } } })
