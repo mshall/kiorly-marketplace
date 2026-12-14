@@ -74,18 +74,35 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Empty AWS_TOFU_PLAN_ROLE_ARN makes configure-aws-credentials fail with
+      # "Could not load credentials from any providers" and the PR comment
+      # "plan did not produce output". Soft-skip so infra path PRs stay mergeable
+      # until the founder wires the read-only OIDC plan role.
+      - name: Gate on AWS_TOFU_PLAN_ROLE_ARN
+        id: gate
+        run: |
+          if [ -z "${{ vars.AWS_TOFU_PLAN_ROLE_ARN }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::AWS_TOFU_PLAN_ROLE_ARN unset; skipping live tofu plan for ${{ matrix.env }}"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
+        if: steps.gate.outputs.configured == 'true'
         with:
           tofu_version_file: infra/tofu/.opentofu-version
           tofu_wrapper: false
 
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        if: steps.gate.outputs.configured == 'true'
         with:
           role-to-assume: ${{ vars.AWS_TOFU_PLAN_ROLE_ARN }}
           aws-region: eu-central-1
 
       - name: tofu plan
         id: plan
+        if: steps.gate.outputs.configured == 'true'
         working-directory: infra/tofu/live/${{ matrix.env }}/frankfurt/kiorex-platform
         run: |
           set -o pipefail
@@ -94,7 +111,7 @@ jobs:
           tofu show -no-color plan.tfplan | tail -n 60 > summary.txt
 
       - name: Comment plan summary
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request' && steps.gate.outputs.configured == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
@@ -104,4 +121,14 @@ jobs:
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
               body: '### tofu plan: ${{ matrix.env }}\n```\n' + body.slice(-60000) + '\n```',
+            });
+
+      - name: Comment plan skipped
+        if: github.event_name == 'pull_request' && steps.gate.outputs.configured != 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+              body: '### tofu plan: ${{ matrix.env }}\nSkipped — repository variable `AWS_TOFU_PLAN_ROLE_ARN` is unset (static fmt/validate/tflint/trivy still ran).',
             });
