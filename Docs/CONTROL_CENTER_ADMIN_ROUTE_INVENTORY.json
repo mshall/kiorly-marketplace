@@ -91,7 +91,7 @@
     "domainCounts": {
       "audit": 4,
       "configuration": 81,
-      "other_ops": 84,
+      "other_ops": 105,
       "bookings": 2,
       "finance": 111,
       "exports": 4,
@@ -118,16 +118,16 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 870
+    "operationCount": 891
   },
   "counts": {
-    "GLOBAL": 276,
-    "MARKETPLACE": 246,
-    "BUSINESS": 195,
-    "SHARED": 70,
+    "GLOBAL": 278,
+    "MARKETPLACE": 248,
+    "BUSINESS": 204,
+    "SHARED": 74,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 99,
+  "apiPrefixEntries": 101,
   "opsPathEntries": 74,
   "routes": [
     {
@@ -439,6 +439,29 @@
       ],
       "summary": "Readiness view: the decision with its internal reason codes, the version in force, the next scheduled change and the full version history",
       "controllerHint": "ops",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/availability/{market}/demand",
+      "openapiPath": "/api/v1/admin/availability/{market}/demand",
+      "operationId": "InterestPreferencesController_demand",
+      "tags": [
+        "availability"
+      ],
+      "summary": "Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld",
+      "controllerHint": "availability",
       "class": "MARKETPLACE",
       "workspace": "marketplace",
       "policy": null,
@@ -2356,6 +2379,29 @@
       "audit": {
         "required": true,
         "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/continuity/handoffs/tracking",
+      "openapiPath": "/api/v1/admin/continuity/handoffs/tracking",
+      "operationId": "ContinuityOpsController_tracking",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Open handoffs with sender, recipient, state, accountable owner, elapsed time, last confirmed update and the safe corrective actions (ids and codes only)",
+      "controllerHint": "ops",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
@@ -11908,6 +11954,236 @@
     },
     {
       "method": "GET",
+      "route": "admin/kiorly-offers",
+      "openapiPath": "/api/v1/admin/kiorly-offers",
+      "operationId": "OffersAdminController_list",
+      "tags": [
+        "ops"
+      ],
+      "summary": "All offers with their history",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers",
+      "openapiPath": "/api/v1/admin/kiorly-offers",
+      "operationId": "OffersAdminController_create",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Create a draft offer. Nothing is published",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/kiorly-offers/{id}",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}",
+      "operationId": "OffersAdminController_edit",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Edit a draft",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/approve",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/approve",
+      "operationId": "OffersAdminController_approve",
+      "tags": [
+        "ops"
+      ],
+      "summary": "A publisher other than the proposer approves and publishes (future start, no overlap)",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/kiorly-offers/{id}/preview",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/preview",
+      "operationId": "OffersAdminController_preview",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Preview a stored offer against the live catalogue",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/reject",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/reject",
+      "operationId": "OffersAdminController_reject",
+      "tags": [
+        "ops"
+      ],
+      "summary": "A publisher other than the proposer rejects",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/rollback",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/rollback",
+      "operationId": "OffersAdminController_rollback",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Take a published offer out now, with a reason. Prices and existing subscriptions are untouched",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/submit",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/submit",
+      "operationId": "OffersAdminController_submit",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Submit a draft for approval",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/withdraw",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/withdraw",
+      "operationId": "OffersAdminController_withdraw",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Withdraw a draft or a pending offer",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/kiorly-offers/preview",
+      "openapiPath": "/api/v1/admin/kiorly-offers/preview",
+      "operationId": "OffersAdminController_previewBody",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Preview an offer body against the live catalogue: per plan and period, before and after. Writes nothing",
+      "controllerHint": "ops",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/kiorly-plans",
       "openapiPath": "/api/v1/admin/kiorly-plans",
       "operationId": "SitePlansAdminController_overview",
@@ -18738,6 +19014,213 @@
       "source": "openapi"
     },
     {
+      "method": "GET",
+      "route": "admin/status/events",
+      "openapiPath": "/api/v1/admin/status/events",
+      "operationId": "StatusAdminController_events",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/status/events",
+      "openapiPath": "/api/v1/admin/status/events",
+      "operationId": "StatusAdminController_create",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/status/events/{id}",
+      "openapiPath": "/api/v1/admin/status/events/{id}",
+      "operationId": "StatusAdminController_update",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/support/guest-tickets",
+      "openapiPath": "/api/v1/admin/support/guest-tickets",
+      "operationId": "SupportAdminController_queue",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/support/guest-tickets/{id}",
+      "openapiPath": "/api/v1/admin/support/guest-tickets/{id}",
+      "operationId": "SupportAdminController_detail",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/support/guest-tickets/{id}",
+      "openapiPath": "/api/v1/admin/support/guest-tickets/{id}",
+      "operationId": "SupportAdminController_update",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/support/policy/{market}",
+      "openapiPath": "/api/v1/admin/support/policy/{market}",
+      "operationId": "SupportAdminController_policy",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "route": "admin/support/policy/{market}",
+      "openapiPath": "/api/v1/admin/support/policy/{market}",
+      "operationId": "SupportAdminController_setPolicy",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Draft the support hours and response expectations; they stay unpublished until a different super administrator approves",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/support/policy/{market}/approve",
+      "openapiPath": "/api/v1/admin/support/policy/{market}/approve",
+      "operationId": "SupportAdminController_approve",
+      "tags": [
+        "ops"
+      ],
+      "summary": null,
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "guest support queue + support policy; OpsOnly; no PHI clinical history",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
       "method": "POST",
       "route": "admin/waitlist/scan",
       "openapiPath": "/api/v1/admin/waitlist/scan",
@@ -20575,6 +21058,37 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/availability/{market}",
       "operationId": "AvailabilityAdminController_readiness"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "InterestPreferencesController",
+      "handler": "demand",
+      "method": "GET",
+      "route": "admin/availability/{market}/demand",
+      "resource": "availability/:id/demand",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/availability/{market}/demand",
+      "operationId": "InterestPreferencesController_demand"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -23356,6 +23870,37 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/continuity/handoffs/{ref}/events",
       "operationId": "ContinuityOpsController_event"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContinuityOpsController",
+      "handler": "tracking",
+      "method": "GET",
+      "route": "admin/continuity/handoffs/tracking",
+      "resource": "continuity/handoffs/tracking",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/continuity/handoffs/tracking",
+      "operationId": "ContinuityOpsController_tracking"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -36605,6 +37150,316 @@
     },
     {
       "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/kiorly-offers",
+      "resource": "kiorly-offers",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers",
+      "operationId": "OffersAdminController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/kiorly-offers",
+      "resource": "kiorly-offers",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers",
+      "operationId": "OffersAdminController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "edit",
+      "method": "PATCH",
+      "route": "admin/kiorly-offers/{id}",
+      "resource": "kiorly-offers/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}",
+      "operationId": "OffersAdminController_edit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "approve",
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/approve",
+      "resource": "kiorly-offers/:id/approve",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "step_up",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/approve",
+      "operationId": "OffersAdminController_approve"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "preview",
+      "method": "GET",
+      "route": "admin/kiorly-offers/{id}/preview",
+      "resource": "kiorly-offers/:id/preview",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/preview",
+      "operationId": "OffersAdminController_preview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "reject",
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/reject",
+      "resource": "kiorly-offers/:id/reject",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/reject",
+      "operationId": "OffersAdminController_reject"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "rollback",
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/rollback",
+      "resource": "kiorly-offers/:id/rollback",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/rollback",
+      "operationId": "OffersAdminController_rollback"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "submit",
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/submit",
+      "resource": "kiorly-offers/:id/submit",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/submit",
+      "operationId": "OffersAdminController_submit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "withdraw",
+      "method": "POST",
+      "route": "admin/kiorly-offers/{id}/withdraw",
+      "resource": "kiorly-offers/:id/withdraw",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/{id}/withdraw",
+      "operationId": "OffersAdminController_withdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "OffersAdminController",
+      "handler": "previewBody",
+      "method": "POST",
+      "route": "admin/kiorly-offers/preview",
+      "resource": "kiorly-offers/preview",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/kiorly-offers/preview",
+      "operationId": "OffersAdminController_previewBody"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
       "domain": "subscriptions",
       "controller": "SitePlansAdminController",
       "handler": "overview",
@@ -46469,6 +47324,285 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/seo-settings/{surface}/versions/{id}/withdraw",
       "operationId": "SeoSettingsAdminController_withdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "StatusAdminController",
+      "handler": "events",
+      "method": "GET",
+      "route": "admin/status/events",
+      "resource": "status/events",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/status/events",
+      "operationId": "StatusAdminController_events"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "StatusAdminController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/status/events",
+      "resource": "status/events",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/status/events",
+      "operationId": "StatusAdminController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "StatusAdminController",
+      "handler": "update",
+      "method": "PATCH",
+      "route": "admin/status/events/{id}",
+      "resource": "status/events/:id",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/status/events/{id}",
+      "operationId": "StatusAdminController_update"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "queue",
+      "method": "GET",
+      "route": "admin/support/guest-tickets",
+      "resource": "support/guest-tickets",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/guest-tickets",
+      "operationId": "SupportAdminController_queue"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "detail",
+      "method": "GET",
+      "route": "admin/support/guest-tickets/{id}",
+      "resource": "support/guest-tickets/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/guest-tickets/{id}",
+      "operationId": "SupportAdminController_detail"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "update",
+      "method": "PATCH",
+      "route": "admin/support/guest-tickets/{id}",
+      "resource": "support/guest-tickets/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/guest-tickets/{id}",
+      "operationId": "SupportAdminController_update"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "policy",
+      "method": "GET",
+      "route": "admin/support/policy/{market}",
+      "resource": "support/policy/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/policy/{market}",
+      "operationId": "SupportAdminController_policy"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "setPolicy",
+      "method": "PUT",
+      "route": "admin/support/policy/{market}",
+      "resource": "support/policy/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/policy/{market}",
+      "operationId": "SupportAdminController_setPolicy"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "SupportAdminController",
+      "handler": "approve",
+      "method": "POST",
+      "route": "admin/support/policy/{market}/approve",
+      "resource": "support/policy/:id/approve",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "step_up",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/support/policy/{market}/approve",
+      "operationId": "SupportAdminController_approve"
     },
     {
       "repository": "mshall/kiorly-marketplace",

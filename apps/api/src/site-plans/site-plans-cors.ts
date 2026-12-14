@@ -3,10 +3,16 @@
  * otherwise `LEADS_PUBLIC_ORIGINS` (the same site origin, generated from the URL registry), plus the platform's own allow-list. Route-scoped on purpose: the site origin is NOT
  * added to the API-wide CORS list. GET only, no credentials, a disallowed origin simply gets no CORS headers.
  */
-import { leadsPublicOrigins } from '../leads/leads-public';
+// Do not import leads-public / leads-cors here: that creates a circular load
+// (site-plans ↔ leads) that leaves SitePlansService undefined at Nest DI time.
+// Mirror LEADS_PUBLIC_ORIGINS + platform allow-list the same way leads-cors does.
+import { allowedCorsOrigins } from '../common/security';
 
 type Env = Record<string, string | undefined>;
-export const plansPublicOrigins = (env: Env = process.env): string[] => [...new Set([...leadsPublicOrigins(env), ...(env.PLANS_PUBLIC_ORIGINS ?? '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)])];
+const splitOrigins = (raw: string | undefined): string[] =>
+  (raw ?? '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+export const plansPublicOrigins = (env: Env = process.env): string[] =>
+  [...new Set([...splitOrigins(env.LEADS_PUBLIC_ORIGINS), ...allowedCorsOrigins(env), ...splitOrigins(env.PLANS_PUBLIC_ORIGINS)])];
 
 interface Req { method?: string; headers: Record<string, string | string[] | undefined> }
 interface Res { setHeader(k: string, v: string): void; status(n: number): Res; end(): void }

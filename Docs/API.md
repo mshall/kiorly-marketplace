@@ -906,7 +906,7 @@
 | GET | `/api/v1/admin/internal/staff` | Internal staff directory of one brand (HR, super admin) |
 | POST | `/api/v1/admin/internal/staff` | Onboard an internal user with least-privilege roles of the brand (HR never grants super admin; only a super admin grants an HR role; fresh MFA step-up) |
 | GET | `/api/v1/admin/internal/control-center/migration-preview` | Control Center SEC-04: dry-run inventory + structured assignment bindings for legacy roles (no writes; Passport MAPR apply remains separate; does not flip LEGACY_BROAD) |
-| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | CLOSE-001/002: project structured CC seats under a Passport-**executed** MAPR (`approvalId` reference only; record fetched server-to-server; server-derived env; structured digest; single consumption; elevation kill-switch; does not flip LEGACY_BROAD; IdP tables untouched) |
+| POST | `/api/v1/admin/internal/control-center/seat-assignments/apply` | CLOSE-001: project structured CC seats under a Passport-executed MAPR (approvalId reference only; record fetched from Passport server-to-server; server-derived env; dryRun:true returns structuredAssignmentsDigest; single consumption; does not flip LEGACY_BROAD; IdP tables untouched) |
 | GET | `/api/v1/admin/internal/control-center/seat-assignments` | FINAL-013: list ACTIVE marketplace durable seat assignments for one passportSub (audited) |
 | GET | `/api/v1/admin/internal/control-center/approvals-inbox` | Control Center: unified pending-approvals inbox — queue counts + actionable rows bound to domain decide APIs (no second SoR; audited) |
 | POST | `/api/v1/admin/internal/staff/{id}/offboard` | Offboard an internal user (reason required, fresh MFA step-up) |
@@ -947,12 +947,16 @@
 | PATCH | `/api/v1/admin/internal/control-center/customer-success/tasks/{id}` | Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}` | Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — multi-provider summary, capabilities, lifecycle projection, stubs (no secrets) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: multi-provider config summary (Passport contract projection; Cognito default) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/capabilities` | IDP-05: honest Cognito vs Keycloak capability highlights (no pretended parity) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle projection (DRAFT→…→ACTIVE / ROLLBACK_*) |
-| GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events (scaffolding + AuditLog best-effort) |
-| POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (fresh MFA step-up; maker-checker; rejects invalid jumps and boolean toggle activation; admin-writes kill switch) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: operating mode + multi-provider summary (Passport SoR) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/capabilities` | IDP-05: capability highlights + Passport steward capabilities |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/lifecycle` | IDP-07: provider configuration lifecycle from Passport configs |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/configs` | IDP-05: Passport provider config revisions (secret refs only) |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/health` | IDP-05: Passport IdP control-plane health |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/modes` | IDP-04: Passport operating mode for this deployment scope |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/approvals` | IDP-05: recent Passport IdP change approvals |
+| GET | `/api/v1/admin/internal/control-center/identity-providers/audit` | IDP-05: recent identity-providers audit events from Passport |
+| POST | `/api/v1/admin/internal/control-center/identity-providers/lifecycle/transition` | IDP-07: governed lifecycle transition (Passport SoR; fresh MFA step-up; maker-checker; admin-writes kill switch) |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/overview` | OPS-03: renewal calendar + upcoming renewals / expiring trials from CS-recorded dates; product billing renewalAt/grace/payment failures/churn remain UNAVAILABLE (null + reasonCode); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}` | OPS-03: org lifecycle snapshot — CS dates (CS_RECORDED) vs FIN-01 billing projection (UNAVAILABLE until partner APIs); CS lifecycle notes; executive metric hooks |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/orgs/{orgRef}/notes` | OPS-03: CS-recorded lifecycle notes for an org (reasons, retention offers, expansion notes) |

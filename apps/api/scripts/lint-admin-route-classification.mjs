@@ -42,6 +42,7 @@ const SHARED_PREFIXES = [
   ['admin/internal/me', 'shell bootstrap for every Control Center seat'],
   ['admin/internal/dashboards', 'shell dashboard catalogue; filtered by role allow-lists'],
   ['admin/internal/control-center/support-tickets', 'support tickets: SHARED shell; productScope+market ABAC on each row'],
+  ['admin/support', 'guest support queue + support policy; OpsOnly; no PHI clinical history'],
   ['admin/internal/support/lookup', 'masked support lookup; product family via roles/allow-list; no PHI'],
   ['admin/commissions/policy', 'finance governance read (COM-3 policy); writes break-glass maker-checker + FinanceScopeGuard'],
   ['admin/commissions/rates', 'finance governance read (COM-2 rates); writes break-glass maker-checker + FinanceScopeGuard'],

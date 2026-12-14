@@ -13,12 +13,6 @@ variable "git_sha" {
   default     = "unset"
 }
 
-variable "enabled" {
-  description = "false = placeholder stack (product ships later); nothing is created."
-  type        = bool
-  default     = true
-}
-
 variable "domain" {
   description = "Custom domain (empty = CloudFront default domain)."
   type        = string

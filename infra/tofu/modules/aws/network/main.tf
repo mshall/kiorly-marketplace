@@ -95,11 +95,12 @@ resource "aws_security_group" "connector" {
   tags        = merge(var.tags, { Name = "${var.name}-apprunner-connector" })
 }
 
+# trivy:ignore:AVD-AWS-0104 -- App Runner VPC connector must reach RDS, VPC endpoints, and third-party APIs
 resource "aws_vpc_security_group_egress_rule" "connector_all" {
   security_group_id = aws_security_group.connector.id
   ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
-  description       = "Connector egress (RDS, endpoints, third-party APIs)" # trivy:ignore:AVD-AWS-0104
+  cidr_ipv4         = "0.0.0.0/0" # trivy:ignore:AVD-AWS-0104
+  description       = "Connector egress (RDS, endpoints, third-party APIs)"
 }
 
 resource "aws_security_group" "lambda" {

@@ -21,6 +21,7 @@ variable "promotion_busy_threshold" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags merged onto every growth alarm resource."
+  type        = map(string)
+  default     = {}
 }

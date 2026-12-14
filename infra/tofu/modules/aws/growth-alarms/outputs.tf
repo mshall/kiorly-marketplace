@@ -4,5 +4,6 @@ output "alarm_names" {
 }
 
 output "namespace" {
-  value = local.namespace
+  description = "CloudWatch metrics namespace used by growth alarms."
+  value       = local.namespace
 }

@@ -135,7 +135,9 @@ variable "waf_enabled" {
 variable "waf_rules" {
   description = "Decoded platform/waf-rules.json."
   type        = any
-  default     = null
+  # Empty object (not null) so tflint can evaluate modules/product-stack → aws/waf without
+  # "Attempt to get attribute from null value" on var.waf_rules.rules (CI infra-plan).
+  default = { rules = [] }
 }
 
 variable "waf_geo_count_countries" {

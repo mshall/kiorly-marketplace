@@ -14,6 +14,8 @@ describe('Rx verification token security (eRx P0-4)', () => {
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
     await c.prisma.kiorlyPatientLink.create({ data: { sub: 'sub_amira', clinicId: 'cl_1', kiorlyPatientId: 'pat_1', evidence: 'PHONE' } });
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
+    // harness sets KX_ENV=test (non-local); keep issue/verify on local except the fail-closed staging case
+    process.env.KX_ENV = 'local';
   });
   afterEach(() => { for (const k of ENV) delete process.env[k]; });
   const send = (enc = 'enc_1', extra: Record<string, unknown> = {}) => c.webhook('PRESCRIPTION_SHARED', { patientId: 'pat_1', scope: 'PRESCRIPTIONS', encounterId: enc, clinicId: 'cl_1', signedAt: '2026-11-18T10:00:00.000Z', ...extra }, { aggregateType: 'Encounter', aggregateId: enc });
