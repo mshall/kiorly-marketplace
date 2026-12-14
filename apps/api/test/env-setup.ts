@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'test';
+import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { testDatabaseUrl } from './db-url';
 // Full --runInBand suite: TRUNCATE + flag seed in harness.reset() can exceed the 30s default late in the run.
 jest.setTimeout(120_000);
@@ -15,3 +16,15 @@ process.env.STORAGE_LOCAL_DIR = `.data/test-vault-${process.pid}`;
 
 // MSG-REAL / launch guide 13.4: tests may exercise real adapters against fake vendors; production ignores this flag (common/providers/mode-guard.ts). Gate tests unset it.
 process.env.INTEGRATION_MODES_EXEMPT = 'true';
+
+// Harness sets KX_ENV=test (WS1): cfg().devOnly blanks partner secrets when not local, so FakePartner suites
+// that rely on envConn (no registration) get PARTNER_NOT_CONFIGURED / "This partner is not connected".
+// Pin the published contract defaults explicitly for the integration harness (never for real envs).
+process.env.KIORLY_PHARMACY_CLIENT_KEY ??= PARTNER_DEV_DEFAULTS.pharmacy.clientKey;
+process.env.KIORLY_PHARMACY_CLIENT_SECRET ??= PARTNER_DEV_DEFAULTS.pharmacy.clientSecret;
+process.env.KIORLY_PHARMACY_WEBHOOK_SECRET ??= PARTNER_DEV_DEFAULTS.pharmacy.webhookSecret;
+process.env.KIORLY_LAB_CLIENT_KEY ??= PARTNER_DEV_DEFAULTS.lab.clientKey;
+process.env.KIORLY_LAB_CLIENT_SECRET ??= PARTNER_DEV_DEFAULTS.lab.clientSecret;
+process.env.KIORLY_LAB_WEBHOOK_SECRET ??= PARTNER_DEV_DEFAULTS.lab.webhookSecret;
+process.env.KIORLY_LAB_NURSE_CLIENT_KEY ??= PARTNER_DEV_DEFAULTS.labNurse.clientKey;
+process.env.KIORLY_LAB_NURSE_CLIENT_SECRET ??= PARTNER_DEV_DEFAULTS.labNurse.clientSecret;
