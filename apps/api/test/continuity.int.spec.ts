@@ -1,4 +1,4 @@
-import { signKiorlyRequest } from '@kiorex/contracts';
+import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '../src/common/crypto';
 import { HandoffService } from '../src/continuity/handoff.service';
 import { RecallService } from '../src/continuity/recall.service';
