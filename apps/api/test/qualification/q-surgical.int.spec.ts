@@ -88,11 +88,41 @@ describe('qualification: surgical V2 gaps', () => {
     await direct(pat, 'fac_a_branch').expect(400);
   });
 
-  it('[S-010] an expired professional licence is rejected at eligibility, discovery and booking', async () => {
+  it('[S-010] an expired professional licence is rejected at eligibility, discovery and booking; historical cases stay intact', async () => {
+    // Confirm a case while the licence is still valid — this is the historical transaction Scenario K must preserve.
+    const caseId = (await direct(pat, 'fac_a').expect(201)).body.caseId as string;
+    const before = await c.prisma.surgicalCase.findUniqueOrThrow({ where: { id: caseId } });
+    expect(before).toMatchObject({ id: caseId, procedureId: 'proc_knee', market: 'EG' });
+    const bookingBefore = await c.prisma.surgicalBookingRequest.findUnique({ where: { caseId } });
+    expect(bookingBefore).toMatchObject({ caseId, facilityId: 'fac_a', practitionerId: surgeonId, procedureId: 'proc_knee' });
+
     await c.prisma.registryPractitioner.update({ where: { id: surgeonId }, data: { licenceValidTo: new Date(Date.now() - 1000) } });
     expect((await eligibility('fac_a')).reasons).toContain('PRACTITIONER_LICENCE_EXPIRED');
     await direct(pat, 'fac_a').expect(400);
     expect(JSON.stringify((await get(pat, `${D}/procedures/proc_knee?market=EG`).expect(200)).body.combinations)).not.toContain(surgeonId);
+
+    // Expiry processing must not rewrite or delete the pre-expiry case / booking rows.
+    const after = await c.prisma.surgicalCase.findUniqueOrThrow({ where: { id: caseId } });
+    expect(after).toMatchObject({
+      id: before.id,
+      procedureId: before.procedureId,
+      market: before.market,
+      journeyStatus: before.journeyStatus,
+      patientSub: before.patientSub,
+      facilityRef: before.facilityRef,
+      clinicianRef: before.clinicianRef,
+      createdAt: before.createdAt,
+    });
+    const bookingAfter = await c.prisma.surgicalBookingRequest.findUniqueOrThrow({ where: { caseId } });
+    expect(bookingAfter).toMatchObject({
+      id: bookingBefore!.id,
+      caseId,
+      status: bookingBefore!.status,
+      facilityId: bookingBefore!.facilityId,
+      practitionerId: bookingBefore!.practitionerId,
+      procedureId: bookingBefore!.procedureId,
+    });
+    expect(await c.prisma.surgicalCase.count({ where: { id: caseId } })).toBe(1);
   });
 
   it('[S-011][S-013] an expired affiliation and a facility without the capability are rejected', async () => {

@@ -1,8 +1,10 @@
 /**
  * Console roles and what each may open (ADR-062). One table for the navigation, the route gate and the role dashboards. It mirrors what the API enforces; the API
  * stays the authority (a refused route answers 403 FORBIDDEN_ROLE, the console then shows the "no access" page), the table only keeps the UI from offering what a role cannot open.
- * `test/ops-role-matrix.int.spec.ts` in the API proves the Kiorly rows against the real route table.
+ * `test/ops-role-matrix.int.spec.ts` in the API proves the Kiorly rows against the real route table. Money pages also need their finance scope (financeScopes.ts).
  */
+import { financeAllowsPath } from "./financeScopes";
+
 /** Mirrors apps/api/src/auth/internal-roles.ts (test/internal-roles.int.spec.ts fails on drift). */
 export const CONSOLE_ROLES = [
   "platform_owner", "super_admin", "marketplace_super_admin", "business_super_admin",
@@ -13,9 +15,24 @@ export const CONSOLE_ROLES = [
 ] as const;
 export type ConsoleRole = (typeof CONSOLE_ROLES)[number];
 export const KIORLY_ONLY_ROLES: readonly string[] = CONSOLE_ROLES.filter((r) => r.startsWith("kiorly_") || r === "business_super_admin");
+/** Wire Brand keys (NX-CC-BRAND-KIORX-ALIAS): `kiorex` = Marketplace host family, `kiorly` = Business. Prefer brandProductLabel for UI. */
 export const ROLE_BRAND: Record<string, "kiorex" | "kiorly"> = Object.fromEntries(
   CONSOLE_ROLES.map((r) => [r, r.startsWith("kiorly_") || r === "business_super_admin" ? "kiorly" : "kiorex"]),
 );
+
+/** Operator-facing product label for a wire Brand key (Control Center §37). */
+export function brandProductLabel(brand: "kiorex" | "kiorly"): "Marketplace" | "Business" {
+  return brand === "kiorly" ? "Business" : "Marketplace";
+}
+
+/** Accept `marketplace`|`business` query aliases alongside legacy wire keys. */
+export function normalizeBrandKey(input: string | null | undefined): "kiorex" | "kiorly" | undefined {
+  if (!input) return undefined;
+  const s = input.trim().toLowerCase();
+  if (s === "kiorex" || s === "marketplace") return "kiorex";
+  if (s === "kiorly" || s === "business") return "kiorly";
+  return undefined;
+}
 const ALL_DASH = ["operations", "marketing", "sales", "finance", "legal", "hr", "support", "access-review"];
 export const DASHBOARDS_BY_ROLE: Record<string, readonly string[]> = {
   platform_owner: ALL_DASH, super_admin: ALL_DASH, marketplace_super_admin: ALL_DASH, business_super_admin: ALL_DASH,
@@ -58,10 +75,22 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/search", [...SUPERS, "support", "kiorly_support"]],
   ["/control-center/permissions", ALL],
   ["/control-center/support", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
+  // Marketplace patient-account admin only — Business kiorly_support excluded (needs_product_api)
+  ["/control-center/patient-accounts", [...SUPERS.filter((r) => r !== "business_super_admin"), "support", "ops_admin"]],
+  // OPS-01 Customer Success Center (Business) — mirrors CS_READ_ROLES
+  ["/control-center/customer-success", [...SUPERS.filter((r) => r !== "marketplace_super_admin"), "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/jit", SUPERS],
   ["/control-center/content", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
+  ["/control-center/health", [...SUPERS, "ops_admin"]],
+  ["/control-center/compliance", [...SUPERS, "ops_admin", "legal", "hr", "kiorly_legal", "kiorly_hr"]],
   ["/control-center/commercial", [...SUPERS, "finance", "ops_admin"]],
+  ["/control-center/renewals", [...SUPERS, "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
+  ["/control-center/customer-success/adoption", [...SUPERS, "business_super_admin", "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
+  ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],
+  ["/control-center/reporting", ALL],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],
+  // IDP-05: platform break-glass + identity_provider_steward only — product supers intentionally excluded
+  ["/control-center/identity-providers", ["platform_owner", "super_admin", "identity_provider_steward"]],
   // internal back office (internal-roles.ts): HR directory and access review per brand, masked support lookup, SEO settings (owned by the SEO settings work)
   ["/staff", [...SUPERS, "hr", "kiorly_hr"]], ["/access-review", [...SUPERS, "hr", "kiorly_hr"]], ["/support-lookup", [...SUPERS, "support", "kiorly_support"]],
   ["/seo", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
@@ -98,4 +127,5 @@ export const rolesAllowedFor = (pathname: string): readonly string[] => {
   for (const [prefix, roles] of RULES) if ((pathname === prefix || pathname.startsWith(`${prefix}/`)) && prefix.length > bestLen) { best = roles; bestLen = prefix.length; }
   return best;
 };
-export const canOpen = (roles: readonly string[], pathname: string): boolean => rolesAllowedFor(pathname).some((r) => roles.includes(r));
+export const canOpen = (roles: readonly string[], pathname: string): boolean =>
+  rolesAllowedFor(pathname).some((r) => roles.includes(r)) && financeAllowsPath(roles, pathname);

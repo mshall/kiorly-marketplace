@@ -120,23 +120,25 @@ describe('internal back-office role matrix', () => {
   }, 120_000);
 
   it('HR: onboard with least-privilege roles of its brand; never super admin, an HR role only from a super admin; offboard needs a fresh MFA step-up', async () => {
-    const hr = await tok(['hr'], {}, 'hr_1');
+    const mfa = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
+    const hr = await tok(['hr'], mfa, 'hr_1'); // FINAL-015: staff onboard is @StepUp
     const ok = await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'Demo Marketer', workEmail: 'marketer@example.test', roles: ['marketing'] });
     expect(ok.status).toBe(201);
     expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'X', workEmail: 'x@example.test', roles: ['super_admin'] })).body.code).toBe('ROLE_INVALID');
     expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'Y', workEmail: 'y@example.test', roles: ['hr'] })).body.code).toBe('FORBIDDEN_GRANT');
     expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorly', displayName: 'Z', workEmail: 'z@example.test', roles: ['kiorly_sales'] })).body.code).toBe('FORBIDDEN_BRAND'); // kiorex HR stays in its brand
-    const stale = await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(hr).send({ reason: 'left' });
+    const noMfa = await tok(['hr'], {}, 'hr_1');
+    const stale = await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(noMfa).send({ reason: 'left' });
     expect([stale.status, stale.body.code]).toEqual([401, 'STEP_UP_REQUIRED']);
     const old = await tok(['hr'], { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - 900 }, 'hr_1');
     expect((await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(old).send({ reason: 'left' })).body.code).toBe('STEP_UP_REQUIRED');
-    const fresh = await tok(['hr'], { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) }, 'hr_1');
+    const fresh = await tok(['hr'], mfa, 'hr_1');
     const off = await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(fresh).send({ reason: 'left' });
     expect([off.status, off.body.status]).toEqual([200, 'OFFBOARDED']);
     const att = await c.http().post('/api/v1/admin/internal/access-reviews').set(fresh).send({ brand: 'kiorex', decision: 'CONFIRMED' });
     expect(att.status).toBe(201);
     expect(await c.prisma.auditLog.count({ where: { actor: 'hr_1', action: { in: ['internal.staff_onboarded', 'internal.staff_offboarded', 'internal.access_review_attested'] } } })).toBe(3);
-    const sup = await tok(['super_admin']);
+    const sup = await tok(['super_admin']); // harness mints MFA for super_admin
     expect((await c.http().post('/api/v1/admin/internal/staff').set(sup).send({ brand: 'kiorly', displayName: 'Kiorly HR', workEmail: 'khr@example.test', roles: ['kiorly_hr'] })).status).toBe(201);
   });
 

@@ -67,6 +67,12 @@ export class RxRelayService implements OnModuleInit, OnModuleDestroy {
     return { chosen: bindings.filter((b) => b.status !== 'WITHDRAWN').map((b) => b.registrationId), issuedTo: issued.map((b) => b.registrationId!).filter((r) => !withdrawn.has(r)), orders: orders.map((o) => o.registrationId!).filter((r) => !withdrawn.has(r)) };
   }
 
+  /** True when this pharmacy registration may act on the prescription: chosen by the patient, acknowledged its hand-off, or owns an order built from it. A withdrawn pharmacy is never bound. */
+  async isBound(clinicId: string, encounterId: string, registrationId: string): Promise<boolean> {
+    const b = await this.bindingSet(clinicId, encounterId);
+    return [...b.chosen, ...b.issuedTo, ...b.orders].includes(registrationId);
+  }
+
   private async resolveTargets(ev: Pick<ParsedRxEvent, 'type' | 'clinicId' | 'encounterId'>): Promise<string[]> {
     const ids = targetsFor(ev.type, await this.bindingSet(ev.clinicId, ev.encounterId));
     if (!ids.length) return [];

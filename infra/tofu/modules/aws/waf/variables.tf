@@ -14,6 +14,8 @@ variable "waf_rules" {
       rateLimit = optional(object({ requests = number, windowSeconds = number }))
     }))
   })
+  # An empty rule list keeps the module evaluable on its own (tflint checks each module with no caller); callers always pass the decoded file.
+  default = { rules = [] }
 }
 
 variable "rate_limit" {

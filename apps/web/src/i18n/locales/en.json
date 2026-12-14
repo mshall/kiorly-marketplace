@@ -1753,5 +1753,6 @@
     "insurer": "Insurer",
     "memberNumber": "Member number",
     "add": "Add membership"
-  }
+  },
+  "providerShare": { "caption": "Scan to see open times and book" }
 }

@@ -16,5 +16,10 @@ export { labSettlementLines, type LabSettlementLine } from './lab-settlement-lin
 // Partner credential scheme shared with the Health Passport partner route (one set of per-organisation Clinic secrets, one mode switch).
 export { clinicAuthMode, clinicOrgSecret } from './commission-partner-signing';
 export { MarketplaceCommissionService } from './marketplace-commission.service';
-export { calculateMarketplaceCommission, EG_MARKETPLACE_DRAFTS, EGP as MX_EGP } from './marketplace-commission';
+export {
+  calculateMarketplaceCommission,
+  mxAmountMinor,
+  EG_MARKETPLACE_DRAFTS,
+  EGP as MX_EGP,
+} from './marketplace-commission';
 export { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from './marketplace-commission-seed';

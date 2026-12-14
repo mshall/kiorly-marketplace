@@ -3,3 +3,5 @@ export { plansPublicCors, siteFlagsCors } from './site-plans-cors';
 export { SitePlansService } from './site-plans.service';
 export { parseCommercialShape, resolveCommercial, modulesAgree } from './commercial-selection';
 export type { CommercialSelection } from './commercial-selection';
+export { ProductPlansClient } from './product-plans.client';
+export type { ProductKind, ProductPlansOverview, ProductPriceRow } from './product-plans.client';

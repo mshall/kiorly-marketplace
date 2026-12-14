@@ -523,11 +523,31 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
 
   // ───────────────────────── reads ─────────────────────────
 
-  async list(q: { status?: string; kind?: string } = {}) {
-    const rows = await this.prisma.partnerConnection.findMany({ where: { ...(q.status ? { status: q.status } : {}), ...(q.kind ? { kind: q.kind } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 });
+  /**
+   * Ops org / partner registry queue. `markets` is the caller's allowedMarkets (server-derived).
+   * Empty markets ⇒ no rows (fail closed). Client `market` query may only narrow via the controller.
+   */
+  async list(q: { status?: string; kind?: string; markets?: string[] } = {}) {
+    const markets = q.markets;
+    if (markets && !markets.length) return [];
+    const rows = await this.prisma.partnerConnection.findMany({
+      where: {
+        ...(q.status ? { status: q.status } : {}),
+        ...(q.kind ? { kind: q.kind } : {}),
+        ...(markets ? { market: { in: markets } } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
     return rows.map((r) => { const v = this.view(r); return { id: v.id, kind: v.kind, name: v.name, nameAr: v.nameAr, market: v.market, status: v.status, progress: v.progress, humanActions: v.humanActions, createdAt: v.createdAt, updatedAt: v.updatedAt }; });
   }
-  async get(id: string) { return this.view(await this.row(id)); }
+  async get(id: string, markets?: string[]) {
+    const r = await this.row(id);
+    if (markets) {
+      if (!markets.length || !markets.includes(r.market.toUpperCase())) throw notFound('PARTNER_CONNECTION_NOT_FOUND', 'Connection request not found');
+    }
+    return this.view(r);
+  }
   async auditTrail(id: string) { await this.row(id); return (await this.prisma.auditLog.findMany({ where: { resource: 'PartnerConnection', resourceId: id }, orderBy: { createdAt: 'asc' }, take: 200 })).map((a) => ({ id: a.id, actor: a.actor, action: a.action.replace('partner_onboarding.', ''), createdAt: a.createdAt, metadata: a.metadata })); }
 
   // ───────────────────────── outbound: notifications (mock layer) and clinic push ─────────────────────────

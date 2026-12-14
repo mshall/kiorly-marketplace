@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { MemoryRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -14,6 +14,15 @@ import i18n from "@/i18n";
 import { canOpen, dashboardRole, heldRoles, isKiorlyOnly, isMixed, rolesAllowedFor } from "@/lib/roleAccess";
 
 const ctx = (roles: string[]): AuthCtx => ({ status: "signedIn", user: { sub: "u1", name: "Tester", token: "t", roles }, login: async () => {}, logout: async () => {}, completeLogin: async () => "/" });
+/** Control Center filters the nav by workspace: the whole menu a person may open is the union over the workspaces they can enter. */
+function navUnion(): string[] {
+  const seen = new Set<string>();
+  for (const w of ["global", "marketplace", "business"]) {
+    const tab = screen.queryByTestId(`workspace-${w}`); if (tab) fireEvent.click(tab);
+    screen.getByTestId("sidebar-nav").querySelectorAll("a").forEach((a) => seen.add(a.getAttribute("href") ?? ""));
+  }
+  return [...seen];
+}
 function mount(roles: string[], route = "/home", lang: "en" | "ar" = "en") {
   server.use(http.get("*/api/v1/admin/partner-leads/unread", () => HttpResponse.json({ count: 0 })), http.get("*/api/v1/admin/leads/summary", () => HttpResponse.json({ byStatus: {}, newLastSevenDays: 0, unassignedOpen: 0, testLeads: 0 })));
   void i18n.changeLanguage(lang); configureApi({ getToken: async () => "t" });
@@ -84,7 +93,7 @@ describe("role dashboards", () => {
     expect(screen.getByTestId("role-home")).toHaveAttribute("data-role", "ops_admin");
     expect(screen.getByTestId("dash-outbox-dead")).toHaveTextContent("4");
     expect(screen.getByTestId("dashboard-ops_admin")).toBeInTheDocument();
-    const nav = screen.getByTestId("sidebar-nav"); const hrefs = [...nav.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    const hrefs = navUnion();
     expect(hrefs).toContain("/home"); expect(hrefs).toContain("/orders"); expect(hrefs).toContain("/commissions");
   });
 
@@ -94,7 +103,7 @@ describe("role dashboards", () => {
     mount(["finance"]);
     await waitFor(() => expect(screen.getByTestId("dash-findings")).toHaveTextContent("3"));
     expect(screen.getByTestId("dash-aging")).toHaveTextContent("2"); expect(screen.getByTestId("dash-matching")).toHaveTextContent("1"); expect(screen.getByTestId("dash-runs")).toHaveTextContent("2026-11");
-    const hrefs = [...screen.getByTestId("sidebar-nav").querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    const hrefs = navUnion();
     expect(hrefs).toContain("/commissions"); expect(hrefs).not.toContain("/orders"); expect(hrefs).not.toContain("/flags");
   });
 

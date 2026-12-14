@@ -47,6 +47,7 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   g('admin/leads'), g('admin/leads/summary'), g('admin/leads/owners'), g('admin/leads/settings'), g('admin/leads/routing', 'ops', 'round-robin and reminder settings: read only (saving stays super_admin)'), g('admin/leads/:id'),
   { m: 'PATCH', path: 'admin/leads/:id', level: 'ops', note: 'status, owner, tags (isTest stays super_admin inside the service)' }, p('admin/leads/:id/notes'),
   g('admin/leads/export.csv', 'admin', 'decrypted contact details of many requests'),
+  g('admin/leads/exports/download', 'admin', 'signed re-download of a prior leads export (TTL hours; audited)'),
   // DRAFT onboarding requests created by won join requests (reference only, no contact data, no patient identifier). Approve and reject stay super_admin (not listed).
   g('admin/lead-onboarding'), g('admin/lead-onboarding/:id'), { m: 'PATCH', path: 'admin/lead-onboarding/:id', level: 'ops' }, p('admin/lead-onboarding/by-lead/:leadId'),
   p('admin/lead-onboarding/:id/enrolment', 'admin', 'issue a new one-time enrolment code for an approved connected draft (same level as creating an enrolment code)'), p('admin/lead-onboarding/:id/submit'), p('admin/lead-onboarding/:id/cancel'), p('admin/lead-onboarding/:id/reopen'),
@@ -77,6 +78,22 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   g('admin/reference-catalogues/:kind/items'), g('admin/reference-catalogues/:kind/facets'), g('admin/reference-catalogues/:kind/items/:itemKey'), g('admin/reference-catalogues/:kind/imports'), g('admin/reference-catalogues/:kind/export.csv', 'admin'),
   { m: 'PUT', path: 'admin/reference-catalogues/imports/:id/file', level: 'admin', note: 'maker: upload the file of an import' }, p('admin/reference-catalogues/imports/:id/rediff', 'admin'), p('admin/reference-catalogues/imports/:id/submit', 'admin'), p('admin/reference-catalogues/imports/:id/cancel', 'admin'),
   p('admin/reference-catalogues/:kind/imports', 'admin'), p('admin/reference-catalogues/:kind/restore', 'admin'),
+  // Customer Success Center (business workspace): organisation references and CS-owned state only, no patient identifiers. Ownership / CS dates and CSV export are admin.
+  g('admin/internal/control-center/customer-success/overview'), g('admin/internal/control-center/customer-success/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/adoption'),
+  g('admin/internal/control-center/customer-success/tasks'), p('admin/internal/control-center/customer-success/tasks'),
+  { m: 'PATCH', path: 'admin/internal/control-center/customer-success/tasks/:id', level: 'ops' }, g('admin/internal/control-center/customer-success/reports/:kind'),
+  { m: 'PUT', path: 'admin/internal/control-center/customer-success/orgs/:orgRef/account', level: 'admin', note: 'CS owner and CS-recorded renewal / trial dates' },
+  g('admin/internal/control-center/customer-success/reports/:kind/export.csv', 'admin'),
+  // OPS-03 Renewal & Retention (CS_RECORDED notes vs billing UNAVAILABLE; flag OFF by default)
+  g('admin/internal/control-center/customer-success/renewals/overview'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef'),
+  g('admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes'),
+  { m: 'POST', path: 'admin/internal/control-center/customer-success/renewals/orgs/:orgRef/notes', level: 'admin', note: 'CS-recorded lifecycle notes' },
+  { m: 'PATCH', path: 'admin/internal/control-center/customer-success/renewals/notes/:id', level: 'admin' },
+  { m: 'POST', path: 'admin/internal/control-center/customer-success/renewals/orgs/:orgRef/follow-ups', level: 'ops', note: 'authorized CS follow-up task' },
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind'),
+  g('admin/internal/control-center/customer-success/renewals/reports/:kind/export.csv', 'admin'),
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

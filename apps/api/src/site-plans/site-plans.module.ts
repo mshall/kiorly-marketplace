@@ -6,5 +6,9 @@ import { SitePlansService } from './site-plans.service';
 import { PlanPriceProposalService } from './plan-price-proposals.service';
 import { ProductPlansClient } from './product-plans.client';
 
-@Module({ controllers: [SitePlansPublicController, SitePlansAdminController, OffersAdminController], providers: [SitePlansService, PlanPriceProposalService, ProductPlansClient, OffersService], exports: [SitePlansService] })
+@Module({
+  controllers: [SitePlansPublicController, SitePlansAdminController, OffersAdminController],
+  providers: [SitePlansService, PlanPriceProposalService, ProductPlansClient, OffersService],
+  exports: [ProductPlansClient, SitePlansService, PlanPriceProposalService],
+})
 export class SitePlansModule {}

@@ -12,6 +12,7 @@ import en from "./content.en.json";
 import ar from "./content.ar.json";
 import { INFO_PAGES, infoPage, type InfoPageDef } from "./pages";
 import { EXTRAS } from "./extras";
+import { useCmsInfoPage } from "./useCmsInfoPage";
 
 interface Copy { title: string; lead: string; points: { t: string; b: string }[]; steps: string[]; note: string }
 
@@ -65,7 +66,10 @@ function Actions({ def }: { def: InfoPageDef }) {
 export default function InfoPage({ slug }: { slug: string }) {
   const def = infoPage(slug);
   const { common, page } = useInfoCopy();
+  const cms = useCmsInfoPage(slug);
   const copy = page(slug);
+  const title = cms?.title ?? copy.title;
+  const lead = cms?.seoDescription ?? copy.lead;
   const on = useLiveFlags();
   const state = def.soon ? "soon" : def.flag ? (on(def.flag) ? "open" : "soon") : null;
   const Icon = def.icon;
@@ -74,9 +78,9 @@ export default function InfoPage({ slug }: { slug: string }) {
   useEffect(() => {
     const tag = document.querySelector('meta[name="description"]');
     const before = tag?.getAttribute("content");
-    tag?.setAttribute("content", copy.lead);
+    tag?.setAttribute("content", lead);
     return () => { if (before != null) tag?.setAttribute("content", before); };
-  }, [copy.lead]);
+  }, [lead]);
 
   return (
     <article className="kx-lp mx-auto max-w-5xl space-y-14" data-testid={`info-${slug}`}>
@@ -85,10 +89,24 @@ export default function InfoPage({ slug }: { slug: string }) {
           <span className="kx-lp-icon-well kx-lp-icon-well-lg" aria-hidden="true"><Icon className="h-6 w-6" /></span>
           {state && <span className={cn(state === "open" ? "rounded-full border border-success/35 bg-success-soft px-3 py-1 text-xs font-semibold" : "kxm-demo-tag")} data-testid="info-state">{common[state]}</span>}
         </div>
-        <h1 className="kx-lp-display text-balance text-3xl sm:text-5xl">{copy.title}</h1>
-        <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">{copy.lead}</p>
+        <h1 className="kx-lp-display text-balance text-3xl sm:text-5xl">{title}</h1>
+        <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">{lead}</p>
+        {cms?.effectiveDate && (
+          <p className="text-sm text-muted-foreground" data-testid="info-cms-effective">
+            {cms.effectiveDate}
+          </p>
+        )}
         <Actions def={def} />
       </header>
+
+      {cms?.bodyHtml && (
+        <section
+          className="prose prose-neutral dark:prose-invert max-w-3xl"
+          data-testid="info-cms-body"
+          // CMS bodyHtml is sanitized server-side before staging (ENT-02).
+          dangerouslySetInnerHTML={{ __html: cms.bodyHtml }}
+        />
+      )}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {copy.points.map((p) => (

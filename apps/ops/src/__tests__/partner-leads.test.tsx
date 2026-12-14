@@ -53,7 +53,8 @@ const settings = (o: Record<string, unknown> = {}) => ({ enabled: true, channels
 describe("lead alerts", () => {
   it("shows an unread badge on the Partner leads nav entry and hides it at zero", async () => {
     server.use(http.get(`${B}/unread`, () => HttpResponse.json({ count: 3 })));
-    renderOps(<Routes><Route element={<OpsLayout />}><Route path="/x" element={<p>x</p>} /></Route></Routes>, { route: "/x" });
+    sessionStorage.setItem("kiorly.controlCenter.workspace", "business"); // Partner leads sits in the Business workspace (Control Center filters the nav by workspace)
+    renderOps(<Routes><Route element={<OpsLayout />}><Route path="/providers" element={<p>x</p>} /></Route></Routes>, { route: "/providers" });
     const badges = await screen.findAllByTestId("nav-leads-badge"); expect(badges[0]).toHaveTextContent("3"); expect(badges[0]).toHaveAccessibleName("3 new leads");
   });
   it("opening the page marks leads as seen", async () => {
