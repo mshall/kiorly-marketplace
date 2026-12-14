@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { forbidden } from '../common/errors';
-import { PlanPriceProposalService } from '../site-plans/plan-price-proposals.service';
-import { ProductPlansClient } from '../site-plans/product-plans.client';
-import { SitePlansService } from '../site-plans/site-plans.service';
-import { OffersService } from '../site-plans/offers.service';
+import {
+  OffersService,
+  PlanPriceProposalService,
+  ProductPlansClient,
+  SitePlansService,
+} from '../site-plans/site-plans-public';
 import {
   COM_PANELS,
   comCapabilities,
