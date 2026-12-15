@@ -104,7 +104,7 @@
       "marketing": 52,
       "cms": 16,
       "facilities": 5,
-      "shell": 145,
+      "shell": 146,
       "search": 1,
       "approvals": 1,
       "cs": 26,
@@ -118,17 +118,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 961
+    "operationCount": 962
   },
   "counts": {
-    "GLOBAL": 326,
+    "GLOBAL": 308,
     "MARKETPLACE": 248,
-    "BUSINESS": 217,
+    "BUSINESS": 236,
     "SHARED": 74,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 103,
-  "opsPathEntries": 78,
+  "apiPrefixEntries": 106,
+  "opsPathEntries": 81,
   "routes": [
     {
       "method": "POST",
@@ -8742,10 +8742,10 @@
       ],
       "summary": "R10-19: list versioned activity policies",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -8765,10 +8765,10 @@
       ],
       "summary": "R10-19: create a DRAFT activity policy version (authorized CC workflow)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -8788,10 +8788,10 @@
       ],
       "summary": "R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -8811,10 +8811,10 @@
       ],
       "summary": "R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -8834,10 +8834,10 @@
       ],
       "summary": "R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12008,10 +12008,10 @@
       ],
       "summary": "R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12031,10 +12031,10 @@
       ],
       "summary": "R10-17: create a provider prospect (UNREGISTERED; not a verified provider)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12054,10 +12054,10 @@
       ],
       "summary": "R10-17: prospect detail + stage history",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12077,10 +12077,10 @@
       ],
       "summary": "R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12100,10 +12100,10 @@
       ],
       "summary": "R10-17: duplicate investigation (commercial name match; no auto-merge)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12123,10 +12123,10 @@
       ],
       "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12144,12 +12144,12 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "R10-20: evaluate deterministic triggers for one target (cooldown/dedupe/idempotency); creates pending or executes approved internal actions",
+      "summary": "R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects.",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12169,10 +12169,10 @@
       ],
       "summary": "R10-20: list follow-up automation rules (enable/pause/history via runs)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12192,10 +12192,10 @@
       ],
       "summary": "R10-20: create/update a follow-up rule (financial/external messaging blocked)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12215,10 +12215,10 @@
       ],
       "summary": "R10-20: disable a rule",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12238,10 +12238,10 @@
       ],
       "summary": "R10-20: enable a rule",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12261,10 +12261,10 @@
       ],
       "summary": "R10-20: pause a rule",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12284,10 +12284,10 @@
       ],
       "summary": "R10-20: resume a paused rule",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12307,10 +12307,10 @@
       ],
       "summary": "R10-20: seed default disabled rules (registration/trial/usage/renewal/payment)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12330,10 +12330,10 @@
       ],
       "summary": "R10-20: follow-up run history (audit trail)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12351,12 +12351,12 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "R10-20: approve a pending run → internal CS task or notification draft",
+      "summary": "R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -12376,10 +12376,33 @@
       ],
       "summary": "R10-20: cancel a pending/approved run",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
+      "class": "BUSINESS",
+      "workspace": "business",
       "policy": null,
-      "productScope": "global",
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/simulate",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/simulate",
+      "operationId": "ProviderFollowupController_simulate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -34161,7 +34184,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/activity-policies",
       "resource": "activity-policies",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -34181,7 +34204,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
       "operationId": "ActivityPolicyController_list"
     },
@@ -34193,7 +34216,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/activity-policies",
       "resource": "activity-policies",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -34213,7 +34236,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
       "operationId": "ActivityPolicyController_create"
     },
@@ -34225,7 +34248,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/activity-policies/{id}/activate",
       "resource": "activity-policies/:id/activate",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -34245,7 +34268,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/{id}/activate",
       "operationId": "ActivityPolicyController_activate"
     },
@@ -34257,7 +34280,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/activity-policies/classify",
       "resource": "activity-policies/classify",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -34277,7 +34300,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/classify",
       "operationId": "ActivityPolicyController_classify"
     },
@@ -34289,7 +34312,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/activity-policies/defaults",
       "resource": "activity-policies/defaults",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -34309,7 +34332,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/defaults",
       "operationId": "ActivityPolicyController_defaults"
     },
@@ -38853,7 +38876,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/provider-acquisition/prospects",
       "resource": "provider-acquisition/prospects",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -38873,7 +38896,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
       "operationId": "ProviderAcquisitionController_list"
     },
@@ -38885,7 +38908,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-acquisition/prospects",
       "resource": "provider-acquisition/prospects",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -38905,7 +38928,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
       "operationId": "ProviderAcquisitionController_create"
     },
@@ -38917,7 +38940,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
       "resource": "provider-acquisition/prospects/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -38937,7 +38960,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
       "operationId": "ProviderAcquisitionController_get"
     },
@@ -38949,7 +38972,7 @@
       "method": "PATCH",
       "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
       "resource": "provider-acquisition/prospects/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -38969,7 +38992,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
       "operationId": "ProviderAcquisitionController_patch"
     },
@@ -38981,7 +39004,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
       "resource": "provider-acquisition/prospects/:id/duplicates",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39001,7 +39024,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
       "operationId": "ProviderAcquisitionController_duplicates"
     },
@@ -39013,7 +39036,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-acquisition/prospects/import",
       "resource": "provider-acquisition/prospects/import",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39033,7 +39056,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import",
       "operationId": "ProviderAcquisitionController_importLeads"
     },
@@ -39045,7 +39068,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/evaluate",
       "resource": "provider-followups/evaluate",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39065,7 +39088,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/evaluate",
       "operationId": "ProviderFollowupController_evaluate"
     },
@@ -39077,7 +39100,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/provider-followups/rules",
       "resource": "provider-followups/rules",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39097,7 +39120,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
       "operationId": "ProviderFollowupController_listRules"
     },
@@ -39109,7 +39132,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules",
       "resource": "provider-followups/rules",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39129,7 +39152,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
       "operationId": "ProviderFollowupController_upsert"
     },
@@ -39141,7 +39164,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules/{id}/disable",
       "resource": "provider-followups/rules/:id/disable",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39161,7 +39184,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable",
       "operationId": "ProviderFollowupController_disable"
     },
@@ -39173,7 +39196,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules/{id}/enable",
       "resource": "provider-followups/rules/:id/enable",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39193,7 +39216,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable",
       "operationId": "ProviderFollowupController_enable"
     },
@@ -39205,7 +39228,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules/{id}/pause",
       "resource": "provider-followups/rules/:id/pause",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39225,7 +39248,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause",
       "operationId": "ProviderFollowupController_pause"
     },
@@ -39237,7 +39260,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules/{id}/resume",
       "resource": "provider-followups/rules/:id/resume",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39257,7 +39280,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume",
       "operationId": "ProviderFollowupController_resume"
     },
@@ -39269,7 +39292,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/rules/seed",
       "resource": "provider-followups/rules/seed",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39289,7 +39312,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/seed",
       "operationId": "ProviderFollowupController_seed"
     },
@@ -39301,7 +39324,7 @@
       "method": "GET",
       "route": "admin/internal/control-center/provider-followups/runs",
       "resource": "provider-followups/runs",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39321,7 +39344,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs",
       "operationId": "ProviderFollowupController_runs"
     },
@@ -39333,7 +39356,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/runs/{id}/approve",
       "resource": "provider-followups/runs/:id/approve",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39353,7 +39376,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve",
       "operationId": "ProviderFollowupController_approve"
     },
@@ -39365,7 +39388,7 @@
       "method": "POST",
       "route": "admin/internal/control-center/provider-followups/runs/{id}/cancel",
       "resource": "provider-followups/runs/:id/cancel",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "roles+business_workspace",
       "scopeDimensions": [
         "product",
         "country"
@@ -39385,9 +39408,41 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel",
       "operationId": "ProviderFollowupController_cancel"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "simulate",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/simulate",
+      "resource": "provider-followups/simulate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/simulate",
+      "operationId": "ProviderFollowupController_simulate"
     },
     {
       "repository": "mshall/kiorly-marketplace",

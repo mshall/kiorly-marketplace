@@ -110,6 +110,19 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
   g('admin/internal/control-center/providers/exports/:id/download', 'admin'),
   g('admin/internal/control-center/providers/:orgRef'),
+  // R10-20 / R11-05 provider follow-ups (authoritative SoR facts on execution; no live messaging / financial mutation)
+  g('admin/internal/control-center/provider-followups/rules'),
+  g('admin/internal/control-center/provider-followups/runs'),
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules/seed', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules/:id/enable', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules/:id/disable', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules/:id/pause', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/rules/:id/resume', level: 'ops' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/simulate', level: 'ops', note: 'simulation only — no durable side effects' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/evaluate', level: 'ops', note: 'execution ignores client facts' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/runs/:id/approve', level: 'admin' },
+  { m: 'POST', path: 'admin/internal/control-center/provider-followups/runs/:id/cancel', level: 'ops' },
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

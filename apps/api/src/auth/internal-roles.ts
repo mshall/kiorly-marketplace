@@ -188,6 +188,27 @@ const PROV_WORK: readonly AllowRoute[] = [
   p('admin/internal/control-center/providers/saved-views'),
   { m: 'DELETE', path: 'admin/internal/control-center/providers/saved-views/:id' },
 ];
+/** R10-20 / R11-05 automated provider follow-ups (Business; execution ignores client facts). */
+const FOLLOWUP_READ: readonly AllowRoute[] = [
+  g('admin/internal/control-center/provider-followups/rules'),
+  g('admin/internal/control-center/provider-followups/runs'),
+];
+const FOLLOWUP_WRITE: readonly AllowRoute[] = [
+  ...FOLLOWUP_READ,
+  p('admin/internal/control-center/provider-followups/rules/seed'),
+  p('admin/internal/control-center/provider-followups/rules'),
+  p('admin/internal/control-center/provider-followups/rules/:id/enable'),
+  p('admin/internal/control-center/provider-followups/rules/:id/disable'),
+  p('admin/internal/control-center/provider-followups/rules/:id/pause'),
+  p('admin/internal/control-center/provider-followups/rules/:id/resume'),
+  p('admin/internal/control-center/provider-followups/simulate'),
+  p('admin/internal/control-center/provider-followups/evaluate'),
+  p('admin/internal/control-center/provider-followups/runs/:id/cancel'),
+];
+const FOLLOWUP_APPROVE: readonly AllowRoute[] = [
+  ...FOLLOWUP_WRITE,
+  p('admin/internal/control-center/provider-followups/runs/:id/approve'),
+];
 /** ENT-02 CMS publishing (content hub) + R10-08/09 builder/DAM. Approve/publish/rollback/restore/safe-delete stay on supers + legal; scoped marketing gets draft/blocks/DAM write. Surface ABAC (CMS-10) in service. */
 const CMS_READ: readonly AllowRoute[] = [
   g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/ops-summary'),
@@ -304,14 +325,14 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
-  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
-  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ] },
+  { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE, ...FOLLOWUP_APPROVE] },
+  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ, ...FOLLOWUP_WRITE] },
   { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE, ...CMS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
-  { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, ...CS_READ, ...PROV_READ] },
+  { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, ...CS_READ, ...PROV_READ, ...FOLLOWUP_READ] },
   { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy'), ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_COM_READ, ...PROV_READ] },
   { role: 'kiorly_legal', brand: 'kiorly', productScope: 'business', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...PROV_READ] },
   { role: 'kiorly_hr', brand: 'kiorly', productScope: 'business', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF] },
-  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP, ...CS_WORK, ...CS_RENEWALS.filter((r) => r.m === 'GET' || r.path.includes('/follow-ups')), ...PROV_WORK] },
+  { role: 'kiorly_support', brand: 'kiorly', productScope: 'business', department: 'support', scoped: true, dashboards: ['support'], allow: [...BASE, ...LOOKUP, ...CS_WORK, ...CS_RENEWALS.filter((r) => r.m === 'GET' || r.path.includes('/follow-ups')), ...PROV_WORK, ...FOLLOWUP_READ] },
 ];
 // Marketplace support reaches the masked lookup through @Roles on the route (support is not scoped).
 
