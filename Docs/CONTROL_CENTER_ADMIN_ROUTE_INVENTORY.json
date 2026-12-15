@@ -104,10 +104,10 @@
       "marketing": 52,
       "cms": 16,
       "facilities": 5,
+      "shell": 146,
       "search": 1,
       "approvals": 1,
-      "shell": 123,
-      "cs": 25,
+      "cs": 26,
       "jit": 8,
       "patient_admin": 1,
       "support": 5,
@@ -118,17 +118,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 938
+    "operationCount": 962
   },
   "counts": {
     "GLOBAL": 308,
     "MARKETPLACE": 248,
-    "BUSINESS": 216,
+    "BUSINESS": 236,
     "SHARED": 74,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 103,
-  "opsPathEntries": 78,
+  "apiPrefixEntries": 106,
+  "opsPathEntries": 81,
   "routes": [
     {
       "method": "POST",
@@ -8734,6 +8734,121 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/activity-policies",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
+      "operationId": "ActivityPolicyController_list",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-19: list versioned activity policies",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
+      "operationId": "ActivityPolicyController_create",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-19: create a DRAFT activity policy version (authorized CC workflow)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies/{id}/activate",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/{id}/activate",
+      "operationId": "ActivityPolicyController_activate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies/classify",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/classify",
+      "operationId": "ActivityPolicyController_classify",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/activity-policies/defaults",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/defaults",
+      "operationId": "ActivityPolicyController_defaults",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/admin-search",
       "openapiPath": "/api/v1/admin/internal/control-center/admin-search",
       "operationId": "InternalDashboardsController_adminSearch",
@@ -9223,7 +9338,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "List CMS documents (type/status/surface/market filters; surface ABAC applied)",
+      "summary": "List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden)",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9660,7 +9775,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)",
+      "summary": "Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -9706,7 +9821,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF when CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=false.",
+      "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC.",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -9729,7 +9844,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=).",
+      "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04).",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -9752,7 +9867,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices.",
+      "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC).",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -11885,13 +12000,427 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
+      "operationId": "ProviderAcquisitionController_list",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-acquisition/prospects",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
+      "operationId": "ProviderAcquisitionController_create",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: create a provider prospect (UNREGISTERED; not a verified provider)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "operationId": "ProviderAcquisitionController_get",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: prospect detail + stage history",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "operationId": "ProviderAcquisitionController_patch",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
+      "operationId": "ProviderAcquisitionController_duplicates",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: duplicate investigation (commercial name match; no auto-merge)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/import",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import",
+      "operationId": "ProviderAcquisitionController_importLeads",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/evaluate",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/evaluate",
+      "operationId": "ProviderFollowupController_evaluate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-followups/rules",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
+      "operationId": "ProviderFollowupController_listRules",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: list follow-up automation rules (enable/pause/history via runs)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
+      "operationId": "ProviderFollowupController_upsert",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: create/update a follow-up rule (financial/external messaging blocked)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/disable",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable",
+      "operationId": "ProviderFollowupController_disable",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: disable a rule",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/enable",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable",
+      "operationId": "ProviderFollowupController_enable",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: enable a rule",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/pause",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause",
+      "operationId": "ProviderFollowupController_pause",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: pause a rule",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/resume",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume",
+      "operationId": "ProviderFollowupController_resume",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: resume a paused rule",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/seed",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/seed",
+      "operationId": "ProviderFollowupController_seed",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: seed default disabled rules (registration/trial/usage/renewal/payment)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-followups/runs",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs",
+      "operationId": "ProviderFollowupController_runs",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: follow-up run history (audit trail)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/runs/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve",
+      "operationId": "ProviderFollowupController_approve",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/runs/{id}/cancel",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel",
+      "operationId": "ProviderFollowupController_cancel",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R10-20: cancel a pending/approved run",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/simulate",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/simulate",
+      "operationId": "ProviderFollowupController_simulate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/providers",
       "openapiPath": "/api/v1/admin/internal/control-center/providers",
       "operationId": "ControlCenterProvider360Controller_list",
       "tags": [
         "internal back office"
       ],
-      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited",
+      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -11914,7 +12443,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404",
+      "summary": "PROV: Provider 360° profile shell — permission-gated tabs; commercial tab shows commercialReadiness + subscriptionStatus (billing SoR); lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -11960,7 +12489,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes",
+      "summary": "PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION via Secure Export); assignment-preserving; never auto high-risk financial changes; EXPORT never returns inline datasets",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -11972,6 +12501,29 @@
         "level": "mutation"
       },
       "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/providers/exports/{id}/download",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/exports/{id}/download",
+      "operationId": "ControlCenterProvider360Controller_download",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "PROV: download a Provider Registry secure export (token + fresh export permission reauth; formula-safe CSV; no clinical/contact/financial fields)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
       "approvalHint": null,
       "source": "openapi"
     },
@@ -33626,6 +34178,166 @@
     },
     {
       "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ActivityPolicyController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/internal/control-center/activity-policies",
+      "resource": "activity-policies",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
+      "operationId": "ActivityPolicyController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ActivityPolicyController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies",
+      "resource": "activity-policies",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies",
+      "operationId": "ActivityPolicyController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ActivityPolicyController",
+      "handler": "activate",
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies/{id}/activate",
+      "resource": "activity-policies/:id/activate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/{id}/activate",
+      "operationId": "ActivityPolicyController_activate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ActivityPolicyController",
+      "handler": "classify",
+      "method": "POST",
+      "route": "admin/internal/control-center/activity-policies/classify",
+      "resource": "activity-policies/classify",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/classify",
+      "operationId": "ActivityPolicyController_classify"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ActivityPolicyController",
+      "handler": "defaults",
+      "method": "GET",
+      "route": "admin/internal/control-center/activity-policies/defaults",
+      "resource": "activity-policies/defaults",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/activity-policies/defaults",
+      "operationId": "ActivityPolicyController_defaults"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
       "domain": "search",
       "controller": "InternalDashboardsController",
       "handler": "adminSearch",
@@ -38158,6 +38870,582 @@
     },
     {
       "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects",
+      "resource": "provider-acquisition/prospects",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
+      "operationId": "ProviderAcquisitionController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-acquisition/prospects",
+      "resource": "provider-acquisition/prospects",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects",
+      "operationId": "ProviderAcquisitionController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "get",
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "resource": "provider-acquisition/prospects/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "operationId": "ProviderAcquisitionController_get"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "patch",
+      "method": "PATCH",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "resource": "provider-acquisition/prospects/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}",
+      "operationId": "ProviderAcquisitionController_patch"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "duplicates",
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
+      "resource": "provider-acquisition/prospects/:id/duplicates",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates",
+      "operationId": "ProviderAcquisitionController_duplicates"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderAcquisitionController",
+      "handler": "importLeads",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-acquisition/prospects/import",
+      "resource": "provider-acquisition/prospects/import",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import",
+      "operationId": "ProviderAcquisitionController_importLeads"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "evaluate",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/evaluate",
+      "resource": "provider-followups/evaluate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/evaluate",
+      "operationId": "ProviderFollowupController_evaluate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "listRules",
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-followups/rules",
+      "resource": "provider-followups/rules",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
+      "operationId": "ProviderFollowupController_listRules"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "upsert",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules",
+      "resource": "provider-followups/rules",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules",
+      "operationId": "ProviderFollowupController_upsert"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "disable",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/disable",
+      "resource": "provider-followups/rules/:id/disable",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable",
+      "operationId": "ProviderFollowupController_disable"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "enable",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/enable",
+      "resource": "provider-followups/rules/:id/enable",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable",
+      "operationId": "ProviderFollowupController_enable"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "pause",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/pause",
+      "resource": "provider-followups/rules/:id/pause",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause",
+      "operationId": "ProviderFollowupController_pause"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "resume",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/{id}/resume",
+      "resource": "provider-followups/rules/:id/resume",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume",
+      "operationId": "ProviderFollowupController_resume"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "seed",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/rules/seed",
+      "resource": "provider-followups/rules/seed",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/seed",
+      "operationId": "ProviderFollowupController_seed"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "runs",
+      "method": "GET",
+      "route": "admin/internal/control-center/provider-followups/runs",
+      "resource": "provider-followups/runs",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs",
+      "operationId": "ProviderFollowupController_runs"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "approve",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/runs/{id}/approve",
+      "resource": "provider-followups/runs/:id/approve",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "step_up",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve",
+      "operationId": "ProviderFollowupController_approve"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "cancel",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/runs/{id}/cancel",
+      "resource": "provider-followups/runs/:id/cancel",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel",
+      "operationId": "ProviderFollowupController_cancel"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "simulate",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/simulate",
+      "resource": "provider-followups/simulate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/simulate",
+      "operationId": "ProviderFollowupController_simulate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
       "domain": "cs",
       "controller": "ControlCenterProvider360Controller",
       "handler": "list",
@@ -38291,6 +39579,40 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/providers/bulk",
       "operationId": "ControlCenterProvider360Controller_bulk"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterProvider360Controller",
+      "handler": "download",
+      "method": "GET",
+      "route": "admin/internal/control-center/providers/exports/{id}/download",
+      "resource": "providers/exports/:id/download",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/exports/{id}/download",
+      "operationId": "ControlCenterProvider360Controller_download"
     },
     {
       "repository": "mshall/kiorly-marketplace",
