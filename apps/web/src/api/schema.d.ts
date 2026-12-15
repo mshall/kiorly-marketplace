@@ -14371,6 +14371,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/internal/control-center/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited */
+        get: operations["ControlCenterProvider360Controller_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/saved-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PROV: list operator saved registry views (server-side filters) */
+        get: operations["ControlCenterProvider360Controller_savedViews"];
+        put?: never;
+        /** PROV: create a saved registry view (filters applied server-side) */
+        post: operations["ControlCenterProvider360Controller_saveView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/saved-views/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** PROV: delete own saved registry view */
+        delete: operations["ControlCenterProvider360Controller_deleteView"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/saved-views/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PROV: run a saved view through server-side list/filter/pagination */
+        get: operations["ControlCenterProvider360Controller_savedResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI) */
+        get: operations["ControlCenterProvider360Controller_analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes */
+        post: operations["ControlCenterProvider360Controller_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/providers/{orgRef}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 */
+        get: operations["ControlCenterProvider360Controller_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/internal/control-center/identity-providers": {
         parameters: {
             query?: never;
@@ -14917,6 +15037,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/internal/control-center/cms/ops-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic) */
+        get: operations["ControlCenterCmsPublishController_opsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/cms/media/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets) */
+        post: operations["ControlCenterCmsPublishController_validateMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/internal/control-center/cms/blocks/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML) */
+        post: operations["ControlCenterCmsPublishController_validateBlocks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/internal/control-center/cms/documents": {
         parameters: {
             query?: never;
@@ -14924,7 +15095,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List CMS documents (type/status/surface/market filters) */
+        /** List CMS documents (type/status/surface/market filters; surface ABAC applied) */
         get: operations["ControlCenterCmsPublishController_list"];
         put?: never;
         /** Create a CMS document draft (constrained template; EN+AR locales; audited) */
@@ -15268,7 +15439,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry, KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) for Clinic/Nurse/Dental/Radiology and all per-org subscription fields until signed product billing-projection APIs exist. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes. */
+        /** FIN-01 authoritative cross-vertical Business SaaS billing read contracts/projections. Returns vertical SoT registry (Clinic+Nurse, Pharmacy, Lab, Dental, Radiology), KPI definitions, estimated Pharmacy/Lab aggregates only when CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED is ON, and UNAVAILABLE slots (null, never fabricated zeros) when signed partner billing reads are unconfigured or fail. Org-count × catalogue is never labelled authoritative contracted MRR. GLOBAL / business finance scopes. */
         get: operations["BillingReadController_snapshot"];
         put?: never;
         post?: never;
@@ -15475,7 +15646,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COM-15 Dental PlanPrice status. Surfaces NO_ACTIVE_PRICE until the founder publishes amounts — never invents Egypt prices. */
+        /** COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). */
         get: operations["ControlCenterCommercialManagementController_dental"];
         put?: never;
         post?: never;
@@ -55816,6 +55987,180 @@ export interface operations {
             };
         };
     };
+    ControlCenterProvider360Controller_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_savedViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_saveView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_deleteView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_savedResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_analytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterProvider360Controller_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     IdpProviderOpsController_hub: {
         parameters: {
             query?: never;
@@ -56541,6 +56886,69 @@ export interface operations {
         };
     };
     ControlCenterCmsPublishController_catalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterCmsPublishController_opsSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterCmsPublishController_validateMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ControlCenterCmsPublishController_validateBlocks: {
         parameters: {
             query?: never;
             header?: never;

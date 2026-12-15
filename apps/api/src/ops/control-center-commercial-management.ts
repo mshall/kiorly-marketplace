@@ -196,7 +196,11 @@ export const COM_PANELS: readonly ComPanel[] = [
     comId: 'COM-15',
     titleEn: 'Dental PlanPrice',
     titleAr: 'أسعار باقات طب الأسنان',
-    binds: ['Dental PlanPrice publish path; NO_ACTIVE_PRICE until founder publishes amounts'],
+    binds: [
+      'Signed Dental GET/POST /api/v1/marketplace/v1/plans[+ /prices] (KIORLY_PLANS_ADMIN HMAC)',
+      'Maker-checker via admin/kiorly-plans/proposals (product=DENTAL, editions LITE|DENTAL_PRO)',
+      'NO_ACTIVE_PRICE until founder publishes amounts (FA-11 Egypt production prices)',
+    ],
   },
 ] as const;
 
@@ -221,7 +225,7 @@ export function dentalPlanPriceStatus(input: {
 }): DentalPriceStatus {
   const marketCode = (input.marketCode ?? 'EG').toUpperCase();
   const now = input.now ?? new Date();
-  const editions = ['LITE', 'PRO', 'CHAIN'];
+  const editions = ['LITE', 'DENTAL_PRO'];
   const active = (input.prices ?? []).filter((p) => {
     if (p.marketCode && p.marketCode.toUpperCase() !== marketCode) return false;
     if (!p.validFrom) return false;

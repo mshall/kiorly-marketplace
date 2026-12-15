@@ -26,9 +26,11 @@ describe('COM-01..15 Commercial Management pure helpers', () => {
       reasonCode: 'NO_ACTIVE_PRICE',
       activePriceCount: 0,
       configured: false,
+      editions: ['LITE', 'DENTAL_PRO'],
     });
     expect(s.messageEn).toMatch(/NO_ACTIVE_PRICE/);
     expect(s.messageEn.toLowerCase()).not.toMatch(/\d+\s*egp/);
+    expect(COM_PANELS.find((p) => p.comId === 'COM-15')?.binds.some((b) => b.includes('/api/v1/marketplace/v1/plans'))).toBe(true);
   });
 
   it('Dental SET only when an in-force price row exists', () => {

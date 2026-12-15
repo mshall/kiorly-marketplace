@@ -17,7 +17,10 @@ export interface PriceInput {
 }
 
 export const PRODUCTS: readonly PriceProduct[] = ['CLINIC', 'PHARMACY', 'LAB', 'DENTAL'];
+/** Pharmacy / Lab SaaS editions. */
 export const PRODUCT_EDITIONS = ['LITE', 'PRO', 'CHAIN'] as const;
+/** Dental SaaS editions (Dental SoR — R10-15). */
+export const DENTAL_EDITIONS = ['LITE', 'DENTAL_PRO'] as const;
 const MONEY = /^\d{1,12}(\.\d{1,2})?$/;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -27,7 +30,18 @@ export function parsePriceInput(raw: unknown, now: Date = new Date()): PriceInpu
   const product = s(b.product).toUpperCase() as PriceProduct;
   if (!PRODUCTS.includes(product)) throw badRequest('INVALID_PRODUCT', 'product must be CLINIC, PHARMACY, LAB or DENTAL');
   const planRef = s(b.planRef);
-  if (product === 'CLINIC' ? !ID.test(planRef) : !(PRODUCT_EDITIONS as readonly string[]).includes(planRef.toUpperCase())) throw badRequest('INVALID_PLAN', product === 'CLINIC' ? 'Choose a Clinic plan' : 'edition must be LITE, PRO or CHAIN');
+  const editionOk =
+    product === 'CLINIC' ? ID.test(planRef)
+    : product === 'DENTAL' ? (DENTAL_EDITIONS as readonly string[]).includes(planRef.toUpperCase())
+    : (PRODUCT_EDITIONS as readonly string[]).includes(planRef.toUpperCase());
+  if (!editionOk) {
+    throw badRequest(
+      'INVALID_PLAN',
+      product === 'CLINIC' ? 'Choose a Clinic plan'
+        : product === 'DENTAL' ? 'edition must be LITE or DENTAL_PRO'
+        : 'edition must be LITE, PRO or CHAIN',
+    );
+  }
   const marketCode = s(b.marketCode).toUpperCase();
   if (!/^[A-Z]{2}$/.test(marketCode)) throw badRequest('INVALID_MARKET', 'marketCode must be a two-letter country code');
   const interval = s(b.interval).toUpperCase();

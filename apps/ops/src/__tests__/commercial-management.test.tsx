@@ -29,7 +29,7 @@ const dental = {
   marketCode: "EG",
   priceStatus: "NO_ACTIVE_PRICE" as const,
   reasonCode: "NO_ACTIVE_PRICE",
-  editions: ["LITE", "PRO", "CHAIN"],
+  editions: ["LITE", "DENTAL_PRO"],
   activePriceCount: 0,
   configured: false,
   messageEn: "No active Dental PlanPrice. Leave NO_ACTIVE_PRICE until the founder publishes amounts — do not invent Egypt prices.",
