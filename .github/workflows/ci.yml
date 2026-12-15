@@ -328,7 +328,7 @@ jobs:
           (cd kiorex-platform/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
           for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
       - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)
-        run: npm run seo:audit -w apps/api -- --base http://localhost:4350 --host https://kiorex.com --limit 500
+        run: npm run seo:audit -w apps/api -- --base http://localhost:4350 --host https://kiorly.com --limit 500
         working-directory: kiorex-platform
       - name: smoke + Core Web Vitals hygiene
         run: npm run smoke:site -w apps/web -- --base http://localhost:4350 --paths /ar/eg,/en/eg,/ar/eg/doctors/paediatrics,/ar/eg/locations/cairo
