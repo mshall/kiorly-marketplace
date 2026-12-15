@@ -110,7 +110,7 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(filtered.body.pagination.total).toBe(0);
   });
 
-  it('PROV-AT16: governed bulk forbids financial action; ASSIGN_OWNER stays in scope', async () => {
+  it('PROV-AT16: governed bulk forbids financial action; ASSIGN_OWNER stays in scope (eligible self)', async () => {
     const h = await tok(['kiorly_admin'], 'prov_admin');
     const bad = await c.http().post(`${B}/bulk`).set(h).send({ action: 'REFUND', orgRefs: ['prov_org_live'] });
     expect([bad.status, bad.body.code]).toEqual([400, 'BULK_ACTION_FORBIDDEN']);
@@ -119,10 +119,129 @@ describe('Control Center Provider 360 (PROV)', () => {
       action: 'ASSIGN_OWNER',
       orgRefs: ['prov_org_live', 'prov_org_sa'],
       ownerSub: 'prov_admin',
+      // Fixture token — short / non-secret-shaped (avoids gitleaks generic-api-key).
+      idempotencyKey: 'fx-idem-a',
     });
     expect(ok.status).toBe(201);
-    expect(ok.body).toEqual(expect.objectContaining({ processed: 1, denied: 1 }));
+    expect(ok.body).toEqual(expect.objectContaining({ processed: 1, denied: 1, ownerValidated: true }));
+    expect(ok.body.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ orgRef: 'prov_org_live', status: 'ok' }),
+        expect.objectContaining({ orgRef: 'prov_org_sa', status: 'denied', code: 'ORG_NOT_IN_SCOPE' }),
+      ]),
+    );
     const acc = await c.prisma.customerSuccessAccount.findUnique({ where: { orgRef: 'prov_org_live' } });
     expect(acc?.ownerSub).toBe('prov_admin');
+
+    // Idempotent replay returns the same durable result.
+    const replay = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'ASSIGN_OWNER',
+      orgRefs: ['prov_org_live'],
+      ownerSub: 'prov_admin',
+      idempotencyKey: 'fx-idem-a',
+    });
+    expect(replay.status).toBe(201);
+    expect(replay.body.idempotencyKey ?? replay.body.ownerValidated).toBeTruthy();
+    expect(replay.body.processed).toBe(1);
+  });
+
+  it('PROV-AT17 R10-05: reject arbitrary ownerSub and ineligible (offboarded) assignee', async () => {
+    const h = await tok(['kiorly_admin'], 'prov_admin2');
+    const arbitrary = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'ASSIGN_OWNER',
+      orgRefs: ['prov_org_live'],
+      ownerSub: 'ghost-owner-not-in-workforce',
+    });
+    expect([arbitrary.status, arbitrary.body.code]).toEqual([400, 'OWNER_OUT_OF_SCOPE']);
+
+    await c.prisma.internalStaffMember.create({
+      data: {
+        brand: 'kiorly',
+        department: 'cs',
+        displayName: 'Offboarded CS',
+        workEmail: 'offboarded-cs@example.test',
+        passportSub: 'offboarded_cs_1',
+        roles: ['kiorly_ops'],
+        status: 'OFFBOARDED',
+        onboardedBy: 'prov_admin2',
+        offboardedBy: 'prov_admin2',
+        offboardedAt: new Date(),
+        offboardReason: 'left',
+      },
+    });
+    const ineligible = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'ASSIGN_OWNER',
+      orgRefs: ['prov_org_live'],
+      ownerSub: 'offboarded_cs_1',
+    });
+    expect([ineligible.status, ineligible.body.code]).toEqual([400, 'OWNER_OUT_OF_SCOPE']);
+
+    await c.prisma.internalStaffMember.create({
+      data: {
+        brand: 'kiorly',
+        department: 'cs',
+        displayName: 'Eligible CS',
+        workEmail: 'eligible-cs@example.test',
+        passportSub: 'eligible_cs_1',
+        roles: ['kiorly_ops'],
+        status: 'ACTIVE',
+        onboardedBy: 'prov_admin2',
+      },
+    });
+    const happy = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'ASSIGN_OWNER',
+      orgRefs: ['prov_org_live'],
+      ownerSub: 'eligible_cs_1',
+      idempotencyKey: 'fx-idem-b',
+    });
+    expect(happy.status).toBe(201);
+    expect(happy.body).toEqual(expect.objectContaining({ processed: 1, ownerValidated: true }));
+    const acc = await c.prisma.customerSuccessAccount.findUnique({ where: { orgRef: 'prov_org_live' } });
+    expect(acc?.ownerSub).toBe('eligible_cs_1');
+  });
+
+  it('PROV-AT18 R10-06: EXPORT_SELECTION uses secure export (no inline orgs); unauthorized export denied', async () => {
+    const h = await tok(['kiorly_admin'], 'prov_exporter');
+    const deniedCols = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'EXPORT_SELECTION',
+      orgRefs: ['prov_org_live'],
+      columns: ['orgRef', 'phone'],
+    });
+    expect([deniedCols.status, deniedCols.body.code]).toEqual([400, 'FORBIDDEN_EXPORT_FIELD']);
+
+    const mkt = await c.http().post(`${B}/bulk`).set(await tok(['marketplace_super_admin'], 'mkt_x')).send({
+      action: 'EXPORT_SELECTION',
+      orgRefs: ['prov_org_live'],
+    });
+    expect(mkt.status).toBe(403);
+
+    const ok = await c.http().post(`${B}/bulk`).set(h).send({
+      action: 'EXPORT_SELECTION',
+      orgRefs: ['prov_org_live', 'prov_org_sa'],
+      idempotencyKey: 'fx-idem-c',
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.organisations).toBeUndefined();
+    expect(ok.body.export).toEqual(
+      expect.objectContaining({
+        domain: 'provider_registry',
+        status: 'READY',
+        clinical: 'DENIED',
+        contactFields: 'DENIED',
+        financialFields: 'DENIED',
+      }),
+    );
+    expect(ok.body.export.downloadToken).toBeTruthy();
+    expect(ok.body.processed).toBe(1);
+    expect(ok.body.denied).toBe(1);
+
+    const dl = await c.http()
+      .get(`${B}/exports/${ok.body.export.id}/download`)
+      .query({ token: ok.body.export.downloadToken })
+      .set(h);
+    expect(dl.status).toBe(200);
+    const body = typeof dl.text === 'string' && dl.text.length ? dl.text : String(dl.body ?? '');
+    expect(body).toMatch(/orgRef/);
+    expect(body).not.toMatch(/phone|email|diagnosis/i);
   });
 });

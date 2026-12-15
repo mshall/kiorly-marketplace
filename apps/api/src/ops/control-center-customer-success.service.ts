@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
-import { assignmentsFromLegacyRoles } from '../auth/assignments-public';
+import { assignmentsFromLegacyRoles, type RoleAssignment } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
@@ -319,16 +319,103 @@ export class ControlCenterCustomerSuccessService {
     return f;
   }
 
-  /** The assignee / owner must be the caller or a staff member whose directory roles can work CS tasks in the organisation's market. */
+  /**
+   * The assignee / owner must be the caller (delegation to self) or an active, not-offboarded
+   * workforce/contact principal whose roles + assignment markets cover Business / this org market.
+   * Structured roleAssignments (when present) are authoritative over flat legacy roles for country/product.
+   */
   private async assertCsStaff(u: AuthUser, sub: string, market: string, code: 'ASSIGNEE_OUT_OF_SCOPE' | 'OWNER_OUT_OF_SCOPE') {
     if (sub === u.sub) return;
-    const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: sub, status: 'ACTIVE' }, select: { roles: true } });
-    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub }, select: { roles: true } });
-    const roles = staff?.roles ?? contact?.roles ?? [];
-    const markets = allowedMarketsForAssignmentsEnv(assignmentsFromLegacyRoles(roles), { product: 'business' });
-    if (!roles.some((r) => CS_TASK_WRITE_ROLES.includes(r)) || !markets.includes(market)) {
-      throw badRequest(code, 'This person does not hold a Customer Success role for this organisation\'s market', { sub });
+    const staff = await this.prisma.internalStaffMember.findFirst({
+      where: { passportSub: sub },
+      select: { roles: true, status: true },
+    });
+    if (staff?.status === 'OFFBOARDED') {
+      throw badRequest(code, 'This person is offboarded and cannot be assigned', { sub, reason: 'OFFBOARDED' });
     }
+    if (staff && staff.status !== 'ACTIVE') {
+      throw badRequest(code, 'This person is not an active workforce member', { sub, reason: staff.status });
+    }
+    const contact = await this.prisma.opsStaffContact.findUnique({
+      where: { sub },
+      select: { roles: true, roleAssignments: true },
+    });
+    const roles = (staff?.status === 'ACTIVE' ? staff.roles : null) ?? contact?.roles ?? [];
+    const snapshot = Array.isArray(contact?.roleAssignments)
+      ? (contact!.roleAssignments as unknown as RoleAssignment[])
+      : null;
+    // Prefer structured assignment snapshot when present; else derive from directory roles.
+    const assignments = snapshot?.length ? snapshot : assignmentsFromLegacyRoles(roles);
+    const markets = allowedMarketsForAssignmentsEnv(assignments, { product: 'business' });
+    if (!roles.some((r) => CS_TASK_WRITE_ROLES.includes(r)) || !markets.includes(market)) {
+      throw badRequest(code, 'This person does not hold a Customer Success role for this organisation\'s market', {
+        sub,
+        reason: 'INELIGIBLE_ASSIGNMENT',
+        market,
+      });
+    }
+  }
+
+  /**
+   * Package seam for sibling Business CC surfaces (Provider 360 governed bulk).
+   * Reuses the same owner validation + optimistic revision contract as updateAccount;
+   * does not assert CS enablement (callers gate on their own feature flag).
+   */
+  async packageAssignOwner(
+    u: AuthUser,
+    orgRef: string,
+    body: { ownerSub: string; revision?: number },
+    now = new Date(),
+  ): Promise<{
+    orgRef: string;
+    ownerSub: string | null;
+    ownerAssignedBy: string | null;
+    ownerAssignedAt: Date | null;
+    revision: number;
+    datesSource: 'CS_RECORDED';
+  }> {
+    this.caps(u, 'manageAccounts');
+    assertControlCenterCapability('adminWrites');
+    const f = await this.factsForOrg(u, orgRef, now);
+    const current = await this.prisma.customerSuccessAccount.findUnique({ where: { orgRef: f.orgRef } });
+    const patchBody: Record<string, unknown> = { ownerSub: body.ownerSub };
+    if (current) {
+      // Prefer caller revision when provided; otherwise lock on the freshly read row (DB updateMany still OCC).
+      patchBody.revision = body.revision !== undefined ? body.revision : current.revision;
+    }
+    const parsed = parseAccountPatch(patchBody, current ? current.revision : null);
+    if ('code' in parsed) throw new ApiError(parsed.status ?? 400, parsed.code, parsed.message, { revision: current?.revision ?? null });
+    const p = parsed.patch;
+    if (p.ownerSub) await this.assertCsStaff(u, p.ownerSub, f.market, 'OWNER_OUT_OF_SCOPE');
+    const ownerChange = p.ownerSub !== undefined && p.ownerSub !== (current?.ownerSub ?? null)
+      ? { ownerSub: p.ownerSub, ownerAssignedBy: p.ownerSub ? u.sub : null, ownerAssignedAt: p.ownerSub ? now : null } : {};
+    let saved;
+    if (!current) {
+      saved = await this.prisma.customerSuccessAccount.create({
+        data: { orgRef: f.orgRef, market: f.market, ...ownerChange, updatedBy: u.sub },
+      });
+    } else {
+      const res = await this.prisma.customerSuccessAccount.updateMany({
+        where: { orgRef: f.orgRef, revision: current.revision },
+        data: { ...ownerChange, updatedBy: u.sub, revision: { increment: 1 } },
+      });
+      if (res.count !== 1) throw new ApiError(409, 'REVISION_CONFLICT', 'The account changed since you loaded it; reload and retry');
+      saved = await this.prisma.customerSuccessAccount.findUniqueOrThrow({ where: { orgRef: f.orgRef } });
+    }
+    await this.audit(u, 'customer_success.account_updated', f.orgRef, {
+      market: f.market,
+      source: 'package_assign_owner',
+      before: { ownerSub: current?.ownerSub ?? null },
+      after: { ownerSub: saved.ownerSub },
+    });
+    return {
+      orgRef: saved.orgRef,
+      ownerSub: saved.ownerSub,
+      ownerAssignedBy: saved.ownerAssignedBy,
+      ownerAssignedAt: saved.ownerAssignedAt,
+      revision: saved.revision,
+      datesSource: 'CS_RECORDED' as const,
+    };
   }
 
   private async partnerAdoptionReadsForMarket(market: string) {
@@ -532,6 +619,12 @@ export class ControlCenterCustomerSuccessService {
       after: { ownerSub: saved.ownerSub, renewalDueAt: iso(saved.renewalDueAt), trialEndsAt: iso(saved.trialEndsAt) },
     });
     return { orgRef: saved.orgRef, ownerSub: saved.ownerSub, ownerAssignedBy: saved.ownerAssignedBy, ownerAssignedAt: saved.ownerAssignedAt, renewalDueAt: saved.renewalDueAt, trialEndsAt: saved.trialEndsAt, revision: saved.revision, datesSource: 'CS_RECORDED' as const };
+  }
+
+  /** Thin wrapper: owner-only updates go through packageAssignOwner (same validation + OCC). */
+  async assignOwnerGoverned(u: AuthUser, orgRef: string, ownerSub: string, revision?: number, now = new Date()) {
+    this.assertEnabled();
+    return this.packageAssignOwner(u, orgRef, { ownerSub, revision }, now);
   }
 
   private async reportData(u: AuthUser, kind: string, now: Date) {

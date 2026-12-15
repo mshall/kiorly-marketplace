@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { AuthUser, CurrentUser, Roles } from '../common/auth';
 import {
   PROV_BULK_ROLES,
+  PROV_EXPORT_ROLES,
   PROV_READ_ROLES,
   PROV_REPORT_ROLES,
 } from './control-center-provider-360';
@@ -80,10 +82,32 @@ export class ControlCenterProvider360Controller {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes',
+      'PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION via Secure Export); assignment-preserving; never auto high-risk financial changes; EXPORT never returns inline datasets',
   })
   bulk(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.svc.bulk(u, body);
+  }
+
+  @Roles(...PROV_EXPORT_ROLES)
+  @Get('exports/:id/download')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Cache-Control', 'no-store')
+  @ApiOkResponse({ description: 'UTF-8 CSV', content: { 'text/csv': { schema: { type: 'string' } } } })
+  @ApiOperation({
+    summary:
+      'PROV: download a Provider Registry secure export (token + fresh export permission reauth; formula-safe CSV; no clinical/contact/financial fields)',
+  })
+  async download(
+    @CurrentUser() u: AuthUser,
+    @Param('id') id: string,
+    @Query('token') token: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const out = await this.svc.downloadExport(u, id, token);
+    res.setHeader('Content-Disposition', `attachment; filename="${out.filename}"`);
+    res.setHeader('X-Export-Id', out.exportId);
+    res.setHeader('X-Export-Expires-At', out.expiresAt);
+    return out.csv;
   }
 
   @Roles(...PROV_READ_ROLES)
