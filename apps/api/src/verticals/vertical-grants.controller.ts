@@ -19,7 +19,7 @@ export class GrantVerifyBody {
   @IsString() @MaxLength(128) patientRef!: string;
 }
 
-/** Contracts 1.58.0 (N04): a vertical product checks a Kiorex family grant before it answers GET /patients/{patientRef}/family-view. Status and scopes only, no PHI. */
+/** Contracts 1.58.0 (N04): a vertical product checks a Kiorly family grant before it answers GET /patients/{patientRef}/family-view. Status and scopes only, no PHI. */
 @ApiTags('partner')
 @Controller('vertical/grants')
 export class VerticalGrantsController {

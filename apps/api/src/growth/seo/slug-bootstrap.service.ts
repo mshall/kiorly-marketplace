@@ -21,7 +21,7 @@ const pick = (raw: unknown, ...path: string[]): string | null => {
 
 /**
  * Slug bootstrap and backfill (GRW-P1-F, ARCH 4.1 rules 1 and 2). Gives every LIVE (or PAUSED) provider, nurse, clinic, pharmacy and lab a stable
- * GrowthSlug through SlugService.ensure: idempotent, concurrency safe, collision handling (-2, -3 ...), history untouched. Kiorex-owned: a later change of
+ * GrowthSlug through SlugService.ensure: idempotent, concurrency safe, collision handling (-2, -3 ...), history untouched. Kiorly-owned: a later change of
  * the Kiorly booking link never moves a URL. `dryRun` reports what would be created without writing. Runs from the job below, from the ops endpoint
  * `POST /ops/growth/seo/slugs/bootstrap` and by hand (`runOnce`).
  */

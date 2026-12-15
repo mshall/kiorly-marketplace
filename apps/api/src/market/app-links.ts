@@ -1,5 +1,5 @@
 /**
- * Universal Links (iOS apple-app-site-association) and Android App Links (assetlinks.json) for the Kiorex patient app, rendered from config.
+ * Universal Links (iOS apple-app-site-association) and Android App Links (assetlinks.json) for the Kiorly patient app, rendered from config.
  * The path lists mirror `kiorex-account/config/domains.json` appLinks.patient (a unit test asserts equality when the sibling repo is present).
  * Apple Team ID and the Play app-signing key SHA-256 fingerprint are NEEDS_HUMAN: until supplied (APPLE_TEAM_ID, ANDROID_SHA256_CERT_FINGERPRINTS)
  * the files carry the `TODO_NEEDS_HUMAN_*` placeholders and are NOT served in production (a placeholder file would only fail verification).

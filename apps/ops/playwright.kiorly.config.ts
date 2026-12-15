@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Kiorly admin edition (same console, edition by host). Self-contained: its own Vite dev server on a private port, a signed-in session injected into
  * sessionStorage, every /api call answered by the test (no IdP, no API, no database). `*.localhost` resolves to loopback in Chrome, so
- * `admin.kiorly.localhost` is the "Kiorly admin" host (listed in VITE_KIORLY_ADMIN_HOSTS) and plain `localhost` is the Kiorex super admin.
+ * `admin.kiorly.localhost` is the "Kiorly admin" host (listed in VITE_KIORLY_ADMIN_HOSTS) and plain `localhost` is the Kiorly super admin.
  *   npx playwright test -c playwright.kiorly.config.ts
  */
 const PORT = Number(process.env.OPS_EDITION_E2E_PORT ?? 5281);

@@ -109,7 +109,7 @@ export class PartnerOnboardingController {
 }
 
 
-/** GRW-P2-C: provider verification update requests (a Clinic or Nurse provider asks Kiorex ops to change a verified public profile field). Ops only; the requested value is read live from the Clinic. */
+/** GRW-P2-C: provider verification update requests (a Clinic or Nurse provider asks Kiorly ops to change a verified public profile field). Ops only; the requested value is read live from the Clinic. */
 @ApiTags('ops-onboarding')
 @OpsOnly()
 @Controller('admin/onboarding/verification-updates')

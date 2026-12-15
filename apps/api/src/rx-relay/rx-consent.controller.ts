@@ -17,7 +17,7 @@ class IntrospectBody {
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim();
 
 /**
- * Pharmacy to Kiorex: "does the consent behind this PrescriptionIssued still hold?" Signed like every pharmacy partner request (the registered client key, the registration's webhook secret,
+ * Pharmacy to Kiorly: "does the consent behind this PrescriptionIssued still hold?" Signed like every pharmacy partner request (the registered client key, the registration's webhook secret,
  * one-time nonce). OFF (404) unless ERX_CONSENT_INTROSPECT is on. Only the asking pharmacy's own relayed deliveries are consulted.
  */
 @ApiExcludeController()

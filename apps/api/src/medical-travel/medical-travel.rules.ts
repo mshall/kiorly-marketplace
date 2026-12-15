@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 
 export const COMPONENT_KINDS = ['PROCEDURE', 'DIAGNOSTICS', 'HOSPITAL_STAY', 'AIRPORT_RECEPTION', 'ACCOMMODATION', 'TRANSPORT', 'INTERPRETER', 'COMPANION', 'COORDINATOR', 'RECOVERY', 'RETURN_JOURNEY', 'POST_RETURN', 'OTHER'] as const;
 export const MEDICAL_KINDS = new Set(['PROCEDURE', 'DIAGNOSTICS', 'HOSPITAL_STAY', 'RECOVERY']);
-/** Travel services are always arranged by the agency or its supplier: never by Kiorex and never by a clinical provider on the agency's behalf. */
+/** Travel services are always arranged by the agency or its supplier: never by Kiorly and never by a clinical provider on the agency's behalf. */
 export const TRAVEL_KINDS = new Set(['AIRPORT_RECEPTION', 'ACCOMMODATION', 'TRANSPORT', 'RETURN_JOURNEY']);
 export const RESPONSIBLE_KINDS = ['AGENCY', 'SUPPLIER', 'FACILITY', 'PRACTITIONER'] as const;
 

@@ -1,5 +1,5 @@
 /**
- * Container PID 1 of the Kiorex API image: optional DB secret -> DATABASE_URL, optional `prisma migrate deploy` (PRISMA_MIGRATE_ON_BOOT=true),
+ * Container PID 1 of the Kiorly API image: optional DB secret -> DATABASE_URL, optional `prisma migrate deploy` (PRISMA_MIGRATE_ON_BOOT=true),
  * (bounded retries, then exit 1: MIGRATE_MAX_ATTEMPTS default 8, MIGRATE_RETRY_BASE_MS default 5000), then the Nest server (which also mounts the public site when SITE_ROLE is all or site). Seeding never runs on boot (KX-21 section 09).
  * The Secrets Manager client is loaded only here, outside src/ (the no-@aws-sdk-outside-adapters rule covers the application code).
  */

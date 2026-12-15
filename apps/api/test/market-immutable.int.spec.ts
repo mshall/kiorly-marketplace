@@ -2,7 +2,7 @@ import { createCtx, seedProvider, TestCtx } from './harness';
 import { FakeKiorly } from './fake-kiorly';
 import { CatalogService } from '../src/catalog/catalog-public';
 
-/** Founder decision A (27 Nov 2026): a provider belongs to its country for life; Kiorex lists it only in that market and refuses any cross-market association. */
+/** Founder decision A (27 Nov 2026): a provider belongs to its country for life; Kiorly lists it only in that market and refuses any cross-market association. */
 describe('market is fixed for life (platform side)', () => {
   let c: TestCtx;
   beforeAll(async () => { c = await createCtx(); });

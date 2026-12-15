@@ -19,7 +19,7 @@ export interface PayoutRail { name: 'PAYOUT_FILE' | 'BANK_API' | 'PROVIDER_DISBU
 export const payoutFileRail: PayoutRail = {
   name: 'PAYOUT_FILE',
   async submit(b) {
-    // Neutral layout (the bank's own layout is NEEDS_HUMAN LG-INT-PAY-14): beneficiary REFERENCE only, never an account number in Kiorex's database or logs; the bank resolves it.
+    // Neutral layout (the bank's own layout is NEEDS_HUMAN LG-INT-PAY-14): beneficiary REFERENCE only, never an account number in Kiorly's database or logs; the bank resolves it.
     const rows = ['batch_ref,payout_ref,beneficiary_ref,currency,amount_minor', ...b.lines.map((l) => [b.batchRef, l.payoutRef, l.beneficiaryRef, l.currency, l.amountMinor].join(','))];
     const content = rows.join('\n') + '\n';
     return { batchRef: b.batchRef, file: { name: `${b.batchRef}.csv`, content, sha256: createHash('sha256').update(content).digest('hex') } };

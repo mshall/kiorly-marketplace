@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * GRW-P2-S patient web in a real browser: the SPONSORED label. A sponsored placement is always labelled on the result card (text "Sponsored" / "إعلان", not colour alone) and the checkout discount line
- * says who sponsors it ("not a Kiorex discount"). Arabic RTL and English, light and dark, at 320, 640x450, 1440 and 2560: no horizontal overflow, axe serious and critical clean. The API is answered by
+ * says who sponsors it ("not a Kiorly discount"). Arabic RTL and English, light and dark, at 320, 640x450, 1440 and 2560: no horizontal overflow, axe serious and critical clean. The API is answered by
  * fixtures so the figures are deterministic (the real endpoints are covered by the integration suites).
  */
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].filter(Boolean).find((p) => existsSync(p!));

@@ -163,7 +163,7 @@ describe('KNLAB01 Nurse -> Kiorly -> Lab relay (fake clinic + fake lab that enfo
     const e = lab.event('LabOrderStatusChanged', { orderId: 'unknown', sourceRef: 'kx_lb_unknown', nextStatus: 'COLLECTED' }, { aggregateId: 'unknown' });
     const r = await c.http().post(e.path).set(e.headers).send(e.body);
     expect(r.status).toBe(200);
-    expect(r.body.status).toBe('UNKNOWN_BOOKING'); // unchanged Kiorex-booking behaviour: not a nurse hand-off, no booking either
+    expect(r.body.status).toBe('UNKNOWN_BOOKING'); // unchanged Kiorly-booking behaviour: not a nurse hand-off, no booking either
   });
 
   it('ops can register the nurse-source lab client (webhook secret not needed) and the relay then uses that registration', async () => {

@@ -46,7 +46,7 @@ export interface ExecMetric {
   value: number | null;
   unit?: 'count' | 'percent' | 'minor';
   currency?: string;
-  /** True only for marketplace GBV — never treat as Kiorex revenue. */
+  /** True only for marketplace GBV — never treat as Kiorly revenue. */
   isRevenue?: false;
   /** SaaS / money classification when present (never blend kinds). */
   revenueKind?: 'contracted_estimated' | 'contracted_authoritative' | 'recognized' | 'cash' | 'unavailable';

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
-/** Kiorly admin edition, Market launch (ADR-060). The Clinic owns the market data; these hooks talk to the Kiorex API's audited door to it. No state is kept here beyond the query cache. */
+/** Kiorly admin edition, Market launch (ADR-060). The Clinic owns the market data; these hooks talk to the Kiorly API's audited door to it. No state is kept here beyond the query cache. */
 export type MarketStatus = "DRAFT" | "LIVE" | "SUNSET";
 export type Operational = "ACTIVE" | "PAUSED" | "DISABLED";
 export interface Readiness {

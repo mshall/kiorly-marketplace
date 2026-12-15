@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 type Mode = "signin" | "register";
 
-/** The Kiorex entry: `/signin` and `/join`. Sign in or create an account, then Passport (phone verification), then back here. Never a dead end: browsing and the provider path stay one tap away. */
+/** The Kiorly entry: `/signin` and `/join`. Sign in or create an account, then Passport (phone verification), then back here. Never a dead end: browsing and the provider path stay one tap away. */
 export default function EntryPage({ initial }: { initial: Mode }) {
   const { t, i18n } = useTranslation();
   const { status, login } = useAuth();

@@ -11,7 +11,7 @@ import { CardSkeleton, ErrorState } from "@/components/states";
 import { GrowthPage, Section } from "@/components/growth/GrowthPage";
 import { formatMinor } from "@/lib/format";
 
-/** Finance report (GRW-P2-B3): issued, redeemed, reversed, expired and outstanding for a month, the patient's own refund credit apart from platform-funded lots, and the statement that Kiorex revenue is not affected. Finance and super admin only. */
+/** Finance report (GRW-P2-B3): issued, redeemed, reversed, expired and outstanding for a month, the patient's own refund credit apart from platform-funded lots, and the statement that Kiorly revenue is not affected. Finance and super admin only. */
 export default function RewardsFinancePage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language; const [month, setMonth] = useState(new Date().toISOString().slice(0, 7)); const q = useRewardFinance(month); const m = (n: number, c = "EGP") => formatMinor(n, lang, c);
   const forbidden = q.error instanceof ApiError && q.error.status === 403 && !q.error.isFeatureDisabled;

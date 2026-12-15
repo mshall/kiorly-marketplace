@@ -133,7 +133,7 @@ export class CardGatewayPspAdapter extends HttpPspAdapter {
   constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('card', paymentMapping, fetchImpl, () => cardGatewayEnv(env), s, pepperOf(env)); }
 }
 
-/** Kiorex Pay as a provider: the reference implementation of the neutral gateway contract (payment.mapping.ts), reached with its own URL / key / webhook secret. The Clinic consumes the same contract through @kiorly/pay-contract. */
+/** Kiorly Pay as a provider: the reference implementation of the neutral gateway contract (payment.mapping.ts), reached with its own URL / key / webhook secret. The Clinic consumes the same contract through @kiorly/pay-contract. */
 export const kiorlyPayEnv = (env: Env = process.env): ProviderEnv => ({ ...providerEnv('PAYMENT', {}), mode: 'real', provider: 'gateway', apiUrl: (env.KIOREXPAY_API_URL ?? '').trim().replace(/\/+$/, ''), apiKey: env.KIOREXPAY_API_KEY ?? '', webhookSecret: env.KIOREXPAY_WEBHOOK_SECRET ?? '' });
 export class KiorlyPayPspAdapter extends HttpPspAdapter {
   constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('kiorex_pay', paymentMapping, fetchImpl, () => kiorlyPayEnv(env), s, pepperOf(env)); }

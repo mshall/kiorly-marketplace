@@ -29,7 +29,7 @@ export function tenderOf(data: Record<string, any>, prev?: { tender: string | nu
 export type ClaimOutcome = 'APPLIED' | 'IGNORED' | 'STALE';
 
 /**
- * COM-1 claim ingestion: the Clinic stays the system of record for the charge and the decision; Kiorex mirrors what it is owed, idempotently and in time order
+ * COM-1 claim ingestion: the Clinic stays the system of record for the charge and the decision; Kiorly mirrors what it is owed, idempotently and in time order
  * (an event older than the newest applied one is ignored). A reversal after money was taken never silently keeps the money: the claim is flagged `reversedAfterCollection` (a credit is due) and
  * shows on the reconciliation. A reversal before collection releases the claim from its run and the run totals are recomputed.
  */

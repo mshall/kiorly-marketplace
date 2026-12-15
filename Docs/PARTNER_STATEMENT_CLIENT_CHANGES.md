@@ -6,7 +6,7 @@ Route: `GET /api/v1/partner/commissions/settlement-statement` and `/export` (pla
 
 | Setting (platform API env) | Default | Meaning |
 |---|---|---|
-| `COMMISSION_STATEMENT_ORG_KEY_MASTER` | unset | At least 16 characters, secret by reference. A Clinic tenant's signing secret is `hex(HMAC-SHA256(master, "kiorex-statement-org-v1\|" + orgRef))`. The master never leaves Kiorex; only the per-tenant value is handed to a tenant. Unset = no derived credentials. |
+| `COMMISSION_STATEMENT_ORG_KEY_MASTER` | unset | At least 16 characters, secret by reference. A Clinic tenant's signing secret is `hex(HMAC-SHA256(master, "kiorex-statement-org-v1\|" + orgRef))`. The master never leaves Kiorly; only the per-tenant value is handed to a tenant. Unset = no derived credentials. |
 | `COMMISSION_STATEMENT_ORG_SECRETS` | unset | JSON `{"<orgRef>": "<secret, 16+ chars>"}`. Pins one tenant's secret (wins over the derived one), for rotation of a single tenant. Invalid JSON is ignored. |
 | `COMMISSION_STATEMENT_CLINIC_AUTH` | `either` | `either`: the tenant's own secret or the old shared Clinic secret verify (current behaviour keeps working). `per_org`: the shared secret is refused (a Clinic with no configured credential gets 401). `shared`: only the old behaviour. |
 

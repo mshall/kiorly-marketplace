@@ -1,4 +1,4 @@
-// Generates src/api/schema.d.ts (paths + request bodies) from the real Kiorex API spec.
+// Generates src/api/schema.d.ts (paths + request bodies) from the real Kiorly API spec.
 // Source of truth: ../api/openapi/kiorex-api.v1.openapi.json (the API agent regenerates it as routes land).
 import { existsSync, copyFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";

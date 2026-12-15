@@ -1,4 +1,4 @@
-# @kiorly/marketplace-api (Kiorex API)
+# @kiorly/marketplace-api (Kiorly API)
 
 NestJS 12 modular monolith with Prisma 7 on PostgreSQL 16. Port `4000`, prefix `/api/v1`. Back to the [platform README](../../README.md).
 

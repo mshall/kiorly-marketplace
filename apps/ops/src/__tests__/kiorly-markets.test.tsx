@@ -31,7 +31,7 @@ describe("Kiorly admin: Market launch screen", () => {
     expect(screen.getByTestId("prereq-SA")).toHaveTextContent(/tax pack missing/i);
     expect(screen.getByTestId("prereq-SA")).toHaveTextContent(/not ready/i);
     expect(screen.getByTestId("prereq-EG")).toHaveTextContent("PDPC-1");
-    // no control on the Kiorex state: it is only displayed
+    // no control on the Kiorly state: it is only displayed
     expect(within(screen.getByTestId("kiorex-EG")).queryByRole("button")).toBeNull();
   });
 

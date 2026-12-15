@@ -36,7 +36,7 @@ export function ProgressSteps({ steps, current, failed, i18nPrefix }: { steps: s
 export type OrderPayment = { paymentId: string; status: string; checkoutUrl: string | null; orchestrated?: boolean };
 export const asPayment = (p: unknown): OrderPayment | null => (p && typeof p === "object" && "paymentId" in p ? (p as OrderPayment) : null);
 
-/** Kiorex Pay hosted checkout. In local dev this is the API's sandbox page (checkoutUrl contains /fake-checkout/): shown honestly as no real money. */
+/** Kiorly Pay hosted checkout. In local dev this is the API's sandbox page (checkoutUrl contains /fake-checkout/): shown honestly as no real money. */
 export function PayPanel({ payment, label, onOpened }: { payment: OrderPayment | null; label: string; onOpened?: () => void }) {
   const { t } = useTranslation();
   // Kiorly Pay (WS5): an orchestrated payment may be a QR, a cash reference or a bank transfer, not only a link: it is paid on its own payment page

@@ -72,7 +72,7 @@ const SurveyPage = lazy(() => import("@/pages/SurveyPage")); // contracts 1.63.0
 const RateServicePage = lazy(() => import("@/pages/RateServicePage")); // contracts 1.64.0: the one review form (patient feedback engine)
 const ProviderReviewsPage = lazy(() => import("@/pages/ProviderReviewsPage")); // contracts 1.64.0: public reviews profile of any provider type
 const ApplyPage = lazy(() => import("@/features/provider-application/ApplyPage")); // OB-14 self-service applicant portal
-const ApplyAssistPage = lazy(() => import("@/features/provider-application/AssistPage")); // OB-14 assisted onboarding (Kiorex support)
+const ApplyAssistPage = lazy(() => import("@/features/provider-application/AssistPage")); // OB-14 assisted onboarding (Kiorly support)
 const PaymentPage = lazy(() => import("@/pages/PaymentPage")); // Kiorly Pay patient side (WS5, KX_PAY_ORCHESTRATION)
 const AccountPaymentsPage = lazy(() => import("@/pages/AccountPaymentsPage"));
 const LabComparePage = lazy(() => import("@/pages/diagnostics/LabComparePage"));
@@ -87,7 +87,7 @@ const AddressesPage = lazy(() => import("@/pages/AddressesPage"));
 const ReliabilityPage = lazy(() => import("@/pages/ReliabilityPage"));
 const CarePlansPage = lazy(() => import("@/pages/CarePlansPage"));
 const AccountPage = lazy(() => import("@/pages/AccountPage"));
-const PassportPage = lazy(() => import("@/pages/PassportPage")); // Kiorex Digital Health Passport
+const PassportPage = lazy(() => import("@/pages/PassportPage")); // Kiorly Digital Health Passport
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
 const PreferencesPage = lazy(() => import("@/pages/PreferencesPage")); // GRW-P1-I preference centre
 const ReferralPage = lazy(() => import("@/pages/referral/ReferralPage")); // GRW-P2-B3

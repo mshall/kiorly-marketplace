@@ -96,7 +96,7 @@ Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). H
 
 ## Naming — brand wire keys (NX-CC-BRAND-KIORX-ALIAS)
 
-Unified product brand is **Kiorly**. Wire `Brand` values `kiorex` / `kiorly` remain host-family keys for staff directory, dashboard `?brand=`, and ops edition (not the patient “Kiorex” product).
+Unified product brand is **Kiorly**. Wire `Brand` values `kiorex` / `kiorly` remain host-family keys for staff directory, dashboard `?brand=`, and ops edition (not the patient “Kiorly” product).
 
 | Alias | Wire key | Operator label |
 |---|---|---|

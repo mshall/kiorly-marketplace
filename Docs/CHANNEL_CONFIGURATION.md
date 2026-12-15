@@ -14,7 +14,7 @@ flowchart TB
   V -. "resolved at boot, never logged" .-> B
   B --> E["process env the adapters already read<br/>PAYMENT_*, STRIPE_*, WHATSAPP_*, EMAIL_*, SMTP_*, SMS_*"]
   E --> S["verifyProviderStartup()<br/>same validators as before<br/>mode must be approved (INTEGRATION_MODES)"]
-  S --> A["adapters<br/>Paymob, Fawry, Stripe (test), Kiorex Pay<br/>Meta WhatsApp Cloud, SES, SMTP, aggregator, Twilio-style"]
+  S --> A["adapters<br/>Paymob, Fawry, Stripe (test), Kiorly Pay<br/>Meta WhatsApp Cloud, SES, SMTP, aggregator, Twilio-style"]
   A --> O["ops screen /channels-config<br/>mode, provider, test mode, SET / MISSING, checklist,<br/>safe test, dead letters"]
 ```
 
@@ -44,7 +44,7 @@ flowchart LR
 
 | Channel | Providers (adapter) | Webhook verification | Idempotency | Retries |
 |---|---|---|---|---|
-| payments | Paymob (`PaymobPspAdapter`), Fawry (`FawryPspAdapter`), **Stripe test mode** (`StripePspAdapter`, new), **Kiorex Pay** (`KiorexPayPspAdapter`, neutral gateway contract, new); also InstaPay, card gateway, bank IPN (existing) | Paymob HMAC-SHA512 in `hmac` query; Fawry SHA-256 `messageSignature`; Stripe `Stripe-Signature t=,v1=` HMAC-SHA256 with rotation and 300 s window; Kiorex Pay `X-Webhook-Timestamp` + `X-Webhook-Signature` | `Idempotency-Key` `checkout:<paymentId>`, `refund:<refundId>`, `capture:`, `void:`; a refund already applied at the PSP is detected, not repeated; webhook `eventId` dedupe in `WebhookReceipt` | transport retries 429 / 5xx / network with exponential backoff and the SAME key; refunds, captures and voids are never auto-retried at the transport |
+| payments | Paymob (`PaymobPspAdapter`), Fawry (`FawryPspAdapter`), **Stripe test mode** (`StripePspAdapter`, new), **Kiorly Pay** (`KiorexPayPspAdapter`, neutral gateway contract, new); also InstaPay, card gateway, bank IPN (existing) | Paymob HMAC-SHA512 in `hmac` query; Fawry SHA-256 `messageSignature`; Stripe `Stripe-Signature t=,v1=` HMAC-SHA256 with rotation and 300 s window; Kiorly Pay `X-Webhook-Timestamp` + `X-Webhook-Signature` | `Idempotency-Key` `checkout:<paymentId>`, `refund:<refundId>`, `capture:`, `void:`; a refund already applied at the PSP is detected, not repeated; webhook `eventId` dedupe in `WebhookReceipt` | transport retries 429 / 5xx / network with exponential backoff and the SAME key; refunds, captures and voids are never auto-retried at the transport |
 | whatsapp_messages | WhatsApp Business Cloud API (`MetaWhatsappAdapter`) | `X-Hub-Signature-256` with the app secret; GET `hub.challenge` with the verify token | message id as `Idempotency-Key`; webhook statuses only move forward | transport retries; Meta throttle codes back off through a persisted gate |
 | whatsapp_bot | the same number, token and webhook (inbound `messages`); optional LLM block | same webhook | inbound replay-safe by wamid | n/a |
 | email | Amazon SES v2 (`email.ses.mapping`, SigV4), **SMTP relay** (`SmtpEmailAdapter`, new) | SNS basic-auth password (SES); SMTP has no webhook | message id | SES: transport retries; SMTP: 4xx = retryable, 5xx permanent, 550 = recipient rejected |
@@ -80,7 +80,7 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-  participant PSP as PSP (Paymob / Fawry / Stripe / Kiorex Pay)
+  participant PSP as PSP (Paymob / Fawry / Stripe / Kiorly Pay)
   participant API as POST /pay/webhooks/:psp
   participant AD as adapter.verifyWebhook
   participant PAY as PayService
@@ -150,13 +150,13 @@ Page `/channels-config` (ops console, EN / AR, RTL). API under `/api/v1/admin/ch
 | `POST /:channel/test` | super admin | safe test: messaging = allow-listed test send (mock: dev inbox); payments = local signature self-test, **no vendor call and no payment** |
 | `GET /dead-letters/list`, `POST /dead-letters/:id` | ops / super admin | inspect, requeue or discard |
 
-The existing Integrations Control Center (mode proposal, drift, connection checks) and the messaging channels console (webhook values, template sync) stay the places for those actions; Stripe, Kiorex Pay and SMTP are new rows there.
+The existing Integrations Control Center (mode proposal, drift, connection checks) and the messaging channels console (webhook values, template sync) stay the places for those actions; Stripe, Kiorly Pay and SMTP are new rows there.
 
 ## 11. Contract tests (all local, no network)
 
 `npm run test:unit` in `apps/api` includes:
 
-* `provider-contract.payments.unit.spec.ts`: Stripe, Paymob, Fawry and Kiorex Pay through their real HTTP transport against mocks that check auth shape, idempotency key and encoding; signature accept / reject / tamper / replay; refund-once; capture, void, status.
+* `provider-contract.payments.unit.spec.ts`: Stripe, Paymob, Fawry and Kiorly Pay through their real HTTP transport against mocks that check auth shape, idempotency key and encoding; signature accept / reject / tamper / replay; refund-once; capture, void, status.
 * `provider-contract.messaging.unit.spec.ts`: Meta (template send, 503 retry, 131030 recipient, 429 throttle, bad token, signature, handshake), SES (the mock re-computes the SigV4 signature), Twilio-style (form body, Basic auth, `X-Twilio-Signature`), aggregator (wire format from configuration, DLR HMAC), SMTP against a real SMTP server (AUTH PLAIN / LOGIN, STARTTLS, implicit TLS, 550, 451, unreachable, dot-stuffing, header injection, unsubscribe headers), test mode.
 * `channel-config.unit.spec.ts`: secret references and both secret backends against mocks of AWS Secrets Manager and Huawei CSMS, schema and environment policy, inline-secret refusal, hydration, boot fail-closed, checklists, retry policy, the shipped example documents.
 * `test/channel-config.int.spec.ts` (`npm run test:integration`): the ops API on the real app, retry and dead letter through the engagement layer against a failing fake vendor, test mode.
@@ -165,7 +165,7 @@ The mocks live in `apps/api/test/provider-mocks/`. They model the documented wir
 
 ## 11a. Products send through the hub (ADR-101, brief A)
 
-Every Kiorly product (and Kiorex in-process, `CommsService.requestInProcess`) asks the hub instead of holding provider accounts. Code: `apps/api/src/comms/`. Contract: `@kiorly/contracts` 1.28.0+ (`openapi/kiorex-communications.v1.openapi.json`), client `@kiorly/engines` 0.9.0 `commsClient`.
+Every Kiorly product (and Kiorly in-process, `CommsService.requestInProcess`) asks the hub instead of holding provider accounts. Code: `apps/api/src/comms/`. Contract: `@kiorly/contracts` 1.28.0+ (`openapi/kiorex-communications.v1.openapi.json`), client `@kiorly/engines` 0.9.0 `commsClient`.
 
 | Piece | What it does |
 |---|---|
@@ -189,7 +189,7 @@ Sender profiles are applied by the adapters (e-mail: approved display name on th
 - *Cost per message*: the same channels may carry a rate card, `"rates": { "aggregator": { "currency": "EGP", "perUnitMinor": 25 }, "default": { "currency": "EGP", "perMessageMinor": 30 } }` (whole minor units; `default` applies to any provider without a line, simulated sends included). Each accepted attempt stores its billable units (SMS segments: GSM-7 160/153, Arabic and other UCS-2 70/67; one otherwise) and the cost. `GET /comms/v1/usage` (products) and `GET /admin/comms/costs` (ops console, Communications, Costs tab) total it; a line with any unpriced attempt shows no cost, and nothing is estimated.
 - *Audit seal*: the communication audit records (`comms.*` rows) form their own hash chain (`@kiorly/engines` auditChain, chain id `comms`), sealed every hour by the hub and on demand (`POST /admin/comms/audit/seal`, super admin); `GET /admin/comms/audit/verify` recomputes every sealed segment and names the first that fails (Communications, Audit chain tab).
 - *OTP codes*: the hub purges an OTP communication's variables as soon as it is final or expired.
-- *OTP never as an event*: OTP comes only by signed request (Clinic, and Kiorex Passport as product `kiorex-account` with templates `account.*`; set its product row with `PUT /admin/comms/products/kiorex-account`, `orgIds: ["passport"]`). A `CommunicationRequested` with purpose OTP is refused (FAILED, NO_ROUTE) and its code dropped (contracts 1.44.0).
+- *OTP never as an event*: OTP comes only by signed request (Clinic, and Kiorly Passport as product `kiorex-account` with templates `account.*`; set its product row with `PUT /admin/comms/products/kiorex-account`, `orgIds: ["passport"]`). A `CommunicationRequested` with purpose OTP is refused (FAILED, NO_ROUTE) and its code dropped (contracts 1.44.0).
 - *Supplier order links* (contracts 1.43.0): `supplier_order` renders the `link` token as a URL on the product's public page host, `COMMS_LINK_BASE_URL_<PREFIX>` (https only, e.g. `COMMS_LINK_BASE_URL_PHARMACY=https://pharmacy.example/o/`); without it the link is left out and the message points to the supplier portal, so a bare token is never sent.
 
 ## 12. Honest gaps
@@ -198,7 +198,7 @@ Sender profiles are applied by the adapters (e-mail: approved display name on th
 * SMTP reports acceptance only: no DELIVERED / READ, no bounce webhook; bounces come back as mail to the From address and are suppressed by ops. Prefer SES for volume.
 * Huawei: the IAM token supply for CSMS (agency / metadata) is deployment wiring that does not exist yet (NEEDS_HUMAN with the Huawei verification item).
 * Failover providers beyond the primary are set in the `MESSAGING_CHANNELS` configuration (maker-checker), not in this document.
-* The Clinic, Pharmacy, Lab and Passport repositories keep their own provider env contracts (`docs/PROVIDER_GO_LIVE.md`); this layer is the Kiorex platform's. Porting the same document and secret-reference loader to them is a follow-up.
+* The Clinic, Pharmacy, Lab and Passport repositories keep their own provider env contracts (`docs/PROVIDER_GO_LIVE.md`); this layer is the Kiorly platform's. Porting the same document and secret-reference loader to them is a follow-up.
 * `ChannelDeadLetter` covers engagement (queued) messages. OTP sends and payment webhook processing have their own handling (no automatic resend of a code; webhook dedupe).
 * Stripe live money is refused by design until the founder sets `STRIPE_ALLOW_LIVE=true` and a decision is recorded.
 

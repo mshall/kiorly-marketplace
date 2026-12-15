@@ -5,7 +5,7 @@ import { PayService } from '../src/pay/pay-public';
 import { FakePspAdapter } from '../src/pay/psp';
 
 /**
- * Phase 0 gate D (financial integrity), Kiorex Pay ledger (E30, E31, E32). A seeded sequence of mixed money operations (checkout, signed capture
+ * Phase 0 gate D (financial integrity), Kiorly Pay ledger (E30, E31, E32). A seeded sequence of mixed money operations (checkout, signed capture
  * webhooks, duplicate and out-of-order deliveries, amount and currency mismatches, partial and over refunds, release on completion and no-show,
  * clinic cancellation, payout runs) and, AFTER EVERY STEP, the global invariants recomputed independently from rows:
  *   I1 every ledger transaction balances and every entry is single-sided, integer, non-negative, EGP;
@@ -14,7 +14,7 @@ import { FakePspAdapter } from '../src/pay/psp';
  *   I4 conservation: what the ledger holds for the clinic equals what the payment rows say is still held or payable;
  *   I5 replaying every webhook already delivered posts nothing (shared testkit assertReplayPostsNothing);
  *   I6 a mismatched amount or currency is refused and posts nothing.
- * Sandbox fake PSP only (never a real transaction); the suite is the evidence for gate D on the Kiorex ledger, not for Clinic, Pharmacy or Lab.
+ * Sandbox fake PSP only (never a real transaction); the suite is the evidence for gate D on the Kiorly ledger, not for Clinic, Pharmacy or Lab.
  */
 describe('gate D financial invariants: Kiorly Pay ledger', () => {
   let c: TestCtx; let pay: PayService; let pid: string; let auth: { Authorization: string };

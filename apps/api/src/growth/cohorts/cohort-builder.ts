@@ -15,7 +15,7 @@ export interface PatientRecord {
   platform: string;
   /** The patient's preferred language ('ar' or 'en'); empty = unknown (no language cut for this person). */
   language?: string;
-  /** Completed bookings (attended), each with the net Kiorex revenue fact of the booking. */
+  /** Completed bookings (attended), each with the net Kiorly revenue fact of the booking. */
   visits: { at: number; revenueMinor: number }[];
   /** Reward redemptions funded by the platform marketing budget. */
   rewards: { at: number; costMinor: number }[];

@@ -1,5 +1,5 @@
 /**
- * Patient reliability record: pure rules (no I/O). Founder decision 4 Dec 2026: providers never rate patients publicly; Kiorex keeps a PRIVATE, fact-based record
+ * Patient reliability record: pure rules (no I/O). Founder decision 4 Dec 2026: providers never rate patients publicly; Kiorly keeps a PRIVATE, fact-based record
  * (attended visits, no-shows, late cancellations, settled and overdue payments) over a rolling window, shows a simple indicator only to a provider the patient is
  * booking or booked with, lets the patient see and dispute every entry, and uses it for protection (an optional deposit), never exclusion.
  */

@@ -5,7 +5,7 @@ import { SitePlansService } from './site-plans.service';
 import { PlanPriceProposalService } from './plan-price-proposals.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
-/** Read + propose: Kiorex ops, marketing, delegated publisher, and super admin (Kiorly-only roles use ADR-062 allow-list). */
+/** Read + propose: Kiorly ops, marketing, delegated publisher, and super admin (Kiorly-only roles use ADR-062 allow-list). */
 const PLANS_READ_PROPOSE = ['ops_admin', 'super_admin', 'marketing', 'pricing_publisher'] as const;
 /** Approve/reject published prices: super_admin or explicit pricing_publisher (service enforces two-person). */
 const PLANS_PUBLISH = ['super_admin', 'pricing_publisher'] as const;
@@ -22,7 +22,7 @@ export class SitePlansPublicController {
 }
 
 /**
- * Kiorly admin and Kiorex console: Plans. Ops (`ops_admin`) and `super_admin` read and PROPOSE prices; ONLY `super_admin` changes plan wording and DECIDES a price, and never their own
+ * Kiorly admin and Kiorly console: Plans. Ops (`ops_admin`) and `super_admin` read and PROPOSE prices; ONLY `super_admin` changes plan wording and DECIDES a price, and never their own
  * proposal (maker-checker, like the commission policy). The products own plans and prices (this is the audited, role-gated door to their signed routes); the Pharmacy and Lab site text is stored here.
  */
 @ApiTags('ops')

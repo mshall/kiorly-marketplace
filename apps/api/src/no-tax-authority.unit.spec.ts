@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 /**
  * ⛔ NO TAX-AUTHORITY REPORTING (founder decision, ADR-011, KX-01, FD-02; CLAUDE.md). No product in this ecosystem integrates
  * with, submits to or reports to any tax authority (no ETA e-invoicing / e-receipt, no ZATCA, no FTA, no fiscal devices, no
- * signing certificates / e-seals). Products MAY show a configurable VAT line on Kiorex's OWN fee statements and export data
+ * signing certificates / e-seals). Products MAY show a configurable VAT line on Kiorly's OWN fee statements and export data
  * for an accountant. This test fails the build if source, schema or migrations mention such an integration.
  * (Spec files are excluded so this file can name the patterns.)
  */

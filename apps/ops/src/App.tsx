@@ -162,7 +162,7 @@ const GrowthLoyaltyPage = lazy(() => import("@/pages/growth/loyalty/Page"));
 export const makeQueryClient = () => new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: false, retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 } } });
 const client = makeQueryClient();
 
-/** Kiorly admin: a view that belongs to the Kiorex super admin is not routed here (the API still enforces roles on every call). */
+/** Kiorly admin: a view that belongs to the Kiorly super admin is not routed here (the API still enforces roles on every call). */
 function EditionGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   if (isKiorly && !pathInEdition("kiorly", pathname)) return <Navigate to={KIORLY_HOME_ROUTE} replace />;

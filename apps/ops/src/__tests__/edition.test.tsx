@@ -14,13 +14,13 @@ describe("edition resolution (same console on admin.<env>.kiorex.com and admin.<
     expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "Admin.Pilot.Kiorly.Example")).toBe("kiorly");
     expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.other.example")).toBe("kiorex");
   });
-  it("defaults to the Kiorex super admin and lets a dedicated build force an edition", () => {
+  it("defaults to the Kiorly super admin and lets a dedicated build force an edition", () => {
     expect(resolveEdition({}, "anything.example")).toBe("kiorex");
     expect(resolveEdition({ VITE_OPS_EDITION: "kiorly" }, "anything.example")).toBe("kiorly");
     expect(resolveEdition({ VITE_OPS_EDITION: "kiorex", VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.kiorly.example")).toBe("kiorex");
     expect(resolveEdition({ VITE_OPS_EDITION: "nonsense" }, "x")).toBe("kiorex");
   });
-  it("Kiorly views are the provider-product views; patient-side and growth views stay with the Kiorex super admin", () => {
+  it("Kiorly views are the provider-product views; patient-side and growth views stay with the Kiorly super admin", () => {
     for (const p of ["/providers", "/commissions/42", "/partner-leads", "/leads", "/kiorly-markets", "/leads/settings", "/flags"]) expect(pathInEdition("kiorly", p), p).toBe(true);
     for (const p of ["/bookings", "/moderation", "/safety", "/held-deposits", "/home-gate", "/growth", "/growth/campaigns", "/acquisition", "/providersx"]) expect(pathInEdition("kiorly", p), p).toBe(false);
     expect(pathInEdition("kiorex", "/growth")).toBe(true);
@@ -43,7 +43,7 @@ describe("layout per edition", () => {
   const shell = (OpsLayout: React.ComponentType) => (
     <Routes><Route element={<OpsLayout />}><Route path="/providers" element={<p>providers page</p>} /></Route></Routes>
   );
-  it("Kiorex super admin: full navigation, Growth group, Kiorex logo", async () => {
+  it("Kiorly super admin: full navigation, Growth group, Kiorly logo", async () => {
     const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "kiorex" });
     renderOps(shell(OpsLayout), { route: "/providers" });
     const nav = screen.getByTestId("sidebar-nav");
@@ -54,7 +54,7 @@ describe("layout per edition", () => {
     expect(seen.size).toBeGreaterThan(20); expect(nav).toBeTruthy();
     expect(screen.getByTestId("growth-nav")).toBeInTheDocument(); // Growth belongs to the Marketplace workspace (the last one opened)
   });
-  it("Kiorly admin: only provider views, no Growth group, Kiorly lockup (Arabic lockup in Arabic), no Kiorex logo", async () => {
+  it("Kiorly admin: only provider views, no Growth group, Kiorly lockup (Arabic lockup in Arabic), no Kiorly logo", async () => {
     const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });
     const { unmount } = renderOps(shell(OpsLayout), { route: "/providers" });
     const links = [...screen.getByTestId("sidebar-nav").querySelectorAll("a")].map((a) => a.getAttribute("href"));
@@ -71,7 +71,7 @@ describe("layout per edition", () => {
     expect(screen.getByText("مركز تحكم كيورلي")).toBeInTheDocument();
   });
   it("Marketplace edition replaces legacy Ops title; Business edition sets Control Center title, icon and noindex", async () => {
-    document.head.innerHTML = '<title>Kiorex Ops</title><meta name="description" content="x"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">';
+    document.head.innerHTML = '<title>Kiorly Ops</title><meta name="description" content="x"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">';
     const k = await load({ VITE_OPS_EDITION: "kiorex" }); k.renderOps(<k.EditionHead />);
     expect(document.title).toBe("Kiorly Control Center (Marketplace)");
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Kiorly Control Center for the marketplace host");
@@ -82,7 +82,7 @@ describe("layout per edition", () => {
     expect(document.head.querySelector('link[rel="manifest"]')).toBeNull();
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex,nofollow");
   });
-  it("a Kiorex-only path is not routed in the Kiorly admin (redirects to the role home)", async () => {
+  it("a Kiorly-only path is not routed in the Kiorly admin (redirects to the role home)", async () => {
     const { edition, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });
     const Where = () => <p data-testid="at">{useLocation().pathname}</p>;
     const Gate = () => { const { pathname } = useLocation(); return edition.pathInEdition(edition.OPS_EDITION, pathname) ? <Where /> : <Navigate to={edition.KIORLY_HOME_ROUTE} replace />; };

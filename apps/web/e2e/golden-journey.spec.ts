@@ -10,7 +10,7 @@ test("golden patient journey: search → profile → hold → confirm → appoin
   await page.getByTestId("search-submit").click();
   await expect(page).toHaveURL(/\/search/);
   const cards = page.getByTestId("doctor-card");
-  // Real stack prerequisite: Kiorly (:3000) running with a LIVE provider synced into Kiorex (POST /api/v1/admin/providers/sync).
+  // Real stack prerequisite: Kiorly (:3000) running with a LIVE provider synced into Kiorly (POST /api/v1/admin/providers/sync).
   await page.getByTestId("result-count").waitFor();
   test.skip(!(await cards.count().then((n) => n > 0, () => false)), "No providers synced into the real stack — start Kiorly :3000 and run the provider sync (see README)");
   await expect(cards.first()).toBeVisible();

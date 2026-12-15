@@ -5,7 +5,7 @@ import { MarketService } from '../market/market-public';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/auth';
 
-/** What the Kiorex side knows about the same country (the launch gate `market.<cc>.live`), shown read-only next to the Clinic market. */
+/** What the Kiorly side knows about the same country (the launch gate `market.<cc>.live`), shown read-only next to the Clinic market. */
 export interface KiorlyMarketState { known: boolean; live: boolean; state: string; flag: string | null }
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;

@@ -1,6 +1,6 @@
 import { orderFeeMinor } from '../commissions/commissions-public';
 
-/** Where a lab order came from. Only a booking found and made on the Kiorex marketplace carries the marketplace commission (ADR-078). */
+/** Where a lab order came from. Only a booking found and made on the Kiorly marketplace carries the marketplace commission (ADR-078). */
 export type LabOrigin = 'MARKETPLACE' | 'STOREFRONT' | 'STANDALONE';
 export const LAB_ORIGINS: readonly LabOrigin[] = ['MARKETPLACE', 'STOREFRONT', 'STANDALONE'];
 export const isLabOrigin = (v: unknown): v is LabOrigin => (LAB_ORIGINS as readonly unknown[]).includes(v);

@@ -5,15 +5,15 @@ import { resetIntakeLimits } from '../src/partner-onboarding/partner-onboarding.
 /**
  * Onboarding verification 4 Dec 2026, urgent rows (red first, then green):
  *  N-1  document reading is a FIXTURE: behind a launch-locked OFF flag, and refused unless fixture mode is explicitly configured; never stored as partner data.
- *  N-2  a partner cannot forge Kiorex advice: reserved keys in `readiness` are dropped at intake; ops reads document advice from the Kiorex-only record (OB-13).
- *  N-3  guided WhatsApp only with the flag ON, an opt-in recorded by Kiorex, and an APPROVED template; never to a number the partner merely supplies (OB-12).
+ *  N-2  a partner cannot forge Kiorly advice: reserved keys in `readiness` are dropped at intake; ops reads document advice from the Kiorly-only record (OB-13).
+ *  N-3  guided WhatsApp only with the flag ON, an opt-in recorded by Kiorly, and an APPROVED template; never to a number the partner merely supplies (OB-12).
  */
 const PATH = '/api/v1/partners/v1/connection-requests';
 let n = 0;
 const org = () => `safe_org_${Date.now().toString(36)}_${++n}`;
 const body = (orgRef: string, readiness: object) => JSON.stringify({ nonce: newIntakeNonce(), kind: 'CLINIC', orgRef, name: 'Safety Clinic', market: 'EG', contactEmail: 'owner@clinic.invalid', readiness: { termsAcceptedAt: '2026-11-25T00:00:00Z', ...readiness } });
 
-describe('onboarding safety: document fixture fencing, Kiorex-only advice, WhatsApp consent', () => {
+describe('onboarding safety: document fixture fencing, Kiorly-only advice, WhatsApp consent', () => {
   let c: TestCtx; let ops: { Authorization: string };
   const gate = (flagKey: string) => c.prisma.flagGateEvidence.create({ data: { flagKey, gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());
   const enrol = async () => (await c.http().post('/api/v1/admin/onboarding/enrolments').set(ops).send({ kind: 'CLINIC', label: 'safety' }).expect(201)).body as { code: string };
@@ -66,7 +66,7 @@ describe('onboarding safety: document fixture fencing, Kiorex-only advice, Whats
     expect(step('sync_dry_run')).toMatchObject({ state: 'DONE', code: 'READINESS_COUNTS' });
   });
 
-  it('N-2: a forged readiness.documentIntelligence (or any Kiorex-reserved key) is dropped at intake and never shown to ops', async () => {
+  it('N-2: a forged readiness.documentIntelligence (or any Kiorly-reserved key) is dropped at intake and never shown to ops', async () => {
     const forged = { documentIntelligence: { recommendation: 'ACCEPT', quality: 'GOOD', decisionRequired: false }, verification: { verificationMode: 'PRODUCTION' }, providerPolicy: { riskTier: 'LOW' }, whatsappOptIn: { number: '+201000000099' } };
     const { id } = await submit(forged);
     const row = await c.prisma.partnerConnection.findUniqueOrThrow({ where: { id } });
@@ -79,7 +79,7 @@ describe('onboarding safety: document fixture fencing, Kiorex-only advice, Whats
     expect(JSON.stringify(v.readiness)).not.toContain('ACCEPT');
   });
 
-  it('N-3: a partner-supplied WhatsApp number gets nothing; with the flag ON, a Kiorex-recorded opt-in and an APPROVED template, only the opted-in number does', async () => {
+  it('N-3: a partner-supplied WhatsApp number gets nothing; with the flag ON, a Kiorly-recorded opt-in and an APPROVED template, only the opted-in number does', async () => {
     await submit({ whatsapp: '+201000000011' });
     await new Promise((r) => setTimeout(r, 200));
     expect(await whatsapps()).toHaveLength(0); // flag OFF, no opt-in

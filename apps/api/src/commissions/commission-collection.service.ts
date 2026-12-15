@@ -21,7 +21,7 @@ export type RunOutcome = { orgRef: string; status: string; runId?: string; perio
 
 /**
  * COM-1 collection engine. Idempotent per (organisation, period); never blocks care (this class has no listing pause, no gate, no plan change: the worst outcome of a failed collection is an open
- * invoice that ages on the console). Money moves only on the rails of the provider the organisation chose: a payout deduction (Kiorex already owes the provider), a saved-method charge through the
+ * invoice that ages on the console). Money moves only on the rails of the provider the organisation chose: a payout deduction (Kiorly already owes the provider), a saved-method charge through the
  * provider, or an invoice the provider pays through that provider. Kiorly holds nothing.
  */
 @Injectable()

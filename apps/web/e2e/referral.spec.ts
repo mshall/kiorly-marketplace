@@ -30,7 +30,7 @@ async function mockReferral(page: Page, o: { real?: boolean; referral?: boolean;
   if (o.real) return; // no fixtures: the REAL API answers (patient_referral and rewards are launch-locked, so it answers bootstrap features.referral=false and 403 FEATURE_DISABLED until gate evidence exists)
   await page.route("**/api/v1/bootstrap**", async (r) => { const real = await r.fetch().then((x) => x.json()).catch(() => ({})); await r.fulfill({ json: { ...real, features: { referral: o.referral !== false } } }); }); // the real bootstrap with the additive field set
   await page.route("**/api/v1/growth/v1/referral/me", (r) => r.fulfill({ json: ME }));
-  await page.route("**/api/v1/growth/v1/referral/invites", (r) => r.fulfill({ json: { inviteUrl: ME.inviteUrl, code: ME.code, shareText: "A friend invited you to Kiorex" } }));
+  await page.route("**/api/v1/growth/v1/referral/invites", (r) => r.fulfill({ json: { inviteUrl: ME.inviteUrl, code: ME.code, shareText: "A friend invited you to Kiorly" } }));
   await page.route("**/api/v1/growth/v1/referral/rewards**", (r) => r.fulfill({ json: LOTS }));
   await page.route("**/api/v1/growth/v1/rewards/*/reveal", (r) => r.fulfill({ json: { code: "KX-AB12-CD34" } }));
   await page.route("**/api/v1/growth/v1/referral/claim", async (r) => { if (o.claims) { o.claims.n++; o.claims.body = r.request().postDataJSON(); } await r.fulfill({ json: o.claim ?? { status: "SIGNED_UP" } }); });

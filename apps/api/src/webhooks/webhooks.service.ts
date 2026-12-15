@@ -35,7 +35,7 @@ import { B2bReferralService, PromotionProjectionService, PromotionReviewService,
 
 const BOOKING_EVENTS = new Set(['APPOINTMENT_CONFIRMED', 'RESCHEDULED', 'APPOINTMENT_RESCHEDULED', 'CANCELLED_BY_CLINIC', 'CANCELLED_BY_PATIENT', 'CHECKED_IN', 'CHECK_IN_REVERTED', 'COMPLETED', 'NO_SHOW', 'MARKETPLACE_BOOKING_CONFIRM_TIMEOUT', 'HOME_VISIT_ASSIGNED', 'HOME_VISIT_EN_ROUTE', 'HOME_VISIT_ABORTED_UNSAFE']);
 
-/** Kiorly → Kiorex webhooks: HMAC-verified, de-duplicated on eventId, drive the KX-03 §05 transitions. */
+/** Kiorly → Kiorly webhooks: HMAC-verified, de-duplicated on eventId, drive the KX-03 §05 transitions. */
 /** The only event types the signed `radiology` webhook source may send (R-P0-10). */
 export const RADIOLOGY_SOURCE_EVENTS: ReadonlySet<string> = new Set(['RadiologyReportReleased', 'RadiologyCriticalFindingEscalated', 'CommunicationRequested', ...VERTICAL_EVENT_TYPES]); // wave 2 (contracts 1.59.0): the six vertical events too
 /** Kiorly Dental (wave 2, contracts 1.59.0): a signed Dental source may send only the vertical events. */
@@ -298,23 +298,23 @@ export class WebhooksService implements OnModuleInit {
         if (!ctx.identityValid) return 'IGNORED';
         const link = await this.identityLinks.onConsent(type, env as any);
         if (type === 'PatientConsentGranted') return link; // a grant re-opens the link only; nothing purged comes back (the Clinic shares again)
-        // G-P0-02: a withdrawal also stops what the consent covered on Kiorex: viewer tokens (MARKETPLACE_SHARING), the scope's vault copies (RECORD_SHARE_<scope>),
+        // G-P0-02: a withdrawal also stops what the consent covered on Kiorly: viewer tokens (MARKETPLACE_SHARING), the scope's vault copies (RECORD_SHARE_<scope>),
         // live radiology referrals (RECORD_SHARE_RADIOLOGY_REFERRALS). DATA_PROCESSING, AI_PROCESSING and MESSAGING_<purpose> govern the Clinic's own processing and
-        // sending (the Clinic checks them before it asks the hub to send): no Kiorex state depends on them, so they are acknowledged only.
+        // sending (the Clinic checks them before it asks the hub to send): no Kiorly state depends on them, so they are acknowledged only.
         const purpose = String(data.purposeCode ?? ''); const clinics = await this.identityLinks.clinicsOfTenant((env as any).tenantId ?? data.tenantId);
         const more = purpose === 'RECORD_SHARE_RADIOLOGY_REFERRALS' ? await this.imaging.onClinicConsentRevoked(String(data.patientId ?? ''), clinics, String(data.consentId ?? ''))
           : purpose === 'MARKETPLACE_SHARING' || purpose.startsWith('RECORD_SHARE_') ? await this.records.onClinicConsentRevoked(String(data.patientId ?? ''), purpose, clinics) : 'IGNORED';
         return link === 'APPLIED' || more === 'APPLIED' ? 'APPLIED' : more;
       }
       // The other 11 identity events are ACK_ONLY, each for the reason in KIOREX_IDENTITY_DISPOSITION (patient-identity-events.ts, ADR-102): they fall to the default below,
-      // acknowledged and stored minimal by patientIdentityReceiptPayload. The Passport keeps its own consented registration; Kiorex never mirrors Clinic identity details.
+      // acknowledged and stored minimal by patientIdentityReceiptPayload. The Passport keeps its own consented registration; Kiorly never mirrors Clinic identity details.
       case 'CommunicationRequested': { // ADR-101 step 6: a product's outbox asks the hub to send; only a contract-valid event from a signed product source is acted on
         const v = validateEvent(type, env);
         if (!v.valid) { this.log.warn(`CommunicationRequested failed contract schema: ${((v as { errors?: string[] }).errors ?? []).slice(0, 2).join('; ')}`); return 'IGNORED'; }
         const product = ({ kiorly: 'kiorly-clinic', pharmacy: 'kiorly-pharmacy', lab: 'kiorly-lab', radiology: 'kiorly-radiology' } as Record<string, string>)[ctx.source ?? 'kiorly'];
         return product ? this.comms.requestFromEvent(product, data) : 'IGNORED';
       }
-      case 'WAITLIST_OFFER': // G-P0-03: a Clinic FS-03 offer for a Kiorex-sourced entry (KIORLY_WAITLIST_OFFERS_INBOUND, default off = acknowledged and ignored)
+      case 'WAITLIST_OFFER': // G-P0-03: a Clinic FS-03 offer for a Kiorly-sourced entry (KIORLY_WAITLIST_OFFERS_INBOUND, default off = acknowledged and ignored)
       case 'WAITLIST_OFFER_CREATED': // GRW-GC-2: same payload as WAITLIST_OFFER; deduped on the Clinic offerId, so whichever arrives first creates the offer and notifies once
         return this.waitlist.onClinicOffer(env as any);
       case 'WAITLIST_OFFER_EXPIRED': // the offer lapsed or was withdrawn: the open offer is closed and the patient keeps waiting

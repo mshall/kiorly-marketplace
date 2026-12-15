@@ -1,6 +1,6 @@
 // Kiorly Pay WS6 Payment Control Center on a PRIVATE real stack (4 Dec 2026).
 //
-// REAL: the Kiorex API built from this checkout, listening on its own port with its own Postgres database (migrated), Kiorly Pay orchestration on in
+// REAL: the Kiorly API built from this checkout, listening on its own port with its own Postgres database (migrated), Kiorly Pay orchestration on in
 // SIMULATED mode (synthetic provider only, PSP_MODE sandbox-fake, messaging mock, jobs off). REPLACED: Passport. A tiny local issuer serves an RS256 JWKS
 // (the only thing the API reads to verify a token); the browser gets a signed-in session injected (session.ts). The ops console runs in Vite with /api
 // proxied to the private API. Never the shared databases or ports: PCC_PG is REQUIRED and may not be :5433; ports default to 4961 (API) and 4962 (issuer).

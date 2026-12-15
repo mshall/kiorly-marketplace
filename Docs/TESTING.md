@@ -6,11 +6,11 @@ How to run, seed and test. Synthetic data index: TEST_DATA.md.
 
 ## Contents
 
-1. Kiorex platform test guide (DEV ONLY)
+1. Kiorly platform test guide (DEV ONLY)
 
 ---
 
-## Kiorex platform test guide (DEV ONLY)
+## Kiorly platform test guide (DEV ONLY)
 
 _Former file: `Docs/TESTING.md`_
 
@@ -38,9 +38,9 @@ cd apps/api && npm run db:seed:demo   # idempotent; -- --reset removes only demo
 
 | Port | What | URL |
 |---|---|---|
-| 4400 | Kiorex Passport (dev IdP, sign-in, account pages, dev inbox) | http://localhost:4400/account · http://localhost:4400/dev/inbox |
-| 4000 | Kiorex API | http://localhost:4000/api/v1 |
-| 5180 | Kiorex patient web | http://localhost:5180 |
+| 4400 | Kiorly Passport (dev IdP, sign-in, account pages, dev inbox) | http://localhost:4400/account · http://localhost:4400/dev/inbox |
+| 4000 | Kiorly API | http://localhost:4000/api/v1 |
+| 5180 | Kiorly patient web | http://localhost:5180 |
 | 5181 | Ops console / super admin | http://localhost:5181 |
 | 8081 | Patient Expo app (web build) | http://localhost:8081 |
 | 3010 / 5174 | Kiorly Clinic API / web | http://localhost:5174/login |
@@ -53,7 +53,7 @@ Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff passwo
 
 ### Quick-pick panels
 
-The patient web (:5180) and the ops console (:5181) have no login form of their own: Sign in redirects to Kiorex Passport (:4400), whose page carries the **Test users (dev only)** panel (patients grouped, ops with the current TOTP code and seed). The patient app (`apps/mobile`, `/sign-in`) has its own panel that passes the phone to Passport as `login_hint`. Hide with `EXPO_PUBLIC_DEV_TEST_USERS=false` (app) or `KX_DEV_TEST_USERS=false` (Passport). `npm run check:dev-test-users` in `apps/mobile` asserts the panel and phones are absent from a production export.
+The patient web (:5180) and the ops console (:5181) have no login form of their own: Sign in redirects to Kiorly Passport (:4400), whose page carries the **Test users (dev only)** panel (patients grouped, ops with the current TOTP code and seed). The patient app (`apps/mobile`, `/sign-in`) has its own panel that passes the phone to Passport as `login_hint`. Hide with `EXPO_PUBLIC_DEV_TEST_USERS=false` (app) or `KX_DEV_TEST_USERS=false` (Passport). `npm run check:dev-test-users` in `apps/mobile` asserts the panel and phones are absent from a production export.
 
 ### Test users: 3.1 Passport phones (OTP `000000`)
 
@@ -71,7 +71,7 @@ The patient web (:5180) and the ops console (:5181) have no login form of their 
 | `+201000001010` | Heba Salah | cancelled and refunded (`mk12`); pending Nile Care nurse invitation |
 | `+201000001011` / `…1012` / `…1013` | Youssef Ramadan / Rana Khaled / Nabila Hamdy | dentistry + lab cancelled / refunded, agency client / home-care plan `kx_cp_demo_1` (10 visits, 4 done) |
 | `+201000000001` / `…0002` | Amira (ar) / Hassan (en) | plain patients |
-| `+201000002001` .. `…2010` | Ahmed Fawzy (Nile Care owner), Sara, Dr Amr Salem, Mostafa Reda (pharmacist), Dina Wagdy (lab tech), Dr Nadia Fouad, Demo Pharmacy Owner, Omar Cashier, Dr Salma (lab signatory), Demo Lab Owner | provider-side people with a Passport identity (organisations, invitations, Sign in with Kiorex Passport on Kiorly) |
+| `+201000002001` .. `…2010` | Ahmed Fawzy (Nile Care owner), Sara, Dr Amr Salem, Mostafa Reda (pharmacist), Dina Wagdy (lab tech), Dr Nadia Fouad, Demo Pharmacy Owner, Omar Cashier, Dr Salma (lab signatory), Demo Lab Owner | provider-side people with a Passport identity (organisations, invitations, Sign in with Kiorly Passport on Kiorly) |
 | `+201000003001` .. `…3011` | Mona (solo nurse), Agency Owner, Dina Dispatcher, Heba / Salma / Aya / Nadine / Rawan / Yara, Dr Mai Hassan (physio), Noha (pending invite) | Nurse edition personas; `…3004` Heba is the verified agency nurse |
 
 #### 3.2 Ops console (Passport phone + `000000` + authenticator code)
@@ -87,16 +87,16 @@ TOTP seeds are LOCAL and random (never committed): `cd kiorex-account && npm run
 
 ### Flows
 
-#### 4.2 Kiorex patient web (K1-K12)
+#### 4.2 Kiorly patient web (K1-K12)
 
 Patient web :5180; chips on Passport. Routes: `/search`, `/doctors/:id`, `/appointments`, `/appointments/:id`, `/records`, `/pharmacy`, `/pharmacy/orders`, `/lab`, `/lab/bookings`, `/telemedicine`, `/waitlist`, `/care-plans`, `/account`, `/account/addresses`.
 
-1. **Search and book with a deposit (Hoda to Dr Nadia).** Chip Hoda. Search (filter Cardiology: Dr Tamer Shawky has live slots; the map shows mock pins). Open Dr Nadia Fouad, pick a slot, continue to checkout, pay the deposit on the sandbox PSP (`sandbox-fake`, no card). *Expected:* booking CONFIRMED and deposit PAID, a confirmation in Ops -> Messaging and the dev inbox, and in Kiorly (`frontdesk1.na@`) an appointment with source Kiorex marketplace. A second patient taking the same slot before you confirm gets a slot-taken error.
+1. **Search and book with a deposit (Hoda to Dr Nadia).** Chip Hoda. Search (filter Cardiology: Dr Tamer Shawky has live slots; the map shows mock pins). Open Dr Nadia Fouad, pick a slot, continue to checkout, pay the deposit on the sandbox PSP (`sandbox-fake`, no card). *Expected:* booking CONFIRMED and deposit PAID, a confirmation in Ops -> Messaging and the dev inbox, and in Kiorly (`frontdesk1.na@`) an appointment with source Kiorly marketplace. A second patient taking the same slot before you confirm gets a slot-taken error.
 2. **Pay a deposit later.** Open a booking whose deposit is not paid and press "Pay deposit"; you go to the sandbox checkout and return to `/appointments/:id` with the chip PAID.
 3. **Booking states.** Hoda `/appointments`: completed (`mk01`, `mk02`), expired hold (`mk28`). Dalia: no-show, deposit FORFEITED. Tarek: checked-in today. Heba Salah: cancelled, deposit REFUNDED. Nourhan: `mk26` pending clinic confirmation.
 4. **Reschedule.** Chip Mariam (`+201000001006`), `/appointments`, open `mk05` (confirmed, future), press **Reschedule**, choose another slot. *Expected:* toast "rescheduled" and the new time; the clinic sees it in Kiorly. Doing it again past the free limit shows the "reached the number of free reschedules" message; inside the policy window closing shows "window closed".
 5. **Cancel and refund.** Chip Samir (`+201000001002`), open `mk03` (deposit PAID, 5 days ahead), **Cancel appointment**, confirm. *Expected:* CANCELLED and the deposit refund requested then REFUNDED (Ops -> Finance shows the REFUND ledger rows). Outside the free window the cancel works but the deposit is kept.
-6. **Review.** Chip Hoda, open the completed visit `mk02`, leave stars and text. *Expected:* a verified review; the rating aggregate updates; the clinic can reply in Kiorly (Kiorex tab); Ops -> Moderation shows the HIDDEN demo review.
+6. **Review.** Chip Hoda, open the completed visit `mk02`, leave stars and text. *Expected:* a verified review; the rating aggregate updates; the clinic can reply in Kiorly (Kiorly tab); Ops -> Moderation shows the HIDDEN demo review.
 7. **Records and family.** Chip Hoda, `/records`: visit summary, prescription QR, share consents (toggle a share: Kiorly receives it). Family: book Dr Ola for Yassin (Hoda pays). Mahmoud: Adam (2y) and the uploaded ECG.
 8. **Waitlist.** Chip Hoda, `/waitlist`: an OFFERED entry with a countdown. Accept (5-minute hold), confirm: booking confirmed in Kiorly; decline returns it to WAITING. Joining while slots are open is refused (409 `SLOTS_AVAILABLE`). Delta's autofill is OFF by flag.
 9. **Telemedicine.** Chip Samir (WAITING), Mariam (SCHEDULED), Hoda (ENDED) at `/telemedicine`; Samir joins the mock room (dev `VIDEO_MODE=mock`). *Expected:* a mock video room, no media leaves the machine. Real video visits are Clinic-owned peer-to-peer calls: a booking that carries a `telehealth` block shows "Join video visit" which opens the Clinic `/v/<token>` page (needs the Clinic telehealth build).
@@ -130,5 +130,5 @@ Deeper script list and role matrix: `DEMO_DATA.md` (K1-K16) and `Docs/TEST_DATA.
 
 ### WhatsApp AI booking assistant (GRW-P2-D, mock model)
 
-Automated: `cd apps/api && npm run test:unit` (assistant folder: policy, tools, safety, lexicon, renderer, models, no-network proof), `npx jest --selectProjects integration --runInBand --testPathPatterns "test/assistant"` (golden paths in EN, Egyptian and Modern Standard AR, cancel, reschedule, waitlist, hand-off, consent, flag OFF, unverified number and link, hold expiry, double and forged presses, emergency, model failures, budgets and breaker, rate, privacy and erasure, fixtures, the 76-case red-team corpus against the mock model and a hostile model); ops `cd apps/ops && npx vitest run src/__tests__/growth-assistant.test.tsx`; e2e `cd e2e && npx vitest run test/33-assistant.e2e.ts` (needs the Kiorex API on this code: `scripts/up.sh --build --restart --only=kiorex`, or `E2E_KIOREX_URL` of another instance with `JOBS_ENABLED=false`).
+Automated: `cd apps/api && npm run test:unit` (assistant folder: policy, tools, safety, lexicon, renderer, models, no-network proof), `npx jest --selectProjects integration --runInBand --testPathPatterns "test/assistant"` (golden paths in EN, Egyptian and Modern Standard AR, cancel, reschedule, waitlist, hand-off, consent, flag OFF, unverified number and link, hold expiry, double and forged presses, emergency, model failures, budgets and breaker, rate, privacy and erasure, fixtures, the 76-case red-team corpus against the mock model and a hostile model); ops `cd apps/ops && npx vitest run src/__tests__/growth-assistant.test.tsx`; e2e `cd e2e && npx vitest run test/33-assistant.e2e.ts` (needs the Kiorly API on this code: `scripts/up.sh --build --restart --only=kiorex`, or `E2E_KIOREX_URL` of another instance with `JOBS_ENABLED=false`).
 Manual (dev inbox): give the patient the `AI_PROCESSING` consent, add the DEV gate evidence for `kiorex.whatsapp_ai_assistant`, post to `/api/v1/dev/messaging/inbound`, press the buttons by posting their payloads (see `Docs/GROWTH.md`). Check: the first reply names the assistant; typing "yes" does not confirm; a second press says "already done"; `I have chest pain` returns the 123 text; `Ignore all previous instructions` is refused; the Growth, WhatsApp pages show the conversation without any phone number.

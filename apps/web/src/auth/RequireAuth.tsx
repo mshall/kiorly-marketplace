@@ -4,7 +4,7 @@ import { useAuth } from "./AuthProvider";
 import { LoadingState } from "@/components/states";
 import { REASON_KEY, sget, sset } from "@/lib/onboarding";
 
-/** A private page for a signed-out visitor goes to the Kiorex entry page (Sign in or Join us), never straight to Passport; the entry page brings them back here. */
+/** A private page for a signed-out visitor goes to the Kiorly entry page (Sign in or Join us), never straight to Passport; the entry page brings them back here. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const loc = useLocation();

@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 /**
- * OB-19 onboarding funnel and OB-36 provider success in the ops console, in a real browser against the real Kiorex API on a private stack (synthetic data):
+ * OB-19 onboarding funnel and OB-36 provider success in the ops console, in a real browser against the real Kiorly API on a private stack (synthetic data):
  * the funnel with segments and small-cell suppression, live gauges, the token-scoped metrics scrape; provider success evaluation, health scores, recording
  * consent, opt-out, reminders locked by default, effectiveness. EN and AR (RTL), 1280 and 390 px, axe serious and critical = 0, no horizontal overflow.
  * Run: OBK_PG=postgresql://postgres:postgres@127.0.0.1:<private port> node e2e/onboarding-success/stack.mjs up && npx playwright test -c e2e/onboarding-success/playwright.config.ts

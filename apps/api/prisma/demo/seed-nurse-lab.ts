@@ -1,9 +1,9 @@
 /**
- * Kiorex side of the KNLAB01 demo hand-offs (Kiorly Nurse sample -> Kiorly Lab -> result back), synthetic, DEV/STAGING ONLY.
+ * Kiorly side of the KNLAB01 demo hand-offs (Kiorly Nurse sample -> Kiorly Lab -> result back), synthetic, DEV/STAGING ONLY.
  * Spec: prisma/demo/demo-nurse-lab.json (byte-identical in clinics-management and kiorly-lab). Runs at the end of seed-demo.ts, after the Kiorly
  * clinic seed (ClinicalOrder + LabSampleCollection, labStatus HANDED_OFF) and the Kiorly Lab seed (the KIORLY_NURSE orders, advanced to `labTarget`).
  *
- * Kiorex is the relay, so this seed does what the relay would have done, with the same data it would hold:
+ * Kiorly is the relay, so this seed does what the relay would have done, with the same data it would hold:
  *   1. a NurseLabRelay row per hand-off (SUBMITTED / RESULT_RELEASED / REFUSED), the lab order id + number taken from the Lab seed's hand-off
  *      (DEMO_HANDOFF_FILE locally, DEMO_HANDOFF_JSON on AWS; falls back to asking the Lab over the signed KIORLY_NURSE partner API),
  *   2. the lab status / sanitized custody / report link pushed back to the clinic through the real signed endpoint

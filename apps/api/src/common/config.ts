@@ -41,10 +41,10 @@ export const cfg = () => ({
   homeDepositDefaultMinor: num('HOME_DEPOSIT_DEFAULT_MINOR', 0),
   /** Rev 2.3 maps (Amazon Location, KX-08 C4) behind a mock-default adapter; real provider is the pre-launch pass (Docs/NEEDS_HUMAN.md). */
   mapsMode: (env('MAPS_MODE', 'mock') === 'real' ? 'real' : 'mock') as 'mock' | 'real',
-  /** Safety-alert delivery (KX-09 §08, <= 60 s) to Kiorex ops on-call: mock adapter by default; real paging is a go-live task. */
+  /** Safety-alert delivery (KX-09 §08, <= 60 s) to Kiorly ops on-call: mock adapter by default; real paging is a go-live task. */
   safetyDeliveryMode: (env('SAFETY_DELIVERY_MODE', 'mock') === 'real' ? 'real' : 'mock') as 'mock' | 'real',
   safetySloSeconds: num('SAFETY_SLO_SECONDS', 60),
-  /** KX-09 §08: no acknowledgement within 10 minutes escalates to the Kiorex ops on-call. */
+  /** KX-09 §08: no acknowledgement within 10 minutes escalates to the Kiorly ops on-call. */
   safetyAckEscalateMinutes: num('SAFETY_ACK_ESCALATE_MINUTES', 10),
   /** KXMHV10 / Kiorly HV-PRV-01: the visit address is hidden 24 h after the visit. */
   addressMaskHours: num('ADDRESS_MASK_HOURS', 24),
@@ -54,7 +54,7 @@ export const cfg = () => ({
   homeGateMinProviders: num('HOME_GATE_MIN_PROVIDERS', 50),
   /** Overall mock|real: `real` as soon as ANY of SMS_MODE / EMAIL_MODE / WHATSAPP_MODE (or legacy MESSAGING_MODE) is real. Per-channel modes: providerEnv(kind). See Docs/PROVIDERS.md. */
   messagingMode: (['SMS', 'EMAIL', 'WHATSAPP'].some((k) => providerEnv(k as 'SMS').mode === 'real') || env('MESSAGING_MODE') === 'real' ? 'real' : 'mock') as 'mock' | 'real',
-  /** mock (dev) | clinic-p2p (the Clinic owns the call: P2P WebRTC; Kiorex stores the join link only). No paid video vendor. */
+  /** mock (dev) | clinic-p2p (the Clinic owns the call: P2P WebRTC; Kiorly stores the join link only). No paid video vendor. */
   videoMode: (env('VIDEO_MODE', 'mock') === 'clinic-p2p' ? 'clinic-p2p' : 'mock') as 'mock' | 'clinic-p2p',
   storageMode: (env('STORAGE_MODE', 'local') === 's3' ? 's3' : 'local') as 'local' | 's3',
   storageLocalDir: env('STORAGE_LOCAL_DIR', '.data/vault'),
@@ -138,7 +138,7 @@ export const cfg = () => ({
   labClientKey: env('KIORLY_LAB_CLIENT_KEY', PARTNER_DEV_DEFAULTS.lab.clientKey),
   labClientSecret: devOnly('KIORLY_LAB_CLIENT_SECRET', PARTNER_DEV_DEFAULTS.lab.clientSecret),
   labWebhookSecret: devOnly('KIORLY_LAB_WEBHOOK_SECRET', PARTNER_DEV_DEFAULTS.lab.webhookSecret),
-  /** KNLAB01: Kiorex's registration at the Lab with the KIORLY_NURSE client source (same host as the lab by default). */
+  /** KNLAB01: Kiorly's registration at the Lab with the KIORLY_NURSE client source (same host as the lab by default). */
   labNurseClientKey: env('KIORLY_LAB_NURSE_CLIENT_KEY', PARTNER_DEV_DEFAULTS.labNurse.clientKey),
   labNurseClientSecret: devOnly('KIORLY_LAB_NURSE_CLIENT_SECRET', PARTNER_DEV_DEFAULTS.labNurse.clientSecret),
   /** Kiorly plan prices (Pharmacy and Lab): one platform-level signed credential, NOT tenant bound (the products' KIOREX_PLANS_ADMIN_CLIENT_KEY/SECRET). Unset = the product price screens say unavailable and the landing page shows no Pharmacy or Lab price. */
@@ -157,7 +157,7 @@ export const cfg = () => ({
   pharmacyTakeRateBps: num('PHARMACY_TAKE_RATE_BPS', 0),
   labTakeRateBps: num('LAB_TAKE_RATE_BPS', 0),
   teleConsultFeeMinor: num('TELE_CONSULT_FEE_MINOR', 0),
-  /** NEEDS_HUMAN: VAT is config on Kiorex's OWN fee statements only (never reported to any authority). */
+  /** NEEDS_HUMAN: VAT is config on Kiorly's OWN fee statements only (never reported to any authority). */
   feeStatementVatBps: num('FEE_STATEMENT_VAT_BPS', 0),
   deliveryFeeMinor: num('PHARMACY_DELIVERY_FEE_MINOR', 0),
   /** Market used to resolve policies for vertical orders (the partner's market is not carried on the order yet). Policy values: PolicyService, PROPOSED_DEFAULT delegated by founder 23 Nov 2026. */

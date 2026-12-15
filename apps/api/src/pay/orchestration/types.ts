@@ -63,7 +63,7 @@ export interface LegalEntity {
   id: string; name: string; country: string; taxRegistrationRef?: string;
   /** WS3 (G22): Arabic name printed on bilingual financial documents. */
   nameAr?: string;
-  /** WS3: the VAT line on Kiorex commission invoices issued by this entity; null or absent = not configured (LG-COM VAT open). Basis points, never a float. */
+  /** WS3: the VAT line on Kiorly commission invoices issued by this entity; null or absent = not configured (LG-COM VAT open). Basis points, never a float. */
   commissionInvoiceTax?: { rateBps: number; labelEn: string; labelAr: string } | null;
 }
 export interface ProviderEntry { id: string; adapter: string; adapterVersion: string; displayName: string; brandingRequired?: boolean }
@@ -114,7 +114,7 @@ export interface MerchantSelectionRule {
 export interface CountryPaymentProfile {
   country: string; currencies: string[]; defaultCurrency: string; settlementCurrencies: string[]; methods: MethodFamily[]; timeZone: string;
   legalEntityIds: string[]; refundWindowDays: number;
-  /** The platform's own legal entity in this market: the issuer of Kiorex documents (receipts, commission invoices) for payments in this country. */
+  /** The platform's own legal entity in this market: the issuer of Kiorly documents (receipts, commission invoices) for payments in this country. */
   platformLegalEntityId?: string; dataResidency?: string; localAcquiringRequired?: boolean;
 }
 export const SCOPE_DIMENSIONS = ['region', 'country', 'legalEntityId', 'product', 'vertical', 'tenantRef', 'merchantId', 'providerAccountId', 'method', 'currency', 'environment'] as const;

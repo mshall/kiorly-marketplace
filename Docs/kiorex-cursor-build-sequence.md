@@ -1,4 +1,4 @@
-# Kiorex platform — build sequence & progress tracker
+# Kiorly platform — build sequence & progress tracker
 
 Status: `[x]` done · `[~]` partial · `[ ]` open. Requirement IDs from KX-03/KX-04/KX-08/KX-09/KX-11/KX-16.
 
@@ -15,7 +15,7 @@ Status: `[x]` done · `[~]` partial · `[ ]` open. Requirement IDs from KX-03/KX
 - [x] KXP-11 Catalog sync + search + slots + emergency routing + analytics push (DS-01..08, PR-01..05)
 - [x] KXP-12 Booking orchestration + state machine + reconciliation + circuit breaker (BK-01..09)
 - [x] KXP-13 Webhooks (HMAC, dedupe, side-effect table)
-- [x] KXP-14 Kiorex Pay: deposits, refunds, links, payouts, ledger, reconciliation, property tests (PAY-01..05)
+- [x] KXP-14 Kiorly Pay: deposits, refunds, links, payouts, ledger, reconciliation, property tests (PAY-01..05)
 - [x] KXP-15 Engagement (NT-01..03)
 - [x] KXP-16 Trust (RV-01..03)
 - [~] KXP-17 Booking channels: CLINIC_LINK passthrough done; WhatsApp channel (BK-11) and waitlist (BK-12) are P2 stubs

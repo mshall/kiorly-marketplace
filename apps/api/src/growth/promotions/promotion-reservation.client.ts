@@ -6,7 +6,7 @@ export type ReserveOutcome = { ok: true; reservationRef: string; expiresAt: stri
 export interface ReserveRequest { promotionId: string; clinicId: string; version: number; bookingRef: string; patientRef: string; careType: 'IN_CLINIC' | 'VIDEO' | 'HOME_VISIT'; amountMinor: number; currency: string; idempotencyKey: string }
 export const PROMOTION_RESERVATION_CLIENT = Symbol('PROMOTION_RESERVATION_CLIENT');
 
-/** What Kiorex asks of the Clinic (signed marketplace commands). The Clinic is the system of record of the budget and the wallet; Kiorex only asks and records the answer. */
+/** What Kiorly asks of the Clinic (signed marketplace commands). The Clinic is the system of record of the budget and the wallet; Kiorly only asks and records the answer. */
 export interface PromotionReservationClient {
   reserve(r: ReserveRequest): Promise<ReserveOutcome>;
   release(r: { promotionId: string; clinicId: string; reservationRef: string; idempotencyKey: string; reason?: string }): Promise<boolean>;

@@ -1,4 +1,4 @@
-# Health Twin 3D (shared engine E51) in the Kiorex patient app
+# Health Twin 3D (shared engine E51) in the Kiorly patient app
 
 This folder is only the product adapter. Rendering, anatomy, layers and UI come from `@kiorex/health-twin`.
 

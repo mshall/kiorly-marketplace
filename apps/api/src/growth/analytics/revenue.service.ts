@@ -19,8 +19,8 @@ const minor = (v: unknown): number | null => {
 };
 
 /**
- * Kiorex revenue facts (GRW-P1-J; KX-32 section 04). The Clinic reports commission charges to Kiorex as `COMMISSION_CHARGE_CREATED` (status PENDING) and
- * `COMMISSION_CHARGE_REVERSED`; it emits no event when a PENDING charge is confirmed, which happens when the visit is completed (Clinic `onComplete`). Kiorex sees
+ * Kiorly revenue facts (GRW-P1-J; KX-32 section 04). The Clinic reports commission charges to Kiorly as `COMMISSION_CHARGE_CREATED` (status PENDING) and
+ * `COMMISSION_CHARGE_REVERSED`; it emits no event when a PENDING charge is confirmed, which happens when the visit is completed (Clinic `onComplete`). Kiorly sees
  * that same completion as the booking's COMPLETED event, so `onBookingCompleted` writes the CONFIRMED fact. Only facts that came from a charge are stored here:
  * booking value, deposits, credits, tax lines and settlements have no way in.
  *

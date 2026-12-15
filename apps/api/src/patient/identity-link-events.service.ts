@@ -1,16 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
-/** The Clinic consent purpose that governs Kiorex receiving the patient's records (Clinic consent-policy.constants CONSENT_PURPOSE_MARKETPLACE). */
+/** The Clinic consent purpose that governs Kiorly receiving the patient's records (Clinic consent-policy.constants CONSENT_PURPOSE_MARKETPLACE). */
 export const KIORLY_SHARING_PURPOSES: ReadonlySet<string> = new Set(['MARKETPLACE_SHARING']);
 
 export type IdentityLinkOutcome = 'APPLIED' | 'IGNORED';
 interface Env { tenantId?: string; occurredAt?: string; data?: Record<string, any> }
 
 /**
- * G-P1-07: the Clinic identity events Kiorex genuinely needs. A Kiorex account reaches a Clinic patient only through KiorlyPatientLink, and every relay
+ * G-P1-07: the Clinic identity events Kiorly genuinely needs. A Kiorly account reaches a Clinic patient only through KiorlyPatientLink, and every relay
  * (records, eRx, lab, imaging, wallet, continuity) reads links in status LINKED only. So:
- *  - PatientIdentityMerged re-points the merged patient's links to the survivor (link awareness), never across two Kiorex accounts (MERGE_REVIEW instead);
+ *  - PatientIdentityMerged re-points the merged patient's links to the survivor (link awareness), never across two Kiorly accounts (MERGE_REVIEW instead);
  *  - PatientConsentRevoked / PatientConsentGranted for MARKETPLACE_SHARING switch a link between LINKED and CONSENT_REVOKED (consent awareness),
  *    ordered by the event's occurredAt so a late, older event never undoes a newer decision.
  * Scope: only links of clinics owned by the event's organisation (Provider.tenantId). Stored: opaque ids and codes only (audit metadata), never identity details.
@@ -20,7 +20,7 @@ export class IdentityLinkEventsService {
   private readonly log = new Logger('identity-links');
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The Kiorex clinic ids of a Clinic organisation (Provider.tenantId): every consent or identity event is scoped to them. */
+  /** The Kiorly clinic ids of a Clinic organisation (Provider.tenantId): every consent or identity event is scoped to them. */
   async clinicsOfTenant(tenantId?: string): Promise<string[]> { return this.clinicsOf(tenantId); }
   private async clinicsOf(tenantId?: string): Promise<string[]> {
     if (!tenantId) return [];

@@ -20,7 +20,7 @@ class AuditVerifyResultDto {
   @ApiProperty({ format: 'date-time' }) verifiedAt!: string;
 }
 
-/** G-P1-04 / E48: seal and verify the Kiorex audit log with the shared @kiorly/engines auditChain. */
+/** G-P1-04 / E48: seal and verify the Kiorly audit log with the shared @kiorly/engines auditChain. */
 @ApiTags('ops')
 @Controller('admin/audit-integrity')
 export class AuditIntegrityController {

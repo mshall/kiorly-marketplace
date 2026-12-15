@@ -1,7 +1,7 @@
 import { ApiError } from './api';
 
 /**
- * Kiorex Passport sign-in for the widget: Authorization Code + PKCE (S256) in a popup (phone number + one-time code happen on Passport, nothing is typed into the widget).
+ * Kiorly Passport sign-in for the widget: Authorization Code + PKCE (S256) in a popup (phone number + one-time code happen on Passport, nothing is typed into the widget).
  * The popup returns to /v1/embed/auth/callback on the widget host, which posts {code,state} to its opener with an exact origin; the iframe checks origin, source and state.
  * The access token stays in memory (no storage): closing the page signs the visitor out of the widget.
  */

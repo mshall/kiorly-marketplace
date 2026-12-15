@@ -11,7 +11,7 @@ import { PromotionsPublicController } from './promotions-public.controller';
 import { SPONSORED_DISCOUNT_PORT, SPONSORED_PAY_PORT } from '../growth-ports-public';
 import { SponsoredDiscountService } from './sponsored-discount.service';
 
-/** GRW-P2-S (Kiorex side). Global so the webhook receiver and the booking service reach the projection and the sponsored-discount service by class without importing this folder. */
+/** GRW-P2-S (Kiorly side). Global so the webhook receiver and the booking service reach the projection and the sponsored-discount service by class without importing this folder. */
 @Global()
 @Module({
   imports: [KiorlyModule],

@@ -1,7 +1,7 @@
 import { createCtx, productHeaders, TestCtx } from './harness';
 
 /**
- * Kiorly Pay WS5 product flags (contracts 1.49.0-1.53.0) are catalogued in Kiorex: launch-locked and OFF by default, a super admin can record their gate
+ * Kiorly Pay WS5 product flags (contracts 1.49.0-1.53.0) are catalogued in Kiorly: launch-locked and OFF by default, a super admin can record their gate
  * (it answered 404 FLAG_NOT_FOUND before), and each product reads its own flag from its signed snapshot.
  */
 const SNAP = '/api/v1/control/v1/flags/snapshot';

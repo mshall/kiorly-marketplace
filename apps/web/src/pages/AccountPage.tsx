@@ -46,7 +46,7 @@ function Profile() {
   );
 }
 
-/** KXM-AC-02: the patient edits their own name, language and e-mail (phone and sign-in stay with Kiorex Passport). */
+/** KXM-AC-02: the patient edits their own name, language and e-mail (phone and sign-in stay with Kiorly Passport). */
 function SignOut() {
   const { t } = useTranslation();
   const { logout } = useAuth();
@@ -89,7 +89,7 @@ function EditProfile() {
   );
 }
 
-/** KXM-AC-06: download everything Kiorex holds about the patient without deleting anything. */
+/** KXM-AC-06: download everything Kiorly holds about the patient without deleting anything. */
 function DataExport() {
   const { t } = useTranslation();
   const exp = useExportData();

@@ -50,7 +50,7 @@ const key = (h?: string) => (h && /^[A-Za-z0-9_.:~-]{8,120}$/.test(h) ? h : `kx-
 
 /**
  * Patient app plane for the Kiorly vertical products (wave 2, wc-patient): book online with a held slot (S01), forms and outcome questionnaires (S03, T02), plans (S16),
- * home exercises (T03) and the family view (N04). The providers enforce their own flags and answer 403 FEATURE_DISABLED with the key; Kiorex adds its launch gates
+ * home exercises (T03) and the family view (N04). The providers enforce their own flags and answer 403 FEATURE_DISABLED with the key; Kiorly adds its launch gates
  * (`kiorex.radiology_bookings`, `dental.marketplace`, `kiorex.home_visits`, `kiorex.marketplace`) and `kiorex.patient_plan_acceptance`.
  */
 @ApiTags('care')

@@ -6,8 +6,8 @@ export interface VideoToken { token: string; expiresAt: string; url: string; roo
 
 /**
  * Video is NOT a paid vendor. VIDEO_MODE=mock (dev, deterministic fake rooms) | clinic-p2p (the Clinic owns the call: its own peer-to-peer
- * WebRTC, signalling and Cloudflare STUN/TURN credentials; Kiorex only stores the session id + patient join URL carried by the booking).
- * No media and no video SDK/key ever touches Kiorex.
+ * WebRTC, signalling and Cloudflare STUN/TURN credentials; Kiorly only stores the session id + patient join URL carried by the booking).
+ * No media and no video SDK/key ever touches Kiorly.
  */
 export type VideoMode = 'mock' | 'clinic-p2p';
 
@@ -31,7 +31,7 @@ export class MockVideoAdapter implements VideoAdapter {
   }
 }
 
-/** VIDEO_MODE=clinic-p2p: the Clinic owns the call, so Kiorex never creates rooms or tokens (the old Kiorex-owned session path is dormant). */
+/** VIDEO_MODE=clinic-p2p: the Clinic owns the call, so Kiorly never creates rooms or tokens (the old Kiorly-owned session path is dormant). */
 export class ClinicP2pVideoAdapter implements VideoAdapter {
   readonly mode = 'clinic-p2p' as const;
   readonly name = 'clinic-p2p';

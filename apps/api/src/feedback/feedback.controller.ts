@@ -41,7 +41,7 @@ export class FeedbackReplyBody { @IsString() @MinLength(1) @MaxLength(1000) text
 
 const kindOf = (k: string): ServiceKind => { if (!(SERVICE_KINDS as readonly string[]).includes(k)) throw badRequest('SERVICE_KIND_INVALID', 'kind must be booking, pharmacy, lab, imaging, surgery or travel'); return k as ServiceKind; };
 
-/** Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once, by Kiorex. */
+/** Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once, by Kiorly. */
 @ApiTags('feedback')
 @Controller('feedback')
 export class FeedbackController {
@@ -52,7 +52,7 @@ export class FeedbackController {
     return locale === 'ar' ? p?.nameAr ?? p?.nameEn : p?.nameEn ?? p?.nameAr;
   }
 
-  // ── patient, signed in: Kiorex bookings and orders ──
+  // ── patient, signed in: Kiorly bookings and orders ──
   @Get('services/:kind/:id') @ApiOperation({ summary: 'The review form of one completed Kiorly booking or order (kind booking | pharmacy | lab | imaging | surgery | travel): provider type and name, dimensions and tags, the existing review' }) @ApiOkResponse(OBJ)
   async form(@CurrentUser() u: AuthUser, @Param('kind') kind: string, @Param('id') id: string) { return this.svc.form(await this.svc.kiorexService(u.sub, kindOf(kind), id)); }
   @Post('services/:kind/:id') @HttpCode(200) @ApiOperation({ summary: 'Review the service (one per service; a second call inside the edit window changes it). 403 NOT_A_COMPLETED_SERVICE, REVIEW_EDIT_WINDOW_CLOSED' }) @ApiOkResponse(OBJ)
@@ -116,7 +116,7 @@ const SIGNED = () => applyDecorators(
   ApiUnauthorizedResponse({ description: 'Unsigned, unknown key, wrong secret, stale or replayed signature' }),
 );
 
-/** Providers read their reviews and reply (once, editable) from their own product, through a signed call (the Kiorex provider console API). */
+/** Providers read their reviews and reply (once, editable) from their own product, through a signed call (the Kiorly provider console API). */
 @ApiTags('partner')
 @Controller('vertical/reviews')
 export class FeedbackProviderController {

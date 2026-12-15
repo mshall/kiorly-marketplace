@@ -17,7 +17,7 @@ export interface RelayIntakeResult { status: 'ROUTED' | 'PARKED' | 'REJECTED'; t
  *  - Intake (`onClinicEvent`) runs inside the webhook transaction boundary of `WebhooksService.receive`: the event id is the inbox key (a Clinic retry is a no-op), the delivery rows are the
  *    transactional outbox (written together, one per target pharmacy, unique per (event, target)), and a failure throws so the Clinic's own outbox re-sends.
  *  - A prescription is routed ONLY to a pharmacy it is bound to: an explicit choice (RxPharmacyBinding), a pharmacy that already acknowledged its PrescriptionIssued, or (lifecycle events
- *    only) the pharmacy that owns a Kiorex order built from the vault copy. With none bound the event is PARKED: recorded, visible to ops, never broadcast. Binding later releases it.
+ *    only) the pharmacy that owns a Kiorly order built from the vault copy. With none bound the event is PARKED: recorded, visible to ops, never broadcast. Binding later releases it.
  *  - Delivery signs the contract envelope with the registration's webhook secret (same scheme as every partner webhook), retries with backoff and goes DEAD after the attempt budget.
  *  - What is stored: opaque ids and a closed error code. The envelope (the contract payload exactly as the Clinic sent it) is encrypted at rest and dropped once the pharmacy acknowledged it.
  */

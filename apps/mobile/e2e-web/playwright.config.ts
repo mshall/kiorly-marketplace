@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * Kiorex patient app (Expo WEB) against the real local stack (Passport :4400, Kiorex API :4000, seeded demo data).
+ * Kiorly patient app (Expo WEB) against the real local stack (Passport :4400, Kiorly API :4000, seeded demo data).
  * Start the app:  cd kiorex-platform/apps/mobile && npx expo start --web --port 8081
  * Run:            cd kiorex-platform/apps/mobile/e2e-web && WEB_URL=http://localhost:8081 npx playwright test
  * Browser: a cached Chromium (override CHROMIUM_PATH). This is the WEB build of the app: native-only behaviour (ASWebAuthenticationSession,

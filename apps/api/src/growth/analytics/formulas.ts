@@ -2,7 +2,7 @@
  * Growth formulas exactly as KX-32 section 05 defines them. PURE and unit-tested against the worked examples of KX-32 section 08.
  * Money is integer minor units (piastres). A ratio with a zero denominator is `null` (not zero, not infinity).
  *
- * Revenue is what Kiorex keeps: CONFIRMED or BILLED commission charges net of reversals. Gross booking value (GBV), deposits, held funds, promotional credits,
+ * Revenue is what Kiorly keeps: CONFIRMED or BILLED commission charges net of reversals. Gross booking value (GBV), deposits, held funds, promotional credits,
  * taxes (VAT lines) and provider settlements are NEVER revenue; `kiorexRevenue` accepts only charge facts so nothing else can leak in by construction.
  */
 export const ratio = (num: number, den: number): number | null => (den > 0 ? num / den : null);
@@ -19,7 +19,7 @@ export const ltvMinor = (feeMinor: number, disputeRate: number, payMarginMinor =
 
 export interface ChargeFact { kind: 'CHARGE' | 'REVERSAL'; status: string; amountMinor: number }
 export const REVENUE_STATUSES = ['CONFIRMED', 'BILLED'] as const;
-/** Kiorex revenue = CONFIRMED or BILLED charges minus reversals. PENDING, DISPUTED and WAIVED charges are not revenue yet (or ever). */
+/** Kiorly revenue = CONFIRMED or BILLED charges minus reversals. PENDING, DISPUTED and WAIVED charges are not revenue yet (or ever). */
 export function kiorlyRevenue(facts: readonly ChargeFact[]) {
   const charged = facts.filter((f) => f.kind === 'CHARGE' && (REVENUE_STATUSES as readonly string[]).includes(f.status)).reduce((s, f) => s + f.amountMinor, 0);
   const reversed = facts.filter((f) => f.kind === 'REVERSAL').reduce((s, f) => s + f.amountMinor, 0);

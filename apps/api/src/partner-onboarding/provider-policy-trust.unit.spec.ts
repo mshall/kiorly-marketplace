@@ -2,7 +2,7 @@ import { adviceForConnection } from './provider-policy-advice';
 
 /**
  * Verification report 4 Dec 2026: the E09 risk advice must never take its verification inputs from what the PARTNER sends. A partner could otherwise declare
- * `verificationMode: PRODUCTION` with no risk signals and clear FIXTURE_VERIFICATION and the forced manual review. Only Kiorex's own records (the `verification`
+ * `verificationMode: PRODUCTION` with no risk signals and clear FIXTURE_VERIFICATION and the forced manual review. Only Kiorly's own records (the `verification`
  * input) may say how a provider was verified; partner readiness only describes the organisation (type, operating mode, verticals).
  */
 describe('E09 advice trusts Kiorly records only, never partner-declared verification', () => {
@@ -29,7 +29,7 @@ describe('E09 advice trusts Kiorly records only, never partner-declared verifica
     expect(flattering.risk).toEqual(honest.risk);
   });
 
-  it('Kiorex-held verification records are what move the advice (the only input that may)', () => {
+  it('Kiorly-held verification records are what move the advice (the only input that may)', () => {
     const fromKiorly = adviceForConnection({ kind: 'PHARMACY', market: 'EG', readiness: {}, verification: { riskSignals: ['DUPLICATE_SUSPECTED'] } });
     expect(fromKiorly.risk.reasons).toEqual(expect.arrayContaining(['FIXTURE_VERIFICATION']));
     expect(fromKiorly.risk.forceManualReview).toBe(true);

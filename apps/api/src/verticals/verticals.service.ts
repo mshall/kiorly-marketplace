@@ -19,7 +19,7 @@ type Who = { sub: string; dependantId?: string | null };
 /**
  * Patient side of the Kiorly vertical products (wc-patient, wave 2): S01 online self-booking with held slots, S03 forms and T02 outcome questionnaires, S16 plan acceptance,
  * T03 home exercise adherence and N04 the family view. The provider owns every record and enforces its own flags (`<vertical>.online_booking`, `.digital_forms`,
- * `clinic.physio_hep_app`, `nurse.family_portal`); Kiorex keeps receipts only (holds and bookings, answer digests and scores, accepted plan versions, family grants) and
+ * `clinic.physio_hep_app`, `nurse.family_portal`); Kiorly keeps receipts only (holds and bookings, answer digests and scores, accepted plan versions, family grants) and
  * adds its own launch gates (Radiology bookings, the Dental category, home visits). The patient reaches a provider only as the per-organisation pseudonym `kxpr_...`.
  */
 @Injectable()
@@ -53,7 +53,7 @@ export class VerticalsService {
     if (!p) throw notFound('PROVIDER_NOT_FOUND', 'Unknown provider');
     return { t, p };
   }
-  /** Kiorex's own launch gates in front of booking: imaging bookings, the Dental category, home visits (GHV), else the marketplace. */
+  /** Kiorly's own launch gates in front of booking: imaging bookings, the Dental category, home visits (GHV), else the marketplace. */
   private async gate(product: VerticalProduct, atHome: boolean) {
     const key = product === 'RADIOLOGY' ? 'kiorex.radiology_bookings' : product === 'DENTAL' ? 'dental.marketplace' : atHome ? 'kiorex.home_visits' : 'kiorex.marketplace';
     await this.flags.assertEnabled(key, { market: MARKET });
@@ -247,7 +247,7 @@ export class VerticalsService {
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw badRequest('INVALID_PHONE', 'Use the international format, for example +201001234567');
     if (!Number.isInteger(b.days) || b.days < 1 || b.days > FAMILY_MAX_DAYS) throw badRequest('INVALID_DAYS', `Between 1 and ${FAMILY_MAX_DAYS} days`);
     const member = await this.prisma.patientProfile.findFirst({ where: { phone, deletedAt: null }, select: { sub: true } });
-    // The same answer whether or not the number has a Kiorex account (no account discovery); a grant is only created for an existing account.
+    // The same answer whether or not the number has a Kiorly account (no account discovery); a grant is only created for an existing account.
     const masked = `${phone.slice(0, 4)}****${phone.slice(-2)}`;
     if (!member || member.sub === ownerSub) return { status: 'INVITED', memberPhoneMasked: masked };
     const open = await this.prisma.careFamilyGrant.findFirst({ where: { ownerSub, memberSub: member.sub, status: { in: ['PENDING', 'ACTIVE'] } } });

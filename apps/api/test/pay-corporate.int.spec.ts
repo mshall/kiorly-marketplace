@@ -9,7 +9,7 @@ const BASE = '/api/v1'; const ADM = `${BASE}/admin/growth/corporate`; const PAT 
 const H = { marketplaceConsent: true, remindersConsent: true };
 
 /**
- * The corporate benefit in Kiorex Pay (GRW-P4-C wiring, PAY-READY): deposit 500, cover 50% capped at 200 per visit, so the employer pays 200 and the card 300. Tender order
+ * The corporate benefit in Kiorly Pay (GRW-P4-C wiring, PAY-READY): deposit 500, cover 50% capped at 200 per visit, so the employer pays 200 and the card 300. Tender order
  * sponsored -> corporate -> credit -> card; provider income unchanged (the Clinic is told the GROSS 500); refund / cancel / forfeit allocation; the corporate ledger and the Pay
  * ledger reconcile; both postToPayLedger paths (finance H-25, default false) keep the Pay ledger identity.
  */

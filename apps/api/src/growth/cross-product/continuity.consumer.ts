@@ -17,8 +17,8 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
  *  - `LabOrderPlaced` of the Clinic edition -> a lab prompt (the Nurse edition is relayed by its own path and is not a prompt);
  *  - `CARE_PLAN_CONFIRMED` and `MedicationOrderShared` are intentionally NOT used: a confirmed plan is already a downstream fact and a medication order already went to a pharmacy.
  *  - `CARE_PLAN_SUGGESTED` (contracts 1.13.0) -> a home-visit prompt following the visit the clinician suggested it at.
- * Contracts 1.13.0 adds an OPTIONAL `appointmentId` to the first two (and to the third): when present it names the visit exactly (the patient's own Kiorex booking whose `kiorlyAppointmentId` it is;
- * a visit that was not a Kiorex booking has no parent), and when absent the old inference applies (same person, same clinic, attended, within 7 days).
+ * Contracts 1.13.0 adds an OPTIONAL `appointmentId` to the first two (and to the third): when present it names the visit exactly (the patient's own Kiorly booking whose `kiorlyAppointmentId` it is;
+ * a visit that was not a Kiorly booking has no parent), and when absent the old inference applies (same person, same clinic, attended, within 7 days).
  * Never throws: it is called after the webhook was applied.
  */
 @Injectable()
@@ -41,7 +41,7 @@ export class CrossProductConsumer implements CrossProductEventPort {
 
   /**
    * The parent booking named by an event's optional `appointmentId`: `undefined` = no hint (the caller infers), a booking id = the visit, `null` = the hint names a visit that is not this patient's
-   * own Kiorex booking (a walk-in, another person, a dependant's visit): no parent, never a guess.
+   * own Kiorly booking (a walk-in, another person, a dependant's visit): no parent, never a guess.
    */
   private async parentByAppointment(sub: string, appointmentId: string | null): Promise<string | null | undefined> {
     if (!appointmentId) return undefined;

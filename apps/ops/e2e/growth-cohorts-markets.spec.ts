@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * GRW-P3-C (cohorts, LTV, payback) and GRW-P3-G (market wizard, readiness) in a real browser against a real Kiorex API process with its own database: Arabic RTL and English, light and dark, 320 to 2560 px,
+ * GRW-P3-C (cohorts, LTV, payback) and GRW-P3-G (market wizard, readiness) in a real browser against a real Kiorly API process with its own database: Arabic RTL and English, light and dark, 320 to 2560 px,
  * no horizontal page overflow, axe serious and critical clean (colour contrast included), keyboard-only step walk, the wizard never offers a way to go live. The cohort fixture is 140 synthetic patients written to the private database
  * and recomputed through the real rollup endpoint; the wizard plan ZY is the one suite 38 made. Sign-in: the injected session of a real Passport login (PW_SESSION_JSON). Screenshots: _docs/test-flow/growth-p3/.
  */

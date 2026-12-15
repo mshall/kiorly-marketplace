@@ -60,7 +60,7 @@ export const bearer = async (page: Page) => { const o = await readOidc(page); re
 export const hdr = (t: string) => ({ Authorization: `Bearer ${t}`, "X-Kiorex-Market": "EG" });
 export const setLang = (page: Page, lang: "en" | "ar") => page.addInitScript((l) => { try { localStorage.setItem("kx-lang", l); } catch { /* storage unavailable */ } }, lang);
 
-/** Kiorly Lab -> Kiorex webhook, signed like the real Lab (dev partner credentials). */
+/** Kiorly Lab -> Kiorly webhook, signed like the real Lab (dev partner credentials). */
 export async function labEvent(page: Page, type: string, data: Record<string, unknown>) {
   const e = new FakePartner("lab").event(type, data, { aggregateId: String(data.reportId ?? data.orderId), eventId: `ev_${Math.random().toString(36).slice(2)}` });
   const r = await page.request.post(`${API}${e.path}`, { headers: e.headers, data: e.body });
@@ -75,7 +75,7 @@ export async function signedPost(page: Page, productKey: string, secret: string,
 }
 export const labFacility = (page: Page, body: object) => signedPost(page, "ff_kiorly-lab_dev", "ff_dev_secret_change_me", "/api/v1/lab/facility-records", body);
 
-/** Completes the Kiorex Pay sandbox checkout from the booking page; the API redirects back to the booking. */
+/** Completes the Kiorly Pay sandbox checkout from the booking page; the API redirects back to the booking. */
 export async function payFromPage(page: Page) {
   await page.getByTestId("pay-link").click();
   await page.locator('button[value="pay"]').click();

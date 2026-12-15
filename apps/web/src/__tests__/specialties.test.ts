@@ -3,7 +3,7 @@ import { isKnownSpecialty, SPECIALTY_LABELS, specialtyLabel } from "@/lib/specia
 import { SPECIALTY_CODES } from "@/lib/analytics";
 import { specialties } from "@/test/mocks/data";
 
-// Every code the platform can emit: Kiorly ClinicalSpecialty enum + Kiorex GET /specialties catalogue + analytics whitelist.
+// Every code the platform can emit: Kiorly ClinicalSpecialty enum + Kiorly GET /specialties catalogue + analytics whitelist.
 const KIORLY_ENUM = ["POLYCLINIC", "GENERAL_MEDICINE", "PAIN_MANAGEMENT", "ORTHOPEDICS", "PEDIATRICS", "DERMATOLOGY", "DENTISTRY", "PHYSIO_THERAPY", "AESTHETICS", "CARDIOLOGY", "OBSTETRICS_GYNECOLOGY", "ENT", "OPHTHALMOLOGY", "PSYCHIATRY", "RADIOLOGY", "LABORATORY", "INTERNAL_MEDICINE", "FAMILY_MEDICINE", "UROLOGY"];
 const ALL = [...KIORLY_ENUM, ...SPECIALTY_CODES, ...specialties.map((s) => s.code), "family_medicine", "obstetrics_gynecology"];
 

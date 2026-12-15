@@ -1,5 +1,5 @@
 /**
- * The sandbox test-card matrix (PAY-READY): which scenario to run with which vendor test instrument, and what Kiorex must show. Card numbers are NOT stored here: each vendor publishes its own
+ * The sandbox test-card matrix (PAY-READY): which scenario to run with which vendor test instrument, and what Kiorly must show. Card numbers are NOT stored here: each vendor publishes its own
  * sandbox instruments and they change, so the matrix names the scenario and the vendor document to take the instrument from. `docs/INTEGRATION_RUNBOOK_PAYMENTS.md` section 9 holds the working
  * table with the instruments as published at the time of writing (to be confirmed in the vendor sandbox dashboard).
  */

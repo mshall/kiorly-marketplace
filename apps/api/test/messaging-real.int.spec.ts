@@ -13,8 +13,8 @@ import { MessagingConfigBinder } from '../src/growth/config/messaging-config.bin
 import type { MessagingAdapter, OutboundMessage } from '../src/messaging/messaging.types';
 
 const META = { WHATSAPP_MODE: 'real', WHATSAPP_PROVIDER: 'meta', WHATSAPP_API_KEY: 'EAAGsecrettokenvalue0123456789', WHATSAPP_SENDER_ID: '106540352242922', WHATSAPP_WEBHOOK_SECRET: 'meta_app_secret_0123456789', WHATSAPP_VERIFY_TOKEN: 'verify_me_123' };
-const SES = { EMAIL_MODE: 'real', EMAIL_PROVIDER: 'ses', EMAIL_API_URL: 'https://email.eu-central-1.amazonaws.com', EMAIL_API_KEY: 'AKIAEXAMPLE:secretkeyexample0123', EMAIL_SENDER_ID: 'Kiorex <no-reply@kiorex.com>', EMAIL_WEBHOOK_SECRET: 'sns_basic_pw_0123456789' };
-const AGG = { SMS_MODE: 'real', SMS_PROVIDER: 'aggregator', SMS_API_URL: 'https://sms.agg.example', SMS_API_KEY: 'aggUser:aggPass', SMS_SENDER_ID: 'Kiorex', SMS_WEBHOOK_SECRET: 'dlr_secret_0123456789', SMS_AGGREGATOR_CONFIG: JSON.stringify({ path: '/api/SMS/', encoding: 'form', dlr: { idField: 'SMSID', statusField: 'Status', verify: 'token', tokenName: 'token' } }) };
+const SES = { EMAIL_MODE: 'real', EMAIL_PROVIDER: 'ses', EMAIL_API_URL: 'https://email.eu-central-1.amazonaws.com', EMAIL_API_KEY: 'AKIAEXAMPLE:secretkeyexample0123', EMAIL_SENDER_ID: 'Kiorly <no-reply@kiorex.com>', EMAIL_WEBHOOK_SECRET: 'sns_basic_pw_0123456789' };
+const AGG = { SMS_MODE: 'real', SMS_PROVIDER: 'aggregator', SMS_API_URL: 'https://sms.agg.example', SMS_API_KEY: 'aggUser:aggPass', SMS_SENDER_ID: 'Kiorly', SMS_WEBHOOK_SECRET: 'dlr_secret_0123456789', SMS_AGGREGATOR_CONFIG: JSON.stringify({ path: '/api/SMS/', encoding: 'form', dlr: { idField: 'SMSID', statusField: 'Status', verify: 'token', tokenName: 'token' } }) };
 const PHONE = '+201001234567';
 
 /** MSG-REAL through the real HTTP stack and database: Meta inbound (replay-safe, window, STOP, media), template and quality events, SES bounce -> suppression, one-click unsubscribe, SMS DLR, failover, ops tools, config kind. No vendor is ever called. */
@@ -251,7 +251,7 @@ describe('real messaging channels (no vendor call)', () => {
       expect((await c.http().post(ch('/whatsapp/connection-check')).set(su).expect(200)).body).toMatchObject({ mode: 'mock', ok: true });
       set(META); hub.setConfigSource(async () => ({ channels: { WHATSAPP: { wabaId: '102290129340398' } } }));
       const urls: string[] = [];
-      ops.http = { sleep: async () => undefined, fetchImpl: (async (u: string, init: RequestInit) => { urls.push(`${init.method} ${u}`); const j = u.includes('subscribed_apps') ? { data: [{ whatsapp_business_api_data: { id: '1' } }] } : u.includes('message_templates') ? { data: [] } : { display_phone_number: '+1 555 078 3881', verified_name: 'Kiorex', quality_rating: 'GREEN' }; return new Response(JSON.stringify(j), { status: 200 }); }) as never };
+      ops.http = { sleep: async () => undefined, fetchImpl: (async (u: string, init: RequestInit) => { urls.push(`${init.method} ${u}`); const j = u.includes('subscribed_apps') ? { data: [{ whatsapp_business_api_data: { id: '1' } }] } : u.includes('message_templates') ? { data: [] } : { display_phone_number: '+1 555 078 3881', verified_name: 'Kiorly', quality_rating: 'GREEN' }; return new Response(JSON.stringify(j), { status: 200 }); }) as never };
       const r = (await c.http().post(ch('/whatsapp/connection-check')).set(su).expect(200)).body;
       expect(r.ok).toBe(true); expect(r.checks.map((x: any) => x.name)).toEqual(expect.arrayContaining(['phone number', 'templates access', 'webhook subscription', 'verify token']));
       expect(urls).toEqual(['GET https://graph.facebook.com/v21.0/106540352242922?fields=display_phone_number,verified_name,quality_rating,code_verification_status,platform_type', 'GET https://graph.facebook.com/v21.0/102290129340398/message_templates?limit=1&fields=name,status', 'GET https://graph.facebook.com/v21.0/102290129340398/subscribed_apps']);
@@ -293,12 +293,12 @@ describe('real messaging channels (no vendor call)', () => {
       const create = (payload: unknown) => c.http().post('/api/v1/ops/growth/config').set(A).send({ kind: 'MESSAGING_CHANNELS', scope: 'GLOBAL', payload, ticket: 'T-9', reason: 'go-live tuning', announcement: 'Channel tuning for the WhatsApp go-live.' });
       expect((await create({ channels: { WHATSAPP: { senderId: 'EAAG' + 'x'.repeat(60) } } })).status).toBe(422);
       expect((await create({ channels: { SMS: { secretRefs: { twilio: 'AC123:abcdef' } } } })).status).toBe(422);
-      const good = { channels: { SMS: { senderId: 'Kiorex', providers: ['aggregator', 'twilio'], secretRefs: { aggregator: '/kiorex/prod/sms_aggregator' } } }, quietHours: { start: '22:00', end: '08:00', timezone: 'Africa/Cairo' }, markets: { SA: { channels: { SMS: { senderId: 'KiorexSA' } } } } };
+      const good = { channels: { SMS: { senderId: 'Kiorly', providers: ['aggregator', 'twilio'], secretRefs: { aggregator: '/kiorex/prod/sms_aggregator' } } }, quietHours: { start: '22:00', end: '08:00', timezone: 'Africa/Cairo' }, markets: { SA: { channels: { SMS: { senderId: 'KiorexSA' } } } } };
       const d = (await create(good).expect(201)).body;
       await c.http().post(`/api/v1/ops/growth/config/${d.id}/submit`).set(A).expect(200);
       await c.http().post(`/api/v1/ops/growth/config/${d.id}/approve`).set(B).expect(200);
       c.get(GrowthConfigService).invalidate();
-      expect((await hub.config('EG')).channels!.SMS!.senderId).toBe('Kiorex'); expect((await hub.config('SA')).channels!.SMS!.senderId).toBe('KiorexSA');
+      expect((await hub.config('EG')).channels!.SMS!.senderId).toBe('Kiorly'); expect((await hub.config('SA')).channels!.SMS!.senderId).toBe('KiorexSA');
       expect(hub.quietHoursSync('EG')).toMatchObject({ start: '22:00', end: '08:00' });
       expect((await hub.quietUntil('WHATSAPP', 'EG', Date.parse('2026-11-25T20:30:00Z')))).toBe(Date.parse('2026-11-26T06:00:00Z')); // 22:30 Cairo -> 08:00 Cairo
       const kinds = (await c.http().get('/api/v1/ops/growth/config/kinds').set(A).expect(200)).body; expect(kinds.map((k: any) => k.kind)).toContain('MESSAGING_CHANNELS');

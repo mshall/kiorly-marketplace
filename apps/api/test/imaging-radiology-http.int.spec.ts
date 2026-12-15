@@ -8,9 +8,9 @@ import { kiorexPatientRef } from '../src/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
 
 /**
- * G-XP-01 (founder decision 3 Dec 2026): Kiorex talks to a real Kiorly Radiology API behind KX_IMAGING_HTTP_ENABLED. Here the Radiology API is a
+ * G-XP-01 (founder decision 3 Dec 2026): Kiorly talks to a real Kiorly Radiology API behind KX_IMAGING_HTTP_ENABLED. Here the Radiology API is a
  * contract-shaped HTTP server (kiorly-radiology-marketplace.v1) that refuses a token without the operation's scope and sees patients only as the
- * per-centre pseudonym; Passport is a token endpoint that checks the client credentials. The rest is the real Kiorex API and database.
+ * per-centre pseudonym; Passport is a token endpoint that checks the client credentials. The rest is the real Kiorly API and database.
  */
 const SECRET = 'svc-test-secret-not-real-0123456789';
 const ORG = 'rad_org_nile';
@@ -117,7 +117,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     amiraRef = await redeemAtCentre('sub_amira'); rad.linked.add(amiraRef); // the centre knows the patient only by the redeemed reference
     await c.http().put(`/api/v1/admin/flags/${FLAG}/gate`).set(sa1).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     await c.http().post('/api/v1/admin/imaging/facilities/sync').set(sa1).expect(200);
-    // the centre sends no licence here: a super admin records the evidence Kiorex checked (sa1), and a different person confirms the approval (sa2)
+    // the centre sends no licence here: a super admin records the evidence Kiorly checked (sa1), and a different person confirms the approval (sa2)
     await c.http().put('/api/v1/admin/imaging/facility-review/rad-nile-1/licence-evidence').set(sa1).send(EVIDENCE).expect(200);
     const p = (await c.http().post('/api/v1/admin/imaging/facility-review/rad-nile-1/proposals').set(sa1).send({ action: 'APPROVE' }).expect(201)).body;
     await c.http().post(`/api/v1/admin/imaging/facility-review/proposals/${p.id}/confirm`).set(sa2).expect(200);

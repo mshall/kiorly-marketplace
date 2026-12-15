@@ -7,7 +7,7 @@ export const COMMISSION_COLLECTOR = 'COMMISSION_COLLECTOR';
 export type ChargeResult = { ok: true; providerRef: string } | { ok: false; code: string; retryable: boolean };
 export interface ChargeInput { orgRef: string; provider: string; tokenRef: string; amountMinor: number; currency: string; idempotencyKey: string; attemptNo: number }
 /**
- * Port to the provider rail that charges an organisation's SAVED method (token / mandate) for commission. The provider holds the card data; Kiorex stores only the opaque token reference.
+ * Port to the provider rail that charges an organisation's SAVED method (token / mandate) for commission. The provider holds the card data; Kiorly stores only the opaque token reference.
  * Idempotent on `idempotencyKey`: the same key never charges twice (the provider is asked to dedupe on it as well).
  */
 export interface CommissionCollectorPort { chargeSaved(i: ChargeInput): Promise<ChargeResult> }

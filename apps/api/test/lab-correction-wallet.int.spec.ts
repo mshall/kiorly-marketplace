@@ -2,7 +2,7 @@ import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 
 /**
- * G-XP-02 / G-P0-01 (Kiorex side), 2 Dec 2026: the Lab issues a correction as a NEW report id with a higher version for the SAME order. The wallet must stop
+ * G-XP-02 / G-P0-01 (Kiorly side), 2 Dec 2026: the Lab issues a correction as a NEW report id with a higher version for the SAME order. The wallet must stop
  * showing the old value as current: the older version becomes SUPERSEDED whichever of LabReportCorrected and LabStructuredResultsShared arrives first.
  */
 describe('lab correction reaches the Diagnostic Wallet', () => {

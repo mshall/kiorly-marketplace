@@ -8,7 +8,7 @@ export function signWebhook(secret: string, timestampSeconds: number | string, r
   return cSignWebhook({ secret, body: rawBody, timestamp: Number(timestampSeconds) }).signature;
 }
 
-/** Kiorly -> Kiorex webhook: sha256=hex(HMAC(secret, `${ts}.${rawBody}`)), ts in unix seconds. */
+/** Kiorly -> Kiorly webhook: sha256=hex(HMAC(secret, `${ts}.${rawBody}`)), ts in unix seconds. */
 export function verifyWebhook(secret: string, signature: string | undefined, rawBody: string, timestamp: string | undefined): boolean {
   return cVerifyWebhook({ secret, body: rawBody, timestamp, signature }).ok;
 }

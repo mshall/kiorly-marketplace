@@ -8,7 +8,7 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
 /**
  * Kiorly admin edition, Market launch (ADR-060): the Kiorly markets are owned by the Clinic; this is the audited, role-gated door to them.
- * `ops_admin` and `super_admin` read; ONLY `super_admin` changes (Kiorly ops is read-only). The Kiorex market state of the same country is added read-only.
+ * `ops_admin` and `super_admin` read; ONLY `super_admin` changes (Kiorly ops is read-only). The Kiorly market state of the same country is added read-only.
  */
 @ApiTags('ops')
 @Controller('admin/kiorly-markets')

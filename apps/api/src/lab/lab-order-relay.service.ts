@@ -17,11 +17,11 @@ type Outcome = 'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT';
 const env = (type: string, aggregateId: string, data: Record<string, unknown>, eventId: string, target: 'LAB' | 'KIORLY_CLINIC') => ({ eventId, type, aggregateType: type === 'LabCriticalAcknowledged' ? 'CriticalAlert' : 'LabOrderDocument', aggregateId, target, occurredAt: new Date().toISOString(), data });
 
 /**
- * Kiorex as the relay between the ordering Clinic and the laboratory (contracts 1.18.0). Nothing here decides anything clinical or chargeable: it carries the issuer's signed order to
+ * Kiorly as the relay between the ordering Clinic and the laboratory (contracts 1.18.0). Nothing here decides anything clinical or chargeable: it carries the issuer's signed order to
  * the lab the patient chose, carries the lab's events about that order back to the issuing Clinic, and carries the doctor's critical-result acknowledgement to the lab.
  *  - An order the Clinic issued arrives as LabOrderIssued/Cancelled/Superseded on the signed Kiorly webhook; it is stored for a LINKED patient only (anything else is not stored) and only with `kiorex.lab_orders` ON.
- *  - The order goes to a laboratory only when the patient books it there (never broadcast), with the issuer's own envelope and digest; the lab verifies, Kiorex does not.
- *  - Lab events go back to the Clinic only for orders a Clinic issued; the Kiorex subject never travels. A Clinic that cannot be reached makes the webhook fail so the lab's outbox retries.
+ *  - The order goes to a laboratory only when the patient books it there (never broadcast), with the issuer's own envelope and digest; the lab verifies, Kiorly does not.
+ *  - Lab events go back to the Clinic only for orders a Clinic issued; the Kiorly subject never travels. A Clinic that cannot be reached makes the webhook fail so the lab's outbox retries.
  */
 @Injectable()
 export class LabOrderRelayService {
@@ -72,7 +72,7 @@ export class LabOrderRelayService {
   }
 
   // ───────── order to the lab the patient chose ─────────
-  /** The LabOrderIssued envelope for this order exactly as its issuer signed it (Clinic: the stored envelope; Kiorex-issued: built from the stored snapshot). */
+  /** The LabOrderIssued envelope for this order exactly as its issuer signed it (Clinic: the stored envelope; Kiorly-issued: built from the stored snapshot). */
   envelopeFor(o: LabOrder): ReturnType<typeof env> {
     if (o.issuedEnvelopeEnc) { const e = JSON.parse(decryptField(o.issuedEnvelopeEnc)); return { ...e, target: 'LAB' }; }
     const data = issuedDataFor({ ...o, labOrderId: o.labOrderId } as never, consentTokenFor(o.digestSha256, o.sub));

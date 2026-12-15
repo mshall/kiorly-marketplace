@@ -6,8 +6,8 @@ import { DENTAL_CARE_PORT, DentalCarePort, DentalHome, DentalPaymentStart, Denta
 
 export interface DentalHomeResult { id: string; linkId: string; clinic: { id: string; name: string }; plans: DentalHome['plans']; appointments: DentalHome['appointments']; recalls: DentalHome['recalls']; unavailable?: boolean }
 /**
- * "My dental care" in the patient app (launch-locked `dental.patient_app`, counsel sign-off needed). The patient links their Kiorex account to their clinic record with a one-time code the clinic gives them.
- * Kiorex keeps only the link (clinic and patient references); every plan, visit and recall is read live from the clinic through the port and never stored here.
+ * "My dental care" in the patient app (launch-locked `dental.patient_app`, counsel sign-off needed). The patient links their Kiorly account to their clinic record with a one-time code the clinic gives them.
+ * Kiorly keeps only the link (clinic and patient references); every plan, visit and recall is read live from the clinic through the port and never stored here.
  * One clinic being down never hides the others. Revoking a link is always allowed, even with the flag off.
  */
 @Injectable()

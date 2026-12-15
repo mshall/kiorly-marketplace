@@ -1,7 +1,7 @@
-// G22 (Kiorly Pay WS3): Arabic and English financial documents on the Kiorex side, built on the shared bilingual PDF builder
+// G22 (Kiorly Pay WS3): Arabic and English financial documents on the Kiorly side, built on the shared bilingual PDF builder
 // (embedded Noto Naskh Arabic, OFL, apps/api/assets/fonts). Pure functions: data in, PDF sections out; the service reads the records.
 //
-// Scope (founder decision ADR-011 / FD-02): these are Kiorex's own payment records and fee documents for the business's accountant.
+// Scope (founder decision ADR-011 / FD-02): these are Kiorly's own payment records and fee documents for the business's accountant.
 // They carry a VAT line only when finance has configured one; nothing here is sent anywhere.
 import { buildBilingualPdf, type PdfRow, type PdfSection } from '../commissions/commissions-public';
 import type { PayControlPlaneDoc } from '../pay/pay-control-plane-public';
@@ -24,7 +24,7 @@ const day = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : 
 
 /** A tax line a finance user configured (basis points: 1400 = 14%). `null` = not configured: the document says so and adds no tax. */
 export type ConfiguredTax = { rateBps: number; labelEn: string; labelAr: string } | null;
-/** Who issues a Kiorex document: the platform legal entity of the market (WS2 control plane), or the bare brand when none is configured. */
+/** Who issues a Kiorly document: the platform legal entity of the market (WS2 control plane), or the bare brand when none is configured. */
 export type DocIssuer = { nameEn: string; nameAr: string; legalEntityId?: string; registrationNo?: string | null };
 export const DEFAULT_ISSUER: DocIssuer = { nameEn: 'Kiorly', nameAr: 'كيورلي' };
 
@@ -131,7 +131,7 @@ export function paymentReceiptSection(d: PaymentReceiptData, lang: DocLang): Pdf
   return { direction: lang === 'ar' ? 'rtl' : 'ltr', rows };
 }
 
-// ─────────────────────────── commission invoice (Kiorex fee invoice to a provider organisation) ───────────────────────────
+// ─────────────────────────── commission invoice (Kiorly fee invoice to a provider organisation) ───────────────────────────
 
 export type CommissionInvoiceLine = { date: Date | null; reference: string; amountMinor: number };
 export type CommissionInvoiceData = {

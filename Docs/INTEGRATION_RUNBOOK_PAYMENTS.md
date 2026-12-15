@@ -1,6 +1,6 @@
 # Payments integration runbook (PAY-READY)
 
-Audience: the founder, with sandbox credentials in hand. Everything here is exact; nothing needs a code change. The platform makes **no vendor call** until you set real mode AND the real-mode switch has been approved by a second super admin (section 3). Cards never touch Kiorex servers: every card is typed on the vendor's hosted page (PCI SAQ-A scope); Kiorex stores only a vendor reference, brand, last four digits, 3-D Secure result and an HMAC-hashed fingerprint.
+Audience: the founder, with sandbox credentials in hand. Everything here is exact; nothing needs a code change. The platform makes **no vendor call** until you set real mode AND the real-mode switch has been approved by a second super admin (section 3). Cards never touch Kiorly servers: every card is typed on the vendor's hosted page (PCI SAQ-A scope); Kiorly stores only a vendor reference, brand, last four digits, 3-D Secure result and an HMAC-hashed fingerprint.
 
 Status vocabulary: **As-built** (tested here with recorded-shape fixtures and an injected fetch, no network) vs **Needs your sandbox** (cannot be proven without credentials; the first run closes it).
 
@@ -55,7 +55,7 @@ Per-PSP behaviour (3DS mode, capture mode, fees, refund window, timeouts, retrie
 | InstaPay | `https://<api>/api/v1/pay/webhooks/instapay` | `X-Webhook-Timestamp` + `X-Webhook-Signature: sha256=HMAC(secret, "<ts>.<body>")`, replay window 300 s |
 | Card gateway | `https://<api>/api/v1/pay/webhooks/card` | same as InstaPay |
 
-The patient is returned to `https://<web>/pay/return?payment=<id>`; the page reads the payment status from Kiorex (never from the redirect parameters).
+The patient is returned to `https://<web>/pay/return?payment=<id>`; the page reads the payment status from Kiorly (never from the redirect parameters).
 
 ## 5. Check the connection (no money)
 
@@ -103,9 +103,9 @@ Order: sponsored discount, then corporate benefit (a cover share of what is stil
 
 ## Commission collection (COM-1)
 
-Principle: Kiorex collects the commission it is owed through the provider each organisation chose; Kiorly never holds funds. Counsel decides the funds flow (`LG-COM-3`).
+Principle: Kiorly collects the commission it is owed through the provider each organisation chose; Kiorly never holds funds. Counsel decides the funds flow (`LG-COM-3`).
 
-**Data flow.** The Clinic stays the system of record for the charge and the decision. It reports `COMMISSION_CHARGE_CREATED`, `COMMISSION_CHARGE_REVERSED` and (additive) `COMMISSION_CHARGE_STATUS_CHANGED` (confirmed, disputed, waived; with `tenantId`, `clinicId`, `decisionAmount`, `disputeDeadline`, `disputeStatus`, fee-basis fields). Kiorex mirrors each as a `CommissionClaim` (idempotent, time-ordered). A **run** (`CommissionRun`, unique per organisation and period, idempotency key `com:<org>:<cutoff>`) takes the CONFIRMED, undisputed, past-dispute-window, uncollected claims up to the cut-off; older uncollected claims carry over (never lost). Each step is a `CommissionAttempt` (idempotent key) and an append-only `CommissionTimeline` row (database trigger forbids update and delete). Run state is pushed to the product (`POST /commission-collections`, HMAC, outbox) so the provider sees the same figures.
+**Data flow.** The Clinic stays the system of record for the charge and the decision. It reports `COMMISSION_CHARGE_CREATED`, `COMMISSION_CHARGE_REVERSED` and (additive) `COMMISSION_CHARGE_STATUS_CHANGED` (confirmed, disputed, waived; with `tenantId`, `clinicId`, `decisionAmount`, `disputeDeadline`, `disputeStatus`, fee-basis fields). Kiorly mirrors each as a `CommissionClaim` (idempotent, time-ordered). A **run** (`CommissionRun`, unique per organisation and period, idempotency key `com:<org>:<cutoff>`) takes the CONFIRMED, undisputed, past-dispute-window, uncollected claims up to the cut-off; older uncollected claims carry over (never lost). Each step is a `CommissionAttempt` (idempotent key) and an append-only `CommissionTimeline` row (database trigger forbids update and delete). Run state is pushed to the product (`POST /commission-collections`, HMAC, outbox) so the provider sees the same figures.
 
 **Modes** (per market default, per organisation override, both maker-checker: proposer and approver differ, enforced in code and by a database CHECK):
 - `NET_FROM_PAYOUT`: the run waits; each weekly payout run keeps commission out of the cash (Pay's payout transaction calls the netting port; `Payout.amountMinor` is the cash, `commissionDeductedMinor` the commission, gross = both; ledger `PAYABLE:<clinic>` to `COMMISSION_FEES`). When the payout window (last retry day) ends with a shortfall the rest becomes an invoice (`NET_SHORTFALL`).
@@ -125,7 +125,7 @@ Principle: Kiorex collects the commission it is owed through the provider each o
 - *Past charges keep their rate.* `CommissionClaim.rateSource|ratePolicyId|rateSnapshot` (Clinic charges) and `PharmacyOrder|LabBooking.rateSnapshot` are written once at creation and never rewritten; a rate change only affects later charges.
 - *Mode.* When the effective rate names a collection mode it wins over the market and organisation collection settings (COM-1); with none, the settings decide.
 - *Provider side (read only).* After every approval the organisation's view (`CommissionRateView`: default and own rows with start, reason and spec, a monotonic version, no actor identity) is queued on the outbox and posted to its product: Clinic `POST /marketplace/v1/commission-rates`, Pharmacy `POST /marketplace/v1/commission-rates`, Lab `POST /api/v1/integration/v1/commission-rates` (signed, idempotent, newest version wins). `POST /admin/commissions/rates/resync` re-sends every linked organisation. Admin and finance roles of the organisation see the effective rate, the default, whether an override applies and the history; they cannot change it.
-- *Clinic charge pricing.* The Clinic prices a charge at check-in from the view Kiorex pushed (when a rate is in force; otherwise its market rate table). Kiorex stores the rate in force at the time the claim is reported (`rateSnapshot`, with `expectedMinor` when the fee basis is known); the claim amount is what the Clinic charged.
+- *Clinic charge pricing.* The Clinic prices a charge at check-in from the view Kiorly pushed (when a rate is in force; otherwise its market rate table). Kiorly stores the rate in force at the time the claim is reported (`rateSnapshot`, with `expectedMinor` when the fee basis is known); the claim amount is what the Clinic charged.
 - *Pharmacy and Lab.* The fee kept at order release uses the rate snapshotted when the order was created (percent of fulfilled goods or tests, or flat; floor and cap); with no rate set the legacy `PHARMACY_TAKE_RATE_BPS` / `LAB_TAKE_RATE_BPS` apply (0 while unset). The organisation reference for them is the partner registration id.
 - *Roles.* `super_admin` proposes and decides (never the same person on one change); `finance` reads; `ops_admin` sees no money.
 
@@ -133,13 +133,13 @@ Principle: Kiorex collects the commission it is owed through the provider each o
 - *Where.* Ops console > **Commission policy** (`/commission-policy`): counsel sign-off per market, disclosure texts (AR and EN), the status of every real-money gate with its reason, history, and the settlement statement of one organisation. API `/api/v1/admin/commissions/policy/*` and `/settlement-statement/:orgRef` (CSV export).
 - *Gate.* In REAL mode (`PAYMENT_MODE=real`) a collection mode or a payout / settlement route runs only when the market's counsel record is APPROVED or APPROVED_WITH_CONDITIONS and lists it. Default NOT_REVIEWED: blocked (`COUNSEL_BLOCKED` on the run, deposits held back with reason on the payout run). Mock is always allowed. A real payout route needs this record in addition to the vendor go-live items (`LG-INT-PAY-3..7`). **A human records the sign-off after counsel's review; nobody sets it APPROVED on counsel's behalf and the code ships no sign-off.**
 - *Disclosure.* Texts are typed by the super admin or counsel; empty = "wording not set". The override reason is shown to the organisation only when `showOverrideReason` is true.
-- *Cash visits and settlement (founder direction, business policy, not legal clearance).* Kiorex pays providers in Egypt by bank transfer to the provider bank account only and never holds or pays out cash. Commission on cash-paid visits is accrued (claim `tender` CASH), visible to both sides and netted in the next settlement or invoiced. The settlement statement shows online collections, cash-visit commission accrued and netted, deductions (commission, refunds, chargebacks; fees apply to Pharmacy and Lab only), net payable, payout bank reference and reconciliation status (matched, unmatched, disputed).
+- *Cash visits and settlement (founder direction, business policy, not legal clearance).* Kiorly pays providers in Egypt by bank transfer to the provider bank account only and never holds or pays out cash. Commission on cash-paid visits is accrued (claim `tender` CASH), visible to both sides and netted in the next settlement or invoiced. The settlement statement shows online collections, cash-visit commission accrued and netted, deductions (commission, refunds, chargebacks; fees apply to Pharmacy and Lab only), net payable, payout bank reference and reconciliation status (matched, unmatched, disputed).
 
 - *Partner statement route (LG-COM-19, 26 Nov 2026).* The Clinic, Pharmacy and Lab read their own settlement statement from `GET /api/v1/partner/commissions/settlement-statement?from&to` and `/export` (CSV), signed with the partner request HMAC (`X-Kiorly-Client-Key`, `-Timestamp` within 5 minutes, one-time `-Nonce`, `-Signature` over method, path without query and body hash). Pharmacy and Lab: client key and webhook secret of their registration (`/admin/partners`), organisation = the registration id. Clinic: the shared Clinic client key and webhook secret (`KIORLY_CLIENT_KEY`, `KIORLY_WEBHOOK_SECRET`), organisation = tenant id in `X-Kiorly-Org-Ref`. A partner can read only its own organisation: another `X-Kiorly-Org-Ref` or `orgRef` is 403 `PARTNER_ORG_MISMATCH` (audited as `commission.partner_statement_denied`); unsigned, unknown key, wrong secret, stale or replayed request is 401. Same figures and CSV as the ops route (`CommissionSettlementService`); nothing about counsel, reviewers, documents, conditions, notes or who proposed or approved a rate. Rate limit per organisation (`COMMISSION_STATEMENT_RATE_PER_MIN`, default 30) and per IP before authentication (`COMMISSION_STATEMENT_RATE_IP_PER_MIN`, default 120), 429 `PARTNER_RATE_LIMITED` with `Retry-After`. Reads and exports are audited (`commission.partner_statement_read` / `_export`, actor `partner:<client key>`). Check: Clinic API `KIOREX_STATEMENT_MODE=real` (Pharmacy, Lab `KIOREX_MODE=real`) with `KIOREX_API_BASE_URL` at the platform, then compare its statement with Ops > Commission policy > settlement statement of the same organisation; they must match.
 
 **Go-live checklist.** `LG-COM-1..15` answered; market and organisation settings approved; provider choice per organisation; saved-method enrolment through the provider's hosted flow; real mode approved per provider; sandbox run with a real provider token; first live run watched by finance; reconciliation empty.
 
-## Stripe (test mode) and Kiorex Pay: added providers (CHANNEL-CFG, 30 Nov 2026)
+## Stripe (test mode) and Kiorly Pay: added providers (CHANNEL-CFG, 30 Nov 2026)
 
 Configuration of every provider (document, secret references, sandbox and live) is in [CHANNEL_CONFIGURATION.md](CHANNEL_CONFIGURATION.md).
 
@@ -148,17 +148,17 @@ A TEST-MODE provider for rehearsals (and for a non-EGP market only if the founde
 
 ```mermaid
 sequenceDiagram
-  participant K as Kiorex Pay
+  participant K as Kiorly Pay
   participant S as Stripe (test)
   participant P as Patient browser
   K->>S: POST /v1/checkout/sessions (Idempotency-Key checkout:id)
   S-->>K: session id + hosted URL
-  K-->>P: redirect to the hosted page (card never touches Kiorex)
+  K-->>P: redirect to the hosted page (card never touches Kiorly)
   P->>S: pays
   S->>K: webhook checkout.session.completed (Stripe-Signature t,v1)
   K->>K: verify HMAC + 300 s window, dedupe event id, amount and currency check
   K->>S: refund later: POST /v1/refunds (Idempotency-Key refund:id)
 ```
 
-### Kiorex Pay gateway {#kiorex-pay}
+### Kiorly Pay gateway {#kiorex-pay}
 The reference implementation of the neutral gateway contract (`payment.mapping.ts`): `KIOREXPAY_API_URL`, `KIOREXPAY_API_KEY`, `KIOREXPAY_WEBHOOK_SECRET` (16+ characters), webhook `/api/v1/pay/webhooks/kiorex_pay` signed with `X-Webhook-Timestamp` + `X-Webhook-Signature`. Funds-flow and licensing questions stay with counsel.

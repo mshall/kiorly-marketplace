@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { KiorlyClient } from '../kiorly/kiorly-public';
 
 /**
- * GRW-P2-C (contracts 1.12.0): a Clinic provider asks Kiorex ops to update a verified public profile field. The event carries only the request reference, the
+ * GRW-P2-C (contracts 1.12.0): a Clinic provider asks Kiorly ops to update a verified public profile field. The event carries only the request reference, the
  * field and the evidence COUNT. This consumer records the request as an item of the existing partner-onboarding queue (inside the `human` document of the
  * organisation's CLINIC connection: no new table, the KP schema is frozen in W5), ops reads the requested value live from the Clinic over the signed channel
  * (it is never copied here), decides, and the decision goes back as `ProviderVerificationDecided` through `POST /marketplace/v1/provider-verification/decisions`.

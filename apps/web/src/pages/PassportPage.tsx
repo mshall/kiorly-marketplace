@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 const REFRESH_BEFORE_S = 15;
 
-/** `/passport`: the Kiorex Digital Health Passport. A dynamic QR (120 s, single use, no personal details inside), pending provider requests, and who may see what. */
+/** `/passport`: the Kiorly Digital Health Passport. A dynamic QR (120 s, single use, no personal details inside), pending provider requests, and who may see what. */
 export default function PassportPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;
   const family = useFamily(); const issue = useIssuePassport(); const shares = usePassportShares(); const pending = usePassportPending();

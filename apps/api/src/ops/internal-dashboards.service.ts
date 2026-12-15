@@ -377,7 +377,7 @@ export class InternalDashboardsService {
     ];
   }
 
-  // ── Finance: Kiorex Pay ledger, settlements, payouts, refunds, comms cost per message, reconciliation exceptions ──
+  // ── Finance: Kiorly Pay ledger, settlements, payouts, refunds, comms cost per message, reconciliation exceptions ──
   private async finance(b: Brand): Promise<Section[]> {
     const commWhere = b === 'kiorly' ? { product: KIORLY_PRODUCT } : { NOT: { product: KIORLY_PRODUCT } };
     const cost = await this.prisma.communicationAttempt.aggregate({ where: { at: { gt: ago(30) }, communication: commWhere }, _sum: { costMinor: true }, _count: { _all: true } });

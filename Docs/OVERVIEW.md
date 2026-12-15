@@ -6,8 +6,8 @@
 
 # kiorex-platform
 
-**The Kiorex patient marketplace: web, mobile, ops console and the Kiorex API.**
-Real slots from real clinics, deposits through Kiorex Pay, verified reviews, and the feature-flag control plane.
+**The Kiorly patient marketplace: web, mobile, ops console and the Kiorly API.**
+Real slots from real clinics, deposits through Kiorly Pay, verified reviews, and the feature-flag control plane.
 
 ![NestJS](https://img.shields.io/badge/NestJS-12-3730A3?logo=nestjs&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-0369A1?logo=prisma&logoColor=white)
@@ -32,9 +32,9 @@ Real slots from real clinics, deposits through Kiorex Pay, verified reviews, and
 
 ## What and why
 
-Kiorex is the patient side of the ecosystem. Patients find a verified doctor, pick a **live slot from the clinic's own schedule**, pay a deposit and get reminders. Kiorly Clinic stays the only system of record for appointments (ADR-005); this platform books against it with holds and idempotency keys, keeps its own money ledger (Kiorex Pay), and runs the **control plane** that lets the super admin switch any capability on or off per market or organisation. One NestJS modular monolith serves the patient web app, the Expo app and the ops console.
+Kiorly is the patient side of the ecosystem. Patients find a verified doctor, pick a **live slot from the clinic's own schedule**, pay a deposit and get reminders. Kiorly Clinic stays the only system of record for appointments (ADR-005); this platform books against it with holds and idempotency keys, keeps its own money ledger (Kiorly Pay), and runs the **control plane** that lets the super admin switch any capability on or off per market or organisation. One NestJS modular monolith serves the patient web app, the Expo app and the ops console.
 
-<img src="assets/platform-architecture.svg" alt="Kiorex platform architecture" width="100%">
+<img src="assets/platform-architecture.svg" alt="Kiorly platform architecture" width="100%">
 
 ## At a glance
 
@@ -44,7 +44,7 @@ Kiorex is the patient side of the ecosystem. Patients find a verified doctor, pi
 | **Apps** | Patient web (React 19, Vite 8, Tailwind 4, `:5180`), ops console / super admin (`:5181`), Expo SDK 58 app (`:8081`) |
 | **Toolchain** | Node 26 LTS, npm 12, TypeScript 6.0, Jest 30, Vitest 5, ESLint 10; see [`Docs/ARCHITECTURE.md`](ARCHITECTURE.md) |
 | **Languages** | Arabic and English, RTL verified; Jost + IBM Plex Sans Arabic |
-| **Identity** | Kiorex Passport OIDC (auth code + PKCE), JWT RS256 with `aud=kiorex-api` |
+| **Identity** | Kiorly Passport OIDC (auth code + PKCE), JWT RS256 with `aud=kiorex-api` |
 | **Talks to** | Kiorly Clinic (HMAC REST + webhooks), Pharmacy and Lab (partner APIs), Passport (OIDC) |
 | **Money** | Idempotency key + outbox event + ledger entry + reconciliation on every path |
 | **Providers** | All mocked (`MODE=mock`): messaging, PSP (`sandbox-fake`), video, maps, AI |
@@ -56,7 +56,7 @@ Kiorex is the patient side of the ecosystem. Patients find a verified doctor, pi
 |---|---|---|
 | Discovery | Search by specialty, doctor or clinic, map with clustering, next slots inline | :white_check_mark: |
 | Booking | Hold, confirm with `Idempotency-Key`, reschedule, cancel by policy | :white_check_mark: |
-| Deposits | Kiorex Pay, refunds, pay links, weekly payouts, double-entry ledger | :white_check_mark: mock PSP |
+| Deposits | Kiorly Pay, refunds, pay links, weekly payouts, double-entry ledger | :white_check_mark: mock PSP |
 | Waitlist | Join only when full; autofill offers on freed slots | :white_check_mark: |
 | Reviews | Verified-visit reviews, moderation, aggregates synced to Kiorly | :white_check_mark: |
 | Records | Patient vault, shared records, prescription QR, follow-ups | :white_check_mark: |
@@ -74,9 +74,9 @@ flowchart LR
   P[Patient web :5180]
   O[Ops console :5181]
   M[Expo app :8081]
-  API[Kiorex API :4000]
+  API[Kiorly API :4000]
   DB[(PostgreSQL<br/>kiorex_platform)]
-  PP[Kiorex Passport :4400]
+  PP[Kiorly Passport :4400]
   KC[Kiorly Clinic :3010]
   PH[Pharmacy :3100]
   LB[Lab :3200]
@@ -97,9 +97,9 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   participant Pt as Patient
-  participant X as Kiorex API
+  participant X as Kiorly API
   participant K as Kiorly Clinic
-  participant Pay as Kiorex Pay (mock PSP)
+  participant Pay as Kiorly Pay (mock PSP)
   Pt->>X: POST /bookings (slot)
   X->>K: signed hold (Idempotency-Key = booking id)
   K-->>X: held
@@ -171,13 +171,13 @@ npm run dev                                  # api :4000 + web :5180 + ops :5181
 
 | Service | URL | Command |
 |---|---|---|
-| Kiorex API | http://localhost:4000/api/v1 | `npm run dev -w apps/api` |
+| Kiorly API | http://localhost:4000/api/v1 | `npm run dev -w apps/api` |
 | Patient web | http://localhost:5180 | `npm run dev -w apps/web` |
 | Ops console | http://localhost:5181 | `npm run dev -w apps/ops` |
 | Expo web | http://localhost:8081 | `npm run mobile:web` |
 | Passport (needed to sign in) | http://localhost:4400 | `npm run dev` in `kiorex-account` |
 
-Full local stack (Passport, Kiorly, Kiorex, Pharmacy, Lab) and demo data: see the workspace README (`e2e/scripts/up.sh`, `scripts/seed-all.sh`).
+Full local stack (Passport, Kiorly, Kiorly, Pharmacy, Lab) and demo data: see the workspace README (`e2e/scripts/up.sh`, `scripts/seed-all.sh`).
 
 ## Tests
 
@@ -249,7 +249,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 - No secrets, `.env` or build output in git; CI runs gitleaks. Product flag secrets and the Kiorly client secret rotate per environment.
 - `@aws-sdk/*` is allowed only inside `src/platform/adapters/*`.
 - Messaging, PSP, video and AI run on mock adapters; real providers are wired in a dedicated pre-launch pass, staging first.
-- **No tax-authority integration** of any kind (ADR-011). VAT is only a configurable line on Kiorex's own fee statements.
+- **No tax-authority integration** of any kind (ADR-011). VAT is only a configurable line on Kiorly's own fee statements.
 
 ## Where to read next
 
@@ -278,8 +278,8 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 | **Outbox** | Table written in the same transaction as a change, dispatched reliably to other systems |
 | **Control plane** | Super admin and registry that owns feature flags |
 | **Launch gate** | Human-recorded evidence that unlocks a launch-locked flag |
-| **Kiorex Pay** | Kiorex's own deposit and payout ledger |
-| **Passport** | Kiorex Passport, the OIDC identity service (repo `kiorex-account`) |
+| **Kiorly Pay** | Kiorly's own deposit and payout ledger |
+| **Passport** | Kiorly Passport, the OIDC identity service (repo `kiorex-account`) |
 
 <div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorex v2</a>.</sub></div>
 
@@ -288,7 +288,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 
 ## Status and documentation (1 Dec 2026)
 
-Kiorex platform: marketplace, vault, wallet, diagnostics, Pay, eRx relay, Health Passport, ops console and the Kiorex patient app (`apps/mobile`).
+Kiorly platform: marketplace, vault, wallet, diagnostics, Pay, eRx relay, Health Passport, ops console and the Kiorly patient app (`apps/mobile`).
 
 | Area | Status |
 |---|---|

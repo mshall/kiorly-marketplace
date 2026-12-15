@@ -69,7 +69,7 @@ export class DiagnosticsController {
   @Post('me/lab-orders/claim-code') @HttpCode(200) @RequiresFlag('kiorex.lab_orders') @ApiOperation({ summary: 'A 24-hour code to show an external doctor so they can send you a lab order' }) @ApiOkResponse(OBJ)
   claim(@CurrentUser() u: AuthUser) { return this.orders.claimCode(u.sub); }
 
-  // ── Clinic (Kiorex telemedicine doctor) and external doctors ──
+  // ── Clinic (Kiorly telemedicine doctor) and external doctors ──
   @Public() @UseGuards(ProductKeyGuard) @Post('telemedicine/clinician/bookings/:bookingId/lab-orders') @HttpCode(201)
   @ApiOperation({ summary: 'Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorex.lab_orders)' }) @ApiOkResponse(OBJ)
   issue(@Req() req: { product?: string }, @Param('bookingId') bookingId: string, @Body() b: Record<string, any>) { if (req.product !== 'kiorly-clinic') throw forbidden('PRODUCT_NOT_ALLOWED', 'Only Kiorly Clinic may issue telemedicine lab orders'); return this.orders.issueFromTelemedicine(bookingId, b as never); }

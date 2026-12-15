@@ -1,7 +1,7 @@
 import { bearer, genericVerify, parseGenericSend, parseGenericStatus, type MessagingMapping } from './mapping-types';
 
 /**
- * Optional `WHATSAPP_TEMPLATE_MAP` (JSON, e.g. {"TODO_NEEDS_HUMAN_booking_confirmed":"kx_booking_confirmed_v1"}) maps Kiorex template ids to
+ * Optional `WHATSAPP_TEMPLATE_MAP` (JSON, e.g. {"TODO_NEEDS_HUMAN_booking_confirmed":"kx_booking_confirmed_v1"}) maps Kiorly template ids to
  * the Meta-approved template names, so go-live needs no code change. Unmapped ids are sent unchanged.
  */
 export function whatsappTemplateName(templateId: string, env: Record<string, string | undefined> = process.env): string {

@@ -7,7 +7,7 @@ import { reconStatus, settlementTotals, type PayoutFacts } from './commission-se
 import { labSettlementLines } from './lab-settlement-lines';
 
 /**
- * COM-3 settlement statement per organisation and period (default: the calendar month, UTC). Read only; the same figures serve Kiorex finance / super admin (console) and the provider.
+ * COM-3 settlement statement per organisation and period (default: the calendar month, UTC). Read only; the same figures serve Kiorly finance / super admin (console) and the provider.
  * Online collections come from the Pay payouts (bank transfer), cash-visit commissions from the claims the product reports with tender CASH, deductions from the payout rows, the bank reference and
  * the match state from the imported vendor / bank settlement lines. Nothing here moves money.
  */

@@ -1,5 +1,5 @@
 /**
- * Kiorex platform DEMO / QA dataset (synthetic, DEV ONLY — see /TEST_DATA.md).
+ * Kiorly platform DEMO / QA dataset (synthetic, DEV ONLY — see /TEST_DATA.md).
  *
  *   npm run db:seed:demo -w apps/api              idempotent (deterministic ids, upserts / skipDuplicates)
  *   npm run db:seed:demo -w apps/api -- --reset   first deletes ONLY demo rows (ids/subs prefixed demo_ / 01HZKXD / kx_*_demo_), then re-creates
@@ -84,7 +84,7 @@ async function resetDemo() {
 }
 
 async function main() {
-  assertDemoSeedAllowed('Kiorex platform (patients, bookings, ledger, home visits, nurse-lab relay)');
+  assertDemoSeedAllowed('Kiorly platform (patients, bookings, ledger, home visits, nurse-lab relay)');
   process.env.JOBS_ENABLED = 'false';
   if (RESET) await resetDemo();
 
@@ -234,11 +234,11 @@ async function main() {
 
   // Rev 2.3: home bookings, address book, hold-for-review deposits, safety console feed (DEV-ONLY gates), see seed-home.ts
   const home = await seedHome(prisma, { at, sub, flags });
-  console.log(`Kiorex home seed: ${home}`);
-  console.log(`Kiorex nurse-lab (KNLAB01) seed: ${await seedNurseLab(prisma)}`);
+  console.log(`Kiorly home seed: ${home}`);
+  console.log(`Kiorly nurse-lab (KNLAB01) seed: ${await seedNurseLab(prisma)}`);
   // durable DEMO marker (DemoMarker): removal later selects ONLY these rows (npm run demo-data:remove -- --dry-run)
-  console.log(`Kiorex demo markers: ${JSON.stringify(await markDemoRows(prisma as never, { extraSubs: Object.values(SUB_MAP) }))}`);
-  console.log(`Kiorex demo seed OK — ${PERSONAS.length} patient profiles, ${deps.length} dependants, ${bookingsSpec.length} bookings (${Object.entries(statusCounts).map(([k, v]) => `${k}:${v}`).join(' ')}), ${postN} ledger txs, ${completed.length} completed visits, ${recs.length} vault records, ${ph} pharmacy orders, ${lb} lab bookings`);
+  console.log(`Kiorly demo markers: ${JSON.stringify(await markDemoRows(prisma as never, { extraSubs: Object.values(SUB_MAP) }))}`);
+  console.log(`Kiorly demo seed OK — ${PERSONAS.length} patient profiles, ${deps.length} dependants, ${bookingsSpec.length} bookings (${Object.entries(statusCounts).map(([k, v]) => `${k}:${v}`).join(' ')}), ${postN} ledger txs, ${completed.length} completed visits, ${recs.length} vault records, ${ph} pharmacy orders, ${lb} lab bookings`);
   await prisma.$disconnect();
 }
 main().catch(async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });

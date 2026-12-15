@@ -11,7 +11,7 @@ import { PartnerRegistry } from '../partners/partners-public';
  *   GET  /tests?q&labId                   test catalogue with authoritative prices
  *   POST /tests/quote                     authoritative prices for test codes (+ collection fee)
  *   GET  /labs/{labId}/slots              collection slots: collectionType=HOME|WALK_IN, from, to
- *   POST /orders            sourceRef = Kiorex booking id (idempotent)   create the lab order
+ *   POST /orders            sourceRef = Kiorly booking id (idempotent)   create the lab order
  *   POST /orders/{sourceRef}/cancel
  */
 @Injectable()
@@ -22,7 +22,7 @@ export class LabClient {
   async tests(q: { q?: string; labId?: string }, registrationId?: string | null) { return partnerRequest<{ items: LabTestDto[] }>(await this.conn(registrationId), { method: 'GET', path: '/tests', query: q }); }
   async quote(body: { labId: string; testCodes: string[]; collectionType: string }, registrationId?: string | null) { return partnerRequest<{ tests: { code: string; name: string; nameAr?: string; priceMinor: number }[]; collectionFeeMinor: number }>(await this.conn(registrationId), { method: 'POST', path: '/tests/quote', body }); }
   async slots(labId: string, q: { collectionType: string; from: string; to: string; tests?: string }, registrationId?: string | null) { return partnerRequest<{ slots: { startsAt: string; endsAt: string }[] }>(await this.conn(registrationId), { method: 'GET', path: `/labs/${encodeURIComponent(labId)}/slots`, query: q }); }
-  /** Idempotent on `sourceRef` (= Kiorex booking id); the lab answers its internal order id and status (never REJECTED: refusals are 4xx). */
+  /** Idempotent on `sourceRef` (= Kiorly booking id); the lab answers its internal order id and status (never REJECTED: refusals are 4xx). */
   async createOrder(key: string, body: LabOrderIntent, registrationId?: string | null) { return partnerRequest<{ orderId: string; orderNumber?: string; status: string; created?: boolean }>(await this.conn(registrationId), { method: 'POST', path: '/orders', body, idempotencyKey: key }); }
   /** Contracts 1.17/1.18: the issuer's LabOrderIssued / Cancelled / Superseded envelope, verified and stored by the lab (never creates a lab order by itself). Idempotent on the event id. */
   async relayOrderEvent(envelope: Record<string, unknown>, registrationId?: string | null) { return partnerRequest<{ duplicate?: boolean; status?: string }>(await this.conn(registrationId), { method: 'POST', path: '/lab-order-events', body: envelope, idempotencyKey: String(envelope.eventId) }); }
@@ -32,11 +32,11 @@ export class LabClient {
   async relayCriticalAck(envelope: Record<string, unknown>, registrationId?: string | null) { return partnerRequest<{ acknowledged: boolean; duplicate: boolean }>(await this.conn(registrationId), { method: 'POST', path: '/critical-acknowledgements', body: envelope, idempotencyKey: String(envelope.eventId) }); }
   /** ADR-087: the platform's facility verification decision (two different reviewer references to approve). The Lab applies its own rules and answers the resulting state. */
   async facilityDecision(body: Record<string, unknown>, registrationId?: string | null) { return partnerRequest<{ state?: string }>(await this.conn(registrationId), { method: 'POST', path: '/facility/decision', body }); }
-  /** `sourceRef` = Kiorex booking id. 409/422 when the specimen was already collected. */
+  /** `sourceRef` = Kiorly booking id. 409/422 when the specimen was already collected. */
   async cancelOrder(sourceRef: string, _reason: string, registrationId?: string | null) { return partnerRequest<{ orderId: string; status: string }>(await this.conn(registrationId), { method: 'POST', path: `/orders/${encodeURIComponent(sourceRef)}/cancel`, body: {} }); }
 }
 
-/** Kiorex booking -> Lab inbound order (strict contract shape; no clinical data, identity checked again at collection). */
+/** Kiorly booking -> Lab inbound order (strict contract shape; no clinical data, identity checked again at collection). */
 export interface LabOrderIntent {
   sourceRef: string; labId: string;
   patient: { fullName: string; phone?: string; externalId: string; dateOfBirth?: string; sex?: 'M' | 'F' | 'OTHER' | 'UNKNOWN'; preferredLocale?: 'ar' | 'en' };
@@ -45,7 +45,7 @@ export interface LabOrderIntent {
   consentChannels: ('KIOREX_VAULT')[];
   /** Contracts 1.18.0: the electronic lab order this booking fulfils; the lab verifies digest, version and validity and refuses (fail closed) when it cannot. */
   electronicOrder?: { labOrderId: string; version: number; digestSha256: string };
-  /** Contracts 1.18.0: the vault's consent reference for this booking (the patient asked for the result in the Kiorex vault). Without it the lab sends no values, only the PHI-free link. */
+  /** Contracts 1.18.0: the vault's consent reference for this booking (the patient asked for the result in the Kiorly vault). Without it the lab sends no values, only the PHI-free link. */
   vaultConsentToken?: string;
   /** GRW-P4-B2 optional acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`). Never patient data; can only describe, never add a fee. */
   acquisition?: ProductAcquisitionBlockOut;

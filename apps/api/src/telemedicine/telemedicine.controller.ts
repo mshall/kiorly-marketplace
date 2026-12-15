@@ -23,7 +23,7 @@ export class TelemedicineController {
   @ApiOkResponse({ type: TeleProvidersResultDto })
   providers(@Query('specialty') specialty?: string, @Query('q') q?: string) { return this.svc.match({ specialty, q }); }
 
-  @Post('telemedicine/sessions') @HttpCode(201) @RequiresFlag('kiorex.telemedicine') @ApiOperation({ summary: 'DEV/mock only: create a Kiorex-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p)' })
+  @Post('telemedicine/sessions') @HttpCode(201) @RequiresFlag('kiorex.telemedicine') @ApiOperation({ summary: 'DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p)' })
   @ApiCreatedResponse({ type: TeleSessionDto })
   create(@CurrentUser() u: AuthUser, @Body() b: CreateSessionBody) { return this.svc.create(u.sub, b.bookingId); }
 

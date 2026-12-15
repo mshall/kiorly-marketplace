@@ -132,7 +132,7 @@ function DocumentIntelPanel({ id, verification }: { id: string; verification: Pa
   const { t } = useTranslation();
   const di = useDocumentIntelligence(id);
   const [label, setLabel] = useState("licence.pdf");
-  const last = verification?.documentIntelligence ?? null; // OB-13: only the Kiorex-held record, never the partner's readiness snapshot
+  const last = verification?.documentIntelligence ?? null; // OB-13: only the Kiorly-held record, never the partner's readiness snapshot
   return (
     <div className="mt-4 border-t pt-3" data-testid="pob-doc-intel">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("pob.policy.docIntel")}</h3>

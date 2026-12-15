@@ -8,7 +8,7 @@ const PSQL = process.env.PSQL ?? "/Users/postgres/bin/psql";
 const sql = (q: string) => execFileSync(PSQL, ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "kiorex_e2e_home", "-tAc", q], { env: { ...process.env, PGPASSWORD: "postgres" }, encoding: "utf8" }).trim();
 const STREET = "12 Secret Street E2E-4417";
 
-/** Kiorly -> Kiorex outbox event, HMAC-signed exactly like Kiorly Clinic (contracts 1.5.0 home events). */
+/** Kiorly -> Kiorly outbox event, HMAC-signed exactly like Kiorly Clinic (contracts 1.5.0 home events). */
 async function kiorlyEvent(page: Page, type: string, data: Record<string, unknown>) {
   const eventId = randomUUID();
   const body = JSON.stringify({ eventId, type, aggregateType: "Appointment", aggregateId: String(data.appointmentId ?? "apt_1"), target: "KIOREX", occurredAt: new Date().toISOString(), data });

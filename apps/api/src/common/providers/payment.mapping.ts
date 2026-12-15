@@ -9,7 +9,7 @@ export type PaymentEvent = PspEvent;
 /**
  * PAYMENT mapping (ADAPT HERE for a given PSP: the generic card gateway and the InstaPay gateway speak this neutral contract). All amounts are integer minor units.
  *   POST {API}/checkouts   { reference:<paymentId>, amountMinor, currency, capture:true|false, threeDs:'required'|'preferred'|'off', returnUrl, webhookUrl }   Idempotency-Key: checkout:<paymentId>
- *     -> 2xx { id:<pspRef>, checkoutUrl }                      (hosted page: the card is typed on the gateway's origin, cards never touch Kiorex: SAQ-A)
+ *     -> 2xx { id:<pspRef>, checkoutUrl }                      (hosted page: the card is typed on the gateway's origin, cards never touch Kiorly: SAQ-A)
  *   POST {API}/checkouts/<pspRef>/capture { amountMinor }     -> 2xx { id }      (manual capture mode)
  *   POST {API}/checkouts/<pspRef>/void                         -> 2xx { id }
  *   GET  {API}/checkouts/<pspRef>                              -> 2xx { status:'pending|authorized|captured|failed|voided|refunded|partially_refunded', amountMinor, refundedMinor?, currency?, card? }

@@ -132,12 +132,12 @@ export function decide(booking: DecisionBooking, touches: readonly DecisionTouch
     const lastNd = latest(nonDirect);
     if (lastNd && classify(lastNd, booking, policy) === 'PROVIDER') return done('PROVIDER_LED', 'PRIOR_PROVIDER_TOUCH', lastNd); // LAST_NON_DIRECT
   }
-  // 3. patient referral inside its window: Kiorex-acquired
+  // 3. patient referral inside its window: Kiorly-acquired
   const referral = latest(byCls('REFERRAL'));
   if (referral) return done('MARKETPLACE', 'PATIENT_REFERRAL', referral);
   // 4. any marketplace touch (search, SEO, campaign, direct, WhatsApp)
   const marketplace = latest(eligible.filter((t) => classify(t, booking, policy) !== 'PROVIDER'));
   if (marketplace) return done('MARKETPLACE', 'MARKETPLACE_TOUCH', marketplace);
-  // 5. nothing: still chargeable like today (the booking came through Kiorex with no provider evidence)
+  // 5. nothing: still chargeable like today (the booking came through Kiorly with no provider evidence)
   return done('UNATTRIBUTED', 'NO_PROVIDER_EVIDENCE', null);
 }

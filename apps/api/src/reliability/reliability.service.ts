@@ -28,7 +28,7 @@ const clean = (s: unknown, max: number) => (typeof s === 'string' ? s.trim().sli
 
 /**
  * Patient reliability record (founder 4 Dec 2026). PRIVATE and fact-based: no public rating, no provider opinion, no free text from providers, nothing clinical.
- * Facts come from the system (Kiorex bookings and the signed product outcome event) and expire with the rolling window. A provider sees a simple indicator only for
+ * Facts come from the system (Kiorly bookings and the signed product outcome event) and expire with the rolling window. A provider sees a simple indicator only for
  * a patient booking or booked with it (every view audited); the patient sees and can dispute every entry; ops resolves disputes and conduct reports with a reason.
  * Use is protection only: an optional deposit for ROUTINE bookings above a threshold. It never blocks a booking and never touches urgent or emergency visits.
  */
@@ -88,7 +88,7 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
   }
 
   // ── facts ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  /** Derive this patient's facts from their Kiorex bookings (idempotent). Dependants' bookings are never counted against the account holder. */
+  /** Derive this patient's facts from their Kiorly bookings (idempotent). Dependants' bookings are never counted against the account holder. */
   async sync(sub: string, rules?: RuleConfig) {
     const r = rules ?? (await this.rules());
     const since = new Date(Date.now() - r.windowMonths * 31 * DAY);
@@ -107,7 +107,7 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
     if (data.length) await this.prisma.reliabilityFact.createMany({ data, skipDuplicates: true });
   }
 
-  /** Signed product outcome event (VerticalVisitOutcome, contracts): only for a Kiorex booking AT THE SENDING PROVIDER; a provider can never write a fact elsewhere. */
+  /** Signed product outcome event (VerticalVisitOutcome, contracts): only for a Kiorly booking AT THE SENDING PROVIDER; a provider can never write a fact elsewhere. */
   async onVisitOutcome(e: { product: string; registrationId: string | null; orgRef: string; data: Record<string, any> }): Promise<'APPLIED' | 'IGNORED'> {
     if (!(await this.flags.isEnabled(FLAG, { market: MARKET }))) return 'IGNORED';
     const ref = typeof e.data.bookingRef === 'string' ? e.data.bookingRef : typeof e.data.holdId === 'string' ? e.data.holdId : null;
@@ -208,7 +208,7 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
     return { bookingRef: b.bookingRef, granted: true, expiresAt: expiresAt.toISOString() };
   }
 
-  /** A private report of harassment or abuse to Kiorex Trust & Safety. Never shown on any profile, never in the indicator. */
+  /** A private report of harassment or abuse to Kiorly Trust & Safety. Never shown on any profile, never in the indicator. */
   async conductReport(caller: Caller, b: { bookingRef?: unknown; category?: unknown; note?: unknown }) {
     await this.flags.assertEnabled(FLAG, { market: MARKET });
     if (!(CONDUCT_CATEGORIES as readonly string[]).includes(String(b.category))) throw badRequest('INVALID_CATEGORY', `category must be one of ${CONDUCT_CATEGORIES.join(', ')}`);

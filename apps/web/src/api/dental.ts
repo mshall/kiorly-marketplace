@@ -1,7 +1,7 @@
 // "My dental care" on the patient web (3 Dec 2026), the same journey as the app (apps/mobile src/modules/dental/api.ts). Routes: kiorex-platform
 // apps/api/src/dental-care (GET/POST /me/dental/links, DELETE /me/dental/links/:id, GET /me/dental, POST /me/dental/links/:id/appointment-request).
 // Behind the launch-locked flag `dental.patient_app` (403 FEATURE_DISABLED renders "unavailable"). The clinic is the source of truth and books the
-// visit; Kiorex reads the plan live and stores nothing beyond the link.
+// visit; Kiorly reads the plan live and stores nothing beyond the link.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 

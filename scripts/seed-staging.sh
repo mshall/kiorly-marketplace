@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Seeds the synthetic DEMO dataset into the AWS STAGING stacks, in dependency order (Q10 Part B). NON-PRODUCTION ONLY.
-#   1 Passport (Cognito users)  2 Kiorly Clinic  3 Kiorly Pharmacy  4 Kiorly Lab  5 Kiorex provider sync  6 Kiorex demo data
+#   1 Passport (Cognito users)  2 Kiorly Clinic  3 Kiorly Pharmacy  4 Kiorly Lab  5 Kiorly provider sync  6 Kiorly demo data
 # Run it by hand AFTER a human deployed staging and pushed the seed images (apps/api/Dockerfile.seed -> <name>-seed ECR repos; see each repo's infra/tofu/README.md).
 # It never deploys or changes infrastructure: it only invokes the demo-seed Lambdas (tofu output `demo_seed_function_name`) and the Cognito seed script.
 #
@@ -39,7 +39,7 @@ describe() { # step -> human description of the command it runs
     clinic)      echo "aws lambda invoke --function-name <${FN_CLINIC:-tofu output demo_seed_function_name (kiorly-clinic staging)}> --payload {reset:$RESET, env:{DEMO_SUB_MAP_JSON}}   (migrate -> base seed -> demo seed: Kiorly Clinic + Nurse edition tenants)" ;;
     pharmacy)    echo "aws lambda invoke --function-name <${FN_PHARMACY:-tofu output demo_seed_function_name (kiorly-pharmacy staging)}> --payload {reset:$RESET, env:{DEMO_SUB_MAP_JSON}}   (migrate -> base seed -> demo seed)" ;;
     lab)         echo "aws lambda invoke --function-name <${FN_LAB:-tofu output demo_seed_function_name (kiorly-lab staging)}> --payload {reset:$RESET}   (migrate -> base seed -> demo seed incl. KNLAB01 nurse samples; the response carries the hand-off for step 6)" ;;
-    kiorex-sync) echo "aws lambda invoke --function-name <${FN_PLATFORM:-tofu output demo_seed_function_name (kiorex-platform staging)}> --payload {steps:[migrate,base,sync], env:{KIORLY_BASE_URL}}   (Kiorex pulls the providers from Kiorly Clinic; needs the egress path HB07)" ;;
+    kiorex-sync) echo "aws lambda invoke --function-name <${FN_PLATFORM:-tofu output demo_seed_function_name (kiorex-platform staging)}> --payload {steps:[migrate,base,sync], env:{KIORLY_BASE_URL}}   (Kiorly pulls the providers from Kiorly Clinic; needs the egress path HB07)" ;;
     kiorex)      echo "aws lambda invoke --function-name <${FN_PLATFORM:-tofu output demo_seed_function_name (kiorex-platform staging)}> --payload {steps:[demo], reset:$RESET, env:{DEMO_SUB_MAP_JSON, DEMO_HANDOFF_JSON, KIORLY_BASE_URL, LAB_BASE_URL}}   (patients, bookings, ledger, home visits, nurse-lab relay + push back to the clinic)" ;;
   esac
 }
@@ -55,7 +55,7 @@ ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 WORK="${SEED_WORK_DIR:-$ROOT/.seed}"; mkdir -p "$WORK"; chmod 700 "$WORK"
 export KIORLY_ENV=staging DEMO_SEED_ALLOWED=true
 SUBMAP="{}"; HANDOFF="{}"
-SEED_NOW="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"   # one instant for the Kiorly and Kiorex home-visit seeds (live visits are relative to it)
+SEED_NOW="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"   # one instant for the Kiorly and Kiorly home-visit seeds (live visits are relative to it)
 jsonq() { node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8")); const v=process.argv[1].split(".").reduce((a,k)=>a?.[k],j); process.stdout.write(typeof v==="string"?v:JSON.stringify(v??null))' "$1"; }
 invoke() { # <function> <json payload> <out file>; fails on a Lambda error or ok:false
   local fn="$1" payload="$2" out="$3"

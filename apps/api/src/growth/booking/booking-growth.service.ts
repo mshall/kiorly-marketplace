@@ -47,7 +47,7 @@ export class BookingGrowthService implements BookingGrowthPort {
       if (!acquisition) return {};
       const latest = await this.attribution.latest(bookingId);
       const snap = latest?.bookingSnapshot as { booking?: { ltValidForOrg?: boolean } } | null;
-      // the token travels only when Kiorex verified it for this organisation; a forged or expired one never leaves Kiorex
+      // the token travels only when Kiorly verified it for this organisation; a forged or expired one never leaves Kiorly
       const lt = ctx.lt && snap?.booking?.ltValidForOrg === true && acquisition.origin === 'PROVIDER_LED' ? ctx.lt : undefined;
       return { acquisition, ...(lt ? { lt } : {}) };
     } catch (e) { this.log.warn(`acquisition block for ${bookingId} failed (sent without it): ${(e as Error).message}`); return {}; }

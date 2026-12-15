@@ -3,8 +3,8 @@ import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from './harness';
 
 /**
- * G-P0-03 (gap list, 1 Dec 2026): a Clinic-originated WAITLIST_OFFER (FS-03 autofill for a Kiorex-sourced entry, waitlistRef = the Kiorex entry id)
- * reaches the Kiorex patient. Signed (the shared webhook check), de-duplicated twice (eventId receipt and Clinic offerId), scoped (the entry must belong
+ * G-P0-03 (gap list, 1 Dec 2026): a Clinic-originated WAITLIST_OFFER (FS-03 autofill for a Kiorly-sourced entry, waitlistRef = the Kiorly entry id)
+ * reaches the Kiorly patient. Signed (the shared webhook check), de-duplicated twice (eventId receipt and Clinic offerId), scoped (the entry must belong
  * to the same clinic, clinician and organisation), notified through E38 (engagement) once, and only while KIORLY_WAITLIST_OFFERS_INBOUND is on.
  * Accept and decline go to the Clinic, which holds the slot for the offer (Clinic marketplace-waitlist.service acceptOffer / declineOffer).
  */

@@ -1,6 +1,6 @@
 /**
  * LG-COM-20 (founder, 27 Nov 2026): a direct bank transfer, InstaPay transfer or card-terminal payment made at the clinic is a CASH-TYPE tender for commission accrual and netting
- * (Kiorex cannot net it from that visit's payout, so it accrues and is netted in the next bank payout) AND is recorded as its own kind, `CASH_TRANSFER`, so Ops, providers and the statement
+ * (Kiorly cannot net it from that visit's payout, so it accrues and is netted in the next bank payout) AND is recorded as its own kind, `CASH_TRANSFER`, so Ops, providers and the statement
  * can tell it apart from plain cash. The wire `tender` stays CASH | ONLINE (contracts 1.13.0 is not changed): the kind travels in two additive optional fields,
  *   tenderMethod  CASH | CASH_TRANSFER   (only meaningful with tender CASH)
  *   tenderDetail  BANK_TRANSFER | INSTAPAY | CARD_TERMINAL   (only with CASH_TRANSFER)

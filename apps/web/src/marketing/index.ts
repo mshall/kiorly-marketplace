@@ -1,4 +1,4 @@
-// Shared Kiorex / Kiorly marketing motion kit. Source of truth: workspace `_marketing/` (copy with scripts/vendor.cjs, never edit a copy).
+// Shared Kiorly / Kiorly marketing motion kit. Source of truth: workspace `_marketing/` (copy with scripts/vendor.cjs, never edit a copy).
 import { createScene, type SceneController, type SceneFactory, type SceneOptions } from "./runtime";
 import { molecule } from "./scenes/molecule";
 import { orb } from "./scenes/orb";

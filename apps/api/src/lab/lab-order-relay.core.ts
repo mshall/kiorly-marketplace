@@ -5,7 +5,7 @@ export const contractId = (root: string, version: number): string => (version <=
 
 export interface RelayOrder { labOrderId: string; version: number; sub: string; issuerKind: string; clinicId: string; priority: string; collectionType: string; tests: unknown; prescriber: unknown; digestSha256: string; trustLevel: string; validUntil: Date | null; issuedAt: Date }
 
-/** The LabOrderIssued data for an order Kiorex itself issued (telemedicine, external doctor). The patient reference is the Kiorex subject, the same value the booking sends as the patient's externalId. */
+/** The LabOrderIssued data for an order Kiorly itself issued (telemedicine, external doctor). The patient reference is the Kiorly subject, the same value the booking sends as the patient's externalId. */
 export function issuedDataFor(o: RelayOrder, consentToken: string): Record<string, unknown> {
   const tests = (o.tests as { code?: string; loincNum?: string; nameEn: string; nameAr?: string; specimenType?: string; fasting?: boolean }[]).map((t) => ({ ...(t.code ? { code: t.code } : {}), ...(t.loincNum ? { loincNum: t.loincNum } : {}), nameEn: t.nameEn, ...(t.nameAr ? { nameAr: t.nameAr } : {}), ...(t.specimenType ? { specimenType: t.specimenType } : {}), ...(typeof t.fasting === 'boolean' ? { fasting: t.fasting } : {}) }));
   const p = (o.prescriber ?? {}) as Record<string, unknown>;
@@ -22,7 +22,7 @@ export const CLINIC_FORWARDED = ['LabOrderStatusChanged', 'LabResultReleased', '
 export type ClinicForwarded = (typeof CLINIC_FORWARDED)[number];
 
 /**
- * What the Clinic receives about its own order. The Kiorex subject never travels: `patientRef` is replaced by the Clinic's own patient reference when Kiorex knows it (an order the
+ * What the Clinic receives about its own order. The Kiorly subject never travels: `patientRef` is replaced by the Clinic's own patient reference when Kiorly knows it (an order the
  * Clinic issued through the event feed), else it is dropped. `sourceRef` and `labOrderId` are the Clinic's order id so the Clinic can place the event; `clinicId` is the issuing clinic.
  */
 export function forClinic(type: ClinicForwarded, data: Record<string, any>, o: { labOrderId: string; clinicId: string }, clinicPatientRef: string | null): Record<string, unknown> {
@@ -33,5 +33,5 @@ export function forClinic(type: ClinicForwarded, data: Record<string, any>, o: {
   return out;
 }
 
-/** Orders whose results the issuing Clinic may receive: the Clinic itself issued (event feed) or the Clinic's doctor issued it through Kiorex telemedicine. An external doctor's order never goes to a Clinic. */
+/** Orders whose results the issuing Clinic may receive: the Clinic itself issued (event feed) or the Clinic's doctor issued it through Kiorly telemedicine. An external doctor's order never goes to a Clinic. */
 export const reportsBackToClinic = (issuerKind: string): boolean => issuerKind === 'KIORLY_CLINIC' || issuerKind === 'KIOREX_TELEMEDICINE';

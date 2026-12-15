@@ -35,7 +35,7 @@ describe('Kiorly Pay saved methods (G4, Passport-owned)', () => {
     // another organisation's pseudonym for the same person finds nothing here (pseudonyms are per provider)
     expect((await signed(c, P, 'GET', `${API}/saved-methods?orgId=org_1&kiorexPatientRef=${ref('org_2')}`).expect(200)).body.savedMethods).toHaveLength(0);
     expect((await charge(t.id, 'MIT', 'token-charge-0002').expect(409)).body.code).toBe('MIT_CONSENT_MISSING');
-    // the patient sees every saved method in the Kiorex app and revokes it there
+    // the patient sees every saved method in the Kiorly app and revokes it there
     const me = await c.as(SUB);
     expect((await c.http().get('/api/v1/me/saved-methods').set(me).expect(200)).body.savedMethods).toHaveLength(1);
     await c.http().get('/api/v1/me/saved-methods').set(await c.as('sub_other')).expect(200).then((x) => expect(x.body.savedMethods).toHaveLength(0));

@@ -57,7 +57,7 @@ export const templateOf = (key: string): CommsTemplate | undefined => COMMS_TEMP
 export function withLinks(templateKey: string, vars: Record<string, string | number>, env: Record<string, string | undefined> = process.env): Record<string, string | number> {
   if (vars.link === undefined || vars.link === '') return { ...vars, nolink: '1' };
   const prefix = templateKey.split('.')[0]!.toUpperCase();
-  // 1.61.0: a review invitation's survey link goes to the Kiorex survey host when one is configured (COMMS_SURVEY_BASE_URL), else the product's own public host
+  // 1.61.0: a review invitation's survey link goes to the Kiorly survey host when one is configured (COMMS_SURVEY_BASE_URL), else the product's own public host
   const survey = templateKey.endsWith('.review_invitation') ? (env.COMMS_SURVEY_BASE_URL ?? '').trim() : '';
   const base = (survey || env[`COMMS_LINK_BASE_URL_${prefix}`] || '').trim();
   if (!/^https:\/\/[^\s]+$/.test(base)) { const { link: _l, ...rest } = vars; return { ...rest, nolink: '1' }; }

@@ -14,7 +14,7 @@ export function enrolKindForLead(providerType: string): EnrolKind | null {
   }
 }
 
-/** The helper is offered once a request is qualified (until it is won), and only when it asked to connect to Kiorex: a standalone request has no connection request. */
+/** The helper is offered once a request is qualified (until it is won), and only when it asked to connect to Kiorly: a standalone request has no connection request. */
 export const canStartOnboarding = (lead: { status: string; mode: string }): boolean => lead.mode === "CONNECTED" && (lead.status === "QUALIFIED" || lead.status === "ONBOARDING");
 
 /** Only the request id travels in the URL (no contact data, no name): the target page reads the request with the user's own token. */

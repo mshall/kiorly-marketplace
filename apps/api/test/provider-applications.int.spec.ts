@@ -89,7 +89,7 @@ describe('provider applications (OB-09, OB-11)', () => {
       await c.http().post(`${BASE}/${id}/tasks/${k}/evidence`).set(ops).send({ evidenceRef: `obj://synthetic/${k}` }).expect(200);
       await c.http().post(`${BASE}/${id}/tasks/${k}/decision`).set(ops).send({ decision: 'VERIFIED', expiresOn: k === 'moh_facility' ? '2027-06-01' : '2030-01-01' }).expect(200);
     }
-    // the activation facts come from Kiorex systems (agreements, subscription, Kiorly Pay), never from the partner
+    // the activation facts come from Kiorly systems (agreements, subscription, Kiorly Pay), never from the partner
     await c.get(ProviderApplicationsService).command('system', id, { type: 'FACT', source: 'KIOREX', facts: { agreementsSigned: true, subscriptionReady: true, payReady: true, workspaceProvisioned: true, marketplaceEligible: true } });
     const gates = (await c.http().get(`${BASE}/${id}/activation-gates`).set(ops).expect(200)).body;
     expect(gates.gates.find((g: any) => g.gate === 'MARKETPLACE_PARTICIPATION').open).toBe(true);

@@ -2,7 +2,7 @@ import { DentalCarePort, DentalHome, DentalInvoice, DentalPayment, DentalPayment
 
 /**
  * Real adapter for the Kiorly Dental API service plane (`/v1/service/*`). It needs DENTAL_API_BASE_URL and a service credential (DENTAL_SERVICE_TOKEN) that the Dental API accepts for
- * the organisation: until Kiorex Passport issues that credential this adapter is NOT used (DENTAL_CARE_MODE defaults to mock). Tested against a stub server only; not verified against a live clinic.
+ * the organisation: until Kiorly Passport issues that credential this adapter is NOT used (DENTAL_CARE_MODE defaults to mock). Tested against a stub server only; not verified against a live clinic.
  */
 export class HttpDentalCareAdapter implements DentalCarePort {
   constructor(private readonly base = process.env.DENTAL_API_BASE_URL ?? '', private readonly token = process.env.DENTAL_SERVICE_TOKEN ?? '', private readonly timeoutMs = 8000) {}

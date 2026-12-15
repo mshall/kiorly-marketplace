@@ -3,7 +3,7 @@ import { policyNow } from '../policy/policy-registry';
  * Pure rules of the cross-product journeys (GRW-P4-A, ADR-056 proposed). Nothing here reads a database, a clock or a secret.
  *
  *  1. A downstream order or booking is attributed on its OWN evidence (the P4-B2 decision).
- *  2. Created through a Kiorex continuity entry point of the patient's own clinic booking: origin CROSS_PRODUCT, `parentDecisionId` = the clinic decision,
+ *  2. Created through a Kiorly continuity entry point of the patient's own clinic booking: origin CROSS_PRODUCT, `parentDecisionId` = the clinic decision,
  *     so reports show continuity without counting the first acquisition twice. Own PROVIDER_LED evidence still wins.
  *  3. Provider-led protection continues: the link records `parentOrigin` (PROVIDER_LED stays visible) so a future rate can exempt it; no charge exists today.
  *  4. A downstream fact never creates a reward and never counts as a referral qualification. (Enforced by construction: this module has no reward or referral dependency; a test scans for it.)

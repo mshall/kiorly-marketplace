@@ -5,7 +5,7 @@ import { ImportDraftsCard, JoinRequestsCard, PartnerQueueCard } from "./shared";
 interface Plans { clinic?: { available?: boolean; plans?: Array<{ id: string; isPublic: boolean }> }; content?: { config?: { pharmacy?: { plans?: Array<{ visible: boolean }> }; lab?: { plans?: Array<{ visible: boolean }> } } }}
 interface MarketRow { id: string; code: string; nameEn: string; status: string; operability: string }
 
-/** kiorly_ops and kiorly_admin: the Kiorly work only. No patient identifiers anywhere on this page; nothing here is Kiorex-only data. */
+/** kiorly_ops and kiorly_admin: the Kiorly work only. No patient identifiers anywhere on this page; nothing here is Kiorly-only data. */
 export default function KiorlyDashboard({ admin }: { admin: boolean }) {
   const { t } = useTranslation();
   const plans = useDash<Plans>("plans", "/admin/kiorly-plans");

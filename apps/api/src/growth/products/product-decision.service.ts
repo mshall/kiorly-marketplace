@@ -17,12 +17,12 @@ const iso = (d: Date) => d.toISOString();
 const asTouch = (t: { id: string; kind: string; providerOrgRef: string | null; occurredAt: Date; dwellMs: number | null }): DecisionTouch => ({ id: t.id, kind: t.kind, providerOrgRef: t.providerOrgRef, occurredAt: iso(t.occurredAt), dwellMs: t.dwellMs });
 
 /**
- * Kiorex product ingest and decision (GRW-P4-B2). The same pure `decide()` as the Clinic, run once per partner fact (pharmacy order, lab booking, care-plan booking) AFTER the fact exists:
+ * Kiorly product ingest and decision (GRW-P4-B2). The same pure `decide()` as the Clinic, run once per partner fact (pharmacy order, lab booking, care-plan booking) AFTER the fact exists:
  *  - never blocks the order or booking (flag OFF = no decision, no block, no change; a failure is logged at ERROR, counted, and repaired by `repair()` or lazily at submit);
  *  - append-only `GrowthProductDecision`, unique per (factKind, factId, policy version); a replay reproduces the stored decision from the stored touches;
  *  - evidence only from touches of a provider link of THIS product and THIS organisation (a Clinic link is never evidence for a pharmacy order, the registry's revoked or paused codes are dropped);
  *  - the commission link of products stays INERT (AD-13): the origin is recorded and sent to the partner, no charge exists and nothing here can create one;
- *  - no patient identifier, order line, test name or diagnosis is ever stored here (the fact id is an opaque Kiorex id; `sub` is used to read touches and is not written).
+ *  - no patient identifier, order line, test name or diagnosis is ever stored here (the fact id is an opaque Kiorly id; `sub` is used to read touches and is not written).
  */
 @Injectable()
 export class GrowthProductBookingService implements ProductGrowthPort {
@@ -66,7 +66,7 @@ export class GrowthProductBookingService implements ProductGrowthPort {
     const touches = await this.touchesOfProduct(f, policy, market);
     const d = decideProductFact(fact, touches.map(asTouch), policyForProduct(policy, payload as AttributionPolicyPayload & { products?: never }, f.product));
     let origin: string = d.origin; let reason: string = d.reasonCode; let parentDecisionId: string | null = null; let inputsHash = d.inputsHash;
-    // ADR-056 (proposed): a fact created through a Kiorex continuity entry point of a clinic booking is CROSS_PRODUCT, linked to the clinic decision. Own evidence still wins for PROVIDER_LED.
+    // ADR-056 (proposed): a fact created through a Kiorly continuity entry point of a clinic booking is CROSS_PRODUCT, linked to the clinic decision. Own evidence still wins for PROVIDER_LED.
     const parent = await this.parentDecision(parentBookingId, f.sub); // the parent must be the same person's booking: a forged parent id cannot link someone else's decision
     if (parent && d.origin !== 'PROVIDER_LED') {
       origin = 'CROSS_PRODUCT'; reason = 'CONTINUITY_ENTRY_POINT'; parentDecisionId = parent.id;
@@ -115,9 +115,9 @@ export class GrowthProductBookingService implements ProductGrowthPort {
       if (!d) { await this.decide(f); d = await this.latest(f.factKind, f.factId); } // the earlier attempt failed or ran before the flag was on: decide now (idempotent)
       if (!d) return null;
       const winner = d.origin === 'PROVIDER_LED' && d.evidenceTouchIds.length ? await this.winningLinkCode(d.evidenceTouchIds, f) : undefined;
-      // CROSS_PRODUCT is a Kiorex-side reporting origin; the partner contract knows three origins and a continuity fact is chargeable-class like marketplace (no charge exists today)
+      // CROSS_PRODUCT is a Kiorly-side reporting origin; the partner contract knows three origins and a continuity fact is chargeable-class like marketplace (no charge exists today)
       const origin = d.origin === 'CROSS_PRODUCT' ? 'MARKETPLACE' : (d.origin as ProductAcquisitionBlockOut['origin']);
-      const reason = d.origin === 'CROSS_PRODUCT' ? 'MARKETPLACE_TOUCH' : d.reasonCode; // the partner never learns that a continuity entry point exists (GRW-P4-A): a Kiorex-side reporting detail
+      const reason = d.origin === 'CROSS_PRODUCT' ? 'MARKETPLACE_TOUCH' : d.reasonCode; // the partner never learns that a continuity entry point exists (GRW-P4-A): a Kiorly-side reporting detail
       return { origin, decisionId: d.id, policyVersion: d.policyVersionId, reason, evidenceHash: d.inputsHash, ...(winner ? { linkCode: winner } : {}), product: f.product };
     } catch (e) { this.log.warn(`acquisition block for ${f.factKind}=${f.factId} failed (sent without it): ${(e as Error).message}`); return null; }
   }
@@ -158,7 +158,7 @@ export class GrowthProductBookingService implements ProductGrowthPort {
 
   /**
    * Counters for the ops view and the partner numbers: decisions per product and origin in the period, k-anonymity applied (cells under 10 are masked, with the secondary suppression).
-   * Counts only; no fact id, no organisation, no person. A decision is a decision of Kiorex, not a charge: the commission link of products is inert.
+   * Counts only; no fact id, no organisation, no person. A decision is a decision of Kiorly, not a charge: the commission link of products is inert.
    */
   async summary(days = 30, market = GROWTH_DEFAULT_MARKET) {
     const since = new Date(Date.now() - Math.min(Math.max(days, 1), 365) * 86_400_000);

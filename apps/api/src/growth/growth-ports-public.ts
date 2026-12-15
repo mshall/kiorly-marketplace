@@ -43,7 +43,7 @@ export interface RewardReserveInput { sub: string; bookingId: string; /** What i
 export interface RewardReserveResult { appliedMinor: number; lines: Array<{ code: string; amountMinor: number; labelKey: string }>; couponProblem?: 'COUPON_INVALID' | 'NOT_APPLICABLE'; lots: Array<{ lotId: string; minor: number }> }
 export interface RewardRedeemResult { totalMinor: number; patientRefundMinor: number; promoMinor: number; postedMinor: number }
 export interface RewardRestoreResult { restoredMinor: number; patientRefundRestoredMinor: number; promoRestoredMinor: number; postedRestoredMinor: number; lotIds: string[] }
-/** The Kiorex Pay module's view of the patient reward ledger (optional dependency: with growth rewards switched off every method is a no-op and Pay behaves exactly as before). */
+/** The Kiorly Pay module's view of the patient reward ledger (optional dependency: with growth rewards switched off every method is a no-op and Pay behaves exactly as before). */
 export interface RewardsPort {
   /** Reserves credit for one booking deposit (idempotent per booking) and returns how much of the deposit credit pays; 0 when nothing applies. Never throws for "nothing applies". */
   reserveForDeposit(i: RewardReserveInput): Promise<RewardReserveResult>;
@@ -72,7 +72,7 @@ export const REFERRAL_PORT = 'GROWTH_REFERRAL_PORT';
 // ───────────── GRW-P4-B2 (wave 7): the pharmacy and lab modules reach the product decision through this port only ─────────────
 export type ProductGrowthProduct = 'PHARMACY' | 'LAB' | 'NURSE';
 export type ProductGrowthFactKind = 'ORDER' | 'LAB_BOOKING' | 'CARE_PLAN_BOOKING';
-/** The optional `acquisition` block Kiorex adds to the partner order or booking call (contracts 1.12.0 `ProductAcquisitionBlock`; the origin is never CROSS_PRODUCT on the wire: it travels as MARKETPLACE). */
+/** The optional `acquisition` block Kiorly adds to the partner order or booking call (contracts 1.12.0 `ProductAcquisitionBlock`; the origin is never CROSS_PRODUCT on the wire: it travels as MARKETPLACE). */
 export interface ProductAcquisitionBlockOut { origin: 'PROVIDER_LED' | 'MARKETPLACE' | 'UNATTRIBUTED'; decisionId: string; policyVersion: string; reason: string; evidenceHash: string; linkCode?: string; product: ProductGrowthProduct }
 export interface ProductGrowthPort {
   /** Decides one fact once (idempotent per fact and policy version). Never throws: a failure is logged, counted and repaired later; the order or booking is never blocked. */
@@ -106,7 +106,7 @@ export interface SponsoredDiscountPort {
 export const SPONSORED_DISCOUNT_PORT = 'SPONSORED_DISCOUNT_PORT';
 
 /**
- * GRW-P2-S (Kiorex Pay wiring): Pay reaches the sponsored discount of a booking through this port only (Pay never imports growth code). Flag `growth.sponsored_promotions` OFF: every method answers "none"
+ * GRW-P2-S (Kiorly Pay wiring): Pay reaches the sponsored discount of a booking through this port only (Pay never imports growth code). Flag `growth.sponsored_promotions` OFF: every method answers "none"
  * and Pay behaves exactly as before. Optional dependency of Pay.
  */
 export interface SponsoredPayPort {
@@ -144,7 +144,7 @@ export interface LoyaltyPort {
 }
 export const LOYALTY_PORT = 'GROWTH_LOYALTY_PORT';
 
-// ───────────── PAY-READY: what Kiorex Pay tells the growth engine about a payment (card fingerprint, dispute). Optional dependency of Pay: absent, Pay behaves exactly as before. ─────────────
+// ───────────── PAY-READY: what Kiorly Pay tells the growth engine about a payment (card fingerprint, dispute). Optional dependency of Pay: absent, Pay behaves exactly as before. ─────────────
 export interface PaymentDisputeIn { paymentId: string; bookingId: string | null; sub: string | null; state: 'OPEN' | 'WON' | 'LOST'; amountMinor: number; currency: string; psp: string; disputeRef: string; /** WON: what OPEN reported holding (the referral decision is released only when OPEN parked it) */ priorHolds?: { referralHeld?: number } }
 export interface PaymentDisputeOut { heldLots: number; releasedLots: number; referralHeld: number; referralReleased: number; sponsoredLine: string | null }
 export interface PaymentSignalsPort {

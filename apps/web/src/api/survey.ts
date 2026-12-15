@@ -1,4 +1,4 @@
-// The shared Kiorex survey page (contracts 1.63.0): a signed link from a provider's review invitation. Public (the token is the key); the answer goes to the provider.
+// The shared Kiorly survey page (contracts 1.63.0): a signed link from a provider's review invitation. Public (the token is the key); the answer goes to the provider.
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 

@@ -1,6 +1,6 @@
 /**
  * Pure rules of the DRAFT onboarding request that a won join request creates (founder decision 28 Nov 2026). No I/O here: unit tested.
- * A draft is a work item for the Kiorex / Kiorly team. It never creates an organisation, an enrolment code or a Passport identity; approval only records that two people agreed.
+ * A draft is a work item for the Kiorly / Kiorly team. It never creates an organisation, an enrolment code or a Passport identity; approval only records that two people agreed.
  */
 import type { LeadStatus } from './lead-config';
 

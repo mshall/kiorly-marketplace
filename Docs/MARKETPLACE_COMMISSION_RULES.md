@@ -27,14 +27,14 @@ Each listed rule includes `editHint` like `Ops → Commissions → Marketplace �
 
 | Service | Rate | Trigger / scope |
 |---|---:|---|
-| Clinic in-person (first at facility) | 15%, cap EGP 150 | First completed, paid Kiorex booking; patient **new to the facility** (server attribution). Consultation fee only. |
+| Clinic in-person (first at facility) | 15%, cap EGP 150 | First completed, paid Kiorly booking; patient **new to the facility** (server attribution). Consultation fee only. |
 | Clinic in-person (repeat) | 0% | Repeat visits to that facility |
 | Dental in-person (first / repeat) | 15% cap 150 / 0% | Same as clinic |
-| Online consultation | 15% | Each completed paid consult when Kiorex operates booking, payment, and session |
+| Online consultation | 15% | Each completed paid consult when Kiorly operates booking, payment, and session |
 | Lab and radiology | 8% | Eligible packages; **requires agreed EGP cap per package** before accrual (`requiresPackageCap`) |
-| Home nursing | 12% | Completed paid visit coordinated through Kiorex |
+| Home nursing | 12% | Completed paid visit coordinated through Kiorly |
 | Pharmacy medication | 0% | Delivery fees separate |
-| Direct Kiorly bookings | 0% | Even when the facility also uses Kiorex |
+| Direct Kiorly bookings | 0% | Even when the facility also uses Kiorly |
 
 ## Calculation rules
 
@@ -50,7 +50,7 @@ Each listed rule includes `editHint` like `Ops → Commissions → Marketplace �
 
 | Case | Result |
 |---|---|
-| EGP 600 first clinic Kiorex visit | **EGP 90** |
+| EGP 600 first clinic Kiorly visit | **EGP 90** |
 | EGP 1,500 first clinic visit | **EGP 150** (cap) |
 | Repeat / direct Kiorly / no-show | **EGP 0** |
 

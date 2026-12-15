@@ -10,7 +10,7 @@ import { LoyaltyService } from './loyalty.service';
 import { PartnershipOfferService } from './partnership-offer.service';
 
 /**
- * GRW-P4-D loyalty points and partnership programs (Kiorex side). Global so the booking hook and the rewards port reach it through the `LOYALTY_PORT` token without importing this folder (no load-order cycle).
+ * GRW-P4-D loyalty points and partnership programs (Kiorly side). Global so the booking hook and the rewards port reach it through the `LOYALTY_PORT` token without importing this folder (no load-order cycle).
  * Needs RewardsModule (global) for the issuance service the adapter uses; reads campaigns only through the database rules.
  */
 @Global()

@@ -21,7 +21,7 @@ const only = (xs: string[] | undefined, fallback: readonly string[] = ALERT_CHAN
 export interface AlertLead { id: string; kind: string; orgName: string }
 
 /**
- * "A partner lead arrived" alerts for the Kiorex team. Recipients are the active ops people (super admin / admin) the ops console has seen;
+ * "A partner lead arrived" alerts for the Kiorly team. Recipients are the active ops people (super admin / admin) the ops console has seen;
  * delivery goes through the shared notification layer (templates AR/EN, consent = the person's own opt-in, quiet hours, per-channel opt-out)
  * over the mock/real messaging adapters. One ledger row per lead event x person x channel makes repeats and retries no-ops.
  */
@@ -46,7 +46,7 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
   }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 
-  // ── who is on the Kiorex team ──
+  // ── who is on the Kiorly team ──
   /** Record/refresh an ops person from their verified token (throttled per process; `force` for tests and settings reads). */
   async touch(u: AuthUser, force = false) {
     if (!u.roles?.some((r) => OPS_ROLES.includes(r))) return;

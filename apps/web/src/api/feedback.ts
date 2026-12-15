@@ -1,4 +1,4 @@
-// Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once by Kiorex.
+// Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once by Kiorly.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 
@@ -28,7 +28,7 @@ export interface ReviewPage { page: number; pageSize: number; total: number; ite
 export interface CardRating { id: string; average: number; count: number; isNew: boolean }
 export type Sort = "recent" | "highest" | "lowest";
 
-/** Where a form comes from: a signed-in Kiorex booking/order, or a product's signed invitation link (no login). */
+/** Where a form comes from: a signed-in Kiorly booking/order, or a product's signed invitation link (no login). */
 export type FormSource = { kind: ServiceKind; id: string } | { token: string };
 const formPath = (s: FormSource) => ("token" in s ? `/api/v1/feedback/invite/${enc(s.token)}` : `/api/v1/feedback/services/${s.kind}/${enc(s.id)}`);
 

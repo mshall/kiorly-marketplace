@@ -1,5 +1,5 @@
 /**
- * GRW-P2-S quote arithmetic (PURE): the Kiorex side of "find the single best eligible active promotion and show the sponsored line". Money in minor units.
+ * GRW-P2-S quote arithmetic (PURE): the Kiorly side of "find the single best eligible active promotion and show the sponsored line". Money in minor units.
  * The Clinic re-checks everything at reserve and at booking (it is the system of record of the budget and the wallet); this only decides what to OFFER and display.
  */
 export type CareType = 'IN_CLINIC' | 'VIDEO' | 'HOME_VISIT';
@@ -68,13 +68,13 @@ export function reviewOutcome(required: readonly string[], rows: ReadonlyArray<{
   return 'APPROVED';
 }
 
-/** Payout gate predicate (for Kiorex Pay): the sponsored part of a deposit payout may be released to the clinic only after the Clinic has written the DEBIT (state DEBITED). A booking without a sponsored line is never held. */
+/** Payout gate predicate (for Kiorly Pay): the sponsored part of a deposit payout may be released to the clinic only after the Clinic has written the DEBIT (state DEBITED). A booking without a sponsored line is never held. */
 export function sponsoredPayoutHoldMinor(line: { state: string; amountMinor: number } | null): number {
   if (!line) return 0;
   return line.state === 'DEBITED' ? 0 : line.state === 'RELEASED' || line.state === 'REVERSED' ? 0 : line.amountMinor;
 }
 
-/** Patient-facing label: always "sponsored by <clinic>", never a Kiorex discount; AR and EN. */
+/** Patient-facing label: always "sponsored by <clinic>", never a Kiorly discount; AR and EN. */
 export function sponsoredLabel(clinicName: { ar: string; en: string }, endsAt: Date, copy: { ar: string; en: string }) {
   const d = endsAt.toISOString().slice(0, 10);
   return { ar: `خصم برعاية ${clinicName.ar} حتى ${d}`, en: `Discount sponsored by ${clinicName.en} until ${d}`, copy };

@@ -1,4 +1,4 @@
-/* Kiorex UI type (founder decision 28 Nov 2026): Plus Jakarta Sans (Latin, SIL OFL 1.1) with IBM Plex Sans Arabic (Arabic, SIL OFL 1.1) as the Arabic companion.
+/* Kiorly UI type (founder decision 28 Nov 2026): Plus Jakarta Sans (Latin, SIL OFL 1.1) with IBM Plex Sans Arabic (Arabic, SIL OFL 1.1) as the Arabic companion.
  * Self-hosted, font-display: swap, no third-party request. The 600 face lives in fonts.css (wordmark); this file adds 400, 500, 700 and the Arabic weights.
  * Latin digits 0-9 come from Plus Jakarta Sans in both languages (the Arabic subset carries no ASCII), so numerals stay Western by default.
  * KIORLY surfaces keep Jost (see _brand/README.md); the Ops console switches back to Jost for its Kiorly edition via html[data-edition="kiorly"]. */

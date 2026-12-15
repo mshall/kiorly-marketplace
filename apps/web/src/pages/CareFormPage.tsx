@@ -64,7 +64,7 @@ function Control({ f, v, onChange, showError }: { f: FormField; v: V; onChange: 
   );
 }
 
-/** `/care/forms/:providerId/:templateRef`: the provider's published form, filled at home; answers go to the provider (Kiorex keeps their digest). */
+/** `/care/forms/:providerId/:templateRef`: the provider's published form, filled at home; answers go to the provider (Kiorly keeps their digest). */
 export default function CareFormPage() {
   const { providerId = "", templateRef = "" } = useParams();
   const { t, i18n } = useTranslation();

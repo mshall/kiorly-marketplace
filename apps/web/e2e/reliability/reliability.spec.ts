@@ -4,7 +4,7 @@ import { signKiorlyRequest } from "@kiorly/contracts";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 /**
- * Patient reliability record (founder 4 Dec 2026: providers never rate patients publicly) in a real browser against the real Kiorex API on a private stack:
+ * Patient reliability record (founder 4 Dec 2026: providers never rate patients publicly) in a real browser against the real Kiorly API on a private stack:
  * the patient's own record (EN desktop, AR phone light and dark), disputing an entry (excluded at once), showing the valued-patient badge by choice; the ops console
  * resolving the dispute with a reason and previewing what a provider sees; the signed provider read for an active booking; no exposure on public pages. axe (serious
  * and critical), keyboard, no horizontal overflow at 375 px. SYNTHETIC data.

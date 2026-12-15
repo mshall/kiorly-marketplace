@@ -16,14 +16,14 @@ import { futureSlot, KIORLY_WEBHOOK_SECRET } from '../harness';
 import { passportLogin } from './passport-login';
 
 /**
- * Private-stack end to end (2 Dec 2026). REAL: Passport dev IdP (separate process, its own database; phone OTP + PKCE, no token shortcut), the Kiorex API
+ * Private-stack end to end (2 Dec 2026). REAL: Passport dev IdP (separate process, its own database; phone OTP + PKCE, no token shortcut), the Kiorly API
  * listening on a private TCP port with its own database, every request over HTTP. FIXTURES: the Clinic marketplace API (FakeKiorly, HMAC-verified both
  * ways), one pharmacy (HTTP server answering the machine API and the signed relay webhook), the sandbox fake PSP. Never 5433, 3000, 5173, 5175, the
  * shared databases or the live Clinic. Messaging stays in log/mock mode and every provider wiring flag (KX_WIRE_*) is off.
  *
  *   E2E_PASSPORT_URL   real dev IdP (default http://localhost:4491), started with its own DATABASE_URL and KX_DEV_OTP_BYPASS=true
- *   E2E_KIOREX_PORT    port the Kiorex API listens on (default 4091)
- *   TEST_DATABASE_URL  the private Kiorex database (migrated by the jest global setup)
+ *   E2E_KIOREX_PORT    port the Kiorly API listens on (default 4091)
+ *   TEST_DATABASE_URL  the private Kiorly database (migrated by the jest global setup)
  */
 const PASSPORT = process.env.E2E_PASSPORT_URL ?? 'http://localhost:4491';
 const PORT = Number(process.env.E2E_KIOREX_PORT ?? 4091);

@@ -27,7 +27,7 @@ export function orderDigest(s: { labOrderId: string; version: number; patientRef
 }
 export { consentTokenFor } from '../common/lab-order-token';
 
-/** Short-lived code the patient shows an external doctor. It carries the patient reference signed with the platform secret; the doctor never learns a Kiorex account id. */
+/** Short-lived code the patient shows an external doctor. It carries the patient reference signed with the platform secret; the doctor never learns a Kiorly account id. */
 export function claimCodeFor(sub: string, ttlMs = 24 * 3_600_000, now = Date.now()): string {
   const body = `${Buffer.from(sub).toString('base64url')}.${Math.floor((now + ttlMs) / 1000)}`;
   return `kxlc1.${body}.${createHmac('sha256', cfg().recordShareSecret).update(`claim|${body}`).digest('base64url').slice(0, 24)}`;
@@ -42,7 +42,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
 }
 
 /**
- * Electronic laboratory orders on Kiorex (L-04, L-26..L-30, ADR-079). Issuers: a doctor in Kiorex telemedicine (through the Clinic, product-key HMAC) and an external
+ * Electronic laboratory orders on Kiorly (L-04, L-26..L-30, ADR-079). Issuers: a doctor in Kiorly telemedicine (through the Clinic, product-key HMAC) and an external
  * doctor (partner HMAC intake). Both pass the same fail-closed gate: a prescriber whose licence is VERIFIED, a LIVE provider (telemedicine), a real patient, nothing chargeable
  * started automatically. The order is an immutable hashed snapshot per version; the patient chooses the lab and books exactly the ordered tests. FHIR R4 ServiceRequest is a
  * documented mapping only (Docs/DIAGNOSTICS_AND_WALLET.md), not conformance tested.
@@ -97,7 +97,7 @@ export class LabOrdersService {
     return { order: row, created: true };
   }
 
-  /** Kiorly Clinic (product-key HMAC) for a Kiorex telemedicine booking. */
+  /** Kiorly Clinic (product-key HMAC) for a Kiorly telemedicine booking. */
   async issueFromTelemedicine(bookingId: string, body: IssueBody) {
     const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
@@ -111,7 +111,7 @@ export class LabOrdersService {
     return this.present(r.order, { created: r.created });
   }
 
-  /** External doctor intake (partner HMAC). The patient is addressed by a Kiorex patient reference the doctor was given by the patient (claim code), never by guesswork. */
+  /** External doctor intake (partner HMAC). The patient is addressed by a Kiorly patient reference the doctor was given by the patient (claim code), never by guesswork. */
   async intakeExternal(partnerKey: string, body: IssueBody & { patientRef?: string; facilityId?: string }) {
     const sub = subFromClaimCode(str(body.patientRef, 200) ?? '');
     if (!sub) throw badRequest('PATIENT_CODE_INVALID', 'patientRef must be the lab-order code the patient shows in the Kiorly app (it expires after 24 hours)');

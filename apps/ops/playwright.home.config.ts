@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Rev 2.3 ops-console journeys against the ISOLATED stack of apps/web/e2e/home/stack.mjs (Kiorex API :4001, throwaway DB, DEV-ONLY gate rows).
+ * Rev 2.3 ops-console journeys against the ISOLATED stack of apps/web/e2e/home/stack.mjs (Kiorly API :4001, throwaway DB, DEV-ONLY gate rows).
  * Run apps/web's home spec first (it creates the booking, SOS alert and unsafe abort this suite acts on):
  *   (cd ../web && node e2e/home/stack.mjs up && npx playwright test -c playwright.home.config.ts) && npx playwright test -c playwright.home.config.ts
  */

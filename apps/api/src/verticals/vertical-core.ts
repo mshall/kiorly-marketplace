@@ -121,7 +121,7 @@ export function validateAnswers(t: Pick<FormTemplateView, 'fields'>, a: unknown)
   }
   return { ok: true, answers: out };
 }
-/** Digest of the answers (canonical JSON): the receipt Kiorex keeps instead of the answers themselves. */
+/** Digest of the answers (canonical JSON): the receipt Kiorly keeps instead of the answers themselves. */
 export const answersSha256 = (a: Answers) => createHash('sha256').update(JSON.stringify(Object.fromEntries(Object.keys(a).sort().map((k) => [k, a[k]])))).digest('hex');
 
 export interface ScorePoint { at: string; score: number; max: number; band?: string }

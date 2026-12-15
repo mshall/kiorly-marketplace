@@ -127,7 +127,7 @@ export class KiorlyClient {
   referralLinks(q: { updatedSince?: string; limit?: number; cursor?: string }) {
     return this.request<{ items: Array<{ code: string; orgRef: string; clinicRef: string | null; ownerScope: string; channelKind: string; status: 'ACTIVE' | 'PAUSED' | 'REVOKED'; createdAt: string; updatedAt: string; revokedAt: string | null }>; nextCursor: string | null }>({ method: 'GET', path: '/referral-links', query: q });
   }
-  /** GC-2 waitlist (marketplace 1.1.0): the patient joins the clinic's own waitlist; idempotent on `externalRef` (the Kiorex entry id). */
+  /** GC-2 waitlist (marketplace 1.1.0): the patient joins the clinic's own waitlist; idempotent on `externalRef` (the Kiorly entry id). */
   waitlistJoin(body: { externalRef: string; clinicId: string; clinicianId?: string; typeId?: string; preferredFrom?: string; preferredTo?: string; patient: Record<string, unknown>; marketplaceConsentGranted?: boolean }) {
     return this.request<any>({ method: 'POST', path: '/waitlist', body, clinicId: body.clinicId });
   }
@@ -154,7 +154,7 @@ export class KiorlyClient {
   recordPayout(body: { payoutRef: string; clinicId: string; amount: number; currency: string; paidAt: string; depositPaymentRefs: string[]; commissionDeducted?: number }) {
     return this.request<any>({ method: 'POST', path: '/payouts', body });
   }
-  /** COM-1 (additive): Kiorex's commission collection run (status, totals, claims, attempts) so the provider sees the same figures; idempotent on runId, newest `version` wins. */
+  /** COM-1 (additive): Kiorly's commission collection run (status, totals, claims, attempts) so the provider sees the same figures; idempotent on runId, newest `version` wins. */
   recordCommissionCollection(body: Record<string, unknown>, clinicId?: string) {
     return this.request<any>({ method: 'POST', path: '/commission-collections', body, clinicId });
   }

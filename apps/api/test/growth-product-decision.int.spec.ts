@@ -13,7 +13,7 @@ const ORG = 'org_PH1';
 const base = (o: Partial<Parameters<GrowthProductBookingService['decide']>[0]> = {}) => ({ product: 'PHARMACY' as const, factKind: 'ORDER' as const, factId: `kx_ph_${Math.random().toString(36).slice(2, 10)}`, sub: 'sub_amira', orgRef: ORG, createdAt: new Date(), ...o });
 const link = (c: TestCtx, code: string, org: string, product: string) => c.prisma.growthAcquisitionSource.upsert({ where: { market_sourceKind_sourceRef: { market: 'EG', sourceKind: 'PROVIDER_LINK', sourceRef: code } }, create: { sourceKind: 'PROVIDER_LINK', sourceRef: code, ownerOrgRef: org, product }, update: { ownerOrgRef: org, product } });
 
-/** GRW-P4-B2: Kiorex-side product decision (pharmacy order, lab booking) against a real database. */
+/** GRW-P4-B2: Kiorly-side product decision (pharmacy order, lab booking) against a real database. */
 describe('product ingest and decision (GRW-P4-B2)', () => {
   let c: TestCtx; let svc: GrowthProductBookingService; let ph: FakePartner; let lab: FakePartner;
   beforeAll(async () => { c = await createCtx(); svc = c.get(GrowthProductBookingService); ph = await new FakePartner('pharmacy').start(); lab = await new FakePartner('lab').start(); });

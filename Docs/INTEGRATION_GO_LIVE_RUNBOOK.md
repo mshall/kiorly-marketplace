@@ -2,7 +2,7 @@
 
 Status: written 25 Nov 2026. Nothing here has been run against a real account: every step is for the founder or a named human. Agents never push, deploy, `tofu apply`, enter production credentials or mark a gate satisfied. No secret value appears in this file; secrets are named by their Secrets Manager path.
 
-Companion runbooks (written by other lanes): messaging `kiorex-platform/Docs/INTEGRATION_RUNBOOK_MESSAGING.md` (SMS, email, WhatsApp, push; anchors `#sms #email #whatsapp #push`) and payments `kiorex-platform/Docs/INTEGRATION_RUNBOOK_PAYMENTS.md` (anchors `#paymob #fawry #instapay`). This file covers everything else and the order. Where to look first: the **Integrations Control Center** (Kiorex ops, `/integrations`): mode, approved mode, drift, credential presence, last check, circuit, webhook URL, required variable names, runbook link. Mode changes are proposed there (maker-checker `INTEGRATION_MODES`, a second super admin approves); the environment is then changed by the deployment. Catalogue of every number: `_docs/CONFIGURATION_CATALOG.md`.
+Companion runbooks (written by other lanes): messaging `kiorex-platform/Docs/INTEGRATION_RUNBOOK_MESSAGING.md` (SMS, email, WhatsApp, push; anchors `#sms #email #whatsapp #push`) and payments `kiorex-platform/Docs/INTEGRATION_RUNBOOK_PAYMENTS.md` (anchors `#paymob #fawry #instapay`). This file covers everything else and the order. Where to look first: the **Integrations Control Center** (Kiorly ops, `/integrations`): mode, approved mode, drift, credential presence, last check, circuit, webhook URL, required variable names, runbook link. Mode changes are proposed there (maker-checker `INTEGRATION_MODES`, a second super admin approves); the environment is then changed by the deployment. Catalogue of every number: `_docs/CONFIGURATION_CATALOG.md`.
 
 ## Blocking human items (ids used by the Control Center)
 
@@ -61,11 +61,11 @@ Agents run `tofu fmt` and `tofu validate` locally only. For the founder or an AW
 
 ## Observability and backups {#observability}
 
-Alarms and dashboards from `modules/aws/observability` and `safety-alerts` (safety alert delivery must beat the 60 second SLO; on-call phones via `SAFETY_ONCALL_PHONES` with SMS real). The Clinic reads `SENTRY_DSN` and `OTEL_EXPORTER_OTLP_ENDPOINT` (error monitoring and tracing; the Kiorex API has neither, so the Control Center row `ERROR_MONITORING` says "verify in the Clinic deployment"). Verify: an induced error reaches Sentry with no PHI, logs carry request ids only, health endpoints `/health/ready` and `/health/providers` show the intended modes (a production boot logs a warning for every provider still mock). Backups: RDS automated backups and Multi-AZ, point-in-time restore rehearsed into a scratch instance, object storage versioning and the immutable audit bucket (launch guide 1.7 and 12.8). Record the restore time.
+Alarms and dashboards from `modules/aws/observability` and `safety-alerts` (safety alert delivery must beat the 60 second SLO; on-call phones via `SAFETY_ONCALL_PHONES` with SMS real). The Clinic reads `SENTRY_DSN` and `OTEL_EXPORTER_OTLP_ENDPOINT` (error monitoring and tracing; the Kiorly API has neither, so the Control Center row `ERROR_MONITORING` says "verify in the Clinic deployment"). Verify: an induced error reaches Sentry with no PHI, logs carry request ids only, health endpoints `/health/ready` and `/health/providers` show the intended modes (a production boot logs a warning for every provider still mock). Backups: RDS automated backups and Multi-AZ, point-in-time restore rehearsed into a scratch instance, object storage versioning and the immutable audit bucket (launch guide 1.7 and 12.8). Record the restore time.
 
 ## Object storage {#storage}
 
-Clinic documents and exports: local directory in development (`STORAGE_MODE=local`), the S3 bucket from `modules/aws/object-storage` in AWS, with the malware scan on the uploads and import-staging buckets (12.8). Not observable from the Kiorex API (Control Center says so).
+Clinic documents and exports: local directory in development (`STORAGE_MODE=local`), the S3 bucket from `modules/aws/object-storage` in AWS, with the malware scan on the uploads and import-staging buckets (12.8). Not observable from the Kiorly API (Control Center says so).
 
 ## Maps {#maps}
 
@@ -77,7 +77,7 @@ Three separate switches, all off until humans finish the gates: the WhatsApp ass
 
 ## Video and TURN {#video-turn}
 
-Kiorex uses no video vendor: `VIDEO_MODE=clinic-p2p` means the Clinic owns the call. Only Cloudflare STUN and TURN relay traffic costs money. Steps (NH-TURN): create the account-scoped token with Calls Write, run the Clinic setup script from your own shell, set `TELEHEALTH_TURN_SECRET_NAME` in the Clinic, then make a real call on two devices over a relay. Join window defaults 10 minutes before and 60 after the end (`CLINIC_TELEHEALTH_JOIN_*`).
+Kiorly uses no video vendor: `VIDEO_MODE=clinic-p2p` means the Clinic owns the call. Only Cloudflare STUN and TURN relay traffic costs money. Steps (NH-TURN): create the account-scoped token with Calls Write, run the Clinic setup script from your own shell, set `TELEHEALTH_TURN_SECRET_NAME` in the Clinic, then make a real call on two devices over a relay. Join window defaults 10 minutes before and 60 after the end (`CLINIC_TELEHEALTH_JOIN_*`).
 
 ## Marketing and store analytics (read-only) {#marketing-integrations}
 
@@ -89,7 +89,7 @@ Google Ads, GA4, Search Console, Meta Ads, TikTok, Play Console, App Store Conne
 
 ## Store registration
 
-Apple Developer Program (needs a D-U-N-S number), bundle ids `com.kiorly.app` (staff app **Kiorly**) and the Kiorex patient app, APNs key uploaded to Expo, App Store Connect record; Google Play organisation account, Firebase and the FCM service account; declarations (App Privacy, Data Safety, health apps) per `kiorly/Docs/STORE_DECLARATIONS.md`; native builds through EAS only, never OTA for native changes; a staging environment with seeded demo data for reviewers. Launch guide section 8 has the full rows.
+Apple Developer Program (needs a D-U-N-S number), bundle ids `com.kiorly.app` (staff app **Kiorly**) and the Kiorly patient app, APNs key uploaded to Expo, App Store Connect record; Google Play organisation account, Firebase and the FCM service account; declarations (App Privacy, Data Safety, health apps) per `kiorly/Docs/STORE_DECLARATIONS.md`; native builds through EAS only, never OTA for native changes; a staging environment with seeded demo data for reviewers. Launch guide section 8 has the full rows.
 
 ## Before you flip any row to real
 

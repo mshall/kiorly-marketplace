@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Diagnostics patient flows (lab compare, orders, Pay sandbox, wallet results, telemedicine and external orders, flag OFF, EN/AR, mobile and desktop) on a PRIVATE stack:
- * Passport :4930, Kiorex API :4933 on database dx_kiorex, fake Clinic and Lab, web :5930 (started below). Never :5180, :4000 or :4400.
+ * Passport :4930, Kiorly API :4933 on database dx_kiorex, fake Clinic and Lab, web :5930 (started below). Never :5180, :4000 or :4400.
  *   node e2e/dx/stack.mjs up && npx playwright test -c playwright.dx.config.ts ; node e2e/dx/stack.mjs down
  */
 export default defineConfig({

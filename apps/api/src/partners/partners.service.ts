@@ -7,7 +7,7 @@ import { badRequest, notFound, unavailable } from '../common/errors';
 import { PartnerConn } from '../common/partner-http';
 import { PrismaService } from '../prisma/prisma.service';
 
-/** RADIOLOGY: inbound only (Health Passport partner routes). Radiology has no Kiorex-hosted partner API, so it has no outbound path and no env defaults: a registration is mandatory, in every environment. */
+/** RADIOLOGY: inbound only (Health Passport partner routes). Radiology has no Kiorly-hosted partner API, so it has no outbound path and no env defaults: a registration is mandatory, in every environment. */
 export type PartnerKind = 'PHARMACY' | 'LAB' | 'LAB_NURSE' | 'RADIOLOGY' | 'DENTAL';
 export interface PartnerInput { labRegistrationId?: string; name?: string; baseUrl?: string; clientKey?: string; clientSecret?: string; webhookSecret?: string; active?: boolean }
 
@@ -65,8 +65,8 @@ export class PartnerRegistry {
   }
 
   /**
-   * Where and how Kiorex signs a webhook TO a partner (eRx relay): the registration's host, client key (X-Kiorly-Client-Key: the partner selects its tenant and secret from it) and
-   * per-partner webhook secret, which is the same secret the partner uses to sign its events to Kiorex. Never returns env defaults for a registration that does not exist: a relay
+   * Where and how Kiorly signs a webhook TO a partner (eRx relay): the registration's host, client key (X-Kiorly-Client-Key: the partner selects its tenant and secret from it) and
+   * per-partner webhook secret, which is the same secret the partner uses to sign its events to Kiorly. Never returns env defaults for a registration that does not exist: a relay
    * only ever talks to a registration it was bound to. `active` is reported (a paused partner still receives lifecycle events about prescriptions it already holds).
    */
   async webhookTarget(kind: PartnerKind, registrationId: string): Promise<{ baseUrl: string; clientKey: string; webhookSecret: string; active: boolean } | null> {

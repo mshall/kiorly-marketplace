@@ -16,9 +16,9 @@ const regKey = (r: string | null | undefined) => r ?? '';
 
 /**
  * G-P1-07, Lab merges (founder decision 3 Dec 2026; contracts 1.42.0; flag kiorex.lab_identity_events, launch-locked, OFF).
- * The Clinic merge handling (ADR-102) re-points links. Kiorex holds no Lab patient id to re-point, so for a Lab merge the same two rules read:
+ * The Clinic merge handling (ADR-102) re-points links. Kiorly holds no Lab patient id to re-point, so for a Lab merge the same two rules read:
  *  - links follow the survivor: a recorded merge resolves a result that names the merged Lab id to the survivor's id;
- *  - never across two accounts: a result for an order a Kiorex account placed goes to that account and to no other. A result whose reference names a different
+ *  - never across two accounts: a result for an order a Kiorly account placed goes to that account and to no other. A result whose reference names a different
  *    account (for example after the Lab merged two people's records) is HELD: placed in no account, an alert is raised, the Lab is told (LabResultDeliveryHeld)
  *    and a super admin decides (deliver to the order's account, or reject); the Lab is told the outcome (LabResultDeliveryResolved).
  * Ids, codes and hashes only; the held result is kept encrypted and only until it is decided. With the flag OFF nothing here changes any behaviour.
@@ -55,8 +55,8 @@ export class LabIdentityService {
   }
 
   /**
-   * LabStructuredResultsShared (the only lab event that places values in an account by its reference). With the flag ON and a Kiorex booking of the order:
-   * the result goes to the booking's account only; if the reference does not name that account the result is held. Flag OFF or no Kiorex booking: as before.
+   * LabStructuredResultsShared (the only lab event that places values in an account by its reference). With the flag ON and a Kiorly booking of the order:
+   * the result goes to the booking's account only; if the reference does not name that account the result is held. Flag OFF or no Kiorly booking: as before.
    */
   async onStructuredResults(d: Record<string, any>, registrationId: string | null): Promise<Outcome> {
     if (!(await this.enabled())) return this.wallet.onStructuredResults(d);

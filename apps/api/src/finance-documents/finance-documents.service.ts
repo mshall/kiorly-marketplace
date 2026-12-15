@@ -11,7 +11,7 @@ export type DocActor = { kind: 'PATIENT' | 'OPS' | 'PARTNER'; id: string };
  * G22: reads existing records and renders them as bilingual documents. Read-only over data that already exists, so no feature flag
  * (FlagsService: "never used for reads of existing data"); every download is written to the audit log. No tax line until finance
  * configures one on the market's platform legal entity (WS2 control plane `countryProfiles[].platformLegalEntityId`); otherwise the invoice says "not configured"
- * and is issued as plain "Kiorex". The control plane serves its last-known-good version; if even that fails the download fails rather than print a wrong issuer.
+ * and is issued as plain "Kiorly". The control plane serves its last-known-good version; if even that fails the download fails rather than print a wrong issuer.
  */
 @Injectable()
 export class FinanceDocumentsService {

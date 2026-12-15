@@ -15,7 +15,7 @@ type Auth = { Authorization: string };
 const BASE = '/api/v1';
 
 /**
- * GRW-P2-B2 over the real HTTP stack and Postgres: the append-only ledger, issuance caps and S4, coupon mode, first-expiring-first, reserve/redeem/release against the Kiorex Pay deposit flow,
+ * GRW-P2-B2 over the real HTTP stack and Postgres: the append-only ledger, issuance caps and S4, coupon mode, first-expiring-first, reserve/redeem/release against the Kiorly Pay deposit flow,
  * reversal and recoverable loss, holds, expiry, the finance report, erasure, the flag-OFF contract. Mock PSP only.
  */
 describe('growth rewards ledger (GRW-P2-B2)', () => {

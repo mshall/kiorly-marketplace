@@ -22,7 +22,7 @@ export const ESCALATION: Record<string, { lane: Lane; severity: Severity; summar
 };
 
 /**
- * Closed-loop detection over records Kiorex actually holds. Consent: a loop is only ever about the account's own records and is shown to that account.
+ * Closed-loop detection over records Kiorly actually holds. Consent: a loop is only ever about the account's own records and is shown to that account.
  * It never sends a message and is never used for marketing. A loop closes itself when its source no longer qualifies.
  * Not detected here (no data in this platform): unacknowledged critical findings and nursing/surgical plan steps owned by the products.
  */

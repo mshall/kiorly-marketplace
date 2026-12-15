@@ -11,9 +11,9 @@ type Action = (typeof FACILITY_ACTIONS)[number];
 const FLAG = 'lab.kiorex_bookings';
 
 /**
- * Operations decide a lab facility's verification through the Lab (ADR-087): the decision lives in Kiorly Lab, Kiorex never edits the facility record itself. Maker-checker here:
+ * Operations decide a lab facility's verification through the Lab (ADR-087): the decision lives in Kiorly Lab, Kiorly never edits the facility record itself. Maker-checker here:
  * one ops user proposes, a DIFFERENT ops user confirms, and only then do both identities go to the Lab as reviewerRef and approverRef (the Lab refuses the same person twice and
- * refuses a reviewer who submitted the evidence). Nothing changes in Kiorex until the Lab answers and posts the new state back through the facility feed.
+ * refuses a reviewer who submitted the evidence). Nothing changes in Kiorly until the Lab answers and posts the new state back through the facility feed.
  */
 @Injectable()
 export class LabFacilityOpsService {

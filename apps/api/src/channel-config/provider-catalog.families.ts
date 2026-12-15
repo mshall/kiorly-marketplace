@@ -44,7 +44,7 @@ export const FAMILY_PROVIDERS: readonly ProviderSpec[] = [
   { id: 'twilio_verify', channel: 'identity_otp', label: 'Twilio Verify v2 (OTP)', modes: MODES, ...base(), needsHuman: ['NH-SMS'], note: FIXTURE_NOTE,
     fields: [sec('credentials', 'twilio-verify-credentials', 'Store ONE secret whose value is <AccountSid>:<AuthToken>.'), txt('serviceSid', 'Verify service SID.', true, /^VA[0-9a-f]{32}$/i, 'VA + 32 hex'), url('baseUrl', 'Optional host override (default https://verify.twilio.com).', false)],
     vendorSteps: [{ title: 'Verify service created and Egypt geo-permission enabled', owner: 'founder', evidence: 'Console shows the service and Egypt enabled' }] },
-  { id: 'sms_otp', channel: 'identity_otp', label: 'Kiorex-generated OTP over the SMS channel (hashed at rest, expiry, attempt limit)', modes: MODES, ...base(), needsHuman: ['NH-SMS'], note: `${FIXTURE_NOTE} Sends through the existing sms channel; its own mode must be at least this mode.`,
+  { id: 'sms_otp', channel: 'identity_otp', label: 'Kiorly-generated OTP over the SMS channel (hashed at rest, expiry, attempt limit)', modes: MODES, ...base(), needsHuman: ['NH-SMS'], note: `${FIXTURE_NOTE} Sends through the existing sms channel; its own mode must be at least this mode.`,
     fields: [sec('otpPepper', 'otp-pepper', 'A random 32+ character secret that peppers the stored OTP hash (generate it yourself).')],
     vendorSteps: [{ title: 'sms channel configured and approved in the same mode', owner: 'engineer', evidence: 'sms channel overview is green' }] },
 

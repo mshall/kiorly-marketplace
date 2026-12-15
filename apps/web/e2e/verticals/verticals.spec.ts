@@ -7,7 +7,7 @@ const API = "http://localhost:4001";
 const PSQL = process.env.PSQL ?? "/Users/postgres/bin/psql";
 const sql = (q: string) => execFileSync(PSQL, ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "kiorex_e2e_verticals", "-tAc", q], { env: { ...process.env, PGPASSWORD: "postgres" }, encoding: "utf8" });
 
-/** Partner → Kiorex outbox webhook, signed with the partner's secret (same scheme as Kiorly Clinic). */
+/** Partner → Kiorly outbox webhook, signed with the partner's secret (same scheme as Kiorly Clinic). */
 async function partnerEvent(page: Page, partner: "pharmacy" | "lab", type: string, data: Record<string, unknown>) {
   const secret = partner === "pharmacy" ? "kx_dev_pharmacy_webhook_secret" : "kx_dev_lab_webhook_secret";
   const eventId = randomUUID();
@@ -37,7 +37,7 @@ test("flags are effective on this isolated stack (fixture gate rows) and the ser
 });
 
 test.describe.serial("pharmacy order journey", () => {
-  test("search → cart → pickup → order → Kiorex Pay sandbox → ready → dispensed", async ({ page }) => {
+  test("search → cart → pickup → order → Kiorly Pay sandbox → ready → dispensed", async ({ page }) => {
     await page.goto("/pharmacy");
     await expect(page.getByTestId("mock-notice").first()).toBeVisible(); // partner is a test double: said honestly
     await page.getByTestId("pharmacy-option").first().click();

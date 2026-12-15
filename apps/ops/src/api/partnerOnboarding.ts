@@ -27,7 +27,7 @@ export interface GovernmentRegistryGate {
 export interface PartnerDetail extends Omit<PartnerRow, "humanActions"> {
   orgRef: string; baseUrl?: string | null; clientKey?: string | null; decisionReason?: string | null; checksRunAt?: string | null; requestedBy?: string | null; approvedBy?: string | null; liveAt?: string | null;
   rotationPending: boolean; steps: PartnerStep[]; blockers: string[]; humanActions: string[]; readiness: Record<string, unknown>;
-  /** OB-13: Kiorex-only verification record (never partner input). */
+  /** OB-13: Kiorly-only verification record (never partner input). */
   verification?: { documentIntelligence: { recommendation?: string; quality?: string; classification?: string; decisionRequired?: boolean; provenance?: string } | null; whatsappOptIn: { masked: string; recordedAt: string; recordedBy: string; evidenceRef: string } | null };
   /** E09 / ADR-109 policy advice (documents, credentials, risk). Informative — ops go-live stays authoritative. */
   providerPolicy?: ProviderPolicyAdvice;

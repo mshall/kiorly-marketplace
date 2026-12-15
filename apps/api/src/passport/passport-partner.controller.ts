@@ -28,7 +28,7 @@ class PassportRedeemBody {
 }
 type Res = { status(n: number): unknown };
 
-/** Provider redeem route of the Kiorex Digital Health Passport (flag kiorex.health_passport). Signed Kiorly partner request; the provider organisation is the authenticated one. */
+/** Provider redeem route of the Kiorly Digital Health Passport (flag kiorex.health_passport). Signed Kiorly partner request; the provider organisation is the authenticated one. */
 @ApiTags('partner')
 @Controller('partner/passport')
 @RequiresFlag('kiorex.health_passport')

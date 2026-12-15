@@ -26,7 +26,7 @@ test("entry points: Sign in, Join us, Find care and the provider path; nothing j
   expect(passportHits).toEqual([]); // the entry page comes first
   await page.getByTestId("entry-tab-register").click();
   await expect(page).toHaveURL(/\/join$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Create your Kiorex account");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Create your Kiorly account");
 });
 
 test("honest market status: Egypt gate closed leads with the launch notification, one message, never live", async ({ page }) => {

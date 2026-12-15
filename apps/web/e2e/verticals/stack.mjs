@@ -3,7 +3,7 @@
 // WHY ISOLATED: those flags are launch-locked (ADR-024). On the shared dev database they stay AWAITING_GATE until a human records gate
 // evidence, and nothing in code may do that there. This script builds a THROWAWAY database (kiorex_e2e_verticals) and records clearly
 // labelled TEST-FIXTURE gate rows in it only, exactly like the API's integration-test harness (apps/api/test/harness.ts). It also starts
-// a second Kiorex API on :4001. Partners are the REAL Kiorly Pharmacy / Kiorly Lab dev services (partner registrations seeded with dev defaults by the API), so they must be running. The dev DB / dev API on :4000 are never touched.
+// a second Kiorly API on :4001. Partners are the REAL Kiorly Pharmacy / Kiorly Lab dev services (partner registrations seeded with dev defaults by the API), so they must be running. The dev DB / dev API on :4000 are never touched.
 //
 //   node e2e/verticals/stack.mjs up | down
 import { execFileSync, spawn } from "node:child_process";

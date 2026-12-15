@@ -27,7 +27,7 @@ const readOidc = (page: Page) => page.evaluate(() => {
   return { key, value, expiresAt: (JSON.parse(value) as { expires_at: number }).expires_at };
 });
 
-/** Signs the ops super admin in through the real Kiorex Passport (dev IdP :4400). The first call in a run drives the real OIDC + OTP UI; later tests reuse the session. */
+/** Signs the ops super admin in through the real Kiorly Passport (dev IdP :4400). The first call in a run drives the real OIDC + OTP UI; later tests reuse the session. */
 export async function signIn(page: Page, to = "/flags") {
   const c = readCache();
   if (c) {

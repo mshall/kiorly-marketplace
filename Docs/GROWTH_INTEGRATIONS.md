@@ -39,22 +39,22 @@ Configuration is the existing `INTEGRATION` config kind (maker-checker): per kin
 
 ## Analytics definitions
 
-CAC = spend / attended new patients. Spend is approved manual spend, replaced by the adapter figure when the two differ by more than 5 percent (the note `ADAPTER_WINS` and the delta in basis points are shown). Blended CAC adds reward cost (REDEEM minus REVERSE of marketing-funded lots) and is always shown beside the figure without it. ROAS = Kiorex revenue facts in the window / spend (labelled revenue to date, finance view). MER = revenue / total marketing spend. Every ratio hides itself under k < 10 people or under the spend floor (EGP 500) and prints its reason; missing external data is "not connected", never zero. Also: paid versus organic mix, install to registration and registration to first booking (only with stores connected and k >= 10), organic search by page template, CWV percentiles.
+CAC = spend / attended new patients. Spend is approved manual spend, replaced by the adapter figure when the two differ by more than 5 percent (the note `ADAPTER_WINS` and the delta in basis points are shown). Blended CAC adds reward cost (REDEEM minus REVERSE of marketing-funded lots) and is always shown beside the figure without it. ROAS = Kiorly revenue facts in the window / spend (labelled revenue to date, finance view). MER = revenue / total marketing spend. Every ratio hides itself under k < 10 people or under the spend floor (EGP 500) and prints its reason; missing external data is "not connected", never zero. Also: paid versus organic mix, install to registration and registration to first booking (only with stores connected and k >= 10), organic search by page template, CWV percentiles.
 
 ## Integration table (VERIFY AT BUILD for every API name and version; client budgets, not vendor claims)
 
 | Integration | Purpose | API | Auth | In and out | Retention | Location | Client budget | Failure | Fallback | Real adapter parse |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Google Ads | spend and clicks | GoogleAdsService.SearchStream | OAuth refresh token and developer token, `secretRef` | in: cost, clicks, impressions by campaign; out: none (conversion upload off) | 25 months, raw 7 days max | Kiorex cell (frankfurt), aggregates cross-border | 60/min, daily | breaker after 5, partial marked, `IntegrationRunFailed` | manual spend | recorded fixture |
-| Search Console | organic by page template | searchAnalytics.query | service account | in: clicks, impressions by template | 25 months | Kiorex cell | 30/min | stale banner after 3 days | manual CSV | recorded fixture |
-| GA4 | optional comparison | properties.runReport | service account | in: sessions, conversions by channel; no Measurement Protocol | 25 months | Kiorex cell | 30/min | skip, "not connected" | first-party | recorded fixture |
-| Play Console | installs, listing, crashes | Play Developer Reporting API and CSV exports | service account | in: aggregates by country | 25 months | Kiorex cell | 20/min | stale banner | manual CSV | NEEDS_HUMAN until a sample is recorded (H-9) |
-| App Store Connect | impressions, downloads | analytics reports | JWT, key as `secretRef` | in: aggregates | 25 months | Kiorex cell | 20/min | stale banner | manual CSV | NEEDS_HUMAN until a sample is recorded (H-9) |
-| Meta Ads | spend and results | Marketing API insights | system user token | in: spend, impressions, clicks | 25 months | Kiorex cell | 60/min | breaker | manual spend | recorded fixture |
-| WhatsApp Cloud | conversation counts and cost by category | conversation analytics | permanent token | in: counts and cost | 25 months | Kiorex cell | 30/min | stale banner | MessageLog counts | recorded fixture |
-| TikTok | spend and results | Marketing API reporting | access token | as Meta | 25 months | Kiorex cell | 30/min | breaker | manual spend | recorded fixture |
-| FCM and APNs | push delivery health | existing messaging adapters | existing keys | counts only | 13 months | Kiorex cell | n/a | token cleanup | in-app | health only, mock series |
-| CrUX | field CWV | records:queryRecord | API key `secretRef` | p75 LCP, INP, CLS | 13 months | Kiorex cell | 10/min | skip | synthetic Lighthouse | recorded fixture |
+| Google Ads | spend and clicks | GoogleAdsService.SearchStream | OAuth refresh token and developer token, `secretRef` | in: cost, clicks, impressions by campaign; out: none (conversion upload off) | 25 months, raw 7 days max | Kiorly cell (frankfurt), aggregates cross-border | 60/min, daily | breaker after 5, partial marked, `IntegrationRunFailed` | manual spend | recorded fixture |
+| Search Console | organic by page template | searchAnalytics.query | service account | in: clicks, impressions by template | 25 months | Kiorly cell | 30/min | stale banner after 3 days | manual CSV | recorded fixture |
+| GA4 | optional comparison | properties.runReport | service account | in: sessions, conversions by channel; no Measurement Protocol | 25 months | Kiorly cell | 30/min | skip, "not connected" | first-party | recorded fixture |
+| Play Console | installs, listing, crashes | Play Developer Reporting API and CSV exports | service account | in: aggregates by country | 25 months | Kiorly cell | 20/min | stale banner | manual CSV | NEEDS_HUMAN until a sample is recorded (H-9) |
+| App Store Connect | impressions, downloads | analytics reports | JWT, key as `secretRef` | in: aggregates | 25 months | Kiorly cell | 20/min | stale banner | manual CSV | NEEDS_HUMAN until a sample is recorded (H-9) |
+| Meta Ads | spend and results | Marketing API insights | system user token | in: spend, impressions, clicks | 25 months | Kiorly cell | 60/min | breaker | manual spend | recorded fixture |
+| WhatsApp Cloud | conversation counts and cost by category | conversation analytics | permanent token | in: counts and cost | 25 months | Kiorly cell | 30/min | stale banner | MessageLog counts | recorded fixture |
+| TikTok | spend and results | Marketing API reporting | access token | as Meta | 25 months | Kiorly cell | 30/min | breaker | manual spend | recorded fixture |
+| FCM and APNs | push delivery health | existing messaging adapters | existing keys | counts only | 13 months | Kiorly cell | n/a | token cleanup | in-app | health only, mock series |
+| CrUX | field CWV | records:queryRecord | API key `secretRef` | p75 LCP, INP, CLS | 13 months | Kiorly cell | 10/min | skip | synthetic Lighthouse | recorded fixture |
 
 ## Gaps (carried to the register)
 

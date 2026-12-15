@@ -1,5 +1,5 @@
 /**
- * Port to Kiorly Dental (the patient-app plane of the Dental API). Kiorex proves who the patient is (Kiorex Passport session); Kiorly Dental proves that the
+ * Port to Kiorly Dental (the patient-app plane of the Dental API). Kiorly proves who the patient is (Kiorly Passport session); Kiorly Dental proves that the
  * account is linked to that patient record and returns only what a patient may see. The adapter is a MOCK until the service credential is issued (R-P0-10).
  */
 export const DENTAL_CARE_PORT = Symbol('DENTAL_CARE_PORT');

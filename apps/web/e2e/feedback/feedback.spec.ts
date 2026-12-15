@@ -4,8 +4,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { signSurveyToken } from "@kiorly/contracts";
 
 /**
- * Patient feedback engine (contracts 1.64.0) in a real browser against the real Kiorex API on a private stack (e2e/feedback/stack.mjs): a provider's signed review
- * invitation opens the one Kiorex review form without a login; offensive wording (EN, Egyptian Arabic, Arabizi) is caught while typing and held if sent; the
+ * Patient feedback engine (contracts 1.64.0) in a real browser against the real Kiorly API on a private stack (e2e/feedback/stack.mjs): a provider's signed review
+ * invitation opens the one Kiorly review form without a login; offensive wording (EN, Egyptian Arabic, Arabizi) is caught while typing and held if sent; the
  * doctor profile shows the summary, distribution, aspects and verified reviews; the listing card shows stars or "New". EN and AR (RTL), desktop and phone, axe.
  * Run: CARE_PG=postgresql://postgres:postgres@127.0.0.1:<private port> node e2e/feedback/stack.mjs up && npx playwright test -c e2e/feedback/playwright.config.ts
  * SYNTHETIC listings and links only (signed with the dev Clinic webhook secret of the throwaway stack).

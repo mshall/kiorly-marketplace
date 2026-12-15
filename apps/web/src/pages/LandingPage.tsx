@@ -80,7 +80,7 @@ function HeroVisual({ live }: { live: boolean }) {
   return rich ? <div className="relative flex h-[28rem] min-w-0 flex-col justify-center overflow-hidden" data-testid="hero-visual"><Premium family="cell-core" options={options} className="absolute inset-0"><HeroFigure /></Premium></div> : <HeroFigure />;
 }
 
-/** Kiorex signed-out landing — patient-first redesign (Dec 2026). Proof points only: no testimonials, prices, doctor names or invented numbers (pilot). */
+/** Kiorly signed-out landing — patient-first redesign (Dec 2026). Proof points only: no testimonials, prices, doctor names or invented numbers (pilot). */
 export default function LandingPage() {
   useEffect(() => { pushMarketingEvent("home_viewed", { surface: "home", platform: "web", channel: sessionChannel(), locale: document.documentElement.lang.startsWith("ar") ? "ar" : "en" }); }, []);
   const { t, i18n } = useTranslation();
@@ -95,7 +95,7 @@ export default function LandingPage() {
 
   return (
     <div className="kx-lp relative" data-testid="landing" data-notice={notice.kind} data-cta={notice.cta}>
-      {/* One composition: what Kiorex is, the care search, and a person at the centre */}
+      {/* One composition: what Kiorly is, the care search, and a person at the centre */}
       <section aria-labelledby="hero-title">
         <div className="grid items-center gap-6 pb-10 pt-3 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-16 lg:pt-8">
           <div className="min-w-0 space-y-5 sm:space-y-7">
@@ -283,7 +283,7 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* Kiorex / Kiorly */}
+        {/* Kiorly / Kiorly */}
         <section aria-labelledby="kiorly-title" className="grid items-center gap-8 md:grid-cols-[1.15fr_0.85fr]">
           <Reveal className="space-y-3">
             <p className="kx-lp-kicker">{t("lp.kiorly.eyebrow")}</p>

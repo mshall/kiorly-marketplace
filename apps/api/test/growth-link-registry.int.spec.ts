@@ -5,7 +5,7 @@ import { LinkRegistryService, signProviderLinkTouch, providerLinkTouchSecret } f
 const CODE = '7K2M9X4Q';
 const H = { marketplaceConsent: true, remindersConsent: true };
 
-/** Link registry (contracts 1.11.0): the Clinic emits ReferralLinkCreated / ReferralLinkRevoked, Kiorex consumes them, repairs through the signed lookup and the feed. */
+/** Link registry (contracts 1.11.0): the Clinic emits ReferralLinkCreated / ReferralLinkRevoked, Kiorly consumes them, repairs through the signed lookup and the feed. */
 describe('link registry (GRW-P1-C, contracts 1.11.0)', () => {
   let c: TestCtx; let auth: { Authorization: string }; let pid: string;
   const slot = futureSlot();

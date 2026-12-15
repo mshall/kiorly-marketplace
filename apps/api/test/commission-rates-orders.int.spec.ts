@@ -5,7 +5,7 @@ import { CommissionRateService } from '../src/commissions/commissions-public';
 
 const NOW = () => new Date().toISOString();
 
-/** COM-2 on the verticals: the fee Kiorex keeps from a pharmacy order or a lab booking at release follows the rate snapshotted at creation (default per type or the partner's own), never an invented one. Rates are TEST placeholders. */
+/** COM-2 on the verticals: the fee Kiorly keeps from a pharmacy order or a lab booking at release follows the rate snapshotted at creation (default per type or the partner's own), never an invented one. Rates are TEST placeholders. */
 describe('commission rates on pharmacy orders and lab bookings', () => {
   let c: TestCtx; let ph: FakePartner; let lab: FakePartner; let auth: { Authorization: string }; let sa1: any; let sa2: any; let phReg = ''; let labReg = '';
   const R = '/api/v1/admin/commissions/rates';
@@ -19,7 +19,7 @@ describe('commission rates on pharmacy orders and lab bookings', () => {
     await c.http().put('/api/v1/me/consents/MARKETPLACE_PROCESSING').set(auth).send({ granted: true });
     for (const k of ['kiorex.pharmacy_orders', 'kiorex.lab_bookings']) await c.http().put(`/api/v1/admin/flags/${k}/gate`).set(sa1).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
-    // each partner is a REGISTRATION (the organisation Kiorex sets the rate for): the dev credentials, so the fake partners answer
+    // each partner is a REGISTRATION (the organisation Kiorly sets the rate for): the dev credentials, so the fake partners answer
     phReg = (await c.http().post('/api/v1/admin/partners/pharmacy').set(sa1).send({ name: 'Pharmacy A', baseUrl: ph.url, clientKey: ph.cfg.clientKey, clientSecret: ph.cfg.clientSecret, webhookSecret: ph.cfg.webhookSecret }).expect(201)).body.id;
     labReg = (await c.http().post('/api/v1/admin/partners/lab').set(sa1).send({ name: 'Lab A', baseUrl: lab.url, clientKey: lab.cfg.clientKey, clientSecret: lab.cfg.clientSecret, webhookSecret: lab.cfg.webhookSecret }).expect(201)).body.id;
   });

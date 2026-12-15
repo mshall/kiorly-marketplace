@@ -9,7 +9,7 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const CSV = { content: { 'text/csv': { schema: { type: 'string' } } } } as const;
 
 /**
- * Kiorly admin and Kiorex console: Reference catalogues (ADR-063). Everyone with an ops role reads. IMPORTING (create, upload, submit, cancel, rollback request) is for `super_admin` and the Kiorly-only
+ * Kiorly admin and Kiorly console: Reference catalogues (ADR-063). Everyone with an ops role reads. IMPORTING (create, upload, submit, cancel, rollback request) is for `super_admin` and the Kiorly-only
  * `kiorly_admin`; APPROVING or REJECTING is `super_admin` only and never the person who made the import (maker-checker, repeated by a database CHECK).
  */
 @ApiTags('ops')

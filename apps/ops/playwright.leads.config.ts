@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Join requests screens (Kiorex super admin and Kiorly admin edition). Self-contained like playwright.kiorly.config.ts: its own Vite server on a private port,
+ * Join requests screens (Kiorly super admin and Kiorly admin edition). Self-contained like playwright.kiorly.config.ts: its own Vite server on a private port,
  * a signed-in session injected into sessionStorage, and a small in-memory /api/v1/admin/leads implemented by the test. `admin.kiorly.localhost` is the Kiorly host.
  *   npx playwright test -c playwright.leads.config.ts
  */

@@ -73,7 +73,7 @@ export interface MxCalcInput {
   market: string;
   service: MxService;
   bookingSource: MxBookingSource;
-  /** Server-side: patient already known to this facility (not merely new to Kiorex). */
+  /** Server-side: patient already known to this facility (not merely new to Kiorly). */
   patientKnownToFacility: boolean;
   /** Eligible service amount collected after discounts; excludes PSP and delivery fees. */
   collectedServiceMinor: number;
@@ -244,7 +244,7 @@ export function calculateMarketplaceCommission(rows: readonly MxRuleRow[], i: Mx
     return { commissionMinor: -reverse, basisMinor: -Math.min(refund, priorBasis), ruleId: null, ruleVersion: null, ruleKey: null, reason: i.event };
   }
 
-  // Direct Kiorly bookings are always 0% even when the facility also uses Kiorex.
+  // Direct Kiorly bookings are always 0% even when the facility also uses Kiorly.
   if (i.bookingSource === 'KIORLY_DIRECT') {
     return { commissionMinor: 0, basisMinor: Math.max(0, i.collectedServiceMinor), ruleId: null, ruleVersion: null, ruleKey: null, reason: 'KIORLY_DIRECT' };
   }

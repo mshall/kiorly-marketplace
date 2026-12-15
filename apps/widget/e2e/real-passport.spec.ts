@@ -2,8 +2,8 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 /**
- * The widget booking flow against the REAL dev stack (see playwright.real.config.ts): real Kiorex API embed + SDK on :4000, real Kiorly Clinic holds and bookings,
- * and the real Kiorex Passport popup (client `kiorex-widget`, PKCE, phone and one-time code). The host page is the only synthetic part: Playwright answers
+ * The widget booking flow against the REAL dev stack (see playwright.real.config.ts): real Kiorly API embed + SDK on :4000, real Kiorly Clinic holds and bookings,
+ * and the real Kiorly Passport popup (client `kiorex-widget`, PKCE, phone and one-time code). The host page is the only synthetic part: Playwright answers
  * `https://widget-host.example.test/` (an origin the clinic really registered) with a page that loads the SDK from the API host.
  */
 const fx = JSON.parse(readFileSync(process.env.WIDGET_REAL_FIXTURE ?? '', 'utf8')) as { slug: string; origin: string };

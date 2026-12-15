@@ -63,7 +63,7 @@ export function executiveMetricDefinitions(): readonly ExecMetricDefinition[] {
       sourceOfTruth: 'BookingIntent.feeMinor',
       currency: EGP, period: 'window', timeZone: TZ, freshness: 'request_time',
       scope: 'marketplace providers in authorized market',
-      limitations: 'Gross booking value — NOT Kiorex revenue; null feeMinor excluded; deposits/Pay captures separate; Gate D live PSP separate',
+      limitations: 'Gross booking value — NOT Kiorly revenue; null feeMinor excluded; deposits/Pay captures separate; Gate D live PSP separate',
       evidence: 'BUILT', unit: 'minor',
     },
     {

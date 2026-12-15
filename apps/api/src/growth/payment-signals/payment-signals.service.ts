@@ -9,13 +9,13 @@ const REASON_OPEN = 'PAYMENT_DISPUTE';
 const REASON_RELEASE = 'PAYMENT_DISPUTE_WON';
 
 /**
- * What the PSP tells Kiorex Pay about a payment becomes growth signals here (PAY-READY). Two things, both optional and never blocking a payment:
+ * What the PSP tells Kiorly Pay about a payment becomes growth signals here (PAY-READY). Two things, both optional and never blocking a payment:
  *  1. the HMAC-hashed card fingerprint -> ReferralIdentitySignal(PAY_FINGERPRINT): the evidence behind RF_SELF / RF_FARM that had no feed ("no payment fingerprint");
  *  2. a dispute (chargeback): OPEN holds every reward lot that this booking or this payment's refunds produced (lots are HELD, never reversed, never deleted) and parks the referral
  *     decision of the booking (reviewState HOLD); WON releases exactly what OPEN held; LOST leaves the holds for ops (a lost chargeback is never auto-forgiven) and the lot of a
  *     REFUND_CREDIT stays frozen (the patient got the money back from the bank, ops decides). The sponsored line is reported so ops can see which promotion line is under dispute;
  *     its payout is held by Pay itself (a disputed deposit is never paid out).
- * Everything is keyed on ids and hashes; no PHI, no patient identifier leaves Kiorex.
+ * Everything is keyed on ids and hashes; no PHI, no patient identifier leaves Kiorly.
  */
 @Injectable()
 export class PaymentSignalsService implements PaymentSignalsPort {

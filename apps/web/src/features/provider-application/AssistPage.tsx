@@ -16,7 +16,7 @@ function Assisted({ draftId, assistId }: { draftId: string; assistId: string }) 
   return <ApplicationWorkspace d={q.data!} assistId={assistId} />;
 }
 
-/** `/apply/assist`: Kiorex support redeems an applicant's help code and helps as themselves (never as the applicant). */
+/** `/apply/assist`: Kiorly support redeems an applicant's help code and helps as themselves (never as the applicant). */
 export default function AssistPage() {
   const { t, i18n } = useTranslation();
   const redeem = useRedeem();

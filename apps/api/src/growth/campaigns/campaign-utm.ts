@@ -43,7 +43,7 @@ export function buildUtm(i: { market: string; key: string; channels: readonly st
 }
 export interface TrackedLinks { webUrl: string; appLink: string; landingPath: string; utm: UtmSet }
 /**
- * Tracked URLs on the public host: `https://kiorex.com/{locale}/{cc}{targetPath}?utm_...`. The app link is the same https URL: it is a universal / app link, so the Kiorex
+ * Tracked URLs on the public host: `https://kiorex.com/{locale}/{cc}{targetPath}?utm_...`. The app link is the same https URL: it is a universal / app link, so the Kiorly
  * app opens on it when installed and the deferred deep link carries the campaign (the touch endpoint reads the same utm parameters).
  */
 export function trackedLinks(i: { market: string; key: string; channels: readonly string[]; config: UtmConfig; host: string; locale?: 'ar' | 'en' }): TrackedLinks {

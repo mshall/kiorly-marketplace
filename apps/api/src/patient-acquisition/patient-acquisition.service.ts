@@ -16,7 +16,7 @@ export const signActivationRevoke = (secret: string, jti: string) =>
   createHmac('sha256', secret).update(`acq-revoke:v1:${jti}`).digest('hex');
 
 /**
- * ADR-110 Kiorex activation landing / claim redeem (Final Closure).
+ * ADR-110 Kiorly activation landing / claim redeem (Final Closure).
  *
  * Cryptographic claims are PHI-free (provider display name + opaque jti + optional opaque patientRef).
  * Flag OFF → FlagGuard returns FEATURE_DISABLED before this service runs.

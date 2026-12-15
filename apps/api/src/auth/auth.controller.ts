@@ -14,7 +14,7 @@ class LogoutBody {
 }
 
 const BCL_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
-/** Kiorex event discriminators Passport adds to the `events` claim next to the standard one (the standard event alone means a session revoke). */
+/** Kiorly event discriminators Passport adds to the `events` claim next to the standard one (the standard event alone means a session revoke). */
 const KX_SUBJECT_DELETED = 'https://schemas.kiorex.com/event/subject.deleted';
 
 @ApiTags('auth')

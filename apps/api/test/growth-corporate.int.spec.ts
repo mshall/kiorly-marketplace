@@ -11,7 +11,7 @@ const DAY = 86_400_000;
 let seq = 0;
 
 /**
- * GRW-P4-C corporate partnerships and enterprise acquisition (Kiorex side), over the real HTTP stack and Postgres: account lifecycle with the two-person rule, codes, the three eligibility paths,
+ * GRW-P4-C corporate partnerships and enterprise acquisition (Kiorly side), over the real HTTP stack and Postgres: account lifecycle with the two-person rule, codes, the three eligibility paths,
  * the HR list, the SEPARATE benefit ledger (ceiling, member cap, races, idempotency, append-only), the aggregate-only report (k >= 10), the lead pipeline, erasure and the flag OFF contract.
  * Mock providers only; the programme never touches patient credit or provider credit (asserted by row counts).
  */

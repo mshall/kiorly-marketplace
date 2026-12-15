@@ -1,5 +1,5 @@
 /**
- * Minor-unit helpers shared by the PSP clients. Amounts inside Kiorex are ALWAYS integer minor units of the market currency; vendors that speak major units
+ * Minor-unit helpers shared by the PSP clients. Amounts inside Kiorly are ALWAYS integer minor units of the market currency; vendors that speak major units
  * (Fawry: "150.00") get an exact decimal string built from the integer (never a float division that can drift), and parsing refuses anything that is not an exact amount.
  */
 export const CURRENCY_DECIMALS: Readonly<Record<string, number>> = { EGP: 2, SAR: 2, AED: 2, USD: 2, EUR: 2, KWD: 3, BHD: 3, OMR: 3, JOD: 3 };

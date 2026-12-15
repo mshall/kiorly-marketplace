@@ -1,6 +1,6 @@
 // Hermetic stack for the widget Playwright suite (GRW-P1-G). Runs from apps/api (see playwright.config.ts):
-//   :4393  the REAL Kiorex API (AppModule: embed host, SDK, session, config, booking, Postgres limiter) on its OWN throw-away database, fake Kiorly in-process
-//   :4394  a stand-in for Kiorex Passport (discovery, /auth with a phone + one-time-code form, PKCE /token) minting API-valid tokens
+//   :4393  the REAL Kiorly API (AppModule: embed host, SDK, session, config, booking, Postgres limiter) on its OWN throw-away database, fake Kiorly in-process
+//   :4394  a stand-in for Kiorly Passport (discovery, /auth with a phone + one-time-code form, PKCE /token) minting API-valid tokens
 //   :4392  "provider sites": host.html (SDK), iframe.html (plain iframe), attacker.html; reachable as http://localhost:4392 (allow-listed) and http://127.0.0.1:4392 (NOT allow-listed)
 // Never uses 3000/5173/5175/3020/5190/5191 or any port of the shared dev stack.
 import { execSync } from 'node:child_process';
@@ -50,7 +50,7 @@ async function main() {
       const q = u.searchParams;
       if (q.get('client_id') !== 'kiorex-widget' || q.get('redirect_uri') !== `http://localhost:${API}/v1/embed/auth/callback` || q.get('code_challenge_method') !== 'S256' || !q.get('code_challenge') || !q.get('state')) { res.writeHead(400).end('bad authorize request'); return; }
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-      res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html><head><meta charset=utf-8><title>Passport (test double)</title></head><body><h1>Kiorex Passport</h1><form method=post action="/auth/confirm"><input type=hidden name=state value="${esc(q.get('state')!)}"><input type=hidden name=challenge value="${esc(q.get('code_challenge')!)}"><input type=hidden name=redirect value="${esc(q.get('redirect_uri')!)}"><label>Phone <input name=phone value="+201000000077"></label> <label>One-time code <input name=otp value="123456"></label> <button id=verify type=submit>Verify and continue</button></form></body></html>`);
+      res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html><head><meta charset=utf-8><title>Passport (test double)</title></head><body><h1>Kiorly Passport</h1><form method=post action="/auth/confirm"><input type=hidden name=state value="${esc(q.get('state')!)}"><input type=hidden name=challenge value="${esc(q.get('code_challenge')!)}"><input type=hidden name=redirect value="${esc(q.get('redirect_uri')!)}"><label>Phone <input name=phone value="+201000000077"></label> <label>One-time code <input name=otp value="123456"></label> <button id=verify type=submit>Verify and continue</button></form></body></html>`);
       return;
     }
     if (u.pathname === '/auth/confirm' && req.method === 'POST') {

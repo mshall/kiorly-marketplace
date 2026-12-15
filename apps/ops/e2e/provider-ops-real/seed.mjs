@@ -1,6 +1,6 @@
 // OB-15 / OB-21 real-stack seed (synthetic only). Everything goes through the API as a super admin, except two test fixtures written to the private
 // database: the partner contact rows (an e-mail on a synthetic domain the mock messaging hub logs) and the risk inputs (there is no HTTP route for them:
-// only Kiorex-held records set them). The ids land in test-results/provider-ops-real/seed.json for the spec.
+// only Kiorly-held records set them). The ids land in test-results/provider-ops-real/seed.json for the spec.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { SignJWT, importJWK } from "jose";
@@ -37,7 +37,7 @@ const DOCS = ["national_id", "commercial_registration", "tax_registration_card",
 
 // missing documents (with a provider contact) and an outage signal on it
 const docs = await app("org_pops_docs"); await submit(docs);
-// identity mismatch and high risk (risk inputs are a Kiorex-held record: written as a fixture)
+// identity mismatch and high risk (risk inputs are a Kiorly-held record: written as a fixture)
 const risk = await app("org_pops_risk"); await submit(risk); for (const d of DOCS) await evidence(risk, d);
 await db.query(`UPDATE "ProviderApplication" SET record = jsonb_set(record, '{riskSignals}', '["NAME_MISMATCH"]'::jsonb) WHERE id = $1`, [risk]);
 // a failed verification

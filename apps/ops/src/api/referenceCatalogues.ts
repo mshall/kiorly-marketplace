@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi, rawText } from "./client";
 
-/** Kiorly admin and Kiorex console, Reference catalogues (ADR-063). The platform holds the master lists; nothing is kept here beyond the query cache. */
+/** Kiorly admin and Kiorly console, Reference catalogues (ADR-063). The platform holds the master lists; nothing is kept here beyond the query cache. */
 export const CATALOGUE_KINDS = ["DRUG_EG", "LAB_LOINC", "RAD_LOINC_PLAYBOOK", "DENTAL_PROCEDURE_CURATED"] as const; // imaging and dental since contracts 1.70.0
 export type CatalogueKind = (typeof CATALOGUE_KINDS)[number];
 export type ImportStatus = "DRAFT" | "VALIDATED" | "PENDING_APPROVAL" | "APPLIED" | "REJECTED" | "CANCELLED" | "SUPERSEDED";

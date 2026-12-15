@@ -20,7 +20,7 @@ export const linkProductOf = (v: unknown): LinkProduct => (typeof v === 'string'
 const PARTNER_KIND: Record<string, 'PHARMACY' | 'LAB'> = { PHARMACY: 'PHARMACY', LAB: 'LAB' };
 
 /**
- * Link registry (GRW-P1-C; ARCH 4.2 "a code nobody registered is ignored"; contracts 1.11.0). The Clinic owns link codes; Kiorex stores only
+ * Link registry (GRW-P1-C; ARCH 4.2 "a code nobody registered is ignored"; contracts 1.11.0). The Clinic owns link codes; Kiorly stores only
  * `GrowthAcquisitionSource(sourceKind PROVIDER_LINK, sourceRef = code, ownerOrgRef = org, linkStatus)`. Four ways the state arrives:
  *  1. `ReferralLinkCreated` (Clinic outbox, with the organisation reference): the code is known BEFORE its first token;
  *  2. `ReferralLinkRevoked`: the code stops deciding PROVIDER_LED for new bookings;

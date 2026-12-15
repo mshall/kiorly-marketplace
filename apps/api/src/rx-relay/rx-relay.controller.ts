@@ -22,7 +22,7 @@ class BindBody {
 
 class RetentionBody { @IsOptional() @IsBoolean() dryRun?: boolean }
 
-/** eRx relay monitor for Kiorex ops (admin-visible failure state): stats, list, replay, dismiss and an explicit "send this prescription to that pharmacy". Ids and closed codes only; never a payload. */
+/** eRx relay monitor for Kiorly ops (admin-visible failure state): stats, list, replay, dismiss and an explicit "send this prescription to that pharmacy". Ids and closed codes only; never a payload. */
 @ApiTags('ops')
 @ApiExcludeController()
 @OpsOnly()

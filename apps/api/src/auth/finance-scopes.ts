@@ -2,7 +2,7 @@
  * Financial permission scopes (Control Center workstream D, 13 Dec 2026). Separates WHICH money a back-office token may touch, on top of `@Roles` (which department)
  * and the Control Center workspace tag (which product console). A scope is necessary, never sufficient: `FinanceScopeGuard` only ever refuses, it never grants a route.
  *
- *   MARKETPLACE_FINANCE          Kiorex marketplace money: marketplace commission rules and accruals, growth / rewards finance, corporate statements, surgical revenue assurance
+ *   MARKETPLACE_FINANCE          Kiorly marketplace money: marketplace commission rules and accruals, growth / rewards finance, corporate statements, surgical revenue assurance
  *   BUSINESS_FINANCE             Kiorly for Business money: partner fee statements (pharmacy / lab take)
  *   GLOBAL_FINANCIAL_GOVERNANCE  The one shared Pay ledger and its rails (PSP settings, settlement, reconciliation, payouts, disputes, matching, links, control plane)
  *                                and platform-wide commission governance (COM-1 collection ledger, COM-2 rates, COM-3 counsel sign-off / disclosure policy)

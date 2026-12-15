@@ -261,7 +261,7 @@ export class ExecutiveDashboardService {
         metrics.push(metricOk('marketplace.gmvMinor', 'marketplace', gbv._sum.feeMinor ?? 0, {
           unit: 'minor', currency: 'EGP', isRevenue: false,
           note: 'Gross booking value = sum(feeMinor) for CONFIRMED|CHECKED_IN|COMPLETED created in period',
-          limitation: 'Not Kiorex revenue; excludes null feeMinor; deposits and Pay captures are separate',
+          limitation: 'Not Kiorly revenue; excludes null feeMinor; deposits and Pay captures are separate',
         }));
       } catch {
         metrics.push(metricUnavailable('marketplace.gmvMinor', 'marketplace', 'GBV source unavailable', {

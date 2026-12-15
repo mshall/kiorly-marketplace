@@ -31,7 +31,7 @@ function Line({ r, lang }: { r: RewardLine; lang: string }) {
   );
 }
 
-/** `/referral/rewards`: voucher and credit lines with expiry and history. A reward is only usable on a Kiorex booking; it is never money you can withdraw or send. */
+/** `/referral/rewards`: voucher and credit lines with expiry and history. A reward is only usable on a Kiorly booking; it is never money you can withdraw or send. */
 export default function MyRewards() {
   const { t, i18n } = useTranslation(); const lang = i18n.language; const q = useReferralRewards();
   const off = q.error instanceof ApiError && q.error.isFeatureDisabled;

@@ -1,5 +1,5 @@
 // Private stack for the "My care" browser journeys (wave 2, wc-patient): a THROWAWAY database on a private Postgres, the fake Passport (fake-passport.mjs),
-// the Kiorex API from this checkout with the mock vertical products (VERTICALS_MODE=mock) and the web dev server. Launch-locked Kiorex gates are recorded as
+// the Kiorly API from this checkout with the mock vertical products (VERTICALS_MODE=mock) and the web dev server. Launch-locked Kiorly gates are recorded as
 // clearly labelled E2E-FIXTURE rows in that database only (like apps/api/test/harness.ts). Never the shared dev database or ports 3000, 5173, 5175, 5433.
 //   CARE_PG=postgresql://postgres:postgres@127.0.0.1:55731 node e2e/care/stack.mjs up | down
 import { execFileSync, spawn } from "node:child_process";

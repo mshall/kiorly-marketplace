@@ -1,6 +1,6 @@
 /**
  * E-mail domain authentication checks (SPF, DKIM, DMARC) against DNS, with an injected resolver so tests and the ops console never need a network.
- * These are the records Gmail / Yahoo / Microsoft require from a bulk sender and that decide whether Kiorex mail lands in the inbox. Nothing here sends mail.
+ * These are the records Gmail / Yahoo / Microsoft require from a bulk sender and that decide whether Kiorly mail lands in the inbox. Nothing here sends mail.
  *   SPF   TXT on the sending domain (and the custom MAIL FROM domain): includes amazonses.com (or the vendor's include) and ends in -all or ~all.
  *   DKIM  3 CNAMEs `<token>._domainkey.<domain>` -> `<token>.dkim.amazonses.com` (SES Easy DKIM); the tokens come from `GET /v2/email/identities/<domain>`.
  *   DMARC TXT on `_dmarc.<domain>`: `v=DMARC1; p=none|quarantine|reject; rua=mailto:...`. Start at p=none with a rua mailbox, move to quarantine then reject after 2 to 4 weeks of clean reports.

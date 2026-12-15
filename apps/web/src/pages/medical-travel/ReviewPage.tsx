@@ -7,7 +7,7 @@ import { MT, useGet, type Named } from "@/api/medicalTravel";
 import { ApiError } from "@/api/errors";
 import { ActionButton, ActionForm, Rows, Section, money, nameOf, useArabic, useStatus, when } from "./shared";
 
-/** Two counterparties of an agency: Kiorex operations (qualification and publication) and the surgeon (their own agreements). The API decides who sees what. */
+/** Two counterparties of an agency: Kiorly operations (qualification and publication) and the surgeon (their own agreements). The API decides who sees what. */
 const forbidden = (e: unknown) => e instanceof ApiError && e.status === 403;
 
 function EntitlementForm() {
