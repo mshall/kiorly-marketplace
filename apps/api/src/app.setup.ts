@@ -1,7 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { StrictOpsValidationPipe, strictDtoMiddleware } from './common/strict-dto';
 import { RejectNulBytesPipe } from './common/reject-nul-bytes.pipe';
-import { leadsPublicCors } from './leads/leads-public';
+import { leadsPublicCors, SANDBOX_CORS_METHODS } from './leads/leads-public';
 import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
@@ -39,7 +39,7 @@ export function setupApp(app: INestApplication) {
   use?.call(app, `/${API_PREFIX}/public/plans`, plansPublicCors());
   use?.call(app, `/${API_PREFIX}/flags/effective`, siteFlagsCors());
   use?.call(app, `/${API_PREFIX}/public/leads`, leadsPublicCors());
-  use?.call(app, `/${API_PREFIX}/public/sandbox`, leadsPublicCors()); // same site origin as join requests
+  use?.call(app, `/${API_PREFIX}/public/sandbox`, leadsPublicCors(process.env, SANDBOX_CORS_METHODS)); // PUT and DELETE too: the /try/ client updates and discards its sandbox // same site origin as join requests
   use?.call(app, `/${API_PREFIX}/public/sandbox`, expressJson({ limit: 4096 }));
   use?.call(app, `/${API_PREFIX}/public/leads`,
     expressJson({ limit: LEADS_PUBLIC_BODY_LIMIT_BYTES, verify: (req: any, _res: unknown, buf: Buffer) => { req.rawBody = buf; } }),

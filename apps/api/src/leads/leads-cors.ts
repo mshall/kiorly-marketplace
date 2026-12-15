@@ -11,13 +11,14 @@ export const leadsPublicOrigins = (env: Env = process.env): string[] => [...new 
 interface Req { method?: string; headers: Record<string, string | string[] | undefined> }
 interface Res { setHeader(k: string, v: string): void; status(n: number): Res; end(): void }
 
-export function leadsPublicCors(env: Env = process.env) {
+export const SANDBOX_CORS_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
+export function leadsPublicCors(env: Env = process.env, methods = 'GET, POST, OPTIONS') {
   return (req: Req, res: Res, next: () => void): void => {
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin.replace(/\/+$/, '') : undefined;
     if (origin && leadsPublicOrigins(env).includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', methods);
       res.setHeader('Access-Control-Allow-Headers', 'content-type, idempotency-key');
       res.setHeader('Access-Control-Expose-Headers', 'retry-after');
       res.setHeader('Access-Control-Max-Age', '600');
