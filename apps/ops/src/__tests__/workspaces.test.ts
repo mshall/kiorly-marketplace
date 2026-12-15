@@ -33,6 +33,10 @@ describe("Control Center workspaces (ops)", () => {
     expect(workspaceForOpsPath("/control-center/content/business")).toBe("business");
     expect(workspaceForOpsPath("/control-center/commercial")).toBe("global");
     expect(workspaceForOpsPath("/control-center/commercial-management")).toBe("business");
+    // R11-02 — mirror API OPS_PATH_WORKSPACE business prefixes
+    expect(workspaceForOpsPath("/control-center/activity-policies")).toBe("business");
+    expect(workspaceForOpsPath("/control-center/provider-followups")).toBe("business");
+    expect(workspaceForOpsPath("/control-center/provider-acquisition")).toBe("business");
   });
 
   it("scopesOf", () => {
