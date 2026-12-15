@@ -11,22 +11,22 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 <!-- role-matrix:start -->
 | Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |
 |---|---|---|---|---|---|---|---|
-| `platform_owner` | kiorly | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `super_admin` | kiorly | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `marketplace_super_admin` | kiorly | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `platform_owner` | kiorex | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `super_admin` | kiorex | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `marketplace_super_admin` | kiorex | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
 | `business_super_admin` | kiorly | business | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `ops_admin` | kiorly | marketplace | operations | no | no | operations | 0 |
-| `finance` | kiorly | global | finance | no | yes | finance | 0 |
-| `support` | kiorly | marketplace | support | no | no | support | 0 |
-| `growth_admin` | kiorly | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorly | marketplace | marketing | yes | no | marketing | 95 |
-| `pricing_publisher` | kiorly | business | marketing | yes | no | marketing | 44 |
-| `sales` | kiorly | marketplace | sales | yes | no | sales | 37 |
-| `legal` | kiorly | global | legal | yes | yes | legal | 88 |
-| `hr` | kiorly | global | hr | yes | yes | hr, access-review | 52 |
-| `identity_provider_steward` | kiorly | global | operations | yes | no |  | 104 |
-| `identity_org_steward` | kiorly | global | operations | yes | no |  | 80 |
-| `identity_workforce_steward` | kiorly | global | operations | yes | no |  | 80 |
+| `ops_admin` | kiorex | marketplace | operations | no | no | operations | 0 |
+| `finance` | kiorex | global | finance | no | yes | finance | 0 |
+| `support` | kiorex | marketplace | support | no | no | support | 0 |
+| `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 95 |
+| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 44 |
+| `sales` | kiorex | marketplace | sales | yes | no | sales | 37 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 88 |
+| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 52 |
+| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 104 |
+| `identity_org_steward` | kiorex | global | operations | yes | no |  | 80 |
+| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 80 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 80 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 55 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 75 |
