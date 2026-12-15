@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles } from '../common/auth';
+import { DEFAULT_MARKET } from '../market/market-core-public';
 import {
   FOLLOWUP_APPROVE_ROLES,
   FOLLOWUP_READ_ROLES,
@@ -96,7 +97,7 @@ export class ProviderFollowupController {
     return this.svc.evaluateTarget(u, {
       targetRef: String(body.targetRef ?? ''),
       targetKind: body.targetKind === 'PROSPECT' ? 'PROSPECT' : 'ORG',
-      market: typeof body.market === 'string' ? body.market : 'EG',
+      market: typeof body.market === 'string' ? body.market : DEFAULT_MARKET,
       facts: (typeof body.facts === 'object' && body.facts ? body.facts : {}) as Parameters<
         ProviderFollowupService['evaluateTarget']
       >[1]['facts'],

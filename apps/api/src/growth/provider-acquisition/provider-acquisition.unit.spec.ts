@@ -32,11 +32,13 @@ describe('R10-17 provider acquisition CRM pure rules', () => {
     expect(canTransition('CONVERTED', 'PROSPECT')).toBe(false);
   });
 
-  it('plans create with IMPORT → LEAD_IMPORTED', () => {
-    const p = planCreate({ displayName: 'Cairo Care Clinic', source: 'IMPORT' });
+  it('plans create with IMPORT → LEAD_IMPORTED (market from caller / market pack, not a literal)', () => {
+    expect(planCreate({ displayName: 'Cairo Care Clinic', source: 'IMPORT' }).ok).toBe(false);
+    const p = planCreate({ displayName: 'Cairo Care Clinic', source: 'IMPORT', market: 'ZY' });
     expect(p.ok).toBe(true);
     if (!p.ok) return;
     expect(p.row.stage).toBe('LEAD_IMPORTED');
+    expect(p.row.market).toBe('ZY');
     expect(p.row.registrationState).toBe('UNREGISTERED');
   });
 

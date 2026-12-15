@@ -7,6 +7,7 @@ import { ApiError, badRequest, conflict, forbidden, notFound } from '../../commo
 import { newId } from '../../common/ids';
 import { PrismaService } from '../../prisma/prisma.service';
 import { looksPersonal } from '../corporate/corporate-privacy';
+import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import {
   PAC_IMPORT_ROLES,
   PAC_READ_ROLES,
@@ -181,7 +182,7 @@ export class ProviderAcquisitionService {
     this.caps(u, PAC_WRITE_ROLES, 'write');
     const planned = planCreate({
       displayName: String(body.displayName ?? ''),
-      market: typeof body.market === 'string' ? body.market : undefined,
+      market: typeof body.market === 'string' && body.market.trim() ? body.market : GROWTH_DEFAULT_MARKET,
       vertical: typeof body.vertical === 'string' ? body.vertical : undefined,
       source: typeof body.source === 'string' ? body.source : undefined,
       sourceDetail: typeof body.sourceDetail === 'string' ? body.sourceDetail : undefined,

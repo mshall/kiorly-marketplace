@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
+import { DEFAULT_MARKET } from '../market/market-core-public';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -317,7 +318,7 @@ export class ProviderFollowupService {
     const targetRef = input.targetRef?.trim();
     if (!targetRef || targetRef.length > 80) throw badRequest('TARGET_INVALID', 'targetRef is required');
     const targetKind = input.targetKind ?? 'ORG';
-    const market = (input.market ?? 'EG').toUpperCase();
+    const market = (input.market ?? DEFAULT_MARKET).toUpperCase();
     const rules = await this.prisma.growthProviderFollowUpRule.findMany({
       where: { enabled: true, paused: false },
     });
@@ -408,7 +409,7 @@ export class ProviderFollowupService {
       data: { status: 'APPROVED', approvedBy: u.sub, approvedAt: now },
     });
     await this.audit(u, 'provider_followup.run_approved', runId, { triggerKind: run.triggerKind });
-    const market = String((run.metadata as { market?: string } | null)?.market ?? 'EG');
+    const market = String((run.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET);
     return this.executeRunInternal(u, runId, rule, market, now);
   }
 

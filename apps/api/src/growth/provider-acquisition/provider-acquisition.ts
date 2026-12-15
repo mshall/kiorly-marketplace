@@ -163,6 +163,11 @@ export function planCreate(input: PacCreateInput): {
   if (displayName.length < 2 || displayName.length > 160) {
     return { ok: false, code: 'DISPLAY_NAME_INVALID', message: 'displayName must be 2..160 characters' };
   }
+  /** Market must come from the request or market-registry DEFAULT_MARKET — never a hard-coded country literal here. */
+  const market = (input.market ?? '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(market)) {
+    return { ok: false, code: 'MARKET_INVALID', message: 'market must be a two-letter market code from the request or market pack' };
+  }
   const vertical = (input.vertical ?? 'CLINIC').toUpperCase();
   if (!(PAC_VERTICALS as readonly string[]).includes(vertical)) {
     return { ok: false, code: 'VERTICAL_INVALID', message: `vertical must be one of ${PAC_VERTICALS.join(', ')}` };
@@ -183,7 +188,7 @@ export function planCreate(input: PacCreateInput): {
     ok: true,
     row: {
       displayName,
-      market: (input.market ?? 'EG').trim().toUpperCase() || 'EG',
+      market,
       vertical: vertical as PacVertical,
       source: source as PacSource,
       sourceDetail: input.sourceDetail?.trim().slice(0, 200) || null,

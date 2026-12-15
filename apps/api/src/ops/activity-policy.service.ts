@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
+import { DEFAULT_MARKET } from '../market/market-core-public';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -115,7 +116,7 @@ export class ActivityPolicyService {
   async createDraft(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
     this.caps(u, ACTIVITY_POLICY_WRITE_ROLES, 'write');
-    const market = String(body.market ?? 'EG').trim().toUpperCase() || 'EG';
+    const market = String(body.market ?? DEFAULT_MARKET).trim().toUpperCase() || DEFAULT_MARKET;
     const vertical = String(body.vertical ?? 'ALL').trim().toUpperCase() || 'ALL';
     const proposed = proposedDefaultPolicyPayload(vertical);
     const thr = validateThresholds((body.thresholds as Partial<ActivityPolicyThresholds>) ?? proposed.thresholds);
@@ -221,7 +222,7 @@ export class ActivityPolicyService {
   ) {
     this.assertEnabled();
     this.caps(u, ACTIVITY_POLICY_READ_ROLES, 'read');
-    const market = String(body.market ?? 'EG').toUpperCase();
+    const market = String(body.market ?? DEFAULT_MARKET).toUpperCase();
     const vertical = String(body.vertical ?? 'ALL').toUpperCase();
     const active = await this.activeFor(market, vertical);
     const defaults = proposedDefaultPolicyPayload(vertical);
