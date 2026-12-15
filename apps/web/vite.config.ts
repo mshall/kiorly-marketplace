@@ -5,9 +5,9 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { shareOrigin } from "./scripts/share-origin.mjs";
 
-/** Link previews (WhatsApp, Telegram, X) need ABSOLUTE og:image and og:url: __KX_SITE_URL__ in index.html becomes VITE_SITE_URL (generated from the URL registry per environment), else the production host. */
-const shareOrigin = (): string => (process.env.VITE_SITE_URL?.trim() || "https://kiorex.com").replace(/\/+$/, "");
+/** Link previews need ABSOLUTE og:image and og:url — see scripts/share-origin.mjs (VITE_SITE_URL / KX_ENV → Kiorly hosts). */
 const shareTags = { name: "kx-share-origin", transformIndexHtml: (html: string) => html.replaceAll("__KX_SITE_URL__", shareOrigin()) };
 
 /** Build id of this bundle: CI commit sha, else VITE_BUILD_ID, else the git short sha, else a dev stamp (dev stamps never show the "new version" banner). */

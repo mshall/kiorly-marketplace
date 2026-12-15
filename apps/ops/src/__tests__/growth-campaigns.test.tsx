@@ -61,7 +61,7 @@ describe("Campaign Management list (GRW-P2-A)", () => {
 describe("UTM builder rules", () => {
   it("previews the same links as the server builder and flags invalid tokens", () => {
     const p = previewLinks({ market: "EG", key: "k1", channels: ["EMAIL"], form: { source: "", medium: "", content: "banner", term: "", targetPath: "/doctors" } });
-    expect(p.url).toBe("https://kiorex.com/ar/eg/doctors?utm_source=kiorex&utm_medium=email&utm_campaign=eg-k1&utm_content=banner");
+    expect(p.url).toBe("https://kiorly.com/ar/eg/doctors?utm_source=kiorex&utm_medium=email&utm_campaign=eg-k1&utm_content=banner");
     expect(utmErrors({ source: "UPPER", medium: "ok", content: "", term: "", targetPath: "https://evil.example" })).toMatchObject({ source: true, medium: false, targetPath: true });
   });
 });
