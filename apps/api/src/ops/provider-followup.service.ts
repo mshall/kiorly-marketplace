@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
+import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   DEFAULT_FOLLOWUP_RULE_SEEDS,
@@ -152,12 +153,7 @@ export class ProviderFollowupService {
       if (existing) continue;
       const id = newId('kx_gpf');
       await this.prisma.growthProviderFollowUpRule.create({
-        data: {
-          id,
-          ...planned.rule,
-          createdBy: u.sub,
-          updatedBy: u.sub,
-        },
+        data: this.ruleCreateData(id, planned.rule, u.sub),
       });
       created.push(planned.rule.key);
     }
@@ -190,7 +186,7 @@ export class ProviderFollowupService {
       const row = await this.prisma.growthProviderFollowUpRule.update({
         where: { id: existing.id },
         data: {
-          ...planned.rule,
+          ...this.ruleWriteFields(planned.rule),
           updatedBy: u.sub,
           revision: { increment: 1 },
         },
@@ -200,10 +196,55 @@ export class ProviderFollowupService {
     }
     const id = newId('kx_gpf');
     const row = await this.prisma.growthProviderFollowUpRule.create({
-      data: { id, ...planned.rule, createdBy: u.sub, updatedBy: u.sub },
+      data: this.ruleCreateData(id, planned.rule, u.sub),
     });
     await this.audit(u, 'provider_followup.rule_created', id, { key: row.key });
     return this.ruleView(row);
+  }
+
+  private ruleWriteFields(rule: {
+    key: string;
+    triggerKind: string;
+    title: string;
+    enabled: boolean;
+    paused: boolean;
+    scope: Record<string, unknown>;
+    conditions: Record<string, unknown>;
+    cooldownHours: number;
+    dedupeKeyTemplate: string;
+    requiresApproval: boolean;
+    actionKind: string;
+    allowFinancialMutation: boolean;
+    allowExternalMessaging: boolean;
+  }) {
+    return {
+      key: rule.key,
+      triggerKind: rule.triggerKind,
+      title: rule.title,
+      enabled: rule.enabled,
+      paused: rule.paused,
+      scope: rule.scope as unknown as Prisma.InputJsonValue,
+      conditions: rule.conditions as unknown as Prisma.InputJsonValue,
+      cooldownHours: rule.cooldownHours,
+      dedupeKeyTemplate: rule.dedupeKeyTemplate,
+      requiresApproval: rule.requiresApproval,
+      actionKind: rule.actionKind,
+      allowFinancialMutation: false,
+      allowExternalMessaging: false,
+    };
+  }
+
+  private ruleCreateData(
+    id: string,
+    rule: Parameters<ProviderFollowupService['ruleWriteFields']>[0],
+    actor: string,
+  ) {
+    return {
+      id,
+      ...this.ruleWriteFields(rule),
+      createdBy: actor,
+      updatedBy: actor,
+    };
   }
 
   async setEnabled(u: AuthUser, id: string, enabled: boolean) {
@@ -320,7 +361,7 @@ export class ProviderFollowupService {
           targetKind,
           idempotencyKey,
           status,
-          metadata: { market, matchReason: match.reason, actionKind: rule.actionKind },
+          metadata: { market, matchReason: match.reason, actionKind: rule.actionKind } as unknown as Prisma.InputJsonValue,
           approvedBy: status === 'APPROVED' ? u.sub : null,
           approvedAt: status === 'APPROVED' ? now : null,
         },
@@ -450,7 +491,7 @@ export class ProviderFollowupService {
           executedAction: rule.actionKind,
           liveExternalMessaging: false,
           financialMutation: false,
-        },
+        } as unknown as Prisma.InputJsonValue,
       },
     });
     await this.audit(u, 'provider_followup.run_executed', runId, {

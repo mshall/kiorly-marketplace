@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
+import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   ACTIVITY_POLICY_READ_ROLES,
@@ -140,9 +141,9 @@ export class ActivityPolicyService {
         vertical,
         version,
         status: 'DRAFT',
-        thresholds: thr,
-        meaningfulActivityKinds: kinds,
-        productMilestones: milestones,
+        thresholds: thr as unknown as Prisma.InputJsonValue,
+        meaningfulActivityKinds: kinds as unknown as Prisma.InputJsonValue,
+        productMilestones: milestones as unknown as Prisma.InputJsonValue,
         marker: body.marker === AUTHORIZED_MARKER ? AUTHORIZED_MARKER : PROPOSED_DEFAULT_MARKER,
         createdBy: u.sub,
       },
