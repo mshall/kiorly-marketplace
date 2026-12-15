@@ -44,7 +44,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/executive", "global"], ["/queues", "global"], ["/control-center/migration", "global"],
   ["/control-center/approvals", "global"], ["/control-center/search", "global"], ["/control-center/permissions", "global"],
   ["/control-center/support", "global"], ["/control-center/patient-accounts", "marketplace"], ["/control-center/customer-success", "business"], ["/control-center/renewals", "business"], ["/control-center/customer-success/adoption", "business"], ["/control-center/providers", "business"],
-  // R10-17/19/20 + R11-02 — keep in sync with API OPS_PATH_WORKSPACE (same SPA mirror as #288)
+  // R10-17/19/20 + R11-05 — keep in sync with API OPS_PATH_WORKSPACE (API-first; SPA pages may follow)
   ["/control-center/provider-acquisition", "business"], ["/control-center/activity-policies", "business"], ["/control-center/provider-followups", "business"],
   ["/control-center/jit", "global"], ["/control-center/content/marketplace", "marketplace"], ["/control-center/content/business", "business"], ["/control-center/content", "global"], ["/control-center/health", "global"],
   ["/control-center/compliance", "global"], ["/control-center/commercial", "global"],

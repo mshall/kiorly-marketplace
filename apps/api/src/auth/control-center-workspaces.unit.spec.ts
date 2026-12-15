@@ -80,6 +80,11 @@ describe('Control Center product scopes', () => {
     expect(workspaceForApiRoute('admin/internal/control-center/activity-policies')).toBe('business');
     expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/rules')).toBe('business');
     expect(workspaceForApiRoute('admin/internal/control-center/provider-acquisition/prospects')).toBe('business');
+    // R10-20 / R11-05 follow-ups (and CRM / activity policies) stay Business — not global catch-all
+    expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/evaluate')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/simulate')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/provider-acquisition')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/activity-policies')).toBe('business');
     // flags/gates intentionally untagged at workspace map — classified SHARED via admin-route-classification
     expect(workspaceForApiRoute('admin/flags')).toBeUndefined();
     expect(workspaceForApiRoute('admin/gates')).toBeUndefined();

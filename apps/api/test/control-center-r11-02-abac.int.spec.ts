@@ -225,10 +225,19 @@ describe('R11-02 Universal ABAC (negative HTTP)', () => {
     expect(denySa.status).toBe(403);
     expect(denySa.body.code).toMatch(/FORBIDDEN_/);
 
-    const okEg = await c.http().post(`${FU}/evaluate`).set(egOps).send({
-      targetRef: 'org_eg_x',
+    // R11-05: execution resolves a real in-scope target server-side (client facts are ignored).
+    const owner = await auth('r11_fu_owner', ['platform_owner']);
+    const egProspect = await c.http().post(PAC).set(owner).send({
+      displayName: 'EG Follow-up Prospect',
       market: 'EG',
-      facts: { registrationComplete: false },
+      vertical: 'CLINIC',
+      source: 'OUTBOUND',
+    });
+    expect([200, 201]).toContain(egProspect.status);
+    const okEg = await c.http().post(`${FU}/evaluate`).set(egOps).send({
+      targetRef: egProspect.body.id,
+      targetKind: 'PROSPECT',
+      market: 'EG',
     });
     expect([200, 201]).toContain(okEg.status);
 

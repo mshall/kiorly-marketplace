@@ -47,6 +47,19 @@ Flag: `CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED` (default OFF)
 Routes: `admin/internal/control-center/provider-followups/*`  
 Models: `GrowthProviderFollowUpRule`, `GrowthProviderFollowUpRun`
 
+## R11-05 — Authoritative automation facts
+
+Evidence: **BUILT / FIXTURE_TESTED**. Client `body.facts` are **not** operational truth for execution.
+
+| Mode | Behaviour |
+|---|---|
+| `POST …/simulate` or `evaluate` with `mode=simulation` | May accept synthetic `facts`; response `mode: 'simulation'`; **never** creates runs / CS tasks / durable side effects |
+| `POST …/evaluate` (default `mode=execution`) | Resolves target server-side; loads facts from CS / Billing subscription projection / ActivitySignalPort / Growth prospect / adoption + support counters; **ignores** client `facts` |
+| Approve / execute | Re-checks policy revision, target authz, and revalidates authoritative facts before task creation |
+
+Provenance on responses + run metadata + audit: `mode`, `basis` (`CLIENT_SYNTHETIC` \| `AUTHORITATIVE_SOR`), `sources[]`, `clientFactsIgnored`.  
+Resource authz: ORG via CS `packageScopedFacts` (assignment-preserving); PROSPECT via CRM row + market allow-list (omitted market never broadens).
+
 ## Residuals
 
 | Residual | Evidence |
@@ -57,9 +70,12 @@ Models: `GrowthProviderFollowUpRule`, `GrowthProviderFollowUpRun`
 | Ops SPA pages for CRM / policy / follow-up | API-first this slice |
 | OpenAPI `schema.d.ts` regen | Follow-up if export not run in CI for this PR |
 | Hosted signed-in qualification | **UNVERIFIED** |
+| R11-09 durable delayed scheduler | Not built — approve/execute already revalidate facts at action time; delayed fire must reuse the same authoritative loader |
 
 ## Tests
 
 - `provider-acquisition.unit.spec.ts`
 - `activity-policy.unit.spec.ts`
 - `provider-followup.unit.spec.ts`
+- `provider-followup-facts.unit.spec.ts` (R11-05)
+- `control-center-r11-05-followup-facts.int.spec.ts` (R11-05 negative HTTP)
