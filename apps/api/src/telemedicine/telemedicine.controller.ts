@@ -13,17 +13,17 @@ export class JoinResultDto {
   @ApiProperty({ type: VideoTokenDto }) video!: VideoTokenDto;
 }
 
-/** Telemedicine (launch-locked `kiorex.telemedicine`): matching + session creation gated; joining/ending an existing visit is not. */
+/** Telemedicine (launch-locked `kiorly.telemedicine`): matching + session creation gated; joining/ending an existing visit is not. */
 @ApiTags('telemedicine')
 @Controller()
 export class TelemedicineController {
   constructor(private readonly svc: TelemedicineService) {}
 
-  @Get('telemedicine/providers') @RequiresFlag('kiorex.telemedicine') @ApiOperation({ summary: 'Matching: video-capable doctors for a specialty/keyword (emergency language returns 123 guidance, no results)' })
+  @Get('telemedicine/providers') @RequiresFlag('kiorly.telemedicine') @ApiOperation({ summary: 'Matching: video-capable doctors for a specialty/keyword (emergency language returns 123 guidance, no results)' })
   @ApiOkResponse({ type: TeleProvidersResultDto })
   providers(@Query('specialty') specialty?: string, @Query('q') q?: string) { return this.svc.match({ specialty, q }); }
 
-  @Post('telemedicine/sessions') @HttpCode(201) @RequiresFlag('kiorex.telemedicine') @ApiOperation({ summary: 'DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p)' })
+  @Post('telemedicine/sessions') @HttpCode(201) @RequiresFlag('kiorly.telemedicine') @ApiOperation({ summary: 'DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p)' })
   @ApiCreatedResponse({ type: TeleSessionDto })
   create(@CurrentUser() u: AuthUser, @Body() b: CreateSessionBody) { return this.svc.create(u.sub, b.bookingId); }
 

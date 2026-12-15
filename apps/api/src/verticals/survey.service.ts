@@ -16,7 +16,7 @@ type Claims = SurveyClaims & { expiresAt: Date };
 type Target = { base: string; clientKey: string; clientSecret: string };
 
 /**
- * Contracts 1.63.0: the shared Kiorly survey page behind review-invitation links (flag kiorex.survey_page). A product signs a self-contained `sv1` token with the secret it
+ * Contracts 1.63.0: the shared Kiorly survey page behind review-invitation links (flag kiorly.survey_page). A product signs a self-contained `sv1` token with the secret it
  * already uses for its webhooks to Kiorly; Kiorly verifies it (current secret), shows the organisation's public name and a 0-10 score with an optional comment, records one
  * answer per survey and sends it to the product (POST /vertical/v1/surveys/{surveyRef}/responses, signed like every verticals call). The comment is held encrypted only until the
  * product has it, then cleared; nothing identifies the patient on Kiorly's side. VERTICALS_MODE=mock records delivery in memory (`delivered`) instead of calling a product.
@@ -51,11 +51,11 @@ export class SurveyService implements OnModuleInit, OnModuleDestroy {
     return { secret: a.secret, target: { base: `${reg.baseUrl.replace(/\/+$/, '')}${VERTICAL_API_PATH}`, clientKey: reg.clientKey, clientSecret: decryptField(reg.clientSecretEnc) } };
   }
   private async check(token: string): Promise<{ c: Claims; target: Target }> {
-    await this.flags.assertEnabled('kiorex.survey_page', { market: MARKET });
+    await this.flags.assertEnabled('kiorly.survey_page', { market: MARKET });
     return this.verify(token);
   }
   /**
-   * 1.64.0 patient feedback engine: verify a product's sv1 link without the survey-page flag (the review form has its own flag, kiorex.patient_feedback).
+   * 1.64.0 patient feedback engine: verify a product's sv1 link without the survey-page flag (the review form has its own flag, kiorly.patient_feedback).
    * 404 SURVEY_INVALID / 410 SURVEY_EXPIRED exactly like the survey page.
    */
   async verify(token: string): Promise<{ c: Claims; target: Target }> {

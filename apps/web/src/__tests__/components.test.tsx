@@ -57,8 +57,8 @@ describe("StatusTimeline", () => {
 
 describe("ErrorState", () => {
   it("renders 'temporarily unavailable' for 403 FEATURE_DISABLED (KX-08 §08)", () => {
-    renderApp(<ErrorState error={new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorex.marketplace" })} />);
-    expect(screen.getByTestId("feature-unavailable")).toHaveAttribute("data-feature", "kiorex.marketplace");
+    renderApp(<ErrorState error={new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorly.marketplace" })} />);
+    expect(screen.getByTestId("feature-unavailable")).toHaveAttribute("data-feature", "kiorly.marketplace");
     expect(screen.getByText("غير متاح مؤقتًا")).toBeInTheDocument();
   });
   it("English copy", () => { renderApp(<ErrorState error={new ApiError(403, "FEATURE_DISABLED", "off")} />, { lang: "en" }); expect(screen.getByText("Temporarily unavailable")).toBeInTheDocument(); });
@@ -81,7 +81,7 @@ describe("ResultsPage", () => {
     expect(await screen.findByTestId("error-state", {}, { timeout: 5000 })).toBeInTheDocument();
   });
   it("shows the flag-OFF state when the API answers FEATURE_DISABLED", async () => {
-    server.use(http.get("/api/v1/search/providers", () => HttpResponse.json({ code: "FEATURE_DISABLED", message: "off", key: "kiorex.marketplace", scope: "global" }, { status: 403 })));
+    server.use(http.get("/api/v1/search/providers", () => HttpResponse.json({ code: "FEATURE_DISABLED", message: "off", key: "kiorly.marketplace", scope: "global" }, { status: 403 })));
     renderApp(<ResultsPage />, { route: "/search" });
     expect(await screen.findByTestId("feature-unavailable")).toBeInTheDocument();
   });
@@ -161,7 +161,7 @@ describe("Appointment (status, pending-clinic, deposit link, review)", () => {
     await waitFor(() => expect(screen.getByTestId("appt-status")).toHaveTextContent("ملغى"));
   });
   it("only a completed visit can be reviewed; submitting marks it reviewed", async () => {
-    localStorage.setItem("kx-mock-flags-off", "kiorex.patient_feedback"); // the legacy single-star form (engine OFF)
+    localStorage.setItem("kx-mock-flags-off", "kiorly.patient_feedback"); // the legacy single-star form (engine OFF)
     appt("kx_bk_done");
     await userEvent.click(await screen.findByTestId("leave-review"));
     await userEvent.click((await screen.findAllByRole("radio", { name: "5" }))[0]);

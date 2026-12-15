@@ -29,7 +29,7 @@ describe('medical travel', () => {
     surgeon = await c.as('sub_cl1', { roles: ['clinician'] });
     owner = await c.as('sub_owner'); other = await c.as('sub_other_owner'); sales = await c.as('sub_sales'); finance = await c.as('sub_fin'); driver = await c.as('sub_drv'); coord = await c.as('sub_coord');
     for (const sub of ['sub_p1', 'sub_p2']) await c.http().put('/api/v1/me/profile').set(await c.as(sub)).send({ nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    for (const key of ['kiorex.surgical_care', 'kiorex.surgical_travel']) await put(ops, `/api/v1/admin/flags/${key}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    for (const key of ['kiorly.surgical_care', 'kiorly.surgical_travel']) await put(ops, `/api/v1/admin/flags/${key}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     await seedEligibility(c, ['sub_cl1'], ['fac_a'], ['proc_knee']);
     await c.prisma.registryFacility.create({ data: { id: 'fac_b', market: 'EG', kind: 'HOSPITAL', nameEn: 'Synthetic fac_b', nameAr: 'منشأة', licenceAuthority: 'SYN', licenceNumber: 'fac_b', procedureCapabilities: ['proc_knee'], status: 'VERIFIED', createdBy: 'seed' } });
     surgeonId = (await c.prisma.registryPractitioner.findUniqueOrThrow({ where: { accountSub: 'sub_cl1' } })).id;

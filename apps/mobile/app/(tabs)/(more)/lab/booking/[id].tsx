@@ -41,4 +41,4 @@ function Body({ id }: { id: string }) {
     </Screen>
   );
 }
-export default function LabBooking() { const { id = "" } = useLocalSearchParams<{ id: string }>(); return <RequireAuth><FlagScreen flag="kiorex.lab_bookings"><Body id={id} /></FlagScreen></RequireAuth>; }
+export default function LabBooking() { const { id = "" } = useLocalSearchParams<{ id: string }>(); return <RequireAuth><FlagScreen flag="kiorly.lab_bookings"><Body id={id} /></FlagScreen></RequireAuth>; }

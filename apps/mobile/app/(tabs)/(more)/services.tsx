@@ -9,8 +9,8 @@ import { whatsappNumber } from "@/lib/services";
 export default function ServicesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const travel = useFeature("kiorex.surgical_travel");
-  const surgery = useFeature("kiorex.surgical_care");
+  const travel = useFeature("kiorly.surgical_travel");
+  const surgery = useFeature("kiorly.surgical_care");
   return (
     <Screen testID="services" style={{ gap: 12 }}>
       <T muted>{t("services.intro")}</T>

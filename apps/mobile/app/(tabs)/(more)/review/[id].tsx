@@ -21,7 +21,7 @@ function ReviewScreenBody() {
   const { colors } = useTheme();
   const booking = useBooking(id);
   const submit = useSubmitReview();
-  const reviews = useFeature("kiorex.reviews");
+  const reviews = useFeature("kiorly.reviews");
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [done, setDone] = useState(false);
@@ -29,7 +29,7 @@ function ReviewScreenBody() {
 
   if (booking.isLoading) return <LoadingState />;
   if (booking.error || !booking.data) return <ErrorState error={booking.error} onRetry={() => void booking.refetch()} />;
-  if (!reviews.enabled) return <Screen><UnavailableState featureKey="kiorex.reviews" /></Screen>;
+  if (!reviews.enabled) return <Screen><UnavailableState featureKey="kiorly.reviews" /></Screen>;
   const b = booking.data;
   if (b.status !== "COMPLETED") return <Screen><Banner tone="warning" title={t("review.notEligible")} body={t("review.onlyCompleted")} /></Screen>;
 

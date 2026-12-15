@@ -14,7 +14,7 @@ import RateServicePage from "@/pages/RateServicePage";
 /** `/survey/:token`: rate a visit from a provider's review invitation (no sign-in; the signed link is the key). The answer goes to the provider; Kiorly keeps the score only. */
 export default function SurveyPage() {
   // contracts 1.64.0: with the patient feedback engine on, a product's survey link opens the one Kiorly review form (stars per provider type + 0-10); asked once
-  const fb = useFeature("kiorex.patient_feedback");
+  const fb = useFeature("kiorly.patient_feedback");
   if (fb.isLoading) return <CardSkeleton rows={2} />;
   if (fb.enabled) return <RateServicePage />;
   return <LegacySurvey />;

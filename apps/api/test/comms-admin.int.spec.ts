@@ -15,7 +15,7 @@ describe('ADR-101 comms admin: templates, sender profiles, ops view', () => {
     await c.reset();
     A = await c.as('sa_a', { roles: ['super_admin'] }); B = await c.as('sa_b', { roles: ['super_admin'] }); ops = await c.as('ops_1', { roles: ['ops_admin'] });
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-dental', orgIds: ['org_d'] } });
-    await c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }); c.flags.invalidate();
+    await c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }); c.flags.invalidate();
   });
   const BASE = '/api/v1/admin/comms';
   const tpl = (over: Record<string, unknown> = {}) => ({ key: 'dental.appointment_reminder', purposes: ['APPOINTMENT_REMINDER'], variables: { org: 'orgName', clinician: 'professionalName', date: 'date', time: 'time' }, required: ['org', 'date', 'time'], textEn: 'Your dental visit at {org} is on {date} at {time}. Details in the app.', textAr: 'موعد الأسنان في {org} يوم {date} الساعة {time}. التفاصيل في التطبيق.', subjectEn: 'Dental visit', subjectAr: 'موعد الأسنان', ...over });

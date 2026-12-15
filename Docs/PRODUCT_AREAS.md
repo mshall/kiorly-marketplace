@@ -99,7 +99,7 @@ State to allowed tools is a code table (`assistant.policy.ts`); `ASSISTANT_POLIC
 
 Four views: **Assistant** (mode, gate status, policy version, "what never changes"), **Conversations** (no phone; transcript for support and super admin only, redacted, audited), **Escalations** (SLA timers, acknowledge, close), **Budgets** (limits, today, last 14 days, breaker reset, metrics hidden under 10 conversations). API: `/api/v1/admin/growth/assistant/{status,conversations,escalations,budgets,metrics}`. Public: `POST /api/v1/growth/v1/assistant/link` (contract 1.1.0, 403 `FEATURE_DISABLED` while the flag is locked).
 
-Flags: `kiorex.whatsapp_ai_assistant` (launch-locked until the safety review) and `growth.assistant_real_model` (launch-locked). In dev, tests use a DEV fixture gate (`DEV-TEST-FIXTURE-NOT-A-REAL-GATE`), never a real one.
+Flags: `kiorly.whatsapp_ai_assistant` (launch-locked until the safety review) and `growth.assistant_real_model` (launch-locked). In dev, tests use a DEV fixture gate (`DEV-TEST-FIXTURE-NOT-A-REAL-GATE`), never a real one.
 
 ### 9. Not built, not decided (NEEDS_HUMAN or later work)
 
@@ -198,7 +198,7 @@ A patient (or a guardian, for a dependant) shows a **dynamic QR code**. A Kiorly
 
 Built on `@kiorly/patient-identity` 0.1.0 (vendored: `vendor/kiorly-patient-identity-0.1.0.tgz`, the same way as `@kiorly/contracts` and `@kiorly/erx-core`). The token format is `kxhp1`, the relationship rules are `canActFor`, the event is `HealthPassportRedeemed` (built with the package builder and `assertNoPii`).
 
-Flag: `kiorex.health_passport` (module, ON by default per ADR-023, GLOBAL or MARKET scope). OFF means every route below answers `403 FEATURE_DISABLED { key, scope }`, including the patient's own revoke routes (stored shares and history stay in the database). Code: `apps/api/src/passport/`.
+Flag: `kiorly.health_passport` (module, ON by default per ADR-023, GLOBAL or MARKET scope). OFF means every route below answers `403 FEATURE_DISABLED { key, scope }`, including the patient's own revoke routes (stored shares and history stay in the database). Code: `apps/api/src/passport/`.
 
 ### Flows
 
@@ -301,7 +301,7 @@ Existing variables reused: `COMMISSION_STATEMENT_ORG_KEY_MASTER`, `COMMISSION_ST
 
 _Former file: `Docs/PRODUCT_AREAS.md`_
 
-Status: **built behind the launch-locked flag `kiorex.radiology_bookings` (default OFF), against a MOCKED radiology adapter.** No real Kiorly Radiology endpoint, key or partner registration is wired, nothing is deployed, all data is synthetic (`Mock ...` names, `MOCK-` licence numbers). Code: `apps/api/src/imaging/`. Programme backlog: `_docs/radiology/RAD_STATUS.md`.
+Status: **built behind the launch-locked flag `kiorly.radiology_bookings` (default OFF), against a MOCKED radiology adapter.** No real Kiorly Radiology endpoint, key or partner registration is wired, nothing is deployed, all data is synthetic (`Mock ...` names, `MOCK-` licence numbers). Code: `apps/api/src/imaging/`. Programme backlog: `_docs/radiology/RAD_STATUS.md`.
 
 ### What it does
 
@@ -341,7 +341,7 @@ The platform still vendors `@kiorly/contracts` 1.18.0 (`vendor/`), so event type
 - Real Kiorly Radiology adapter (needs a partner registration and keys: out of scope, no secrets). The inbound signed webhook source IS built; the radiology product's outbox must be pointed at it and a RADIOLOGY registration created per centre (a human step).
 - Payment, price display, commission, settlement, invoices (FD-R05, counsel).
 - Patient web, mobile and ops screens (API only in this change); the patient notification copy exists (`IMAGING_*` kinds, draft AR/EN, Meta template ids are NEEDS_HUMAN placeholders).
-- Real flag key in `@kiorly/contracts`: contracts up to 1.24.0 define no `kiorex.radiology_bookings` constant, so it first needs adding in `kiorly-contracts`, then vendoring here. Also the radiology flags `radiology.enabled` / `radiology.marketplace` on the centre side.
+- Real flag key in `@kiorly/contracts`: contracts up to 1.24.0 define no `kiorly.radiology_bookings` constant, so it first needs adding in `kiorly-contracts`, then vendoring here. Also the radiology flags `radiology.enabled` / `radiology.marketplace` on the centre side.
 - The Egyptian self-booking allow-list (FD-R03 regulatory input; stays empty, so every modality needs a referral).
 - Ordering a radiology referral from Kiorly telemedicine (Clinic issues referrals today).
 
@@ -677,7 +677,7 @@ Kiorly ops connect standalone clinics, nurses, pharmacies and labs through **Par
 | Step model (pure, unit tested) | `partner-onboarding/steps.ts` |
 
 **Automated (idempotent, re-run with one click):** credentials, signed handshake (pharmacy `GET /catalogue`, lab `GET /tests`, clinic `GET /marketplace/v1/connection/:orgRef`), catalogue/provider dry-run counts, flags and launch-gate evidence, market/pack, duplicates (client key, existing providers, same name), required documents and terms.
-**Human (highlighted):** review documents, verify licence (reference required), confirm fees (an organisation override is set on the Policy page, never invented here), launch-gate evidence for `kiorex.pharmacy_orders` / `kiorex.lab_bookings` (recorded only through the human super-admin gate route), approval (a different super admin than the requester and the licence verifier), Go live.
+**Human (highlighted):** review documents, verify licence (reference required), confirm fees (an organisation override is set on the Policy page, never invented here), launch-gate evidence for `kiorly.pharmacy_orders` / `kiorly.lab_bookings` (recorded only through the human super-admin gate route), approval (a different super admin than the requester and the licence verifier), Go live.
 **Go live** needs every step green; it activates the registry entry (pharmacy/lab), ensures the partner's org-scope flags are ON, tells Clinic over the signed marketplace API and notifies the partner through the mock notification layer. Pause, resume, request changes and reject require a reason. Credential rotation is applied only after a passing handshake.
 
 **Enrolment code (how a partner starts).** Ops create a code for the partner (product, a label, optionally the organisation id it is bound to, validity 1 to 14 days), hand it over through a trusted channel, and the owner pastes it into the "Request to go live" step of Connect to Kiorly. It is shown once, works once, expires, can be revoked while unused, and every step is audited without the code. The first request is signed with it; Kiorly answers with an intake key that signs later requests. Details and error codes: INTEGRATION.md and `kiorly-contracts` 1.9.0.

@@ -228,7 +228,7 @@ function Body() {
 
 export default function RevenuePartnerPage() {
   return (
-    <FeatureGate flag="kiorex.revenue_assurance">
+    <FeatureGate flag="kiorly.revenue_assurance">
       <Body />
     </FeatureGate>
   );

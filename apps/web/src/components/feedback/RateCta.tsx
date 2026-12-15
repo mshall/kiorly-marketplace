@@ -9,7 +9,7 @@ import type { ServiceKind } from "@/api/feedback";
 /** "Rate your experience" on a completed Kiorly booking or order (patient feedback engine, contracts 1.64.0). */
 export function RateCta({ kind, id }: { kind: ServiceKind; id: string }) {
   const { t } = useTranslation();
-  const fb = useFeature("kiorex.patient_feedback");
+  const fb = useFeature("kiorly.patient_feedback");
   if (!fb.enabled) return null;
   return (
     <div className="kx-card flex flex-wrap items-center justify-between gap-3 bg-linear-to-r from-pulse/10 to-transparent p-4" data-testid="rate-cta">

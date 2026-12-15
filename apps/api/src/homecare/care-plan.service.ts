@@ -15,7 +15,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 /**
  * KXMHV08 (P3, DRAFT): a care plan booked from Kiorex = ONE booking with a schedule; each visit is a normal booking with its own status.
- * Behind nurse.care_plans (launch-locked, gate GKN1) AND kiorex.home_visits: OFF/awaiting-gate => 403 FEATURE_DISABLED.
+ * Behind nurse.care_plans (launch-locked, gate GKN1) AND kiorly.home_visits: OFF/awaiting-gate => 403 FEATURE_DISABLED.
  * Kiorly contract: POST /marketplace/v1/care-plan-requests (idempotent on requestRef = plan id), events CARE_PLAN_CONFIRMED / _ENDED.
  */
 @Injectable()
@@ -26,7 +26,7 @@ export class CarePlanService {
   private async target(p: Awaited<ReturnType<CatalogService['getRow']>>, location: 'HOME' | 'IN_CLINIC', typeId?: string) {
     if (p.status !== 'LIVE') throw conflict('LISTING_NOT_LIVE', 'Unverified or paused listings are not bookable');
     if (location === 'HOME') {
-      await this.flags.assertEnabled('kiorex.home_visits', { market: 'EG' });
+      await this.flags.assertEnabled('kiorly.home_visits', { market: 'EG' });
       if (!this.catalog.isHomeEnabled(p)) throw conflict('HOME_NOT_OFFERED', 'This provider does not offer home visits');
     } else if (!p.serviceLocations.includes('IN_CLINIC') && p.serviceLocations.length) throw conflict('CLINIC_NOT_OFFERED', 'This provider does not see patients at a clinic');
     // nursing plans are a Kiorex launch gate; physiotherapy plans are gated by the clinic (clinic.session_plans answers 403 FEATURE_DISABLED there)
@@ -61,7 +61,7 @@ export class CarePlanService {
     const p = await this.catalog.getRow(i.providerId);
     const location = i.location ?? 'HOME';
     if (!i.plan) { // classic nurse care-plan request (unchanged)
-      await this.flags.assertEnabled('kiorex.home_visits', { market: 'EG' });
+      await this.flags.assertEnabled('kiorly.home_visits', { market: 'EG' });
       await this.flags.assertEnabled('nurse.care_plans', { market: 'EG' });
       if (p.status !== 'LIVE') throw conflict('LISTING_NOT_LIVE', 'Unverified or paused listings are not bookable');
       if (!this.catalog.isHomeEnabled(p)) throw conflict('HOME_NOT_OFFERED', 'This provider does not offer home visits');

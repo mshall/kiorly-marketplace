@@ -74,8 +74,8 @@ describe('OB-19 onboarding funnel KPIs', () => {
     await c.http().get('/api/v1/admin/onboarding-kpis').set(await c.as('sub_patient')).expect(403);
     await c.http().get('/api/v1/admin/onboarding-kpis').expect(401);
     expect((await c.http().get('/api/v1/admin/onboarding-kpis/live').set(ops).expect(200)).body).toMatchObject({ manualReviewQueue: 0, activations24h: 0 });
-    await c.http().put('/api/v1/admin/flags/kiorex.onboarding_kpis/values').set(await c.as('adm', { roles: ['super_admin', 'ops_admin'] })).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
-    expect((await report().expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.onboarding_kpis' });
+    await c.http().put('/api/v1/admin/flags/kiorly.onboarding_kpis/values').set(await c.as('adm', { roles: ['super_admin', 'ops_admin'] })).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    expect((await report().expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.onboarding_kpis' });
     process.env.ONBOARDING_METRICS_TOKEN = 'm'.repeat(40);
     await c.http().get('/api/v1/onboarding/metrics.prom').set('authorization', `Bearer ${'m'.repeat(40)}`).expect(200);
   });

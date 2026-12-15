@@ -218,7 +218,7 @@ describe('GRW-P2-D WhatsApp assistant (mock model, mock messaging, real database
     });
 
     it('flag OFF (launch-locked, no gate evidence): the deterministic machine answers exactly as before', async () => {
-      await setupAssistant(c); await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'kiorex.whatsapp_ai_assistant' } }); c.flags.invalidate();
+      await setupAssistant(c); await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'kiorly.whatsapp_ai_assistant' } }); c.flags.invalidate();
       const r = await say(c, 'hi'); expect(r[0]).toContain('Pick a specialty by number'); expect(await c.prisma.assistantSession.count()).toBe(0);
       expect((await c.http().post('/api/v1/growth/v1/assistant/link').send({ token: 'x'.repeat(30) })).status).toBe(403);
     });

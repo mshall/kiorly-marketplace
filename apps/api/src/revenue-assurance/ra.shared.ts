@@ -6,7 +6,7 @@ import type { AuthUser } from '../common/auth';
 import { RaRuleError } from './ra-rules';
 import { STAFF_ROLES } from './ra.policy';
 
-export const RA_FLAG = 'kiorex.revenue_assurance';
+export const RA_FLAG = 'kiorly.revenue_assurance';
 export type Db = Tx | PrismaService;
 
 export const stable = (v: unknown): string => JSON.stringify(v, (_k, val) => (val && typeof val === 'object' && !Array.isArray(val) ? Object.fromEntries(Object.entries(val as object).sort(([a], [b]) => (a < b ? -1 : 1))) : val));

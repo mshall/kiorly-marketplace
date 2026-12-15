@@ -42,7 +42,7 @@ async function seed() {
   const done = await db.query(`SELECT 1 FROM "RegistryFacility" WHERE id = 'mt_fac'`);
   if (done.rowCount) { await db.end(); return; }
   for (const w of [PATIENT]) await call(w, "put", "/api/v1/me/profile", { nameEn: "Synthetic Person", dateOfBirth: "1980-01-01", gender: "FEMALE" });
-  for (const key of ["kiorex.surgical_care", "kiorex.surgical_travel", "kiorex.revenue_assurance"]) await call(OPS, "put", `/api/v1/admin/flags/${key}/gate`, { gateId: "UI-REVIEW-GATE", approver: "ui review", approvedOn: "2027-01-01", documentUrl: "https://example.test/fixture" });
+  for (const key of ["kiorly.surgical_care", "kiorly.surgical_travel", "kiorly.revenue_assurance"]) await call(OPS, "put", `/api/v1/admin/flags/${key}/gate`, { gateId: "UI-REVIEW-GATE", approver: "ui review", approvedOn: "2027-01-01", documentUrl: "https://example.test/fixture" });
   await db.query(`INSERT INTO "RegistryFacility" (id, market, kind, "nameEn", "nameAr", "licenceAuthority", "licenceNumber", "procedureCapabilities", status, "createdBy", "verifiedBy", "updatedAt")
     VALUES ('mt_fac','EG','HOSPITAL','Synthetic Nile Hospital','مستشفى النيل التجريبي','SYN','mt_fac','{proc_mt_knee}','VERIFIED','seed','seed2', now())`);
   await db.query(`INSERT INTO "RegistryPractitioner" (id, "accountSub", market, "nameEn", "nameAr", specialty, "licenceAuthority", "licenceNumber", status, "createdBy", "verifiedBy", "updatedAt")

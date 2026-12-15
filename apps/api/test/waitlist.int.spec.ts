@@ -142,10 +142,10 @@ describe('waitlist autofill (KXM-BK-12)', () => {
     expect(await offers(a)).toHaveLength(1);
   });
 
-  it('flag kiorex.marketplace OFF => join/accept 403 FEATURE_DISABLED; webhook never fails because of the waitlist', async () => {
+  it('flag kiorly.marketplace OFF => join/accept 403 FEATURE_DISABLED; webhook never fails because of the waitlist', async () => {
     await join(a).expect(201);
-    await c.http().put('/api/v1/admin/flags/kiorex.marketplace/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
-    await join(b).expect(403).expect((r) => expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.marketplace' }));
+    await c.http().put('/api/v1/admin/flags/kiorly.marketplace/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
+    await join(b).expect(403).expect((r) => expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.marketplace' }));
     expect((await open([futureSlot(72)])).status).toBe(200);
     c.kiorly.slots = [];
   });

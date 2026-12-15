@@ -33,10 +33,10 @@ function AppointmentDetailBody() {
   const cancel = useCancelBooking();
   const resched = useRescheduleBooking();
   const reviews = useMyReviews(b?.status === "COMPLETED");
-  const reviewsOn = useFeature("kiorex.reviews");
+  const reviewsOn = useFeature("kiorly.reviews");
   const { pay, busy } = useDepositPay();
   const tele = useCreateTeleSession();
-  const teleOn = useFeature("kiorex.telemedicine");
+  const teleOn = useFeature("kiorly.telemedicine");
   const [sheet, setSheet] = useState<"cancel" | "reschedule" | null>(null);
   const [pick1, setPick1] = useState<Slot>();
   const [msg, setMsg] = useState<string | null>(null);

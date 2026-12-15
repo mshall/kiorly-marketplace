@@ -124,7 +124,7 @@ describe("Book online", () => {
     await userEvent.click(await screen.findByTestId("next-available"));
     await userEvent.click(screen.getByTestId("care-hold"));
     expect(await screen.findByTestId("care-hold-error")).toHaveTextContent("just taken");
-    server.use(http.get(`${B}/providers`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorex.home_visits", message: "off" }, { status: 403 })));
+    server.use(http.get(`${B}/providers`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorly.home_visits", message: "off" }, { status: 403 })));
     page("en", "/care/book/NURSE");
     expect(await screen.findAllByTestId("care-error")).not.toHaveLength(0);
   });
@@ -191,7 +191,7 @@ describe("Family access", () => {
 import SurveyPage from "@/pages/SurveyPage";
 describe("Survey page (contracts 1.63.0)", () => {
   // the legacy 0-10 page is what survey links show while the patient feedback engine (1.64.0) is OFF
-  beforeEach(() => { localStorage.setItem("kx-mock-flags-off", "kiorex.patient_feedback"); });
+  beforeEach(() => { localStorage.setItem("kx-mock-flags-off", "kiorly.patient_feedback"); });
   afterEach(() => { localStorage.removeItem("kx-mock-flags-off"); });
   const page = (lang: "en" | "ar" = "en") => renderApp(<Routes><Route path="/survey/:token" element={<SurveyPage />} /></Routes>, { lang, route: "/survey/sv1token" });
   it("shows the organisation, needs a score, sends score and comment, thanks the patient", async () => {

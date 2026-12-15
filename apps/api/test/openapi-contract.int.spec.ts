@@ -168,8 +168,8 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
       await verify('get', '/admin/flags/requests', { headers: admin });
       await verify('get', '/admin/flags/audit', { headers: admin });
       await verify('get', '/admin/flags/propagation', { headers: admin });
-      await verify('put', '/admin/flags/{key}/values', { path: '/admin/flags/kiorex.reviews/values', headers: admin, body: { scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' } });
-      await verify('put', '/admin/flags/{key}/gate', { path: '/admin/flags/kiorex.telemedicine/gate', headers: admin, body: { gateId: 'TEST-FIXTURE', approver: 'fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/x' } });
+      await verify('put', '/admin/flags/{key}/values', { path: '/admin/flags/kiorly.reviews/values', headers: admin, body: { scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' } });
+      await verify('put', '/admin/flags/{key}/gate', { path: '/admin/flags/kiorly.telemedicine/gate', headers: admin, body: { gateId: 'TEST-FIXTURE', approver: 'fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/x' } });
       await verify('post', '/admin/flags/sweep', { headers: admin });
       const inb = await verify('post', '/dev/messaging/inbound', { body: { channel: 'WHATSAPP', from: '+201000000001', text: 'hi' } });
       expect(Array.isArray(inb.replies)).toBe(true);

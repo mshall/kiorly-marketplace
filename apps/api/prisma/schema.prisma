@@ -997,7 +997,7 @@ model Review {
   syncStatus          String    @default("PENDING") // PENDING | SYNCED | REJECTED
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
-  // ── Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback). status also takes PENDING_MODERATION (comment held for ops). ──
+  // ── Patient feedback engine (contracts 1.64.0, kiorly.patient_feedback). status also takes PENDING_MODERATION (comment held for ops). ──
   /// CLINIC_DOCTOR | NURSE | PHYSIO | PHARMACY | LAB | RADIOLOGY | DENTAL. providerId is the public provider reference of that type.
   providerType        String    @default("CLINIC_DOCTOR")
   /// KIOREX_BOOKING | KIOREX_ORDER | PRODUCT_INVITATION (signed sv1 link from a product)
@@ -5697,7 +5697,7 @@ model SeoSettingVersion {
   @@index([surface, section, status])
 }
 
-/// G-P1-07, Lab merges (contracts 1.42.0, flag kiorex.lab_identity_events): a merge decided in a Lab registry. Opaque Lab ids only; registrationId '' = the env-default Lab.
+/// G-P1-07, Lab merges (contracts 1.42.0, flag kiorly.lab_identity_events): a merge decided in a Lab registry. Opaque Lab ids only; registrationId '' = the env-default Lab.
 model LabPatientMerge {
   id                String   @id // kx_lpm_<id>
   registrationId    String
@@ -5845,7 +5845,7 @@ model SurveyResponse {
   @@index([deliveredAt, attempts])
 }
 
-// ───────────────────────── patient reliability (KXM-RV-REL, kiorex.patient_reliability) ─────────────────────────
+// ───────────────────────── patient reliability (KXM-RV-REL, kiorly.patient_reliability) ─────────────────────────
 // PRIVATE, fact-based and never public (founder 4 Dec 2026: no patient rating). Only system-derived facts: no opinion, no free text from providers, nothing clinical,
 // no diagnosis or service detail. Purpose (recorded per row): BOOKING_PROTECTION. Rows expire with the rolling window; disputed rows are excluded while under review.
 
@@ -5972,7 +5972,7 @@ model AccountSanction {
   @@index([status])
 }
 
-// ───────────────────────── OB-14 self-service applicant portal (kiorex.provider_applicant_portal) ─────────────────────────
+// ───────────────────────── OB-14 self-service applicant portal (kiorly.provider_applicant_portal) ─────────────────────────
 // The applicant's own working copy around an OB-09 ProviderApplication: setup choices, answers (identifiers and expiry dates only, never an ID or bank
 // number), uploaded documents (encrypted object store, scanned) and assisted-onboarding grants. The ProviderApplication record stays the system of record.
 
@@ -6034,7 +6034,7 @@ model ProviderApplicantAssist {
   @@index([assistantSub])
 }
 
-/// OB-35 non-clinical onboarding consultant (kiorex.onboarding_ai_consultant, launch-locked OFF): one row per turn. The audit trail and the budget meter.
+/// OB-35 non-clinical onboarding consultant (kiorly.onboarding_ai_consultant, launch-locked OFF): one row per turn. The audit trail and the budget meter.
 /// Never stores the applicant's free text: lengths, the model, the tools it called and whether anything was refused.
 model OnboardingConsultantTurn {
   id          String   @id // pct_<id>
@@ -6067,7 +6067,7 @@ model OnboardingConsultantProposal {
   @@index([draftId, status])
 }
 
-// ───────────────────────── provider success after activation (OB-36, kiorex.provider_success) ─────────────────────────
+// ───────────────────────── provider success after activation (OB-36, kiorly.provider_success) ─────────────────────────
 // System-detected setup gaps per provider organisation (counts and step keys only, never patient data), the nudges sent through the single communication layer
 // (MessagingHub via CommsService, purpose STAFF_ALERT) with consent, frequency caps and opt-out, and a deterministic holdout so the effect can be measured.
 
@@ -6543,7 +6543,7 @@ model SurgicalPaymentEntry {
 
   @@index([caseId])
 }
-// ───────────────────────── V4.2 patient experience (kiorex.resolution_center, kiorex.patient_care_hub; launch-locked) ─────────────────────────
+// ───────────────────────── V4.2 patient experience (kiorly.resolution_center, kiorly.patient_care_hub; launch-locked) ─────────────────────────
 
 /// Customer Resolution Center case. Lane, severity and deadlines are server-decided. DB invariants (migration 20270523090000): closed enums, a resolved case has an outcome,
 /// a non-ordinary lane needs a second person's approval, one case per escalation source. Free text is encrypted.
@@ -7654,7 +7654,7 @@ model TravelDispatch {
   @@index([vehicleId, startsAt])
 }
 
-// ───────────────────────── Surgical V2 wave 4: revenue assurance (kiorex.revenue_assurance, launch-locked) ─────────────────────────
+// ───────────────────────── Surgical V2 wave 4: revenue assurance (kiorly.revenue_assurance, launch-locked) ─────────────────────────
 // The canonical Surgical Case ID is SurgicalCase.id. Nothing here is a ledger: money moves only through the Kiorly Pay ledger.
 // Opaque organisation refs are canonical organisation ids; no patient identifier is stored on a commercial row.
 
@@ -8281,7 +8281,7 @@ model TravelCoordination {
   @@index([patientSub])
 }
 
-// ───────────────────────── continuity (Depth Master 06.04-06.08, kiorex.continuity) ─────────────────────────
+// ───────────────────────── continuity (Depth Master 06.04-06.08, kiorly.continuity) ─────────────────────────
 // Ids, closed codes and timestamps only: no clinical content, no names, no phone numbers.
 
 /// A patient (or guardian) lets ONE person or ONE organisation read NAMED records until an expiry. Never inferred from a phone match.

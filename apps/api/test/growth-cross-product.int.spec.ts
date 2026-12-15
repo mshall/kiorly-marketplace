@@ -18,8 +18,8 @@ describe('cross-product journeys (GRW-P4-A)', () => {
   let c: TestCtx; let ph: FakePartner; let lab: FakePartner; let auth: { Authorization: string }; let admin: { Authorization: string };
   const flush = () => c.get(OutboxService).processBatch();
   const gate = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
-  const unlockHome = async () => { for (const [k, ids] of [['clinic.home_visits', ['GHV1', 'GHV2']], ['kiorex.home_visits', ['GHV1', 'GHV2']], ['nurse.care_plans', ['GKN1']]] as const) for (const g of ids) await c.flags.recordGate('TEST_FIXTURE', k, { gateId: DEV(g), approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture' }); c.flags.invalidate(); };
-  const openAll = async () => { await gate('growth.cross_product'); await gate('kiorex.pharmacy_orders'); await gate('kiorex.lab_bookings'); c.flags.invalidate(); };
+  const unlockHome = async () => { for (const [k, ids] of [['clinic.home_visits', ['GHV1', 'GHV2']], ['kiorly.home_visits', ['GHV1', 'GHV2']], ['nurse.care_plans', ['GKN1']]] as const) for (const g of ids) await c.flags.recordGate('TEST_FIXTURE', k, { gateId: DEV(g), approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture' }); c.flags.invalidate(); };
+  const openAll = async () => { await gate('growth.cross_product'); await gate('kiorly.pharmacy_orders'); await gate('kiorly.lab_bookings'); c.flags.invalidate(); };
   const consent = (granted: boolean, who = auth) => c.http().put('/api/v1/growth/v1/continuity/consent').set(who).send({ granted }).expect(200);
   const cards = async (who = auth) => (await c.http().get('/api/v1/growth/v1/continuity/cards').set(who).expect(200)).body as { enabled: boolean; consent: boolean; cards: { id: string; kind: string; toProduct: string; recordId?: string; path: string }[] };
 
@@ -85,7 +85,7 @@ describe('cross-product journeys (GRW-P4-A)', () => {
       await gate('growth.cross_product'); c.flags.invalidate();
       const v = await visit(); const rx = await shareRx();
       expect((await cards()).cards).toEqual([]); // the pharmacy gate is still closed
-      await gate('kiorex.pharmacy_orders'); c.flags.invalidate();
+      await gate('kiorly.pharmacy_orders'); c.flags.invalidate();
       const list = await cards();
       expect(list).toMatchObject({ enabled: true, consent: false });
       expect(list.cards).toEqual([expect.objectContaining({ kind: 'RX_TO_PHARMACY', toProduct: 'PHARMACY', recordId: rx.id, path: '/pharmacy' })]);

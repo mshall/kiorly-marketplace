@@ -17,17 +17,17 @@ export class ImagingBookBody {
 export class ImagingShareBody { @IsOptional() @IsString() @MaxLength(20) audience?: string; @IsOptional() @IsInt() @Min(1) @Max(168) expiresInHours?: number }
 export class ImagingDecisionBody { @IsOptional() @IsString() action?: string; @IsOptional() @IsString() @MaxLength(500) note?: string }
 
-/** Imaging marketplace (launch-locked `kiorex.radiology_bookings`): search, listing and new bookings are gated; own referrals and bookings stay readable and cancellable when OFF. */
+/** Imaging marketplace (launch-locked `kiorly.radiology_bookings`): search, listing and new bookings are gated; own referrals and bookings stay readable and cancellable when OFF. */
 @ApiTags('imaging')
 @Controller()
 export class ImagingController {
   constructor(private readonly svc: ImagingService) {}
 
-  @Get('imaging/facilities') @RequiresFlag('kiorex.radiology_bookings') @ApiOperation({ summary: 'Verified imaging centres (?modality&governorate)' }) @ApiOkResponse(OBJ)
+  @Get('imaging/facilities') @RequiresFlag('kiorly.radiology_bookings') @ApiOperation({ summary: 'Verified imaging centres (?modality&governorate)' }) @ApiOkResponse(OBJ)
   facilities(@Query('modality') modality?: string, @Query('governorate') governorate?: string) { return this.svc.searchFacilities({ modality, governorate }); }
-  @Get('imaging/facilities/:facilityId/services') @RequiresFlag('kiorex.radiology_bookings') @ApiOperation({ summary: 'Services of a verified centre that currently accept marketplace bookings at every switch level' }) @ApiOkResponse(OBJ)
+  @Get('imaging/facilities/:facilityId/services') @RequiresFlag('kiorly.radiology_bookings') @ApiOperation({ summary: 'Services of a verified centre that currently accept marketplace bookings at every switch level' }) @ApiOkResponse(OBJ)
   services(@Param('facilityId') facilityId: string, @Query('modality') modality?: string) { return this.svc.services(facilityId, modality); }
-  @Get('imaging/facilities/:facilityId/services/:serviceId/slots') @RequiresFlag('kiorex.radiology_bookings') @ApiOperation({ summary: 'Slots from the centre' }) @ApiOkResponse(OBJ)
+  @Get('imaging/facilities/:facilityId/services/:serviceId/slots') @RequiresFlag('kiorly.radiology_bookings') @ApiOperation({ summary: 'Slots from the centre' }) @ApiOkResponse(OBJ)
   slots(@Param('facilityId') facilityId: string, @Param('serviceId') serviceId: string, @Query('from') from?: string, @Query('to') to?: string) { return this.svc.slots(facilityId, serviceId, from, to); }
 
   @Get('me/imaging/referrals') @ApiOperation({ summary: 'My radiology referrals (from the issuing clinic)' }) @ApiOkResponse(OBJ)
@@ -41,7 +41,7 @@ export class ImagingController {
   reportImages(@CurrentUser() u: AuthUser, @Param('facilityId') f: string, @Param('reportId') r: string) { return this.svc.myReportImages(u.sub, f, r); }
   @Post('me/imaging/reports/:facilityId/:reportId/share') @HttpCode(201) @ApiOperation({ summary: 'Share my released report with a referrer or another party (consent recorded by the centre; expires in 1-168 h)' }) @ApiOkResponse(OBJ)
   shareReport(@CurrentUser() u: AuthUser, @Param('facilityId') f: string, @Param('reportId') r: string, @Body() b: ImagingShareBody) { return this.svc.shareMyReport(u.sub, f, r, b ?? {}); }
-  @Post('imaging/bookings') @HttpCode(201) @RequiresFlag('kiorex.radiology_bookings') @ApiOperation({ summary: 'Book an imaging service against a referral (self-booking is blocked for every modality)' }) @ApiOkResponse(OBJ)
+  @Post('imaging/bookings') @HttpCode(201) @RequiresFlag('kiorly.radiology_bookings') @ApiOperation({ summary: 'Book an imaging service against a referral (self-booking is blocked for every modality)' }) @ApiOkResponse(OBJ)
   book(@CurrentUser() u: AuthUser, @Body() b: ImagingBookBody) { return this.svc.book(u.sub, b); }
   @Get('imaging/bookings') @ApiOkResponse(OBJ) list(@CurrentUser() u: AuthUser) { return this.svc.list(u.sub); }
   @Get('imaging/bookings/:id') @ApiOkResponse(OBJ) get(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.get(u.sub, id); }

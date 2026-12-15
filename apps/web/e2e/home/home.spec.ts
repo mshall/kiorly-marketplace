@@ -191,7 +191,7 @@ test.describe.serial("Rev 2.3 home visits, patient web", () => {
     await expect(page.getByTestId("deposit-review").first()).toBeVisible();
   });
 
-  test("care plans stay awaiting-gate (GKN1 unrecorded) and kiorex.home_visits OFF shows the unavailable state", async ({ page, browser }) => {
+  test("care plans stay awaiting-gate (GKN1 unrecorded) and kiorly.home_visits OFF shows the unavailable state", async ({ page, browser }) => {
     await page.goto("/care-plans");
     await expect(page.getByTestId("plan-provider").locator("option")).not.toHaveCount(1); // nurse listing + the physio loaded
     await page.getByTestId("plan-provider").selectOption({ index: 1 });
@@ -202,7 +202,7 @@ test.describe.serial("Rev 2.3 home visits, patient web", () => {
     await expect(page.getByTestId("feature-unavailable")).toHaveAttribute("data-awaiting", "true");
 
     const ops = await opsToken(browser);
-    const flag = (value: "ON" | "OFF") => page.request.put(`${API}/api/v1/admin/flags/kiorex.home_visits/values`, { headers: apiHeaders(ops), data: { scope: "GLOBAL", value, reason: "e2e launch-lock check", ticket: "E2E-1", ...(value === "OFF" ? { emergency: true } : {}) } }); // money-path OFF needs a 2nd approver, or the audited emergency kill
+    const flag = (value: "ON" | "OFF") => page.request.put(`${API}/api/v1/admin/flags/kiorly.home_visits/values`, { headers: apiHeaders(ops), data: { scope: "GLOBAL", value, reason: "e2e launch-lock check", ticket: "E2E-1", ...(value === "OFF" ? { emergency: true } : {}) } }); // money-path OFF needs a 2nd approver, or the audited emergency kill
     expect((await flag("OFF")).status()).toBeLessThan(300);
     try {
       await page.goto("/doctors/lst_nurse?loc=home");

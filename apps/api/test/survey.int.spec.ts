@@ -52,7 +52,7 @@ describe('shared survey page (contracts 1.63.0)', () => {
     svc.mockFail = 'ALREADY_ANSWERED';
     await c.http().post(`/api/v1/surveys/${tok({ surveyRef: 'fb_gone' })}`).send({ nps: 7, comment: 'x' }).expect(201);
     expect(await c.prisma.surveyResponse.findFirstOrThrow({ where: { surveyRef: 'fb_gone' } })).toMatchObject({ commentEnc: null, deliveredAt: expect.any(Date), lastError: 'ALREADY_ANSWERED' });
-    await c.http().put('/api/v1/admin/flags/kiorex.survey_page/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
-    expect((await c.http().get(`/api/v1/surveys/${tok()}`).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.survey_page' });
+    await c.http().put('/api/v1/admin/flags/kiorly.survey_page/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    expect((await c.http().get(`/api/v1/surveys/${tok()}`).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.survey_page' });
   });
 });

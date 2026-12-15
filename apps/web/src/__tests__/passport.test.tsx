@@ -85,7 +85,7 @@ describe("PassportPage", () => {
   });
 
   it("flag OFF: the page shows the unavailable state, not an error", async () => {
-    server.use(http.get(`${BASE}/shares`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorex.health_passport", scope: "GLOBAL" }, { status: 403 })), http.get(`${BASE}/pending-approvals`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorex.health_passport", scope: "GLOBAL" }, { status: 403 })));
+    server.use(http.get(`${BASE}/shares`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorly.health_passport", scope: "GLOBAL" }, { status: 403 })), http.get(`${BASE}/pending-approvals`, () => HttpResponse.json({ code: "FEATURE_DISABLED", key: "kiorly.health_passport", scope: "GLOBAL" }, { status: 403 })));
     renderApp(<PassportPage />, { lang: "en" });
     await waitFor(() => expect(screen.queryByTestId("pp-show")).toBeNull());
     expect(document.body.textContent).toMatch(/not available|unavailable/i);

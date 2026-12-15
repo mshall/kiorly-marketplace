@@ -213,7 +213,7 @@ export class WebhooksService implements OnModuleInit {
         return o === 'APPLIED' ? 'APPLIED' : o === 'UNMAPPED_PATIENT' ? 'UNKNOWN_BOOKING' : 'IGNORED';
       }
       case 'LabStructuredResultsShared': { // contracts 1.17.0: the only lab event with values; stored encrypted in the vault under consent and the wallet flag (ADR-076)
-        // G-P1-07: with kiorex.lab_identity_events ON, a merged Lab id resolves to its survivor and a result never reaches an account other than the order's (held instead)
+        // G-P1-07: with kiorly.lab_identity_events ON, a merged Lab id resolves to its survivor and a result never reaches an account other than the order's (held instead)
         const o = await this.labIdentity.onStructuredResults({ ...data, orderId: data.orderId ?? (env as any).aggregateId }, ctx.registrationId ?? null);
         if (o === 'APPLIED' && data.performingLab?.labId && data.orderId) await this.lab.notePerformingLab(String(data.orderId), String(data.performingLab.labId));
         await this.lab.forwardToClinic(type, data, (env as any).eventId);

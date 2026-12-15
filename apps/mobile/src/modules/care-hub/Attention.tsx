@@ -33,6 +33,6 @@ function List() {
 
 /** Only when signed in and the care-hub flag is effective, so no request is made otherwise. */
 export function Attention({ signedIn }: { signedIn: boolean }) {
-  const hub = useFeature("kiorex.patient_care_hub");
+  const hub = useFeature("kiorly.patient_care_hub");
   return signedIn && !hub.isLoading && hub.enabled ? <List /> : null;
 }

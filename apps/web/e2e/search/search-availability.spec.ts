@@ -17,7 +17,7 @@ async function mock(page: Page, o: { live: boolean; items?: unknown[]; seen?: st
     if (p === "/search/providers" || p === "/search/providers/query") return o.live ? json({ items: o.items ?? [ITEM], total: (o.items ?? [ITEM]).length, page: 1, pageSize: 20, sort: "earliest", specialties: [] }) : json({ items: [], total: 0, page: 1, pageSize: 20, sort: "earliest", specialties: [], marketsLive: [], availability: { state: "PRELAUNCH", bookingOpen: false, showProviderCount: false, publicNotice: "prelaunch", cta: "NOTIFY" } });
     if (p === "/launch-interest") { o.bodies?.push(r.request().postDataJSON()); return json({ status: "REGISTERED", withdrawToken: "x".repeat(32) }, 201); }
     if (p === "/home/districts") return json([]);
-    if (p === "/flags/effective") return json({ market: "EG", version: 1, flags: { "kiorex.health_passport": { enabled: true } } });
+    if (p === "/flags/effective") return json({ market: "EG", version: 1, flags: { "kiorly.health_passport": { enabled: true } } });
     if (p === "/care-types") return json([{ code: "DOCTORS", enabled: true, flag: null, labelEn: "Doctors", labelAr: "أطباء", reason: "ON", providerCount: 3 }]);
     if (p === "/specialties") return json([{ code: "dermatology", en: "Dermatology", ar: "الجلدية" }, { code: "orthopaedics", en: "Orthopaedics", ar: "العظام" }, { code: "paediatrics", en: "Paediatrics", ar: "الأطفال" }]);
     if (p === "/search/sponsored") return json({ items: [], sponsored: true, label: "SPONSORED" });

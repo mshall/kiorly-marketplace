@@ -58,4 +58,4 @@ function Body() {
     </Screen>
   );
 }
-export default function WaitlistScreen() { return <RequireAuth><FlagScreen flag="kiorex.marketplace"><Body /></FlagScreen></RequireAuth>; }
+export default function WaitlistScreen() { return <RequireAuth><FlagScreen flag="kiorly.marketplace"><Body /></FlagScreen></RequireAuth>; }

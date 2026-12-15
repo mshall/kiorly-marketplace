@@ -5,7 +5,7 @@ import { MockImagingAdapter } from '../src/imaging/imaging-mock.adapter';
 /** R-P0-10: imaging service type. Synthetic data, mocked radiology adapter, no network. */
 describe('Imaging marketplace: verification, listing, referral-gated booking (contracts 1.19.0)', () => {
   let c: TestCtx; let mock: MockImagingAdapter; let auth: { Authorization: string }; let ops1: { Authorization: string }; let ops2: { Authorization: string };
-  const FLAG = 'kiorex.radiology_bookings';
+  const FLAG = 'kiorly.radiology_bookings';
   const gate = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops1).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const DIGEST = 'b'.repeat(64);
   const referral = (o: Record<string, unknown> = {}) => ({ referralId: 'rr_1', clinicId: 'cl_1', patientRef: 'pat_sub_amira', version: 1, modality: 'CT', priority: 'ROUTINE', issuedAt: new Date().toISOString(), validUntil: new Date(Date.now() + 30 * 86400_000).toISOString(), digestSha256: DIGEST, trustLevel: 'PLATFORM_ATTESTED', consentToken: 'ct_x', ...o });

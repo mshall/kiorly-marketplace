@@ -20,7 +20,7 @@ class ProviderOpsReasonBody { @IsString() @MaxLength(500) reason!: string }
 class ProviderOpsAgentBody { @IsArray() @IsString({ each: true }) skills!: string[]; @IsOptional() @IsInt() maxOpen?: number; @IsOptional() @IsBoolean() active?: boolean }
 
 /**
- * OB-15 Provider Operations Center. Reads stay available while kiorex.provider_ops_center is OFF (existing data); every change answers 403
+ * OB-15 Provider Operations Center. Reads stay available while kiorly.provider_ops_center is OFF (existing data); every change answers 403
  * FEATURE_DISABLED until the flag is on. Approving a resolution needs a second ops person with the case's skill (or a super admin).
  */
 @ApiTags('provider-ops')

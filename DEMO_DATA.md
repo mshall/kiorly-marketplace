@@ -29,7 +29,7 @@ npm run db:seed:demo -- --reset               # removes only demo rows (ids demo
 * Do not use the repo-level `npm run dev` while the stack is up (it would start a second API on 4000).
 * Sign-in goes through Passport (`http://localhost:4400`, OIDC + PKCE, clients `kiorex-web`, `kiorex-ops`, `kiorex-mobile`); redirect URIs `:5180/auth/callback`, `:5181/auth/callback`.
 * Dates are relative to the seed day (-45 ... +14 d). Live home visits are anchored to `DEMO_SEED_NOW`; held bookings and unpaid orders are aged out by background jobs, so a freshly seeded **held** booking becomes EXPIRED after its hold time (it already is: `demo_bk_mk28`). `--reset` re-anchors.
-* `kiorex.sponsored_listings` OFF at market EG may stay pending (money-path flag, two-person rule).
+* `kiorly.sponsored_listings` OFF at market EG may stay pending (money-path flag, two-person rule).
 
 ## 3. Personas
 
@@ -107,7 +107,7 @@ Dependants (Yassin, Laila, Salma, Adam, ...) have no login; they appear under th
 
 **K14. Safety console and held deposits (super admin or admin).** 1) Safety: the SOS (resolved), timer expired (acknowledged), unsafe abort raised / escalated (SLO breach 95 s) / resolved. 2) Held deposits: the two held (35 min, 46 h); the older one is past the review window. Release one to the nurse, refund the other (two-person rules apply to money-path flags). 3) Home gate: the home-visit gate metric ("at least 50 providers per cluster" is NOT met by demo data, so the metric never satisfies a gate).
 
-**K15. Flags and gates (super admin only).** 1) Flags: search `kiorex.marketplace`, switch OFF at global scope. 2) As Hoda open Search. *Expected:* 403 `FEATURE_DISABLED {key, scope}` (not hidden data). Switch it back ON. 3) Safety controls are never flags: attempting to switch one off is refused. 4) Launch-locked flags show evidence labelled `DEV-ONLY-NOT-A-REAL-GATE`; no real gate is ever recorded by a seed. 5) As `+201000009001` (ops admin): the console loads but flag changes are refused (`super_admin` only).
+**K15. Flags and gates (super admin only).** 1) Flags: search `kiorly.marketplace`, switch OFF at global scope. 2) As Hoda open Search. *Expected:* 403 `FEATURE_DISABLED {key, scope}` (not hidden data). Switch it back ON. 3) Safety controls are never flags: attempting to switch one off is refused. 4) Launch-locked flags show evidence labelled `DEV-ONLY-NOT-A-REAL-GATE`; no real gate is ever recorded by a seed. 5) As `+201000009001` (ops admin): the console loads but flag changes are refused (`super_admin` only).
 
 **K16. Patient app (Expo, `http://localhost:8081`).** 1) `npm run mobile:web`; sign in with the same phone / OTP (or `EXPO_PUBLIC_MOCK=1` for offline fixtures without the API/IdP). 2) Tabs: home, appointments, records, account; settings: sessions, family, consents, addresses, delete account. *Expected:* the same data as the web.
 

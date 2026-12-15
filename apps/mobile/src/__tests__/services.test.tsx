@@ -36,7 +36,7 @@ describe("services helpers", () => {
 describe("service cards (EN)", () => {
   it("shows availability badges from the flag API and opens the service", async () => {
     await setLang("en");
-    mockFlags = { "kiorex.pharmacy_orders": { enabled: false, scope: "GATE", reason: "AWAITING_GATE" }, "kiorex.lab_bookings": { enabled: false, scope: "GLOBAL" } };
+    mockFlags = { "kiorly.pharmacy_orders": { enabled: false, scope: "GATE", reason: "AWAITING_GATE" }, "kiorly.lab_bookings": { enabled: false, scope: "GLOBAL" } };
     await wrap(<ServiceCards />);
     expect(screen.getByText("Pharmacy")).toBeTruthy();
     expect(screen.getByTestId("svc-pharmacy-badge")).toHaveTextContent("Awaiting approval");
@@ -66,7 +66,7 @@ describe("WhatsApp booking card", () => {
     expect(screen.getByTestId("whatsapp-soon")).toBeTruthy();
   });
   it("hides the action when the flag is off", async () => {
-    mockFlags = { "kiorex.whatsapp_booking": { enabled: false } };
+    mockFlags = { "kiorly.whatsapp_booking": { enabled: false } };
     await wrap(<WhatsAppCard number="201001234567" />);
     expect(screen.queryByTestId("whatsapp-link")).toBeNull();
     expect(screen.getByTestId("whatsapp-badge")).toHaveTextContent("غير متاحة مؤقتًا");

@@ -27,7 +27,7 @@ export interface SearchParams {
 export interface Slot { startsAt: string; endsAt: string; serviceLocation?: ServiceLocation; district?: string | null }
 export interface SlotQuery { serviceLocation?: ServiceLocation; district?: string; lat?: number; lng?: number; fresh?: boolean }
 /** KXMDS01: flag that gates each non-doctor care type (Doctors are always on). */
-export const CARE_TYPE_FLAG: Record<CareType, string | null> = { DOCTORS: null, PHYSIOTHERAPY: 'kiorex.category.physiotherapy', HOME_NURSING: 'kiorex.category.nursing' };
+export const CARE_TYPE_FLAG: Record<CareType, string | null> = { DOCTORS: null, PHYSIOTHERAPY: 'kiorly.category.physiotherapy', HOME_NURSING: 'kiorly.category.nursing' };
 export const CARE_TYPE_LABELS: Record<CareType, { en: string; ar: string }> = {
   DOCTORS: { en: 'Doctors', ar: 'أطباء' }, PHYSIOTHERAPY: { en: 'Physiotherapy', ar: 'علاج طبيعي' }, HOME_NURSING: { en: 'Home nursing', ar: 'تمريض منزلي' },
 };
@@ -136,7 +136,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
     const w = staleWhere ? Prisma.sql`${staleWhere} AND ${stale}` : stale;
     const rows = await this.prisma.$queryRaw<Provider[]>(Prisma.sql`SELECT p.* FROM "Provider" p WHERE p.status = 'LIVE' AND ${w} ORDER BY p."slotIndexedAt" ASC NULLS FIRST, p.id LIMIT ${o.limit ?? 500}`);
     if (!rows.length) return { refreshed: 0, stale: 0 };
-    const marketplaceOn = await this.flags.isEnabled('kiorex.marketplace', { market: 'EG' });
+    const marketplaceOn = await this.flags.isEnabled('kiorly.marketplace', { market: 'EG' });
     const deadline = Date.now() + (o.deadlineMs ?? cfg().slotIndexDeadlineMs);
     let refreshed = 0;
     await mapLimit(rows, 8, async (r) => {
@@ -181,7 +181,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
     await this.markets.assertLive(p.market);
     const raw: any = p.raw ?? {};
     const prov = raw.provider ?? {};
-    const marketplaceOn = await this.flags.isEnabled('kiorex.marketplace', { market: p.market });
+    const marketplaceOn = await this.flags.isEnabled('kiorly.marketplace', { market: p.market });
     return {
       id: p.id, status: p.status, bookable: p.status === 'LIVE' && marketplaceOn, nameEn: p.nameEn, nameAr: p.nameAr, specialty: p.specialty, subSpecialties: p.subSpecialties, languages: p.languages, gender: p.gender,
       titleEn: prov.titleEn ?? null, titleAr: prov.titleAr ?? null, photoUrl: prov.photoUrl ?? prov.photoRelativePath ?? null, verified: p.status === 'LIVE', // only verified (LIVE) listings are bookable (ON-03)
@@ -194,7 +194,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
       categoryEnabled: (await this.careTypeEnabled(p.careType as CareType, p.market)).enabled,
       serviceLocations: p.serviceLocations, assignsClinician: p.assignsClinician,
       // coverage DISTRICTS only (KXMDS05): the provider's home address is never part of the projection
-      homeVisit: { enabled: this.isHomeEnabled(p) && (await this.flags.isEnabled('kiorex.home_visits', { market: p.market })), coverageDistricts: p.coverageDistricts, homeSurchargeMinor: this.isHomeEnabled(p) ? p.homeSurchargeMinor ?? 0 : null },
+      homeVisit: { enabled: this.isHomeEnabled(p) && (await this.flags.isEnabled('kiorly.home_visits', { market: p.market })), coverageDistricts: p.coverageDistricts, homeSurchargeMinor: this.isHomeEnabled(p) ? p.homeSurchargeMinor ?? 0 : null },
       shareUrl: `${cfg().publicBaseUrl.replace(/:\d+$/, '')}/doctors/${p.id}`,
     };
   }
@@ -336,8 +336,8 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
     if (q.market !== undefined && !/^[A-Z]{2}$/.test(wanted)) throw badRequest('INVALID_MARKET', 'market must be a two-letter country code');
     // Depth Master 04: ONE decision (market flag, policy mode and pause, marketplace readiness) answers whether this market is open. A closed market returns no providers and no count; the client shows one notice and one action.
     const availability = await this.availability?.publicDecision(wanted, { district: normalizeDistrict(q.district ?? q.area) ?? undefined }); // a district opened on its own (policy scope EG:MAADI) opens search for that district only
-    const marketplaceFlag = await this.flags.isEnabled('kiorex.marketplace', { market: 'EG' });
-    // kiorex.marketplace OFF alone keeps providers browsable (clinic phone, no slots, not bookable): only a closed market or a prelaunch/paused policy hides them.
+    const marketplaceFlag = await this.flags.isEnabled('kiorly.marketplace', { market: 'EG' });
+    // kiorly.marketplace OFF alone keeps providers browsable (clinic phone, no slots, not bookable): only a closed market or a prelaunch/paused policy hides them.
     if (!live.length || !live.includes(wanted) || (availability?.state === 'PRELAUNCH' && marketplaceFlag)) return { items: [], total: 0, page, pageSize, sort: q.sort ?? 'earliest', specialties: [], marketsLive: live, ...(availability ? { availability } : {}) };
     const where: Prisma.Sql[] = [Prisma.sql`p.status = 'LIVE'`, Prisma.sql`p.market = ${wanted}`]; // never another country's providers
     // ── Rev 2.3 (KXMDS01/02): care type, visit location, district. Disabled categories are never shown; an explicit request for one is 403 FEATURE_DISABLED.
@@ -360,11 +360,11 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
     }
     const location = q.serviceLocation ? (String(q.serviceLocation).toUpperCase() as ServiceLocation) : undefined;
     if (location && !['IN_CLINIC', 'HOME'].includes(location)) throw badRequest('INVALID_SERVICE_LOCATION', 'serviceLocation must be IN_CLINIC|HOME');
-    const homeOn = await this.flags.isEnabled('kiorex.home_visits', { market: 'EG' });
+    const homeOn = await this.flags.isEnabled('kiorly.home_visits', { market: 'EG' });
     const district = q.district === undefined || q.district === '' ? undefined : normalizeDistrict(q.district) ?? undefined;
     if (q.district && !district) throw badRequest('INVALID_DISTRICT', 'district must be a district code such as "nasr-city" (never an address)');
     if (location === 'HOME') {
-      if (!homeOn) await this.flags.assertEnabled('kiorex.home_visits', { market: 'EG' });
+      if (!homeOn) await this.flags.assertEnabled('kiorly.home_visits', { market: 'EG' });
       if (!district) throw badRequest('DISTRICT_REQUIRED', 'Home search needs the patient district');
       where.push(Prisma.sql`'HOME' = ANY(p."serviceLocations") AND ${district} = ANY(p."coverageDistricts")`); // only in-zone providers return
     } else if (location === 'IN_CLINIC') where.push(Prisma.sql`('IN_CLINIC' = ANY(p."serviceLocations") OR cardinality(p."serviceLocations") = 0)`);

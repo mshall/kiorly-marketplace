@@ -93,5 +93,5 @@ function Body({ id }: { id: string }) {
 }
 export default function TeleRoom() {
   const { id = "" } = useLocalSearchParams<{ id: string }>();
-  return <RequireAuth><FlagScreen flag="kiorex.telemedicine"><Stack.Screen options={{ title: "" }} /><Body id={id} /></FlagScreen></RequireAuth>;
+  return <RequireAuth><FlagScreen flag="kiorly.telemedicine"><Stack.Screen options={{ title: "" }} /><Body id={id} /></FlagScreen></RequireAuth>;
 }

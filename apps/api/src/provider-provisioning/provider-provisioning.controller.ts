@@ -15,7 +15,7 @@ class EnterpriseRosterBody { @IsString() @MaxLength(200) name!: string; @IsStrin
 class EnterpriseApproveBody { @IsString() @MaxLength(80) reportHash!: string }
 class EnterpriseReasonBody { @IsString() @MaxLength(300) reason!: string }
 
-/** OB-21 provisioning orchestration (kiorex.provider_provisioning) and Mode D enterprise onboarding (kiorex.enterprise_onboarding). Reads stay open while the flags are OFF. */
+/** OB-21 provisioning orchestration (kiorly.provider_provisioning) and Mode D enterprise onboarding (kiorly.enterprise_onboarding). Reads stay open while the flags are OFF. */
 @ApiTags('provider-provisioning')
 @OpsOnly()
 @Controller('admin/provisioning')

@@ -27,4 +27,4 @@ function Body() {
     </Screen>
   );
 }
-export default function LabBookings() { return <RequireAuth><FlagScreen flag="kiorex.lab_bookings"><Body /></FlagScreen></RequireAuth>; }
+export default function LabBookings() { return <RequireAuth><FlagScreen flag="kiorly.lab_bookings"><Body /></FlagScreen></RequireAuth>; }

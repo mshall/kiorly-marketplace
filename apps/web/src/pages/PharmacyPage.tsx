@@ -175,7 +175,7 @@ function MedicineResults({ q, pharmacy }: { q: string; pharmacy?: Pharmacy }) {
 
 export default function PharmacyPage() {
   const { t, i18n } = useTranslation();
-  const feat = useFeature("kiorex.pharmacy_orders");
+  const feat = useFeature("kiorly.pharmacy_orders");
   const [pharmacy, setPharmacy] = useState<Pharmacy | undefined>();
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
@@ -187,7 +187,7 @@ export default function PharmacyPage() {
     <div className={cn("space-y-6", !desktop && count > 0 && "pb-24")}>
       <PageHeader icon={<Pill />} title={t("pharmacy.title")} hint={t("pharmacy.intro")} actions={<Link to="/pharmacy/orders" className={cn(buttonVariants({ variant: "outline" }))} data-testid="my-orders-link">{t("pharmacy.myOrders")}</Link>} />
       <MockNotice kind="pharmacy" />
-      {!feat.enabled ? <UnavailableState featureKey="kiorex.pharmacy_orders" awaiting={feat.awaiting} /> : (
+      {!feat.enabled ? <UnavailableState featureKey="kiorly.pharmacy_orders" awaiting={feat.awaiting} /> : (
         <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
           <div className="space-y-8">
             <section className="space-y-3" aria-labelledby="ph-h"><h2 id="ph-h" className="flex items-center gap-2.5 text-xl"><Num n={1} />{t("pharmacy.choose")}</h2><PharmacyPicker value={pharmacy?.id} onChange={setPharmacy} /></section>

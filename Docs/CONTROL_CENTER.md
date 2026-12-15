@@ -377,7 +377,7 @@ Code: `apps/api/src/auth/privileged-access.ts` (+ `break-glass.ts`, JIT PAM, `mf
 - Live Pay / Gate D / PSP sandboxes
 - AI catalogue flags
 - Launch-locked money/messaging flags
-- `kiorex.insurance_control_center` (launch-locked)
+- `kiorly.insurance_control_center` (launch-locked)
 
 ## A–O acceptance harness (BUILT / FIXTURE_TESTED; LOCAL_E2E when stack is up)
 

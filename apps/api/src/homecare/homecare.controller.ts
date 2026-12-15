@@ -101,7 +101,7 @@ export class HomeCareController {
   }
 
   @ApiCreatedResponse({ type: CarePlanDto })
-  @Post('care-plans') @ApiOperation({ summary: 'KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorex.home_visits are effective' })
+  @Post('care-plans') @ApiOperation({ summary: 'KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorly.home_visits are effective' })
   @ApiContinuityHeader()
   requestPlan(@CurrentUser() u: AuthUser, @Body() b: CarePlanBody, @ContinuityHeader() cont?: string) { return this.plans.request(u.sub, { ...b, plan: b.plan ? { ...b.plan } : undefined }, { continuityId: continuityIdFrom(cont) }); }
   @ApiOkResponse({ type: CarePlanAvailabilityDto })

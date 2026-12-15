@@ -5,8 +5,8 @@
  */
 import { detectEmergency, normalizeText } from '../safety/safety-public';
 
-export const RESOLUTION_FLAG = 'kiorex.resolution_center';
-export const CARE_HUB_FLAG = 'kiorex.patient_care_hub';
+export const RESOLUTION_FLAG = 'kiorly.resolution_center';
+export const CARE_HUB_FLAG = 'kiorly.patient_care_hub';
 
 export const LANES = ['ORDINARY', 'CLINICAL_SAFETY', 'PRIVACY', 'SECURITY', 'IDENTITY', 'FINANCIAL'] as const;
 export type Lane = (typeof LANES)[number];

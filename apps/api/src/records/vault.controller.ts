@@ -30,12 +30,12 @@ export class FollowUpCreateBody {
 export class VaultController {
   constructor(private readonly svc: RecordsService) {}
 
-  @Get('me/vault') @ApiOperation({ summary: 'KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorex.record_vault is OFF)' })
+  @Get('me/vault') @ApiOperation({ summary: 'KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorly.record_vault is OFF)' })
   @ApiOkResponse({ type: VaultListDto })
   list(@CurrentUser() u: AuthUser, @Query('kind') kind?: string) { return this.svc.list(u.sub, kind); }
 
-  @Post('me/vault/uploads') @HttpCode(201) @RequiresFlag('kiorex.record_vault')
-  @ApiOperation({ summary: 'KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorex.record_vault; JSON base64, stored encrypted via the storage adapter)' })
+  @Post('me/vault/uploads') @HttpCode(201) @RequiresFlag('kiorly.record_vault')
+  @ApiOperation({ summary: 'KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorly.record_vault; JSON base64, stored encrypted via the storage adapter)' })
   @ApiCreatedResponse({ type: VaultItemDto })
   upload(@CurrentUser() u: AuthUser, @Body() b: UploadBody) { return this.svc.upload(u.sub, b); }
 
@@ -59,7 +59,7 @@ export class VaultController {
   @ApiOkResponse({ type: RecordSharingDto })
   sharing(@CurrentUser() u: AuthUser) { return this.svc.sharing(u.sub); }
 
-  @Put('me/record-sharing/:scope') @ApiOperation({ summary: 'Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly)' })
+  @Put('me/record-sharing/:scope') @ApiOperation({ summary: 'Grant (needs flags kiorly.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly)' })
   @ApiOkResponse({ type: RecordSharingDto })
   setSharing(@CurrentUser() u: AuthUser, @Param('scope') scope: string, @Body() b: RecordShareBody) { return this.svc.setSharing(u.sub, scope, b.granted); }
 

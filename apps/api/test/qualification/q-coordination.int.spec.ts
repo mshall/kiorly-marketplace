@@ -30,7 +30,7 @@ describe('qualification: coordination, consolidation, reviews', () => {
     hpA = await c.as('sub_hp_a', { roles: ['hospital_partner'] }); hpB = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
     owner = await c.as('sub_owner'); other = await c.as('sub_other'); coord = await c.as('sub_coord'); driver = await c.as('sub_drv');
     for (const sub of ['sub_p1', 'sub_p2']) await put(await c.as(sub), '/api/v1/me/profile', { nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    for (const key of ['kiorex.surgical_care', 'kiorex.surgical_travel']) await put(ops, `/api/v1/admin/flags/${key}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    for (const key of ['kiorly.surgical_care', 'kiorly.surgical_travel']) await put(ops, `/api/v1/admin/flags/${key}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     await seedEligibility(c, ['sub_cl1'], ['fac_a', 'fac_b'], ['proc_knee']);
     surgeonId = (await c.prisma.registryPractitioner.findUniqueOrThrow({ where: { accountSub: 'sub_cl1' } })).id;
     await c.prisma.surgicalProcedure.create({ data: { procedureId: 'proc_knee', specialty: 'ORTHOPAEDICS', nameEn: 'Knee arthroscopy', nameAr: 'منظار ركبة', publicationStatus: 'PUBLISHED', marketsEnabled: ['EG'], categoryApprovedByMarket: { EG: true }, clinicalReviewBy: 'x', clinicalReviewedAt: new Date() } });

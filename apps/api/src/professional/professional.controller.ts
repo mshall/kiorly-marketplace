@@ -16,8 +16,8 @@ import { ProfessionalOrganizationService } from './organization.service';
 import { ProfessionalProfileService } from './profile.service';
 import { ProfessionalWorkspaceService } from './workspace.service';
 
-export const PROFESSIONAL_WORKSPACE_FLAG = 'kiorex.professional_workspace';
-export const PROFESSIONAL_PROFILES_FLAG = 'kiorex.professional_profiles';
+export const PROFESSIONAL_WORKSPACE_FLAG = 'kiorly.professional_workspace';
+export const PROFESSIONAL_PROFILES_FLAG = 'kiorly.professional_profiles';
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const date = (v: string | undefined, fallback: number) => {
   const d = v ? new Date(v) : new Date(fallback);

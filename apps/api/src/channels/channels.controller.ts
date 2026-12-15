@@ -31,9 +31,9 @@ export class ChannelsController {
   /**
    * Provider-agnostic inbound for the WhatsApp channel. The real Meta Cloud API payload mapping (and its X-Hub-Signature-256
    * scheme) is the go-live pass (NEEDS_HUMAN #5); this normalised form is signed with WHATSAPP_WEBHOOK_SECRET:
-   * `X-Kiorex-Signature: sha256=hex(HMAC(secret, rawBody))`. Flag kiorex.whatsapp_booking OFF => 403 FEATURE_DISABLED.
+   * `X-Kiorex-Signature: sha256=hex(HMAC(secret, rawBody))`. Flag kiorly.whatsapp_booking OFF => 403 FEATURE_DISABLED.
    */
-  @Public() @Post('channels/whatsapp/booking-intents') @HttpCode(200) @RequiresFlag('kiorex.whatsapp_booking')
+  @Public() @Post('channels/whatsapp/booking-intents') @HttpCode(200) @RequiresFlag('kiorly.whatsapp_booking')
   @ApiOperation({ summary: 'KXM-BK-11 WhatsApp inbound (normalised, HMAC-signed). Server-to-server; the booking conversation runs from here' })
   @ApiOkResponse({ type: WhatsappInboundResultDto })
   async inbound(@Req() req: { rawBody?: Buffer }, @Body() b: WhatsappInboundBody, @Headers('x-kiorex-signature') sig?: string) {

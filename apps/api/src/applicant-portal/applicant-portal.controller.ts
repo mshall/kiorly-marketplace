@@ -34,7 +34,7 @@ export class ApplicantConfirmBody { @IsOptional() @IsBoolean() confirm?: boolean
 export class ApplicantAssistRedeemBody { @IsString() @MaxLength(12) code!: string }
 export class ApplicantConsultantBody { @IsOptional() @IsString() @MaxLength(500) message?: string }
 
-/** OB-14 self-service applicant portal (kiorex.provider_applicant_portal): any verified Passport account applies as a provider (AR/EN web). */
+/** OB-14 self-service applicant portal (kiorly.provider_applicant_portal): any verified Passport account applies as a provider (AR/EN web). */
 @ApiTags('applicant')
 @Controller('applicant')
 export class ApplicantPortalController {
@@ -70,7 +70,7 @@ export class ApplicantPortalController {
   revoke(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('assistId') assistId: string) { return this.svc.revokeAssist(u, id, assistId); }
   @Post('assist/redeem') @HttpCode(200) @ApiOperation({ summary: 'Kiorly support: redeem an applicant\'s code (then help as yourself for 24 h)' }) @ApiOkResponse(OBJ)
   redeem(@CurrentUser() u: AuthUser, @Body() b: ApplicantAssistRedeemBody) { return this.svc.redeemAssistCode(u, b.code); }
-  @ASSIST() @Post('drafts/:id/consultant') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the next steps. With kiorex.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes' }) @ApiOkResponse(OBJ)
+  @ASSIST() @Post('drafts/:id/consultant') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes' }) @ApiOkResponse(OBJ)
   ask(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantConsultantBody, @Headers('x-kiorex-assist') assist?: string) { return this.consultant.ask(u, id, b.message, assist); }
   @Post('drafts/:id/consultant/proposals/:pid/apply') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the applicant confirms a suggested answer (applied through autosave)' }) @ApiOkResponse(OBJ)
   applyProposal(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('pid') pid: string) { return this.consultant.apply(u, id, pid); }

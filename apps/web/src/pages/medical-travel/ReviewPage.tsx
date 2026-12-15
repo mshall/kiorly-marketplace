@@ -82,5 +82,5 @@ function Body() {
 }
 
 export default function ReviewPage() {
-  return <FeatureGate flag="kiorex.surgical_travel"><Body /></FeatureGate>;
+  return <FeatureGate flag="kiorly.surgical_travel"><Body /></FeatureGate>;
 }

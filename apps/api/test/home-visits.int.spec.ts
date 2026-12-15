@@ -18,11 +18,11 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
   /** TEST FIXTURE gates (labelled DEV-ONLY, never a real approval): application code never records gates. */
   const unlock = async (...keys: string[]) => {
     for (const k of keys) {
-      const need = k === 'kiorex.category.physiotherapy' ? ['GPR1'] : k === 'nurse.care_plans' ? ['GKN1'] : ['GHV1', 'GHV2'];
+      const need = k === 'kiorly.category.physiotherapy' ? ['GPR1'] : k === 'nurse.care_plans' ? ['GKN1'] : ['GHV1', 'GHV2'];
       for (const g of need) await c.flags.recordGate('TEST_FIXTURE', k, { gateId: DEV(g), approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture' });
     }
   };
-  const homeOn = () => unlock('clinic.home_visits', 'kiorex.home_visits');
+  const homeOn = () => unlock('clinic.home_visits', 'kiorly.home_visits');
   const mkAddress = async (district = 'maadi', confirm = true) => {
     const a = await c.http().post('/api/v1/me/addresses').set(auth).send({ label: 'Home', governorate: 'Cairo', district, street: STREET, building: '7', floor: '3', flat: '9', landmark: LANDMARK }).expect(201);
     if (confirm) await c.http().post(`/api/v1/me/addresses/${a.body.id}/confirm`).set(auth).expect(200);
@@ -40,21 +40,21 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
     await c.http().put('/api/v1/me/consents/REMINDERS').set(auth).send({ granted: true });
-    await unlock('kiorex.category.physiotherapy');
+    await unlock('kiorly.category.physiotherapy');
     await homeOn();
     addressId = await mkAddress();
   });
 
   describe('flag catalogue + control plane', () => {
     it('15 new keys are registered; nurse.* is served in the kiorly-clinic snapshot; GHV needs BOTH gates', async () => {
-      const keys = ['clinic.profession.physiotherapy', 'clinic.home_visits', 'clinic.home_route_view', 'clinic.home_dispatch', 'nurse.edition', 'nurse.individual_tenants', 'nurse.care_plans', 'nurse.mar', 'nurse.private_duty_shifts', 'nurse.family_updates', 'nurse.individual_kiorex_listing', 'kiorex.home_visits', 'kiorex.category.physiotherapy', 'kiorex.category.nursing', 'kiorex.visit_tracking'];
+      const keys = ['clinic.profession.physiotherapy', 'clinic.home_visits', 'clinic.home_route_view', 'clinic.home_dispatch', 'nurse.edition', 'nurse.individual_tenants', 'nurse.care_plans', 'nurse.mar', 'nurse.private_duty_shifts', 'nurse.family_updates', 'nurse.individual_kiorex_listing', 'kiorly.home_visits', 'kiorly.category.physiotherapy', 'kiorly.category.nursing', 'kiorly.visit_tracking'];
       const defs = await c.prisma.flagDefinition.findMany({ where: { key: { in: keys } } });
       expect(defs).toHaveLength(15);
       expect(defs.find((d) => d.key === 'nurse.mar')).toMatchObject({ launchLocked: true, gateIds: ['GKN1'], edition: 'NURSE', product: 'kiorly-nurse' });
       const snap = await c.flags.snapshot('kiorly-clinic');
       expect(snap.body.flags.map((f) => f.key)).toEqual(expect.arrayContaining(['nurse.edition', 'nurse.care_plans', 'clinic.home_visits']));
       await c.reset(); // pristine: no evidence at all
-      expect((await c.flags.evaluate('kiorex.home_visits', { market: 'EG' })).reason).toBe('AWAITING_GATE');
+      expect((await c.flags.evaluate('kiorly.home_visits', { market: 'EG' })).reason).toBe('AWAITING_GATE');
       await c.flags.recordGate('t', 'clinic.home_visits', { gateId: DEV('GHV1'), approver: 'x', approvedOn: new Date(), documentUrl: 'https://dev.invalid/x' });
       expect((await c.flags.evaluate('clinic.home_visits')).effective).toBe(false); // GHV2 still missing
       await c.flags.recordGate('t', 'clinic.home_visits', { gateId: DEV('GHV2'), approver: 'x', approvedOn: new Date(), documentUrl: 'https://dev.invalid/x' });
@@ -63,24 +63,24 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
 
     it('gate ids are validated, one human call can record a shared gate, and the board shows missing gates; app code records nothing', async () => {
       await c.reset();
-      const bad = await c.http().put('/api/v1/admin/flags/kiorex.home_visits/gate').set(admin).send({ gateId: 'GPR1', approver: 'CEO', approvedOn: '2027-01-01', documentUrl: 'https://example.test/m' });
+      const bad = await c.http().put('/api/v1/admin/flags/kiorly.home_visits/gate').set(admin).send({ gateId: 'GPR1', approver: 'CEO', approvedOn: '2027-01-01', documentUrl: 'https://example.test/m' });
       expect(bad.status).toBe(400); expect(bad.body.code).toBe('GATE_ID_NOT_REQUIRED');
       expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { startsWith: 'kiorex.home' } } })).toBe(0);
       await c.http().put('/api/v1/admin/gates/GHV1').set(admin).send({ approver: 'CEO + counsel', approvedOn: '2027-01-01', documentUrl: 'https://example.test/ghv1' }).expect(200);
-      const list = (await c.http().get('/api/v1/admin/flags').set(admin).expect(200)).body.find((f: any) => f.key === 'kiorex.home_visits');
+      const list = (await c.http().get('/api/v1/admin/flags').set(admin).expect(200)).body.find((f: any) => f.key === 'kiorly.home_visits');
       expect(list).toMatchObject({ gateIds: ['GHV1', 'GHV2'], missingGates: ['GHV2'], state: 'ON_AWAITING_GATE' });
       const board = (await c.http().get('/api/v1/admin/gates').set(admin).expect(200)).body;
       expect(board.gates.map((g: any) => g.gateId)).toEqual(expect.arrayContaining(['GHV1', 'GHV2', 'GPR1', 'GKN1', 'GKN2']));
     });
 
-    it('kiorex.home_visits is a money-path flag: global OFF needs a second admin (two-person rule)', async () => {
+    it('kiorly.home_visits is a money-path flag: global OFF needs a second admin (two-person rule)', async () => {
       const a2 = await c.as('adm2', { roles: ['super_admin', 'ops_admin'] });
-      const r = await c.http().put('/api/v1/admin/flags/kiorex.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'r', ticket: 'T-1' }).expect(200);
+      const r = await c.http().put('/api/v1/admin/flags/kiorly.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'r', ticket: 'T-1' }).expect(200);
       expect(r.body.status).toBe('PENDING_APPROVAL');
-      expect((await c.flags.evaluate('kiorex.home_visits', { market: 'EG' })).effective).toBe(true);
+      expect((await c.flags.evaluate('kiorly.home_visits', { market: 'EG' })).effective).toBe(true);
       await c.http().post(`/api/v1/admin/flags/requests/${r.body.requestId}/approve`).set(admin).expect(403);
       await c.http().post(`/api/v1/admin/flags/requests/${r.body.requestId}/approve`).set(a2).expect(200);
-      expect((await c.flags.evaluate('kiorex.home_visits', { market: 'EG' })).effective).toBe(false);
+      expect((await c.flags.evaluate('kiorly.home_visits', { market: 'EG' })).effective).toBe(false);
     });
 
     it('per-cluster >=50 home-enabled provider gate metric (cluster = governorate); never satisfies a gate', async () => {
@@ -92,7 +92,7 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       await c.get(CatalogService).syncOnce();
       const m2 = (await c.http().get('/api/v1/admin/home-visits/gate-metric').set(admin).expect(200)).body;
       expect(m2.clusters[0]).toMatchObject({ homeEnabledProviders: 50, met: true, byCareType: { homeNursing: 50 } });
-      expect(m2.gates.GHV1.requiredFor).toContain('kiorex.home_visits');
+      expect(m2.gates.GHV1.requiredFor).toContain('kiorly.home_visits');
     });
   });
 
@@ -132,9 +132,9 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       expect(ct.map((x: any) => [x.code, x.enabled])).toEqual([['DOCTORS', true], ['PHYSIOTHERAPY', true], ['HOME_NURSING', true]]);
       expect((await c.http().get('/api/v1/search/providers?careType=HOME_NURSING').expect(200)).body.items).toHaveLength(1);
       expect((await c.http().get('/api/v1/search/providers?careType=DOCTORS').expect(200)).body.items).toHaveLength(0);
-      await c.flags.revokeGate('t', 'kiorex.category.physiotherapy', 'test');
+      await c.flags.revokeGate('t', 'kiorly.category.physiotherapy', 'test');
       const r = await c.http().get('/api/v1/search/providers?careType=PHYSIOTHERAPY');
-      expect(r.status).toBe(403); expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.category.physiotherapy', scope: 'GATE' });
+      expect(r.status).toBe(403); expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.category.physiotherapy', scope: 'GATE' });
       const e = (await c.http().get('/api/v1/search/providers?careType=HOME_NURSING&q=chest%20pain').expect(200)).body;
       expect(e.emergency).toMatchObject({ number: '123' }); expect(e.items).toEqual([]);
       expect((await c.http().get('/api/v1/home/districts').expect(200)).body).toEqual([{ district: 'maadi', governorate: 'Cairo', homeEnabledProviders: 1 }, { district: 'nasr-city', governorate: 'Cairo', homeEnabledProviders: 1 }]);
@@ -190,14 +190,14 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       expect(c.kiorly.callsTo('DELETE', '/holds/')).toHaveLength(1);
     });
 
-    it('kiorex.home_visits OFF => 403 FEATURE_DISABLED for new home searches/holds/shares; booked visits stay readable; reversible', async () => {
+    it('kiorly.home_visits OFF => 403 FEATURE_DISABLED for new home searches/holds/shares; booked visits stay readable; reversible', async () => {
       const id = await book();
-      await c.http().put('/api/v1/admin/flags/kiorex.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
+      await c.http().put('/api/v1/admin/flags/kiorly.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
       for (const r of [await hold(), await c.http().get('/api/v1/search/providers?serviceLocation=HOME&district=maadi'), await c.http().get(`/api/v1/providers/${pid}/slots?typeId=typ_home&serviceLocation=HOME&district=maadi`), await c.http().post(`/api/v1/bookings/${id}/family-shares`).set(auth).send({ contactName: 'A', phone: '+201111111111', consentAttested: true })]) {
         expect(r.status).toBe(403); expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED' });
       }
       expect((await c.http().get(`/api/v1/bookings/${id}`).set(auth).expect(200)).body.home.district).toBe('maadi');
-      await c.http().put('/api/v1/admin/flags/kiorex.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 'r', ticket: 'T-1' }).expect(200);
+      await c.http().put('/api/v1/admin/flags/kiorly.home_visits/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 'r', ticket: 'T-1' }).expect(200);
       await hold().expect(201);
     });
   });
@@ -226,9 +226,9 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       expect(kinds).toEqual(expect.arrayContaining(['HOME_VISIT_ASSIGNED', 'HOME_VISIT_EN_ROUTE']));
     });
 
-    it('kiorex.visit_tracking OFF: on-the-way updates are suppressed (timeline without them)', async () => {
+    it('kiorly.visit_tracking OFF: on-the-way updates are suppressed (timeline without them)', async () => {
       const id = await book();
-      await c.http().put('/api/v1/admin/flags/kiorex.visit_tracking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
+      await c.http().put('/api/v1/admin/flags/kiorly.visit_tracking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
       expect((await c.webhook('HOME_VISIT_EN_ROUTE', homeEvents.enRoute({ bookingId: id, etaMinutes: 10 }))).body.status).toBe('IGNORED');
       const b = (await c.http().get(`/api/v1/bookings/${id}`).set(auth).expect(200)).body;
       expect(b.home).toMatchObject({ subState: null, trackingEnabled: false });

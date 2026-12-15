@@ -43,7 +43,7 @@ export default function ProviderSuccessPage() {
   return (
     <div className="space-y-6" data-testid="ops-provider-success">
       <PageHeader title={t("ps.title")} hint={t("ps.hint")} icon={<HeartPulse />} actions={<Button onClick={() => ev.mutate(undefined, { onSuccess: () => toast.success(t("ps.evaluated")) })} disabled={ev.isPending || off} data-testid="ps-evaluate"><Play className="h-4 w-4" aria-hidden="true" />{t("ps.evaluate")}</Button>} />
-      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorex.provider_success" /> : !d ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
+      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorly.provider_success" /> : !d ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
         <div className="flex flex-wrap items-center gap-2">
           <p data-testid="ps-nudges-state" className={d.nudgesEnabled ? "rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100" : "rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"}>{d.nudgesEnabled ? t("ps.nudgesOn") : t("ps.nudgesOff")}</p>
           <span className="text-xs text-muted-foreground">{t("ps.rules", { cooldown: d.config.perSignalCooldownDays, max: d.config.maxPerOrgPer30Days, holdout: d.config.holdoutPct })}</span>

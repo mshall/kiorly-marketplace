@@ -28,8 +28,8 @@ test("flag OFF: every diagnostics API is refused with FEATURE_DISABLED and every
   }
   const intake = await signedPost(page, "ext_doc_1", "0123456789abcdef0123456789abcdef", "/api/v1/lab-orders/intake", { patientRef: "x", tests: [], prescriber: {} });
   expect(intake.status()).toBe(403);
-  expect(((await intake.json()) as { key?: string }).key).toBe("kiorex.lab_order_intake");
-  for (const [route, key] of [["/lab", "kiorex.lab_bookings"], ["/lab/compare", "kiorex.lab_compare"], ["/wallet", "kiorex.diagnostic_wallet"], ["/lab/orders", "kiorex.lab_orders"]] as const) {
+  expect(((await intake.json()) as { key?: string }).key).toBe("kiorly.lab_order_intake");
+  for (const [route, key] of [["/lab", "kiorly.lab_bookings"], ["/lab/compare", "kiorly.lab_compare"], ["/wallet", "kiorly.diagnostic_wallet"], ["/lab/orders", "kiorly.lab_orders"]] as const) {
     await page.goto(route);
     await expect(page.getByTestId("feature-unavailable").first(), route).toBeVisible();
     await expect(page.getByTestId("feature-unavailable").first()).toHaveAttribute("data-feature", key);

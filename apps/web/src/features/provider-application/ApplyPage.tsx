@@ -258,7 +258,7 @@ export default function ApplyPage() {
           <ul className="space-y-2 px-6">{(["p1", "p2", "p3"] as const).map((k) => <li key={k} className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />{t(`apply.landing.${k}`)}</li>)}</ul>
           <div className="p-6 pt-2"><Button asChild size="lg"><Link to="/signin?returnTo=%2Fapply" data-testid="apply-signin">{t("apply.landing.signIn")}</Link></Button></div>
         </section>
-      ) : <FeatureGate flag="kiorex.provider_applicant_portal"><Portal /></FeatureGate>}
+      ) : <FeatureGate flag="kiorly.provider_applicant_portal"><Portal /></FeatureGate>}
     </div>
   );
 }

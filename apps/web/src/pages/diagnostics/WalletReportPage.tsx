@@ -39,7 +39,7 @@ export default function WalletReportPage() {
     <div className="container max-w-3xl space-y-6 py-8" data-testid="wallet-report-page">
       <meta name="robots" content="noindex" />
       <Link to="/wallet" className="inline-flex min-h-11 items-center gap-1 text-sm text-primary"><ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />{t("dx.wallet.back")}</Link>
-      {q.isLoading ? <CardSkeleton rows={2} /> : off ? <UnavailableState featureKey="kiorex.diagnostic_wallet" awaiting={(q.error as ApiError).isAwaitingApproval} /> : !r ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
+      {q.isLoading ? <CardSkeleton rows={2} /> : off ? <UnavailableState featureKey="kiorly.diagnostic_wallet" awaiting={(q.error as ApiError).isAwaitingApproval} /> : !r ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
         <>
           <PageHeader title={r.title ?? t("dx.wallet.title")} icon={<FileText />} badge={<StatusChip tone={r.withdrawn ? "danger" : r.verifyStatus === "VERIFIED" ? "success" : "warning"} data-testid="verify-chip">{r.withdrawn ? t("dx.wallet.withdrawn") : r.verifyStatus === "VERIFIED" ? t("dx.wallet.verified") : t("dx.wallet.unverified")}</StatusChip>} />
           {r.withdrawn && <p role="alert" className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/5 p-3 text-sm" data-testid="withdrawn-banner"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{t("dx.wallet.withdrawnHint", { reason: t(`dx.wallet.reason.${r.withdrawnReason ?? "OTHER"}`) })}</p>}

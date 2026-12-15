@@ -19,6 +19,6 @@ class ChooseBody {
 export class RxChoiceController {
   constructor(private readonly svc: RxChoiceService) {}
 
-  @Get(':id/pharmacy') @RequiresFlag('kiorex.pharmacy_orders') view(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.view(u.sub, id); }
-  @Put(':id/pharmacy') @HttpCode(200) @RequiresFlag('kiorex.pharmacy_orders') choose(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ChooseBody) { return this.svc.choose(u.sub, id, { partnerId: b.partnerId, pharmacyId: b.pharmacyId, acknowledgedShare: b.acknowledgedShare }); }
+  @Get(':id/pharmacy') @RequiresFlag('kiorly.pharmacy_orders') view(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.view(u.sub, id); }
+  @Put(':id/pharmacy') @HttpCode(200) @RequiresFlag('kiorly.pharmacy_orders') choose(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ChooseBody) { return this.svc.choose(u.sub, id, { partnerId: b.partnerId, pharmacyId: b.pharmacyId, acknowledgedShare: b.acknowledgedShare }); }
 }

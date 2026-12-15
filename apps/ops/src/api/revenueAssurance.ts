@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
-/** Surgical revenue assurance workspace (kiorex.revenue_assurance, launch-locked). Reads plus the review actions; the API enforces roles, step-up and the second person. */
+/** Surgical revenue assurance workspace (kiorly.revenue_assurance, launch-locked). Reads plus the review actions; the API enforces roles, step-up and the second person. */
 export interface Money {
   currency: string; quotationValueMinor: number; eligibleFeeMinor: number; invoicedMinor: number; collectedMinor: number; outstandingMinor: number; overdueMinor: number; disputedMinor: number;
   unreconciledEligibleMinor: number; confirmedLeakageMinor: number; suspectedLeakageMinor: number; suspectedWithUnknownAmount: number; recoveredMinor: number; netRecoveryMinor: number | null;

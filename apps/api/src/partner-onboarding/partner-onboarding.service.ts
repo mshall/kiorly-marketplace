@@ -394,7 +394,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
   async analyseDocument(actor: string, id: string, i: { documentRef: string; mimeType: string; byteLength: number; label?: string }) {
     // N-1: the only reader today is the engine FIXTURE (it never opens the file). OFF by flag, and refused unless fixture mode is configured on purpose.
     const r0 = await this.row(id);
-    await this.flags.assertEnabled('kiorex.onboarding_document_intelligence', { market: r0.market });
+    await this.flags.assertEnabled('kiorly.onboarding_document_intelligence', { market: r0.market });
     if (process.env.KX_DOC_INTEL_MODE !== 'fixture') throw conflict('DOC_INTEL_NOT_CONFIGURED', 'No document-reading provider is configured; review the document by hand');
     const r = r0;
     if (['LIVE', 'REJECTED'].includes(r.status)) throw conflict('CONNECTION_LOCKED', 'This connection can no longer change', { status: r.status });
@@ -555,7 +555,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
   private async guidedWhatsappTarget(r: { verification?: unknown; market?: string }, templateId: string, locale: string): Promise<string | null> {
     const opt = kiorlyRecord(r).whatsappOptIn;
     if (!opt?.number) return null;
-    if (!(await this.flags.isEnabled('kiorex.onboarding_whatsapp', { market: r.market ?? 'EG' }))) return null;
+    if (!(await this.flags.isEnabled('kiorly.onboarding_whatsapp', { market: r.market ?? 'EG' }))) return null;
     const tpl = await this.prisma.whatsappTemplate.findFirst({ where: { key: templateId, language: locale, status: 'APPROVED' } });
     return tpl ? opt.number : null;
   }

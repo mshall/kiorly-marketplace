@@ -120,7 +120,7 @@ const progressLab = (b: Any) => { if (b.status === "PENDING_PAYMENT" && Date.now
 
 async function route(method: string, path: string, url: URL, body: Any): Promise<Response> {
   let m: RegExpMatchArray | null;
-  if (method === "GET" && path === "/flags/effective") return json(200, { market: "EG", flags: Object.fromEntries(["kiorex.marketplace", "kiorex.pay_deposits", "kiorex.reviews", "kiorex.family_accounts", "kiorex.record_vault", "kiorex.pharmacy_orders", "kiorex.lab_bookings", "kiorex.telemedicine", "kiorex.radiology_bookings"].map((k) => [k, { enabled: !state.flagsOff.has(k), reason: "mock" }])) });
+  if (method === "GET" && path === "/flags/effective") return json(200, { market: "EG", flags: Object.fromEntries(["kiorly.marketplace", "kiorly.pay_deposits", "kiorly.reviews", "kiorly.family_accounts", "kiorly.record_vault", "kiorly.pharmacy_orders", "kiorly.lab_bookings", "kiorly.telemedicine", "kiorly.radiology_bookings"].map((k) => [k, { enabled: !state.flagsOff.has(k), reason: "mock" }])) });
   // public family link (no login): token "gone-token" is a revoked link (404); "stopped-token" a stopped one. Never any address / fee / phone / reason.
   if ((m = path.match(/^\/public\/visit-status\/([^/]+)(\/stop)?$/))) {
     const tok = m[1];
@@ -132,7 +132,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
   }
   if (method === "GET" && path === "/specialties") return json(200, SPECIALTIES);
   if (method === "GET" && path === "/search/providers") {
-    const g = gate("kiorex.marketplace"); if (g) return g;
+    const g = gate("kiorly.marketplace"); if (g) return g;
     const q = (url.searchParams.get("q") ?? "").toLowerCase(); const sp = url.searchParams.get("specialty");
     let list = DOCS.filter((d) => (!sp || d.spec === sp) && (!q || d.nameEn.toLowerCase().includes(q) || d.nameAr.includes(q) || d.spec.includes(q) || SPECIALTIES.find((s) => s.code === d.spec)?.ar.includes(q)));
     const maxFee = url.searchParams.get("maxFee"); if (maxFee) list = list.filter((d) => d.fee <= Number(maxFee));
@@ -159,7 +159,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
   if (method === "POST" && path.match(/^\/providers\/[^/]+\/view$/)) return json(200, { ok: true });
   if (method === "GET" && path === "/me/profile") return json(200, { id: "p1", sub: "mock", phone: "+201000000001", email: null, nameEn: "Amira", nameAr: "أميرة", dateOfBirth: null, gender: "FEMALE", preferredLocale: "ar" });
   if (method === "GET" && path === "/me/dependants") return json(200, state.deps);
-  if (method === "POST" && path === "/me/dependants") { const g = gate("kiorex.family_accounts"); if (g) return g; const d = { id: `m${state.deps.length + 1}`, ...body }; state.deps.push(d); return json(201, d); }
+  if (method === "POST" && path === "/me/dependants") { const g = gate("kiorly.family_accounts"); if (g) return g; const d = { id: `m${state.deps.length + 1}`, ...body }; state.deps.push(d); return json(201, d); }
   if (method === "DELETE" && (m = path.match(/^\/me\/dependants\/([^/]+)$/))) { state.deps = state.deps.filter((d) => d.id !== m![1]); return json(200, { ok: true }); }
   if (method === "GET" && path === "/me/consents") return json(200, Object.entries(state.consents).map(([purpose, granted]) => ({ purpose, granted, version: 1, updatedAt: new Date().toISOString() })));
   if (method === "PUT" && (m = path.match(/^\/me\/consents\/([^/]+)$/))) { state.consents[m[1]] = !!body.granted; return json(200, { purpose: m[1], granted: !!body.granted }); }
@@ -187,9 +187,9 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
   if (method === "POST" && path === "/analytics/events") return json(202, { accepted: (body.events ?? []).length });
 
   // ---- records vault ----
-  if (method === "GET" && path === "/me/vault") { const kind = url.searchParams.get("kind"); return json(200, { items: feat.vault.filter((r) => !kind || r.kind === kind), readOnly: state.flagsOff.has("kiorex.record_vault") }); }
+  if (method === "GET" && path === "/me/vault") { const kind = url.searchParams.get("kind"); return json(200, { items: feat.vault.filter((r) => !kind || r.kind === kind), readOnly: state.flagsOff.has("kiorly.record_vault") }); }
   if (method === "POST" && path === "/me/vault/uploads") {
-    const g = gate("kiorex.record_vault"); if (g) return g;
+    const g = gate("kiorly.record_vault"); if (g) return g;
     if (!["application/pdf", "image/jpeg", "image/png"].includes(body.mimeType)) return err(400, "UNSUPPORTED_FILE_TYPE", "Only PDF, JPEG and PNG files can be uploaded");
     const r = { id: nid("rec"), kind: "UPLOAD", title: body.title ?? body.fileName, source: "PATIENT", clinicId: null, dependantId: null, signedAt: null, hasFile: true, fileName: body.fileName, mimeType: body.mimeType, sizeBytes: Math.round((body.contentBase64?.length ?? 0) * 0.75), createdAt: new Date().toISOString() };
     feat.vault.unshift(r); return json(201, r);
@@ -200,19 +200,19 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
     if (method === "DELETE") { feat.vault = feat.vault.filter((x) => x.id !== r.id); return json(200, { ok: true }); }
     return json(200, r);
   }
-  if (method === "GET" && path === "/me/record-sharing") return json(200, { scopes: Object.entries(feat.sharing).map(([scope, granted]) => ({ scope, granted, updatedAt: granted ? new Date().toISOString() : null })), canGrant: !state.flagsOff.has("clinic.record_share_patient_app") && !state.flagsOff.has("kiorex.record_vault") });
+  if (method === "GET" && path === "/me/record-sharing") return json(200, { scopes: Object.entries(feat.sharing).map(([scope, granted]) => ({ scope, granted, updatedAt: granted ? new Date().toISOString() : null })), canGrant: !state.flagsOff.has("clinic.record_share_patient_app") && !state.flagsOff.has("kiorly.record_vault") });
   if (method === "PUT" && (m = path.match(/^\/me\/record-sharing\/([^/]+)$/))) {
-    if (body.granted && (state.flagsOff.has("clinic.record_share_patient_app") || state.flagsOff.has("kiorex.record_vault"))) return err(403, "FEATURE_DISABLED", "Feature disabled", { key: "clinic.record_share_patient_app", scope: "GATE" });
+    if (body.granted && (state.flagsOff.has("clinic.record_share_patient_app") || state.flagsOff.has("kiorly.record_vault"))) return err(403, "FEATURE_DISABLED", "Feature disabled", { key: "clinic.record_share_patient_app", scope: "GATE" });
     feat.sharing[m[1]] = !!body.granted; return json(200, { scopes: Object.entries(feat.sharing).map(([scope, granted]) => ({ scope, granted, updatedAt: new Date().toISOString() })), canGrant: true });
   }
-  // ---- imaging (kiorex.radiology_bookings) and pharmacy choice (kiorex.pharmacy_orders) ----
+  // ---- imaging (kiorly.radiology_bookings) and pharmacy choice (kiorly.pharmacy_orders) ----
   if (method === "GET" && path === "/me/imaging/referrals") return json(200, { items: feat.imagingReferrals });
   if (method === "GET" && path === "/imaging/bookings") return json(200, feat.imagingBookings);
   if (method === "GET" && path === "/me/imaging/reports") return json(200, { items: IMG_REPORTS.map(({ doc: _d, imagesAvailable: _i, ...r }) => r), unavailable: [] });
   if (method === "GET" && (m = path.match(/^\/me\/imaging\/reports\/([^/]+)\/([^/]+)$/))) { const r = IMG_REPORTS.find((x) => x.facilityId === m![1] && x.reportId === m![2]); return r ? json(200, { facilityId: r.facilityId, facilityName: r.facilityName, reportId: r.reportId, document: r.doc, imagesAvailable: r.imagesAvailable }) : err(404, "REPORT_NOT_FOUND", "Report not found"); }
   if (method === "POST" && (m = path.match(/^\/me\/imaging\/reports\/([^/]+)\/([^/]+)\/images$/))) { const r = IMG_REPORTS.find((x) => x.facilityId === m![1] && x.reportId === m![2]); if (!r) return err(404, "REPORT_NOT_FOUND", "Report not found"); return r.imagesAvailable ? json(200, { viewerUrl: "https://example.invalid/viewer?demo=1", expiresInSeconds: 300, forReviewOnly: true }) : err(409, "IMAGES_NOT_OFFERED", "Not offered"); }
   if (method === "POST" && (m = path.match(/^\/me\/imaging\/reports\/([^/]+)\/([^/]+)\/share$/))) { const r = IMG_REPORTS.find((x) => x.facilityId === m![1] && x.reportId === m![2]); if (!r) return err(404, "REPORT_NOT_FOUND", "Report not found"); return json(201, { shareId: "sh_1", url: "https://example.invalid/shared#demo", expiresAt: new Date(Date.now() + (body.expiresInHours ?? 72) * 3_600_000).toISOString(), audience: body.audience }); }
-  if (method === "GET" && path === "/imaging/facilities") { const g = gate("kiorex.radiology_bookings"); if (g) return g; const mod = url.searchParams.get("modality"); return json(200, { items: IMG_CENTRES.filter((c) => !mod || c.modalities.includes(mod)) }); }
+  if (method === "GET" && path === "/imaging/facilities") { const g = gate("kiorly.radiology_bookings"); if (g) return g; const mod = url.searchParams.get("modality"); return json(200, { items: IMG_CENTRES.filter((c) => !mod || c.modalities.includes(mod)) }); }
   if (method === "GET" && (m = path.match(/^\/imaging\/facilities\/([^/]+)\/services$/))) { const mod = url.searchParams.get("modality"); return json(200, { items: IMG_SERVICES.filter((x) => !mod || x.modality === mod).map((x) => ({ ...x, facilityId: m![1], referralRequired: true, selfBooking: false })) }); }
   if (method === "GET" && (m = path.match(/^\/imaging\/facilities\/([^/]+)\/services\/([^/]+)\/slots$/))) return json(200, { facilityId: m[1], serviceId: m[2], slots: [1, 2, 3].flatMap((d) => [9, 11, 14].map((h) => { const t = new Date(Date.now() + d * 86_400_000); t.setHours(h, 0, 0, 0); return { startsAt: t.toISOString(), endsAt: new Date(t.getTime() + 1_800_000).toISOString() }; })) });
   if (method === "POST" && path === "/imaging/bookings") {
@@ -222,7 +222,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
   }
   if (method === "POST" && (m = path.match(/^\/imaging\/bookings\/([^/]+)\/cancel$/))) { const b = feat.imagingBookings.find((x) => x.id === m![1]); if (!b) return err(404, "BOOKING_NOT_FOUND", "Not found"); b.status = "CANCELLED"; const r = feat.imagingReferrals.find((x) => x.referralId === b.referralId); if (r) r.booked = false; return json(200, b); }
   if ((m = path.match(/^\/me\/prescriptions\/([^/]+)\/pharmacy$/))) {
-    const g = gate("kiorex.pharmacy_orders"); if (g) return g;
+    const g = gate("kiorly.pharmacy_orders"); if (g) return g;
     const rec = feat.vault.find((r) => r.id === m![1] && r.kind === "PRESCRIPTION"); if (!rec) return err(404, "RX_NOT_FOUND", "Prescription not found");
     if (method === "PUT") { if (body.acknowledgedShare !== true) return err(400, "SHARE_ACK_REQUIRED", "Confirm what is shared"); const p = PHARMACIES.find((x) => x.id === body.pharmacyId); if (!p) return err(409, "PHARMACY_NOT_ELIGIBLE", "Not eligible"); const had = !!feat.rxChoice.chosen; feat.rxChoice.recordId = rec.id; feat.rxChoice.chosen = { partnerId: p.partnerId, pharmacyId: p.id, name: p.name, chosenAt: new Date().toISOString(), handoff: "WAITING" }; return json(200, { changed: true, unchanged: false, previousNotified: had, released: 1 }); }
     const state = rec.rxState ?? "ACTIVE";
@@ -235,7 +235,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
 
   // ---- waitlist ----
   if (path.startsWith("/waitlist")) {
-    const g = gate("kiorex.marketplace"); if (g) return g;
+    const g = gate("kiorly.marketplace"); if (g) return g;
     if (method === "GET" && path === "/waitlist") return json(200, feat.waitlist.filter((w) => w.status !== "CANCELLED"));
     if (method === "POST" && path === "/waitlist") { const w = { id: nid("wl"), providerId: body.providerId, typeId: body.typeId, preferredFrom: body.preferredFrom ?? null, preferredTo: body.preferredTo ?? null, status: "WAITING", expiresAt: iso(30 * 86_400_000), offers: [] }; feat.waitlist.unshift(w); return json(201, w); }
     if (method === "DELETE" && (m = path.match(/^\/waitlist\/([^/]+)$/))) { const w = feat.waitlist.find((x) => x.id === m![1]); if (w) w.status = "CANCELLED"; return json(200, { ok: true }); }
@@ -252,7 +252,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
 
   // ---- pharmacy ----
   if (path.startsWith("/pharmacy")) {
-    const g = gate("kiorex.pharmacy_orders"); if (g) return g;
+    const g = gate("kiorly.pharmacy_orders"); if (g) return g;
     if (method === "GET" && path === "/pharmacy/pharmacies") return json(200, [{ id: "ph1", name: "El-Ezaby Pharmacy · Nasr City", pickup: true, deliveryEnabled: true, deliveryFeeMinor: 3000, prepMinutes: 30 }]);
     if (method === "GET" && path === "/pharmacy/search") { const q = (url.searchParams.get("q") ?? "").toLowerCase(); return json(200, { items: MEDS.filter((x) => x.name.toLowerCase().includes(q)).map((x) => ({ pharmacyId: "ph1", ...x })) }); }
     if (path === "/pharmacy/cart") {
@@ -272,7 +272,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
 
   // ---- lab ----
   if (path.startsWith("/lab")) {
-    const g = gate("kiorex.lab_bookings"); if (g) return g;
+    const g = gate("kiorly.lab_bookings"); if (g) return g;
     if (method === "GET" && path === "/lab/tests") { const q = (url.searchParams.get("q") ?? "").toLowerCase(); return json(200, { items: LAB_TESTS.filter((x) => x.name.toLowerCase().includes(q) || x.code.toLowerCase().includes(q)) }); }
     if (method === "GET" && path === "/lab/slots") { const out = []; for (let d = 1; d <= 3; d++) for (const h of [9, 11, 14]) { const st = new Date(); st.setUTCDate(st.getUTCDate() + d); st.setUTCHours(h, 0, 0, 0); out.push({ startsAt: st.toISOString(), endsAt: new Date(st.getTime() + 30 * 60_000).toISOString() }); } return json(200, { labId: url.searchParams.get("labId"), collectionType: url.searchParams.get("collectionType"), slots: out }); }
     if (method === "POST" && path === "/lab/bookings") {
@@ -287,7 +287,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
 
   // ---- telemedicine (mock video provider) ----
   if (path.startsWith("/telemedicine")) {
-    const g = gate("kiorex.telemedicine"); if (g) return g;
+    const g = gate("kiorly.telemedicine"); if (g) return g;
     if (method === "GET" && path === "/telemedicine/providers") return json(200, { items: DOCS.filter((d) => ["d1", "d3"].includes(d.id)).map((d) => ({ id: d.id, nameEn: d.nameEn, nameAr: d.nameAr, specialty: d.spec, defaultTypeId: `${d.id}-first`, nextSlots: slotsFor(d.id).slice(0, 2) })) });
     if (method === "POST" && path === "/telemedicine/sessions") {
       const b = state.bookings.get(body.bookingId); if (!b) return err(404, "BOOKING_NOT_FOUND", "Booking not found");
@@ -308,7 +308,7 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
 
   if (method === "GET" && path === "/bookings") return json(200, [...state.bookings.values()].filter((b) => b.status !== "INTENT").sort((a, b) => b.startsAt.localeCompare(a.startsAt)).map(present));
   if (method === "POST" && path === "/bookings") {
-    const g = gate("kiorex.marketplace"); if (g) return g;
+    const g = gate("kiorly.marketplace"); if (g) return g;
     const d = doc(body.providerId); if (!d) return err(404, "PROVIDER_NOT_FOUND", "Provider not found");
     if (state.taken.has(body.startsAt)) return err(409, "SLOT_TAKEN", "Slot taken", { alternatives: slotsFor(d.id).filter((s) => !state.taken.has(s.startsAt) && s.startsAt !== body.startsAt).slice(0, 3) });
     const id = `kx_bk_${Math.random().toString(36).slice(2, 10)}`;
@@ -329,8 +329,8 @@ async function route(method: string, path: string, url: URL, body: Any): Promise
     }
     if (method === "POST" && (act === "release" || act === "cancel")) { if (b.status === "HELD") push(b, "EXPIRED"); else { push(b, "CANCELLED"); b.cancelledBy = "PATIENT"; b.cancellationReason = body.reason ?? null; if (b.depositStatus === "PAID") b.depositStatus = "REFUNDED"; } return json(200, present(b)); }
     if (method === "POST" && act === "reschedule") { if (state.taken.has(body.startsAt)) return err(409, "SLOT_TAKEN", "Slot taken", { alternatives: slotsFor(b.providerId).slice(0, 3) }); b.startsAt = body.startsAt; b.endsAt = body.endsAt ?? b.endsAt; return json(200, present(b)); }
-    if (method === "POST" && act === "deposit-checkout") { const g = gate("kiorex.pay_deposits"); if (g) return g; b.depositStatus = "PAID"; return json(200, { paymentId: `pay_${b.id}`, checkoutUrl: `https://example.com/mock-pay/${b.id}`, amountMinor: b.depositAmountMinor, currency: "EGP" }); }
-    if (method === "POST" && act === "review") { const g = gate("kiorex.reviews"); if (g) return g; if (b.status !== "COMPLETED") return err(403, "NOT_A_COMPLETED_VISIT", "Only completed Kiorly visits can be reviewed"); b.reviewed = true; return json(201, { id: "rv1", rating: body.rating }); }
+    if (method === "POST" && act === "deposit-checkout") { const g = gate("kiorly.pay_deposits"); if (g) return g; b.depositStatus = "PAID"; return json(200, { paymentId: `pay_${b.id}`, checkoutUrl: `https://example.com/mock-pay/${b.id}`, amountMinor: b.depositAmountMinor, currency: "EGP" }); }
+    if (method === "POST" && act === "review") { const g = gate("kiorly.reviews"); if (g) return g; if (b.status !== "COMPLETED") return err(403, "NOT_A_COMPLETED_VISIT", "Only completed Kiorly visits can be reviewed"); b.reviewed = true; return json(201, { id: "rv1", rating: body.rating }); }
   }
   // synthetic fixtures for the notification, insurance, surgery and travel screens (offline mode only; no real people, insurers or companies)
   if (method === "GET") {

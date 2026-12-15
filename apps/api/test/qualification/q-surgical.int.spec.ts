@@ -40,7 +40,7 @@ describe('qualification: surgical V2 gaps', () => {
     owner = await c.as('sub_owner'); other = await c.as('sub_other_owner'); coord = await c.as('sub_coord');
     agX = await mfa('sub_ag_x', ['agency_partner']);
     for (const sub of ['sub_p1', 'sub_p2']) await put(await c.as(sub), '/api/v1/me/profile', { nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    for (const k of ['kiorex.surgical_care', 'kiorex.surgical_travel', 'kiorex.revenue_assurance']) await gate(k);
+    for (const k of ['kiorly.surgical_care', 'kiorly.surgical_travel', 'kiorly.revenue_assurance']) await gate(k);
     // surgeon 1 at hospitals A and C, surgeon 2 at hospital A; B has no surgeon
     await seedEligibility(c, ['sub_cl1'], ['fac_a', 'fac_c'], ['proc_knee']);
     await seedEligibility(c, ['sub_cl2'], ['fac_a'], ['proc_knee']);

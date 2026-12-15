@@ -15,7 +15,7 @@ describe('AI gateway (KX-11) symptom → specialty navigation', () => {
   });
   const nav = (text: string) => c.http().post('/api/v1/navigation/symptoms').set(auth).send({ text }).expect(200);
   const enable = async () => {
-    await c.http().put('/api/v1/admin/flags/kiorex.ai_navigation/gate').set(await c.as('a', { roles: ['super_admin'] })).send({ gateId: 'TEST', approver: 'fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/g' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.ai_navigation/gate').set(await c.as('a', { roles: ['super_admin'] })).send({ gateId: 'TEST', approver: 'fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/g' }).expect(200);
   };
 
   it('not effective (launch-locked, no gate): rules fallback, provider never called', async () => {

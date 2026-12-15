@@ -978,7 +978,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorex.home_visits). STOP action: only a human calls this; one audited evidence row per flag. */
+        /** Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorly.home_visits). STOP action: only a human calls this; one audited evidence row per flag. */
         put: operations["ControlPlaneController_gateAll"];
         post?: never;
         delete?: never;
@@ -1348,7 +1348,7 @@ export interface paths {
         /** KXM-AC-03 list family members */
         get: operations["PatientController_deps"];
         put?: never;
-        /** KXM-AC-03 add dependant (flag kiorex.family_accounts) */
+        /** KXM-AC-03 add dependant (flag kiorly.family_accounts) */
         post: operations["PatientController_addDep"];
         delete?: never;
         options?: never;
@@ -8417,7 +8417,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorex.record_vault is OFF) */
+        /** KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorly.record_vault is OFF) */
         get: operations["VaultController_list"];
         put?: never;
         post?: never;
@@ -8436,7 +8436,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorex.record_vault; JSON base64, stored encrypted via the storage adapter) */
+        /** KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorly.record_vault; JSON base64, stored encrypted via the storage adapter) */
         post: operations["VaultController_upload"];
         delete?: never;
         options?: never;
@@ -8504,7 +8504,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly) */
+        /** Grant (needs flags kiorly.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly) */
         put: operations["VaultController_setSharing"];
         post?: never;
         delete?: never;
@@ -8622,7 +8622,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Care steps still open on my records (kiorex.patient_care_hub); never sends a message */
+        /** Care steps still open on my records (kiorly.patient_care_hub); never sends a message */
         get: operations["CareHubPatientController_myLoops"];
         put?: never;
         post?: never;
@@ -8723,7 +8723,7 @@ export interface paths {
         };
         get: operations["CareHubPatientController_myCases"];
         put?: never;
-        /** Open a case; the server decides lane, severity and deadlines (kiorex.resolution_center) */
+        /** Open a case; the server decides lane, severity and deadlines (kiorly.resolution_center) */
         post: operations["CareHubPatientController_open"];
         delete?: never;
         options?: never;
@@ -9737,7 +9737,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*) */
+        /** KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorly.category.*) */
         get: operations["CatalogController_careTypes"];
         put?: never;
         post?: never;
@@ -9788,7 +9788,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sponsored listings (P3, flag kiorex.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled */
+        /** Sponsored listings (P3, flag kiorly.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled */
         get: operations["CatalogController_sponsored"];
         put?: never;
         post?: never;
@@ -10765,7 +10765,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits) */
+        /** KXM-PAY-01 start hosted deposit checkout (flag kiorly.pay_deposits) */
         post: operations["BookingController_deposit"];
         delete?: never;
         options?: never;
@@ -10832,7 +10832,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** KXM-RV-01 review a completed Kiorly visit (flag kiorex.reviews) */
+        /** KXM-RV-01 review a completed Kiorly visit (flag kiorly.reviews) */
         post: operations["TrustController_submit"];
         delete?: never;
         options?: never;
@@ -11413,7 +11413,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** OB-35: the next steps. With kiorex.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes */
+        /** OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes */
         post: operations["ApplicantPortalController_ask"];
         delete?: never;
         options?: never;
@@ -11786,7 +11786,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorex.patient_reliability) */
+        /** My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorly.patient_reliability) */
         get: operations["ReliabilityPatientController_mine"];
         put?: never;
         post?: never;
@@ -11821,7 +11821,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Show or hide my valued-patient badge to providers I book with (kiorex.valued_patient_badge) */
+        /** Show or hide my valued-patient badge to providers I book with (kiorly.valued_patient_badge) */
         put: operations["ReliabilityPatientController_badge"];
         post?: never;
         delete?: never;
@@ -12087,7 +12087,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map) */
+        /** Symptom → specialty navigation (emergency check first; AI only when kiorly.ai_navigation is effective, else keyword map) */
         post: operations["AiGatewayController_navigate"];
         delete?: never;
         options?: never;
@@ -20091,7 +20091,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorex.vertical_grant_verify) */
+        /** Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify) */
         post: operations["VerticalGrantsController_verify"];
         delete?: never;
         options?: never;
@@ -20409,7 +20409,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorex.lab_orders) */
+        /** Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorly.lab_orders) */
         post: operations["DiagnosticsController_issue"];
         delete?: never;
         options?: never;
@@ -20863,7 +20863,7 @@ export interface paths {
         };
         get: operations["HomeCareController_listPlans"];
         put?: never;
-        /** KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorex.home_visits are effective */
+        /** KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorly.home_visits are effective */
         post: operations["HomeCareController_requestPlan"];
         delete?: never;
         options?: never;
@@ -25505,7 +25505,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorex.onboarding_kpis) */
+        /** OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis) */
         get: operations["OnboardingKpisController_report"];
         put?: never;
         post?: never;
@@ -25539,7 +25539,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorex.provider_success) */
+        /** OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success) */
         get: operations["ProviderSuccessOpsController_overview"];
         put?: never;
         post?: never;
@@ -29402,7 +29402,7 @@ export interface components {
         };
         VaultListDto: {
             items: components["schemas"]["VaultItemDto"][];
-            /** @description true when kiorex.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares */
+            /** @description true when kiorly.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares */
             readOnly: boolean;
         };
         UploadBody: {
@@ -29834,7 +29834,7 @@ export interface components {
             ar: string;
         };
         HomeVisitSearchDto: {
-            /** @description Provider offers home visits AND kiorex.home_visits is effective */
+            /** @description Provider offers home visits AND kiorly.home_visits is effective */
             enabled: boolean;
             /** @description Home surcharge (BR56, separate invoice line, outside S and C); null when not a home provider */
             homeSurchargeMinor: number | null;
@@ -29860,7 +29860,7 @@ export interface components {
             latitude?: number | null;
             /** @description Clinic longitude for the results map; omitted for home-only providers */
             longitude?: number | null;
-            /** @description false when kiorex.marketplace is OFF: show clinicPhone instead */
+            /** @description false when kiorly.marketplace is OFF: show clinicPhone instead */
             bookable: boolean;
             defaultTypeId: string | null;
             nextSlots: components["schemas"]["SlotDto"][] | null;
@@ -30249,7 +30249,7 @@ export interface components {
             subState: "ASSIGNED" | "EN_ROUTE" | "ARRIVED" | "ABORTED_UNSAFE" | null;
             /** @description Confirmed → On the way → Arrived → Finished (KXMHV06) */
             steps: components["schemas"]["HomeStepDto"][];
-            /** @description kiorex.visit_tracking effective: on-the-way updates and the estimate are shown */
+            /** @description kiorly.visit_tracking effective: on-the-way updates and the estimate are shown */
             trackingEnabled: boolean;
             eta: components["schemas"]["HomeEtaDto"];
             /** @description Agency bookings: assigned nurse name, photo, badge once HOME_VISIT_ASSIGNED arrives (KXMHV05). Never a phone number */
@@ -30333,7 +30333,7 @@ export interface components {
             feeMinor: number | null;
             /** @description Present for HOME bookings */
             home: components["schemas"]["HomeBookingDto"] | null;
-            /** @description Present for Clinic-owned video visits (kiorex.telemedicine) */
+            /** @description Present for Clinic-owned video visits (kiorly.telemedicine) */
             telehealth: components["schemas"]["BookingTelehealthDto"] | null;
             providerId: string;
             clinicId: string;

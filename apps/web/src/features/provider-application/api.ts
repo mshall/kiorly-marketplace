@@ -1,4 +1,4 @@
-// OB-14 self-service applicant portal (kiorex.provider_applicant_portal): the applicant's one application on the OB-09 provider-application engine.
+// OB-14 self-service applicant portal (kiorly.provider_applicant_portal): the applicant's one application on the OB-09 provider-application engine.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
 

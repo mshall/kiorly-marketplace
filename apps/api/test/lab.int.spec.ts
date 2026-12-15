@@ -4,7 +4,7 @@ import { OutboxService } from '../src/outbox/outbox-public';
 
 const NOW = () => new Date().toISOString();
 
-describe('lab bookings (launch-locked kiorex.lab_bookings; fake Kiorly Lab contract server)', () => {
+describe('lab bookings (launch-locked kiorly.lab_bookings; fake Kiorly Lab contract server)', () => {
   let c: TestCtx; let lab: FakePartner; let auth: { Authorization: string }; let admin: { Authorization: string }; let slot: { startsAt: string; endsAt: string };
   beforeAll(async () => { c = await createCtx(); lab = await new FakePartner('lab').start(); });
   afterAll(async () => { await c.close(); await lab.stop(); });
@@ -14,7 +14,7 @@ describe('lab bookings (launch-locked kiorex.lab_bookings; fake Kiorly Lab contr
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
     await c.http().put('/api/v1/me/consents/MARKETPLACE_PROCESSING').set(auth).send({ granted: true });
-    await c.http().put('/api/v1/admin/flags/kiorex.lab_bookings/gate').set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.lab_bookings/gate').set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
   });
   afterEach(() => { delete process.env.LAB_TAKE_RATE_BPS; });
@@ -31,9 +31,9 @@ describe('lab bookings (launch-locked kiorex.lab_bookings; fake Kiorly Lab contr
     expect(s.body.slots).toHaveLength(2);
     await c.http().get('/api/v1/lab/slots?collectionType=HOME').set(auth).expect(400);
     await c.http().get('/api/v1/lab/slots?labId=lab_1&collectionType=FAX').set(auth).expect(400);
-    await c.http().post('/api/v1/admin/flags/kiorex.lab_bookings/gate/revoke').set(admin).send({ reason: 't' });
-    await c.flags.revokeGate('t', 'kiorex.lab_bookings', 'test');
-    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((r) => expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.lab_bookings', scope: 'GATE' }));
+    await c.http().post('/api/v1/admin/flags/kiorly.lab_bookings/gate/revoke').set(admin).send({ reason: 't' });
+    await c.flags.revokeGate('t', 'kiorly.lab_bookings', 'test');
+    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((r) => expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.lab_bookings', scope: 'GATE' }));
   });
 
   it('1.8.0 Arabic names: tests carry nameAr/preparationAr/sampleTypeAr where the lab holds them (English fallback otherwise); Arabic and English search both work; the booking snapshot keeps nameAr', async () => {
@@ -112,8 +112,8 @@ describe('lab bookings (launch-locked kiorex.lab_bookings; fake Kiorly Lab contr
 
   it('flag OFF: new bookings 403, own bookings stay readable/cancellable', async () => {
     const b = (await book().expect(201)).body;
-    await c.http().put('/api/v1/admin/flags/kiorex.lab_bookings/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
-    await book().expect(403).expect((r) => expect(r.body.key).toBe('kiorex.lab_bookings'));
+    await c.http().put('/api/v1/admin/flags/kiorly.lab_bookings/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
+    await book().expect(403).expect((r) => expect(r.body.key).toBe('kiorly.lab_bookings'));
     await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth).expect(200);
     await c.http().post(`/api/v1/lab/bookings/${b.id}/cancel`).set(auth).expect(200);
   });

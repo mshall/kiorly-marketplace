@@ -88,4 +88,4 @@ function Body() {
     </Screen>
   );
 }
-export default function PharmacyCart() { return <RequireAuth><FlagScreen flag="kiorex.pharmacy_orders"><Body /></FlagScreen></RequireAuth>; }
+export default function PharmacyCart() { return <RequireAuth><FlagScreen flag="kiorly.pharmacy_orders"><Body /></FlagScreen></RequireAuth>; }

@@ -164,7 +164,7 @@ export class MockVerticalAdapter implements VerticalPort {
     return [acc ? { ...view, state: 'ACCEPTED' as const } : view];
   }
   async acceptPlan(t: ProviderTarget, planRef: string, b: { planVersion: number; estimateSha256: string; patientRef: string }) {
-    this.gate(t, 'kiorex.patient_plan_acceptance');
+    this.gate(t, 'kiorly.patient_plan_acceptance');
     const [p] = await this.plans(t, b.patientRef);
     if (!p || p.planRef !== planRef) throw new VerticalPortError('PLAN_NOT_FOUND', 'unknown plan', false, 404);
     if (p.version !== b.planVersion || p.estimateSha256 !== b.estimateSha256) throw new VerticalPortError('PLAN_CHANGED', 'the plan or estimate changed since you read it', false, 409);

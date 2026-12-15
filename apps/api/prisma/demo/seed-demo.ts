@@ -95,12 +95,12 @@ async function main() {
     const have = await prisma.flagGateEvidence.findFirst({ where: { flagKey: key, gateId: 'DEV-ONLY-NOT-A-REAL-GATE' } });
     if (!have) await flags.recordGate('DEMO_SEED', key, { gateId: 'DEV-ONLY-NOT-A-REAL-GATE', approver: 'DEMO SEED (not a human approval)', approvedOn: new Date(), documentUrl: 'https://dev.invalid/demo-seed-not-evidence' }).catch((e) => console.warn('gate', key, e.message));
   };
-  for (const k of ['kiorex.telemedicine', 'kiorex.pharmacy_orders', 'kiorex.lab_bookings', 'kiorex.ai_navigation', 'clinic.specialty_templates.cardiology', 'clinic.specialty_templates.paediatrics', 'clinic.specialty_templates.dermatology']) await gate(k);
+  for (const k of ['kiorly.telemedicine', 'kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.ai_navigation', 'clinic.specialty_templates.cardiology', 'clinic.specialty_templates.paediatrics', 'clinic.specialty_templates.dermatology']) await gate(k);
   const set = (key: string, scope: 'GLOBAL' | 'MARKET' | 'ORG', scopeId: string | undefined, value: 'ON' | 'OFF', reason: string) =>
     flags.setValue('DEMO_SEED', { key, scope, scopeId, value, reason: `DEV demo: ${reason}`, ticket: 'DEMO-FLAGS' } as any).catch((e) => console.warn('flag', key, e.message));
-  await set('kiorex.telemedicine', 'GLOBAL', undefined, 'ON', 'telemedicine visible (mock video)');
+  await set('kiorly.telemedicine', 'GLOBAL', undefined, 'ON', 'telemedicine visible (mock video)');
   await set('clinic.waitlist_autofill', 'ORG', 'demo_t_df', 'OFF', 'waitlist auto-fill off for Delta Family Clinics (ORG-scope example)');
-  await set('kiorex.sponsored_listings', 'MARKET', 'EG', 'OFF', 'no sponsored listings in Egypt yet');
+  await set('kiorly.sponsored_listings', 'MARKET', 'EG', 'OFF', 'no sponsored listings in Egypt yet');
   await set('clinic.kiorex_listing', 'ORG', 'demo_t_ss', 'OFF', 'Smile & Skin Studio is on trial: listing off (ORG scope example)');
   await set('lab.module', 'ORG', 'demo_lab_example', 'OFF', 'ORG-scope example row');
 

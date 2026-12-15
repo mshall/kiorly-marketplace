@@ -12,14 +12,14 @@ import { validateAnswers, type Plan } from './applicant-questions';
 import { checklist, consultantRegistry, CONSULTANT_AGENT, looksLikeInjection, validateToolCall, type ChecklistItem, type ConsultantContext, type ConsultantModel, type ToolCall } from './consultant';
 
 export const CONSULTANT_MODEL = Symbol('ONBOARDING_CONSULTANT_MODEL');
-const AI_FLAG = 'kiorex.onboarding_ai_consultant';
+const AI_FLAG = 'kiorly.onboarding_ai_consultant';
 /** Budgets: turns per applicant per day, tool calls per turn, model steps per turn, message length. */
 export const CONSULTANT_BUDGET = { turnsPerDay: 20, toolCallsPerTurn: 4, stepsPerTurn: 3, messageChars: 500 } as const;
 
 type Refusal = 'INJECTION' | 'BUDGET' | 'NOT_AUTHORIZED' | 'PROVIDER_ERROR' | 'PROVIDER_UNAVAILABLE';
 
 /**
- * OB-35 non-clinical onboarding consultant (launch-locked flag kiorex.onboarding_ai_consultant, OFF by default; OFF answers the deterministic checklist).
+ * OB-35 non-clinical onboarding consultant (launch-locked flag kiorly.onboarding_ai_consultant, OFF by default; OFF answers the deterministic checklist).
  * Order of checks for an AI turn: flag (and its gate) -> a bound model -> daily budget -> injection screen -> PHI redaction and E42 agent authorisation
  * (PHI never reaches a model) -> bounded tool loop over the validated catalogue -> audit row. Any refusal falls back to the checklist, recorded with why.
  * Proposals change nothing until the applicant confirms them; applying goes through the portal's autosave (same validation, compare-and-set).

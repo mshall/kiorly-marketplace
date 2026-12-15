@@ -28,10 +28,10 @@ class PassportRedeemBody {
 }
 type Res = { status(n: number): unknown };
 
-/** Provider redeem route of the Kiorly Digital Health Passport (flag kiorex.health_passport). Signed Kiorly partner request; the provider organisation is the authenticated one. */
+/** Provider redeem route of the Kiorly Digital Health Passport (flag kiorly.health_passport). Signed Kiorly partner request; the provider organisation is the authenticated one. */
 @ApiTags('partner')
 @Controller('partner/passport')
-@RequiresFlag('kiorex.health_passport')
+@RequiresFlag('kiorly.health_passport')
 @UseGuards(PassportKeysGuard)
 export class PassportPartnerController {
   constructor(private readonly auth: PassportPartnerAuthService, private readonly svc: PassportRedeemService) {}

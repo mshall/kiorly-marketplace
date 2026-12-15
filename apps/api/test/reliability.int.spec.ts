@@ -11,7 +11,7 @@ import { providerIdOf } from '../src/verticals/vertical-core';
  * Proves: no public exposure, per-provider scope, rolling-window expiry, the dispute flow, provider excuses, the valued-patient badge with consent,
  * protection-never-exclusion (no booking block, urgent and emergency exemption), conduct reports with appeal, ops configuration, and that every view is audited.
  */
-describe('patient reliability record (kiorex.patient_reliability)', () => {
+describe('patient reliability record (kiorly.patient_reliability)', () => {
   let c: TestCtx; let me: { Authorization: string }; let ops: { Authorization: string }; let pid: string;
   const DAY = 86400_000;
   const gate = async (key: string, ids: string[]) => { for (const gateId of ids) await c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops).send({ gateId, approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200); };
@@ -41,42 +41,42 @@ describe('patient reliability record (kiorex.patient_reliability)', () => {
     me = await c.as('sub_amira');
     ops = await c.as('ops_1', { roles: ['ops_admin', 'super_admin'] });
     await c.http().put('/api/v1/me/profile').set(me).send({ nameEn: 'Amira Samy' });
-    await gate('kiorex.patient_reliability', ['GREL1']);
-    await gate('kiorex.valued_patient_badge', ['GREL1']);
+    await gate('kiorly.patient_reliability', ['GREL1']);
+    await gate('kiorly.valued_patient_badge', ['GREL1']);
   });
 
   it('flags are launch-locked: without counsel evidence the provider read and the patient page are 403, and booking is unaffected', async () => {
     await c.prisma.flagGateEvidence.deleteMany({ where: { gateId: 'GREL1' } }); c.flags.invalidate();
     const h = (await hold().expect(201)).body;
-    expect((await indicator(h.id).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.patient_reliability' });
+    expect((await indicator(h.id).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.patient_reliability' });
     expect((await c.http().get('/api/v1/me/reliability').set(me).expect(403)).body.code).toBe('FEATURE_DISABLED');
-    const defs = await c.prisma.flagDefinition.findMany({ where: { key: { in: ['kiorex.patient_reliability', 'kiorex.valued_patient_badge', 'kiorex.reliability_deposit_rule'] } } });
-    expect(defs.map((d) => [d.key, d.launchLocked, d.gateHint?.includes('151/2020')]).sort()).toEqual([['kiorex.patient_reliability', true, true], ['kiorex.reliability_deposit_rule', true, false], ['kiorex.valued_patient_badge', true, true]]);
-    expect(defs.find((d) => d.key === 'kiorex.reliability_deposit_rule')?.gateIds).toEqual(['GREL1', 'GREL2']);
+    const defs = await c.prisma.flagDefinition.findMany({ where: { key: { in: ['kiorly.patient_reliability', 'kiorly.valued_patient_badge', 'kiorly.reliability_deposit_rule'] } } });
+    expect(defs.map((d) => [d.key, d.launchLocked, d.gateHint?.includes('151/2020')]).sort()).toEqual([['kiorly.patient_reliability', true, true], ['kiorly.reliability_deposit_rule', true, false], ['kiorly.valued_patient_badge', true, true]]);
+    expect(defs.find((d) => d.key === 'kiorly.reliability_deposit_rule')?.gateIds).toEqual(['GREL1', 'GREL2']);
   });
 
   it('flag OFF contract (global and market): 403 FEATURE_DISABLED {key, scope} for the provider read and the patient page; badge OFF refuses the badge; deposit rule OFF asks no deposit; booking unaffected; reversible', async () => {
-    await gate('kiorex.reliability_deposit_rule', ['GREL1', 'GREL2']);
+    await gate('kiorly.reliability_deposit_rule', ['GREL1', 'GREL2']);
     await c.http().put('/api/v1/admin/reliability/config').set(ops).send({ depositAmountMinor: 5000, reason: 'fixture amount' }).expect(200);
     for (let i = 1; i <= 3; i++) await past('NO_SHOW', i * 10);
     const set = (key: string, scope: 'GLOBAL' | 'MARKET', value: 'ON' | 'OFF') => c.http().put(`/api/v1/admin/flags/${key}/values`).set(ops).send({ scope, ...(scope === 'MARKET' ? { scopeId: 'EG' } : {}), value, reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
     for (const scope of ['GLOBAL', 'MARKET'] as const) {
-      await set('kiorex.reliability_deposit_rule', scope, 'OFF');
+      await set('kiorly.reliability_deposit_rule', scope, 'OFF');
       c.kiorly.slots = [futureSlot(72)];
       const b = (await hold().expect(201)).body;
       expect(await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id: b.id } })).toMatchObject({ depositStatus: 'NONE' });
-      await set('kiorex.reliability_deposit_rule', scope, 'ON');
-      await set('kiorex.valued_patient_badge', scope, 'OFF');
-      expect((await c.http().put('/api/v1/me/reliability/badge').set(me).send({ visible: true }).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.valued_patient_badge', scope });
-      await set('kiorex.valued_patient_badge', scope, 'ON');
+      await set('kiorly.reliability_deposit_rule', scope, 'ON');
+      await set('kiorly.valued_patient_badge', scope, 'OFF');
+      expect((await c.http().put('/api/v1/me/reliability/badge').set(me).send({ visible: true }).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.valued_patient_badge', scope });
+      await set('kiorly.valued_patient_badge', scope, 'ON');
       await c.http().put('/api/v1/me/reliability/badge').set(me).send({ visible: true }).expect(200);
-      await set('kiorex.patient_reliability', scope, 'OFF');
-      expect((await indicator(b.id).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.patient_reliability', scope });
-      expect((await c.http().get('/api/v1/me/reliability').set(me).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.patient_reliability', scope });
+      await set('kiorly.patient_reliability', scope, 'OFF');
+      expect((await indicator(b.id).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.patient_reliability', scope });
+      expect((await c.http().get('/api/v1/me/reliability').set(me).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.patient_reliability', scope });
       c.kiorly.slots = [futureSlot(96)];
       const off = (await hold(me, {}, 96).expect(201)).body; // booking never depends on it
       expect(await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id: off.id } })).toMatchObject({ depositStatus: 'NONE' });
-      await set('kiorex.patient_reliability', scope, 'ON');
+      await set('kiorly.patient_reliability', scope, 'ON');
       await indicator(b.id).expect(200);
       await c.prisma.bookingIntent.deleteMany({ where: { id: { in: [b.id, off.id] } } });
     }
@@ -195,7 +195,7 @@ describe('patient reliability record (kiorex.patient_reliability)', () => {
   });
 
   it('protection, never exclusion: above the threshold a ROUTINE booking gets a deposit through the existing flow; it is never refused; URGENT and EMERGENCY are exempt', async () => {
-    await gate('kiorex.reliability_deposit_rule', ['GREL1', 'GREL2']);
+    await gate('kiorly.reliability_deposit_rule', ['GREL1', 'GREL2']);
     await c.http().put('/api/v1/admin/reliability/config').set(ops).send({ depositAmountMinor: 5000, depositNoShowThreshold: 2, reason: 'fixture amount' }).expect(200);
     for (let i = 1; i <= 5; i++) await past('NO_SHOW', i * 10);
     const routine = (await hold().expect(201)).body; // still bookable

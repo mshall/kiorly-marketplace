@@ -122,7 +122,7 @@ function Family() {
   const fam = useFamily();
   const add = useAddFamily();
   const remove = useRemoveFamily();
-  const feature = useFeature("kiorex.family_accounts");
+  const feature = useFeature("kiorly.family_accounts");
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState<FamilyInput["relationship"]>("CHILD");
   const [dob, setDob] = useState("");
@@ -154,7 +154,7 @@ function Family() {
           <div className="space-y-2"><Label htmlFor="fm-dob">{t("family.dob")}</Label><Input id="fm-dob" type="date" required value={dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDob(e.target.value)} /><p className="text-xs text-muted-foreground">{t("family.under18")}</p></div>
           <Button type="submit" disabled={add.isPending || !name.trim() || !dob} className="sm:col-span-3 sm:justify-self-start"><UserPlus aria-hidden="true" />{t("family.add")}</Button>
         </form>
-      ) : <UnavailableState featureKey="kiorex.family_accounts" />}
+      ) : <UnavailableState featureKey="kiorly.family_accounts" />}
     </div>
   );
 }
@@ -230,14 +230,14 @@ function DeleteAccount() {
 export default function AccountPage() {
   const { t } = useTranslation();
   const payOn = useSavedMethods().isSuccess; // Kiorly Pay (WS5): the entry exists only while KX_PAY_ORCHESTRATION answers
-  const careHub = useFeature("kiorex.patient_care_hub");
-  const resolution = useFeature("kiorex.resolution_center");
+  const careHub = useFeature("kiorly.patient_care_hub");
+  const resolution = useFeature("kiorly.resolution_center");
   // shown only once the flag is known to be on (useFeature fails open while loading)
   const careHubOn = !careHub.isLoading && careHub.enabled;
   const casesOn = !resolution.isLoading && resolution.enabled;
   // Professional workspace: shown only on an explicit ON (never while flags load), so patients see no change while it is launch-locked
-  const professional = (useFlags().data?.flags as Record<string, { enabled: boolean }> | undefined)?.["kiorex.professional_workspace"]?.enabled === true;
-  const reliability = useFeature("kiorex.patient_reliability").enabled; // private booking record: the entry exists only while the (launch-locked) flag is effective
+  const professional = (useFlags().data?.flags as Record<string, { enabled: boolean }> | undefined)?.["kiorly.professional_workspace"]?.enabled === true;
+  const reliability = useFeature("kiorly.patient_reliability").enabled; // private booking record: the entry exists only while the (launch-locked) flag is effective
   const features = useReferralEnabled(); const referral = features.enabled; const loyalty = features.loyalty; // G: the loyalty entry exists only when bootstrap features.loyalty is true // GRW-P2-B3: the entry exists only when the bootstrap says the invite feature is on
   return (
     <div className="mx-auto max-w-3xl space-y-6">

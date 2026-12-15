@@ -53,7 +53,7 @@ describe("home error classification", () => {
   it("maps the address / consent / share codes", () => {
     expect(classifyHomeError(new ApiError(409, "ADDRESS_NOT_CONFIRMED", "x")).kind).toBe("address_not_confirmed");
     expect(classifyHomeError(new ApiError(409, "FAMILY_SHARE_LIMIT", "x")).kind).toBe("share_limit");
-    expect(classifyHomeError(new ApiError(403, "FEATURE_DISABLED", "x", { key: "kiorex.home_visits", scope: "GATE" })).kind).toBe("feature_disabled");
+    expect(classifyHomeError(new ApiError(403, "FEATURE_DISABLED", "x", { key: "kiorly.home_visits", scope: "GATE" })).kind).toBe("feature_disabled");
     expect(classifyHomeError(new Error("net")).kind).toBe("other");
   });
 });
@@ -114,8 +114,8 @@ describe("home components", () => {
   afterEach(async () => { await setLang("ar"); });
   const cts: CareTypeInfo[] = [
     { code: "DOCTORS", enabled: true, flag: null, labelEn: "Doctors", labelAr: "أطباء", reason: "ON", providerCount: 3 },
-    { code: "PHYSIOTHERAPY", enabled: false, flag: "kiorex.category.physiotherapy", labelEn: "Physiotherapy", labelAr: "علاج طبيعي", reason: "GATE", providerCount: 0 },
-    { code: "HOME_NURSING", enabled: true, flag: "kiorex.category.nursing", labelEn: "Home nursing", labelAr: "تمريض منزلي", reason: "ON", providerCount: 1 },
+    { code: "PHYSIOTHERAPY", enabled: false, flag: "kiorly.category.physiotherapy", labelEn: "Physiotherapy", labelAr: "علاج طبيعي", reason: "GATE", providerCount: 0 },
+    { code: "HOME_NURSING", enabled: true, flag: "kiorly.category.nursing", labelEn: "Home nursing", labelAr: "تمريض منزلي", reason: "ON", providerCount: 1 },
   ];
   it("care-type tiles: a gated category stays visible with an awaiting-launch label and is pressable", async () => {
     await setLang("en");

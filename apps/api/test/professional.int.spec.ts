@@ -28,7 +28,7 @@ describe('professional operating system', () => {
     hpA = await c.as('sub_hp_a', { roles: ['hospital_partner'] });
     hpB = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
     patient = await c.as('sub_pat');
-    await flag('kiorex.professional_workspace');
+    await flag('kiorly.professional_workspace');
     pid = (await c.prisma.registryPractitioner.create({ data: { accountSub: 'sub_doc', market: 'EG', nameEn: 'Synthetic Surgeon', nameAr: 'جراح تجريبي', specialty: 'ORTHOPAEDICS', licenceAuthority: 'SYN', licenceNumber: 'L1', status: 'VERIFIED', createdBy: 'seed', verifiedBy: 'seed2' } })).id;
     for (const [id, sub] of [['fac_a', 'sub_hp_a'], ['fac_b', 'sub_hp_b']] as const) {
       await c.prisma.registryFacility.create({ data: { id, market: 'EG', kind: 'HOSPITAL', nameEn: `Synthetic ${id}`, nameAr: 'مستشفى تجريبي', licenceAuthority: 'SYN', licenceNumber: id, procedureCapabilities: ['proc_knee'], status: 'VERIFIED', createdBy: 'seed' } });
@@ -137,7 +137,7 @@ describe('professional operating system', () => {
     await calendar.hold({ practitionerId: pid, source: 'SURGICAL', sourceRef: 'op0', category: 'SURGERY', startsAt: new Date(early.startsAt), endsAt: new Date(early.endsAt), confirmed: true, actor: 'seed' });
     await book(early).expect(201);
     expect(await c.prisma.professionalCalendarEntry.count({ where: { source: 'KIOREX' } })).toBe(0);
-    await flag('kiorex.professional_calendar');
+    await flag('kiorly.professional_calendar');
     const refused = await book(slot).expect(409);
     expect(refused.body.code).toBe('SLOT_TAKEN');
     expect(c.kiorly.callsTo('POST', '/holds')).toHaveLength(1); // only the flag-off booking reached the Clinic
@@ -167,7 +167,7 @@ describe('professional operating system', () => {
   });
 
   it('publishes one profile per practitioner with source-attributed reviews and no self-review', async () => {
-    await flag('kiorex.professional_profiles');
+    await flag('kiorly.professional_profiles');
     const providerId = await seedProvider(c, {});
     await c.prisma.professionalLink.create({ data: { practitionerId: pid, product: 'KIOREX_PROVIDER', externalRef: providerId, createdBy: 'seed' } });
     await c.http().get(`${BASE}/public/practitioners/${pid}`).expect(404);

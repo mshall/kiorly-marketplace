@@ -154,4 +154,4 @@ function Body() {
   );
 }
 
-export default function CareFollowUp() { return <RequireAuth><FlagScreen flag="kiorex.patient_care_hub"><Body /></FlagScreen></RequireAuth>; }
+export default function CareFollowUp() { return <RequireAuth><FlagScreen flag="kiorly.patient_care_hub"><Body /></FlagScreen></RequireAuth>; }

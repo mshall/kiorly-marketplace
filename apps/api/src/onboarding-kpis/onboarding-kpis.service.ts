@@ -4,7 +4,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { funnelReport, liveGauges, prometheus, SEGMENTS, type AppInput, type ConnectionInput, type RecordLike, type Segment } from './onboarding-kpis-core';
 
-export const KPI_FLAG = 'kiorex.onboarding_kpis';
+export const KPI_FLAG = 'kiorly.onboarding_kpis';
 const DAY = 86_400_000;
 /** PROPOSED_DEFAULT (NEEDS_HUMAN): a silence of 14 days on the provider's side counts as abandonment; segments below 5 applications are suppressed. */
 export const abandonDays = () => Number(process.env.ONBOARDING_ABANDON_DAYS ?? 14) || 14;

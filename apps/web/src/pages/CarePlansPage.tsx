@@ -30,7 +30,7 @@ const selectCls = "h-11 w-full rounded-xl border border-input bg-card px-3 text-
 export default function CarePlansPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const homeFlag = useFeature("kiorex.home_visits");
+  const homeFlag = useFeature("kiorly.home_visits");
   const plans = useCarePlans();
   const addrs = useAddresses();
   const [care, setCare] = useState<"HOME_NURSING" | "PHYSIOTHERAPY">("HOME_NURSING");

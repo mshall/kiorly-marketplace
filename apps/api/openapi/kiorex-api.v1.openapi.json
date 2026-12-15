@@ -2204,7 +2204,7 @@
             }
           }
         },
-        "summary": "Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorex.home_visits). STOP action: only a human calls this; one audited evidence row per flag.",
+        "summary": "Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorly.home_visits). STOP action: only a human calls this; one audited evidence row per flag.",
         "tags": [
           "control-plane"
         ]
@@ -2995,7 +2995,7 @@
             }
           }
         },
-        "summary": "KXM-AC-03 add dependant (flag kiorex.family_accounts)",
+        "summary": "KXM-AC-03 add dependant (flag kiorly.family_accounts)",
         "tags": [
           "patient"
         ]
@@ -20462,7 +20462,7 @@
             }
           }
         },
-        "summary": "KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorex.record_vault is OFF)",
+        "summary": "KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorly.record_vault is OFF)",
         "tags": [
           "records"
         ]
@@ -20494,7 +20494,7 @@
             }
           }
         },
-        "summary": "KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorex.record_vault; JSON base64, stored encrypted via the storage adapter)",
+        "summary": "KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorly.record_vault; JSON base64, stored encrypted via the storage adapter)",
         "tags": [
           "records"
         ]
@@ -20649,7 +20649,7 @@
             }
           }
         },
-        "summary": "Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly)",
+        "summary": "Grant (needs flags kiorly.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly)",
         "tags": [
           "records"
         ]
@@ -20888,7 +20888,7 @@
             }
           }
         },
-        "summary": "Care steps still open on my records (kiorex.patient_care_hub); never sends a message",
+        "summary": "Care steps still open on my records (kiorly.patient_care_hub); never sends a message",
         "tags": [
           "care-hub"
         ]
@@ -21125,7 +21125,7 @@
             }
           }
         },
-        "summary": "Open a case; the server decides lane, severity and deadlines (kiorex.resolution_center)",
+        "summary": "Open a case; the server decides lane, severity and deadlines (kiorly.resolution_center)",
         "tags": [
           "care-hub"
         ]
@@ -23708,7 +23708,7 @@
             }
           }
         },
-        "summary": "KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*)",
+        "summary": "KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorly.category.*)",
         "tags": [
           "catalog"
         ]
@@ -23786,7 +23786,7 @@
             }
           }
         },
-        "summary": "Sponsored listings (P3, flag kiorex.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled",
+        "summary": "Sponsored listings (P3, flag kiorly.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled",
         "tags": [
           "catalog"
         ]
@@ -26044,7 +26044,7 @@
             }
           }
         },
-        "summary": "KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits)",
+        "summary": "KXM-PAY-01 start hosted deposit checkout (flag kiorly.pay_deposits)",
         "tags": [
           "booking"
         ]
@@ -26178,7 +26178,7 @@
             }
           }
         },
-        "summary": "KXM-RV-01 review a completed Kiorly visit (flag kiorex.reviews)",
+        "summary": "KXM-RV-01 review a completed Kiorly visit (flag kiorly.reviews)",
         "tags": [
           "trust"
         ]
@@ -27752,7 +27752,7 @@
             }
           }
         },
-        "summary": "OB-35: the next steps. With kiorex.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes",
+        "summary": "OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes",
         "tags": [
           "applicant"
         ]
@@ -28676,7 +28676,7 @@
             }
           }
         },
-        "summary": "My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorex.patient_reliability)",
+        "summary": "My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorly.patient_reliability)",
         "tags": [
           "reliability"
         ]
@@ -28751,7 +28751,7 @@
             }
           }
         },
-        "summary": "Show or hide my valued-patient badge to providers I book with (kiorex.valued_patient_badge)",
+        "summary": "Show or hide my valued-patient badge to providers I book with (kiorly.valued_patient_badge)",
         "tags": [
           "reliability"
         ]
@@ -29537,7 +29537,7 @@
             }
           }
         },
-        "summary": "Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)",
+        "summary": "Symptom → specialty navigation (emergency check first; AI only when kiorly.ai_navigation is effective, else keyword map)",
         "tags": [
           "ai"
         ]
@@ -47296,7 +47296,7 @@
             "description": "Unsigned, unknown key, wrong secret, stale or replayed signature"
           }
         },
-        "summary": "Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorex.vertical_grant_verify)",
+        "summary": "Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify)",
         "tags": [
           "partner"
         ]
@@ -47971,7 +47971,7 @@
             }
           }
         },
-        "summary": "Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorex.lab_orders)",
+        "summary": "Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorly.lab_orders)",
         "tags": [
           "diagnostics"
         ]
@@ -48905,7 +48905,7 @@
             }
           }
         },
-        "summary": "KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorex.home_visits are effective",
+        "summary": "KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorly.home_visits are effective",
         "tags": [
           "home-visits"
         ]
@@ -59468,7 +59468,7 @@
             }
           }
         },
-        "summary": "OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorex.onboarding_kpis)",
+        "summary": "OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis)",
         "tags": [
           "ops"
         ]
@@ -59514,7 +59514,7 @@
             }
           }
         },
-        "summary": "OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorex.provider_success)",
+        "summary": "OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success)",
         "tags": [
           "ops"
         ]
@@ -72449,7 +72449,7 @@
           },
           "readOnly": {
             "type": "boolean",
-            "description": "true when kiorex.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares"
+            "description": "true when kiorly.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares"
           }
         },
         "required": [
@@ -74030,7 +74030,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Provider offers home visits AND kiorex.home_visits is effective"
+            "description": "Provider offers home visits AND kiorly.home_visits is effective"
           },
           "homeSurchargeMinor": {
             "type": "number",
@@ -74118,7 +74118,7 @@
           },
           "bookable": {
             "type": "boolean",
-            "description": "false when kiorex.marketplace is OFF: show clinicPhone instead"
+            "description": "false when kiorly.marketplace is OFF: show clinicPhone instead"
           },
           "defaultTypeId": {
             "type": "string",
@@ -75573,7 +75573,7 @@
           },
           "trackingEnabled": {
             "type": "boolean",
-            "description": "kiorex.visit_tracking effective: on-the-way updates and the estimate are shown"
+            "description": "kiorly.visit_tracking effective: on-the-way updates and the estimate are shown"
           },
           "eta": {
             "$ref": "#/components/schemas/HomeEtaDto"
@@ -75852,7 +75852,7 @@
           },
           "telehealth": {
             "nullable": true,
-            "description": "Present for Clinic-owned video visits (kiorex.telemedicine)",
+            "description": "Present for Clinic-owned video visits (kiorly.telemedicine)",
             "type": "object",
             "allOf": [
               {

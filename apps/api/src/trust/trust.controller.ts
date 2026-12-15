@@ -14,7 +14,7 @@ class ComplaintBody { @IsString() category!: string; @IsString() @MaxLength(2000
 export class TrustController {
   constructor(private readonly svc: TrustService) {}
   @ApiCreatedResponse({ type: ReviewDto })
-  @Post('bookings/:id/review') @ApiOperation({ summary: 'KXM-RV-01 review a completed Kiorly visit (flag kiorex.reviews)' })
+  @Post('bookings/:id/review') @ApiOperation({ summary: 'KXM-RV-01 review a completed Kiorly visit (flag kiorly.reviews)' })
   submit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: BookingReviewBody) { return this.svc.submit(u.sub, id, b); }
   @ApiOkResponse({ type: ReviewDto })
   @Put('reviews/:id') @ApiOperation({ summary: 'KXM-RV-01 edit within 7 days' })

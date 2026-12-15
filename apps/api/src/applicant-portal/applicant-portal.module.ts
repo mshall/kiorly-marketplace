@@ -10,6 +10,6 @@ import { CONSULTANT_MODEL, ConsultantService } from './consultant.service';
 /** No vendor model is bound (OB-35 gate). Outside prod and pilot the deterministic fixture model lets kx-test and tests run the tool loop; in prod and pilot nothing is bound, so even an ON flag answers the checklist. */
 const consultantModel = () => (['prod', 'pilot'].includes(String(process.env.KIOREX_ENV ?? '').toLowerCase()) ? null : new FixtureConsultantModel());
 
-/** OB-14 self-service applicant portal on the OB-09 provider applications (kiorex.provider_applicant_portal). */
+/** OB-14 self-service applicant portal on the OB-09 provider applications (kiorly.provider_applicant_portal). */
 @Module({ imports: [ProvidersModule, ProviderApplicationsModule], controllers: [ApplicantPortalController], providers: [ApplicantPortalService, ConsultantService, { provide: CONSULTANT_MODEL, useFactory: consultantModel }, { provide: STORAGE, useFactory: storageAdapter }], exports: [ApplicantPortalService] })
 export class ApplicantPortalModule {}

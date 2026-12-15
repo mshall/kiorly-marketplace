@@ -10,7 +10,7 @@ import whatsappI18n from "@/i18n/growth.whatsapp.json";
 const G = "/api/v1/ops/growth"; const A = "/api/v1/admin/growth/assistant";
 const access = (roles: string[]) => http.get(`${G}/access`, () => HttpResponse.json({ roles, capabilities: { read: true, readFinance: false, writeConfig: false, approveConfig: false, reviewFraud: false, manage: false, manageCampaigns: false } }));
 const status = (o: Record<string, unknown> = {}) => ({ market: "EG", mode: "mock", model: "mock-rules-v1", policy: { source: "PROPOSED_DEFAULT", versionId: "abcdef1234", retentionDays: 30, escalationSlaMinutes: 30, model: { mode: "mock", providerLabel: "mock" } },
-  flags: { assistant: { key: "kiorex.whatsapp_ai_assistant", effective: false, reason: "LAUNCH_LOCKED", blockedBy: null }, realModel: { key: "growth.assistant_real_model", effective: false, reason: "LAUNCH_LOCKED" } }, realModelConfigured: false,
+  flags: { assistant: { key: "kiorly.whatsapp_ai_assistant", effective: false, reason: "LAUNCH_LOCKED", blockedBy: null }, realModel: { key: "growth.assistant_real_model", effective: false, reason: "LAUNCH_LOCKED" } }, realModelConfigured: false,
   usageToday: { tokens: 1200, costMinor: 0, conversations: 4, breakerTripped: false }, budgets: { tokensPerTurn: 1500, tokensPerConversation: 8000, turnsPerConversation: 40, tokensPerSubjectDay: 30000, costPerMarketDayMinor: 200000 }, rateLimits: { messagesPerNumberPerHour: 30, globalConcurrency: 50 }, escalations: { open: 1, overdue: 1 }, ...o });
 const flat = (o: unknown, p = ""): string[] => (o && typeof o === "object" ? Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k)) : [p]);
 

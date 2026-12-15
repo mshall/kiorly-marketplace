@@ -1,4 +1,4 @@
-// Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once by Kiorly.
+// Patient feedback engine (contracts 1.64.0, kiorly.patient_feedback): one review after any completed service, asked once by Kiorly.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 

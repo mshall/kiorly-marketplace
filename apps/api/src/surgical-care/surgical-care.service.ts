@@ -23,8 +23,8 @@ import { authoritativeEconomics } from './authoritative-economics';
 import { allocationDelta } from './surgical-care.ledger';
 import { WORKSPACE_LABELS, WORKSPACE_STATES } from './surgical-care.i18n';
 
-export const SURGICAL_CARE_FLAG = 'kiorex.surgical_care';
-export const SURGICAL_TRAVEL_FLAG = 'kiorex.surgical_travel';
+export const SURGICAL_CARE_FLAG = 'kiorly.surgical_care';
+export const SURGICAL_TRAVEL_FLAG = 'kiorly.surgical_travel';
 
 type DomainStates = journey.DomainStates;
 type Tx = Prisma.TransactionClient;

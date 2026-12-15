@@ -16,7 +16,7 @@ export default function ProviderReviewsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6" data-testid="provider-reviews-page">
       <PageHeader title={t("fb.profile.title")} icon={<Star />} badge={<StatusChip tone="brand">{t(`fb.type.${pt}`)}</StatusChip>} />
-      <FeatureGate flag="kiorex.patient_feedback"><ProviderReviews type={pt} providerRef={ref} providerName={t(`fb.type.${pt}`)} /></FeatureGate>
+      <FeatureGate flag="kiorly.patient_feedback"><ProviderReviews type={pt} providerRef={ref} providerName={t(`fb.type.${pt}`)} /></FeatureGate>
     </div>
   );
 }

@@ -7,16 +7,16 @@ export interface CareEntry { id: string; icon: LucideIcon; to: string; flag?: st
 
 export const CARE_DIRECTORY: CareEntry[] = [
   { id: "doctors", icon: Stethoscope, to: "/search" },
-  { id: "tele", info: "/telemedicine", icon: Video, to: "/telemedicine", flag: "kiorex.telemedicine" },
-  { id: "labs", info: "/laboratory", icon: FlaskConical, to: "/lab", flag: "kiorex.lab_bookings" },
-  { id: "imaging", info: "/radiology", icon: ScanLine, to: "/imaging", flag: "kiorex.radiology_bookings" },
-  { id: "pharmacies", info: "/pharmacy", icon: Pill, to: "/pharmacy", flag: "kiorex.pharmacy_orders" },
+  { id: "tele", info: "/telemedicine", icon: Video, to: "/telemedicine", flag: "kiorly.telemedicine" },
+  { id: "labs", info: "/laboratory", icon: FlaskConical, to: "/lab", flag: "kiorly.lab_bookings" },
+  { id: "imaging", info: "/radiology", icon: ScanLine, to: "/imaging", flag: "kiorly.radiology_bookings" },
+  { id: "pharmacies", info: "/pharmacy", icon: Pill, to: "/pharmacy", flag: "kiorly.pharmacy_orders" },
   { id: "dental", info: "/dental", icon: ToothIcon, to: "/dental", flag: "dental.patient_app" },
-  { id: "nursing", info: "/nursing", icon: HeartPulse, to: "/care", flag: "kiorex.home_visits" },
-  { id: "physio", info: "/physiotherapy", icon: Activity, to: "/care", flag: "kiorex.home_visits" },
-  { id: "surgical", info: "/surgery", icon: SurgicalIcon, to: "/surgical-care", flag: "kiorex.surgical_care" },
-  { id: "records", info: "/health-passport", icon: ShieldCheck, to: "/records", flag: "kiorex.record_vault" },
-  { id: "passport", info: "/health-passport", icon: IdCard, to: "/passport", flag: "kiorex.health_passport" },
+  { id: "nursing", info: "/nursing", icon: HeartPulse, to: "/care", flag: "kiorly.home_visits" },
+  { id: "physio", info: "/physiotherapy", icon: Activity, to: "/care", flag: "kiorly.home_visits" },
+  { id: "surgical", info: "/surgery", icon: SurgicalIcon, to: "/surgical-care", flag: "kiorly.surgical_care" },
+  { id: "records", info: "/health-passport", icon: ShieldCheck, to: "/records", flag: "kiorly.record_vault" },
+  { id: "passport", info: "/health-passport", icon: IdCard, to: "/passport", flag: "kiorly.health_passport" },
 ];
 
 /** Surgical case journey as the patient sees it. `travel` appears only where medical travel is verified and enabled (it is not today). */

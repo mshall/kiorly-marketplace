@@ -91,13 +91,13 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
     expect((await c.webhook('FormSubmitted', ev)).body.status).toBe('APPLIED');
     expect(await c.prisma.verticalFormReceipt.findFirst({ where: { submissionId: 'kiosk_1' } })).toMatchObject({ sub: 'sub_amira', product: 'PHYSIO', answersSha256: 'b'.repeat(64), score: null });
     expect((await c.webhook('FormSubmitted', { ...ev, submissionId: 'kiosk_2', patientRef: 'kxpr_someone_else' })).body.status).toBe('IGNORED');
-    await c.http().put('/api/v1/admin/flags/kiorex.vertical_events/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.vertical_events/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
     expect((await c.webhook('FormSubmitted', { ...ev, submissionId: 'kiosk_3' })).body.status).toBe('IGNORED');
     expect(await c.prisma.verticalFormReceipt.count({ where: { submissionId: 'kiosk_3' } })).toBe(0);
   });
 
   it('grant verify: signed product call; ACTIVE with VIEW only for the owner\'s key at an organisation where the owner booked; nothing for anyone else; flag off is 403', async () => {
-    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorex.home_visits', ['GHV1', 'GHV2']);
+    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorly.home_visits', ['GHV1', 'GHV2']);
     await c.prisma.patientProfile.upsert({ where: { sub: 'sub_omar' }, update: { phone: '+201000000002' }, create: { sub: 'sub_omar', phone: '+201000000002' } });
     await book(NURSE, 'nurse-home-visit', 'ev-nurse-0001');
     await c.http().post('/api/v1/me/care/family').set(me).send({ phone: '+201000000002', days: 30 }).expect(201);
@@ -116,7 +116,7 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
     expect((await verify({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef }, 'DENTAL').expect(200)).body.status).toBe('UNKNOWN'); // Dental is not where this care happens
     await c.http().delete(`/api/v1/me/care/family/${g.id}`).set(me).expect(200);
     expect((await verify({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef }).expect(200)).body).toMatchObject({ status: 'REVOKED', scopes: [] });
-    await c.http().put('/api/v1/admin/flags/kiorex.vertical_grant_verify/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
-    expect((await verify({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef }).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.vertical_grant_verify' });
+    await c.http().put('/api/v1/admin/flags/kiorly.vertical_grant_verify/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    expect((await verify({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef }).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.vertical_grant_verify' });
   });
 });

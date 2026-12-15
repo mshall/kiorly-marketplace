@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
-import { FLAG_CATALOGUE } from '../src/control-plane/control-plane-public';
+import { FLAG_CATALOGUE, canonicalFlagKey } from '../src/control-plane/control-plane-public';
 import { OutboxService } from '../src/outbox/outbox-public';
 
 const SNAP = '/api/v1/control/v1/flags/snapshot';
@@ -21,7 +21,7 @@ describe('control plane (KXM-OP-07..11)', () => {
 
   it('registry is seeded from the full KX-08 §09 catalogue (all products) and matches @kiorly/contracts FLAG_KEYS', async () => {
     const keys = (await c.prisma.flagDefinition.findMany()).map((f) => f.key);
-    for (const k of FLAG_KEYS) expect(keys).toContain(k);
+    for (const k of FLAG_KEYS) expect(keys).toContain(canonicalFlagKey(k)); // contracts still publish kiorex.*; the registry stores kiorly.*
     expect(keys.filter((k) => k.startsWith('clinic.specialty_templates.'))).toHaveLength(12);
     expect(keys).toContain('market.eg.live');
     const products = new Set((await c.prisma.flagDefinition.findMany()).map((f) => f.product));
@@ -36,7 +36,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     expect(r.headers.etag).toMatch(/^"v\d+:kiorex"$/);
     expect(verifySnapshot('ff_dev_secret_change_me', r.body)).toBe(true);
     expect(verifySnapshot('wrong', r.body)).toBe(false);
-    const f = r.body.flags.find((x: any) => x.key === 'kiorex.ai_navigation');
+    const f = r.body.flags.find((x: any) => x.key === 'kiorex.ai_navigation'); // wire name stays legacy until every product adopts the alias
     expect(f).toMatchObject({ launchLocked: true, gateSatisfied: false, class: 'LAUNCH_LOCKED' });
     expect(r.body.flags.some((x: any) => x.key === 'clinic.payers_tpa')).toBe(false);
     await snap('kiorex', { 'if-none-match': r.headers.etag }).expect(304);
@@ -47,13 +47,13 @@ describe('control plane (KXM-OP-07..11)', () => {
     const h = productHeaders('kiorex', SNAP);
     await c.http().get(`${SNAP}?product=kiorex`).set(h).expect(200);
     await c.http().get(`${SNAP}?product=kiorex`).set(h).expect(401); // same nonce
-    // clinic snapshot includes cross-product dependencies so it can be evaluated locally
+    // clinic snapshot includes cross-product dependencies so it can be evaluated locally (dependency named by its wire key: the live Clinic still resolves kiorex.*)
     const clinic = (await snap('kiorly-clinic').expect(200)).body;
     expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorex_listing', 'kiorex.marketplace', 'market.eg.live']));
   });
 
   it('any OFF wins across global/market/org; lower scope cannot re-enable; evaluation matches the contracts evaluator', async () => {
-    await set(a1, 'kiorex.family_accounts', { scope: 'MARKET', scopeId: 'eg', value: 'OFF' }).expect(200);
+    await set(a1, 'kiorly.family_accounts', { scope: 'MARKET', scopeId: 'eg', value: 'OFF' }).expect(200);
     await set(a1, 'clinic.payers_tpa', { scope: 'ORG', scopeId: 'org_7', value: 'OFF' }).expect(200);
     const s = (await snap('kiorly-clinic').expect(200)).body;
     expect(evaluateFlag(s, 'clinic.payers_tpa', { orgId: 'org_7' }).enabled).toBe(false);
@@ -62,80 +62,80 @@ describe('control plane (KXM-OP-07..11)', () => {
     await set(a1, 'clinic.payers_tpa', { scope: 'ORG', scopeId: 'org_8', value: 'ON' }).expect(200); // ON never re-enables
     expect((await c.flags.evaluate('clinic.payers_tpa', { orgId: 'org_8' })).effective).toBe(false);
     expect(evaluateFlag((await snap('kiorly-clinic')).body, 'clinic.payers_tpa', { orgId: 'org_8' }).enabled).toBe(false);
-    expect((await c.flags.evaluate('kiorex.family_accounts', { market: 'EG' })).scope).toBe('MARKET');
-    expect((await c.flags.evaluate('kiorex.family_accounts', { market: 'SA' })).effective).toBe(true);
+    expect((await c.flags.evaluate('kiorly.family_accounts', { market: 'EG' })).scope).toBe('MARKET');
+    expect((await c.flags.evaluate('kiorly.family_accounts', { market: 'SA' })).effective).toBe(true);
     // scope not allowed for the flag
-    expect((await set(a1, 'kiorex.family_accounts', { scope: 'ORG', scopeId: 'o', value: 'OFF' })).body.code).toBe('SCOPE_NOT_ALLOWED');
+    expect((await set(a1, 'kiorly.family_accounts', { scope: 'ORG', scopeId: 'o', value: 'OFF' })).body.code).toBe('SCOPE_NOT_ALLOWED');
   });
 
   it('OP-08 reason + ticket required, expiry in the past rejected, optional expiry auto-reverts via sweep', async () => {
-    await c.http().put('/api/v1/admin/flags/kiorex.reviews/values').set(a1).send({ scope: 'GLOBAL', value: 'OFF' }).expect(400);
-    expect((await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF', expiresAt: new Date(Date.now() - 5000).toISOString() })).body.code).toBe('EXPIRY_IN_PAST');
-    await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF', expiresAt: new Date(Date.now() + 3_600_000).toISOString() }).expect(200);
-    expect((await c.flags.evaluate('kiorex.reviews')).effective).toBe(false);
-    await c.prisma.flagValue.updateMany({ where: { flagKey: 'kiorex.reviews' }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await c.http().put('/api/v1/admin/flags/kiorly.reviews/values').set(a1).send({ scope: 'GLOBAL', value: 'OFF' }).expect(400);
+    expect((await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF', expiresAt: new Date(Date.now() - 5000).toISOString() })).body.code).toBe('EXPIRY_IN_PAST');
+    await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF', expiresAt: new Date(Date.now() + 3_600_000).toISOString() }).expect(200);
+    expect((await c.flags.evaluate('kiorly.reviews')).effective).toBe(false);
+    await c.prisma.flagValue.updateMany({ where: { flagKey: 'kiorly.reviews' }, data: { expiresAt: new Date(Date.now() - 1000) } });
     c.flags.invalidate();
-    expect((await c.flags.evaluate('kiorex.reviews')).effective).toBe(true); // expired OFF ignored immediately
+    expect((await c.flags.evaluate('kiorly.reviews')).effective).toBe(true); // expired OFF ignored immediately
     const v0 = await c.flags.currentVersion();
     expect(await c.flags.sweep()).toMatchObject({ expired: 1 });
     expect(await c.flags.currentVersion()).toBeGreaterThan(v0);
-    expect((await c.prisma.flagAudit.findFirstOrThrow({ where: { event: 'EXPIRY' } })).flagKey).toBe('kiorex.reviews');
+    expect((await c.prisma.flagAudit.findFirstOrThrow({ where: { event: 'EXPIRY' } })).flagKey).toBe('kiorly.reviews');
   });
 
   it('scheduled toggle: OFF only becomes active at startsAt', async () => {
-    await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF', startsAt: new Date(Date.now() + 3_600_000).toISOString() }).expect(200);
-    expect((await c.flags.evaluate('kiorex.reviews')).effective).toBe(true);
-    await c.prisma.flagValue.updateMany({ where: { flagKey: 'kiorex.reviews' }, data: { startsAt: new Date(Date.now() - 1000) } });
+    await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF', startsAt: new Date(Date.now() + 3_600_000).toISOString() }).expect(200);
+    expect((await c.flags.evaluate('kiorly.reviews')).effective).toBe(true);
+    await c.prisma.flagValue.updateMany({ where: { flagKey: 'kiorly.reviews' }, data: { startsAt: new Date(Date.now() - 1000) } });
     c.flags.invalidate();
-    expect((await c.flags.evaluate('kiorex.reviews')).effective).toBe(false);
+    expect((await c.flags.evaluate('kiorly.reviews')).effective).toBe(false);
   });
 
   it('OP-09 launch-locked: effective only with gate evidence; OFF "ON · awaiting gate" state; evidence validated; revocable', async () => {
-    expect((await c.flags.evaluate('kiorex.telemedicine', { market: 'EG' })).reason).toBe('AWAITING_GATE');
-    const row = (await c.http().get('/api/v1/admin/flags').set(a1).expect(200)).body.find((f: any) => f.key === 'kiorex.telemedicine');
+    expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).reason).toBe('AWAITING_GATE');
+    const row = (await c.http().get('/api/v1/admin/flags').set(a1).expect(200)).body.find((f: any) => f.key === 'kiorly.telemedicine');
     expect(row.state).toBe('ON_AWAITING_GATE');
-    await c.http().put('/api/v1/admin/flags/kiorex.telemedicine/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'not a url' }).expect(400);
-    await c.http().put('/api/v1/admin/flags/kiorex.reviews/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/x' }).expect(400); // not launch-locked
-    await c.http().put('/api/v1/admin/flags/kiorex.telemedicine/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/gate' }).expect(200);
-    expect((await c.flags.evaluate('kiorex.telemedicine', { market: 'EG' })).effective).toBe(true);
-    const s = (await snap('kiorex')).body.flags.find((x: any) => x.key === 'kiorex.telemedicine');
+    await c.http().put('/api/v1/admin/flags/kiorly.telemedicine/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'not a url' }).expect(400);
+    await c.http().put('/api/v1/admin/flags/kiorly.reviews/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/x' }).expect(400); // not launch-locked
+    await c.http().put('/api/v1/admin/flags/kiorly.telemedicine/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/gate' }).expect(200);
+    expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).effective).toBe(true);
+    const s = (await snap('kiorex')).body.flags.find((x: any) => x.key === 'kiorex.telemedicine'); // wire name
     expect(s.gateSatisfied).toBe(true);
-    await c.http().post('/api/v1/admin/flags/kiorex.telemedicine/gate/revoke').set(a1).send({ reason: 'evidence withdrawn' }).expect(200);
-    expect((await c.flags.evaluate('kiorex.telemedicine', { market: 'EG' })).effective).toBe(false);
+    await c.http().post('/api/v1/admin/flags/kiorly.telemedicine/gate/revoke').set(a1).send({ reason: 'evidence withdrawn' }).expect(200);
+    expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).effective).toBe(false);
   });
 
-  it('dependencies: child is effective only if its parents are (clinic.commission_settlement ← clinic.kiorex_listing ← kiorex.marketplace)', async () => {
+  it('dependencies: child is effective only if its parents are (clinic.commission_settlement ← clinic.kiorex_listing ← kiorly.marketplace)', async () => {
     expect((await c.flags.evaluate('clinic.commission_settlement')).effective).toBe(true);
-    await set(a1, 'kiorex.marketplace', { scope: 'GLOBAL', value: 'OFF' }).expect(200);
+    await set(a1, 'kiorly.marketplace', { scope: 'GLOBAL', value: 'OFF' }).expect(200);
     const r = await c.flags.evaluate('clinic.commission_settlement');
     expect(r).toMatchObject({ effective: false, reason: 'DEPENDENCY_OFF' });
-    expect(r.blockedBy).toBe('kiorex.marketplace');
-    expect((await c.flags.evaluate('kiorex.reviews')).effective).toBe(false);
+    expect(r.blockedBy).toBe('kiorly.marketplace');
+    expect((await c.flags.evaluate('kiorly.reviews')).effective).toBe(false);
   });
 
   it('OP-10 two-person rule: money-path global/market OFF needs a different approver; ON and org-scope are single-admin', async () => {
-    const r = await set(a1, 'kiorex.pay_deposits', { scope: 'GLOBAL', value: 'OFF' }).expect(200);
+    const r = await set(a1, 'kiorly.pay_deposits', { scope: 'GLOBAL', value: 'OFF' }).expect(200);
     expect(r.body.status).toBe('PENDING_APPROVAL');
-    expect((await c.flags.evaluate('kiorex.pay_deposits')).effective).toBe(true);
+    expect((await c.flags.evaluate('kiorly.pay_deposits')).effective).toBe(true);
     expect((await c.http().post(`/api/v1/admin/flags/requests/${r.body.requestId}/approve`).set(a1)).status).toBe(403); // same admin
     await c.http().post(`/api/v1/admin/flags/requests/${r.body.requestId}/approve`).set(a2).expect(200);
-    expect((await c.flags.evaluate('kiorex.pay_deposits')).effective).toBe(false);
-    const on = await set(a1, 'kiorex.pay_deposits', { scope: 'GLOBAL', value: 'ON' }).expect(200);
+    expect((await c.flags.evaluate('kiorly.pay_deposits')).effective).toBe(false);
+    const on = await set(a1, 'kiorly.pay_deposits', { scope: 'GLOBAL', value: 'ON' }).expect(200);
     expect(on.body.status).toBe('APPLIED');
-    const m = await set(a1, 'kiorex.pay_deposits', { scope: 'MARKET', scopeId: 'EG', value: 'OFF' });
+    const m = await set(a1, 'kiorly.pay_deposits', { scope: 'MARKET', scopeId: 'EG', value: 'OFF' });
     expect(m.body.status).toBe('PENDING_APPROVAL');
     await c.http().post(`/api/v1/admin/flags/requests/${m.body.requestId}/reject`).set(a2).expect(200);
-    expect((await c.flags.evaluate('kiorex.pay_deposits', { market: 'EG' })).effective).toBe(true);
+    expect((await c.flags.evaluate('kiorly.pay_deposits', { market: 'EG' })).effective).toBe(true);
     const org = await set(a1, 'clinic.kiorly_pay_deposits', { scope: 'ORG', scopeId: 'org_1', value: 'OFF' });
     expect(org.body.status).toBe('APPLIED');
     // non-super-admin cannot toggle
-    await set(await c.as('ops', { roles: ['ops_admin'] }), 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF' }).expect(403);
+    await set(await c.as('ops', { roles: ['ops_admin'] }), 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF' }).expect(403);
   });
 
   it('OP-10 emergency single-admin kill applies immediately and creates a 24 h review that surfaces when overdue', async () => {
-    const r = await set(a1, 'kiorex.pay_deposits', { scope: 'GLOBAL', value: 'OFF', emergency: true }).expect(200);
+    const r = await set(a1, 'kiorly.pay_deposits', { scope: 'GLOBAL', value: 'OFF', emergency: true }).expect(200);
     expect(r.body.status).toBe('APPLIED');
-    expect((await c.flags.evaluate('kiorex.pay_deposits')).effective).toBe(false);
+    expect((await c.flags.evaluate('kiorly.pay_deposits')).effective).toBe(false);
     const req = await c.prisma.flagChangeRequest.findFirstOrThrow({ where: { emergency: true } });
     expect(req.reviewDueAt!.getTime() - Date.now()).toBeGreaterThan(23 * 3600_000);
     expect((await c.http().get('/api/v1/admin/flags/emergency-reviews/overdue').set(a1)).body).toHaveLength(0);
@@ -147,8 +147,8 @@ describe('control plane (KXM-OP-07..11)', () => {
   });
 
   it('OP-11 audit trail with CSV export; every change records actor, scope, old→new, reason, ticket', async () => {
-    await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF', reason: 'abuse wave', ticket: 'OPS-42' }).expect(200);
-    const rows = (await c.http().get('/api/v1/admin/flags/audit?flagKey=kiorex.reviews').set(a1).expect(200)).body;
+    await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF', reason: 'abuse wave', ticket: 'OPS-42' }).expect(200);
+    const rows = (await c.http().get('/api/v1/admin/flags/audit?flagKey=kiorly.reviews').set(a1).expect(200)).body;
     expect(rows[0]).toMatchObject({ actor: 'admin_1', scope: 'GLOBAL', oldValue: 'ON', newValue: 'OFF', reason: 'abuse wave', ticket: 'OPS-42' });
     const csv = await c.http().get('/api/v1/admin/flags/audit?format=csv').set(a1).expect(200);
     expect(csv.headers['content-type']).toContain('text/csv');
@@ -157,10 +157,10 @@ describe('control plane (KXM-OP-07..11)', () => {
   });
 
   it('OP-07 admin list: effective value per scope, source, class, dependencies, last change', async () => {
-    await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF' });
+    await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF' });
     const list = (await c.http().get('/api/v1/admin/flags?market=EG').set(a1).expect(200)).body;
-    const f = list.find((x: any) => x.key === 'kiorex.reviews');
-    expect(f).toMatchObject({ product: 'kiorex', class: 'MODULE', dependsOn: ['kiorex.marketplace'], state: 'OFF' });
+    const f = list.find((x: any) => x.key === 'kiorly.reviews');
+    expect(f).toMatchObject({ product: 'kiorex', class: 'MODULE', dependsOn: ['kiorly.marketplace'], state: 'OFF' });
     expect(f.source).toMatchObject({ scope: 'GLOBAL', reason: 'test', ticket: 'T-1', setBy: 'admin_1' });
     expect(f.lastChange.actor).toBe('admin_1');
     expect(list.length).toBe(FLAG_CATALOGUE.length);
@@ -206,10 +206,10 @@ describe('control plane (KXM-OP-07..11)', () => {
   });
 
   it('public effective-flags endpoint for web/mobile', async () => {
-    await set(a1, 'kiorex.reviews', { scope: 'GLOBAL', value: 'OFF' });
+    await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF' });
     const r = await c.http().get('/api/v1/flags/effective?market=EG').expect(200);
-    expect(r.body.flags['kiorex.reviews']).toMatchObject({ enabled: false, scope: 'GLOBAL' });
-    expect(r.body.flags['kiorex.ai_navigation']).toMatchObject({ enabled: false, reason: 'AWAITING_GATE' });
-    expect(r.body.flags['kiorex.marketplace'].enabled).toBe(true);
+    expect(r.body.flags['kiorly.reviews']).toMatchObject({ enabled: false, scope: 'GLOBAL' });
+    expect(r.body.flags['kiorly.ai_navigation']).toMatchObject({ enabled: false, reason: 'AWAITING_GATE' });
+    expect(r.body.flags['kiorly.marketplace'].enabled).toBe(true);
   });
 });

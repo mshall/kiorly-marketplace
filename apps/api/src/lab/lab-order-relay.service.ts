@@ -12,14 +12,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { LabClient } from './lab.client';
 import { CLINIC_FORWARDED, type ClinicForwarded, contractId, forClinic, issuedDataFor, reportsBackToClinic, rootOf } from './lab-order-relay.core';
 
-const FLAG_ORDERS = 'kiorex.lab_orders';
+const FLAG_ORDERS = 'kiorly.lab_orders';
 type Outcome = 'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT';
 const env = (type: string, aggregateId: string, data: Record<string, unknown>, eventId: string, target: 'LAB' | 'KIORLY_CLINIC') => ({ eventId, type, aggregateType: type === 'LabCriticalAcknowledged' ? 'CriticalAlert' : 'LabOrderDocument', aggregateId, target, occurredAt: new Date().toISOString(), data });
 
 /**
  * Kiorly as the relay between the ordering Clinic and the laboratory (contracts 1.18.0). Nothing here decides anything clinical or chargeable: it carries the issuer's signed order to
  * the lab the patient chose, carries the lab's events about that order back to the issuing Clinic, and carries the doctor's critical-result acknowledgement to the lab.
- *  - An order the Clinic issued arrives as LabOrderIssued/Cancelled/Superseded on the signed Kiorly webhook; it is stored for a LINKED patient only (anything else is not stored) and only with `kiorex.lab_orders` ON.
+ *  - An order the Clinic issued arrives as LabOrderIssued/Cancelled/Superseded on the signed Kiorly webhook; it is stored for a LINKED patient only (anything else is not stored) and only with `kiorly.lab_orders` ON.
  *  - The order goes to a laboratory only when the patient books it there (never broadcast), with the issuer's own envelope and digest; the lab verifies, Kiorly does not.
  *  - Lab events go back to the Clinic only for orders a Clinic issued; the Kiorly subject never travels. A Clinic that cannot be reached makes the webhook fail so the lab's outbox retries.
  */

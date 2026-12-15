@@ -12,7 +12,7 @@ import { RelationshipsService } from './relationships.service';
 import { ENTITY_KINDS } from './relationship-rules';
 import * as D from './relationships.dto';
 
-export const IDENTITY_RELATIONSHIPS_FLAG = 'kiorex.identity_relationships';
+export const IDENTITY_RELATIONSHIPS_FLAG = 'kiorly.identity_relationships';
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const LIST = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } } as const;
 

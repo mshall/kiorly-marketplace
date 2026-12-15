@@ -94,13 +94,13 @@ export class AiGatewayService {
 
   /**
    * Symptom → specialty navigation. Order is fixed: emergency check (safety control, never flagged) →
-   * flag/gate → consent → quota → redaction → provider → audit. When kiorex.ai_navigation is not effective
+   * flag/gate → consent → quota → redaction → provider → audit. When kiorly.ai_navigation is not effective
    * (launch-locked until clinical evaluation gate) the keyword→specialty map answers instead.
    */
   async navigate(sub: string, text: string) {
     const em = detectEmergency(text);
     if (em.emergency) return { emergency: { ...EMERGENCY_GUIDANCE, categories: em.categories }, specialties: [], source: 'RULES' as const, ai: false };
-    const decision = await this.flags.evaluate('kiorex.ai_navigation', { market: 'EG' });
+    const decision = await this.flags.evaluate('kiorly.ai_navigation', { market: 'EG' });
     let fallbackReason: string | undefined = decision.effective ? undefined : `FLAG_${decision.reason}`;
     if (!fallbackReason && !(await this.patients.hasConsent(sub, 'AI_PROCESSING'))) fallbackReason = 'NO_AI_CONSENT';
     if (!fallbackReason) {

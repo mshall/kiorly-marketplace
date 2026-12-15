@@ -231,7 +231,7 @@ describe('consent and preference centre', () => {
     it('STOP writes the suppression (hash only), turns the WhatsApp channel off and withdraws the WhatsApp marketing consent; STOP works even when WhatsApp booking is switched OFF', async () => {
       await put('MARKETING_WHATSAPP', true).expect(200);
       const admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
-      await c.http().put('/api/v1/admin/flags/kiorex.whatsapp_booking/values').set(admin).send({ reason: 't', ticket: 'T-1', emergency: true, scope: 'GLOBAL', value: 'OFF' }).expect(200);
+      await c.http().put('/api/v1/admin/flags/kiorly.whatsapp_booking/values').set(admin).send({ reason: 't', ticket: 'T-1', emergency: true, scope: 'GLOBAL', value: 'OFF' }).expect(200);
       c.flags.invalidate();
       await say('STOP');
       expect(await c.prisma.communicationSuppression.count({ where: { channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' } })).toBe(1);

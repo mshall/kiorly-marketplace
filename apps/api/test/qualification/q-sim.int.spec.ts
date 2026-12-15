@@ -59,7 +59,7 @@ run('qualification: synthetic ecosystem and leakage simulation', () => {
     await c.reset();
     const ops = await mfa('adm1', ['super_admin', 'ops_admin']); const ops2 = await mfa('adm2', ['ops_admin']);
     const fin = await mfa('fin1', ['finance']); const fin2 = await mfa('fin2', ['finance']);
-    for (const k of ['kiorex.surgical_care', 'kiorex.surgical_travel', 'kiorex.revenue_assurance']) await put(ops, `/api/v1/admin/flags/${k}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    for (const k of ['kiorly.surgical_care', 'kiorly.surgical_travel', 'kiorly.revenue_assurance']) await put(ops, `/api/v1/admin/flags/${k}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
 
     // ── ecosystem: 10 hospitals (+ a branch each), 20 surgeons at 3 hospitals each ──
     const hospitals = Array.from({ length: 10 }, (_, i) => `h${i}`);

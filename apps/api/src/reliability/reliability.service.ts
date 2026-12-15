@@ -13,9 +13,9 @@ import {
   depositRuleApplies, expiryOf, isLateCancel, ownsKey, providerKeyOf, summarise, validateRules,
 } from './reliability-core';
 
-export const FLAG = 'kiorex.patient_reliability';
-export const BADGE_FLAG = 'kiorex.valued_patient_badge';
-export const DEPOSIT_FLAG = 'kiorex.reliability_deposit_rule';
+export const FLAG = 'kiorly.patient_reliability';
+export const BADGE_FLAG = 'kiorly.valued_patient_badge';
+export const DEPOSIT_FLAG = 'kiorly.reliability_deposit_rule';
 const MARKET = 'EG';
 const NEGATIVE = ['NO_SHOW', 'LATE_CANCEL', 'PAYMENT_OVERDUE'];
 const ACTIVE_BOOKING = ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN'];

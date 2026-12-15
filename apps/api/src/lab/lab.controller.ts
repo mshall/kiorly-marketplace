@@ -24,21 +24,21 @@ export class LabBookBody {
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(20) @IsString({ each: true }) testCodes!: string[];
   @IsIn(['HOME', 'WALK_IN']) collectionType!: 'HOME' | 'WALK_IN';
   @ValidateNested() @Type(() => LabSlotBody) slot!: LabSlotBody;
-  /** Electronic lab order (kiorex.lab_orders) this booking fulfils: the tests must be exactly the ordered ones. */
+  /** Electronic lab order (kiorly.lab_orders) this booking fulfils: the tests must be exactly the ordered ones. */
   @IsOptional() @IsString() @MaxLength(80) labOrderId?: string;
   @IsOptional() @ValidateNested() @Type(() => LabAddressBody) address?: LabAddressBody;
 }
 
-/** Lab marketplace (launch-locked `kiorex.lab_bookings`): new actions gated; own bookings stay readable/cancellable when OFF. */
+/** Lab marketplace (launch-locked `kiorly.lab_bookings`): new actions gated; own bookings stay readable/cancellable when OFF. */
 @ApiTags('lab')
 @Controller()
 export class LabController {
   constructor(private readonly svc: LabService) {}
 
-  @Get('lab/tests') @RequiresFlag('kiorex.lab_bookings') @ApiOperation({ summary: 'Lab test catalogue search' }) @ApiOkResponse({ type: LabTestsResultDto })
+  @Get('lab/tests') @RequiresFlag('kiorly.lab_bookings') @ApiOperation({ summary: 'Lab test catalogue search' }) @ApiOkResponse({ type: LabTestsResultDto })
   tests(@Query('q') q?: string, @Query('labId') labId?: string, @Query('partnerId') partnerId?: string) { return this.svc.searchTests({ q, labId, partnerId }); }
 
-  @Get('lab/slots') @RequiresFlag('kiorex.lab_bookings') @ApiOperation({ summary: 'Collection slots (home collection or walk-in) from the lab' }) @ApiOkResponse({ type: LabSlotsResultDto })
+  @Get('lab/slots') @RequiresFlag('kiorly.lab_bookings') @ApiOperation({ summary: 'Collection slots (home collection or walk-in) from the lab' }) @ApiOkResponse({ type: LabSlotsResultDto })
   slots(@Query('labId') labId: string, @Query('collectionType') collectionType = 'HOME', @Query('from') from?: string, @Query('to') to?: string, @Query('tests') tests?: string, @Query('partnerId') partnerId?: string) {
     if (!labId) throw badRequest('LAB_REQUIRED', 'labId required');
     const f = from ? new Date(from) : new Date();
@@ -47,7 +47,7 @@ export class LabController {
     return this.svc.slots(labId, collectionType, f, t, tests, partnerId);
   }
 
-  @Post('lab/bookings') @HttpCode(201) @RequiresFlag('kiorex.lab_bookings')
+  @Post('lab/bookings') @HttpCode(201) @RequiresFlag('kiorly.lab_bookings')
   @ApiOperation({ summary: 'Book tests + collection slot; returns the booking with a Kiorly Pay checkout. After payment the order is sent to Kiorly Lab' })
   @ApiCreatedResponse({ type: LabBookingDto })
   @ApiContinuityHeader()

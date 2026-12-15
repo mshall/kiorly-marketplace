@@ -71,5 +71,5 @@ function Body() {
 }
 
 export default function AgencyPortalPage() {
-  return <FeatureGate flag="kiorex.surgical_travel"><Body /></FeatureGate>;
+  return <FeatureGate flag="kiorly.surgical_travel"><Body /></FeatureGate>;
 }

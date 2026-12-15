@@ -64,7 +64,7 @@ export class BootstrapService {
     const resolvedMarket = chooseMarket(hint, live, defaultMarket);
     const ctx = { market: resolvedMarket };
     const [deepLinks, marketplace, homeVisits, referral, loyalty] = await Promise.all([
-      this.flags.isEnabled(GROWTH_FLAG.DEEP_LINKS, ctx), this.flags.isEnabled('kiorex.marketplace', ctx), this.flags.isEnabled('kiorex.home_visits', ctx), this.flags.isEnabled(GROWTH_FLAG.PATIENT_REFERRAL, ctx), this.flags.isEnabled(LOYALTY_FLAG, ctx),
+      this.flags.isEnabled(GROWTH_FLAG.DEEP_LINKS, ctx), this.flags.isEnabled('kiorly.marketplace', ctx), this.flags.isEnabled('kiorly.home_visits', ctx), this.flags.isEnabled(GROWTH_FLAG.PATIENT_REFERRAL, ctx), this.flags.isEnabled(LOYALTY_FLAG, ctx),
     ]);
     return {
       defaultMarket,

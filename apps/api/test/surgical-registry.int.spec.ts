@@ -19,7 +19,7 @@ describe('surgical provider registry', () => {
     ops = await mfa('adm1', ['super_admin', 'ops_admin']); ops2 = await mfa('adm2', ['ops_admin']);
     hpA = await mfa('sub_hp_a', ['hospital_partner']); hpB = await mfa('sub_hp_b', ['hospital_partner']);
     doctor = await c.as('sub_cl1', { roles: ['clinician'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.surgical_care/gate').set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.surgical_care/gate').set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     await post(ops, '/ops/scopes', { sub: 'sub_hp_a', kind: 'FACILITY', ref: 'fac_a' }).expect(201);
     await post(ops, '/ops/scopes', { sub: 'sub_hp_b', kind: 'FACILITY', ref: 'fac_b' }).expect(201);
   });

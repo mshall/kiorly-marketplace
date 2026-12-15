@@ -56,7 +56,7 @@ describe('G-COHORT: organisation releaseCohort and cohort-targeted tenant flags'
   });
 
   it('cohort scope is only for tenant-level flags and needs a valid cohort token', async () => {
-    const notOrg = await set({ scope: 'COHORT', scopeId: 'pilot', value: 'OFF' }, 'kiorex.family_accounts');
+    const notOrg = await set({ scope: 'COHORT', scopeId: 'pilot', value: 'OFF' }, 'kiorly.family_accounts');
     expect(notOrg.status).toBe(400);
     expect(notOrg.body.code ?? notOrg.body.error?.code).toBe('SCOPE_NOT_ALLOWED');
     expect((await set({ scope: 'COHORT', scopeId: 'Not Valid!', value: 'OFF' })).status).toBe(400);

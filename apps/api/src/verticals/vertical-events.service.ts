@@ -18,10 +18,10 @@ export type GrantCaller = { product: string; orgRef: string };
 const ISO = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
 
 /**
- * Wave 2 (contracts 1.59.0, flag kiorex.vertical_events): Kiorly consumes the six cross-product vertical events (1.56.0). Each answers APPLIED when it moved a patient-facing
+ * Wave 2 (contracts 1.59.0, flag kiorly.vertical_events): Kiorly consumes the six cross-product vertical events (1.56.0). Each answers APPLIED when it moved a patient-facing
  * read model (a hold or booking the patient made in the Kiorly app; a form receipt for a patient matched by their organisation-local key) and IGNORED otherwise; the webhook
  * receipt keeps the redacted envelope either way, so nothing is dead-lettered. Never stores answers, scores, claim amounts or clinical content.
- * Also (contracts 1.58.0, flag kiorex.vertical_grant_verify) the family-grant check a product makes before it answers the family view.
+ * Also (contracts 1.58.0, flag kiorly.vertical_grant_verify) the family-grant check a product makes before it answers the family view.
  */
 @Injectable()
 export class VerticalEventsService {
@@ -42,7 +42,7 @@ export class VerticalEventsService {
   }
 
   async apply(type: string, data: Record<string, any>, src: VerticalSource): Promise<'APPLIED' | 'IGNORED'> {
-    if (!(await this.flags.isEnabled('kiorex.vertical_events', { market: MARKET }))) return 'IGNORED';
+    if (!(await this.flags.isEnabled('kiorly.vertical_events', { market: MARKET }))) return 'IGNORED';
     if (type === 'SerialDispensed' || type === 'InsuranceClaimStateChanged' || type === 'AssessmentScored') return 'IGNORED'; // no patient-facing read model in Kiorly yet: recorded only
     const product = this.productOf(src, data);
     if (!product) return 'IGNORED';
@@ -93,7 +93,7 @@ export class VerticalEventsService {
 
   // ── 1.58.0 family-grant verification (product -> Kiorly) ──────────────────────────────────────────────────────────────────────────────────────
   async verifyGrant(caller: GrantCaller, b: { grantRef?: unknown; orgRef?: unknown; patientRef?: unknown }) {
-    await this.flags.assertEnabled('kiorex.vertical_grant_verify', { market: MARKET });
+    await this.flags.assertEnabled('kiorly.vertical_grant_verify', { market: MARKET });
     const grantRef = typeof b.grantRef === 'string' && /^kx_cf_[A-Za-z0-9_-]{4,60}$/.test(b.grantRef) ? b.grantRef : null;
     const orgRef = typeof b.orgRef === 'string' && b.orgRef.length >= 1 && b.orgRef.length <= 80 ? b.orgRef : null;
     const patientRef = typeof b.patientRef === 'string' && b.patientRef.length >= 1 && b.patientRef.length <= 128 ? b.patientRef : null;

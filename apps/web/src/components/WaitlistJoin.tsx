@@ -23,7 +23,7 @@ export function WaitlistJoin({ providerId, typeId }: { providerId: string; typeI
   const { dependantId } = usePatient();
   const list = useWaitlist(status === "signedIn");
   const join = useJoinWaitlist();
-  const marketplace = useFeature("kiorex.marketplace");
+  const marketplace = useFeature("kiorly.marketplace");
   const [open, setOpen] = useState<{ startsAt: string; endsAt: string }[] | null>(null);
   const [win, setWin] = useState<(typeof WINDOWS)[number]["id"]>("any");
   const existing = list.data?.find((e) => e.providerId === providerId && e.typeId === typeId && ["WAITING", "OFFERED"].includes(e.status));

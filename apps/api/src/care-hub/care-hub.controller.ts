@@ -42,7 +42,7 @@ export class NavigatorBody { @IsString() @MinLength(2) @MaxLength(300) text!: st
 @Controller('me')
 export class CareHubPatientController {
   constructor(private readonly hub: CareHubService, private readonly loops: CareLoopService, private readonly cases: ResolutionService) {}
-  @Get('care/loops') @ApiOkResponse(LIST) @ApiOperation({ summary: 'Care steps still open on my records (kiorex.patient_care_hub); never sends a message' })
+  @Get('care/loops') @ApiOkResponse(LIST) @ApiOperation({ summary: 'Care steps still open on my records (kiorly.patient_care_hub); never sends a message' })
   myLoops(@CurrentUser() u: AuthUser) { return this.loops.mine(u.sub); }
   @Get('care/calendar') @ApiOkResponse(OBJ) calendar(@CurrentUser() u: AuthUser, @Query('from') from?: string, @Query('to') to?: string) { return this.hub.calendar(u.sub, { from, to }); }
   @Get('care/expenses') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Payments and refunds made through Kiorly only' })
@@ -54,7 +54,7 @@ export class CareHubPatientController {
   navigate(@Body() b: NavigatorBody) { return this.hub.navigate(b.text); }
 
   @Get('resolution/cases') @ApiOkResponse(LIST) myCases(@CurrentUser() u: AuthUser) { return this.cases.mine(u.sub); }
-  @Post('resolution/cases') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Open a case; the server decides lane, severity and deadlines (kiorex.resolution_center)' })
+  @Post('resolution/cases') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Open a case; the server decides lane, severity and deadlines (kiorly.resolution_center)' })
   open(@CurrentUser() u: AuthUser, @Body() b: OpenCaseBody) { return this.cases.open(u.sub, b); }
   @Get('resolution/cases/:id') @ApiOkResponse(OBJ) one(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.cases.mineOne(u.sub, id); }
   @Post('resolution/cases/:id/comment') @HttpCode(200) @ApiOkResponse(OBJ) comment(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: CaseCommentBody) { return this.cases.comment(u.sub, id, b.note); }

@@ -14,7 +14,7 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common
 import { PrismaService } from '../prisma/prisma.service';
 import { buildTrends, resultsFromEvent, type WalletResult } from './wallet-model';
 
-export const FLAG_WALLET = 'kiorex.diagnostic_wallet';
+export const FLAG_WALLET = 'kiorly.diagnostic_wallet';
 type Outcome = 'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT';
 export interface WalletAccess { ownerSub: string; dependantId: string | null; via: 'SELF' | 'GUARDIAN' | 'CAREGIVER' }
 const REASONS = ['WRONG_PATIENT', 'WRONG_DOCUMENT', 'CLERICAL_ERROR', 'OTHER'];

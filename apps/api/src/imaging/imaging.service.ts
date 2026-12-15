@@ -21,7 +21,7 @@ const FINAL = new Set(['CANCELLED', 'REPORT_RELEASED']);
 const CANCEL_REASONS = ['ISSUED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST', 'DUPLICATE', 'OTHER'];
 
 /**
- * Imaging marketplace (R-P0-10; launch-locked `kiorex.radiology_bookings`, FD-R05). Kiorly owns centre verification, search and booking; the radiology product owns the
+ * Imaging marketplace (R-P0-10; launch-locked `kiorly.radiology_bookings`, FD-R05). Kiorly owns centre verification, search and booking; the radiology product owns the
  * examination, the images and the report. Everything that reaches a centre goes through the ImagingPort, which is a MOCK until a real Kiorly Radiology adapter is approved.
  *  - Verification: a centre is listed only while VERIFIED (facility licence in date; ionising modalities also need a valid radiation licence). A sync never verifies.
  *  - Listing: a service is shown only when the framework decision is acceptNew (flag, then organisation, branch, department, service: most restrictive wins).

@@ -17,7 +17,7 @@ export interface DecisionInput {
   paused: boolean;
   /** market.<cc>.live effective. undefined = could not be read. */
   marketLive: boolean | undefined;
-  /** kiorex.marketplace effective (marketplace acquisition). Independent software access does not depend on it. */
+  /** kiorly.marketplace effective (marketplace acquisition). Independent software access does not depend on it. */
   marketplaceEnabled: boolean | undefined;
   /** The care category (doctors, physiotherapy, home nursing, dental) is enabled. undefined = not asked. */
   careTypeEnabled?: boolean;

@@ -20,10 +20,10 @@ class PassportDecideBody {
   @IsOptional() @IsInt() @Min(0) @Max(3650) expiresInDays?: number;
 }
 
-/** Kiorly Digital Health Passport, patient side (flag kiorex.health_passport). The QR contains only a short-lived signed token: no demographics. */
+/** Kiorly Digital Health Passport, patient side (flag kiorly.health_passport). The QR contains only a short-lived signed token: no demographics. */
 @ApiTags('passport')
 @Controller('me/passport')
-@RequiresFlag('kiorex.health_passport')
+@RequiresFlag('kiorly.health_passport')
 @UseGuards(PassportKeysGuard)
 export class PassportController {
   constructor(private readonly svc: PassportService) {}

@@ -18,7 +18,7 @@ const defaultTransport: PushTransport = async (url, init) => {
 };
 
 /**
- * ADR-101 WEB_PUSH sender in the hub, behind the launch-locked flag kiorex.comms_web_push (routing treats the channel as unavailable while it is off).
+ * ADR-101 WEB_PUSH sender in the hub, behind the launch-locked flag kiorly.comms_web_push (routing treats the channel as unavailable while it is off).
  *
  * WEB_PUSH_MODE:
  *  - unset or `simulated` (default): one mock MessageLog row per subscription, no network. The endpoint on host `gone.invalid` behaves like a 410.

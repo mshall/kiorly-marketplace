@@ -1,0 +1,4528 @@
+[
+ {
+  "key": "clinic.kiorex_listing",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.commission_settlement",
+  "product": "kiorly-clinic",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "clinic.kiorex_listing"
+  ],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.kiorly_pay_deposits",
+  "product": "kiorly-clinic",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.kiorly_pay_gateway",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "whatsapp_reminders",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.whatsapp_inbound",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "whatsapp_reminders"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "instapay",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "fawry",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "card_payments",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "ai_assistant",
+  "product": "kiorly-clinic",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.ai_scribe",
+  "product": "kiorly-clinic",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.whatsapp_ai_receptionist",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "clinic.whatsapp_inbound"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.no_show_risk",
+  "product": "kiorly-clinic",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.waitlist_autofill",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "whatsapp_reminders"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.record_share_patient_app",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.record_vault"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.eprescription_handoff",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.lab_order_handoff",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.payers_tpa",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.dermatology",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.paediatrics",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.obgyn",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.orthopaedics",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.ent",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.internal_medicine",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.cardiology",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.psychiatry",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.ophthalmology",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.urology",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.dentistry",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.specialty_templates.physio",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GPR2"
+  ]
+ },
+ {
+  "key": "clinic.profession.physiotherapy",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.home_visits",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GHV1",
+   "GHV2"
+  ]
+ },
+ {
+  "key": "clinic.home_route_view",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "clinic.home_visits"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.home_dispatch",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "clinic.home_visits"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.referral_rewards",
+  "product": "kiorly-clinic",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.field_rep_onboarding",
+  "product": "kiorly-clinic",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.marketplace",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.pay_deposits",
+  "product": "kiorex",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.reviews",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.family_accounts",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.health_passport",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.record_vault",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.whatsapp_booking",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.sponsored_listings",
+  "product": "kiorex",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.pharmacy_orders",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "pharmacy.kiorex_orders"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.lab_bookings",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "lab.kiorex_bookings"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.workflow_automation",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.telemedicine",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.diagnostic_wallet",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.record_vault"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.lab_compare",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.lab_bookings"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.lab_orders",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.lab_bookings",
+   "kiorex.telemedicine"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.lab_order_intake",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.lab_orders"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.radiology_bookings",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.wallet_ocr",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.diagnostic_wallet",
+   "ai_assistant"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.ai_navigation",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.home_visits",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "clinic.home_visits"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": [
+   "GHV1",
+   "GHV2"
+  ]
+ },
+ {
+  "key": "kiorex.category.physiotherapy",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GPR1"
+  ]
+ },
+ {
+  "key": "kiorex.category.nursing",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.home_visits",
+   "nurse.edition"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.comms_ingress",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.device_gateway",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.analyzer_interfaces"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.supplier_order_link",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.kiorly_pay",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.lab_identity_events",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "account.otp_via_hub",
+  "product": "kiorex-account",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.comms_web_push",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.comms_via_hub",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.comms_via_hub",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.comms_via_hub",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.comms_via_hub",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.partner_api",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.kiorly_pay",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "dental.comms_via_hub",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.comms_ingress",
+   "dental.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.kiorly_pay",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "dental.enabled",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GDN1"
+  ]
+ },
+ {
+  "key": "dental.imaging",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GDN1"
+  ]
+ },
+ {
+  "key": "dental.lab_work_orders",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.staff_app",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.messaging",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.erx_handoff",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GDN1"
+  ]
+ },
+ {
+  "key": "dental.patient_app",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.ai",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled",
+   "ai_assistant"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GDN1"
+  ]
+ },
+ {
+  "key": "dental.marketplace",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.visit_tracking",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.home_visits"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.identity_match",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.self_registration",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.voice_draft",
+  "product": "kiorly-clinic",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.id_ocr_draft",
+  "product": "kiorly-clinic",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.kiosk",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "patients.self_registration"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.whatsapp_onboarding",
+  "product": "kiorly-clinic",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "patients.self_registration",
+   "whatsapp_reminders"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.offline_drafts",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "patients.onboarding_analytics",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.provider_links",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.attribution",
+  "product": "kiorex",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.ssr_public_pages",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.seo_landing_pages",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.ssr_public_pages"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.widgets",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.deep_links",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.analytics_visitor",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.marketing_messaging",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.campaigns",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.patient_referral",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.rewards",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.patient_referral"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.whatsapp_ai_assistant",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.whatsapp_booking"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.experiments",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.analytics_visitor"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.campaign_approval_required",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.campaigns"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.provider_marketing_v2",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.assistant_real_model",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [
+   "kiorex.whatsapp_ai_assistant"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.lifecycle_journeys",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.referral_fraud_enforce",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.patient_referral"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.googleads",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.searchconsole",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.ga4",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.playconsole",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.appstoreconnect",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.metaads",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.tiktok",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.whatsappcloud",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.fcmapns",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.integrations.crux",
+  "product": "kiorex",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.patient_credit",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.rewards"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.refund_as_credit",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.patient_credit"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.family_credit",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.patient_credit"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.support_goodwill",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.rewards"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.sponsored_promotions",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.cross_product",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.corporate",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.loyalty",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.rewards"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.provider_credit_v2",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.usage_bundles",
+  "product": "kiorly-clinic",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.automation_journeys",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.lifecycle_journeys"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.ai_recommendations",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.attribution_models",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.cohorts_ltv",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.attribution"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.fraud_scoring",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.seo_automation",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "growth.ssr_public_pages"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "growth.market_onboarding",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.sponsored_promotions",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "clinic.provider_credit_v2"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.pay_collections",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.edition",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.individual_tenants",
+  "product": "kiorly-nurse",
+  "class": "COMMERCIAL",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.care_plans",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GKN1"
+  ]
+ },
+ {
+  "key": "nurse.mar",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GKN1"
+  ]
+ },
+ {
+  "key": "nurse.private_duty_shifts",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.family_updates",
+  "product": "kiorly-nurse",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "whatsapp_reminders"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.individual_kiorex_listing",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.home_visits"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GKN2"
+  ]
+ },
+ {
+  "key": "account.passkeys",
+  "product": "kiorex-account",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "account.provider_sso",
+  "product": "kiorex-account",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.module",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.kiorex_orders",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.forecasting",
+  "product": "kiorly-pharmacy",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.insurer_claims",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.module",
+  "product": "kiorly-lab",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.identity_events",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.identity_events",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.analyzer_interfaces",
+  "product": "kiorly-lab",
+  "class": "INTEGRATION",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.supplier_order_link",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.kiorly_pay",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "lab.home_collection",
+  "product": "kiorly-lab",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.kiorex_bookings",
+  "product": "kiorly-lab",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.session_plans",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GKN1"
+  ]
+ },
+ {
+  "key": "dental.online_booking",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.online_booking",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.online_booking",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_online_booking",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.waitlist",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.waitlist",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_waitlist",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.digital_forms",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.digital_forms",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.digital_forms",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.digital_forms",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_digital_forms",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.digital_forms",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.instalments",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.instalments",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_instalments",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.insurance_claims",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.insurance_claims",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_insurance",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.insurance_claims",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.followup_reminders",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.followup_reminders",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.followup_reminders",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_followup_reminders",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.feedback",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.feedback",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.feedback",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.feedback",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_feedback",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.feedback",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.analytics",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.analytics",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.analytics",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.analytics",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_analytics",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.inventory",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.inventory",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.inventory",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_inventory",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.equipment",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.equipment",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_equipment",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.credential_alerts",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.credential_alerts",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.credential_alerts",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.credential_alerts",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_credential_alerts",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.credential_alerts",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.field_offline",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.telehealth",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.telehealth",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_telehealth",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_plan_acceptance",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.vertical_grant_verify",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.vertical_events",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.survey_page",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.onboarding_kpis",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.provider_success",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.provider_success_nudges",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.provider_success",
+   "kiorex.comms_ingress"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GPS1"
+  ]
+ },
+ {
+  "key": "dental.vertical_events",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "VE-WC"
+  ]
+ },
+ {
+  "key": "radiology.vertical_events",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "VE-WC"
+  ]
+ },
+ {
+  "key": "pharmacy.vertical_events",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "VE-WC"
+  ]
+ },
+ {
+  "key": "clinic.vertical_events",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "VE-WC"
+  ]
+ },
+ {
+  "key": "clinic.branch_hours_v2",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.patient_profile_v2",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.insurance_v2",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.invoice_lifecycle",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.accountant_export",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.credential_expiry_v2",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.data_retention_v2",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.onboarding_provider_policy",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.onboarding_engine",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.credential_events",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.org_import_receiver",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.credential_register",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.credential_events",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.credential_register"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.credential_events",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.provider_applicant_portal",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.onboarding_ai_consultant",
+  "product": "kiorex",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.provider_applicant_portal"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.onboarding_document_intelligence",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.onboarding_whatsapp",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.provider_ops_center",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.provider_provisioning",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.enterprise_onboarding",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [
+   "kiorex.provider_provisioning"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_feedback",
+  "product": "kiorex",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.review_ai_moderation",
+  "product": "kiorex",
+  "class": "AI",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.patient_feedback"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_reliability",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GREL1"
+  ]
+ },
+ {
+  "key": "kiorex.valued_patient_badge",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.patient_reliability"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GREL1"
+  ]
+ },
+ {
+  "key": "kiorex.reliability_deposit_rule",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.patient_reliability",
+   "kiorex.pay_deposits"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": [
+   "GREL1",
+   "GREL2"
+  ]
+ },
+ {
+  "key": "patients.marketplace_acquisition",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_acquisition_activation",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "patients.marketplace_acquisition"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.resolution_center",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_care_hub",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.continuity",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.surgical_care",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.marketplace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.identity_relationships",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.surgical_travel",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.surgical_care"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.revenue_assurance",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.surgical_care"
+  ],
+  "launchLocked": true,
+  "moneyPath": true,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.revenue_advisor_ai",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.revenue_assurance"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.patient_insurance",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.insurance_control_center",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.professional_workspace",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.professional_profiles",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.professional_workspace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "kiorex.professional_calendar",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.professional_workspace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.data_requests",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.data_requests",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.data_requests",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.data_requests",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_data_requests",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.data_requests",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.referrer_portal",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.referrer_portal",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_referrer_portal",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.dictation",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "AI-CLINICAL"
+  ]
+ },
+ {
+  "key": "radiology.dictation",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "AI-CLINICAL"
+  ]
+ },
+ {
+  "key": "nurse.dictation",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "AI-CLINICAL"
+  ]
+ },
+ {
+  "key": "clinic.physio_dictation",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "AI-CLINICAL"
+  ]
+ },
+ {
+  "key": "dental.self_checkin",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.self_checkin",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_self_checkin",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.route_planning",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.route_planning",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.provider_splits",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "dental.rx_templates",
+  "product": "kiorly-dental",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.structured_reporting",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.dose_tracking",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.protocolling",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.outside_import",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.prep_instructions",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.screening_programme",
+  "product": "kiorly-radiology",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.serial_scan",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.delivery",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.med_sync",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.refill_requests",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.clinical_services",
+  "product": "kiorly-pharmacy",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "radiology.edge_gateway",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "E-3"
+  ]
+ },
+ {
+  "key": "radiology.teleradiology",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "FD-R07"
+  ]
+ },
+ {
+  "key": "pharmacy.storefront",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "NH-PH-004"
+  ]
+ },
+ {
+  "key": "nurse.assessments",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.wound_care",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.visit_verification",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.family_portal",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.shift_offers",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.procedure_checklists",
+  "product": "kiorly-nurse",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_outcomes",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.physio_hep_app",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.group_sessions",
+  "product": "kiorly-clinic",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.replacement_suggestions",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "nurse.payroll_draft",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.continuity_events",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "lab.continuity_events",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "pharmacy.rx_clarification",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "clinic.rx_clarification",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "key": "market.eg.live",
+  "product": "all",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ }
+]

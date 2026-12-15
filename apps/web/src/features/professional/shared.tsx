@@ -7,8 +7,8 @@ import { ApiError } from "@/api/errors";
 import type { Total } from "@/api/professional";
 import { formatMinor } from "@/lib/format";
 
-export const WORKSPACE_FLAG = "kiorex.professional_workspace";
-export const PROFILES_FLAG = "kiorex.professional_profiles";
+export const WORKSPACE_FLAG = "kiorly.professional_workspace";
+export const PROFILES_FLAG = "kiorly.professional_profiles";
 
 export const useNamed = () => {
   const { i18n } = useTranslation();

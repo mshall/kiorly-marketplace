@@ -53,7 +53,7 @@ function LabCard({ l, lang, t, first }: { l: CompareLab; lang: string; t: TFunct
 
 export default function LabComparePage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;
-  const feat = useFeature("kiorex.lab_compare");
+  const feat = useFeature("kiorly.lab_compare");
   const [sp, setSp] = useSearchParams();
   const orderId = sp.get("orderId") ?? undefined;
   const [text, setText] = useState(sp.get("tests") ?? "");
@@ -67,7 +67,7 @@ export default function LabComparePage() {
     <div className="container max-w-4xl space-y-6 py-8" data-testid="compare-page">
       <meta name="robots" content="noindex" />
       <PageHeader title={t("dx.compare.title")} hint={t("dx.compare.hint")} icon={<Scale />} />
-      {!feat.enabled || off ? <UnavailableState featureKey="kiorex.lab_compare" awaiting={feat.awaiting} /> : (
+      {!feat.enabled || off ? <UnavailableState featureKey="kiorly.lab_compare" awaiting={feat.awaiting} /> : (
         <>
           {orderId ? <p className="kx-card p-4 text-sm" data-testid="compare-from-order">{t("dx.compare.fromOrder")}</p> : (
             <form className="kx-card flex flex-wrap items-end gap-3 p-4" onSubmit={run} role="search">

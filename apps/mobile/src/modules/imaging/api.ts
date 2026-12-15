@@ -1,7 +1,7 @@
 // Imaging (radiology) patient hooks: own referrals from the issuing clinic, the verified-centre marketplace and bookings.
 // Results (released reports, viewer link, sharing): GET /me/imaging/reports[/:facilityId/:reportId], POST .../images, POST .../share (a read-through proxy of the centre; own data, so not behind the marketplace flag).
 // Routes (kiorex-platform apps/api/src/imaging): GET /me/imaging/referrals, GET /imaging/facilities[/:id/services[/:sid/slots]], POST/GET /imaging/bookings, POST /imaging/bookings/:id/cancel.
-// Everything except reading own referrals and bookings is behind the launch-locked flag `kiorex.radiology_bookings`; a 403 FEATURE_DISABLED renders "unavailable".
+// Everything except reading own referrals and bookings is behind the launch-locked flag `kiorly.radiology_bookings`; a 403 FEATURE_DISABLED renders "unavailable".
 // Self-booking is blocked for every modality (FD-R03): a booking always needs a referral. No price, payment or commission exists here (FD-R05).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send } from "@/api/client";
@@ -9,7 +9,7 @@ import { api, send } from "@/api/client";
 type R<D> = Promise<{ data?: D; error?: unknown; response: Response }>;
 const raw = api as unknown as { GET<D>(p: string): R<D>; POST<D>(p: string, o?: { body?: unknown }): R<D> };
 
-export const IMAGING_FLAG = "kiorex.radiology_bookings";
+export const IMAGING_FLAG = "kiorly.radiology_bookings";
 export type ReferralStatus = "ISSUED" | "CANCELLED" | "SUPERSEDED" | "EXPIRED" | "FULFILLED";
 export type ReferralPriority = "ROUTINE" | "URGENT" | "STAT" | string;
 export interface ImagingReferral { referralId: string; version: number; modality: string; priority: ReferralPriority; status: ReferralStatus | string; validUntil: string; issuedAt: string; booked: boolean; trustLevel?: string }

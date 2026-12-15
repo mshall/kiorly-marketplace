@@ -73,5 +73,5 @@ function Body() {
 }
 
 export default function DiscoveryPage() {
-  return <FeatureGate flag="kiorex.surgical_care"><Body /></FeatureGate>;
+  return <FeatureGate flag="kiorly.surgical_care"><Body /></FeatureGate>;
 }

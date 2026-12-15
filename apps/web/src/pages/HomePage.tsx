@@ -32,7 +32,7 @@ export default function HomePage() {
   const nav = useNavigate();
   const me = useMe();
   const bookings = useBookings();
-  const family = useFeature("kiorex.family_accounts");
+  const family = useFeature("kiorly.family_accounts");
   const { nameOf } = usePatient();
   const upcoming = (bookings.data ?? []).filter((b) => UPCOMING.includes(b.status) && new Date(b.endsAt) > new Date())[0];
   const recent = getRecent();

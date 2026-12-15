@@ -7,8 +7,8 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { cohortOf, decideNudge, DEFAULT_CONFIG, PURPOSE, TEMPLATE_TEXT, detectSignals, effectiveness, healthScore, SIGNALS, TEMPLATE_OF, type AppSnapshot, type SignalKind, type SuccessConfig } from './provider-success-core';
 
-export const SUCCESS_FLAG = 'kiorex.provider_success';
-export const NUDGE_FLAG = 'kiorex.provider_success_nudges';
+export const SUCCESS_FLAG = 'kiorly.provider_success';
+export const NUDGE_FLAG = 'kiorly.provider_success_nudges';
 const MARKET = 'EG';
 const DAY = 86_400_000;
 const ORG_RE = /^[A-Za-z0-9_.:-]{2,128}$/;
@@ -16,7 +16,7 @@ const ORG_RE = /^[A-Za-z0-9_.:-]{2,128}$/;
 /**
  * OB-36 provider success after activation. A daily evaluation detects setup gaps per provider organisation (counts and step keys only), keeps one open signal
  * per (organisation, signal, source) and resolves it when the gap closes. Treatment signals may be nudged through the single communication layer (CommsService
- * -> MessagingHub, purpose MARKETING with basis OPTED_IN) only with recorded consent, under the opt-out and the frequency caps, behind kiorex.provider_success_nudges
+ * -> MessagingHub, purpose MARKETING with basis OPTED_IN) only with recorded consent, under the opt-out and the frequency caps, behind kiorly.provider_success_nudges
  * (launch-locked). A deterministic holdout is never nudged, so the resolution rates of nudged and holdout signals show whether nudges help.
  */
 @Injectable()

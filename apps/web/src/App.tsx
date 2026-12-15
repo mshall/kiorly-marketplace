@@ -40,7 +40,7 @@ const RecordDetailPage = lazy(() => import("@/pages/RecordDetailPage"));
 const HealthTwinPage = import.meta.env.VITE_HEALTH_TWIN === "1" ? lazy(() => import("virtual:health-twin-page")) : null;
 // Health workspace around the same route. Off unless the build sets VITE_HEALTH_TWIN_WORKSPACE=1.
 const HealthWorkspacePage = import.meta.env.VITE_HEALTH_TWIN_WORKSPACE === "1" ? lazy(() => import("@/features/health-workspace/HealthWorkspacePage")) : null;
-// Professional operating system (identity waves 4 and 5), flags kiorex.professional_workspace / _profiles.
+// Professional operating system (identity waves 4 and 5), flags kiorly.professional_workspace / _profiles.
 const ProHomePage = lazy(() => import("@/features/professional/ProHomePage"));
 const ProCalendarPage = lazy(() => import("@/features/professional/ProCalendarPage"));
 const ProSurgeonPage = lazy(() => import("@/features/professional/ProSurgeonPage"));
@@ -50,7 +50,7 @@ const ProOrganizationPage = lazy(() => import("@/features/professional/ProOrgani
 const ProLegalPage = lazy(() => import("@/features/professional/ProLegalPage"));
 const ProAgencyReviewsPage = lazy(() => import("@/features/professional/ProAgencyReviewsPage"));
 const ProfessionalsPage = lazy(() => import("@/features/professional/ProfessionalsPage"));
-// Identity relationships, credentials and claims (flag kiorex.identity_relationships)
+// Identity relationships, credentials and claims (flag kiorly.identity_relationships)
 const IdentityPage = lazy(() => import("@/features/identity/IdentityPage"));
 const IdentityOpsPage = lazy(() => import("@/features/identity/IdentityOpsPage"));
 const ServicesPage = lazy(() => import("@/pages/ServicesPage"));

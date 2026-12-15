@@ -74,8 +74,8 @@ export class CatalogController {
     if (!['IN_CLINIC', 'HOME'].includes(loc)) throw badRequest('INVALID_SERVICE_LOCATION', 'serviceLocation must be IN_CLINIC|HOME');
     let d: string | undefined;
     if (loc === 'HOME') {
-      // KXMHV02: home slots need kiorex.home_visits + a home-enabled provider + a district; out-of-zone is 422 OUT_OF_COVERAGE (never an empty list)
-      await this.flags.assertEnabled('kiorex.home_visits', { market: p.market });
+      // KXMHV02: home slots need kiorly.home_visits + a home-enabled provider + a district; out-of-zone is 422 OUT_OF_COVERAGE (never an empty list)
+      await this.flags.assertEnabled('kiorly.home_visits', { market: p.market });
       d = normalizeDistrict(district) ?? undefined;
       if (!d) throw badRequest('DISTRICT_REQUIRED', 'Home slots need the patient district code (e.g. nasr-city)');
       if (!this.svc.isHomeEnabled(p)) throw conflict('HOME_NOT_OFFERED', 'This provider does not offer home visits');
@@ -87,7 +87,7 @@ export class CatalogController {
 
   @ApiOkResponse({ type: CareTypeDto, isArray: true })
 
-  @Public() @Get('care-types') @ApiOperation({ summary: 'KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*)' })
+  @Public() @Get('care-types') @ApiOperation({ summary: 'KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorly.category.*)' })
   careTypes(@Query('market') market?: string) { return this.svc.careTypes(market ?? 'EG'); }
 
   @ApiOkResponse({ type: HomeDistrictDto, isArray: true })
@@ -102,6 +102,6 @@ export class CatalogController {
 
   @ApiOkResponse({ type: SponsoredResultDto })
 
-  @Public() @Get('search/sponsored') @RequiresFlag('kiorex.sponsored_listings') @ApiOperation({ summary: 'Sponsored listings (P3, flag kiorex.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled' })
+  @Public() @Get('search/sponsored') @RequiresFlag('kiorly.sponsored_listings') @ApiOperation({ summary: 'Sponsored listings (P3, flag kiorly.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled' })
   sponsored() { return { items: [], sponsored: true, label: 'SPONSORED' }; }
 }

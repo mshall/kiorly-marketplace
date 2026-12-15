@@ -76,8 +76,8 @@ describe('patient care across the vertical products (wc-patient)', () => {
     mock.off.clear(); mock.down = true;
     expect((await c.http().get(`/api/v1/me/care/providers/${DENTAL}/services`).set(me).expect(503)).body).toMatchObject({ code: 'VERTICAL_UNAVAILABLE', retryable: true });
     mock.down = false;
-    expect((await c.http().get('/api/v1/me/care/providers?product=RADIOLOGY').set(me).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.radiology_bookings' });
-    expect((await c.http().get(`/api/v1/me/care/providers/${RADIOLOGY}/slots?serviceRef=xray-chest`).set(me).expect(403)).body.key).toBe('kiorex.radiology_bookings');
+    expect((await c.http().get('/api/v1/me/care/providers?product=RADIOLOGY').set(me).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.radiology_bookings' });
+    expect((await c.http().get(`/api/v1/me/care/providers/${RADIOLOGY}/slots?serviceRef=xray-chest`).set(me).expect(403)).body.key).toBe('kiorly.radiology_bookings');
     const forged = providerIdOf({ product: 'DENTAL', registrationId: 'pr_other', orgRef: 'someone-else' });
     expect((await c.http().get(`/api/v1/me/care/providers/${forged}/services`).set(me).expect(404)).body.code).toBe('PROVIDER_NOT_FOUND');
     expect((await c.http().get('/api/v1/me/care/providers/garbage/services').set(me).expect(404)).body.code).toBe('PROVIDER_NOT_FOUND');
@@ -89,9 +89,9 @@ describe('patient care across the vertical products (wc-patient)', () => {
   it('S01 Physio and Nurse: a centre session needs only the marketplace; home visits wait for the home-visit gates (GHV1 + GHV2)', async () => {
     const b = await book(me, PHYSIO, 'physio-clinic', 'physio-book-0001');
     expect(b).toMatchObject({ status: 'CONFIRMED', product: 'PHYSIO', deposit: null });
-    expect((await c.http().get(`/api/v1/me/care/providers/${PHYSIO}/slots?serviceRef=physio-home`).set(me).expect(403)).body.key).toBe('kiorex.home_visits');
-    expect((await c.http().get('/api/v1/me/care/providers?product=NURSE').set(me).expect(403)).body.key).toBe('kiorex.home_visits');
-    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorex.home_visits', ['GHV1', 'GHV2']);
+    expect((await c.http().get(`/api/v1/me/care/providers/${PHYSIO}/slots?serviceRef=physio-home`).set(me).expect(403)).body.key).toBe('kiorly.home_visits');
+    expect((await c.http().get('/api/v1/me/care/providers?product=NURSE').set(me).expect(403)).body.key).toBe('kiorly.home_visits');
+    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorly.home_visits', ['GHV1', 'GHV2']);
     expect((await c.http().get('/api/v1/me/care/providers?product=NURSE').set(me).expect(200)).body.items[0]).toMatchObject({ providerId: NURSE, homeVisits: true });
     expect((await book(me, PHYSIO, 'physio-home', 'physio-book-0002', 3)).deposit).toMatchObject({ amountMinor: 15000, charged: false });
   });
@@ -178,7 +178,7 @@ describe('patient care across the vertical products (wc-patient)', () => {
   });
 
   it('N04: the patient invites a family member by phone; nothing is shown until the member accepts; the member reads schedule, care plan, visit summaries and invoices; revoking ends it at once', async () => {
-    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorex.home_visits', ['GHV1', 'GHV2']);
+    await gate('clinic.home_visits', ['GHV1', 'GHV2']); await gate('kiorly.home_visits', ['GHV1', 'GHV2']);
     await c.prisma.patientProfile.upsert({ where: { sub: 'sub_amira' }, update: { phone: '+201000000001', nameEn: 'Amira Father' }, create: { sub: 'sub_amira', phone: '+201000000001', nameEn: 'Amira Father' } });
     await c.prisma.patientProfile.upsert({ where: { sub: 'sub_omar' }, update: { phone: '+201000000002', nameEn: 'Omar Daughter' }, create: { sub: 'sub_omar', phone: '+201000000002', nameEn: 'Omar Daughter' } });
     await book(me, NURSE, 'nurse-home-visit', 'nurse-book-0401');

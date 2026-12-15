@@ -52,7 +52,7 @@ Wired to the real API (clients regenerated: `npm run gen:api -w apps/web`, 184 o
 - Care-type tabs (Doctors · Physiotherapy · Home nursing) on home, landing and search (`GET /care-types`; a category awaiting its gate shows locked, never hidden).
 - Address book `/account/addresses` (add / edit / delete / confirm; doorstep lines masked until revealed). Home search by district (`/search?careType=…&serviceLocation=HOME&district=…`; the API needs a district) with the OUT_OF_COVERAGE message; profile "At home" mode with address picker, surcharge note and coverage check.
 - Checkout shows visit address (masked), fee + home surcharge, deposit. Appointment page: home sub-states (agency assignment pending, assigned nurse, en route + ETA, arrived, aborted-unsafe with deposit under review), safety card (provider photo/name/badge, 123, report a problem), family share by WhatsApp link (mock messaging, attestation + VISIT_STATUS_SHARING consent) and the public family page `/visit-status/:token` (status only).
-- Care plans `/care-plans` (P3 draft): shows the awaiting-gate state while GKN1 is unrecorded. `kiorex.home_visits` OFF/awaiting shows the unavailable state; existing bookings stay readable.
+- Care plans `/care-plans` (P3 draft): shows the awaiting-gate state while GKN1 is unrecorded. `kiorly.home_visits` OFF/awaiting shows the unavailable state; existing bookings stay readable.
 - Specialty codes map to AR/EN labels (`src/lib/specialties.ts`, test fails on unmapped codes).
 - Known API contract defect: the generated schema merges same-named DTOs (`AddressBody`, `ShareBody`, `ReviewBody`); three call sites use local body types (see `api/services.ts`, `api/hooks.ts`).
 

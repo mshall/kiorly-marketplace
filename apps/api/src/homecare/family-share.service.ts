@@ -39,7 +39,7 @@ export class FamilyShareService implements OnModuleInit {
   async create(sub: string, bookingId: string, i: { contactName: string; phone: string; locale?: string; consentAttested: boolean; visitStatusSharingConsent?: boolean }) {
     const b = await this.booking.ownedBooking(sub, bookingId);
     if (b.serviceLocation !== 'HOME') throw conflict('NOT_A_HOME_BOOKING', 'Only home visits can be shared');
-    await this.flags.assertEnabled('kiorex.home_visits', { market: 'EG' });
+    await this.flags.assertEnabled('kiorly.home_visits', { market: 'EG' });
     if (['COMPLETED', 'CANCELLED', 'NO_SHOW', 'EXPIRED'].includes(b.status)) throw conflict('BOOKING_NOT_SHAREABLE', `Booking is ${b.status}`);
     if (!i.consentAttested) throw badRequest('CONTACT_CONSENT_REQUIRED', 'Confirm that this person agreed to receive the visit status');
     if (i.visitStatusSharingConsent) await this.patients.setConsent(sub, 'VISIT_STATUS_SHARING', true, 'family-share');
@@ -104,7 +104,7 @@ export class FamilyShareService implements OnModuleInit {
     const shares = await this.prisma.familyShare.findMany({ where: { bookingId: b.id, status: 'ACTIVE' } });
     if (!shares.length) return;
     if (!(await this.patients.hasConsent(b.sub, 'VISIT_STATUS_SHARING'))) { await this.prisma.familyShare.updateMany({ where: { bookingId: b.id, status: 'ACTIVE' }, data: { status: 'STOPPED', stoppedAt: new Date() } }); return; } // consent withdrawn
-    if (kind === 'EN_ROUTE' && !(await this.flags.isEnabled('kiorex.visit_tracking', { market: 'EG' }))) return;
+    if (kind === 'EN_ROUTE' && !(await this.flags.isEnabled('kiorly.visit_tracking', { market: 'EG' }))) return;
     const profile = await this.patients.profileBySub(b.sub);
     for (const s of shares) {
       if (s.lastNotifiedState === kind) continue;

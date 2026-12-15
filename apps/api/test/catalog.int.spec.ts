@@ -167,10 +167,10 @@ describe('catalog & search (KXM-DS-01..08, KXM-PR)', () => {
     expect((await svc.pushProfileViews()).pushed).toBe(0);
   });
 
-  it('kiorex.marketplace OFF: search still shows providers with clinic phone only, no slots', async () => {
+  it('kiorly.marketplace OFF: search still shows providers with clinic phone only, no slots', async () => {
     c.kiorly.slots = [soon(30)];
     await seedProvider(c, {});
-    await c.flags.setValue('admin', { key: 'kiorex.marketplace', scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1' });
+    await c.flags.setValue('admin', { key: 'kiorly.marketplace', scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1' });
     const r = await c.http().get('/api/v1/search/providers').expect(200);
     expect(r.body.items[0].bookable).toBe(false);
     expect(r.body.items[0].nextSlots).toBeNull();

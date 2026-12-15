@@ -11,7 +11,7 @@ export class SlotDto {
 }
 export class ProfessionBadgeDto { en!: string; ar!: string }
 export class HomeVisitSearchDto {
-  @ApiProperty({ description: 'Provider offers home visits AND kiorex.home_visits is effective' }) enabled!: boolean;
+  @ApiProperty({ description: 'Provider offers home visits AND kiorly.home_visits is effective' }) enabled!: boolean;
   @ApiProperty({ nullable: true, type: Number, description: 'Home surcharge (BR56, separate invoice line, outside S and C); null when not a home provider' }) homeSurchargeMinor!: number | null;
   @ApiProperty({ nullable: true, type: Number, description: 'Visit fee incl. home surcharge (KXMHV04) when searching at HOME' }) visitFeeIncludingSurchargeMinor!: number | null;
 }
@@ -48,7 +48,7 @@ export class SearchItemDto {
   @ApiProperty({ nullable: true, type: Number, required: false, description: 'Clinic latitude for the results map; omitted for home-only providers (never a personal address)' }) latitude?: number | null;
   @ApiProperty({ nullable: true, type: Number, required: false, description: 'Clinic longitude for the results map; omitted for home-only providers' }) longitude?: number | null;
   verified!: boolean;
-  @ApiProperty({ description: 'false when kiorex.marketplace is OFF: show clinicPhone instead' }) bookable!: boolean;
+  @ApiProperty({ description: 'false when kiorly.marketplace is OFF: show clinicPhone instead' }) bookable!: boolean;
   @ApiProperty({ nullable: true, type: String }) defaultTypeId!: string | null;
   @ApiProperty({ type: [SlotDto], nullable: true }) nextSlots!: SlotDto[] | null;
   slotsUnavailable!: boolean;

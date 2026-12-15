@@ -43,7 +43,7 @@ export const SPECIALTY_LABELS: Record<SpecialtyCode, { en: string; ar: string }>
   vascular_surgery: { en: 'Vascular Surgery', ar: 'جراحة الأوعية الدموية' },
 };
 
-/** Keyword → specialty (KXM-DS-01 fallback; also the rules path when kiorex.ai_navigation is not effective). NEEDS_HUMAN: CMO review of the map. */
+/** Keyword → specialty (KXM-DS-01 fallback; also the rules path when kiorly.ai_navigation is not effective). NEEDS_HUMAN: CMO review of the map. */
 const MAP: Record<SpecialtyCode, string[]> = {
   dermatology: ['rash', 'acne', 'eczema', 'skin', 'itch', 'hair loss', 'جلد', 'حبوب', 'طفح', 'حكه', 'تساقط الشعر', 'اكزيما', 'شعري بيقع'],
   paediatrics: ['child', 'baby', 'infant', 'toddler', 'kid fever', 'طفل', 'رضيع', 'اطفال', 'بيبي', 'ابني', 'بنتي'],

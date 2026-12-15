@@ -45,7 +45,7 @@ test("operations: waitlist scan runs and reports counts", async ({ page }) => {
 
 test("gate evidence form (human-only): launch-locked flags expose it, validation blocks incomplete input; nothing is submitted by tests", async ({ page }) => {
   await signIn(page, "/flags");
-  const key = "kiorex.pharmacy_orders";
+  const key = "kiorly.pharmacy_orders";
   const row = page.getByRole("row").filter({ hasText: key });
   await expect(row.getByTestId("flag-state")).toContainText(/awaiting|بانتظار/i);
   await page.getByTestId(`gate-${key}`).click();
