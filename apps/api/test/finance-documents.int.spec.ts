@@ -43,7 +43,7 @@ describe('finance documents (G22) on a real database', () => {
     const me = await c.as('sub_fd_amira');
     const r = await binary(c.http().get('/api/v1/pay/intents/pay_fd1/receipt.pdf').set(me)).expect(200);
     expect(r.headers['content-type']).toMatch(/application\/pdf/);
-    expect(r.headers['content-disposition']).toContain('kiorex-receipt-pay_fd1.pdf');
+    expect(r.headers['content-disposition']).toContain('kiorly-receipt-pay_fd1.pdf');
     const s = pdf(r);
     expect(s.startsWith('%PDF-')).toBe(true);
     expect(pages(s)).toBe(2);

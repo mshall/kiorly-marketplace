@@ -179,7 +179,7 @@ describe('FinanceDocumentsService (access and audit)', () => {
   it('a patient gets their own receipt, audited', async () => {
     const { svc, audit } = make();
     const r = await svc.paymentReceipt('pay_t1', 'pat_1');
-    expect(r.filename).toBe('kiorex-receipt-pay_t1.pdf'); expect(r.pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(r.filename).toBe('kiorly-receipt-pay_t1.pdf'); expect(r.pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(audit).toEqual([expect.objectContaining({ actor: 'patient:pat_1', action: 'finance.document.receipt', resourceId: 'pay_t1' })]);
   });
   it("another patient's payment is 404, not 403 (no existence leak), and nothing is audited as served", async () => {
@@ -196,7 +196,7 @@ describe('FinanceDocumentsService (access and audit)', () => {
   });
   it('finance gets any invoice; a partner only its own organisation (other org = 404)', async () => {
     const { svc, audit } = make();
-    expect((await svc.commissionInvoice('crn_1', { kind: 'OPS', id: 'u1' })).filename).toBe('kiorex-commission-invoice-KXC-1.pdf');
+    expect((await svc.commissionInvoice('crn_1', { kind: 'OPS', id: 'u1' })).filename).toBe('kiorly-commission-invoice-KXC-1.pdf');
     expect((await svc.commissionInvoice('crn_1', { kind: 'PARTNER', id: 'CLINIC:org_a' }, { orgRef: 'org_a' })).pdf.length).toBeGreaterThan(1000);
     await expect(svc.commissionInvoice('crn_1', { kind: 'PARTNER', id: 'CLINIC:org_b' }, { orgRef: 'org_b' })).rejects.toMatchObject({ code: 'COMMISSION_RUN_NOT_FOUND' });
     expect(audit.map((a) => a.actor)).toEqual(['ops:u1', 'partner:CLINIC:org_a']);

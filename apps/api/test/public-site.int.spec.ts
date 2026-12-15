@@ -58,11 +58,11 @@ describe('public site SSR (GRW-P1-E)', () => {
       const { LandingEditService } = await import('../src/growth/seo-automation/landing-edit.service');
       const svc = c.get(LandingEditService);
       const before = doc((await get('/en/eg/doctors/cardiology').expect(200)).text);
-      const d = await svc.createDraft(A, { pageKey: 'hub:cardiology', locale: 'en', title: 'Cardiologists in Egypt, book online | Kiorex', description: 'Compare verified cardiologists across Egypt and book a visit with live availability on Kiorex.' });
+      const d = await svc.createDraft(A, { pageKey: 'hub:cardiology', locale: 'en', title: 'Cardiologists in Egypt, book online | Kiorly', description: 'Compare verified cardiologists across Egypt and book a visit with live availability on Kiorly.' });
       await svc.submit(A, d.id); await svc.approve(B, d.id);
       c.get(PublicSiteCache).purgeAll();
       const after = doc((await get('/en/eg/doctors/cardiology').expect(200)).text);
-      expect(after.title).toBe('Cardiologists in Egypt, book online | Kiorex'); expect(after.description).toMatch(/^Compare verified cardiologists/);
+      expect(after.title).toBe('Cardiologists in Egypt, book online | Kiorly'); expect(after.description).toMatch(/^Compare verified cardiologists/);
       expect(after.h1).toBe(before.h1); expect(after.canonical).toBe(before.canonical); expect(after.robots).toBe(before.robots); expect(after.alternates).toEqual(before.alternates);
       expect(doc((await get('/ar/eg/doctors/cardiology').expect(200)).text).title).not.toBe(after.title); // the other locale is untouched
       expect(doc((await get('/en/eg/doctors/cardiology/cairo').expect(200)).text).title).not.toBe(after.title); // so is another page
