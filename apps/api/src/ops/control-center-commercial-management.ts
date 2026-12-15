@@ -6,10 +6,10 @@
 
 export const COM_ENABLE_ENV = 'CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED';
 
-/** Default ON for Business commercial ops (ordinary package/price changes without deploys). Explicit false disables. */
+/** OFF by default (ADR-023 / R10-25): only explicit true / 1 / on enables. Missing env must not activate COM. */
 export function commercialManagementEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const v = (env[COM_ENABLE_ENV] ?? 'true').trim().toLowerCase();
-  return !(v === 'false' || v === '0' || v === 'off');
+  const v = (env[COM_ENABLE_ENV] ?? '').trim().toLowerCase();
+  return v === 'true' || v === '1' || v === 'on';
 }
 
 export function commercialManagementDenial(env: NodeJS.ProcessEnv = process.env): {

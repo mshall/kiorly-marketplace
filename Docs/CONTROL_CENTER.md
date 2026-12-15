@@ -158,6 +158,7 @@ Unblocked slices shipped 12 Dec 2026 (does **not** flip Gate D, live Pay, AI, or
 | Platform health hub (R-19) | Ops `/control-center/health` — read-only aggregation of existing outbox + Integrations Center adapter readiness + `GET /health/ready` (no new SoR) |
 | Compliance hub (R-19) | Ops `/control-center/compliance` — links only to existing Comms seal, access-review, growth audit, partner onboarding verification, CC audit |
 | Commercial simulate | `POST …/control-center/commercial-simulate` returns `mode: SIMULATED` only; ops `/control-center/commercial` |
+| Business Commercial Management (COM-01..15) | **API + OPS UI BUILT / FIXTURE_TESTED (#274).** `…/control-center/commercial-management/*`, ops `/control-center/commercial-management`, Business workspace. Reuses site-plans / offers / commercial-simulate — no competing catalogue. **OFF unless** `CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true` (R10-25: env absent defaults OFF; never auto-ENABLE on kx-test). Dental PlanPrice stays `NO_ACTIVE_PRICE` until founder publishes. See [Programme feature flags — effective defaults](#programme-feature-flags--effective-defaults-r10-25) |
 | Customer Success Center (CC-ENT-CS) | **API + OPS UI BUILT / FIXTURE_TESTED (OPS-01).** `…/control-center/customer-success/*`, ops `/control-center/customer-success` (+ `/orgs/:orgRef`), business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators with explanations, CS ownership, tasks/escalations, reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs) |
 | Customer Success Center (CC-ENT-CS) | **API BUILT / FIXTURE_TESTED; ops UI partial (OPS-02 adoption page).** `…/control-center/customer-success/*`, business workspace, OFF unless `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true` (`403 FEATURE_DISABLED {key, scope:'env'}`). Deterministic indicators, CS ownership, persisted tasks/escalations, authorized reports + CSV — see [Customer Success Center](#customer-success-center-cc-ent-cs). **OPS-02 Product Adoption** adds vertical-specific activation milestones (Clinic/Nursing/Pharmacy/Lab/Radiology/Dental); OFF unless `CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED=true` |
 | Provider 360° Management Center (PROV-01..15) | **API + OPS UI BUILT / FIXTURE_TESTED (incremental).** `…/control-center/providers/*`, ops `/control-center/providers` (+ `/:orgRef`), Business workspace. OFF unless `CONTROL_CENTER_PROVIDER_360_ENABLED=true`. Reuses CS tuple scope + org facts + Passport `IdentityMapping`; independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); server-side filter/search/saved views/pagination; activity = lastLogin vs lastMeaningfulUsage with `ACTIVITY_UNKNOWN` when source missing; deterministic OB-36 health score (no AI); permission-gated 360 tabs; governed bulk (no auto financial). No clinical SoR / no PHI in analytics. Tests: `control-center-provider-360.unit.spec.ts`, `test/control-center-provider-360.int.spec.ts` (PROV-AT). Residual: partner login SoR wiring, workflow automation rules depth, full CRM write path. |
@@ -373,9 +374,30 @@ Code: `apps/api/src/auth/privileged-access.ts` (+ `break-glass.ts`, JIT PAM, `mf
 
 Codified founder scenarios A–O: `apps/api/src/ops/control-center-ao.ts` + unit suite; ops Playwright `apps/ops/e2e/control-center-ao.spec.ts`. Workspace doc: `_docs/control-center/ACCEPTANCE_SCENARIOS_AO.md`.
 
+## Programme feature flags — effective defaults (R10-25)
+
+Distinguish **built** (code shipped), **deployed** (present on a host image/config), and **enabled** (runtime env actually turns the surface on). Missing env must not accidentally activate sensitive Control Center workflows.
+
+| Env key | Helper (ops) | Code default when env absent | Risk if default-ON | Evidence (built / deployed / enabled) |
+|---|---|---|---|---|
+| `CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED` | `commercialManagementEnabled` | **OFF** (R10-25; was ON) | COM panel + commercial propose paths activate without founder GO | BUILT / FIXTURE_TESTED; **not ENABLED** until explicit `true` |
+| `CONTROL_CENTER_CMS_PUBLISH_ENABLED` | `cmsPublishEnabled` | **OFF** | Publish → `CmsPublishStaging` / public content | BUILT / FIXTURE_TESTED; kx-test template `false`; **not ENABLED** |
+| `CONTROL_CENTER_PROVIDER_360_ENABLED` | `provider360Enabled` | **OFF** | Provider registry + bulk / CRM-ish ops | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED` | `customerSuccessEnabled` | **OFF** | CS org graph + writes/reports | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED` | `productAdoptionEnabled` | **OFF** | Adoption analytics enrichment | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED` | `renewalRetentionEnabled` | **OFF** | Renewal/retention workflows | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_REPORTING_ENABLED` | `reportingEnabled` | **OFF** | Unified reporting + export create/download | BUILT / FIXTURE_TESTED; kx-test template `false`; **not ENABLED** |
+| `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED` | `identityProviderOpsEnabled` | **OFF** | IdP / migration management | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` | `execIntelligenceEnabled` | **OFF** | Extra executive KPI materialisation | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` | `execBillingProjectionEnabled` | **OFF** | Pharmacy/Lab estimated contracted MRR | BUILT / FIXTURE_TESTED; **not ENABLED** |
+
+**Preserved intentional default-ON (emergency kill switches — unset means “allow”; set `false` to freeze):** `CONTROL_CENTER_ENABLED`, `CONTROL_CENTER_ADMIN_WRITES_ENABLED`, `CONTROL_CENTER_ELEVATION_ENABLED`, `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` — see below. These are deny-on-explicit-off freezes, not programme rollout flags.
+
+**Do not** invent runtime ENABLE for COM/CMS/PROV/reporting on kx-test from this change — templates may document `=false`; founder GO remains required for ENABLED.
+
 ## Emergency kill switches
 
-All switches default **ON**. Unset / empty / `true` = enabled. Explicit `false` / `0` / `off` = emergency freeze.
+All **emergency** switches default **ON** (allow). Unset / empty / `true` = capability available. Explicit `false` / `0` / `off` = emergency freeze. This is opposite to programme feature flags above.
 
 Helpers (extend, do not invent parallel infra):
 - Pure flags / payload: `apps/api/src/ops/control-center-enablement.ts`
