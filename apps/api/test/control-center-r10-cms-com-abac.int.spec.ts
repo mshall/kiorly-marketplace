@@ -38,8 +38,10 @@ describe('R10-03/R10-04 CMS + Commercial resource ABAC (negative HTTP)', () => {
     ...over,
   });
 
+  // Must use a Business-scoped role: ops_admin is marketplace-bound, so productScope:'business'
+  // is refused as PRODUCT_BROADENS_ROLE → FORBIDDEN_ASSIGNMENT_CLAIM (403) before INVALID_PRODUCT.
   const bizSa = (over: Record<string, unknown> = {}) => ({
-    role: 'ops_admin',
+    role: 'business_super_admin',
     productScope: 'business',
     countries: ['SA'],
     verticals: ['*'],
@@ -139,14 +141,13 @@ describe('R10-03/R10-04 CMS + Commercial resource ABAC (negative HTTP)', () => {
   });
 
   it('R10-04: invalid product filter ⇒ 400; SA-only seat denied on default EG dental', async () => {
-    const saOps = await auth('r10_com_sa', ['ops_admin'], [bizSa()]);
+    const saOps = await auth('r10_com_sa', ['business_super_admin'], [bizSa()]);
     // JWT country ABAC evaluates missing header as EG; SA-only seats must send SA to reach the handler
     // so product validation (400 INVALID_PRODUCT) runs before resource ABAC — not FORBIDDEN_COUNTRY.
     const saHdr = { ...saOps, 'X-Kiorly-Market': 'SA' };
 
     const bad = await c.http().get(`${COM}/change-history?product=WIDGET`).set(saHdr);
-    expect(bad.status).toBe(400);
-    expect(bad.body.code).toBe('INVALID_PRODUCT');
+    expect({ status: bad.status, code: bad.body?.code }).toEqual({ status: 400, code: 'INVALID_PRODUCT' });
 
     const radiology = await c.http().get(`${COM}/change-history?product=RADIOLOGY`).set(saHdr);
     // Authorized product filter (may be empty history) — not 400, not unrestricted widen.
