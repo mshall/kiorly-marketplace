@@ -1,14 +1,17 @@
 import {
   PROV_ENABLE_ENV,
+  PROV_EXPORT_COLUMNS,
   PROV_STATUS_DIMENSIONS,
   PROV_TABS,
   activityOf,
   allowedProvTabs,
   assertProvBulkAction,
+  assertProvExportColumns,
   filterProvRows,
   paginateProvRows,
   parseProvListQuery,
   provCapabilities,
+  provExportRowOf,
   provider360Denial,
   provider360Enabled,
   registryRowOf,
@@ -180,9 +183,22 @@ describe('PROV Provider 360 (pure)', () => {
 
   it('PROV-AT09: bulk actions forbid financial verbs; only governed allow-list', () => {
     expect(assertProvBulkAction('ASSIGN_OWNER')).toBe('ASSIGN_OWNER');
+    expect(assertProvBulkAction('EXPORT_SELECTION')).toBe('EXPORT_SELECTION');
     expect(() => assertProvBulkAction('REFUND')).toThrow();
     expect(() => assertProvBulkAction('AUTO_PAYOUT')).toThrow();
     expect(() => assertProvBulkAction('DELETE_ALL')).toThrow();
+  });
+
+  it('PROV-AT09b R10-06: export columns deny contact/financial/clinical; no contact fields in projection', () => {
+    expect(assertProvExportColumns(null)).toEqual([...PROV_EXPORT_COLUMNS]);
+    expect(() => assertProvExportColumns(['orgRef', 'phone'])).toThrow();
+    expect(() => assertProvExportColumns(['amountMinor'])).toThrow();
+    expect(() => assertProvExportColumns(['diagnosis'])).toThrow();
+    const row = provExportRowOf(registryRowOf(facts({ orgRef: 'x', activationScore: 80 }), {}, NOW));
+    expect(Object.keys(row).sort()).toEqual([...PROV_EXPORT_COLUMNS].sort());
+    expect(row).not.toHaveProperty('name');
+    expect(row).not.toHaveProperty('nameAr');
+    expect(row).not.toHaveProperty('canonicalOrgId');
   });
 
   it('PROV-AT10: stale meaningful usage maps to STALE / INACTIVE using CS thresholds', () => {

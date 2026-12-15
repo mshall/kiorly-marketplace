@@ -953,7 +953,8 @@
 | DELETE | `/api/v1/admin/internal/control-center/providers/saved-views/{id}` | PROV: delete own saved registry view |
 | GET | `/api/v1/admin/internal/control-center/providers/saved-views/{id}/results` | PROV: run a saved view through server-side list/filter/pagination |
 | GET | `/api/v1/admin/internal/control-center/providers/analytics` | PROV: registry analytics aggregates by status dimension (operational metadata only; no PHI; no AI) |
-| POST | `/api/v1/admin/internal/control-center/providers/bulk` | PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes |
+| POST | `/api/v1/admin/internal/control-center/providers/bulk` | PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION via Secure Export); assignment-preserving; never auto high-risk financial changes; EXPORT never returns inline datasets |
+| GET | `/api/v1/admin/internal/control-center/providers/exports/{id}/download` | PROV: download a Provider Registry secure export (token + fresh export permission reauth; formula-safe CSV; no clinical/contact/financial fields) |
 | GET | `/api/v1/admin/internal/control-center/providers/{orgRef}` | PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 |
 | GET | `/api/v1/admin/internal/control-center/identity-providers` | IDP-05: Identity Providers hub — Passport summary, lifecycle, capabilities (no secrets) |
 | GET | `/api/v1/admin/internal/control-center/identity-providers/summary` | IDP-05: operating mode + multi-provider summary (Passport SoR) |

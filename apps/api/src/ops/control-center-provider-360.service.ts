@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
-import { badRequest, forbidden, notFound } from '../common/errors';
+import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { loginOptsFromActivitySignal } from './activity-signal-contract';
@@ -18,24 +18,42 @@ import {
 import { csOrgRowInScope, csScopeFor } from './control-center-customer-success-scope';
 import {
   ORG_REF_RE,
+  PROV_EXPORT_DOMAIN,
   PROV_SAVED_VIEW_DOMAIN,
   activityOf,
   allowedProvTabs,
   assertProvBulkAction,
+  assertProvExportColumns,
   filterProvRows,
   paginateProvRows,
+  parseBulkRevisions,
   parseProvListQuery,
   parseSavedViewBody,
   provCapabilities,
+  provExportRowOf,
   provider360Denial,
   registryRowOf,
   sortProvRows,
   statusDimensionsOf,
   provHealthScore,
   type ProvActivityOpts,
+  type ProvBulkItemOutcome,
   type ProvCapabilities,
   type ProvListFilter,
 } from './control-center-provider-360';
+import {
+  assertNoClinicalColumns,
+  authorizeExportDownload,
+  newExportRequestId,
+  renderAggregateCsv,
+  sealGeneratedExport,
+  type SecureExportRequest,
+} from './control-center-secure-export';
+import {
+  getExportArtifact,
+  issueExportDownloadToken,
+  verifyExportDownloadToken,
+} from './control-center-export-ttl';
 
 const MAX_SAVED = 25;
 
@@ -311,7 +329,7 @@ export class ControlCenterProvider360Service {
   /** Governed bulk ops — assignment-preserving; never auto high-risk financial changes. */
   async bulk(u: AuthUser, body: Record<string, unknown>, now = new Date()) {
     this.assertEnabled();
-    this.caps(u, 'bulk');
+    const caps = this.caps(u, 'bulk');
     const actionRaw = typeof body.action === 'string' ? body.action : '';
     let action: ReturnType<typeof assertProvBulkAction>;
     try {
@@ -325,66 +343,339 @@ export class ControlCenterProvider360Service {
       : [];
     if (!orgRefs.length) throw badRequest('ORG_REFS_REQUIRED', 'Provide orgRefs (max 100)');
 
+    const idempotencyKey =
+      typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim().slice(0, 128) : '';
+    if (idempotencyKey) {
+      // Durable replay via recent audited bulk results (no second SoR table).
+      const recent = await this.prisma.auditLog.findMany({
+        where: {
+          actor: u.sub,
+          action: { in: ['provider_360.bulk_assign_owner', 'provider_360.bulk_export', 'provider_360.bulk_tag'] },
+          resource: 'provider-360',
+          createdAt: { gte: new Date(now.getTime() - 7 * 86_400_000) },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      });
+      for (const row of recent) {
+        const meta = (row.metadata ?? {}) as Record<string, unknown>;
+        if (meta.idempotencyKey !== idempotencyKey || !meta.result || typeof meta.result !== 'object') continue;
+        const prior = meta.result as Record<string, unknown>;
+        if (row.action === 'provider_360.bulk_export' && typeof meta.exportId === 'string') {
+          const replayed = await this.replayExportResult(u, meta.exportId, prior);
+          if (replayed) return replayed;
+        }
+        return prior;
+      }
+    }
+
     const { facts } = await this.cs.packageScopedFacts(u, now);
     const visible = new Set(facts.map((f) => f.orgRef));
     const inScope = orgRefs.filter((o) => visible.has(o));
-    const denied = orgRefs.filter((o) => !visible.has(o));
-    if (denied.length) {
-      await this.audit(u, 'provider_360.bulk_denied', null, { action, denied: denied.length });
+    const deniedRefs = orgRefs.filter((o) => !visible.has(o));
+    if (deniedRefs.length) {
+      await this.audit(u, 'provider_360.bulk_denied', null, { action, denied: deniedRefs.length, orgRefs: deniedRefs.slice(0, 20) });
     }
 
     if (action === 'EXPORT_SELECTION') {
-      const scoped = facts.filter((f) => inScope.includes(f.orgRef));
-      const optsByOrg = await this.activityOptsBatch(scoped);
-      const rows = sortProvRows(
-        scoped.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)),
-      );
-      await this.audit(u, 'provider_360.bulk_export', null, { count: rows.length });
-      return { action, processed: rows.length, denied: denied.length, organisations: rows };
+      return this.secureExportSelection(u, caps, facts, inScope, deniedRefs, body, idempotencyKey, now);
     }
 
     if (action === 'ASSIGN_OWNER') {
-      const ownerSub = typeof body.ownerSub === 'string' ? body.ownerSub.trim() : '';
-      if (!ownerSub) throw badRequest('OWNER_REQUIRED', 'ownerSub is required for ASSIGN_OWNER');
-      let updated = 0;
-      for (const orgRef of inScope) {
-        const f = facts.find((x) => x.orgRef === orgRef)!;
-        const existing = await this.prisma.customerSuccessAccount.findUnique({ where: { orgRef } });
-        if (existing) {
-          await this.prisma.customerSuccessAccount.update({
-            where: { orgRef },
-            data: {
-              ownerSub,
-              ownerAssignedBy: u.sub,
-              ownerAssignedAt: now,
-              revision: existing.revision + 1,
-              updatedBy: u.sub,
-            },
-          });
-        } else {
-          await this.prisma.customerSuccessAccount.create({
-            data: {
-              orgRef,
-              market: f.market,
-              ownerSub,
-              ownerAssignedBy: u.sub,
-              ownerAssignedAt: now,
-              revision: 0,
-              updatedBy: u.sub,
-            },
-          });
-        }
-        updated++;
-      }
-      await this.audit(u, 'provider_360.bulk_assign_owner', null, { updated, ownerSub: true });
-      return { action, processed: updated, denied: denied.length };
+      return this.governedBulkAssignOwner(u, inScope, deniedRefs, body, idempotencyKey, now);
     }
 
     // ADD_CS_TAG — operational tag via audit metadata only (no second task SoR; no duplicate CS tasks).
     const tag = typeof body.tag === 'string' ? body.tag.trim().slice(0, 40) : '';
     if (!tag || !/^[A-Z0-9_]{2,40}$/.test(tag)) throw badRequest('TAG_INVALID', 'tag must be UPPER_SNAKE (2–40)');
-    await this.audit(u, 'provider_360.bulk_tag', null, { tag, orgRefs: inScope.length });
-    return { action, processed: inScope.length, denied: denied.length, tag };
+    const tagResult = { action, processed: inScope.length, denied: deniedRefs.length, tag, items: inScope.map((orgRef) => ({ orgRef, status: 'ok' as const })) };
+    await this.audit(u, 'provider_360.bulk_tag', null, { tag, orgRefs: inScope.length, idempotencyKey: idempotencyKey || null, result: tagResult });
+    return tagResult;
+  }
+
+  /**
+   * R10-05: bulk CS owner assignment via authorized CS package command (no raw DB bypass).
+   * Validates workforce eligibility; per-item outcomes; optional idempotency + revisions.
+   */
+  private async governedBulkAssignOwner(
+    u: AuthUser,
+    inScope: string[],
+    deniedRefs: string[],
+    body: Record<string, unknown>,
+    idempotencyKey: string,
+    now: Date,
+  ) {
+    const ownerSub = typeof body.ownerSub === 'string' ? body.ownerSub.trim() : '';
+    if (!ownerSub) throw badRequest('OWNER_REQUIRED', 'ownerSub is required for ASSIGN_OWNER');
+    const revisions = parseBulkRevisions(body.revisions);
+    const items: ProvBulkItemOutcome[] = deniedRefs.map((orgRef) => ({
+      orgRef,
+      status: 'denied',
+      code: 'ORG_NOT_IN_SCOPE',
+    }));
+    let updated = 0;
+    for (const orgRef of inScope) {
+      try {
+        const saved = await this.cs.packageAssignOwner(
+          u,
+          orgRef,
+          { ownerSub, revision: revisions[orgRef] },
+          now,
+        );
+        items.push({ orgRef, status: 'ok', revision: saved.revision });
+        updated++;
+      } catch (e) {
+        if (!(e instanceof ApiError)) {
+          items.push({ orgRef, status: 'error', code: 'ASSIGN_FAILED' });
+          continue;
+        }
+        const code = e.code;
+        if (code === 'REVISION_CONFLICT' || e.getStatus() === 409) {
+          items.push({ orgRef, status: 'conflict', code: 'REVISION_CONFLICT' });
+        } else if (code === 'OWNER_OUT_OF_SCOPE' || code === 'OWNER_INVALID') {
+          // Ineligible / arbitrary owner fails the whole bulk (same assignee for all items).
+          await this.audit(u, 'provider_360.bulk_assign_owner', null, {
+            updated: 0,
+            failed: true,
+            code,
+            idempotencyKey: idempotencyKey || null,
+          });
+          throw e;
+        } else if (code === 'ORG_NOT_FOUND') {
+          items.push({ orgRef, status: 'denied', code });
+        } else {
+          items.push({ orgRef, status: 'error', code });
+        }
+      }
+    }
+    const result = {
+      action: 'ASSIGN_OWNER' as const,
+      processed: updated,
+      denied: deniedRefs.length,
+      items,
+      // Never echo the raw ownerSub in the success payload beyond a boolean (audit has the actor).
+      ownerValidated: true,
+    };
+    await this.audit(u, 'provider_360.bulk_assign_owner', null, {
+      updated,
+      ownerSub: true,
+      idempotencyKey: idempotencyKey || null,
+      result,
+    });
+    return result;
+  }
+
+  /**
+   * R10-06: EXPORT_SELECTION uses Secure Export Framework — never returns the full dataset inline.
+   * Explicit exportCsv permission, field allow-list, formula-injection-safe CSV, durable artifact + TTL.
+   */
+  private async secureExportSelection(
+    u: AuthUser,
+    caps: ProvCapabilities,
+    facts: CsOrgFacts[],
+    inScope: string[],
+    deniedRefs: string[],
+    body: Record<string, unknown>,
+    idempotencyKey: string,
+    now: Date,
+  ) {
+    if (!caps.exportCsv) {
+      await this.audit(u, 'provider_360.bulk_export_denied', null, { reason: 'FORBIDDEN_ROLE' });
+      throw forbidden('FORBIDDEN_ROLE', 'Insufficient role to export Provider Registry selection', { capability: 'exportCsv' });
+    }
+    let columns: ReturnType<typeof assertProvExportColumns>;
+    try {
+      columns = assertProvExportColumns(Array.isArray(body.columns) ? (body.columns as string[]) : null);
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? 'FORBIDDEN_EXPORT_FIELD';
+      throw badRequest(code, 'Export columns violate Provider Registry field restrictions');
+    }
+    const clinical = assertNoClinicalColumns(columns);
+    if (clinical) throw forbidden(clinical.code, clinical.message);
+
+    const scoped = facts.filter((f) => inScope.includes(f.orgRef));
+    const optsByOrg = await this.activityOptsBatch(scoped);
+    const registry = sortProvRows(
+      scoped.map((f) => registryRowOf(f, optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }, now)),
+    );
+    const dataRows = registry.map(provExportRowOf);
+    const { csv, rows } = renderAggregateCsv(columns, dataRows);
+
+    const exportId = newExportRequestId();
+    const markets = [...new Set(registry.map((r) => r.market))];
+    const row: SecureExportRequest = {
+      id: exportId,
+      domain: 'cs', // ENT-04 auth catalogue domain (export roles align with PROV_EXPORT_ROLES)
+      status: 'QUEUED',
+      sensitivity: 'OPERATIONAL',
+      actorSub: u.sub,
+      approverSub: null,
+      approvedAt: null,
+      filters: { domain: 'cs' },
+      columns: [...columns],
+      markets,
+      resourceScope: {
+        product: 'business',
+        organizations: inScope.slice(0, 50),
+        tenants: [],
+      },
+      artifactId: null,
+      downloadToken: null,
+      byteLength: 0,
+      rows: 0,
+      truncated: false,
+      createdAt: now,
+      updatedAt: now,
+      expiresAt: null,
+      revokedAt: null,
+      revokedBy: null,
+      revokeReason: null,
+      failureCode: null,
+      retentionUntil: null,
+    };
+
+    await this.prisma.controlCenterExportRequest.create({
+      data: {
+        id: exportId,
+        domain: PROV_EXPORT_DOMAIN,
+        status: 'GENERATING',
+        sensitivity: 'OPERATIONAL',
+        actorSub: u.sub,
+        filters: { domain: PROV_EXPORT_DOMAIN, orgRefs: inScope } as object,
+        columns: [...columns],
+        markets,
+        resourceScope: row.resourceScope as object,
+      },
+    });
+
+    const sealed = await sealGeneratedExport(row, csv, {
+      rows,
+      truncated: false,
+      filename: `kiorly-provider-registry-${now.toISOString().slice(0, 10)}.csv`,
+      now,
+    });
+
+    const updated = await this.prisma.controlCenterExportRequest.update({
+      where: { id: exportId },
+      data: {
+        status: 'READY',
+        artifactId: sealed.artifact.id,
+        byteLength: sealed.artifact.byteLength,
+        rows: sealed.artifact.rows,
+        truncated: sealed.artifact.truncated,
+        expiresAt: sealed.artifact.expiresAt,
+        retentionUntil: sealed.patch.retentionUntil ?? undefined,
+        updatedAt: now,
+      },
+    });
+
+    const result = {
+      action: 'EXPORT_SELECTION' as const,
+      processed: rows,
+      denied: deniedRefs.length,
+      // No organisations / full dataset — governed export handle only.
+      export: {
+        id: updated.id,
+        domain: PROV_EXPORT_DOMAIN,
+        status: updated.status,
+        sensitivity: updated.sensitivity,
+        columns: updated.columns,
+        rows: updated.rows,
+        byteLength: updated.byteLength,
+        expiresAt: updated.expiresAt?.toISOString() ?? null,
+        downloadToken: sealed.token,
+        clinical: 'DENIED' as const,
+        contactFields: 'DENIED' as const,
+        financialFields: 'DENIED' as const,
+      },
+    };
+    await this.audit(u, 'provider_360.bulk_export', exportId, {
+      count: rows,
+      columns: columns.length,
+      artifactId: sealed.artifact.id,
+      exportId,
+      idempotencyKey: idempotencyKey || null,
+      result: { ...result, export: { ...result.export, downloadToken: '[redacted]' } },
+    });
+    return result;
+  }
+
+  private async replayExportResult(u: AuthUser, exportId: string, prior: Record<string, unknown>) {
+    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id: exportId } });
+    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN || existing.status !== 'READY' || !existing.artifactId) {
+      return null;
+    }
+    if (existing.actorSub !== u.sub) return null;
+    const artifact = await getExportArtifact(existing.artifactId);
+    if (!artifact || !existing.expiresAt || existing.expiresAt.getTime() <= Date.now()) return null;
+    const { token } = issueExportDownloadToken({
+      exportId: artifact.id,
+      scope: artifact.scope,
+      actor: u.sub,
+      expiresAt: existing.expiresAt,
+    });
+    const exportMeta = (prior.export && typeof prior.export === 'object' ? prior.export : {}) as Record<string, unknown>;
+    return {
+      ...prior,
+      export: { ...exportMeta, downloadToken: token, expiresAt: existing.expiresAt.toISOString() },
+    };
+  }
+
+  /** Download a Provider Registry secure export (token + fresh role reauth; no inline bulk bypass). */
+  async downloadExport(u: AuthUser, id: string, token: unknown) {
+    this.assertEnabled();
+    this.caps(u, 'exportCsv');
+    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
+    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN) {
+      throw notFound('EXPORT_NOT_FOUND', 'Provider Registry export not found');
+    }
+    const row: SecureExportRequest = {
+      id: existing.id,
+      domain: 'cs',
+      status: existing.status as SecureExportRequest['status'],
+      sensitivity: existing.sensitivity as SecureExportRequest['sensitivity'],
+      actorSub: existing.actorSub,
+      approverSub: existing.approverSub,
+      approvedAt: existing.approvedAt,
+      filters: existing.filters as SecureExportRequest['filters'],
+      columns: existing.columns,
+      markets: existing.markets,
+      resourceScope: (existing.resourceScope ?? { product: 'business', organizations: [], tenants: [] }) as SecureExportRequest['resourceScope'],
+      artifactId: existing.artifactId,
+      downloadToken: null,
+      byteLength: existing.byteLength,
+      rows: existing.rows,
+      truncated: existing.truncated,
+      createdAt: existing.createdAt,
+      updatedAt: existing.updatedAt,
+      expiresAt: existing.expiresAt,
+      revokedAt: existing.revokedAt,
+      revokedBy: existing.revokedBy,
+      revokeReason: existing.revokeReason,
+      failureCode: existing.failureCode,
+      retentionUntil: existing.retentionUntil,
+    };
+    // ENT-04 download gate; reporting flag only needed for catalogue auth — enable for this check.
+    const env = { ...process.env, CONTROL_CENTER_REPORTING_ENABLED: 'true' };
+    const result = await authorizeExportDownload(
+      { sub: u.sub, roles: u.roles, assignments: u.assignments },
+      row,
+      token,
+      { env, verifyToken: verifyExportDownloadToken },
+    );
+    await this.audit(u, 'provider_360.export_download', id, {
+      outcome: result.ok ? 'DOWNLOADED' : result.outcome,
+      artifactId: existing.artifactId,
+    });
+    if (!result.ok) throw new ApiError(result.status, result.code, result.message);
+    return {
+      csv: result.artifact.body,
+      filename: result.artifact.filename,
+      exportId: result.artifact.id,
+      expiresAt: result.artifact.expiresAt.toISOString(),
+      sizeClass: result.artifact.sizeClass,
+      rows: result.artifact.rows,
+    };
   }
 
   /** Lightweight analytics over scoped registry (no PHI). */

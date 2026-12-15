@@ -561,3 +561,88 @@ export function assertProvBulkAction(action: string): ProvBulkAction {
   }
   return a as ProvBulkAction;
 }
+
+/** Secure export domain id stored on ControlCenterExportRequest (ENT-04 framework). */
+export const PROV_EXPORT_DOMAIN = 'provider_registry';
+
+/**
+ * Field-level allow-list for Provider Registry exports.
+ * No clinical, contact (phone/email), or financial amount columns.
+ */
+export const PROV_EXPORT_COLUMNS = [
+  'orgRef',
+  'market',
+  'product',
+  'ownerSub',
+  'health',
+  'healthScore',
+  'activityStatus',
+  'acquisition',
+  'onboarding',
+  'commercial',
+  'marketplace',
+  'compliance',
+  'openSignals',
+  'openTasks',
+  'openEscalations',
+] as const;
+
+export type ProvExportColumn = (typeof PROV_EXPORT_COLUMNS)[number];
+
+/** Columns / keys that must never appear in a Provider Registry export. */
+export const PROV_EXPORT_DENIED_FIELD_RE =
+  /phone|email|contact|iban|accountNumber|amount|commission|payout|refund|price|clinical|diagnos|prescription|labResult|radiology|phi|attachment|nameAr|canonicalOrgId/i;
+
+export function assertProvExportColumns(requested: readonly string[] | null | undefined): ProvExportColumn[] {
+  const allow = new Set<string>(PROV_EXPORT_COLUMNS);
+  const cols = requested?.length
+    ? requested.map((c) => c.trim()).filter((c) => c && allow.has(c))
+    : [...PROV_EXPORT_COLUMNS];
+  const denied = (requested ?? []).find((c) => PROV_EXPORT_DENIED_FIELD_RE.test(c));
+  if (denied) {
+    throw Object.assign(new Error('FORBIDDEN_EXPORT_FIELD'), { code: 'FORBIDDEN_EXPORT_FIELD', field: denied });
+  }
+  if (!cols.length) {
+    throw Object.assign(new Error('COLUMNS_EMPTY'), { code: 'COLUMNS_EMPTY' });
+  }
+  return cols as ProvExportColumn[];
+}
+
+/** Project a registry row onto the export allow-list (operational metadata only). */
+export function provExportRowOf(r: ProvRegistryRow): Record<ProvExportColumn, string | number | null> {
+  return {
+    orgRef: r.orgRef,
+    market: r.market,
+    product: r.product,
+    ownerSub: r.ownerSub,
+    health: r.health,
+    healthScore: r.healthScore,
+    activityStatus: r.activityStatus,
+    acquisition: r.statuses.acquisition,
+    onboarding: r.statuses.onboarding,
+    commercial: r.statuses.commercial,
+    marketplace: r.statuses.marketplace,
+    compliance: r.statuses.compliance,
+    openSignals: r.openSignals,
+    openTasks: r.openTasks,
+    openEscalations: r.openEscalations,
+  };
+}
+
+export type ProvBulkItemOutcome = {
+  orgRef: string;
+  status: 'ok' | 'denied' | 'conflict' | 'error';
+  code?: string;
+  revision?: number;
+};
+
+export function parseBulkRevisions(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!ORG_REF_RE.test(k)) continue;
+    const n = typeof v === 'number' ? v : Number(v);
+    if (Number.isInteger(n) && n >= 0) out[k] = n;
+  }
+  return out;
+}

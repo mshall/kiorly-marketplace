@@ -108,6 +108,7 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   g('admin/internal/control-center/providers/saved-views/:id/results'),
   g('admin/internal/control-center/providers/analytics', 'ops'),
   { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
+  g('admin/internal/control-center/providers/exports/:id/download', 'admin'),
   g('admin/internal/control-center/providers/:orgRef'),
 ];
 
