@@ -188,11 +188,13 @@ const PROV_WORK: readonly AllowRoute[] = [
   p('admin/internal/control-center/providers/saved-views'),
   { m: 'DELETE', path: 'admin/internal/control-center/providers/saved-views/:id' },
 ];
-/** ENT-02 CMS publishing (content hub). Approve/publish/rollback stay on @Roles for supers + legal; scoped marketing gets draft/validate/preview/submit. Surface ABAC (CMS-10) in service. */
+/** ENT-02 CMS publishing (content hub) + R10-08/09 builder/DAM. Approve/publish/rollback/restore/safe-delete stay on supers + legal; scoped marketing gets draft/blocks/DAM write. Surface ABAC (CMS-10) in service. */
 const CMS_READ: readonly AllowRoute[] = [
   g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/ops-summary'),
   g('admin/internal/control-center/cms/documents'), g('admin/internal/control-center/cms/documents/:id'),
   g('admin/internal/control-center/cms/documents/:id/history'), g('admin/internal/control-center/cms/documents/:id/compare'), g('admin/internal/control-center/cms/staging'),
+  g('admin/internal/control-center/cms/dam/catalogue'), g('admin/internal/control-center/cms/dam/assets'),
+  g('admin/internal/control-center/cms/dam/assets/:id'), g('admin/internal/control-center/cms/dam/assets/:id/content'),
 ];
 const CMS_WRITE: readonly AllowRoute[] = [
   ...CMS_READ,
@@ -200,13 +202,18 @@ const CMS_WRITE: readonly AllowRoute[] = [
   p('admin/internal/control-center/cms/documents/:id/validate'), p('admin/internal/control-center/cms/documents/:id/preview'),
   p('admin/internal/control-center/cms/documents/:id/submit'), p('admin/internal/control-center/cms/documents/:id/schedule'),
   p('admin/internal/control-center/cms/documents/:id/withdraw'),
+  p('admin/internal/control-center/cms/documents/:id/blocks'),
   p('admin/internal/control-center/cms/media/validate'), p('admin/internal/control-center/cms/blocks/validate'),
+  p('admin/internal/control-center/cms/dam/assets'), p('admin/internal/control-center/cms/dam/assets/:id/versions'),
+  patch('admin/internal/control-center/cms/dam/assets/:id'),
+  p('admin/internal/control-center/cms/dam/assets/:id/archive'), p('admin/internal/control-center/cms/dam/assets/:id/restore'),
 ];
 const CMS_APPROVE: readonly AllowRoute[] = [
   ...CMS_WRITE,
   p('admin/internal/control-center/cms/documents/:id/approve'), p('admin/internal/control-center/cms/documents/:id/reject'),
   p('admin/internal/control-center/cms/documents/:id/publish'), p('admin/internal/control-center/cms/documents/:id/verify'),
-  p('admin/internal/control-center/cms/documents/:id/rollback'),
+  p('admin/internal/control-center/cms/documents/:id/rollback'), p('admin/internal/control-center/cms/documents/:id/restore'),
+  { m: 'DELETE', path: 'admin/internal/control-center/cms/dam/assets/:id' },
 ];
 /** Marketplace-only patient account admin — not on kiorly_support / Business LOOKUP (needs_product_api for Business). */
 const LOOKUP: readonly AllowRoute[] = [g('admin/internal/support/lookup'), ...CC_SUPPORT, ...CC_AUDIT, ...CC_ENTERPRISE_OPS_WRITE];
