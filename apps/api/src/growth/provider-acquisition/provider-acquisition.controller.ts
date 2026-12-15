@@ -21,7 +21,7 @@ export class ProviderAcquisitionController {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI',
+      'R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI',
   })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
     return this.svc.list(u, q);
@@ -30,7 +30,7 @@ export class ProviderAcquisitionController {
   @Roles(...PAC_WRITE_ROLES)
   @Post('prospects')
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R10-17: create a provider prospect (UNREGISTERED; not a verified provider)' })
+  @ApiOperation({ summary: 'R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)' })
   create(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.svc.create(u, body);
   }

@@ -1012,8 +1012,8 @@
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/history` | Full version history with payloads |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/compare` | Compare two versions (field-level diffs) |
 | GET | `/api/v1/admin/internal/control-center/cms/staging` | Published staging store for the SEO/static pipeline (non-expired rows) |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/assets` | Browse/search DAM assets (folder/tags/product/market/ownership filters) |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN; R11-02 assignment-preserving ABAC markets |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets` | Browse/search DAM assets (folder/tags/product/market/ownership); R11-02 assignment-preserving scope — omitted filters never broaden |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets` | Upload a new DAM asset (strict base64 + MIME signature + size; clinical refused) |
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |
 | PATCH | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Patch DAM metadata: folder, tags, alt text, title |
@@ -1046,8 +1046,8 @@
 | GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04). |
 | POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). |
 | GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
-| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: list versioned activity policies |
-| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: create a DRAFT activity policy version (authorized CC workflow) |
+| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
+| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
 | POST | `/api/v1/admin/internal/control-center/activity-policies/{id}/activate` | R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED |
 | POST | `/api/v1/admin/internal/control-center/activity-policies/classify` | R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent) |
 | GET | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: list follow-up automation rules (enable/pause/history via runs) |
@@ -1062,8 +1062,8 @@
 | POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI |
-| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: create a provider prospect (UNREGISTERED; not a verified provider) |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI |
+| POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider) |
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/import` | R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers |
 | GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: prospect detail + stage history |
 | PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff) |

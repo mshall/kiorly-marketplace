@@ -110,6 +110,12 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
   g('admin/internal/control-center/providers/exports/:id/download', 'admin'),
   g('admin/internal/control-center/providers/:orgRef'),
+  // R10-19 / R11-02 Activity policies (Business; assignment-preserving ABAC in service)
+  g('admin/internal/control-center/activity-policies/defaults'),
+  g('admin/internal/control-center/activity-policies'),
+  p('admin/internal/control-center/activity-policies'),
+  p('admin/internal/control-center/activity-policies/:id/activate', 'admin'),
+  p('admin/internal/control-center/activity-policies/classify'),
   // R10-20 / R11-05 provider follow-ups (authoritative SoR facts on execution; no live messaging / financial mutation)
   g('admin/internal/control-center/provider-followups/rules'),
   g('admin/internal/control-center/provider-followups/runs'),
@@ -123,6 +129,13 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'POST', path: 'admin/internal/control-center/provider-followups/evaluate', level: 'ops', note: 'execution ignores client facts' },
   { m: 'POST', path: 'admin/internal/control-center/provider-followups/runs/:id/approve', level: 'admin' },
   { m: 'POST', path: 'admin/internal/control-center/provider-followups/runs/:id/cancel', level: 'ops' },
+  // R10-17 / R11-02 Provider acquisition CRM (Growth SoR; no PHI)
+  g('admin/internal/control-center/provider-acquisition/prospects'),
+  p('admin/internal/control-center/provider-acquisition/prospects'),
+  p('admin/internal/control-center/provider-acquisition/prospects/import', 'admin'),
+  g('admin/internal/control-center/provider-acquisition/prospects/:id'),
+  { m: 'PATCH', path: 'admin/internal/control-center/provider-acquisition/prospects/:id', level: 'ops' },
+  g('admin/internal/control-center/provider-acquisition/prospects/:id/duplicates'),
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

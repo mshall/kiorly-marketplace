@@ -1,5 +1,6 @@
 /**
  * R10-17 — Provider acquisition CRM write lifecycle (Growth SoR).
+ * R11-02 — assignment-preserving Business × market × vertical ABAC on list/get/write.
  */
 import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../../common/auth';
@@ -18,6 +19,13 @@ import {
   providerAcquisitionCrmDenial,
   type PacStage,
 } from './provider-acquisition';
+import {
+  assertPacResourceAccess,
+  pacProspectScopeWhere,
+  pacScopeFor,
+  resolvePacMarkets,
+  type PacAction,
+} from './provider-acquisition-scope';
 
 const CLINICALISH = /تشخيص|مريض|prescription|diagnos|patient\b|phi\b/i;
 
@@ -34,6 +42,28 @@ export class ProviderAcquisitionService {
     if (!u.roles.some((r) => roles.includes(r))) {
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role for provider acquisition CRM', { capability });
     }
+  }
+
+  private assertScope(
+    u: AuthUser,
+    action: PacAction,
+    opts: { market?: string | null; vertical?: string | null; resourceId?: string } = {},
+  ) {
+    const decision = assertPacResourceAccess({
+      principal: u,
+      action,
+      market: opts.market,
+      vertical: opts.vertical,
+      resourceId: opts.resourceId,
+    });
+    if (!decision.ok) {
+      throw forbidden(
+        decision.reason === 'FORBIDDEN_ROLE' ? 'FORBIDDEN_ROLE' : 'FORBIDDEN_SCOPE',
+        decision.detail,
+        { reason: decision.reason, markets: decision.markets, capability: action },
+      );
+    }
+    return decision;
   }
 
   private assertNoPhi(...texts: Array<string | null | undefined>) {
@@ -130,25 +160,54 @@ export class ProviderAcquisitionService {
   async list(u: AuthUser, q: Record<string, string> = {}) {
     this.assertEnabled();
     this.caps(u, PAC_READ_ROLES, 'read');
-    const where: Record<string, unknown> = {};
-    if (q.stage) where.stage = q.stage.toUpperCase();
-    if (q.market) where.market = q.market.toUpperCase();
-    if (q.vertical) where.vertical = q.vertical.toUpperCase();
-    if (q.source) where.source = q.source.toUpperCase();
-    if (q.ownerSub) where.ownerSub = q.ownerSub;
-    if (q.registrationState) where.registrationState = q.registrationState.toUpperCase();
+    const scope = pacScopeFor(u, { action: 'read' });
+    const markets = resolvePacMarkets({
+      principal: u,
+      action: 'read',
+      requestedMarket: q.market,
+    });
+    if (!markets.length || !scope.tuples.length) {
+      await this.audit(u, 'provider_acquisition.list', null, { take: 0, emptyScope: true });
+      return {
+        enabled: true,
+        items: [],
+        pipeline: {},
+        markets: scope.markets,
+        honesty: {
+          unregisteredProspectIsNotVerifiedProvider: true,
+          sor: 'growth.provider-acquisition',
+          noCompetingCrm: true,
+        },
+      };
+    }
+    const scopeWhere = pacProspectScopeWhere(scope, {
+      markets,
+      vertical: q.vertical ? q.vertical.toUpperCase() : undefined,
+    });
+    const and: Record<string, unknown>[] = [scopeWhere];
+    if (q.stage) and.push({ stage: q.stage.toUpperCase() });
+    if (q.source) and.push({ source: q.source.toUpperCase() });
+    if (q.ownerSub) and.push({ ownerSub: q.ownerSub });
+    if (q.registrationState) and.push({ registrationState: q.registrationState.toUpperCase() });
+    const where = { AND: and };
     const take = Math.min(Math.max(Number(q.take ?? 100) || 100, 1), 200);
     const rows = await this.prisma.growthProviderProspect.findMany({
       where,
       orderBy: { updatedAt: 'desc' },
       take,
     });
-    const grouped = await this.prisma.growthProviderProspect.groupBy({ by: ['stage'], _count: { _all: true } });
-    await this.audit(u, 'provider_acquisition.list', null, { take, filters: Object.keys(where) });
+    // Pipeline counts stay assignment-scoped (never deployment-wide).
+    const grouped = await this.prisma.growthProviderProspect.groupBy({
+      by: ['stage'],
+      where: scopeWhere,
+      _count: { _all: true },
+    });
+    await this.audit(u, 'provider_acquisition.list', null, { take, markets, filters: Object.keys(q) });
     return {
       enabled: true,
       items: rows.map((r) => this.view(r)),
       pipeline: Object.fromEntries(grouped.map((g) => [g.stage, g._count._all])),
+      markets,
       honesty: {
         unregisteredProspectIsNotVerifiedProvider: true,
         sor: 'growth.provider-acquisition',
@@ -165,6 +224,7 @@ export class ProviderAcquisitionService {
       include: { history: { orderBy: { at: 'asc' } } },
     });
     if (!row) throw notFound('PROSPECT_NOT_FOUND', 'Prospect not found');
+    this.assertScope(u, 'read', { market: row.market, vertical: row.vertical, resourceId: id });
     return {
       ...this.view(row),
       history: row.history.map((h) => ({
@@ -193,6 +253,7 @@ export class ProviderAcquisitionService {
       stage: typeof body.stage === 'string' ? (body.stage.toUpperCase() as PacStage) : undefined,
     });
     if (!planned.ok) throw badRequest(planned.code, planned.message);
+    this.assertScope(u, 'write', { market: planned.row.market, vertical: planned.row.vertical });
     this.assertNoPhi(planned.row.displayName, planned.row.sourceDetail, planned.row.notes);
 
     const dupes = await this.findDuplicateCandidates(planned.row.displayName, planned.row.market);
@@ -233,6 +294,7 @@ export class ProviderAcquisitionService {
   async importLeads(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
     this.caps(u, PAC_IMPORT_ROLES, 'import');
+    this.assertScope(u, 'import');
     const batchRef = typeof body.importBatchRef === 'string' && body.importBatchRef.trim()
       ? body.importBatchRef.trim().slice(0, 80)
       : newId('kx_gpi');
@@ -250,6 +312,7 @@ export class ProviderAcquisitionService {
       }
       const r = raw as Record<string, unknown>;
       try {
+        // Per-row market ABAC runs inside create(); out-of-scope rows land in skipped.
         const out = await this.create(u, {
           ...r,
           source: typeof r.source === 'string' ? r.source : 'IMPORT',
@@ -274,6 +337,7 @@ export class ProviderAcquisitionService {
     this.caps(u, PAC_WRITE_ROLES, 'write');
     const current = await this.prisma.growthProviderProspect.findUnique({ where: { id } });
     if (!current) throw notFound('PROSPECT_NOT_FOUND', 'Prospect not found');
+    this.assertScope(u, 'write', { market: current.market, vertical: current.vertical, resourceId: id });
     const planned = planPatch(current, body ?? {});
     if (!planned.ok) {
       if (planned.status === 409) throw conflict(planned.code, planned.message);
@@ -336,6 +400,7 @@ export class ProviderAcquisitionService {
     this.caps(u, PAC_READ_ROLES, 'read');
     const row = await this.prisma.growthProviderProspect.findUnique({ where: { id } });
     if (!row) throw notFound('PROSPECT_NOT_FOUND', 'Prospect not found');
+    this.assertScope(u, 'read', { market: row.market, vertical: row.vertical, resourceId: id });
     const candidates = await this.findDuplicateCandidates(row.displayName, row.market, id);
     await this.audit(u, 'provider_acquisition.duplicate_investigated', id, { candidates: candidates.length });
     return {

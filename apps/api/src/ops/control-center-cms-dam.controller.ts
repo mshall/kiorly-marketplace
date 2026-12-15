@@ -17,11 +17,11 @@ export class ControlCenterCmsDamController {
   constructor(private readonly svc: ControlCenterCmsDamService) {}
 
   @Roles(...CMS_READ_ROLES) @Get('catalogue') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN' })
+  @ApiOperation({ summary: 'CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN; R11-02 assignment-preserving ABAC markets' })
   catalogue(@CurrentUser() u: AuthUser) { return this.svc.catalogue(u); }
 
   @Roles(...CMS_READ_ROLES) @Get('assets') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'Browse/search DAM assets (folder/tags/product/market/ownership filters)' })
+  @ApiOperation({ summary: 'Browse/search DAM assets (folder/tags/product/market/ownership); R11-02 assignment-preserving scope — omitted filters never broaden' })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.svc.list(u, q); }
 
   @Roles(...CMS_READ_ROLES) @Get('assets/:id') @ApiOkResponse(OBJ)

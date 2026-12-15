@@ -30,7 +30,7 @@ export class ActivityPolicyController {
   @Roles(...ACTIVITY_POLICY_READ_ROLES)
   @Get()
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R10-19: list versioned activity policies' })
+  @ApiOperation({ summary: 'R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope)' })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
     return this.svc.list(u, q);
   }
@@ -38,7 +38,7 @@ export class ActivityPolicyController {
   @Roles(...ACTIVITY_POLICY_WRITE_ROLES)
   @Post()
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R10-19: create a DRAFT activity policy version (authorized CC workflow)' })
+  @ApiOperation({ summary: 'R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC)' })
   create(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
     return this.svc.createDraft(u, body);
   }

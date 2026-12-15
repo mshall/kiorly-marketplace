@@ -77,6 +77,9 @@ describe('Control Center product scopes', () => {
     expect(workspaceForApiRoute('admin/bookings')).toBe('marketplace');
     expect(workspaceForApiRoute('admin/kiorly-plans')).toBe('business');
     expect(workspaceForApiRoute('admin/internal/control-center/commercial-management/overview')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/activity-policies')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/rules')).toBe('business');
+    expect(workspaceForApiRoute('admin/internal/control-center/provider-acquisition/prospects')).toBe('business');
     // R10-20 / R11-05 follow-ups (and CRM / activity policies) stay Business — not global catch-all
     expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/evaluate')).toBe('business');
     expect(workspaceForApiRoute('admin/internal/control-center/provider-followups/simulate')).toBe('business');
