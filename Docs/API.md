@@ -990,12 +990,12 @@
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}` | OPS-03: reports calendar | trials | retention | churn — CS_RECORDED rows; product conversion/churn metrics stay UNAVAILABLE |
 | GET | `/api/v1/admin/internal/control-center/customer-success/renewals/reports/{kind}/export.csv` | OPS-03: CSV export of a renewal/retention report (formula-injection safe; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/catalogue` | CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS) |
-| GET | `/api/v1/admin/internal/control-center/cms/ops-summary` | Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic) |
+| GET | `/api/v1/admin/internal/control-center/cms/ops-summary` | Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic |
 | POST | `/api/v1/admin/internal/control-center/cms/media/validate` | Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets) |
 | POST | `/api/v1/admin/internal/control-center/cms/blocks/validate` | Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML) |
 | POST | `/api/v1/admin/internal/control-center/cms/documents/{id}/blocks` | R10-08: apply page-builder block ops (add/remove/reorder/duplicate/update) and save draft revision |
 | POST | `/api/v1/admin/internal/control-center/cms/documents/{id}/restore` | R10-08: restore a prior version into a new draft (alias of rollback; history preserved) |
-| GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters; surface ABAC applied) |
+| GET | `/api/v1/admin/internal/control-center/cms/documents` | List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden) |
 | POST | `/api/v1/admin/internal/control-center/cms/documents` | Create a CMS document draft (constrained template; EN+AR locales; audited) |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}` | CMS document detail with version history and publish staging rows |
 | PATCH | `/api/v1/admin/internal/control-center/cms/documents/{id}` | Edit draft/rejected payload in place (preserves prior published versions) |
@@ -1040,10 +1040,10 @@
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
 | GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC. |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/overview` | COM-01 Overview: packages, pending proposals, offers, Dental NO_ACTIVE_PRICE residual, deep-links to existing commercial surfaces. |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). |
-| GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=). |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC). |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04). |
 | POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). |
 | GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19: list versioned activity policies |

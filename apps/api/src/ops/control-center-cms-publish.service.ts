@@ -16,6 +16,12 @@ import {
   type CmsDocumentPayload, type CmsSurface, type CmsWorkflowState,
 } from './control-center-cms-publish';
 import {
+  assertCmsResourceAccess,
+  cmsDocumentScopeWhere,
+  cmsScopeFor,
+  resolveCmsMarkets,
+} from './control-center-cms-scope';
+import {
   cmsPublishIdempotencyKey,
   cmsPurgePathsForDocument,
 } from './control-center-cms-publish.pipeline';
@@ -72,6 +78,44 @@ export class ControlCenterCmsPublishService {
     return s;
   }
 
+  /**
+   * R10-03: assignment-preserving resource ABAC (product × market × type × locale × resource × action).
+   * Surface role gate remains; country/locale/type must sit on ONE eligible assignment.
+   */
+  private assertCmsDocAccess(
+    u: AuthUser,
+    doc: { surface: string; market: string; type?: string; id?: string },
+    need: keyof CmsCapabilities,
+    locales?: readonly string[],
+  ) {
+    const surface = this.assertSurfaceAccess(u, doc.surface, need);
+    const decision = assertCmsResourceAccess({
+      principal: u,
+      surface,
+      market: doc.market,
+      contentType: doc.type,
+      locales,
+      resourceId: doc.id,
+      need,
+    });
+    if (!decision.ok) {
+      throw forbidden(
+        decision.reason === 'FORBIDDEN_SURFACE' ? 'FORBIDDEN_SURFACE' : 'FORBIDDEN_SCOPE',
+        decision.detail,
+        { surface, market: doc.market, reason: decision.reason, capability: need },
+      );
+    }
+    return surface;
+  }
+
+  /** Locales present on a version payload (for ABAC locale checks). */
+  private localesOfPayload(payload: unknown): string[] {
+    if (!payload || typeof payload !== 'object') return [];
+    const locales = (payload as { locales?: Record<string, unknown> }).locales;
+    if (!locales || typeof locales !== 'object') return [];
+    return Object.keys(locales).map((k) => k.toLowerCase());
+  }
+
   private audit(u: AuthUser, action: string, resourceId: string, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({
       data: { actor: u.sub, action: `cms.publish.${action}`, resource: 'CmsContentDocument', resourceId, metadata: metadata as object },
@@ -120,6 +164,7 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'read');
     const roles = u.roles ?? [];
     const surfaces = allowedCmsSurfaces(roles, 'read');
+    const scope = cmsScopeFor(u, { need: 'read' });
     return {
       enabled: true,
       contract: 'kiorly.cms-publish.v1',
@@ -153,20 +198,22 @@ export class ControlCenterCmsPublishService {
       hub: CMS_HUB_LINKS,
       capabilities: cmsCapabilities(roles),
       allowedSurfaces: surfaces,
+      allowedMarkets: scope.markets,
       surfaceAccess: CMS_SURFACE_ACCESS,
       abac: {
-        mode: 'surface+market',
-        residual: 'R10-03 assignment-preserving resource ABAC lands with open PR #280 (control-center-cms-scope); rebase after merge.',
+        mode: 'surface+market+assignment',
+        note: 'R10-03 assignment-preserving product × market × type × locale × resource ABAC (control-center-cms-scope).',
       },
-      note: 'Extends the existing content hub — not a second CMS. Workspace-scoped surfaces with product ABAC (CMS-10). Publish writes staging for the SEO pipeline. Hosted CDN HTML AT06–AT08 remain UNVERIFIED.',
+      note: 'Extends the existing content hub — not a second CMS. Workspace-scoped surfaces with product ABAC (CMS-10) + assignment-preserving market/locale/type ABAC (R10-03). Publish writes staging for the SEO pipeline. Hosted CDN HTML AT06–AT08 remain UNVERIFIED.',
     };
   }
 
   /**
    * Content ops dashboard counts from CmsContentDocument / CmsPublishStaging (real aggregates only).
-   * Never fabricates traffic or engagement metrics.
+   * Never fabricates traffic or engagement metrics. R10-03: counts stay inside assignment tuples
+   * (surface × market) — omitted market filter never expands past the seat allow-list.
    */
-  async opsSummary(u: AuthUser, q?: { surface?: string }) {
+  async opsSummary(u: AuthUser, q?: { surface?: string; market?: string }) {
     this.assertEnabled();
     this.caps(u, 'read');
     const roles = u.roles ?? [];
@@ -175,42 +222,69 @@ export class ControlCenterCmsPublishService {
       const s = this.assertSurfaceAccess(u, q.surface, 'read');
       surfaces = [s];
     }
-    if (!surfaces.length) {
+    const scope = cmsScopeFor(u, { need: 'read' });
+    const markets = resolveCmsMarkets({
+      principal: u,
+      need: 'read',
+      surface: q?.surface ? (String(q.surface).toLowerCase() as CmsSurface) : undefined,
+      requestedMarket: q?.market,
+    });
+    if (!surfaces.length || !markets.length || !scope.tuples.length) {
       return {
         contract: 'kiorly.cms-ops-summary.v1',
-        surfaces: [],
+        surfaces: surfaces.length && markets.length ? surfaces : [],
+        markets: markets.length ? markets : [],
         byStatus: {} as Record<string, number>,
         bySurface: {} as Record<string, number>,
+        byMarket: {} as Record<string, number>,
         stagingLive: 0,
         documents: 0,
         pipeline: CMS_PIPELINE,
-        note: 'No CMS surfaces readable for this principal — counts are empty, not estimated.',
+        note: 'No CMS surfaces/markets readable for this principal — counts are empty, not estimated.',
       };
     }
-    const where = { surface: { in: surfaces } };
+    const scopeWhere = cmsDocumentScopeWhere(scope, q?.surface ? { surface: String(q.surface).toLowerCase() as CmsSurface } : {});
+    const where = {
+      AND: [
+        scopeWhere,
+        { surface: { in: surfaces } },
+        { market: { in: markets } },
+      ],
+    };
     const [grouped, stagingLive, documents] = await Promise.all([
-      this.prisma.cmsContentDocument.groupBy({ by: ['status', 'surface'], where, _count: { _all: true } }),
+      this.prisma.cmsContentDocument.groupBy({ by: ['status', 'surface', 'market'], where, _count: { _all: true } }),
       this.prisma.cmsPublishStaging.count({
-        where: { surface: { in: surfaces }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        where: {
+          AND: [
+            scopeWhere,
+            { surface: { in: surfaces } },
+            { market: { in: markets } },
+            { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+          ],
+        },
       }),
       this.prisma.cmsContentDocument.count({ where }),
     ]);
     const byStatus: Record<string, number> = {};
     const bySurface: Record<string, number> = {};
+    const byMarket: Record<string, number> = {};
     for (const row of grouped) {
       byStatus[row.status] = (byStatus[row.status] ?? 0) + row._count._all;
       bySurface[row.surface] = (bySurface[row.surface] ?? 0) + row._count._all;
+      byMarket[row.market] = (byMarket[row.market] ?? 0) + row._count._all;
     }
     return {
       contract: 'kiorly.cms-ops-summary.v1',
       surfaces,
+      markets,
       workspaces: surfaces.map((s) => ({ surface: s, workspace: workspaceForCmsSurface(s) })),
       byStatus,
       bySurface,
+      byMarket,
       stagingLive,
       documents,
       pipeline: CMS_PIPELINE,
-      note: 'Counts from CmsContentDocument / CmsPublishStaging only — no fabricated traffic.',
+      note: 'Counts from CmsContentDocument / CmsPublishStaging only — no fabricated traffic. Scoped by assignment-preserving surface×market tuples (R10-03).',
     };
   }
 
@@ -290,31 +364,48 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'read');
     const take = Math.min(200, Math.max(1, Number.parseInt(q.take ?? '50', 10) || 50));
     const readable = allowedCmsSurfaces(u.roles ?? [], 'read');
-    const where: Record<string, unknown> = {};
+    const scope = cmsScopeFor(u, { need: 'read' });
+    const markets = resolveCmsMarkets({
+      principal: u,
+      need: 'read',
+      surface: q.surface ? (String(q.surface).toLowerCase() as CmsSurface) : undefined,
+      requestedMarket: q.market,
+    });
+    // Out-of-scope requested market ⇒ empty list (fail closed; never unrestricted).
+    if (!readable.length || !markets.length || !scope.tuples.length) {
+      return { items: [], take, surfaces: readable, markets: [] };
+    }
+    let contentType: string | undefined;
     if (q.type) {
-      try { where.type = assertContentType(q.type); }
+      try { contentType = assertContentType(q.type); }
       catch (e) { const err = e as { code?: string; message?: string }; throw badRequest(err.code ?? 'INVALID_TYPE', err.message ?? 'invalid type'); }
     }
-    if (q.status) where.status = String(q.status).toUpperCase();
-    if (q.surface) {
-      const s = this.assertSurfaceAccess(u, q.surface, 'read');
-      where.surface = s;
-    } else {
-      where.surface = { in: readable.length ? readable : ['__none__'] };
-    }
-    if (q.market) where.market = String(q.market).toUpperCase();
-    const rows = await this.prisma.cmsContentDocument.findMany({ where, orderBy: { updatedAt: 'desc' }, take }) as DocRow[];
-    return { items: rows.map((r) => this.viewDoc(r)), take, surfaces: readable };
+    const surface = q.surface ? this.assertSurfaceAccess(u, q.surface, 'read') : undefined;
+    const scopeWhere = cmsDocumentScopeWhere(scope, { surface, contentType });
+    const and: Record<string, unknown>[] = [
+      scopeWhere,
+      { surface: surface ?? { in: readable } },
+      { market: { in: markets } },
+    ];
+    if (contentType) and.push({ type: contentType });
+    if (q.status) and.push({ status: String(q.status).toUpperCase() });
+    const rows = await this.prisma.cmsContentDocument.findMany({
+      where: { AND: and },
+      orderBy: { updatedAt: 'desc' },
+      take,
+    }) as DocRow[];
+    return { items: rows.map((r) => this.viewDoc(r)), take, surfaces: readable, markets };
   }
 
   async get(u: AuthUser, id: string) {
     this.assertEnabled();
     this.caps(u, 'read');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'read');
     const versions = await this.prisma.cmsContentVersion.findMany({
       where: { documentId: id }, orderBy: { version: 'desc' }, take: 50,
     }) as VerRow[];
+    const locales = versions.length ? this.localesOfPayload(versions[0]?.payload) : [];
+    this.assertCmsDocAccess(u, doc, 'read', locales);
     const staging = await this.prisma.cmsPublishStaging.findMany({ where: { documentId: id }, orderBy: { publishedAt: 'desc' }, take: 20 });
     return {
       document: this.viewDoc(doc),
@@ -331,11 +422,11 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'write');
     assertControlCenterCapability('adminWrites');
     const { type, slug, surface, market } = this.parseTypeSlug(body);
-    this.assertSurfaceAccess(u, surface, 'write');
-    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 500) : '';
-    if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'say why (at least 3 characters)');
     const validated = validateCmsPayload(type, body.payload);
     if (!validated.ok) throw unprocessable('CMS_PAYLOAD_INVALID', 'payload failed constrained template validation', { issues: validated.issues });
+    this.assertCmsDocAccess(u, { surface, market, type }, 'write', this.localesOfPayload(validated.payload));
+    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 500) : '';
+    if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'say why (at least 3 characters)');
     const checksum = createHash('sha256').update(stableJson(validated.payload)).digest('hex');
     const exists = await this.prisma.cmsContentDocument.findUnique({ where: { type_slug_market: { type, slug, market } } });
     if (exists) throw conflict('DOCUMENT_EXISTS', 'a document with this type/slug/market already exists', { id: exists.id });
@@ -364,7 +455,6 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'write');
     assertControlCenterCapability('adminWrites');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'write');
     if (!isEditableStatus(doc.status as CmsWorkflowState)) {
       throw conflict('NOT_EDITABLE', `document status ${doc.status} cannot be edited; withdraw or rollback to a draft`, { status: doc.status });
     }
@@ -372,6 +462,7 @@ export class ControlCenterCmsPublishService {
     if (reason.length < 3) throw badRequest('REASON_REQUIRED', 'say why (at least 3 characters)');
     const validated = validateCmsPayload(doc.type as CmsContentType, body.payload);
     if (!validated.ok) throw unprocessable('CMS_PAYLOAD_INVALID', 'payload failed constrained template validation', { issues: validated.issues });
+    this.assertCmsDocAccess(u, doc, 'write', this.localesOfPayload(validated.payload));
     const checksum = createHash('sha256').update(stableJson(validated.payload)).digest('hex');
     // Preserve draft: overwrite current DRAFT/REJECTED version payload in place (history of prior published versions untouched).
     const cur = await this.prisma.cmsContentVersion.findFirst({
@@ -439,8 +530,8 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'approve');
     assertControlCenterCapability('adminWrites');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'approve');
     const ver = await this.currentVer(doc);
+    this.assertCmsDocAccess(u, doc, 'approve', this.localesOfPayload(ver.payload));
     const tr = canTransition(ver.status as CmsWorkflowState, 'publish');
     if (!tr) throw conflict('INVALID_TRANSITION', `cannot publish from ${ver.status}`, { status: ver.status });
     if (ver.status === 'SCHEDULED' && ver.scheduledPublishAt && ver.scheduledPublishAt.getTime() > Date.now()) {
@@ -489,8 +580,8 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'approve');
     assertControlCenterCapability('adminWrites');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'approve');
     const ver = await this.currentVer(doc);
+    this.assertCmsDocAccess(u, doc, 'approve', this.localesOfPayload(ver.payload));
     const tr = canTransition(ver.status as CmsWorkflowState, 'verify');
     if (!tr) throw conflict('INVALID_TRANSITION', `cannot verify from ${ver.status}`, { status: ver.status });
     const now = new Date();
@@ -517,7 +608,7 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'approve');
     assertControlCenterCapability('adminWrites');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'approve');
+    this.assertCmsDocAccess(u, doc, 'approve');
     const targetVer = Number(body.version);
     if (!Number.isInteger(targetVer) || targetVer < 1) throw badRequest('VERSION_REQUIRED', 'version must be a positive integer');
     const old = await this.prisma.cmsContentVersion.findFirst({
@@ -553,7 +644,7 @@ export class ControlCenterCmsPublishService {
     this.assertEnabled();
     this.caps(u, 'read');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'read');
+    this.assertCmsDocAccess(u, doc, 'read');
     const versions = await this.prisma.cmsContentVersion.findMany({
       where: { documentId: id }, orderBy: { version: 'desc' }, take: 100,
     }) as VerRow[];
@@ -564,7 +655,7 @@ export class ControlCenterCmsPublishService {
     this.assertEnabled();
     this.caps(u, 'read');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, 'read');
+    this.assertCmsDocAccess(u, doc, 'read');
     const va = Number(q.a); const vb = Number(q.b);
     if (!Number.isInteger(va) || !Number.isInteger(vb)) throw badRequest('VERSIONS_REQUIRED', 'query a and b must be version numbers');
     const [a, b] = await Promise.all([
@@ -584,24 +675,39 @@ export class ControlCenterCmsPublishService {
     this.caps(u, 'read');
     const take = Math.min(500, Math.max(1, Number.parseInt(q.take ?? '100', 10) || 100));
     const readable = allowedCmsSurfaces(u.roles ?? [], 'read');
-    const where: Record<string, unknown> = {};
-    if (q.surface) {
-      where.surface = this.assertSurfaceAccess(u, q.surface, 'read');
-    } else {
-      where.surface = { in: readable.length ? readable : ['__none__'] };
+    const scope = cmsScopeFor(u, { need: 'read' });
+    const markets = resolveCmsMarkets({
+      principal: u,
+      need: 'read',
+      surface: q.surface ? (String(q.surface).toLowerCase() as CmsSurface) : undefined,
+      requestedMarket: q.market,
+    });
+    if (!readable.length || !markets.length || !scope.tuples.length) {
+      return { contract: 'kiorly.cms-publish-staging.v1', items: [], markets: [] };
     }
-    if (q.market) where.market = String(q.market).toUpperCase();
+    let contentType: string | undefined;
     if (q.type) {
-      try { where.type = assertContentType(q.type); }
+      try { contentType = assertContentType(q.type); }
       catch (e) { const err = e as { code?: string; message?: string }; throw badRequest(err.code ?? 'INVALID_TYPE', err.message ?? 'invalid type'); }
     }
+    const surface = q.surface ? this.assertSurfaceAccess(u, q.surface, 'read') : undefined;
+    const scopeWhere = cmsDocumentScopeWhere(scope, { surface, contentType });
     const now = new Date();
     const rows = await this.prisma.cmsPublishStaging.findMany({
-      where: { ...where, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      where: {
+        AND: [
+          scopeWhere,
+          { surface: surface ?? { in: readable } },
+          { market: { in: markets } },
+          ...(contentType ? [{ type: contentType }] : []),
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        ],
+      },
       orderBy: { publishedAt: 'desc' }, take,
     });
     return {
       contract: 'kiorly.cms-publish-staging.v1',
+      markets,
       items: rows.map((s) => ({
         contentKey: s.contentKey, documentId: s.documentId, version: s.version, locale: s.locale,
         surface: s.surface, type: s.type, market: s.market, slug: s.slug, payload: s.payload,
@@ -726,8 +832,8 @@ export class ControlCenterCmsPublishService {
     this.caps(u, need);
     assertControlCenterCapability('adminWrites');
     const doc = await this.mustDoc(id);
-    this.assertSurfaceAccess(u, doc.surface, need);
     const ver = await this.currentVer(doc);
+    this.assertCmsDocAccess(u, doc, need, this.localesOfPayload(ver.payload));
     const tr = canTransition(ver.status as CmsWorkflowState, action);
     if (!tr) throw conflict('INVALID_TRANSITION', `cannot ${action} from ${ver.status}`, { status: ver.status, action });
     const patch = extra ? await extra(doc, ver) : {};

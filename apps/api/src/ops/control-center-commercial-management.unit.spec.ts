@@ -57,7 +57,7 @@ describe('COM-01..15 Commercial Management pure helpers', () => {
     expect(comCapabilities(['ops_admin']).canPropose).toBe(true);
   });
 
-  it('flag defaults OFF when env absent; explicit true enables', () => {
+  it('flag defaults OFF when env absent; explicit true enables (R10-25)', () => {
     expect(commercialManagementEnabled({})).toBe(false);
     expect(commercialManagementDenial({})).toMatchObject({
       code: 'FEATURE_DISABLED',

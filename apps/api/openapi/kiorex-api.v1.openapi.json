@@ -36176,7 +36176,7 @@
             "bearer": []
           }
         ],
-        "summary": "Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)",
+        "summary": "Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic",
         "tags": [
           "internal back office"
         ]
@@ -36334,7 +36334,7 @@
             "bearer": []
           }
         ],
-        "summary": "List CMS documents (type/status/surface/market filters; surface ABAC applied)",
+        "summary": "List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden)",
         "tags": [
           "internal back office"
         ]
@@ -37929,7 +37929,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true.",
+        "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC.",
         "tags": [
           "internal back office"
         ]
@@ -37994,7 +37994,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11).",
+        "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC).",
         "tags": [
           "internal back office"
         ]
@@ -38014,6 +38014,14 @@
           },
           {
             "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
             "required": false,
             "in": "query",
             "schema": {
@@ -38042,7 +38050,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=).",
+        "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04).",
         "tags": [
           "internal back office"
         ]
