@@ -228,6 +228,13 @@ const CC_PAC_WRITE: readonly AllowRoute[] = [
   p('admin/internal/control-center/provider-acquisition/prospects/import'),
   { m: 'PATCH', path: 'admin/internal/control-center/provider-acquisition/prospects/:id' },
 ];
+/** kiorly_ops stays below admin level on the routes ADR-062 marks `admin` (kiorly-roles.ts): activate, run approve and prospect import are admin-only. */
+const KIORLY_ADMIN_ONLY_PATHS: readonly string[] = [
+  'admin/internal/control-center/activity-policies/:id/activate',
+  'admin/internal/control-center/provider-followups/runs/:id/approve',
+  'admin/internal/control-center/provider-acquisition/prospects/import',
+];
+const belowAdmin = (routes: readonly AllowRoute[]): readonly AllowRoute[] => routes.filter((r) => !KIORLY_ADMIN_ONLY_PATHS.includes(r.path));
 /** ENT-02 CMS publishing (content hub) + R10-08/09 builder/DAM. Approve/publish/rollback/restore/safe-delete stay on supers + legal; scoped marketing gets draft/blocks/DAM write. Surface ABAC (CMS-10) in service. */
 const CMS_READ: readonly AllowRoute[] = [
   g('admin/internal/control-center/cms/catalogue'), g('admin/internal/control-center/cms/ops-summary'),
@@ -345,7 +352,7 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
   { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE, ...CC_ACTIVITY_WRITE, ...CC_FOLLOWUP_WRITE, ...CC_PAC_WRITE] },
-  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ, ...CC_ACTIVITY_WRITE, ...CC_FOLLOWUP_WRITE, ...CC_PAC_WRITE] },
+  { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ, ...belowAdmin(CC_ACTIVITY_WRITE), ...belowAdmin(CC_FOLLOWUP_WRITE), ...belowAdmin(CC_PAC_WRITE)] },
   { role: 'kiorly_marketing', brand: 'kiorly', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...PLANS_PROPOSE, ...CMS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
   { role: 'kiorly_sales', brand: 'kiorly', productScope: 'business', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, ...CS_READ, ...PROV_READ, ...CC_PAC_WRITE, ...CC_ACTIVITY_READ, ...CC_FOLLOWUP_READ] },
   { role: 'kiorly_finance', brand: 'kiorly', productScope: 'business', department: 'finance', scoped: true, dashboards: ['finance'], stepUp: true, allow: [...BASE, g('admin/fee-statements'), g('admin/commissions/policy'), ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_COM_READ, ...PROV_READ] },

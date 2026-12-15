@@ -25,6 +25,7 @@ describe('R11-02 Universal ABAC (negative HTTP)', () => {
     pac: process.env[PAC_ENV],
     markets: process.env.CONTROL_CENTER_MARKETS,
     writes: process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED,
+    malware: process.env.CMS_DAM_MALWARE_MODE,
   };
 
   const auth = async (sub: string, roles: string[], assignments?: unknown) => ({
@@ -75,6 +76,7 @@ describe('R11-02 Universal ABAC (negative HTTP)', () => {
       [PAC_ENV, prev.pac],
       ['CONTROL_CENTER_MARKETS', prev.markets],
       ['CONTROL_CENTER_ADMIN_WRITES_ENABLED', prev.writes],
+      ['CMS_DAM_MALWARE_MODE', prev.malware],
     ] as const) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
@@ -88,6 +90,7 @@ describe('R11-02 Universal ABAC (negative HTTP)', () => {
     process.env[AP_ENV] = 'true';
     process.env[FU_ENV] = 'true';
     process.env[PAC_ENV] = 'true';
+    process.env.CMS_DAM_MALWARE_MODE = 'mock'; // isolated test: ABAC under test, not the scanner (R11-03 is fail-closed by default)
     delete process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED;
   });
 

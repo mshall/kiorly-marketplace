@@ -16,25 +16,26 @@ import {
   scopeDimensionUnion,
   type ScopeTuple,
 } from '../../common/assignment-scoped-query';
+import { DEFAULT_MARKET } from '../../market/market-core-public';
 import { PAC_IMPORT_ROLES, PAC_READ_ROLES, PAC_WRITE_ROLES } from './provider-acquisition';
 
 export const PAC_PRODUCT = 'business' as const;
 
 /**
  * Nest-free mirrors of ops/control-center-p12 market helpers (module-boundary safe).
- * Keep semantics aligned with CONTROL_CENTER_MARKETS + Egypt-only non-governance seats.
+ * Keep semantics aligned with CONTROL_CENTER_MARKETS + default-market-only non-governance seats.
  */
 const GOVERNANCE_ROLES = ['platform_owner', 'super_admin'] as const;
 
 function deploymentSupportedMarkets(env: NodeJS.ProcessEnv = process.env): string[] {
-  const raw = (env.CONTROL_CENTER_MARKETS ?? 'EG').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
-  return raw.length ? [...new Set(raw)] : ['EG'];
+  const raw = (env.CONTROL_CENTER_MARKETS ?? DEFAULT_MARKET).split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+  return raw.length ? [...new Set(raw)] : [DEFAULT_MARKET];
 }
 
 function allowedMarketsForRoles(roles: readonly string[], env: NodeJS.ProcessEnv = process.env): string[] {
   const deployment = deploymentSupportedMarkets(env);
   if (roles.some((r) => (GOVERNANCE_ROLES as readonly string[]).includes(r))) return deployment;
-  return deployment.includes('EG') ? ['EG'] : [deployment[0] ?? 'EG'];
+  return deployment.includes(DEFAULT_MARKET) ? [DEFAULT_MARKET] : [deployment[0] ?? DEFAULT_MARKET];
 }
 
 export type PacAction = 'read' | 'write' | 'import';
