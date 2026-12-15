@@ -17,7 +17,7 @@ export class ControlCenterCmsDamController {
   constructor(private readonly svc: ControlCenterCmsDamService) {}
 
   @Roles(...CMS_READ_ROLES) @Get('catalogue') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'CMS DAM catalogue: products, MIME/size limits, malware residual note' })
+  @ApiOperation({ summary: 'CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN' })
   catalogue(@CurrentUser() u: AuthUser) { return this.svc.catalogue(u); }
 
   @Roles(...CMS_READ_ROLES) @Get('assets') @ApiOkResponse(OBJ)

@@ -2217,7 +2217,7 @@
       "damLoading": "Loading assets…",
       "damEmpty": "No assets in this folder yet.",
       "damArchive": "Archive",
-      "damResidual": "Malware scanning uses MockMalwareScanner on tip; production ClamAV/GuardDuty wiring remains residual. R10-03 assignment ABAC residual until #280 merges."
+      "damResidual": "DAM malware scanning uses the ClamAV Test adapter (fail-closed; CMS_DAM_MALWARE_MODE=clamav). Mock is for isolated tests only. GuardDuty Malware Protection for S3 remains NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY). Only CLEAN assets may become public."
     },
     "health": {
       "title": "Platform health",

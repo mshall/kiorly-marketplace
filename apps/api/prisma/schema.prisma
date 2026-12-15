@@ -5384,34 +5384,42 @@ model CmsPublishRun {
   @@index([documentId, version])
 }
 
-/// R10-09 Digital Asset Management — public marketing assets only (no clinical / PHI).
+/// R10-09 / R11-03 Digital Asset Management — public marketing assets only (no clinical / PHI).
 /// Bodies live in ObjectStore under control-center/cms-dam/. Safe-delete blocked when referenced by CMS blocks.
+/// R11-03: durable malware scanStatus; only CLEAN may become publicly available.
 model CmsDamAsset {
-  id             String              @id // cmsa_<id>
-  product        String // marketplace | business | shared
-  market         String              @default("EG")
-  folder         String              @default("/")
-  filename       String
-  mimeType       String
-  byteSize       Int
-  sha256         String
-  storageKey     String
-  status         String              @default("ACTIVE") // ACTIVE | ARCHIVED
-  currentVersion Int                 @default(1)
-  ownerSub       String
-  altTextEn      String?
-  altTextAr      String?
-  title          String?
-  tags           String[]            @default([])
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  archivedAt     DateTime?
-  versions       CmsDamAssetVersion[]
+  id                String              @id // cmsa_<id>
+  product           String // marketplace | business | shared
+  market            String              @default("EG")
+  folder            String              @default("/")
+  filename          String
+  mimeType          String
+  byteSize          Int
+  sha256            String
+  storageKey        String
+  status            String              @default("ACTIVE") // ACTIVE | ARCHIVED | QUARANTINED
+  /// UPLOADED | QUARANTINED | SCANNING | CLEAN | INFECTED | SCAN_FAILED | REJECTED
+  scanStatus        String              @default("CLEAN")
+  scanSignature     String?
+  scanEngine        String?
+  scanEngineVersion String?
+  scannedAt         DateTime?
+  currentVersion    Int                 @default(1)
+  ownerSub          String
+  altTextEn         String?
+  altTextAr         String?
+  title             String?
+  tags              String[]            @default([])
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  archivedAt        DateTime?
+  versions          CmsDamAssetVersion[]
 
   @@index([product, market, status, updatedAt])
   @@index([folder, product])
   @@index([ownerSub])
   @@index([sha256])
+  @@index([scanStatus, status])
 }
 
 model CmsDamAssetVersion {
