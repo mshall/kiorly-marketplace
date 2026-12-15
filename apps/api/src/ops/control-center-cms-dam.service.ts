@@ -8,7 +8,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
-import type { MalwareScanner, MalwareScanOutcome } from '../onboarding-import/lib/file-scan';
+import type { MalwareScanner, MalwareScanOutcome } from '../onboarding-import/onboarding-import-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
