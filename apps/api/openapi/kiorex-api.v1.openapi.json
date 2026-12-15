@@ -36932,7 +36932,7 @@
             "bearer": []
           }
         ],
-        "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note; R11-02 assignment-preserving ABAC markets",
+        "summary": "CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN; R11-02 assignment-preserving ABAC markets",
         "tags": [
           "internal back office"
         ]
@@ -61483,6 +61483,219 @@
         "summary": "Grant or revoke sight of one organisation's professional payments",
         "tags": [
           "professional"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox": {
+      "post": {
+        "operationId": "SandboxController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: create a synthetic sandbox tenant (24 h TTL). Returns the resume token once.",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox/{token}": {
+      "get": {
+        "operationId": "SandboxController_resume",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: resume a sandbox (404 unknown, 410 expired)",
+        "tags": [
+          "sandbox"
+        ]
+      },
+      "delete": {
+        "operationId": "SandboxController_discard",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: discard the sandbox now",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox/{token}/picks": {
+      "put": {
+        "operationId": "SandboxController_picks",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: set the synthetic picks of one sector (server-side step quota)",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox/{token}/persona": {
+      "put": {
+        "operationId": "SandboxController_persona",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: switch the demo persona (fixed cast only)",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox/{token}/reset": {
+      "post": {
+        "operationId": "SandboxController_reset",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: wipe the sector fixtures (server-side reset quota)",
+        "tags": [
+          "sandbox"
+        ]
+      }
+    },
+    "/api/v1/public/sandbox/{token}/conversion-preview": {
+      "get": {
+        "operationId": "SandboxController_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public: what a conversion would copy (allowlisted join configuration only)",
+        "tags": [
+          "sandbox"
         ]
       }
     },

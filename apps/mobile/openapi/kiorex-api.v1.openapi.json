@@ -34780,7 +34780,7 @@
             "bearer": []
           }
         ],
-        "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited",
+        "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited",
         "tags": [
           "internal back office"
         ]
@@ -34967,7 +34967,51 @@
             "bearer": []
           }
         ],
-        "summary": "PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION); assignment-preserving; never auto high-risk financial changes",
+        "summary": "PROV: governed bulk ops (ASSIGN_OWNER | ADD_CS_TAG | EXPORT_SELECTION via Secure Export); assignment-preserving; never auto high-risk financial changes; EXPORT never returns inline datasets",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/exports/{id}/download": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "PROV: download a Provider Registry secure export (token + fresh export permission reauth; formula-safe CSV; no clinical/contact/financial fields)",
         "tags": [
           "internal back office"
         ]
@@ -35004,7 +35048,7 @@
             "bearer": []
           }
         ],
-        "summary": "PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404",
+        "summary": "PROV: Provider 360° profile shell — permission-gated tabs; commercial tab shows commercialReadiness + subscriptionStatus (billing SoR); lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404",
         "tags": [
           "internal back office"
         ]
@@ -36132,7 +36176,7 @@
             "bearer": []
           }
         ],
-        "summary": "Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic)",
+        "summary": "Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic",
         "tags": [
           "internal back office"
         ]
@@ -36290,7 +36334,7 @@
             "bearer": []
           }
         ],
-        "summary": "List CMS documents (type/status/surface/market filters; surface ABAC applied)",
+        "summary": "List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden)",
         "tags": [
           "internal back office"
         ]
@@ -36888,7 +36932,7 @@
             "bearer": []
           }
         ],
-        "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note",
+        "summary": "CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN",
         "tags": [
           "internal back office"
         ]
@@ -37885,7 +37929,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true.",
+        "summary": "COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC.",
         "tags": [
           "internal back office"
         ]
@@ -37950,7 +37994,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11).",
+        "summary": "COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC).",
         "tags": [
           "internal back office"
         ]
@@ -37970,6 +38014,14 @@
           },
           {
             "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
             "required": false,
             "in": "query",
             "schema": {
@@ -37998,7 +38050,7 @@
             "bearer": []
           }
         ],
-        "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=).",
+        "summary": "COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04).",
         "tags": [
           "internal back office"
         ]

@@ -6,7 +6,7 @@ import { buildMeta } from "./meta";
  * entries through `ctx.templates`, which the API validates (apps/api/src/growth/seo/seo-extensions.ts) before it reaches this bundle.
  *
  * Rules: placeholders are `{name}` style, an unknown or empty one renders as nothing (and the punctuation around it is tidied); a title template
- * NEVER contains the brand (buildTitle appends `| Kiorex` when it fits within 60 characters); no medical claims, no superlatives, no invented numbers:
+ * NEVER contains the brand (buildTitle appends `| Kiorly` when it fits within 60 characters); no medical claims, no superlatives, no invented numbers:
  * every number comes from the page data (`{count}`, `{fees}`, `{rating}`). The Arabic copy is PROPOSED and needs CMO review before launch.
  */
 export type TemplateKey = "home" | "hub" | "city" | "district" | "care-district" | "city-hub" | "district-hub" | "same-day" | "telemedicine" | "doctor" | "nurse" | "clinic" | "pharmacy" | "lab";

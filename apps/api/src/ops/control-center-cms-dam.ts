@@ -1,8 +1,9 @@
 /**
- * R10-09 — Digital Asset Management for Enterprise CMS (Control Center content hub).
+ * R10-09 / R11-03 — Digital Asset Management for Enterprise CMS (Control Center content hub).
  *
  * Public marketing assets only (no clinical / PHI). Reuses platform ObjectStore + onboarding
- * MalwareScanner interface (MockMalwareScanner by default). Pure rules — no Nest/Prisma.
+ * MalwareScanner port. ClamAV Test adapter is the eng deliverable (fail-closed by default);
+ * mock only when CMS_DAM_MALWARE_MODE=mock. Pure rules — no Nest/Prisma.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -12,13 +13,18 @@ import {
   type CmsSurface,
   validateCmsMediaMeta,
 } from './control-center-cms-publish';
+import { CMS_DAM_SCAN_STATUSES, type CmsDamScanStatus } from './control-center-cms-dam-malware';
 
 export const CMS_DAM_STORAGE_PREFIX = 'control-center/cms-dam';
 export const CMS_DAM_STORAGE_ENV = 'CONTROL_CENTER_CMS_DAM_STORAGE';
 export const CMS_DAM_BUCKET_ENV = 'CONTROL_CENTER_CMS_DAM_S3_BUCKET';
 
-export const CMS_DAM_STATUSES = ['ACTIVE', 'ARCHIVED'] as const;
+/** Lifecycle status (browse/archive). Quarantine holds non-CLEAN scan outcomes off the public path. */
+export const CMS_DAM_STATUSES = ['ACTIVE', 'ARCHIVED', 'QUARANTINED'] as const;
 export type CmsDamStatus = (typeof CMS_DAM_STATUSES)[number];
+
+export { CMS_DAM_SCAN_STATUSES };
+export type { CmsDamScanStatus };
 
 export const CMS_DAM_PRODUCTS = ['marketplace', 'business', 'shared'] as const;
 export type CmsDamProduct = (typeof CMS_DAM_PRODUCTS)[number];
@@ -49,10 +55,23 @@ export function sniffDamBytes(buf: Buffer): { sniffed: string; mime: string | nu
   if (buf.length >= 4 && buf.subarray(0, 4).toString('hex') === '25504446') {
     return { sniffed: 'pdf', mime: 'application/pdf' };
   }
+  // Archives refused (no nested/archive scanning on public DAM path — R11-03).
+  if (buf.length >= 4 && buf.subarray(0, 4).toString('hex') === '504b0304') return { sniffed: 'zip', mime: null };
+  if (buf.length >= 2 && buf.subarray(0, 2).toString('hex') === '1f8b') return { sniffed: 'gzip', mime: null };
+  if (buf.length >= 4 && buf.subarray(0, 4).toString('hex') === '52617221') return { sniffed: 'rar', mime: null };
+  if (buf.length >= 6 && buf.subarray(0, 6).toString('hex') === '377abcaf271c') return { sniffed: '7z', mime: null };
+  if (buf.length >= 262 && buf.subarray(257, 262).toString() === 'ustar') return { sniffed: 'tar', mime: null };
   // EXE / ELF refused early
   if (buf.length >= 2 && buf.subarray(0, 2).toString('hex') === '4d5a') return { sniffed: 'exe', mime: null };
   if (buf.length >= 4 && buf.subarray(0, 4).toString('hex') === '7f454c46') return { sniffed: 'exe', mime: null };
   return { sniffed: 'unknown', mime: null };
+}
+
+/** PDF active-content refusal (JS / Launch / EmbeddedFile) — same posture as onboarding import. */
+export function damPdfHasActiveContent(buf: Buffer): boolean {
+  if (buf.length < 5 || buf.subarray(0, 4).toString('hex') !== '25504446') return false;
+  const head = buf.subarray(0, Math.min(buf.length, 2_000_000)).toString('latin1');
+  return /\/(JavaScript|JS|Launch|EmbeddedFile)\b/.test(head);
 }
 
 export function decodeStrictBase64(contentBase64: string): { ok: true; bytes: Buffer } | { ok: false; code: string; message: string } {
@@ -159,10 +178,24 @@ export function validateDamUploadBytes(input: {
   }
 
   const { sniffed, mime } = sniffDamBytes(input.bytes);
-  if (!mime || !(CMS_DAM_ALLOWED_MIME as readonly string[]).includes(mime)) {
+  if (sniffed === 'zip' || sniffed === 'gzip' || sniffed === 'rar' || sniffed === '7z' || sniffed === 'tar') {
+    issues.push({
+      path: 'contentBase64',
+      code: 'ARCHIVE_FORBIDDEN',
+      message: `archive type ${sniffed} is not allowed on the public DAM path`,
+    });
+  } else if (!mime || !(CMS_DAM_ALLOWED_MIME as readonly string[]).includes(mime)) {
     issues.push({ path: 'contentBase64', code: 'SIGNATURE_REJECTED', message: `file signature ${sniffed} is not an allowed public DAM type` });
   } else if (meta.mimeType && meta.mimeType !== mime) {
     issues.push({ path: 'mimeType', code: 'MIME_MISMATCH', message: `declared mime ${meta.mimeType} does not match signature ${mime}` });
+  }
+
+  if (mime === 'application/pdf' && damPdfHasActiveContent(input.bytes)) {
+    issues.push({
+      path: 'contentBase64',
+      code: 'ACTIVE_CONTENT',
+      message: 'PDF active content (JavaScript/Launch/EmbeddedFile) is refused for public DAM assets',
+    });
   }
 
   const sha256 = createHash('sha256').update(input.bytes).digest('hex');
@@ -204,6 +237,10 @@ export function extForMime(mime: string): string {
   }
 }
 
-/** Residual note for ops catalogue / docs — no production scanner on tip. */
+/**
+ * Residual / capability note for ops catalogue.
+ * ClamAV Test adapter is the eng deliverable (CMS_DAM_MALWARE_MODE=clamav, fail-closed).
+ * GuardDuty Malware Protection for S3 remains NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY).
+ */
 export const CMS_DAM_MALWARE_RESIDUAL =
-  'MalwareScanner port is wired (MockMalwareScanner / noop). Production ClamAV or GuardDuty Malware Protection for S3 is residual until provider go-live.';
+  'DAM publication scans via ClamAV Test adapter (CMS_DAM_MALWARE_MODE=clamav; fail-closed when unavailable). MockMalwareScanner is allowed only when CMS_DAM_MALWARE_MODE=mock for isolated tests. GuardDuty Malware Protection for S3 is NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY) — not wired in this slice.';

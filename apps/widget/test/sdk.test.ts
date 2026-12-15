@@ -71,7 +71,9 @@ describe('kiorex-widget.js (the built SDK bundle)', () => {
 
   it('exposes the version and a mount API, and the bundle never uses a wildcard targetOrigin or eval-like constructs', () => {
     load();
-    expect((window as unknown as { KiorexWidget: { version: string } }).KiorexWidget.version).toMatch(/^\d+\.\d+\.\d+$/);
+    const win = window as unknown as { KiorexWidget: { version: string }; KiorlyWidget: { version: string } };
+    expect(win.KiorexWidget.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(win.KiorlyWidget).toBe(win.KiorexWidget);
     expect(code).not.toMatch(/postMessage\([^)]*['"]\*['"]\)/);
     expect(code).not.toMatch(/\beval\(|new Function|document\.write|innerHTML/);
   });

@@ -2217,7 +2217,7 @@
       "damLoading": "جاري تحميل الأصول…",
       "damEmpty": "لا أصول في هذا المجلد بعد.",
       "damArchive": "أرشفة",
-      "damResidual": "فحص البرمجيات الخبيثة يستخدم MockMalwareScanner حالياً؛ ربط ClamAV/GuardDuty للإنتاج متبقٍ. ABAC التعييني R10-03 متبقٍ حتى دمج #280."
+      "damResidual": "فحص برمجيات DAM الخبيثة عبر محول ClamAV للاختبار (إغلاق عند الفشل؛ CMS_DAM_MALWARE_MODE=clamav). الوضع الوهمي للاختبارات المعزولة فقط. حماية GuardDuty لـ S3 ما زالت NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY). الأصول النظيفة (CLEAN) فقط قد تصبح عامة."
     },
     "health": {
       "title": "صحة المنصة",
