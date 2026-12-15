@@ -13,11 +13,11 @@ const pick = (name: string, fallback: string): string => {
   return v !== undefined && v.trim() !== '' ? v.trim() : fallback;
 };
 
-/** Production fallbacks. Keep this table tiny and registry-aligned. */
+/** Production fallbacks. Keep this table tiny and registry-aligned. Patient/SEO hosts are Kiorly; widget + creative CDN keep kiorex dual-read aliases until those DNS cutovers. */
 export const HOST_FALLBACKS = {
-  siteCanonical: 'https://kiorex.com',
-  appLinkBase: 'https://kiorex.com/app',
-  rxVerifyBase: 'https://kiorex.com/rx/verify',
+  siteCanonical: 'https://kiorly.com',
+  appLinkBase: 'https://kiorly.com/app',
+  rxVerifyBase: 'https://kiorly.com/rx/verify',
   widgetHost: 'book.kiorex.com',
   widgetEmbed: 'https://book.kiorex.com',
   creativeCdnHost: 'cdn.kiorex.com',
