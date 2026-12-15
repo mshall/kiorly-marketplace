@@ -23,10 +23,24 @@ export function sniff(b: Buffer): SniffedType {
   return 'unknown';
 }
 
-/** EICAR is the only signature the mock knows; the real adapter (ClamAV/GuardDuty Malware Protection for S3) is wired in the provider go-live pass. */
-export interface MalwareScanner { scan(buf: Buffer): Promise<{ clean: boolean; signature?: string }> }
+/**
+ * Shared malware scan port (onboarding import, applicant portal, CMS DAM R11-03).
+ * EICAR is the only signature MockMalwareScanner knows. ClamAV Test adapter lives in
+ * ops/control-center-cms-dam-malware.ts; GuardDuty Malware Protection for S3 is NEEDS_HUMAN.
+ */
+export type MalwareScanOutcome = {
+  clean: boolean;
+  signature?: string;
+  engine?: string;
+  engineVersion?: string;
+};
+export interface MalwareScanner { scan(buf: Buffer): Promise<MalwareScanOutcome> }
 export class MockMalwareScanner implements MalwareScanner {
-  async scan(buf: Buffer) { return buf.includes(Buffer.from('EICAR-STANDARD-ANTIVIRUS-TEST-FILE')) ? { clean: false, signature: 'EICAR-Test-File' } : { clean: true }; }
+  async scan(buf: Buffer): Promise<MalwareScanOutcome> {
+    return buf.includes(Buffer.from('EICAR-STANDARD-ANTIVIRUS-TEST-FILE'))
+      ? { clean: false, signature: 'EICAR-Test-File', engine: 'mock', engineVersion: 'eicar-fixture' }
+      : { clean: true, engine: 'mock', engineVersion: 'eicar-fixture' };
+  }
 }
 export const MALWARE_SCANNER = Symbol('MALWARE_SCANNER');
 

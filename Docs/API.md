@@ -1012,7 +1012,7 @@
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/history` | Full version history with payloads |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/compare` | Compare two versions (field-level diffs) |
 | GET | `/api/v1/admin/internal/control-center/cms/staging` | Published staging store for the SEO/static pipeline (non-expired rows) |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, malware residual note |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN |
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets` | Browse/search DAM assets (folder/tags/product/market/ownership filters) |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets` | Upload a new DAM asset (strict base64 + MIME signature + size; clinical refused) |
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |
@@ -2059,6 +2059,18 @@
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/journey` | The patient own journey: package contents, travel and connected services |
 | POST | `/api/v1/revenue-assurance/my/cases/{caseId}/direct-payments/{id}/answer` | Confirm or deny a payment a partner says you made |
 | GET | `/api/v1/revenue-assurance/my/cases/{caseId}/payments` | The patient own payment record |
+
+## sandbox
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/public/sandbox` | Public: create a synthetic sandbox tenant (24 h TTL). Returns the resume token once. |
+| GET | `/api/v1/public/sandbox/{token}` | Public: resume a sandbox (404 unknown, 410 expired) |
+| DELETE | `/api/v1/public/sandbox/{token}` | Public: discard the sandbox now |
+| PUT | `/api/v1/public/sandbox/{token}/picks` | Public: set the synthetic picks of one sector (server-side step quota) |
+| PUT | `/api/v1/public/sandbox/{token}/persona` | Public: switch the demo persona (fixed cast only) |
+| POST | `/api/v1/public/sandbox/{token}/reset` | Public: wipe the sector fixtures (server-side reset quota) |
+| GET | `/api/v1/public/sandbox/{token}/conversion-preview` | Public: what a conversion would copy (allowlisted join configuration only) |
 
 ## status
 

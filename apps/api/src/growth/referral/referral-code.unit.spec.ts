@@ -14,9 +14,9 @@ describe('referral codes', () => {
   });
   it.each([['k7q2-m9xa', 'K7Q2M9XA'], [' k7q2 m9xa ', 'K7Q2M9XA'], ['O1I1L1O1', '01111101'], ['K7Q2M9X', null], ['K7Q2M9XAB', null], ['K7Q2M9XU', null], [undefined, null], [42, null], ['x'.repeat(100), null]])('normalises %j to %j', (raw, out) => { expect(normalizeReferralCode(raw)).toBe(out); });
   it('invite links: locale and market in the path, noindex page, deep link, Arabic and English share text without a name', () => {
-    expect(inviteUrl('K7Q2M9XA')).toBe('https://kiorex.com/ar/eg/invite/K7Q2M9XA');
-    expect(inviteUrl('K7Q2M9XA', { locale: 'en', market: 'EG' })).toBe('https://kiorex.com/en/eg/invite/K7Q2M9XA');
-    expect(inviteUrl('K7Q2M9XA', { locale: 'zz', market: 'bad' })).toBe('https://kiorex.com/ar/eg/invite/K7Q2M9XA');
+    expect(inviteUrl('K7Q2M9XA')).toBe('https://kiorly.com/ar/eg/invite/K7Q2M9XA');
+    expect(inviteUrl('K7Q2M9XA', { locale: 'en', market: 'EG' })).toBe('https://kiorly.com/en/eg/invite/K7Q2M9XA');
+    expect(inviteUrl('K7Q2M9XA', { locale: 'zz', market: 'bad' })).toBe('https://kiorly.com/ar/eg/invite/K7Q2M9XA');
     expect(inviteDeepLink('K7Q2M9XA')).toBe('kiorex://invite/K7Q2M9XA');
     expect(shareText('K7Q2M9XA', { locale: 'en' })).toContain('/en/eg/invite/K7Q2M9XA');
     expect(shareText('K7Q2M9XA')).toMatch(/[؀-ۿ]/);

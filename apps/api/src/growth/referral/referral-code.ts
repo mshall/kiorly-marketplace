@@ -34,7 +34,7 @@ export function normalizeReferralCode(raw: unknown): string | null {
 }
 
 const HOST = siteCanonicalHost;
-/** `https://kiorex.com/{locale}/{cc}/invite/<code>` (SSR page: noindex, shows the inviter only as "a friend"). */
+/** `https://kiorly.com/{locale}/{cc}/invite/<code>` (SSR page: noindex, shows the inviter only as "a friend"). */
 export function inviteUrl(code: string, o: { locale?: string; market?: string } = {}): string {
   const loc = o.locale === 'en' ? 'en' : 'ar';
   const cc = /^[A-Z]{2}$/.test(o.market ?? '') ? (o.market as string).toLowerCase() : DEFAULT_MARKET.toLowerCase();

@@ -39,6 +39,8 @@ export function setupApp(app: INestApplication) {
   use?.call(app, `/${API_PREFIX}/public/plans`, plansPublicCors());
   use?.call(app, `/${API_PREFIX}/flags/effective`, siteFlagsCors());
   use?.call(app, `/${API_PREFIX}/public/leads`, leadsPublicCors());
+  use?.call(app, `/${API_PREFIX}/public/sandbox`, leadsPublicCors()); // same site origin as join requests
+  use?.call(app, `/${API_PREFIX}/public/sandbox`, expressJson({ limit: 4096 }));
   use?.call(app, `/${API_PREFIX}/public/leads`,
     expressJson({ limit: LEADS_PUBLIC_BODY_LIMIT_BYTES, verify: (req: any, _res: unknown, buf: Buffer) => { req.rawBody = buf; } }),
     (err: any, _req: unknown, res: any, next: (e?: unknown) => void) => {

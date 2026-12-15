@@ -114,8 +114,10 @@ jobs:
           BUILD=scripts/build-kx-test-web.sh
           [ -x "$BUILD" ] || BUILD=scripts/build-frontends.sh
           VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com \
+            VITE_SITE_URL=https://test.kiorly.com \
             VITE_KIORLY_SITE_URL=https://business.test.kiorly.com \
             VITE_BUILD_ID="${{ steps.meta.outputs.short_sha }}" \
+            KX_ENV=test \
             "$BUILD" web ops
           scripts/check-release-bundle.sh dist-release/web
           scripts/check-release-bundle.sh dist-release/ops

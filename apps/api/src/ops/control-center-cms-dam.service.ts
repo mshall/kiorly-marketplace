@@ -1,13 +1,14 @@
 /**
- * R10-09 CMS Digital Asset Management service.
+ * R10-09 / R11-03 CMS Digital Asset Management service.
  * Flag-gated by CONTROL_CENTER_CMS_PUBLISH_ENABLED. Surface ABAC via CMS-10; market scoped on the asset row.
- * Residual: R10-03 assignment ABAC (#280); production malware scanner; CDN/hosted public asset URLs (R10-10).
+ * R11-03: ClamAV Test malware adapter (fail-closed); durable scan states; only CLEAN may be public.
+ * Residual: CDN/hosted public asset URLs (R10-10); GuardDuty S3 NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY).
  */
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
+import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
-import { MockMalwareScanner, type MalwareScanner } from '../onboarding-import/onboarding-import-public';
+import type { MalwareScanner, MalwareScanOutcome } from '../onboarding-import/onboarding-import-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
@@ -33,6 +34,15 @@ import {
   validateDamUploadBytes,
   type CmsDamProduct,
 } from './control-center-cms-dam';
+import {
+  createCmsDamMalwareScanner,
+  cmsDamMalwareCapability,
+  damAuthorizedPublicUrl,
+  damIsPubliclyAuthorized,
+  MalwareScannerUnavailableError,
+  resolveCmsDamMalwareMode,
+  type CmsDamScanStatus,
+} from './control-center-cms-dam-malware';
 import { deleteCmsDamObject, getCmsDamObject, putCmsDamObject } from './control-center-cms-dam-storage';
 
 type DamRow = {
@@ -40,17 +50,24 @@ type DamRow = {
   byteSize: number; sha256: string; storageKey: string; status: string; currentVersion: number;
   ownerSub: string; altTextEn: string | null; altTextAr: string | null; title: string | null;
   tags: string[]; createdAt: Date; updatedAt: Date; archivedAt: Date | null;
+  scanStatus: string; scanSignature: string | null; scanEngine: string | null;
+  scanEngineVersion: string | null; scannedAt: Date | null;
 };
 
 @Injectable()
 export class ControlCenterCmsDamService {
-  private scanner: MalwareScanner = new MockMalwareScanner();
+  /** Test-only override; production always resolves from CMS_DAM_MALWARE_MODE per scan. */
+  private scannerOverride: MalwareScanner | null = null;
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Test seam for malware scanner (default MockMalwareScanner). */
-  setMalwareScannerForTests(scanner: MalwareScanner) {
-    this.scanner = scanner;
+  /** Test seam for malware scanner (isolated unit/fixture tests). */
+  setMalwareScannerForTests(scanner: MalwareScanner | null) {
+    this.scannerOverride = scanner;
+  }
+
+  private getScanner(): MalwareScanner {
+    return this.scannerOverride ?? createCmsDamMalwareScanner();
   }
 
   private assertEnabled() {
@@ -79,6 +96,7 @@ export class ControlCenterCmsDamService {
   }
 
   private view(a: DamRow) {
+    const publiclyAuthorized = damIsPubliclyAuthorized(a.scanStatus) && a.status === 'ACTIVE';
     return {
       id: a.id,
       product: a.product,
@@ -89,6 +107,20 @@ export class ControlCenterCmsDamService {
       byteSize: a.byteSize,
       sha256: a.sha256,
       status: a.status,
+      scanStatus: a.scanStatus,
+      scanSignature: a.scanSignature,
+      scanEngine: a.scanEngine,
+      scanEngineVersion: a.scanEngineVersion,
+      scannedAt: a.scannedAt?.toISOString() ?? null,
+      publiclyAuthorized,
+      // Never mint a public URL for non-CLEAN / non-ACTIVE assets (R11-03 / R10-10).
+      publicUrl: publiclyAuthorized
+        ? damAuthorizedPublicUrl({
+          scanStatus: a.scanStatus,
+          assetId: a.id,
+          publicBaseUrl: process.env.PUBLIC_BASE_URL ?? null,
+        })
+        : null,
       currentVersion: a.currentVersion,
       ownerSub: a.ownerSub,
       altText: { en: a.altTextEn, ar: a.altTextAr },
@@ -97,8 +129,10 @@ export class ControlCenterCmsDamService {
       createdAt: a.createdAt.toISOString(),
       updatedAt: a.updatedAt.toISOString(),
       archivedAt: a.archivedAt?.toISOString() ?? null,
-      // No public CDN URL invented (R10-10). Ops fetch via authenticated download.
-      downloadPath: `/admin/internal/control-center/cms/dam/assets/${a.id}/content`,
+      // Ops fetch via authenticated download — only CLEAN content is served.
+      downloadPath: damIsPubliclyAuthorized(a.scanStatus)
+        ? `/admin/internal/control-center/cms/dam/assets/${a.id}/content`
+        : null,
     };
   }
 
@@ -109,18 +143,23 @@ export class ControlCenterCmsDamService {
     const products = (['marketplace', 'business', 'shared'] as CmsDamProduct[]).filter((p) =>
       cmsCanAccessSurface(roles, p as CmsSurface, 'read'),
     );
+    const malware = cmsDamMalwareCapability();
     return {
       contract: 'kiorly.cms-dam.v1',
       enabled: true,
       products,
       allowedMime: CMS_DAM_ALLOWED_MIME,
       maxBytes: CMS_DAM_MAX_BYTES,
-      malware: { adapter: 'MockMalwareScanner', residual: CMS_DAM_MALWARE_RESIDUAL },
-      abac: {
-        mode: 'surface+market',
-        residual: 'R10-03 assignment-preserving resource ABAC lands with open PR #280; rebase after merge.',
+      scanStatuses: ['UPLOADED', 'QUARANTINED', 'SCANNING', 'CLEAN', 'INFECTED', 'SCAN_FAILED', 'REJECTED'],
+      malware: {
+        ...malware,
+        residual: CMS_DAM_MALWARE_RESIDUAL,
       },
-      note: 'Public marketing assets only — clinical attachments refused. No CDN/public URL minting (R10-10).',
+      abac: {
+        mode: 'assignment-preserving',
+        residual: 'R10-03 assignment-preserving resource ABAC is on tip (#280 / aec055cc).',
+      },
+      note: 'Public marketing assets only — clinical attachments refused. Only CLEAN scanStatus may become publicly available. No CDN/public URL minting beyond the CLEAN gate (R10-10).',
     };
   }
 
@@ -143,7 +182,12 @@ export class ControlCenterCmsDamService {
     const folder = q.folder != null ? normalizeDamFolder(q.folder) : null;
     if (folder && !folder.ok) throw badRequest('FOLDER_INVALID', folder.issues[0]!.message);
 
-    const status = q.status === 'ARCHIVED' ? 'ARCHIVED' : q.status === 'ALL' ? undefined : 'ACTIVE';
+    const status =
+      q.status === 'ARCHIVED' ? 'ARCHIVED'
+        : q.status === 'QUARANTINED' ? 'QUARANTINED'
+          : q.status === 'ALL' ? undefined
+            : 'ACTIVE';
+    const scanStatus = q.scanStatus ? String(q.scanStatus).trim().toUpperCase() : undefined;
     const tag = q.tag ? String(q.tag).trim().toLowerCase() : undefined;
     const search = q.q ? String(q.q).trim().slice(0, 80) : undefined;
     const take = Math.min(Math.max(Number(q.limit) || 50, 1), 100);
@@ -154,6 +198,7 @@ export class ControlCenterCmsDamService {
       ...(market ? { market } : {}),
       ...(folder?.ok && folder.folder !== '/' ? { folder: folder.folder } : {}),
       ...(status ? { status } : {}),
+      ...(scanStatus ? { scanStatus } : {}),
       ...(tag ? { tags: { has: tag } } : {}),
       ...(search
         ? {
@@ -225,14 +270,6 @@ export class ControlCenterCmsDamService {
       throw unprocessable('CMS_DAM_INVALID', 'DAM upload failed validation', { issues: validated.issues });
     }
 
-    const scan = await this.scanner.scan(decoded.bytes);
-    if (!scan.clean) {
-      throw unprocessable('CMS_DAM_MALWARE', 'upload refused by malware scanner', {
-        signature: scan.signature ?? 'unknown',
-        residual: CMS_DAM_MALWARE_RESIDUAL,
-      });
-    }
-
     const assetId = newId('cmsa');
     const version = 1;
     const storageKey = damObjectKey({
@@ -242,13 +279,15 @@ export class ControlCenterCmsDamService {
       version,
       ext: extForMime(validated.mimeType!),
     });
+
+    // Quarantine-first: persist bytes + UPLOADED row before scan (durable states).
     await putCmsDamObject(storageKey, decoded.bytes, validated.mimeType);
 
     const altEn = typeof body.altTextEn === 'string' ? body.altTextEn.trim().slice(0, 180) : null;
     const altAr = typeof body.altTextAr === 'string' ? body.altTextAr.trim().slice(0, 180) : null;
     const title = typeof body.title === 'string' ? body.title.trim().slice(0, 160) : null;
 
-    const asset = await this.prisma.$transaction(async (tx) => {
+    let asset = await this.prisma.$transaction(async (tx) => {
       const a = await tx.cmsDamAsset.create({
         data: {
           id: assetId,
@@ -260,7 +299,8 @@ export class ControlCenterCmsDamService {
           byteSize: validated.byteSize!,
           sha256: validated.sha256!,
           storageKey,
-          status: 'ACTIVE',
+          status: 'QUARANTINED',
+          scanStatus: 'UPLOADED',
           currentVersion: 1,
           ownerSub: u.sub,
           altTextEn: altEn || null,
@@ -287,7 +327,13 @@ export class ControlCenterCmsDamService {
 
     await this.audit(u, 'upload', assetId, {
       product, market, folder: folderN.folder, mimeType: validated.mimeType, byteSize: validated.byteSize, sha256: validated.sha256,
+      scanStatus: 'UPLOADED', mode: resolveCmsDamMalwareMode(),
     });
+
+    asset = await this.runScanAndFinalize(u, asset as DamRow, decoded.bytes, 'upload');
+    if (!damIsPubliclyAuthorized((asset as DamRow).scanStatus)) {
+      this.throwScanRefusal(asset as DamRow);
+    }
     return { asset: this.view(asset as DamRow) };
   }
 
@@ -309,13 +355,6 @@ export class ControlCenterCmsDamService {
       clinicalAttachment: body.clinicalAttachment,
     });
     if (!validated.ok) throw unprocessable('CMS_DAM_INVALID', 'DAM upload failed validation', { issues: validated.issues });
-    const scan = await this.scanner.scan(decoded.bytes);
-    if (!scan.clean) {
-      throw unprocessable('CMS_DAM_MALWARE', 'upload refused by malware scanner', {
-        signature: scan.signature ?? 'unknown',
-        residual: CMS_DAM_MALWARE_RESIDUAL,
-      });
-    }
 
     const nextVersion = asset.currentVersion + 1;
     const storageKey = damObjectKey({
@@ -327,7 +366,7 @@ export class ControlCenterCmsDamService {
     });
     await putCmsDamObject(storageKey, decoded.bytes, validated.mimeType);
 
-    const updated = await this.prisma.$transaction(async (tx) => {
+    let updated = await this.prisma.$transaction(async (tx) => {
       await tx.cmsDamAssetVersion.create({
         data: {
           id: newId('cmsav'),
@@ -350,11 +389,124 @@ export class ControlCenterCmsDamService {
           sha256: validated.sha256!,
           storageKey,
           filename: validated.filename ?? asset.filename,
+          status: 'QUARANTINED',
+          scanStatus: 'UPLOADED',
+          scanSignature: null,
+          scanEngine: null,
+          scanEngineVersion: null,
+          scannedAt: null,
         },
       });
     });
-    await this.audit(u, 'version', id, { version: nextVersion, sha256: validated.sha256 });
+    await this.audit(u, 'version', id, { version: nextVersion, sha256: validated.sha256, scanStatus: 'UPLOADED' });
+
+    updated = await this.runScanAndFinalize(u, updated as DamRow, decoded.bytes, 'version');
+    if (!damIsPubliclyAuthorized((updated as DamRow).scanStatus)) {
+      this.throwScanRefusal(updated as DamRow);
+    }
     return { asset: this.view(updated as DamRow) };
+  }
+
+  private async runScanAndFinalize(
+    u: AuthUser,
+    asset: DamRow,
+    bytes: Buffer,
+    action: 'upload' | 'version',
+  ): Promise<DamRow> {
+    await this.prisma.cmsDamAsset.update({
+      where: { id: asset.id },
+      data: { scanStatus: 'SCANNING', status: 'QUARANTINED' },
+    });
+    await this.audit(u, 'scan.start', asset.id, { action, mode: resolveCmsDamMalwareMode() });
+
+    let outcome: MalwareScanOutcome;
+    try {
+      outcome = await this.getScanner().scan(bytes);
+    } catch (e) {
+      const unavailable = e instanceof MalwareScannerUnavailableError;
+      const reason = e instanceof Error ? e.message : String(e);
+      const failed = await this.prisma.cmsDamAsset.update({
+        where: { id: asset.id },
+        data: {
+          status: 'QUARANTINED',
+          scanStatus: 'SCAN_FAILED' satisfies CmsDamScanStatus,
+          scanSignature: reason.slice(0, 240),
+          scanEngine: 'clamav',
+          scanEngineVersion: null,
+          scannedAt: new Date(),
+        },
+      });
+      await this.audit(u, 'scan.failed', asset.id, {
+        action,
+        unavailable,
+        reason: reason.slice(0, 240),
+        mode: resolveCmsDamMalwareMode(),
+      });
+      return failed as DamRow;
+    }
+
+    if (!outcome.clean) {
+      const infected = await this.prisma.cmsDamAsset.update({
+        where: { id: asset.id },
+        data: {
+          status: 'QUARANTINED',
+          // INFECTED is durable; publication treats it as REJECTED (no public URL / no content).
+          scanStatus: 'INFECTED' satisfies CmsDamScanStatus,
+          scanSignature: (outcome.signature ?? 'unknown').slice(0, 240),
+          scanEngine: outcome.engine ?? null,
+          scanEngineVersion: outcome.engineVersion ?? null,
+          scannedAt: new Date(),
+        },
+      });
+      await this.audit(u, 'scan.infected', asset.id, {
+        action,
+        signature: outcome.signature ?? 'unknown',
+        engine: outcome.engine,
+        engineVersion: outcome.engineVersion,
+        mode: resolveCmsDamMalwareMode(),
+        publication: 'REJECTED',
+      });
+      return infected as DamRow;
+    }
+
+    const clean = await this.prisma.cmsDamAsset.update({
+      where: { id: asset.id },
+      data: {
+        status: 'ACTIVE',
+        scanStatus: 'CLEAN' satisfies CmsDamScanStatus,
+        scanSignature: null,
+        scanEngine: outcome.engine ?? null,
+        scanEngineVersion: outcome.engineVersion ?? null,
+        scannedAt: new Date(),
+      },
+    });
+    await this.audit(u, 'scan.clean', asset.id, {
+      action,
+      engine: outcome.engine,
+      engineVersion: outcome.engineVersion,
+      mode: resolveCmsDamMalwareMode(),
+    });
+    return clean as DamRow;
+  }
+
+  private throwScanRefusal(asset: DamRow): never {
+    const cap = cmsDamMalwareCapability();
+    if (asset.scanStatus === 'SCAN_FAILED') {
+      throw unavailable('CMS_DAM_SCANNER_UNAVAILABLE', 'DAM malware scanner unavailable; upload fail-closed', {
+        assetId: asset.id,
+        scanStatus: asset.scanStatus,
+        mode: cap.mode,
+        adapter: cap.adapter,
+        residual: CMS_DAM_MALWARE_RESIDUAL,
+      });
+    }
+    throw unprocessable('CMS_DAM_MALWARE', 'upload refused by malware scanner', {
+      assetId: asset.id,
+      scanStatus: asset.scanStatus,
+      signature: asset.scanSignature ?? 'unknown',
+      publicUrl: null,
+      residual: CMS_DAM_MALWARE_RESIDUAL,
+    });
   }
 
   async patchMeta(u: AuthUser, id: string, body: Record<string, unknown>) {
@@ -408,6 +560,12 @@ export class ControlCenterCmsDamService {
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
     this.assertProductAccess(u, asset.product, 'write');
+    if (!damIsPubliclyAuthorized(asset.scanStatus)) {
+      throw conflict('DAM_NOT_CLEAN', 'only CLEAN assets can be restored to ACTIVE / public eligibility', {
+        scanStatus: asset.scanStatus,
+        publicUrl: null,
+      });
+    }
     const updated = await this.prisma.cmsDamAsset.update({
       where: { id },
       data: { status: 'ACTIVE', archivedAt: null },
@@ -448,6 +606,13 @@ export class ControlCenterCmsDamService {
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
     this.assertProductAccess(u, asset.product, 'read');
+    // R11-03: quarantined / infected / failed never leave the box as downloadable content.
+    if (!damIsPubliclyAuthorized(asset.scanStatus)) {
+      throw forbidden('DAM_CONTENT_QUARANTINED', 'asset content is not available until scanStatus is CLEAN', {
+        scanStatus: asset.scanStatus,
+        publicUrl: null,
+      });
+    }
     const bytes = await getCmsDamObject(asset.storageKey);
     if (!bytes) throw notFound('DAM_BLOB_MISSING', 'asset bytes are missing from object storage');
     return {
