@@ -1,6 +1,6 @@
 [
  {
-  "key": "clinic.kiorex_listing",
+  "flag": "clinic.kiorex_listing",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -16,7 +16,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.commission_settlement",
+  "flag": "clinic.commission_settlement",
   "product": "kiorly-clinic",
   "class": "COMMERCIAL",
   "scopes": [
@@ -31,7 +31,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.kiorly_pay_deposits",
+  "flag": "clinic.kiorly_pay_deposits",
   "product": "kiorly-clinic",
   "class": "COMMERCIAL",
   "scopes": [
@@ -45,7 +45,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.kiorly_pay_gateway",
+  "flag": "clinic.kiorly_pay_gateway",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -59,7 +59,7 @@
   "gateIds": []
  },
  {
-  "key": "whatsapp_reminders",
+  "flag": "whatsapp_reminders",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -73,7 +73,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.whatsapp_inbound",
+  "flag": "clinic.whatsapp_inbound",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -89,7 +89,7 @@
   "gateIds": []
  },
  {
-  "key": "instapay",
+  "flag": "instapay",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -103,7 +103,7 @@
   "gateIds": []
  },
  {
-  "key": "fawry",
+  "flag": "fawry",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -117,7 +117,7 @@
   "gateIds": []
  },
  {
-  "key": "card_payments",
+  "flag": "card_payments",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -131,7 +131,7 @@
   "gateIds": []
  },
  {
-  "key": "ai_assistant",
+  "flag": "ai_assistant",
   "product": "kiorly-clinic",
   "class": "AI",
   "scopes": [
@@ -145,7 +145,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.ai_scribe",
+  "flag": "clinic.ai_scribe",
   "product": "kiorly-clinic",
   "class": "AI",
   "scopes": [
@@ -159,7 +159,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.whatsapp_ai_receptionist",
+  "flag": "clinic.whatsapp_ai_receptionist",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -175,7 +175,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.no_show_risk",
+  "flag": "clinic.no_show_risk",
   "product": "kiorly-clinic",
   "class": "AI",
   "scopes": [
@@ -189,7 +189,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.waitlist_autofill",
+  "flag": "clinic.waitlist_autofill",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -205,7 +205,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.record_share_patient_app",
+  "flag": "clinic.record_share_patient_app",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -221,7 +221,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.eprescription_handoff",
+  "flag": "clinic.eprescription_handoff",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -237,7 +237,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.lab_order_handoff",
+  "flag": "clinic.lab_order_handoff",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -253,7 +253,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.payers_tpa",
+  "flag": "clinic.payers_tpa",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -267,7 +267,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.dermatology",
+  "flag": "clinic.specialty_templates.dermatology",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -280,7 +280,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.paediatrics",
+  "flag": "clinic.specialty_templates.paediatrics",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -293,7 +293,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.obgyn",
+  "flag": "clinic.specialty_templates.obgyn",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -306,7 +306,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.orthopaedics",
+  "flag": "clinic.specialty_templates.orthopaedics",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -319,7 +319,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.ent",
+  "flag": "clinic.specialty_templates.ent",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -332,7 +332,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.internal_medicine",
+  "flag": "clinic.specialty_templates.internal_medicine",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -345,7 +345,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.cardiology",
+  "flag": "clinic.specialty_templates.cardiology",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -358,7 +358,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.psychiatry",
+  "flag": "clinic.specialty_templates.psychiatry",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -371,7 +371,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.ophthalmology",
+  "flag": "clinic.specialty_templates.ophthalmology",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -384,7 +384,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.urology",
+  "flag": "clinic.specialty_templates.urology",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -397,7 +397,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.dentistry",
+  "flag": "clinic.specialty_templates.dentistry",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -410,7 +410,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.specialty_templates.physio",
+  "flag": "clinic.specialty_templates.physio",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -425,7 +425,7 @@
   ]
  },
  {
-  "key": "clinic.profession.physiotherapy",
+  "flag": "clinic.profession.physiotherapy",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -438,7 +438,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.home_visits",
+  "flag": "clinic.home_visits",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -455,7 +455,7 @@
   ]
  },
  {
-  "key": "clinic.home_route_view",
+  "flag": "clinic.home_route_view",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -471,7 +471,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.home_dispatch",
+  "flag": "clinic.home_dispatch",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -487,7 +487,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.referral_rewards",
+  "flag": "clinic.referral_rewards",
   "product": "kiorly-clinic",
   "class": "COMMERCIAL",
   "scopes": [
@@ -500,7 +500,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.field_rep_onboarding",
+  "flag": "clinic.field_rep_onboarding",
   "product": "kiorly-clinic",
   "class": "COMMERCIAL",
   "scopes": [
@@ -513,7 +513,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.marketplace",
+  "flag": "kiorex.marketplace",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -526,7 +526,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.pay_deposits",
+  "flag": "kiorex.pay_deposits",
   "product": "kiorex",
   "class": "COMMERCIAL",
   "scopes": [
@@ -541,7 +541,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.reviews",
+  "flag": "kiorex.reviews",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -556,7 +556,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.family_accounts",
+  "flag": "kiorex.family_accounts",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -569,7 +569,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.health_passport",
+  "flag": "kiorex.health_passport",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -582,7 +582,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.record_vault",
+  "flag": "kiorex.record_vault",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -595,7 +595,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.whatsapp_booking",
+  "flag": "kiorex.whatsapp_booking",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -610,7 +610,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.sponsored_listings",
+  "flag": "kiorex.sponsored_listings",
   "product": "kiorex",
   "class": "COMMERCIAL",
   "scopes": [
@@ -625,7 +625,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.pharmacy_orders",
+  "flag": "kiorex.pharmacy_orders",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -640,7 +640,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.lab_bookings",
+  "flag": "kiorex.lab_bookings",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -655,7 +655,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.workflow_automation",
+  "flag": "kiorex.workflow_automation",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -668,7 +668,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.telemedicine",
+  "flag": "kiorex.telemedicine",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -681,7 +681,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.diagnostic_wallet",
+  "flag": "kiorex.diagnostic_wallet",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -696,7 +696,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.lab_compare",
+  "flag": "kiorex.lab_compare",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -711,7 +711,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.lab_orders",
+  "flag": "kiorex.lab_orders",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -727,7 +727,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.lab_order_intake",
+  "flag": "kiorex.lab_order_intake",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -742,7 +742,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.radiology_bookings",
+  "flag": "kiorex.radiology_bookings",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -757,7 +757,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.wallet_ocr",
+  "flag": "kiorex.wallet_ocr",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -773,7 +773,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.ai_navigation",
+  "flag": "kiorex.ai_navigation",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -786,7 +786,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.home_visits",
+  "flag": "kiorex.home_visits",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -804,7 +804,7 @@
   ]
  },
  {
-  "key": "kiorex.category.physiotherapy",
+  "flag": "kiorex.category.physiotherapy",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -819,7 +819,7 @@
   ]
  },
  {
-  "key": "kiorex.category.nursing",
+  "flag": "kiorex.category.nursing",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -835,7 +835,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.comms_ingress",
+  "flag": "kiorex.comms_ingress",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -849,7 +849,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.device_gateway",
+  "flag": "lab.device_gateway",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -865,7 +865,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.supplier_order_link",
+  "flag": "pharmacy.supplier_order_link",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -881,7 +881,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.kiorly_pay",
+  "flag": "pharmacy.kiorly_pay",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -897,7 +897,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.lab_identity_events",
+  "flag": "kiorex.lab_identity_events",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -911,7 +911,7 @@
   "gateIds": []
  },
  {
-  "key": "account.otp_via_hub",
+  "flag": "account.otp_via_hub",
   "product": "kiorex-account",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -927,7 +927,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.comms_web_push",
+  "flag": "kiorex.comms_web_push",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -943,7 +943,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.comms_via_hub",
+  "flag": "clinic.comms_via_hub",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -959,7 +959,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.comms_via_hub",
+  "flag": "pharmacy.comms_via_hub",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -975,7 +975,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.comms_via_hub",
+  "flag": "lab.comms_via_hub",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -991,7 +991,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.comms_via_hub",
+  "flag": "radiology.comms_via_hub",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1007,7 +1007,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.partner_api",
+  "flag": "radiology.partner_api",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1021,7 +1021,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.kiorly_pay",
+  "flag": "radiology.kiorly_pay",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1035,7 +1035,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.comms_via_hub",
+  "flag": "dental.comms_via_hub",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1052,7 +1052,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.kiorly_pay",
+  "flag": "dental.kiorly_pay",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1066,7 +1066,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.enabled",
+  "flag": "dental.enabled",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1082,7 +1082,7 @@
   ]
  },
  {
-  "key": "dental.imaging",
+  "flag": "dental.imaging",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1100,7 +1100,7 @@
   ]
  },
  {
-  "key": "dental.lab_work_orders",
+  "flag": "dental.lab_work_orders",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -1116,7 +1116,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.staff_app",
+  "flag": "dental.staff_app",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -1132,7 +1132,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.messaging",
+  "flag": "dental.messaging",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1148,7 +1148,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.erx_handoff",
+  "flag": "dental.erx_handoff",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1166,7 +1166,7 @@
   ]
  },
  {
-  "key": "dental.patient_app",
+  "flag": "dental.patient_app",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1180,7 +1180,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.ai",
+  "flag": "dental.ai",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1199,7 +1199,7 @@
   ]
  },
  {
-  "key": "dental.marketplace",
+  "flag": "dental.marketplace",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1212,7 +1212,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.visit_tracking",
+  "flag": "kiorex.visit_tracking",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1227,7 +1227,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.identity_match",
+  "flag": "patients.identity_match",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1241,7 +1241,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.self_registration",
+  "flag": "patients.self_registration",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1255,7 +1255,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.voice_draft",
+  "flag": "patients.voice_draft",
   "product": "kiorly-clinic",
   "class": "AI",
   "scopes": [
@@ -1269,7 +1269,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.id_ocr_draft",
+  "flag": "patients.id_ocr_draft",
   "product": "kiorly-clinic",
   "class": "AI",
   "scopes": [
@@ -1283,7 +1283,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.kiosk",
+  "flag": "patients.kiosk",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1299,7 +1299,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.whatsapp_onboarding",
+  "flag": "patients.whatsapp_onboarding",
   "product": "kiorly-clinic",
   "class": "INTEGRATION",
   "scopes": [
@@ -1316,7 +1316,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.offline_drafts",
+  "flag": "patients.offline_drafts",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1330,7 +1330,7 @@
   "gateIds": []
  },
  {
-  "key": "patients.onboarding_analytics",
+  "flag": "patients.onboarding_analytics",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1344,7 +1344,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.provider_links",
+  "flag": "growth.provider_links",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1358,7 +1358,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.attribution",
+  "flag": "growth.attribution",
   "product": "kiorex",
   "class": "COMMERCIAL",
   "scopes": [
@@ -1371,7 +1371,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.ssr_public_pages",
+  "flag": "growth.ssr_public_pages",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1384,7 +1384,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.seo_landing_pages",
+  "flag": "growth.seo_landing_pages",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1399,7 +1399,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.widgets",
+  "flag": "growth.widgets",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1415,7 +1415,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.deep_links",
+  "flag": "growth.deep_links",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1428,7 +1428,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.analytics_visitor",
+  "flag": "growth.analytics_visitor",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1441,7 +1441,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.marketing_messaging",
+  "flag": "growth.marketing_messaging",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1454,7 +1454,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.campaigns",
+  "flag": "growth.campaigns",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1469,7 +1469,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.patient_referral",
+  "flag": "growth.patient_referral",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1484,7 +1484,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.rewards",
+  "flag": "growth.rewards",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1499,7 +1499,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.whatsapp_ai_assistant",
+  "flag": "kiorex.whatsapp_ai_assistant",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1514,7 +1514,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.experiments",
+  "flag": "growth.experiments",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1529,7 +1529,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.campaign_approval_required",
+  "flag": "growth.campaign_approval_required",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1544,7 +1544,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.provider_marketing_v2",
+  "flag": "growth.provider_marketing_v2",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1558,7 +1558,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.assistant_real_model",
+  "flag": "growth.assistant_real_model",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1572,7 +1572,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.lifecycle_journeys",
+  "flag": "growth.lifecycle_journeys",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1585,7 +1585,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.referral_fraud_enforce",
+  "flag": "growth.referral_fraud_enforce",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1600,7 +1600,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.googleads",
+  "flag": "growth.integrations.googleads",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1613,7 +1613,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.searchconsole",
+  "flag": "growth.integrations.searchconsole",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1626,7 +1626,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.ga4",
+  "flag": "growth.integrations.ga4",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1639,7 +1639,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.playconsole",
+  "flag": "growth.integrations.playconsole",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1652,7 +1652,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.appstoreconnect",
+  "flag": "growth.integrations.appstoreconnect",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1665,7 +1665,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.metaads",
+  "flag": "growth.integrations.metaads",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1678,7 +1678,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.tiktok",
+  "flag": "growth.integrations.tiktok",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1691,7 +1691,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.whatsappcloud",
+  "flag": "growth.integrations.whatsappcloud",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1704,7 +1704,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.fcmapns",
+  "flag": "growth.integrations.fcmapns",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1717,7 +1717,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.integrations.crux",
+  "flag": "growth.integrations.crux",
   "product": "kiorex",
   "class": "INTEGRATION",
   "scopes": [
@@ -1730,7 +1730,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.patient_credit",
+  "flag": "growth.patient_credit",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1745,7 +1745,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.refund_as_credit",
+  "flag": "growth.refund_as_credit",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1760,7 +1760,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.family_credit",
+  "flag": "growth.family_credit",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1775,7 +1775,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.support_goodwill",
+  "flag": "growth.support_goodwill",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1790,7 +1790,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.sponsored_promotions",
+  "flag": "growth.sponsored_promotions",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1805,7 +1805,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.cross_product",
+  "flag": "growth.cross_product",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1820,7 +1820,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.corporate",
+  "flag": "growth.corporate",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1835,7 +1835,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.loyalty",
+  "flag": "growth.loyalty",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1850,7 +1850,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.provider_credit_v2",
+  "flag": "clinic.provider_credit_v2",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1864,7 +1864,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.usage_bundles",
+  "flag": "clinic.usage_bundles",
   "product": "kiorly-clinic",
   "class": "COMMERCIAL",
   "scopes": [
@@ -1878,7 +1878,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.automation_journeys",
+  "flag": "growth.automation_journeys",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1893,7 +1893,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.ai_recommendations",
+  "flag": "growth.ai_recommendations",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -1905,7 +1905,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.attribution_models",
+  "flag": "growth.attribution_models",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1920,7 +1920,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.cohorts_ltv",
+  "flag": "growth.cohorts_ltv",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1935,7 +1935,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.fraud_scoring",
+  "flag": "growth.fraud_scoring",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1948,7 +1948,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.seo_automation",
+  "flag": "growth.seo_automation",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1963,7 +1963,7 @@
   "gateIds": []
  },
  {
-  "key": "growth.market_onboarding",
+  "flag": "growth.market_onboarding",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -1975,7 +1975,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.sponsored_promotions",
+  "flag": "clinic.sponsored_promotions",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -1991,7 +1991,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.pay_collections",
+  "flag": "clinic.pay_collections",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2005,7 +2005,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.edition",
+  "flag": "nurse.edition",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2018,7 +2018,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.individual_tenants",
+  "flag": "nurse.individual_tenants",
   "product": "kiorly-nurse",
   "class": "COMMERCIAL",
   "scopes": [
@@ -2033,7 +2033,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.care_plans",
+  "flag": "nurse.care_plans",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2049,7 +2049,7 @@
   ]
  },
  {
-  "key": "nurse.mar",
+  "flag": "nurse.mar",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2065,7 +2065,7 @@
   ]
  },
  {
-  "key": "nurse.private_duty_shifts",
+  "flag": "nurse.private_duty_shifts",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2081,7 +2081,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.family_updates",
+  "flag": "nurse.family_updates",
   "product": "kiorly-nurse",
   "class": "INTEGRATION",
   "scopes": [
@@ -2097,7 +2097,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.individual_kiorex_listing",
+  "flag": "nurse.individual_kiorex_listing",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2114,7 +2114,7 @@
   ]
  },
  {
-  "key": "account.passkeys",
+  "flag": "account.passkeys",
   "product": "kiorex-account",
   "class": "MODULE",
   "scopes": [
@@ -2127,7 +2127,7 @@
   "gateIds": []
  },
  {
-  "key": "account.provider_sso",
+  "flag": "account.provider_sso",
   "product": "kiorex-account",
   "class": "MODULE",
   "scopes": [
@@ -2141,7 +2141,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.module",
+  "flag": "pharmacy.module",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2155,7 +2155,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.kiorex_orders",
+  "flag": "pharmacy.kiorex_orders",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2171,7 +2171,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.forecasting",
+  "flag": "pharmacy.forecasting",
   "product": "kiorly-pharmacy",
   "class": "AI",
   "scopes": [
@@ -2187,7 +2187,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.insurer_claims",
+  "flag": "pharmacy.insurer_claims",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2203,7 +2203,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.module",
+  "flag": "lab.module",
   "product": "kiorly-lab",
   "class": "MODULE",
   "scopes": [
@@ -2217,7 +2217,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.identity_events",
+  "flag": "lab.identity_events",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2233,7 +2233,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.identity_events",
+  "flag": "pharmacy.identity_events",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2249,7 +2249,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.analyzer_interfaces",
+  "flag": "lab.analyzer_interfaces",
   "product": "kiorly-lab",
   "class": "INTEGRATION",
   "scopes": [
@@ -2265,7 +2265,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.supplier_order_link",
+  "flag": "lab.supplier_order_link",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2281,7 +2281,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.kiorly_pay",
+  "flag": "lab.kiorly_pay",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2297,7 +2297,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.home_collection",
+  "flag": "lab.home_collection",
   "product": "kiorly-lab",
   "class": "MODULE",
   "scopes": [
@@ -2313,7 +2313,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.kiorex_bookings",
+  "flag": "lab.kiorex_bookings",
   "product": "kiorly-lab",
   "class": "MODULE",
   "scopes": [
@@ -2329,7 +2329,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.session_plans",
+  "flag": "clinic.session_plans",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2345,7 +2345,7 @@
   ]
  },
  {
-  "key": "dental.online_booking",
+  "flag": "dental.online_booking",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2359,7 +2359,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.online_booking",
+  "flag": "radiology.online_booking",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2373,7 +2373,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.online_booking",
+  "flag": "nurse.online_booking",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2387,7 +2387,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_online_booking",
+  "flag": "clinic.physio_online_booking",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2401,7 +2401,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.waitlist",
+  "flag": "dental.waitlist",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2415,7 +2415,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.waitlist",
+  "flag": "radiology.waitlist",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2429,7 +2429,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_waitlist",
+  "flag": "clinic.physio_waitlist",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2443,7 +2443,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.digital_forms",
+  "flag": "dental.digital_forms",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2457,7 +2457,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.digital_forms",
+  "flag": "radiology.digital_forms",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2471,7 +2471,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.digital_forms",
+  "flag": "pharmacy.digital_forms",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2485,7 +2485,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.digital_forms",
+  "flag": "nurse.digital_forms",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2499,7 +2499,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_digital_forms",
+  "flag": "clinic.physio_digital_forms",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2513,7 +2513,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.digital_forms",
+  "flag": "clinic.digital_forms",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2527,7 +2527,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.instalments",
+  "flag": "dental.instalments",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2541,7 +2541,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.instalments",
+  "flag": "nurse.instalments",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2555,7 +2555,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_instalments",
+  "flag": "clinic.physio_instalments",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2569,7 +2569,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.insurance_claims",
+  "flag": "dental.insurance_claims",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2583,7 +2583,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.insurance_claims",
+  "flag": "radiology.insurance_claims",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2597,7 +2597,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_insurance",
+  "flag": "clinic.physio_insurance",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2611,7 +2611,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.insurance_claims",
+  "flag": "clinic.insurance_claims",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2625,7 +2625,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.followup_reminders",
+  "flag": "dental.followup_reminders",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2639,7 +2639,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.followup_reminders",
+  "flag": "pharmacy.followup_reminders",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2653,7 +2653,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.followup_reminders",
+  "flag": "radiology.followup_reminders",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2667,7 +2667,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_followup_reminders",
+  "flag": "clinic.physio_followup_reminders",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2681,7 +2681,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.feedback",
+  "flag": "dental.feedback",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2695,7 +2695,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.feedback",
+  "flag": "radiology.feedback",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2709,7 +2709,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.feedback",
+  "flag": "pharmacy.feedback",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2723,7 +2723,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.feedback",
+  "flag": "nurse.feedback",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2737,7 +2737,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_feedback",
+  "flag": "clinic.physio_feedback",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2751,7 +2751,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.feedback",
+  "flag": "clinic.feedback",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2765,7 +2765,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.analytics",
+  "flag": "dental.analytics",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2779,7 +2779,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.analytics",
+  "flag": "radiology.analytics",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2793,7 +2793,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.analytics",
+  "flag": "pharmacy.analytics",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2807,7 +2807,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.analytics",
+  "flag": "nurse.analytics",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2821,7 +2821,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_analytics",
+  "flag": "clinic.physio_analytics",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2835,7 +2835,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.inventory",
+  "flag": "dental.inventory",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2849,7 +2849,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.inventory",
+  "flag": "radiology.inventory",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2863,7 +2863,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.inventory",
+  "flag": "nurse.inventory",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2877,7 +2877,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_inventory",
+  "flag": "clinic.physio_inventory",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2891,7 +2891,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.equipment",
+  "flag": "dental.equipment",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2905,7 +2905,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.equipment",
+  "flag": "radiology.equipment",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2919,7 +2919,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_equipment",
+  "flag": "clinic.physio_equipment",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -2933,7 +2933,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.credential_alerts",
+  "flag": "dental.credential_alerts",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -2947,7 +2947,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.credential_alerts",
+  "flag": "radiology.credential_alerts",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -2961,7 +2961,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.credential_alerts",
+  "flag": "pharmacy.credential_alerts",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2975,7 +2975,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.credential_alerts",
+  "flag": "nurse.credential_alerts",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -2989,7 +2989,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_credential_alerts",
+  "flag": "clinic.physio_credential_alerts",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3003,7 +3003,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.credential_alerts",
+  "flag": "clinic.credential_alerts",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3017,7 +3017,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.field_offline",
+  "flag": "clinic.field_offline",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3031,7 +3031,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.telehealth",
+  "flag": "dental.telehealth",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -3045,7 +3045,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.telehealth",
+  "flag": "nurse.telehealth",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -3059,7 +3059,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_telehealth",
+  "flag": "clinic.physio_telehealth",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3073,7 +3073,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_plan_acceptance",
+  "flag": "kiorex.patient_plan_acceptance",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3087,7 +3087,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.vertical_grant_verify",
+  "flag": "kiorex.vertical_grant_verify",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3100,7 +3100,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.vertical_events",
+  "flag": "kiorex.vertical_events",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3113,7 +3113,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.survey_page",
+  "flag": "kiorex.survey_page",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3126,7 +3126,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.onboarding_kpis",
+  "flag": "kiorex.onboarding_kpis",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3139,7 +3139,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.provider_success",
+  "flag": "kiorex.provider_success",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3152,7 +3152,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.provider_success_nudges",
+  "flag": "kiorex.provider_success_nudges",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3170,7 +3170,7 @@
   ]
  },
  {
-  "key": "dental.vertical_events",
+  "flag": "dental.vertical_events",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3186,7 +3186,7 @@
   ]
  },
  {
-  "key": "radiology.vertical_events",
+  "flag": "radiology.vertical_events",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3202,7 +3202,7 @@
   ]
  },
  {
-  "key": "pharmacy.vertical_events",
+  "flag": "pharmacy.vertical_events",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3218,7 +3218,7 @@
   ]
  },
  {
-  "key": "clinic.vertical_events",
+  "flag": "clinic.vertical_events",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3234,7 +3234,7 @@
   ]
  },
  {
-  "key": "clinic.branch_hours_v2",
+  "flag": "clinic.branch_hours_v2",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3248,7 +3248,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.patient_profile_v2",
+  "flag": "clinic.patient_profile_v2",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3262,7 +3262,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.insurance_v2",
+  "flag": "clinic.insurance_v2",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3276,7 +3276,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.invoice_lifecycle",
+  "flag": "clinic.invoice_lifecycle",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3290,7 +3290,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.accountant_export",
+  "flag": "clinic.accountant_export",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3304,7 +3304,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.credential_expiry_v2",
+  "flag": "clinic.credential_expiry_v2",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3318,7 +3318,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.data_retention_v2",
+  "flag": "clinic.data_retention_v2",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3332,7 +3332,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.onboarding_provider_policy",
+  "flag": "clinic.onboarding_provider_policy",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3346,7 +3346,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.onboarding_engine",
+  "flag": "clinic.onboarding_engine",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3360,7 +3360,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.credential_events",
+  "flag": "clinic.credential_events",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3374,7 +3374,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.org_import_receiver",
+  "flag": "clinic.org_import_receiver",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3388,7 +3388,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.credential_register",
+  "flag": "lab.credential_register",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3404,7 +3404,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.credential_events",
+  "flag": "lab.credential_events",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3420,7 +3420,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.credential_events",
+  "flag": "pharmacy.credential_events",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3434,7 +3434,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.provider_applicant_portal",
+  "flag": "kiorex.provider_applicant_portal",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3447,7 +3447,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.onboarding_ai_consultant",
+  "flag": "kiorex.onboarding_ai_consultant",
   "product": "kiorex",
   "class": "AI",
   "scopes": [
@@ -3462,7 +3462,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.onboarding_document_intelligence",
+  "flag": "kiorex.onboarding_document_intelligence",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3475,7 +3475,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.onboarding_whatsapp",
+  "flag": "kiorex.onboarding_whatsapp",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3488,7 +3488,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.provider_ops_center",
+  "flag": "kiorex.provider_ops_center",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3500,7 +3500,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.provider_provisioning",
+  "flag": "kiorex.provider_provisioning",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3512,7 +3512,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.enterprise_onboarding",
+  "flag": "kiorex.enterprise_onboarding",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3526,7 +3526,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_feedback",
+  "flag": "kiorex.patient_feedback",
   "product": "kiorex",
   "class": "MODULE",
   "scopes": [
@@ -3539,7 +3539,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.review_ai_moderation",
+  "flag": "kiorex.review_ai_moderation",
   "product": "kiorex",
   "class": "AI",
   "scopes": [
@@ -3554,7 +3554,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_reliability",
+  "flag": "kiorex.patient_reliability",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3571,7 +3571,7 @@
   ]
  },
  {
-  "key": "kiorex.valued_patient_badge",
+  "flag": "kiorex.valued_patient_badge",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3588,7 +3588,7 @@
   ]
  },
  {
-  "key": "kiorex.reliability_deposit_rule",
+  "flag": "kiorex.reliability_deposit_rule",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3607,7 +3607,7 @@
   ]
  },
  {
-  "key": "patients.marketplace_acquisition",
+  "flag": "patients.marketplace_acquisition",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3621,7 +3621,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_acquisition_activation",
+  "flag": "kiorex.patient_acquisition_activation",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3636,7 +3636,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.resolution_center",
+  "flag": "kiorex.resolution_center",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3649,7 +3649,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_care_hub",
+  "flag": "kiorex.patient_care_hub",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3662,7 +3662,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.continuity",
+  "flag": "kiorex.continuity",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3675,7 +3675,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.surgical_care",
+  "flag": "kiorex.surgical_care",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3690,7 +3690,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.identity_relationships",
+  "flag": "kiorex.identity_relationships",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3703,7 +3703,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.surgical_travel",
+  "flag": "kiorex.surgical_travel",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3718,7 +3718,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.revenue_assurance",
+  "flag": "kiorex.revenue_assurance",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3733,7 +3733,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.revenue_advisor_ai",
+  "flag": "kiorex.revenue_advisor_ai",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3748,7 +3748,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.patient_insurance",
+  "flag": "kiorex.patient_insurance",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3761,7 +3761,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.insurance_control_center",
+  "flag": "kiorex.insurance_control_center",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3773,7 +3773,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.professional_workspace",
+  "flag": "kiorex.professional_workspace",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3786,22 +3786,7 @@
   "gateIds": []
  },
  {
-  "key": "kiorex.professional_profiles",
-  "product": "kiorex",
-  "class": "LAUNCH_LOCKED",
-  "scopes": [
-   "GLOBAL",
-   "MARKET"
-  ],
-  "dependsOn": [
-   "kiorex.professional_workspace"
-  ],
-  "launchLocked": true,
-  "moneyPath": false,
-  "gateIds": []
- },
- {
-  "key": "kiorex.professional_calendar",
+  "flag": "kiorex.professional_profiles",
   "product": "kiorex",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3816,7 +3801,22 @@
   "gateIds": []
  },
  {
-  "key": "dental.data_requests",
+  "flag": "kiorex.professional_calendar",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "kiorex.professional_workspace"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "dental.data_requests",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -3830,7 +3830,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.data_requests",
+  "flag": "radiology.data_requests",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -3844,7 +3844,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.data_requests",
+  "flag": "pharmacy.data_requests",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -3858,7 +3858,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.data_requests",
+  "flag": "nurse.data_requests",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -3872,7 +3872,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_data_requests",
+  "flag": "clinic.physio_data_requests",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3886,7 +3886,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.data_requests",
+  "flag": "clinic.data_requests",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3900,7 +3900,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.referrer_portal",
+  "flag": "dental.referrer_portal",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -3914,7 +3914,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.referrer_portal",
+  "flag": "radiology.referrer_portal",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -3928,7 +3928,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_referrer_portal",
+  "flag": "clinic.physio_referrer_portal",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -3942,7 +3942,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.dictation",
+  "flag": "dental.dictation",
   "product": "kiorly-dental",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3958,7 +3958,7 @@
   ]
  },
  {
-  "key": "radiology.dictation",
+  "flag": "radiology.dictation",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3974,7 +3974,7 @@
   ]
  },
  {
-  "key": "nurse.dictation",
+  "flag": "nurse.dictation",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -3990,7 +3990,7 @@
   ]
  },
  {
-  "key": "clinic.physio_dictation",
+  "flag": "clinic.physio_dictation",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4006,7 +4006,7 @@
   ]
  },
  {
-  "key": "dental.self_checkin",
+  "flag": "dental.self_checkin",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -4020,7 +4020,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.self_checkin",
+  "flag": "radiology.self_checkin",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4034,7 +4034,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_self_checkin",
+  "flag": "clinic.physio_self_checkin",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -4048,7 +4048,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.route_planning",
+  "flag": "nurse.route_planning",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4062,7 +4062,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.route_planning",
+  "flag": "pharmacy.route_planning",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4076,7 +4076,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.provider_splits",
+  "flag": "dental.provider_splits",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -4090,7 +4090,7 @@
   "gateIds": []
  },
  {
-  "key": "dental.rx_templates",
+  "flag": "dental.rx_templates",
   "product": "kiorly-dental",
   "class": "MODULE",
   "scopes": [
@@ -4104,7 +4104,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.structured_reporting",
+  "flag": "radiology.structured_reporting",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4118,7 +4118,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.dose_tracking",
+  "flag": "radiology.dose_tracking",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4132,7 +4132,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.protocolling",
+  "flag": "radiology.protocolling",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4146,7 +4146,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.outside_import",
+  "flag": "radiology.outside_import",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4160,7 +4160,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.prep_instructions",
+  "flag": "radiology.prep_instructions",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4174,7 +4174,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.screening_programme",
+  "flag": "radiology.screening_programme",
   "product": "kiorly-radiology",
   "class": "MODULE",
   "scopes": [
@@ -4188,7 +4188,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.serial_scan",
+  "flag": "pharmacy.serial_scan",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4202,7 +4202,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.delivery",
+  "flag": "pharmacy.delivery",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4216,7 +4216,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.med_sync",
+  "flag": "pharmacy.med_sync",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4230,7 +4230,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.refill_requests",
+  "flag": "pharmacy.refill_requests",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4244,7 +4244,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.clinical_services",
+  "flag": "pharmacy.clinical_services",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -4258,7 +4258,7 @@
   "gateIds": []
  },
  {
-  "key": "radiology.edge_gateway",
+  "flag": "radiology.edge_gateway",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4274,7 +4274,7 @@
   ]
  },
  {
-  "key": "radiology.teleradiology",
+  "flag": "radiology.teleradiology",
   "product": "kiorly-radiology",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4290,7 +4290,7 @@
   ]
  },
  {
-  "key": "pharmacy.storefront",
+  "flag": "pharmacy.storefront",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4306,7 +4306,7 @@
   ]
  },
  {
-  "key": "nurse.assessments",
+  "flag": "nurse.assessments",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4320,7 +4320,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.wound_care",
+  "flag": "nurse.wound_care",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4334,7 +4334,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.visit_verification",
+  "flag": "nurse.visit_verification",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4348,7 +4348,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.family_portal",
+  "flag": "nurse.family_portal",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4362,7 +4362,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.shift_offers",
+  "flag": "nurse.shift_offers",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4376,7 +4376,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.procedure_checklists",
+  "flag": "nurse.procedure_checklists",
   "product": "kiorly-nurse",
   "class": "MODULE",
   "scopes": [
@@ -4390,7 +4390,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_outcomes",
+  "flag": "clinic.physio_outcomes",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -4404,7 +4404,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.physio_hep_app",
+  "flag": "clinic.physio_hep_app",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -4418,7 +4418,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.group_sessions",
+  "flag": "clinic.group_sessions",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -4432,7 +4432,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.replacement_suggestions",
+  "flag": "nurse.replacement_suggestions",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4447,7 +4447,7 @@
   "gateIds": []
  },
  {
-  "key": "nurse.payroll_draft",
+  "flag": "nurse.payroll_draft",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4462,7 +4462,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.continuity_events",
+  "flag": "clinic.continuity_events",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4475,7 +4475,7 @@
   "gateIds": []
  },
  {
-  "key": "lab.continuity_events",
+  "flag": "lab.continuity_events",
   "product": "kiorly-lab",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4488,7 +4488,7 @@
   "gateIds": []
  },
  {
-  "key": "pharmacy.rx_clarification",
+  "flag": "pharmacy.rx_clarification",
   "product": "kiorly-pharmacy",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4501,7 +4501,7 @@
   "gateIds": []
  },
  {
-  "key": "clinic.rx_clarification",
+  "flag": "clinic.rx_clarification",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -4514,7 +4514,7 @@
   "gateIds": []
  },
  {
-  "key": "market.eg.live",
+  "flag": "market.eg.live",
   "product": "all",
   "class": "LAUNCH_LOCKED",
   "scopes": [

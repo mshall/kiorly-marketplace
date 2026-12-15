@@ -141,12 +141,12 @@ describe('Kiorly flag-key rename (kiorex.* -> kiorly.*, additive alias)', () => 
   });
 
   it('no flag changed class, scope, lock, money-path, gate ids, product or dependencies in the rename (baseline taken from the catalogue before it)', () => {
-    const baseline = JSON.parse(readFileSync(join(__dirname, 'flag-rename.baseline.json'), 'utf8')) as Array<{ key: string; product: string; class: string; scopes: string[]; dependsOn: string[]; launchLocked: boolean; moneyPath: boolean; gateIds: string[] }>;
+    const baseline = JSON.parse(readFileSync(join(__dirname, 'flag-rename.baseline.json'), 'utf8')) as Array<{ flag: string; product: string; class: string; scopes: string[]; dependsOn: string[]; launchLocked: boolean; moneyPath: boolean; gateIds: string[] }>;
     expect(FLAG_CATALOGUE).toHaveLength(baseline.length);
     const now = new Map(FLAG_CATALOGUE.map((f) => [f.key, f]));
     let locked = 0;
     for (const b of baseline) {
-      const f = now.get(canonicalFlagKey(b.key))!;
+      const f = now.get(canonicalFlagKey(b.flag))!;
       expect(f).toBeDefined();
       expect({ product: f.product, class: f.class, scopes: f.scopes, dependsOn: f.dependsOn, launchLocked: !!f.launchLocked, moneyPath: !!f.moneyPath, gateIds: f.gateIds ?? [] })
         .toEqual({ product: b.product, class: b.class, scopes: b.scopes, dependsOn: b.dependsOn.map(canonicalFlagKey), launchLocked: b.launchLocked, moneyPath: b.moneyPath, gateIds: b.gateIds });
