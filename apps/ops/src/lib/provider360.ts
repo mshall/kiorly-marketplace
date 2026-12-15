@@ -22,7 +22,10 @@ export type ProvCapabilities = {
 export type ProvStatuses = {
   acquisition: ProvDimStatus;
   onboarding: ProvDimStatus;
-  commercial: ProvDimStatus;
+  commercialReadiness: ProvDimStatus;
+  subscription: ProvDimStatus;
+  /** @deprecated Alias of commercialReadiness */
+  commercial?: ProvDimStatus;
   activity: ProvDimStatus;
   marketplace: ProvDimStatus;
   compliance: ProvDimStatus;
@@ -36,6 +39,7 @@ export type ProvRegistryRow = {
   market: string;
   ownerSub: string | null;
   statuses: ProvStatuses;
+  subscriptionStatus: string;
   healthScore: number | null;
   health: ProvHealth;
   lastLoginAt: string | null;
@@ -52,6 +56,8 @@ export type ProvListResponse = {
   capabilities: ProvCapabilities;
   tabs: string[];
   statusDimensions: string[];
+  subscriptionStatuses?: string[];
+  queryPath?: string;
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
   organisations: ProvRegistryRow[];
   portfolioScope?: { matchedOrgs: number; capped: boolean; cap: number };

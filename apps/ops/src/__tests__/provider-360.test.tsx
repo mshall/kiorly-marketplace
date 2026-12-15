@@ -16,6 +16,15 @@ describe("PROV Provider 360 ops surface", () => {
     expect(listQueryPath({ activity: "ACTIVITY_UNKNOWN", page: 2, pageSize: 25 })).toBe(
       "/admin/internal/control-center/providers?activity=ACTIVITY_UNKNOWN&page=2&pageSize=25",
     );
+    expect(
+      listQueryPath({
+        commercialReadiness: "READY",
+        subscription: "UNKNOWN",
+        page: 1,
+      }),
+    ).toBe(
+      "/admin/internal/control-center/providers?commercialReadiness=READY&subscription=UNKNOWN&page=1",
+    );
     expect(healthTone("RED")).toContain("rose");
   });
 });

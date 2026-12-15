@@ -101,12 +101,38 @@ export function provCapabilities(roles: readonly string[]): ProvCapabilities {
 export const PROV_STATUS_DIMENSIONS = [
   'acquisition',
   'onboarding',
-  'commercial',
+  'commercialReadiness',
+  'subscription',
   'activity',
   'marketplace',
   'compliance',
 ] as const;
 export type ProvStatusDimension = (typeof PROV_STATUS_DIMENSIONS)[number];
+
+/**
+ * Authoritative Business SaaS subscription lifecycle (R10-01).
+ * Never derived from onboarding facts (subscriptionReady / payReady).
+ * Missing / failed billing partner response ⇒ UNKNOWN (not FREE / NEVER_SUBSCRIBED).
+ */
+export const PROV_SUBSCRIPTION_STATUSES = [
+  'NEVER_SUBSCRIBED',
+  'FREE',
+  'ACTIVE_TRIAL',
+  'EXPIRED_TRIAL',
+  'ACTIVE_PAID',
+  'PENDING_ACTIVATION',
+  'PENDING_PAYMENT',
+  'PAST_DUE',
+  'GRACE',
+  'SUSPENDED',
+  'CANCEL_SCHEDULED',
+  'CANCELLED',
+  'EXPIRED',
+  'CHURNED',
+  'REACTIVATED',
+  'UNKNOWN',
+] as const;
+export type ProvSubscriptionStatus = (typeof PROV_SUBSCRIPTION_STATUSES)[number];
 
 export type ProvDimStatus =
   | 'LEAD'
@@ -129,7 +155,8 @@ export type ProvDimStatus =
   | 'OFF_MARKET'
   | 'CLEAR'
   | 'WATCH'
-  | 'AT_RISK';
+  | 'AT_RISK'
+  | ProvSubscriptionStatus;
 
 export const PROV_TABS = [
   'overview',
@@ -338,9 +365,84 @@ export function onboardingStatusOf(f: CsOrgFacts, now: Date = new Date()): ProvD
   return 'NOT_STARTED';
 }
 
-export function commercialStatusOf(f: CsOrgFacts): ProvDimStatus {
+/**
+ * Onboarding commercial readiness only (subscriptionReady / payReady facts).
+ * Independent of billing SoR — READY never implies ACTIVE_PAID.
+ */
+export function commercialReadinessOf(f: CsOrgFacts): Extract<ProvDimStatus, 'READY' | 'NOT_READY' | 'UNKNOWN'> {
   if (f.application?.facts.subscriptionReady || f.application?.facts.payReady) return 'READY';
   if (f.application || f.connection) return 'NOT_READY';
+  return 'UNKNOWN';
+}
+
+/** @deprecated Use commercialReadinessOf — kept for call-site migration clarity. */
+export const commercialStatusOf = commercialReadinessOf;
+
+/** Input for mapping FIN-01 / product billing projection → Provider 360 subscription status. */
+export type ProvBillingInput = {
+  /**
+   * false when the partner billing door is missing, failed, or not attempted for this org's vertical.
+   * Must yield UNKNOWN (never FREE / NEVER_SUBSCRIBED).
+   */
+  available: boolean;
+  /** Validated projection row when the door answered and an org match exists. */
+  projection?: {
+    subscriptionStatus: string;
+    contractedRecurringMinor?: number | null;
+    trialEndsAt?: string | null;
+    cancelExpandContract?: { cancelAtPeriodEnd?: boolean | null } | null;
+    reasonCode?: string | null;
+  } | null;
+  /** Door answered with a validated snapshot but no row for this org. */
+  orgAbsentFromSnapshot?: boolean;
+  now?: Date;
+};
+
+/**
+ * Map authoritative billing projection → ProvSubscriptionStatus.
+ * Does not invent paid from registration, listing, or onboarding readiness.
+ */
+export function subscriptionStatusOf(input: ProvBillingInput): ProvSubscriptionStatus {
+  if (!input.available) return 'UNKNOWN';
+  const p = input.projection;
+  if (!p) {
+    // Configured door returned a snapshot with no matching org row.
+    return input.orgAbsentFromSnapshot ? 'NEVER_SUBSCRIBED' : 'UNKNOWN';
+  }
+  const raw = (p.subscriptionStatus ?? '').toUpperCase();
+  if (raw === 'UNAVAILABLE' || raw === 'UNKNOWN' || raw === '') return 'UNKNOWN';
+
+  const now = input.now ?? new Date();
+  const trialEnded =
+    typeof p.trialEndsAt === 'string' && Number.isFinite(Date.parse(p.trialEndsAt))
+      ? Date.parse(p.trialEndsAt) < now.getTime()
+      : false;
+  const cancelScheduled = p.cancelExpandContract?.cancelAtPeriodEnd === true;
+  const reason = (p.reasonCode ?? '').toUpperCase();
+
+  if (reason.includes('PENDING_PAYMENT') || reason.includes('AWAITING_PAYMENT')) return 'PENDING_PAYMENT';
+  if (reason.includes('PENDING_ACTIVATION') || reason.includes('AWAITING_ACTIVATION')) return 'PENDING_ACTIVATION';
+  if (reason.includes('REACTIVATED') || reason.includes('REACTIVATION')) return 'REACTIVATED';
+  if (reason.includes('CHURN')) return 'CHURNED';
+
+  if (raw === 'TRIALING') return trialEnded ? 'EXPIRED_TRIAL' : 'ACTIVE_TRIAL';
+  if (raw === 'PAST_DUE') return 'PAST_DUE';
+  if (raw === 'GRACE') return 'GRACE';
+  if (raw === 'SUSPENDED' || raw === 'READ_ONLY') return 'SUSPENDED';
+  if (raw === 'CANCELLED') {
+    if (cancelScheduled) return 'CANCEL_SCHEDULED';
+    if (trialEnded) return 'EXPIRED_TRIAL';
+    return 'CANCELLED';
+  }
+  if (raw === 'EXPIRED') return 'EXPIRED';
+  if (raw === 'ACTIVE') {
+    if (cancelScheduled) return 'CANCEL_SCHEDULED';
+    // Authoritative free plan: contracted amount explicitly 0 (never invent zeros when amount is null).
+    if (p.contractedRecurringMinor === 0) return 'FREE';
+    if (typeof p.contractedRecurringMinor === 'number' && p.contractedRecurringMinor > 0) return 'ACTIVE_PAID';
+    // ACTIVE without a bound amount — paid/free unknown; do not invent ACTIVE_PAID.
+    return 'UNKNOWN';
+  }
   return 'UNKNOWN';
 }
 
@@ -360,21 +462,33 @@ export function complianceStatusOf(f: CsOrgFacts): ProvDimStatus {
 export interface ProvStatusDims {
   acquisition: ProvDimStatus;
   onboarding: ProvDimStatus;
-  commercial: ProvDimStatus;
+  /** Onboarding readiness (subscriptionReady / payReady) — not billing SoR. */
+  commercialReadiness: Extract<ProvDimStatus, 'READY' | 'NOT_READY' | 'UNKNOWN'>;
+  /** Authoritative billing lifecycle — UNKNOWN when billing unavailable. */
+  subscription: ProvSubscriptionStatus;
   activity: ProvDimStatus;
   marketplace: ProvDimStatus;
   compliance: ProvDimStatus;
+  /**
+   * @deprecated Alias of commercialReadiness for older clients.
+   * READY never means ACTIVE_PAID.
+   */
+  commercial: Extract<ProvDimStatus, 'READY' | 'NOT_READY' | 'UNKNOWN'>;
 }
 
 export function statusDimensionsOf(
   f: CsOrgFacts,
   activity: ProvActivity,
   now: Date = new Date(),
+  billing: ProvBillingInput = { available: false },
 ): ProvStatusDims {
+  const commercialReadiness = commercialReadinessOf(f);
   return {
     acquisition: acquisitionStatusOf(f),
     onboarding: onboardingStatusOf(f, now),
-    commercial: commercialStatusOf(f),
+    commercialReadiness,
+    commercial: commercialReadiness,
+    subscription: subscriptionStatusOf({ ...billing, now: billing.now ?? now }),
     activity: activity.activityStatus,
     marketplace: marketplaceStatusOf(f),
     compliance: complianceStatusOf(f),
@@ -405,6 +519,8 @@ export interface ProvRegistryRow {
   canonicalOrgId: string | null;
   ownerSub: string | null;
   statuses: ProvStatusDims;
+  /** Convenience mirror of statuses.subscription for filters / CSV. */
+  subscriptionStatus: ProvSubscriptionStatus;
   healthScore: number | null;
   health: OverallHealth;
   lastLoginAt: string | null;
@@ -417,12 +533,13 @@ export interface ProvRegistryRow {
 
 export function registryRowOf(
   f: CsOrgFacts,
-  opts: ProvActivityOpts = {},
+  opts: ProvActivityOpts & { billing?: ProvBillingInput } = {},
   now: Date = new Date(),
 ): ProvRegistryRow {
   const activity = activityOf(f, opts, now);
   const health = provHealthScore(f);
-  const statuses = statusDimensionsOf(f, activity, now);
+  const billing = opts.billing ?? { available: false };
+  const statuses = statusDimensionsOf(f, activity, now, billing);
   return {
     orgRef: f.orgRef,
     name: f.name,
@@ -432,6 +549,7 @@ export function registryRowOf(
     canonicalOrgId: f.canonicalOrgId,
     ownerSub: f.account?.ownerSub ?? null,
     statuses,
+    subscriptionStatus: statuses.subscription,
     healthScore: health.score,
     health: health.overall,
     lastLoginAt: activity.lastLogin.at,
@@ -451,7 +569,12 @@ export interface ProvListFilter {
   health?: string;
   acquisition?: string;
   onboarding?: string;
+  /** Onboarding readiness filter (READY / NOT_READY / UNKNOWN). */
+  commercialReadiness?: string;
+  /** @deprecated Alias of commercialReadiness. */
   commercial?: string;
+  /** Authoritative subscription lifecycle filter. */
+  subscription?: string;
   activity?: string;
   marketplace?: string;
   compliance?: string;
@@ -459,9 +582,26 @@ export interface ProvListFilter {
   pageSize?: number;
 }
 
+/** Filters that require enriched CS facts / billing (cannot be applied on the cheap org index alone). */
+export function provFilterNeedsEnrichedFacts(f: ProvListFilter): boolean {
+  return !!(
+    f.health
+    || f.acquisition
+    || f.onboarding
+    || f.commercial
+    || f.commercialReadiness
+    || f.subscription
+    || f.activity
+    || f.marketplace
+    || f.compliance
+  );
+}
+
 /** Server-side filter — never browser-only. Operates on already ABAC-scoped rows. */
 export function filterProvRows(rows: readonly ProvRegistryRow[], f: ProvListFilter, callerSub: string): ProvRegistryRow[] {
   const q = f.q?.trim().toLowerCase();
+  const readiness = (f.commercialReadiness ?? f.commercial)?.toUpperCase();
+  const subscription = f.subscription?.toUpperCase();
   return rows.filter((r) => {
     if (f.market && r.market.toUpperCase() !== f.market.toUpperCase()) return false;
     if (f.product && (r.product ?? '').toUpperCase() !== f.product.toUpperCase()) return false;
@@ -471,10 +611,36 @@ export function filterProvRows(rows: readonly ProvRegistryRow[], f: ProvListFilt
     if (f.owner && f.owner !== 'me' && f.owner !== 'unassigned' && r.ownerSub !== f.owner) return false;
     if (f.acquisition && r.statuses.acquisition !== f.acquisition.toUpperCase()) return false;
     if (f.onboarding && r.statuses.onboarding !== f.onboarding.toUpperCase()) return false;
-    if (f.commercial && r.statuses.commercial !== f.commercial.toUpperCase()) return false;
+    if (readiness && r.statuses.commercialReadiness !== readiness) return false;
+    if (subscription && r.subscriptionStatus !== subscription) return false;
     if (f.activity && r.statuses.activity !== f.activity.toUpperCase()) return false;
     if (f.marketplace && r.statuses.marketplace !== f.marketplace.toUpperCase()) return false;
     if (f.compliance && r.statuses.compliance !== f.compliance.toUpperCase()) return false;
+    if (q && !(
+      r.orgRef.toLowerCase().includes(q)
+      || (r.name ?? '').toLowerCase().includes(q)
+      || (r.nameAr ?? '').includes(f.q!.trim())
+    )) return false;
+    return true;
+  });
+}
+
+/** Cheap index-level filter (market / product / owner / q) — assignment scope already applied. */
+export function filterProvIndexRows<T extends {
+  orgRef: string;
+  market: string;
+  product: string | null;
+  name: string | null;
+  nameAr: string | null;
+  ownerSub: string | null;
+}>(rows: readonly T[], f: ProvListFilter, callerSub: string): T[] {
+  const q = f.q?.trim().toLowerCase();
+  return rows.filter((r) => {
+    if (f.market && r.market.toUpperCase() !== f.market.toUpperCase()) return false;
+    if (f.product && (r.product ?? '').toUpperCase() !== f.product.toUpperCase()) return false;
+    if (f.owner === 'me' && r.ownerSub !== callerSub) return false;
+    if (f.owner === 'unassigned' && r.ownerSub) return false;
+    if (f.owner && f.owner !== 'me' && f.owner !== 'unassigned' && r.ownerSub !== f.owner) return false;
     if (q && !(
       r.orgRef.toLowerCase().includes(q)
       || (r.name ?? '').toLowerCase().includes(q)
@@ -516,6 +682,7 @@ export function parseProvListQuery(q: Record<string, string | undefined>): ProvL
     const n = Number(v);
     return Number.isFinite(n) ? n : fallback;
   };
+  const readiness = (q.commercialReadiness ?? q.commercial)?.trim().toUpperCase() || undefined;
   return {
     q: q.q?.trim() || undefined,
     market: q.market?.trim().toUpperCase() || undefined,
@@ -524,7 +691,9 @@ export function parseProvListQuery(q: Record<string, string | undefined>): ProvL
     health: q.health?.trim().toUpperCase() || undefined,
     acquisition: q.acquisition?.trim().toUpperCase() || undefined,
     onboarding: q.onboarding?.trim().toUpperCase() || undefined,
-    commercial: q.commercial?.trim().toUpperCase() || undefined,
+    commercialReadiness: readiness,
+    commercial: readiness,
+    subscription: q.subscription?.trim().toUpperCase() || undefined,
     activity: q.activity?.trim().toUpperCase() || undefined,
     marketplace: q.marketplace?.trim().toUpperCase() || undefined,
     compliance: q.compliance?.trim().toUpperCase() || undefined,

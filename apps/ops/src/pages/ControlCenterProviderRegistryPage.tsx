@@ -27,6 +27,8 @@ export default function ControlCenterProviderRegistryPage() {
   const [activity, setActivity] = useState("");
   const [acquisition, setAcquisition] = useState("");
   const [marketplace, setMarketplace] = useState("");
+  const [commercialReadiness, setCommercialReadiness] = useState("");
+  const [subscription, setSubscription] = useState("");
   const [page, setPage] = useState(1);
 
   const path = useMemo(
@@ -37,10 +39,12 @@ export default function ControlCenterProviderRegistryPage() {
         activity: activity || undefined,
         acquisition: acquisition || undefined,
         marketplace: marketplace || undefined,
+        commercialReadiness: commercialReadiness || undefined,
+        subscription: subscription || undefined,
         page,
         pageSize: 25,
       }),
-    [q, market, activity, acquisition, marketplace, page],
+    [q, market, activity, acquisition, marketplace, commercialReadiness, subscription, page],
   );
 
   const list = useQuery({
@@ -124,6 +128,28 @@ export default function ControlCenterProviderRegistryPage() {
             <option value="OFF_MARKET">OFF_MARKET</option>
           </select>
         </label>
+        <label className="text-sm space-y-1">
+          <span className="text-muted-foreground">{t("controlCenter.prov.dim.commercialReadiness")}</span>
+          <select className="block border rounded px-2 py-1 text-sm" value={commercialReadiness} onChange={(e) => { setPage(1); setCommercialReadiness(e.target.value); }}>
+            <option value="">{t("controlCenter.prov.any")}</option>
+            <option value="READY">READY</option>
+            <option value="NOT_READY">NOT_READY</option>
+            <option value="UNKNOWN">UNKNOWN</option>
+          </select>
+        </label>
+        <label className="text-sm space-y-1">
+          <span className="text-muted-foreground">{t("controlCenter.prov.dim.subscription")}</span>
+          <select className="block border rounded px-2 py-1 text-sm" value={subscription} onChange={(e) => { setPage(1); setSubscription(e.target.value); }}>
+            <option value="">{t("controlCenter.prov.any")}</option>
+            <option value="UNKNOWN">UNKNOWN</option>
+            <option value="NEVER_SUBSCRIBED">NEVER_SUBSCRIBED</option>
+            <option value="ACTIVE_TRIAL">ACTIVE_TRIAL</option>
+            <option value="ACTIVE_PAID">ACTIVE_PAID</option>
+            <option value="FREE">FREE</option>
+            <option value="PAST_DUE">PAST_DUE</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </label>
       </div>
 
       <p className="text-xs text-muted-foreground">
@@ -141,7 +167,8 @@ export default function ControlCenterProviderRegistryPage() {
                 <th className="p-2">{t("controlCenter.prov.col.health")}</th>
                 <th className="p-2">{t("controlCenter.prov.dim.acquisition")}</th>
                 <th className="p-2">{t("controlCenter.prov.dim.onboarding")}</th>
-                <th className="p-2">{t("controlCenter.prov.dim.commercial")}</th>
+                <th className="p-2">{t("controlCenter.prov.dim.commercialReadiness")}</th>
+                <th className="p-2">{t("controlCenter.prov.dim.subscription")}</th>
                 <th className="p-2">{t("controlCenter.prov.dim.activity")}</th>
                 <th className="p-2">{t("controlCenter.prov.dim.marketplace")}</th>
                 <th className="p-2">{t("controlCenter.prov.dim.compliance")}</th>
@@ -164,7 +191,8 @@ export default function ControlCenterProviderRegistryPage() {
                   </td>
                   <td className="p-2">{r.statuses.acquisition}</td>
                   <td className="p-2">{r.statuses.onboarding}</td>
-                  <td className="p-2">{r.statuses.commercial}</td>
+                  <td className="p-2">{r.statuses.commercialReadiness ?? r.statuses.commercial}</td>
+                  <td className="p-2">{r.subscriptionStatus ?? r.statuses.subscription}</td>
                   <td className="p-2">{r.statuses.activity}</td>
                   <td className="p-2">{r.statuses.marketplace}</td>
                   <td className="p-2">{r.statuses.compliance}</td>
