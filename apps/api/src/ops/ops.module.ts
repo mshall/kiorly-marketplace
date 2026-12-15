@@ -48,6 +48,10 @@ import { ControlCenterReportingJob } from './control-center-reporting.job';
 import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
 import { ControlCenterCommercialManagementController } from './control-center-commercial-management.controller';
 import { ControlCenterCommercialManagementService } from './control-center-commercial-management.service';
+import { ActivityPolicyController } from './activity-policy.controller';
+import { ActivityPolicyService } from './activity-policy.service';
+import { ProviderFollowupController } from './provider-followup.controller';
+import { ProviderFollowupService } from './provider-followup.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
@@ -67,6 +71,8 @@ import { ControlCenterCommercialManagementService } from './control-center-comme
     BillingReadController,
     ControlCenterReportingController,
     ControlCenterCommercialManagementController,
+    ActivityPolicyController,
+    ProviderFollowupController,
   ],
   providers: [
     AuditIntegrityService,
@@ -105,6 +111,8 @@ import { ControlCenterCommercialManagementService } from './control-center-comme
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
     ControlCenterCommercialManagementService,
+    ActivityPolicyService,
+    ProviderFollowupService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
   exports: [

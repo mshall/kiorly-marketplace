@@ -8701,6 +8701,163 @@ model SupportPolicy {
   updatedAt          DateTime  @updatedAt
 }
 
+
+/// R10-17 — Provider acquisition CRM prospect (Growth SoR). Unregistered ≠ authenticated/verified provider.
+/// Commercial org metadata only — never patient PHI. Opaque contactRef only (no phone/email/name of a person).
+model GrowthProviderProspect {
+  id                          String    @id // kx_gpp_<id>
+  market                      String    @default("EG")
+  /// CLINIC | PHARMACY | LAB | RADIOLOGY | DENTAL | NURSING | OTHER
+  vertical                    String    @default("CLINIC")
+  /// Trade / organisation display name (not a person's name).
+  displayName                 String
+  /// PROSPECT | LEAD_IMPORTED | SOURCE_SET | DUPLICATE_INVESTIGATION | QUALIFYING | QUALIFIED | OWNER_ASSIGNED | CONTACT_RECORDED | DEMO_SCHEDULED | PROPOSAL | OFFER | MIGRATION_ASSESSMENT | CONVERTING | CONVERTED | LOST | RE_ENGAGING | ONBOARDING_HANDOFF
+  stage                       String    @default("PROSPECT")
+  /// OUTBOUND | INBOUND | PARTNER | IMPORT | REFERRAL | EVENT | OTHER
+  source                      String    @default("OUTBOUND")
+  sourceDetail                String?
+  /// Opaque contact preference channel code (EMAIL_REF | PHONE_REF | WHATSAPP_REF | IN_APP | OTHER) — never raw PII.
+  contactPrefChannel          String?
+  /// Contact outcome vocabulary: NO_ANSWER | CONNECTED | CALLBACK | DECLINED | BOUNCED | OTHER
+  contactOutcome              String?
+  ownerSub                    String?
+  demoAt                      DateTime?
+  proposalRef                 String?
+  offerRef                    String?
+  /// NOT_STARTED | IN_PROGRESS | COMPLETE | NOT_APPLICABLE
+  migrationAssessmentStatus   String    @default("NOT_STARTED")
+  /// Linked only after conversion — registered org. Null while unregistered prospect.
+  linkedOrgRef                String?
+  /// UNREGISTERED | PENDING_VERIFICATION | VERIFIED_PROVIDER — prospect ≠ verified provider.
+  registrationState           String    @default("UNREGISTERED")
+  lostReason                  String?
+  duplicateOfId               String?
+  /// OPEN | CLEARED | CONFIRMED_DUPLICATE | SKIPPED
+  duplicateInvestigationStatus String   @default("OPEN")
+  followUpAt                  DateTime?
+  notes                       String    @default("")
+  importBatchRef              String?
+  createdBy                   String
+  updatedBy                   String
+  revision                    Int       @default(0)
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+  convertedAt                 DateTime?
+  lostAt                      DateTime?
+  reEngagedAt                 DateTime?
+  onboardingHandoffAt         DateTime?
+
+  history GrowthProviderProspectHistory[]
+
+  @@index([stage, market, updatedAt])
+  @@index([ownerSub, stage])
+  @@index([linkedOrgRef])
+  @@index([source, stage])
+  @@index([importBatchRef])
+  @@index([displayName])
+}
+
+model GrowthProviderProspectHistory {
+  id        String   @id @default(cuid())
+  prospectId String
+  fromStage String?
+  toStage   String
+  actor     String
+  note      String?
+  at        DateTime @default(now())
+
+  prospect GrowthProviderProspect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId, at])
+}
+
+/// R10-19 — Versioned activity classification policies (authorized CC workflows). Defaults are PROPOSED_DEFAULT, not immutable.
+model GrowthActivityPolicyVersion {
+  id        String   @id // kx_gap_<id>
+  market    String   @default("EG")
+  /// ALL = all verticals; else CLINIC | PHARMACY | LAB | RADIOLOGY | DENTAL | NURSING
+  vertical  String   @default("ALL")
+  version   Int
+  /// DRAFT | ACTIVE | RETIRED
+  status    String   @default("DRAFT")
+  /// recentlyActiveDays, activeDays, atRiskDays, inactiveDays, dormantDays
+  thresholds Json
+  /// Vertical-specific meaningful activity kind allow-list (privacy-minimized labels).
+  meaningfulActivityKinds Json
+  /// Product milestone keys that count as meaningful when reached.
+  productMilestones Json
+  /// PROPOSED_DEFAULT | AUTHORIZED
+  marker    String   @default("PROPOSED_DEFAULT")
+  createdBy String
+  approvedBy String?
+  activatedAt DateTime?
+  retiredAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([market, vertical, version])
+  @@index([market, status])
+  @@index([status, activatedAt])
+}
+
+/// R10-20 — Automated provider follow-up rule (deterministic triggers; no live external messaging by default).
+model GrowthProviderFollowUpRule {
+  id                 String   @id // kx_gpf_<id>
+  key                String   @unique
+  /// REGISTRATION_INCOMPLETE | TRIAL_NEARING | TRIAL_EXPIRED | NO_FIRST_USAGE | PAYING_INACTIVE | RENEWAL_UPCOMING | FAILED_PAYMENT | DEMO_NO_SHOW | PROSPECT_STALE
+  triggerKind        String
+  title              String
+  enabled            Boolean  @default(false)
+  paused             Boolean  @default(false)
+  /// Scope filters (markets, verticals, stages) — JSON.
+  scope              Json     @default("{}")
+  conditions         Json     @default("{}")
+  cooldownHours      Int      @default(168)
+  dedupeKeyTemplate  String   @default("{triggerKind}:{targetRef}")
+  requiresApproval   Boolean  @default(true)
+  /// INTERNAL_TASK | APPROVED_NOTIFICATION — never AUTO_DISCOUNT | AUTO_SUSPEND | FINANCIAL_MUTATION without auth.
+  actionKind         String   @default("INTERNAL_TASK")
+  /// Forbidden actions remain blocked even if misconfigured.
+  allowFinancialMutation Boolean @default(false)
+  allowExternalMessaging Boolean @default(false)
+  createdBy          String
+  updatedBy          String
+  revision           Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  runs GrowthProviderFollowUpRun[]
+
+  @@index([enabled, paused, triggerKind])
+}
+
+model GrowthProviderFollowUpRun {
+  id              String   @id // kx_gfr_<id>
+  ruleId          String
+  triggerKind     String
+  /// Prospect id or orgRef — opaque commercial target.
+  targetRef       String
+  targetKind      String   @default("ORG") // ORG | PROSPECT
+  idempotencyKey  String   @unique
+  /// PENDING_APPROVAL | APPROVED | EXECUTED | SKIPPED | FAILED | CANCELLED
+  status          String   @default("PENDING_APPROVAL")
+  skipReason      String?
+  taskId          String?
+  notificationDraftId String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  executedAt      DateTime?
+  metadata        Json     @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  rule GrowthProviderFollowUpRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([ruleId, status])
+  @@index([targetRef, triggerKind, status])
+  @@index([status, createdAt])
+}
+
 /// Depth J 03.3: a request from someone who cannot sign in (locked out) or has a complaint or refund question. Closed vocabulary, no free text, no health data.
 model GuestSupportTicket {
   id               String    @id @default(cuid())
