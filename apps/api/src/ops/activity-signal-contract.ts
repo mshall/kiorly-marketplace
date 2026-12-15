@@ -215,6 +215,8 @@ export const UNAVAILABLE_ACTIVITY_SIGNAL_REASON = 'ACTIVITY_SIGNAL_PORT_UNAVAILA
 export const PASSPORT_ACTIVITY_DISABLED_REASON = 'PASSPORT_ACTIVITY_SIGNAL_DISABLED';
 export const PASSPORT_ACTIVITY_FA18_REASON = 'BLOCKED_FOUNDER_FA18_LIVE_CUTOVER_OFF';
 export const PASSPORT_ACTIVITY_NO_CREDENTIALS_REASON = 'PASSPORT_ACTIVITY_SIGNAL_NOT_CONFIGURED';
+/** Fail-closed when Passport Activity API is unreachable / HTTP refused — never invent zeros. */
+export const PASSPORT_ACTIVITY_UNREACHABLE_REASON = 'PASSPORT_ACTIVITY_SIGNAL_UNAVAILABLE';
 
 export function passportActivitySignalEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   const v = (env[PASSPORT_ACTIVITY_SIGNAL_ENV] ?? '').trim().toLowerCase();
@@ -241,13 +243,14 @@ export function resolveUnavailableActivitySignal(input: {
 }
 
 /**
- * Passport activity seam — fail closed until FA-18 + signed read exist.
- * Flag OFF / cutover OFF / missing live API → UNAVAILABLE (never invent).
+ * Sync gate helper for Passport activity (flag / FA-18 / credentials).
+ * Live signed reads are performed by `PassportActivitySignalAdapter` + `PassportActivityClient`.
+ * Flag OFF / cutover OFF (non-synthetic) / missing credentials → UNAVAILABLE (never invent).
  */
 export function resolvePassportActivitySignal(
-  input: { orgRef: string; productKey?: string | null },
+  input: { orgRef: string; productKey?: string | null; hasCredentials?: boolean; syntheticOrg?: boolean },
   env: NodeJS.ProcessEnv = process.env,
-): Extract<ActivitySignalAvailability, { status: 'UNAVAILABLE' }> {
+): Extract<ActivitySignalAvailability, { status: 'UNAVAILABLE' }> | null {
   if (!passportActivitySignalEnabled(env)) {
     return unavailableActivitySignal({
       orgRef: input.orgRef,
@@ -256,7 +259,8 @@ export function resolvePassportActivitySignal(
       evidence: 'BUILT',
     });
   }
-  if (!passportActivitySignalLiveCutoverEnabled(env)) {
+  const cutover = passportActivitySignalLiveCutoverEnabled(env);
+  if (!cutover && !input.syntheticOrg) {
     return unavailableActivitySignal({
       orgRef: input.orgRef,
       productKey: input.productKey ?? null,
@@ -264,10 +268,14 @@ export function resolvePassportActivitySignal(
       evidence: 'BLOCKED_FOUNDER',
     });
   }
-  return unavailableActivitySignal({
-    orgRef: input.orgRef,
-    productKey: input.productKey ?? null,
-    reason: PASSPORT_ACTIVITY_NO_CREDENTIALS_REASON,
-    evidence: 'BLOCKED_FOUNDER',
-  });
+  if (input.hasCredentials === false) {
+    return unavailableActivitySignal({
+      orgRef: input.orgRef,
+      productKey: input.productKey ?? null,
+      reason: PASSPORT_ACTIVITY_NO_CREDENTIALS_REASON,
+      evidence: 'BUILT',
+    });
+  }
+  // null = proceed to signed client call
+  return null;
 }

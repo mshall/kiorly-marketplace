@@ -15,13 +15,11 @@ import { ControlCenterProvider360Service } from './control-center-provider-360.s
 import { ACTIVITY_SIGNAL_PORT } from './activity-signal.port';
 import { UnavailableActivitySignalAdapter } from './unavailable-activity-signal.adapter';
 import { PassportActivitySignalAdapter } from './passport-activity-signal.adapter';
+import { PassportActivityClient } from './passport-activity.client';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
 import { PassportIdpControlPlaneClient } from './passport-idp-control-plane.client';
-import {
-  passportActivitySignalEnabled,
-  passportActivitySignalLiveCutoverEnabled,
-} from './activity-signal-contract';
+import { passportActivitySignalEnabled } from './activity-signal-contract';
 import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
@@ -83,13 +81,14 @@ import { ProviderFollowupService } from './provider-followup.service';
     ControlCenterCustomerSuccessService,
     ControlCenterProvider360Service,
     UnavailableActivitySignalAdapter,
+    PassportActivityClient,
     PassportActivitySignalAdapter,
     {
-      // R10-02: default UNAVAILABLE → ACTIVITY_UNKNOWN. Passport adapter stays fail-closed
-      // (flag OFF / FA-18 cutover OFF) and is only selected when both gates are explicitly on.
+      // R11-04: Passport adapter selected when ENABLED (signed client; fail closed).
+      // FA-18 live cutover still gates non-synthetic orgs inside the adapter.
       provide: ACTIVITY_SIGNAL_PORT,
       useFactory: (unavailable: UnavailableActivitySignalAdapter, passport: PassportActivitySignalAdapter) => {
-        if (passportActivitySignalEnabled() && passportActivitySignalLiveCutoverEnabled()) return passport;
+        if (passportActivitySignalEnabled()) return passport;
         return unavailable;
       },
       inject: [UnavailableActivitySignalAdapter, PassportActivitySignalAdapter],

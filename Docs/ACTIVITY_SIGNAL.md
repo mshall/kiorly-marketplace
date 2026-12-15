@@ -1,6 +1,7 @@
-# R10-02 — Org activity signal contract
+# R10-02 / R11-04 — Org activity signal contract
 
-Evidence: **BUILT / FIXTURE_TESTED** (Marketplace port + classification). Live Passport org-auth read: **BLOCKED_FOUNDER (FA-18)**. Hosted PASS **not** claimed.
+Evidence: **BUILT / FIXTURE_TESTED** (Marketplace port + signed Passport client + classification).  
+Production activation of **real customer** Passport activity: **BLOCKED_FOUNDER (FA-18)**. Hosted PASS **not** claimed. Cognito default; Keycloak cutover OFF.
 
 ## Goal
 
@@ -42,29 +43,46 @@ Implemented in `apps/api/src/ops/activity-signal-contract.ts` (`isMeaningfulUsag
 | Contract + classification | `apps/api/src/ops/activity-signal-contract.ts` |
 | Port token | `ACTIVITY_SIGNAL_PORT` in `activity-signal.port.ts` |
 | Default adapter | `UnavailableActivitySignalAdapter` → UNAVAILABLE |
-| Passport seam (fail-closed) | `PassportActivitySignalAdapter` — flag OFF / FA-18 cutover OFF / no live API |
-| Provider 360 consumer | `ControlCenterProvider360Service` (registry, profile, analytics, bulk export) |
+| Passport signed client | `PassportActivityClient` → Passport `/api/v1/internal/activity/*` |
+| Passport adapter | `PassportActivitySignalAdapter` — real HMAC calls; fail closed |
+| Provider 360 consumer | `ControlCenterProvider360Service` |
 
-Default Nest factory selects the unavailable adapter unless **both** `PASSPORT_ACTIVITY_SIGNAL_ENABLED` and `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` are on — and even then the Passport adapter **fails closed** (no invented timestamps; live read not shipped without FA-18).
+Nest factory selects the Passport adapter when `PASSPORT_ACTIVITY_SIGNAL_ENABLED` is on. Inside the adapter:
+
+1. Non-synthetic org + `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` OFF → **FA-18 UNAVAILABLE** (no call)
+2. Missing HMAC credentials → **NOT_CONFIGURED**
+3. Signed batch read; transport/auth failure → **UNAVAILABLE** (`PASSPORT_ACTIVITY_SIGNAL_UNAVAILABLE`) — never fake zeros as inactive
+4. Org-context attribution: login/session for org A never attributed to org B
+
+### Env
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PASSPORT_ACTIVITY_SIGNAL_ENABLED` | OFF | Select Passport adapter |
+| `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` | OFF | FA-18: allow non-synthetic production orgs |
+| `PASSPORT_ACTIVITY_API_BASE` | `OIDC_ISSUER` | Passport issuer origin |
+| `PASSPORT_ACTIVITY_SERVICE_NAME` | `kiorly-marketplace` | HMAC service id |
+| `PASSPORT_ACTIVITY_SERVICE_KEY_REF` | `env:KX_SECRET_PASSPORT_ACTIVITY_MARKETPLACE_SERVICE` | Shared HMAC secret ref |
 
 ## Honesty rules
 
 1. Port **UNAVAILABLE** → `lastLogin.status = ACTIVITY_UNKNOWN`, `coverage = UNKNOWN`
 2. Never invent historical backfill
 3. Cognito remains default IdP; cutover OFF
-4. Do not claim hosted PASS
+4. Do not claim hosted PASS or FA-18 production closed
 
-## Residual
+## Residuals
 
 | Residual | Evidence |
 |---|---|
-| Live Passport signed org activity API + FA-18 | **BLOCKED_FOUNDER** |
+| FA-18 production cutover for real customer activity | **BLOCKED_FOUNDER** |
 | Historical backfill | Out of scope (`NO_HISTORICAL_BACKFILL`) |
+| Full R11-10 activity-policy integration depth | Residual if not already wired via R10-19 classify |
 
-Passport tip did **not** need a minimal signed endpoint in this slice: the Marketplace integration point is real; live signal enablement waits on FA-18.
+Passport implements the authoritative signed Activity API (R11-04). Marketplace consumes it via this adapter.
 
 ## Tests
 
-- `activity-signal-contract.unit.spec.ts` — coverage + meaningful-kind exclusions + fail-closed adapters
+- `activity-signal-contract.unit.spec.ts` — coverage + meaningful-kind exclusions + fail-closed gates
+- `passport-activity-signal.adapter.unit.spec.ts` — signed path, org A≠B attribution, unavailable → ACTIVITY_UNKNOWN
 - `control-center-provider-360.unit.spec.ts` — ACTIVITY_UNKNOWN + non-meaningful exclusion
-- `test/control-center-provider-360.int.spec.ts` — PROV-AT14 still proves UNKNOWN when port unavailable

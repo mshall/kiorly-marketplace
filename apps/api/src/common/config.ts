@@ -93,6 +93,20 @@ export const cfg = () => ({
   })(),
   passportIdpServiceName: env('PASSPORT_IDP_SERVICE_NAME', 'kiorly-marketplace'),
   passportIdpServiceKeyRef: env('PASSPORT_IDP_SERVICE_KEY_REF', 'env:KX_SECRET_PASSPORT_IDP_MARKETPLACE_SERVICE'),
+  /**
+   * R11-04: Passport Activity API base (issuer origin). Empty = OIDC_ISSUER.
+   * Paths are `/api/v1/internal/activity/*`. HMAC via passportActivityServiceKeyRef.
+   */
+  passportActivityApiBase: (() => {
+    const explicit = env('PASSPORT_ACTIVITY_API_BASE', '').replace(/\/+$/, '');
+    if (explicit) return explicit;
+    return env('OIDC_ISSUER', 'http://localhost:4400').replace(/\/+$/, '');
+  })(),
+  passportActivityServiceName: env('PASSPORT_ACTIVITY_SERVICE_NAME', 'kiorly-marketplace'),
+  passportActivityServiceKeyRef: env(
+    'PASSPORT_ACTIVITY_SERVICE_KEY_REF',
+    'env:KX_SECRET_PASSPORT_ACTIVITY_MARKETPLACE_SERVICE',
+  ),
   inboundMaxAttempts: num('KX_INBOUND_MAX_ATTEMPTS', 5),
   whatsappSessionMinutes: num('WHATSAPP_SESSION_MINUTES', 30),
   waitlistOfferMinutes: num('WAITLIST_OFFER_MINUTES', 15),
