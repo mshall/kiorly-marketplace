@@ -399,17 +399,17 @@ The details are in [CONTROL_CENTER.md](CONTROL_CENTER.md#customer-success-center
 ## Provider 360° Management Center (PROV-01..15, 14 Dec 2026; R10-01/R10-16 15 Dec 2026)
 
 - **Ops:** set `CONTROL_CENTER_PROVIDER_360_ENABLED=true` per environment only after Business ops review (default OFF). Reuses CS thresholds (`CS_THRESHOLDS`) for stale / stall — same `PROPOSED_DEFAULT` as CS.
-- **Identity / Passport (R10-02):** Marketplace now has a real `ActivitySignalPort` + typed DTO (not forever-null `loginOpts` as design). Default adapter is UNAVAILABLE → Provider 360 keeps `ACTIVITY_UNKNOWN` (never invents timestamps). Live Passport org-scoped last-auth read remains **BLOCKED_FOUNDER (FA-18)** — Cognito default; `PASSPORT_ACTIVITY_SIGNAL_ENABLED` / `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` stay OFF. Coordinates with R10-19 activity policies — never invent timestamps. See [ACTIVITY_SIGNAL.md](ACTIVITY_SIGNAL.md).
+- **Identity / Passport (R10-02 / R11-04):** Marketplace has `ActivitySignalPort` + signed `PassportActivityClient` to Passport `/api/v1/internal/activity/*` (**BUILT / FIXTURE_TESTED**). Default / fail-closed → `ACTIVITY_UNKNOWN` (never invents timestamps). **Production** org-scoped live cutover remains **BLOCKED_FOUNDER (FA-18)** — Cognito default; `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` stays OFF (synthetic orgs only until founder). See [ACTIVITY_SIGNAL.md](ACTIVITY_SIGNAL.md).
 - **Founder:** confirm no auto high-risk financial bulk actions from Provider 360 (shipped allow-list: ASSIGN_OWNER, ADD_CS_TAG, EXPORT_SELECTION only).
 - **R10-16 residual:** status/health/subscription filters still use the enriched portfolio path; health-ordered sort on the cheap org-index page path is residual; further push of dimension predicates into indexed CS/facts projections remains open (prep for R10-05/06 filter depth).
 - **R10-01 residual:** CHURNED / REACTIVATED / PENDING_* need richer product event projections when available; Dental ACTIVE without PlanPrice stays UNKNOWN (never invent Egypt prices).
 
-## R10-02 Activity signal — live Passport enablement (FA-18)
+## R10-02 / R11-04 Activity signal — live Passport enablement (FA-18)
 
 | # | Area | What is missing | Placeholder | Owner |
 |---|---|---|---|---|
-| R10-02-A | Org-scoped last successful auth / interactive session from Passport | Founder FA-18 + signed internal read (privacy-minimized; no PHI) | `BLOCKED_FOUNDER_FA18` | Founder + Passport |
-| R10-02-B | Live cutover of Marketplace → Passport activity port | Explicit cutover flag after FA-18; Cognito remains default until then | `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` default OFF | Founder |
+| R10-02-A | Production org-scoped last auth / session from Passport | Founder FA-18 cutover (signed API **BUILT**; synthetic-only until then) | `BLOCKED_FOUNDER_FA18` | Founder |
+| R10-02-B | Live cutover of Marketplace → Passport activity port for real customers | Explicit cutover flag after FA-18; Cognito remains default until then | `PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER` default OFF | Founder |
 | R10-02-C | Historical backfill | Out of scope — do not invent or backfill timestamps | `NO_HISTORICAL_BACKFILL` | — |
 
 ## R10-17 / R10-19 / R10-20 — CRM / activity policies / follow-ups (15 Dec 2026)

@@ -1,18 +1,13 @@
 /**
- * R10-02 Passport-backed ActivitySignalPort (fail-closed).
+ * R11-04 Passport-backed ActivitySignalPort — signed client to Passport Activity API.
  *
- * Marketplace tip does **not** call a live Passport activity API yet — org-scoped
- * last-auth enablement is BLOCKED_FOUNDER (FA-18). This adapter is the real
- * integration seam: flag OFF / cutover OFF / missing credentials → UNAVAILABLE.
- *
- * Cognito remains the default IdP; cutover stays OFF. No PHI. No backfill.
+ * Evidence: BUILT / FIXTURE_TESTED. Do not claim FA-18 production closed or hosted PASS.
  */
 import { Injectable } from '@nestjs/common';
-import {
-  resolvePassportActivitySignal,
-  type ActivitySignalAvailability,
-} from './activity-signal-contract';
+import type { ActivitySignalAvailability } from './activity-signal-contract';
 import type { ActivitySignalPort, ActivitySignalQuery } from './activity-signal.port';
+import { PassportActivityClient } from './passport-activity.client';
+import { resolvePassportOrgActivity } from './passport-activity-signal';
 
 export {
   PASSPORT_ACTIVITY_DISABLED_REASON,
@@ -20,12 +15,18 @@ export {
   PASSPORT_ACTIVITY_NO_CREDENTIALS_REASON,
 } from './activity-signal-contract';
 
+export { isSyntheticActivityOrgRef } from './passport-activity-signal';
+
 @Injectable()
 export class PassportActivitySignalAdapter implements ActivitySignalPort {
+  constructor(private readonly client: PassportActivityClient) {}
+
   async getOrgActivitySignal(query: ActivitySignalQuery): Promise<ActivitySignalAvailability> {
-    return resolvePassportActivitySignal({
+    return resolvePassportOrgActivity({
       orgRef: query.orgRef,
       productKey: query.productKey ?? null,
+      configured: this.client.configured(),
+      fetchBatch: (input) => this.client.batchOrgSignals(input),
     });
   }
 }

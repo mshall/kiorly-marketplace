@@ -116,31 +116,33 @@ describe('R10-02 activity signal contract', () => {
     expect(r.evidence).toBe('BUILT');
   });
 
-  it('Passport resolver fails closed: flag OFF and FA-18 cutover OFF', () => {
+  it('Passport resolver fails closed: flag OFF and FA-18 cutover OFF; null means call signed client', () => {
     expect(passportActivitySignalEnabled({})).toBe(false);
     expect(passportActivitySignalLiveCutoverEnabled({})).toBe(false);
 
     const off = resolvePassportActivitySignal({ orgRef: 'org-y' }, {});
-    expect(off.status).toBe('UNAVAILABLE');
-    expect(off.reason).toBe('PASSPORT_ACTIVITY_SIGNAL_DISABLED');
+    expect(off?.status).toBe('UNAVAILABLE');
+    expect(off?.reason).toBe('PASSPORT_ACTIVITY_SIGNAL_DISABLED');
 
     const noCutover = resolvePassportActivitySignal(
       { orgRef: 'org-y' },
       { PASSPORT_ACTIVITY_SIGNAL_ENABLED: 'true' },
     );
-    expect(noCutover.status).toBe('UNAVAILABLE');
-    expect(noCutover.reason).toBe('BLOCKED_FOUNDER_FA18_LIVE_CUTOVER_OFF');
-    expect(noCutover.evidence).toBe('BLOCKED_FOUNDER');
+    expect(noCutover?.status).toBe('UNAVAILABLE');
+    expect(noCutover?.reason).toBe('BLOCKED_FOUNDER_FA18_LIVE_CUTOVER_OFF');
+    expect(noCutover?.evidence).toBe('BLOCKED_FOUNDER');
 
-    const stillClosed = resolvePassportActivitySignal(
-      { orgRef: 'org-y' },
-      {
-        PASSPORT_ACTIVITY_SIGNAL_ENABLED: 'true',
-        PASSPORT_ACTIVITY_SIGNAL_LIVE_CUTOVER: 'true',
-      },
+    const syntheticOk = resolvePassportActivitySignal(
+      { orgRef: 'synth-y', syntheticOrg: true, hasCredentials: true },
+      { PASSPORT_ACTIVITY_SIGNAL_ENABLED: 'true' },
     );
-    expect(stillClosed.status).toBe('UNAVAILABLE');
-    expect(stillClosed.evidence).toBe('BLOCKED_FOUNDER');
-    expect(stillClosed.reason).toBe('PASSPORT_ACTIVITY_SIGNAL_NOT_CONFIGURED');
+    expect(syntheticOk).toBeNull();
+
+    const noCreds = resolvePassportActivitySignal(
+      { orgRef: 'synth-y', syntheticOrg: true, hasCredentials: false },
+      { PASSPORT_ACTIVITY_SIGNAL_ENABLED: 'true' },
+    );
+    expect(noCreds?.status).toBe('UNAVAILABLE');
+    expect(noCreds?.reason).toBe('PASSPORT_ACTIVITY_SIGNAL_NOT_CONFIGURED');
   });
 });
