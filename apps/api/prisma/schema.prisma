@@ -8938,3 +8938,15 @@ model GuestSupportTicket {
   @@index([status, createdAt])
 
 }
+
+/// V5-03 prospect sandbox tenant: synthetic, resumable by an unguessable token (only its SHA-256 is stored), purged at expiresAt.
+model PublicSandboxTenant {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  tenant    Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}
