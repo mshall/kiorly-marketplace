@@ -12,9 +12,16 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { ControlCenterProvider360Controller } from './control-center-provider-360.controller';
 import { ControlCenterProvider360Service } from './control-center-provider-360.service';
+import { ACTIVITY_SIGNAL_PORT } from './activity-signal.port';
+import { UnavailableActivitySignalAdapter } from './unavailable-activity-signal.adapter';
+import { PassportActivitySignalAdapter } from './passport-activity-signal.adapter';
 import { IdpProviderOpsController } from './idp-provider-ops.controller';
 import { IdpProviderOpsService } from './idp-provider-ops.service';
 import { PassportIdpControlPlaneClient } from './passport-idp-control-plane.client';
+import {
+  passportActivitySignalEnabled,
+  passportActivitySignalLiveCutoverEnabled,
+} from './activity-signal-contract';
 import { ControlCenterRenewalRetentionController } from './control-center-renewal-retention.controller';
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
@@ -66,6 +73,18 @@ import { ControlCenterCommercialManagementService } from './control-center-comme
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     ControlCenterProvider360Service,
+    UnavailableActivitySignalAdapter,
+    PassportActivitySignalAdapter,
+    {
+      // R10-02: default UNAVAILABLE → ACTIVITY_UNKNOWN. Passport adapter stays fail-closed
+      // (flag OFF / FA-18 cutover OFF) and is only selected when both gates are explicitly on.
+      provide: ACTIVITY_SIGNAL_PORT,
+      useFactory: (unavailable: UnavailableActivitySignalAdapter, passport: PassportActivitySignalAdapter) => {
+        if (passportActivitySignalEnabled() && passportActivitySignalLiveCutoverEnabled()) return passport;
+        return unavailable;
+      },
+      inject: [UnavailableActivitySignalAdapter, PassportActivitySignalAdapter],
+    },
     IdpProviderOpsService,
     PassportIdpControlPlaneClient,
     ControlCenterRenewalRetentionService,

@@ -7,6 +7,9 @@
  *
  * Activity intelligence separates lastLogin vs lastMeaningfulUsage. When a source
  * is unavailable the status is ACTIVITY_UNKNOWN (never invented).
+ *
+ * R10-02: login / session timestamps come from ActivitySignalPort (typed DTO). The
+ * default port is UNAVAILABLE — do not hard-code forever-null loginOpts as design.
  */
 
 import {
@@ -21,6 +24,11 @@ import {
   type CsOrgFacts,
   type OverallHealth,
 } from './control-center-customer-success';
+import {
+  filterMeaningfulUsageCandidates,
+  type ActivitySignalCoverage,
+  type ActivitySignalSource,
+} from './activity-signal-contract';
 
 export const PROV_ENABLE_ENV = 'CONTROL_CENTER_PROVIDER_360_ENABLED';
 export const PROV_SAVED_VIEW_DOMAIN = 'provider_360';
@@ -164,6 +172,8 @@ export interface ActivityPoint {
   sourceDetail: string;
   /** Privacy-minimized event kind labels only (no PHI / free text). */
   eventKinds: string[];
+  /** R10-02 observation completeness from ActivitySignalPort. */
+  coverage: ActivitySignalCoverage;
 }
 
 export interface ProvActivity {
@@ -172,46 +182,91 @@ export interface ProvActivity {
   /** Derived activity dimension status. */
   activityStatus: Extract<ProvDimStatus, 'ACTIVE' | 'STALE' | 'INACTIVE' | 'ACTIVITY_UNKNOWN'>;
   staleAfterDays: number;
+  /** Port residual / source label (no PHI). */
+  signalSource: ActivitySignalSource;
+  signalDetail: string;
+}
+
+/** Options previously hard-coded via private loginOpts(); now fed by ActivitySignalPort. */
+export interface ProvActivityOpts {
+  lastLoginAt?: string | null;
+  loginSourceAvailable?: boolean;
+  /** Interactive session (distinct from successful auth) when the port supplies it. */
+  lastInteractiveSessionAt?: string | null;
+  /** Passport / signal meaningful-usage timestamp (already filtered for non-meaningful kinds). */
+  signalMeaningfulUsageAt?: string | null;
+  coverage?: ActivitySignalCoverage;
+  signalSource?: ActivitySignalSource;
+  detail?: string;
+  eventKinds?: string[];
 }
 
 /**
- * Build activity intelligence. Login SoR is optional — when missing, lastLogin is ACTIVITY_UNKNOWN.
- * Meaningful usage uses operational timestamps only (application activity, connection live, workflow utilization markers).
+ * Build activity intelligence. Login SoR comes from ActivitySignalPort — when UNAVAILABLE,
+ * lastLogin is ACTIVITY_UNKNOWN (never invented).
+ *
+ * Meaningful usage uses operational timestamps only (application activity, connection live,
+ * workflow utilization markers) plus optional port `lastMeaningfulUsageAt`.
+ *
+ * R10-02: TOKEN_REFRESH / HEALTH / POLL / M2M (and kin) are excluded via
+ * `filterMeaningfulUsageCandidates` — they must never count as meaningful usage.
  */
 export function activityOf(
   f: CsOrgFacts,
-  opts: { lastLoginAt?: string | null; loginSourceAvailable?: boolean } = {},
+  opts: ProvActivityOpts = {},
   now: Date = new Date(),
   staleDays: number = CS_THRESHOLDS.staleActivityDays,
 ): ProvActivity {
-  const loginAvailable = opts.loginSourceAvailable === true && !!opts.lastLoginAt;
+  const coverage = opts.coverage ?? (opts.loginSourceAvailable === true ? 'UNKNOWN' : 'UNKNOWN');
+  const signalSource = opts.signalSource ?? (opts.loginSourceAvailable === true ? 'PASSPORT_ORG_AUTH' : 'UNAVAILABLE');
+  const signalDetail = opts.detail ?? (opts.loginSourceAvailable === true ? 'activity_signal.port' : 'LOGIN_SOURCE_UNAVAILABLE');
+
+  const loginAt = opts.lastLoginAt ?? opts.lastInteractiveSessionAt ?? null;
+  const loginAvailable = opts.loginSourceAvailable === true && !!loginAt;
   const lastLogin: ActivityPoint = loginAvailable
     ? {
-        at: opts.lastLoginAt!,
+        at: loginAt!,
         status: 'KNOWN',
         source: 'LOGIN',
-        sourceDetail: 'partner_auth.last_login_at',
-        eventKinds: ['LOGIN'],
+        sourceDetail: signalDetail || 'partner_auth.last_login_at',
+        eventKinds: opts.eventKinds?.length ? [...opts.eventKinds] : ['LOGIN'],
+        coverage,
       }
-    : {
-        at: null,
-        status: 'ACTIVITY_UNKNOWN',
-        source: 'UNAVAILABLE',
-        sourceDetail: 'LOGIN_SOURCE_UNAVAILABLE',
-        eventKinds: [],
-      };
+    : opts.loginSourceAvailable === true && coverage === 'NEVER_OBSERVED'
+      ? {
+          at: null,
+          status: 'KNOWN',
+          source: 'LOGIN',
+          sourceDetail: 'NEVER_OBSERVED',
+          eventKinds: [],
+          coverage: 'NEVER_OBSERVED',
+        }
+      : {
+          at: null,
+          status: 'ACTIVITY_UNKNOWN',
+          source: 'UNAVAILABLE',
+          sourceDetail: signalDetail || 'LOGIN_SOURCE_UNAVAILABLE',
+          eventKinds: [],
+          coverage: 'UNKNOWN',
+        };
 
-  const candidates: Array<{ at: string; kind: string }> = [];
-  if (f.application?.lastActivityAt) candidates.push({ at: f.application.lastActivityAt, kind: 'APPLICATION_ACTIVITY' });
-  if (f.connection?.liveAt) candidates.push({ at: f.connection.liveAt, kind: 'CONNECTION_LIVE' });
-  if (f.firstBookingAt) candidates.push({ at: f.firstBookingAt, kind: 'MARKETPLACE_BOOKING' });
-  if (f.firstVerticalBookingAt) candidates.push({ at: f.firstVerticalBookingAt, kind: 'VERTICAL_BOOKING' });
-  if (f.firstIntegrationEventAt) candidates.push({ at: f.firstIntegrationEventAt, kind: 'INTEGRATION_EVENT' });
+  const rawCandidates: Array<{ at: string; kind: string }> = [];
+  if (f.application?.lastActivityAt) rawCandidates.push({ at: f.application.lastActivityAt, kind: 'APPLICATION_ACTIVITY' });
+  if (f.connection?.liveAt) rawCandidates.push({ at: f.connection.liveAt, kind: 'CONNECTION_LIVE' });
+  if (f.firstBookingAt) rawCandidates.push({ at: f.firstBookingAt, kind: 'MARKETPLACE_BOOKING' });
+  if (f.firstVerticalBookingAt) rawCandidates.push({ at: f.firstVerticalBookingAt, kind: 'VERTICAL_BOOKING' });
+  if (f.firstIntegrationEventAt) rawCandidates.push({ at: f.firstIntegrationEventAt, kind: 'INTEGRATION_EVENT' });
   // Window counts prove recent usage without exposing payloads.
-  if (f.bookingsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'BOOKINGS_IN_WINDOW' });
-  if (f.verticalBookingsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'VERTICAL_BOOKINGS_IN_WINDOW' });
-  if (f.integrationEventsInWindow > 0) candidates.push({ at: now.toISOString(), kind: 'INTEGRATION_EVENTS_IN_WINDOW' });
+  if (f.bookingsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'BOOKINGS_IN_WINDOW' });
+  if (f.verticalBookingsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'VERTICAL_BOOKINGS_IN_WINDOW' });
+  if (f.integrationEventsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'INTEGRATION_EVENTS_IN_WINDOW' });
+  // Port may supply a pre-classified meaningful timestamp (refresh/health/poll/M2M already excluded).
+  if (opts.signalMeaningfulUsageAt) {
+    rawCandidates.push({ at: opts.signalMeaningfulUsageAt, kind: 'ACTIVITY_SIGNAL_MEANINGFUL_USAGE' });
+  }
 
+  // Exclude refresh / health / poll / M2M even if a future signal injects them into ops facts.
+  const candidates = filterMeaningfulUsageCandidates(rawCandidates);
   candidates.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const top = candidates[0];
   const lastMeaningfulUsage: ActivityPoint = top
@@ -221,13 +276,16 @@ export function activityOf(
         source: 'MEANINGFUL_USAGE',
         sourceDetail: 'operational_timestamps_privacy_minimized',
         eventKinds: [...new Set(candidates.slice(0, 5).map((c) => c.kind))],
+        // Ops/product usage observed → clear NEVER_USED residual from the auth port.
+        coverage: coverage === 'NEVER_USED' ? 'UNKNOWN' : coverage,
       }
     : {
         at: null,
-        status: 'ACTIVITY_UNKNOWN',
-        source: 'UNAVAILABLE',
-        sourceDetail: 'MEANINGFUL_USAGE_SOURCE_UNAVAILABLE',
+        status: opts.loginSourceAvailable === true ? 'KNOWN' : 'ACTIVITY_UNKNOWN',
+        source: opts.loginSourceAvailable === true ? 'MEANINGFUL_USAGE' : 'UNAVAILABLE',
+        sourceDetail: opts.loginSourceAvailable === true ? 'NEVER_USED' : 'MEANINGFUL_USAGE_SOURCE_UNAVAILABLE',
         eventKinds: [],
+        coverage: opts.loginSourceAvailable === true ? 'NEVER_USED' : 'UNKNOWN',
       };
 
   let activityStatus: ProvActivity['activityStatus'] = 'ACTIVITY_UNKNOWN';
@@ -237,12 +295,19 @@ export function activityOf(
     else if (days <= staleDays * 4) activityStatus = 'STALE';
     else activityStatus = 'INACTIVE';
   } else if (lastLogin.status === 'KNOWN' && lastLogin.at) {
-    // Login alone never upgrades beyond STALE/ACTIVE without meaningful usage.
+    // Login alone never upgrades beyond STALE without meaningful usage.
     const days = Math.floor((now.getTime() - Date.parse(lastLogin.at)) / DAY);
     activityStatus = days <= staleDays ? 'STALE' : 'INACTIVE';
   }
 
-  return { lastLogin, lastMeaningfulUsage, activityStatus, staleAfterDays: staleDays };
+  return {
+    lastLogin,
+    lastMeaningfulUsage,
+    activityStatus,
+    staleAfterDays: staleDays,
+    signalSource,
+    signalDetail,
+  };
 }
 
 export function acquisitionStatusOf(f: CsOrgFacts): ProvDimStatus {
@@ -352,7 +417,7 @@ export interface ProvRegistryRow {
 
 export function registryRowOf(
   f: CsOrgFacts,
-  opts: { lastLoginAt?: string | null; loginSourceAvailable?: boolean } = {},
+  opts: ProvActivityOpts = {},
   now: Date = new Date(),
 ): ProvRegistryRow {
   const activity = activityOf(f, opts, now);

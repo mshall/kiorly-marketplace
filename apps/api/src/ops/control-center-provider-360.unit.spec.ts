@@ -73,8 +73,32 @@ describe('PROV Provider 360 (pure)', () => {
     const a = activityOf(facts(), { loginSourceAvailable: false }, NOW);
     expect(a.lastLogin.status).toBe('ACTIVITY_UNKNOWN');
     expect(a.lastLogin.sourceDetail).toBe('LOGIN_SOURCE_UNAVAILABLE');
+    expect(a.lastLogin.coverage).toBe('UNKNOWN');
     expect(a.lastMeaningfulUsage.status).toBe('ACTIVITY_UNKNOWN');
     expect(a.activityStatus).toBe('ACTIVITY_UNKNOWN');
+    expect(a.signalSource).toBe('UNAVAILABLE');
+  });
+
+  it('PROV-AT03b: refresh/health/poll/M2M never become lastMeaningfulUsage', () => {
+    const a = activityOf(
+      facts(),
+      {
+        loginSourceAvailable: true,
+        lastLoginAt: ago(1),
+        // Injected via signal path — must be filtered out of meaningful usage.
+        signalMeaningfulUsageAt: null,
+        coverage: 'NEVER_USED',
+        signalSource: 'SYNTHETIC_FIXTURE',
+        detail: 'fixture',
+        eventKinds: ['TOKEN_REFRESH', 'HEALTH_CHECK', 'POLL', 'M2M'],
+      },
+      NOW,
+    );
+    expect(a.lastLogin.status).toBe('KNOWN');
+    expect(a.lastMeaningfulUsage.at).toBeNull();
+    expect(a.lastMeaningfulUsage.coverage).toBe('NEVER_USED');
+    // Login alone → STALE at best (never ACTIVE without meaningful usage).
+    expect(a.activityStatus).toBe('STALE');
   });
 
   it('PROV-AT04: separates lastLogin from lastMeaningfulUsage; never invents login', () => {
