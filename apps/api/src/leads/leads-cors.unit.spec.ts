@@ -1,4 +1,4 @@
-import { leadsPublicCors, leadsPublicOrigins } from './leads-cors';
+import { leadsPublicCors, leadsPublicOrigins, SANDBOX_CORS_METHODS } from './leads-cors';
 
 const run = (env: Record<string, string | undefined>, method: string, origin?: string) => {
   const headers: Record<string, string> = {}; let status = 0; let ended = false; let nexted = false;
@@ -21,4 +21,10 @@ describe('public leads CORS', () => {
     const bad = run(ENV, 'OPTIONS', 'https://evil.example'); expect(bad.status).toBe(204); expect(bad.headers['access-control-allow-origin']).toBeUndefined();
   });
   it('with nothing configured no origin is allowed', () => { expect(leadsPublicOrigins({})).toEqual([]); expect(run({}, 'POST', 'https://site.example').headers['access-control-allow-origin']).toBeUndefined(); });
+  it('the sandbox rule additionally allows PUT and DELETE; the leads rule does not', () => {
+    const sb: Record<string, string> = {}; const res = { setHeader: (k: string, v: string) => { sb[k.toLowerCase()] = v; }, status() { return res; }, end() { /* */ } };
+    leadsPublicCors(ENV, SANDBOX_CORS_METHODS)({ method: 'OPTIONS', headers: { origin: 'https://site.example' } }, res, () => undefined);
+    expect(sb['access-control-allow-methods']).toBe('GET, POST, PUT, DELETE, OPTIONS');
+    expect(run(ENV, 'OPTIONS', 'https://site.example').headers['access-control-allow-methods']).toBe('GET, POST, OPTIONS');
+  });
 });
