@@ -37,6 +37,8 @@ export type CmsPublicPayload = {
   ctaHref?: string;
   category?: string;
   effectiveDate?: string;
+  /** Constrained page-builder blocks from CMS staging (R10-08). */
+  blocks?: unknown[];
 };
 
 /** Same contentKey shape the publish path writes. */
@@ -100,6 +102,7 @@ export function asCmsPublicPayload(raw: unknown): CmsPublicPayload {
   }
   if (typeof o.bodyHtml === 'string') out.bodyHtml = sanitizePublicCmsHtml(o.bodyHtml);
   if (typeof o.answerHtml === 'string') out.answerHtml = sanitizePublicCmsHtml(o.answerHtml);
+  if (Array.isArray(o.blocks)) out.blocks = o.blocks;
   return out;
 }
 
@@ -107,7 +110,85 @@ export function cmsPublicDocumentTitle(payload: CmsPublicPayload): string {
   return (payload.seoTitle || payload.title || payload.question || 'Kiorly').slice(0, 200);
 }
 
-export function cmsPublicBodyHtml(payload: CmsPublicPayload): string {
+function localePick(v: unknown, locale: CmsPublicLocale): string {
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>;
+    if (typeof o[locale] === 'string') return o[locale] as string;
+    if (typeof o.en === 'string') return o.en;
+    if (typeof o.ar === 'string') return o.ar;
+  }
+  return '';
+}
+
+/** Render constrained page-builder blocks to safe HTML (no scripts; images as alt text placeholders without public CDN URLs). */
+export function renderCmsBlocksHtml(blocks: unknown, locale: CmsPublicLocale): string {
+  if (!Array.isArray(blocks) || !blocks.length) return '';
+  const parts: string[] = [];
+  for (const raw of blocks.slice(0, 40)) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const type = String((raw as { type?: unknown }).type ?? '');
+    const props = ((raw as { props?: Record<string, unknown> }).props ?? {}) as Record<string, unknown>;
+    if (type === 'hero') {
+      const h = escapeText(localePick(props.heading, locale));
+      const sub = escapeText(localePick(props.subheading, locale));
+      const label = escapeText(localePick(props.ctaLabel, locale));
+      const href = localePick(props.ctaHref, locale);
+      parts.push(`<section class="cms-hero">${h ? `<h2>${h}</h2>` : ''}${sub ? `<p>${sub}</p>` : ''}${label && href && /^(https:\/\/|\/)/i.test(href) ? `<p><a href="${escapeText(href)}">${label}</a></p>` : ''}</section>`);
+    } else if (type === 'heading') {
+      const text = escapeText(localePick(props.text, locale));
+      const level = props.level === 3 ? 'h3' : 'h2';
+      if (text) parts.push(`<${level}>${text}</${level}>`);
+    } else if (type === 'richText') {
+      const html = sanitizePublicCmsHtml(localePick(props.bodyHtml ?? props.html, locale));
+      if (html) parts.push(`<div class="cms-rich">${html}</div>`);
+    } else if (type === 'cta' || type === 'button' || type === 'link') {
+      const label = escapeText(localePick(props.label, locale));
+      const href = localePick(props.href, locale);
+      if (label && href && /^(https:\/\/|\/)/i.test(href)) parts.push(`<p class="cms-cta"><a href="${escapeText(href)}">${label}</a></p>`);
+    } else if (type === 'image') {
+      const alt = escapeText(localePick(props.alt, locale) || 'Image');
+      // No CDN URL invent (R10-10): emit accessible placeholder with asset id metadata only.
+      const assetId = typeof props.assetId === 'string' ? escapeText(props.assetId) : '';
+      parts.push(`<figure class="cms-image" data-asset="${assetId}"><figcaption>${alt}</figcaption></figure>`);
+    } else if (type === 'faqList' && Array.isArray(props.items)) {
+      const items = props.items.slice(0, 30).map((it) => {
+        if (!it || typeof it !== 'object') return '';
+        const q = escapeText(localePick((it as { question?: unknown }).question, locale));
+        const a = sanitizePublicCmsHtml(localePick((it as { answerHtml?: unknown }).answerHtml, locale));
+        return q ? `<details><summary>${q}</summary>${a}</details>` : '';
+      }).filter(Boolean);
+      if (items.length) parts.push(`<section class="cms-faq">${items.join('')}</section>`);
+    } else if (type === 'testimonials' && Array.isArray(props.items)) {
+      const items = props.items.slice(0, 20).map((it) => {
+        if (!it || typeof it !== 'object') return '';
+        const quote = escapeText(localePick((it as { quote?: unknown }).quote, locale));
+        const author = escapeText(localePick((it as { author?: unknown }).author, locale));
+        const role = escapeText(localePick((it as { role?: unknown }).role, locale));
+        return quote ? `<blockquote><p>${quote}</p><footer>${author}${role ? ` — ${role}` : ''}</footer></blockquote>` : '';
+      }).filter(Boolean);
+      if (items.length) parts.push(`<section class="cms-testimonials">${items.join('')}</section>`);
+    } else if (type === 'pricing' && Array.isArray(props.items)) {
+      const items = props.items.slice(0, 12).map((it) => {
+        if (!it || typeof it !== 'object') return '';
+        const name = escapeText(localePick((it as { name?: unknown }).name, locale));
+        const price = escapeText(localePick((it as { priceLabel?: unknown }).priceLabel, locale));
+        const features = sanitizePublicCmsHtml(localePick((it as { features?: unknown }).features, locale));
+        const ctaLabel = escapeText(localePick((it as { ctaLabel?: unknown }).ctaLabel, locale));
+        const ctaHref = localePick((it as { ctaHref?: unknown }).ctaHref, locale);
+        const cta = ctaLabel && ctaHref && /^(https:\/\/|\/)/i.test(ctaHref) ? `<p><a href="${escapeText(ctaHref)}">${ctaLabel}</a></p>` : '';
+        return name ? `<div class="cms-price"><h3>${name}</h3><p><strong>${price}</strong></p>${features}${cta}</div>` : '';
+      }).filter(Boolean);
+      if (items.length) parts.push(`<section class="cms-pricing">${items.join('')}</section>`);
+    }
+    // seo block is metadata-only — skipped in body
+  }
+  return parts.join('\n');
+}
+
+export function cmsPublicBodyHtml(payload: CmsPublicPayload, locale: CmsPublicLocale = 'en'): string {
+  const fromBlocks = renderCmsBlocksHtml(payload.blocks, locale);
+  if (fromBlocks) return fromBlocks;
   if (payload.bodyHtml) return payload.bodyHtml;
   if (payload.answerHtml) {
     const q = payload.question ? `<h2>${escapeText(payload.question)}</h2>` : '';
@@ -134,7 +215,7 @@ export function renderCmsPublicHtml(input: {
   const dir = input.locale === 'ar' ? 'rtl' : 'ltr';
   const title = escapeText(cmsPublicDocumentTitle(input.payload));
   const desc = escapeText((input.payload.seoDescription || input.payload.summary || '').slice(0, 300));
-  const body = cmsPublicBodyHtml(input.payload);
+  const body = cmsPublicBodyHtml(input.payload, input.locale);
   const brand = input.locale === 'ar' ? 'كيورلي' : 'Kiorly';
   return `<!DOCTYPE html>
 <html lang="${input.locale}" dir="${dir}">

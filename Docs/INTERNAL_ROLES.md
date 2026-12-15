@@ -19,20 +19,20 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 85 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 95 |
 | `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 44 |
 | `sales` | kiorex | marketplace | sales | yes | no | sales | 37 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 76 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 88 |
 | `hr` | kiorex | global | hr | yes | yes | hr, access-review | 52 |
 | `identity_provider_steward` | kiorex | global | operations | yes | no |  | 104 |
 | `identity_org_steward` | kiorex | global | operations | yes | no |  | 80 |
 | `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 80 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 57 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 35 |
-| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 65 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 75 |
 | `kiorly_sales` | kiorly | business | sales | yes | no | sales | 49 |
 | `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 47 |
-| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 63 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 75 |
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 36 |
 | `kiorly_support` | kiorly | business | support | yes | no | support | 72 |
 <!-- role-matrix:end -->

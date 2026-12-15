@@ -2,7 +2,7 @@
 
 Status: **As-built** for infrastructure (E, 24 Nov 2026) and for templates, slugs, structured data, guard rules, audit and ops API (F, 24 Nov 2026; see the section "Package F" at the end). The Arabic and English copy (titles, FAQ) is PROPOSED and needs CMO review before launch. Decisions: ADR-043 (hybrid SSR, canonical convention) and ADR-044 (frame exception for the widget host only) are **Proposed**; every default below is `PROPOSED_DEFAULT`. Nothing is deployed.
 
-### CMS public consumer (WS5 / ENT-02 residual)
+### CMS public consumer (WS5 / ENT-02 residual + R10-08 blocks)
 
 **BUILT / FIXTURE_TESTED** (unit): `CmsPublishStaging` rows from Control Center publish are readable without admin auth for CDN / Test-host verification:
 
@@ -12,7 +12,7 @@ Status: **As-built** for infrastructure (E, 24 Nov 2026) and for templates, slug
 | GET | `/api/v1/public/cms/:surface/:type/:market/:slug/pair` | EN+AR pair (`complete` when both live) |
 | GET | `/api/v1/public/cms/:surface/:type/:market/:slug/html?locale=…` | Minimal HTML document (`dir=rtl` for AR) |
 
-Helpers: `apps/api/src/public-site/cms-public-consumer.ts`. Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02). Expired staging rows are omitted. No second CMS.
+Helpers: `apps/api/src/public-site/cms-public-consumer.ts` (R10-08: staging payloads may include constrained `blocks`; `renderCmsBlocksHtml` emits safe HTML — image blocks are alt/metadata placeholders until R10-10 CDN URLs). Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02 / R10-08/09). Expired staging rows are omitted. Hosted CDN verification (CMS-AT06–AT08) remains **UNVERIFIED**. No second CMS.
 
 **CLOSE-023 (patient SPA):** trust/legal info routes (`/privacy`, `/terms`, …) overlay published `shared/LEGAL` CMS bodies via `apps/web/src/info/useCmsInfoPage.ts` when staging exists; static `content.{en,ar}.json` remains the fallback.
 

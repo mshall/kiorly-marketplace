@@ -26,6 +26,8 @@ import { ControlCenterRenewalRetentionController } from './control-center-renewa
 import { ControlCenterRenewalRetentionService } from './control-center-renewal-retention.service';
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
 import { ControlCenterCmsPublishService } from './control-center-cms-publish.service';
+import { ControlCenterCmsDamController } from './control-center-cms-dam.controller';
+import { ControlCenterCmsDamService } from './control-center-cms-dam.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
 import { ControlCenterJitService } from './control-center-jit.service';
@@ -64,6 +66,7 @@ import { ProviderFollowupService } from './provider-followup.service';
     IdpProviderOpsController,
     ControlCenterRenewalRetentionController,
     ControlCenterCmsPublishController,
+    ControlCenterCmsDamController,
     DashboardLayoutController,
     PatientDashboardLayoutController,
     OpsQueueBoardController,
@@ -95,6 +98,7 @@ import { ProviderFollowupService } from './provider-followup.service';
     PassportIdpControlPlaneClient,
     ControlCenterRenewalRetentionService,
     ControlCenterCmsPublishService,
+    ControlCenterCmsDamService,
     ControlCenterP12Service,
     ControlCenterPatientAdminService,
     ControlCenterJitService,

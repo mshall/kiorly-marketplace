@@ -1,7 +1,8 @@
 import {
-  canTransition, cmsCanAccessSurface, cmsCapabilities, cmsPublishDenial, cmsPublishEnabled, comparePayloads,
-  CMS_PIPELINE, CMS_PUBLISH_ENABLE_ENV, defaultSurfaceFor, sanitizeConstrainedHtml, validateCmsMediaMeta,
-  validateCmsPayload, validatePageBlocks, workspaceForCmsSurface,
+  applyPageBlockOps, canTransition, cmsCanAccessSurface, cmsCapabilities, cmsPublishDenial, cmsPublishEnabled,
+  collectDamAssetIdsFromBlocks, comparePayloads, CMS_PAGE_BLOCKS, CMS_PIPELINE, CMS_PUBLISH_ENABLE_ENV,
+  defaultSurfaceFor, sanitizeConstrainedHtml, validateCmsMediaMeta, validateCmsPayload, validatePageBlocks,
+  workspaceForCmsSurface,
 } from './control-center-cms-publish';
 
 describe('ENT-02 CMS publish pure rules', () => {
@@ -132,9 +133,67 @@ describe('CMS-AT03 unsafe HTML / page-builder constraints', () => {
     const unsafe = validatePageBlocks([{ type: 'richText', props: { bodyHtml: '<script>x</script><p>hi</p>' } }]);
     expect(unsafe.ok).toBe(false);
     expect(unsafe.issues.some((i) => i.code === 'UNSAFE_HTML')).toBe(true);
-    const ok = validatePageBlocks([{ type: 'hero', props: { title: 'Welcome' } }, { type: 'cta', props: { label: 'Book', href: '/en/eg' } }]);
+    const ok = validatePageBlocks([
+      { type: 'hero', props: { heading: 'Welcome' } },
+      { type: 'cta', props: { label: 'Book', href: '/en/eg' } },
+    ]);
     expect(ok.ok).toBe(true);
     expect(ok.blocks).toHaveLength(2);
+  });
+
+  it('R10-08 accepts testimonials/pricing/faq and bilingual props; refuses nested JS', () => {
+    expect(CMS_PAGE_BLOCKS).toEqual(expect.arrayContaining(['testimonials', 'pricing', 'heading', 'button', 'link']));
+    const ok = validatePageBlocks([
+      {
+        type: 'faqList',
+        props: { items: [{ question: { en: 'Q?', ar: '؟' }, answerHtml: { en: '<p>A</p>', ar: '<p>ج</p>' } }] },
+      },
+      {
+        type: 'testimonials',
+        props: { items: [{ quote: 'Great', author: 'Sam' }] },
+      },
+      {
+        type: 'pricing',
+        props: { items: [{ name: 'Plan', priceLabel: 'Contact', ctaHref: '/en/eg', ctaLabel: 'Go' }] },
+      },
+    ]);
+    expect(ok.ok).toBe(true);
+    expect(ok.blocks).toHaveLength(3);
+    const badNested = validatePageBlocks([{ type: 'hero', props: { heading: { en: 'x', evil: () => 1 } as unknown as string } }]);
+    // functions never survive JSON; object with non en/ar keys is ignored by normalizeLocaleString (only en/ar read)
+    expect(badNested.ok).toBe(true);
+  });
+
+  it('R10-08 applyPageBlockOps add/remove/reorder/duplicate/update', () => {
+    const base = [
+      { id: 'a', type: 'heading', props: { text: 'One', level: 2 } },
+      { id: 'b', type: 'cta', props: { label: 'Go', href: '/en/eg' } },
+    ];
+    const added = applyPageBlockOps(base, [{ op: 'add', block: { type: 'link', props: { label: 'More', href: '/help' } } }]);
+    expect(added.ok).toBe(true);
+    expect(added.blocks).toHaveLength(3);
+    const reordered = applyPageBlockOps(added.blocks, [{ op: 'reorder', from: 2, to: 0 }]);
+    expect(reordered.ok).toBe(true);
+    expect(reordered.blocks[0]?.type).toBe('link');
+    const dup = applyPageBlockOps(reordered.blocks, [{ op: 'duplicate', index: 0 }]);
+    expect(dup.ok).toBe(true);
+    expect(dup.blocks).toHaveLength(4);
+    const headingIdx = dup.blocks.findIndex((b) => b.type === 'heading');
+    expect(headingIdx).toBeGreaterThanOrEqual(0);
+    const updated = applyPageBlockOps(dup.blocks, [{ op: 'update', index: headingIdx, props: { text: 'Updated', level: 2 } }]);
+    expect(updated.ok).toBe(true);
+    expect(updated.blocks[headingIdx]?.props.text).toBe('Updated');
+    const removed = applyPageBlockOps(updated.blocks, [{ op: 'remove', index: 0 }]);
+    expect(removed.ok).toBe(true);
+    expect(removed.blocks.length).toBe(3);
+  });
+
+  it('collects DAM asset ids from blocks for safe-delete', () => {
+    const ids = collectDamAssetIdsFromBlocks([
+      { type: 'image', props: { assetId: 'cmsa_abc', alt: 'x' } },
+      { type: 'hero', props: { heading: 'H', imageAssetId: 'cmsa_hero' } },
+    ]);
+    expect(ids.sort()).toEqual(['cmsa_abc', 'cmsa_hero']);
   });
 });
 

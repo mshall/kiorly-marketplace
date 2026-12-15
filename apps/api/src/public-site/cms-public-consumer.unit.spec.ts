@@ -4,6 +4,7 @@ import {
   cmsContentKey,
   isCmsStagingLive,
   parseCmsContentKey,
+  renderCmsBlocksHtml,
   renderCmsPublicHtml,
   sanitizePublicCmsHtml,
 } from './cms-public-consumer';
@@ -82,5 +83,35 @@ describe('CMS public consumer helpers (WS5)', () => {
     expect(p.title).toBe('T');
     expect(p.bodyHtml).toBe('<p>ok</p>');
     expect((p as { evil?: string }).evil).toBeUndefined();
+  });
+
+  it('renders constrained page-builder blocks into public HTML (R10-08)', () => {
+    const html = renderCmsBlocksHtml(
+      [
+        { type: 'heading', props: { text: { en: 'Hello', ar: 'مرحبا' }, level: 2 } },
+        { type: 'cta', props: { label: 'Book', href: '/en/eg' } },
+        { type: 'image', props: { assetId: 'cmsa_x', alt: 'Hero' } },
+      ],
+      'en',
+    );
+    expect(html).toContain('<h2>Hello</h2>');
+    expect(html).toContain('href="/en/eg"');
+    expect(html).toContain('data-asset="cmsa_x"');
+    expect(html).not.toMatch(/<script/i);
+
+    const page = renderCmsPublicHtml({
+      locale: 'en',
+      market: 'EG',
+      type: 'MARKETPLACE_PAGE',
+      slug: 'home',
+      payload: {
+        title: 'Home',
+        blocks: [{ type: 'hero', props: { heading: 'Welcome', ctaLabel: 'Go', ctaHref: '/en/eg' } }],
+      },
+      publishedAt: '2026-12-14T00:00:00.000Z',
+      version: 1,
+    });
+    expect(page).toContain('cms-hero');
+    expect(page).toContain('Welcome');
   });
 });
