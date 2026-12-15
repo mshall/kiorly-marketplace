@@ -9200,7 +9200,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note",
+      "summary": "CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",

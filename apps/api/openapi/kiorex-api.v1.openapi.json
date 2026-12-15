@@ -36932,7 +36932,7 @@
             "bearer": []
           }
         ],
-        "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note",
+        "summary": "CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN",
         "tags": [
           "internal back office"
         ]

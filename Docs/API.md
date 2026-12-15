@@ -1012,7 +1012,7 @@
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/history` | Full version history with payloads |
 | GET | `/api/v1/admin/internal/control-center/cms/documents/{id}/compare` | Compare two versions (field-level diffs) |
 | GET | `/api/v1/admin/internal/control-center/cms/staging` | Published staging store for the SEO/static pipeline (non-expired rows) |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, malware residual note |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/catalogue` | CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN |
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets` | Browse/search DAM assets (folder/tags/product/market/ownership filters) |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets` | Upload a new DAM asset (strict base64 + MIME signature + size; clinical refused) |
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |

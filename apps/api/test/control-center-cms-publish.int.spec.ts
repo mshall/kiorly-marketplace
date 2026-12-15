@@ -9,12 +9,20 @@ const ENV = 'CONTROL_CENTER_CMS_PUBLISH_ENABLED';
 
 describe('Control Center CMS publishing (ENT-02)', () => {
   let c: TestCtx;
-  const prev = { cms: process.env[ENV], writes: process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED };
+  const prev = {
+    cms: process.env[ENV],
+    writes: process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED,
+    malware: process.env.CMS_DAM_MALWARE_MODE,
+  };
   const tok = async (roles: string[], sub?: string) => ({ Authorization: `Bearer ${await c.token({ sub: sub ?? `cms_${roles.join('_')}`, roles })}` });
 
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => {
-    for (const [k, v] of [[ENV, prev.cms], ['CONTROL_CENTER_ADMIN_WRITES_ENABLED', prev.writes]] as const) {
+    for (const [k, v] of [
+      [ENV, prev.cms],
+      ['CONTROL_CENTER_ADMIN_WRITES_ENABLED', prev.writes],
+      ['CMS_DAM_MALWARE_MODE', prev.malware],
+    ] as const) {
       if (v === undefined) delete process.env[k]; else process.env[k] = v;
     }
     await c.close();
@@ -22,6 +30,8 @@ describe('Control Center CMS publishing (ENT-02)', () => {
   beforeEach(async () => {
     await c.reset();
     process.env[ENV] = 'true';
+    // Isolated fixture path: mock scanner only when explicitly set (R11-03).
+    process.env.CMS_DAM_MALWARE_MODE = 'mock';
     delete process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED;
   });
 
@@ -216,9 +226,16 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     expect(restored.body.document.status).toBe('DRAFT');
   });
 
-  it('R10-09: DAM upload / browse / archive / safe-delete when referenced', async () => {
+  it('R10-09 / R11-03: DAM upload / browse / archive / safe-delete when referenced', async () => {
     const mx = await tok(['marketing'], 'cms_dam');
     const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(64, 1)]);
+    const cat = await c.http().get(`${B}/dam/catalogue`).set(mx);
+    expect(cat.status).toBe(200);
+    expect(cat.body.malware.adapter).toBe('MockMalwareScanner');
+    expect(cat.body.malware.mode).toBe('mock');
+    expect(cat.body.malware.residual).toMatch(/ClamAV Test adapter/);
+    expect(cat.body.malware.needsHuman).toContain('NH-CMS-DAM-GUARDDUTY');
+
     const up = await c.http().post(`${B}/dam/assets`).set(mx).send({
       product: 'marketplace',
       market: 'EG',
@@ -230,6 +247,8 @@ describe('Control Center CMS publishing (ENT-02)', () => {
       tags: ['hero'],
     });
     expect(up.status).toBe(201);
+    expect(up.body.asset.scanStatus).toBe('CLEAN');
+    expect(up.body.asset.publiclyAuthorized).toBe(true);
     const assetId = up.body.asset.id as string;
 
     const list = await c.http().get(`${B}/dam/assets?product=marketplace&tag=hero`).set(mx);
@@ -239,6 +258,45 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     const dl = await c.http().get(`${B}/dam/assets/${assetId}/content`).set(mx);
     expect(dl.status).toBe(200);
     expect(dl.body.contentBase64).toBeTruthy();
+
+    // EICAR fixture (in-process only): infected → no public URL / content quarantined
+    const eicar = 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*';
+    const badPng = Buffer.concat([png, Buffer.from(eicar)]);
+    const infected = await c.http().post(`${B}/dam/assets`).set(mx).send({
+      product: 'marketplace', market: 'EG', folder: '/heroes',
+      filename: 'bad.png', mimeType: 'image/png', contentBase64: badPng.toString('base64'),
+    });
+    expect([infected.status, infected.body.code]).toEqual([422, 'CMS_DAM_MALWARE']);
+    expect(infected.body.publicUrl).toBeNull();
+    const infectedId = infected.body.assetId as string;
+    expect(infectedId).toBeTruthy();
+    const row = await c.prisma.cmsDamAsset.findUnique({ where: { id: infectedId } });
+    expect(row?.scanStatus).toBe('INFECTED');
+    expect(row?.status).toBe('QUARANTINED');
+    const blockedDl = await c.http().get(`${B}/dam/assets/${infectedId}/content`).set(mx);
+    expect([blockedDl.status, blockedDl.body.code]).toEqual([403, 'DAM_CONTENT_QUARANTINED']);
+
+    // clamav mode with unreachable scanner → fail closed (SCAN_FAILED, no public URL)
+    process.env.CMS_DAM_MALWARE_MODE = 'clamav';
+    process.env.CMS_DAM_CLAMD_HOST = '127.0.0.1';
+    process.env.CMS_DAM_CLAMD_PORT = '1';
+    process.env.CMS_DAM_MALWARE_TIMEOUT_MS = '400';
+    process.env.CMS_DAM_CLAMSCAN_BIN = '/nonexistent/clamscan-r11-03';
+    const failClosed = await c.http().post(`${B}/dam/assets`).set(mx).send({
+      product: 'marketplace', market: 'EG', filename: 'fail.png', mimeType: 'image/png',
+      contentBase64: png.toString('base64'),
+    });
+    expect([failClosed.status, failClosed.body.code]).toEqual([503, 'CMS_DAM_SCANNER_UNAVAILABLE']);
+    expect(failClosed.body.publicUrl ?? null).toBeNull();
+    const failedId = failClosed.body.assetId as string;
+    const failedRow = await c.prisma.cmsDamAsset.findUnique({ where: { id: failedId } });
+    expect(failedRow?.scanStatus).toBe('SCAN_FAILED');
+    expect(failedRow?.status).toBe('QUARANTINED');
+    process.env.CMS_DAM_MALWARE_MODE = 'mock';
+    delete process.env.CMS_DAM_CLAMD_HOST;
+    delete process.env.CMS_DAM_CLAMD_PORT;
+    delete process.env.CMS_DAM_MALWARE_TIMEOUT_MS;
+    delete process.env.CMS_DAM_CLAMSCAN_BIN;
 
     // Reference in page blocks → delete blocked
     const page = await c.http().post(`${B}/documents`).set(mx).send({

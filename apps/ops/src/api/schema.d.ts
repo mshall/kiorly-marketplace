@@ -14378,7 +14378,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercial/activity/marketplace/compliance); ABAC assignment-preserving; audited */
+        /** PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited */
         get: operations["ControlCenterProvider360Controller_list"];
         put?: never;
         post?: never;
@@ -14498,7 +14498,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** PROV: Provider 360° profile shell — permission-gated tabs; lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 */
+        /** PROV: Provider 360° profile shell — permission-gated tabs; commercial tab shows commercialReadiness + subscriptionStatus (billing SoR); lastLogin vs lastMeaningfulUsage; ACTIVITY_UNKNOWN when source missing; no clinical data; out of scope ⇒ 404 */
         get: operations["ControlCenterProvider360Controller_profile"];
         put?: never;
         post?: never;
@@ -15061,7 +15061,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Content ops dashboard: real document/staging counts by status and surface (no fabricated traffic) */
+        /** Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic */
         get: operations["ControlCenterCmsPublishController_opsSummary"];
         put?: never;
         post?: never;
@@ -15146,7 +15146,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List CMS documents (type/status/surface/market filters; surface ABAC applied) */
+        /** List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden) */
         get: operations["ControlCenterCmsPublishController_list"];
         put?: never;
         /** Create a CMS document draft (constrained template; EN+AR locales; audited) */
@@ -15403,7 +15403,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CMS DAM catalogue: products, MIME/size limits, malware residual note */
+        /** CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN */
         get: operations["ControlCenterCmsDamController_catalogue"];
         put?: never;
         post?: never;
@@ -15785,7 +15785,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. */
+        /** COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC. */
         get: operations["ControlCenterCommercialManagementController_catalogue"];
         put?: never;
         post?: never;
@@ -15819,7 +15819,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). */
+        /** COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC). */
         get: operations["ControlCenterCommercialManagementController_dental"];
         put?: never;
         post?: never;
@@ -15836,7 +15836,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=). */
+        /** COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04). */
         get: operations["ControlCenterCommercialManagementController_history"];
         put?: never;
         post?: never;
@@ -58642,6 +58642,7 @@ export interface operations {
             query?: {
                 product?: string;
                 status?: string;
+                market?: string;
             };
             header?: never;
             path?: never;
