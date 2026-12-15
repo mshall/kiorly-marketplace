@@ -38498,6 +38498,34 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/provider-followups/simulate": {
+      "post": {
+        "operationId": "ProviderFollowupController_simulate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/provider-followups/evaluate": {
       "post": {
         "operationId": "ProviderFollowupController_evaluate",
@@ -38520,7 +38548,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-20: evaluate deterministic triggers for one target (cooldown/dedupe/idempotency); creates pending or executes approved internal actions",
+        "summary": "R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects.",
         "tags": [
           "internal back office"
         ]
@@ -38557,7 +38585,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-20: approve a pending run → internal CS task or notification draft",
+        "summary": "R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft",
         "tags": [
           "internal back office"
         ]

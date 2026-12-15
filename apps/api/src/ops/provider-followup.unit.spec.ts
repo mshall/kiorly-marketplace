@@ -8,6 +8,7 @@ import {
   providerFollowupAutomationEnabled,
   triggerMatches,
 } from './provider-followup';
+import { parseFollowupEvalMode, stripClientFactsForExecution } from './provider-followup-facts';
 
 describe('R10-20 provider follow-up pure rules', () => {
   it('flag defaults OFF', () => {
@@ -69,5 +70,10 @@ describe('R10-20 provider follow-up pure rules', () => {
     const now = new Date('2026-12-15T12:00:00Z');
     expect(inCooldown(new Date('2026-12-15T10:00:00Z'), 24, now)).toBe(true);
     expect(inCooldown(new Date('2026-12-01T00:00:00Z'), 24, now)).toBe(false);
+  });
+
+  it('R11-05: execution defaults and strips client facts (trust boundary)', () => {
+    expect(parseFollowupEvalMode(undefined)).toBe('execution');
+    expect(stripClientFactsForExecution({ paying: true, registrationComplete: false })).toEqual({});
   });
 });

@@ -1,20 +1,23 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles } from '../common/auth';
-import { DEFAULT_MARKET } from '../market/market-core-public';
 import {
   FOLLOWUP_APPROVE_ROLES,
   FOLLOWUP_READ_ROLES,
   FOLLOWUP_WRITE_ROLES,
 } from './provider-followup';
+import { parseFollowupEvalMode } from './provider-followup-facts';
 import { ProviderFollowupService } from './provider-followup.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 
 /**
- * R10-20 — Automated provider follow-up workflows.
+ * R10-20 / R11-05 — Automated provider follow-up workflows.
  * OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true.
  * Internal CS tasks + approved notification drafts only — no live external messaging / financial mutations.
+ *
+ * R11-05: execution ignores client `facts` and loads authoritative SoR facts.
+ * Simulation may accept synthetic facts and never creates durable tasks.
  */
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -87,27 +90,50 @@ export class ProviderFollowupController {
   }
 
   @Roles(...FOLLOWUP_WRITE_ROLES)
+  @Post('simulate')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects',
+  })
+  simulate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
+    return this.svc.evaluateTarget(u, {
+      targetRef: String(body.targetRef ?? ''),
+      targetKind: body.targetKind === 'PROSPECT' ? 'PROSPECT' : 'ORG',
+      // Advisory narrow only — never invent a default market that could deny in-scope targets.
+      market: typeof body.market === 'string' ? body.market : undefined,
+      mode: 'simulation',
+      facts: (typeof body.facts === 'object' && body.facts ? body.facts : {}) as Record<string, unknown>,
+    });
+  }
+
+  @Roles(...FOLLOWUP_WRITE_ROLES)
   @Post('evaluate')
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'R10-20: evaluate deterministic triggers for one target (cooldown/dedupe/idempotency); creates pending or executes approved internal actions',
+      'R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects.',
   })
   evaluate(@CurrentUser() u: AuthUser, @Body() body: Record<string, unknown>) {
+    const mode = parseFollowupEvalMode(body.mode);
     return this.svc.evaluateTarget(u, {
       targetRef: String(body.targetRef ?? ''),
       targetKind: body.targetKind === 'PROSPECT' ? 'PROSPECT' : 'ORG',
-      market: typeof body.market === 'string' ? body.market : DEFAULT_MARKET,
-      facts: (typeof body.facts === 'object' && body.facts ? body.facts : {}) as Parameters<
-        ProviderFollowupService['evaluateTarget']
-      >[1]['facts'],
+      // Advisory narrow only — target market is resolved server-side (R11-05 / ABAC).
+      market: typeof body.market === 'string' ? body.market : undefined,
+      mode,
+      // Passed through only for simulation; execution strips/ignores.
+      facts: (typeof body.facts === 'object' && body.facts ? body.facts : {}) as Record<string, unknown>,
     });
   }
 
   @Roles(...FOLLOWUP_APPROVE_ROLES)
   @Post('runs/:id/approve')
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R10-20: approve a pending run → internal CS task or notification draft' })
+  @ApiOperation({
+    summary:
+      'R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft',
+  })
   approve(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.svc.approve(u, id);
   }

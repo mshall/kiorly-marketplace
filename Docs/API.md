@@ -1058,8 +1058,9 @@
 | POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause` | R10-20: pause a rule |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume` | R10-20: resume a paused rule |
 | GET | `/api/v1/admin/internal/control-center/provider-followups/runs` | R10-20: follow-up run history (audit trail) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20: evaluate deterministic triggers for one target (cooldown/dedupe/idempotency); creates pending or executes approved internal actions |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20: approve a pending run → internal CS task or notification draft |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/simulate` | R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
 | GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI |
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17: create a provider prospect (UNREGISTERED; not a verified provider) |
