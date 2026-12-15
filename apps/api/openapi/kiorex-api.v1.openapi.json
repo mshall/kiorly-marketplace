@@ -36932,7 +36932,7 @@
             "bearer": []
           }
         ],
-        "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note",
+        "summary": "CMS DAM catalogue: products, MIME/size limits, malware residual note; R11-02 assignment-preserving ABAC markets",
         "tags": [
           "internal back office"
         ]
@@ -36960,7 +36960,7 @@
             "bearer": []
           }
         ],
-        "summary": "Browse/search DAM assets (folder/tags/product/market/ownership filters)",
+        "summary": "Browse/search DAM assets (folder/tags/product/market/ownership); R11-02 assignment-preserving scope — omitted filters never broaden",
         "tags": [
           "internal back office"
         ]
@@ -38143,7 +38143,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-19: list versioned activity policies",
+        "summary": "R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope)",
         "tags": [
           "internal back office"
         ]
@@ -38169,7 +38169,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-19: create a DRAFT activity policy version (authorized CC workflow)",
+        "summary": "R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC)",
         "tags": [
           "internal back office"
         ]
@@ -58278,7 +58278,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-17: list provider acquisition prospects (Growth CRM SoR); unregistered ≠ verified provider; no PHI",
+        "summary": "R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI",
         "tags": [
           "internal back office"
         ]
@@ -58304,7 +58304,7 @@
             "bearer": []
           }
         ],
-        "summary": "R10-17: create a provider prospect (UNREGISTERED; not a verified provider)",
+        "summary": "R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)",
         "tags": [
           "internal back office"
         ]

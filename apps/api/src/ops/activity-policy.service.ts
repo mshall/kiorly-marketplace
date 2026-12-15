@@ -1,5 +1,6 @@
 /**
  * R10-19 — Versioned activity policies (authorized CC workflows).
+ * R11-02 — assignment-preserving Business × market × vertical ABAC on list/write/classify.
  */
 import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
@@ -20,6 +21,13 @@ import {
   validateThresholds,
   type ActivityPolicyThresholds,
 } from './activity-policy';
+import {
+  activityPolicyScopeFor,
+  activityPolicyScopeWhere,
+  assertActivityPolicyAccess,
+  resolveActivityPolicyMarkets,
+  type ActivityPolicyAction,
+} from './control-center-activity-policy-scope';
 
 @Injectable()
 export class ActivityPolicyService {
@@ -34,6 +42,28 @@ export class ActivityPolicyService {
     if (!u.roles.some((r) => roles.includes(r))) {
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role for activity policy', { capability });
     }
+  }
+
+  private assertScope(
+    u: AuthUser,
+    action: ActivityPolicyAction,
+    opts: { market?: string | null; vertical?: string | null; resourceId?: string } = {},
+  ) {
+    const decision = assertActivityPolicyAccess({
+      principal: u,
+      action,
+      market: opts.market,
+      vertical: opts.vertical,
+      resourceId: opts.resourceId,
+    });
+    if (!decision.ok) {
+      throw forbidden(
+        decision.reason === 'FORBIDDEN_ROLE' ? 'FORBIDDEN_ROLE' : 'FORBIDDEN_SCOPE',
+        decision.detail,
+        { reason: decision.reason, markets: decision.markets, capability: action },
+      );
+    }
+    return decision;
   }
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -88,10 +118,12 @@ export class ActivityPolicyService {
   async defaults(u: AuthUser, vertical = 'ALL') {
     this.assertEnabled();
     this.caps(u, ACTIVITY_POLICY_READ_ROLES, 'read');
+    const scope = this.assertScope(u, 'read', { vertical });
     return {
       enabled: true,
       vertical: vertical.toUpperCase(),
       ...proposedDefaultPolicyPayload(vertical),
+      allowedMarkets: scope.markets,
       activityUnknownWhenTelemetryUnavailable: true,
       coordinatesWith: 'R10-02 ActivitySignalPort (#281) — never invent timestamps',
     };
@@ -100,17 +132,33 @@ export class ActivityPolicyService {
   async list(u: AuthUser, q: Record<string, string> = {}) {
     this.assertEnabled();
     this.caps(u, ACTIVITY_POLICY_READ_ROLES, 'read');
-    const where: Record<string, unknown> = {};
-    if (q.market) where.market = q.market.toUpperCase();
-    if (q.vertical) where.vertical = q.vertical.toUpperCase();
-    if (q.status) where.status = q.status.toUpperCase();
+    const scope = activityPolicyScopeFor(u, { action: 'read' });
+    const markets = resolveActivityPolicyMarkets({
+      principal: u,
+      action: 'read',
+      requestedMarket: q.market,
+    });
+    if (!markets.length || !scope.tuples.length) {
+      await this.audit(u, 'activity_policy.list', null, { count: 0, emptyScope: true });
+      return { enabled: true, items: [], markets: scope.markets };
+    }
+    const scopeWhere = activityPolicyScopeWhere(scope, {
+      markets,
+      vertical: q.vertical ? q.vertical.toUpperCase() : undefined,
+    });
+    const where: Record<string, unknown> = {
+      AND: [
+        scopeWhere,
+        ...(q.status ? [{ status: q.status.toUpperCase() }] : []),
+      ],
+    };
     const rows = await this.prisma.growthActivityPolicyVersion.findMany({
       where,
       orderBy: [{ market: 'asc' }, { vertical: 'asc' }, { version: 'desc' }],
       take: 200,
     });
-    await this.audit(u, 'activity_policy.list', null, { count: rows.length });
-    return { enabled: true, items: rows.map((r) => this.view(r)) };
+    await this.audit(u, 'activity_policy.list', null, { count: rows.length, markets });
+    return { enabled: true, items: rows.map((r) => this.view(r)), markets };
   }
 
   async createDraft(u: AuthUser, body: Record<string, unknown>) {
@@ -118,6 +166,7 @@ export class ActivityPolicyService {
     this.caps(u, ACTIVITY_POLICY_WRITE_ROLES, 'write');
     const market = String(body.market ?? DEFAULT_MARKET).trim().toUpperCase() || DEFAULT_MARKET;
     const vertical = String(body.vertical ?? 'ALL').trim().toUpperCase() || 'ALL';
+    this.assertScope(u, 'write', { market, vertical });
     const proposed = proposedDefaultPolicyPayload(vertical);
     const thr = validateThresholds((body.thresholds as Partial<ActivityPolicyThresholds>) ?? proposed.thresholds);
     if ('error' in thr) throw badRequest('THRESHOLDS_INVALID', thr.error);
@@ -159,6 +208,7 @@ export class ActivityPolicyService {
     this.caps(u, ACTIVITY_POLICY_WRITE_ROLES, 'write');
     const row = await this.prisma.growthActivityPolicyVersion.findUnique({ where: { id } });
     if (!row) throw notFound('POLICY_NOT_FOUND', 'Activity policy version not found');
+    this.assertScope(u, 'write', { market: row.market, vertical: row.vertical, resourceId: id });
     if (row.status === 'RETIRED') throw conflict('POLICY_RETIRED', 'Cannot activate a retired policy');
     await this.prisma.$transaction(async (tx) => {
       await tx.growthActivityPolicyVersion.updateMany({
@@ -224,6 +274,7 @@ export class ActivityPolicyService {
     this.caps(u, ACTIVITY_POLICY_READ_ROLES, 'read');
     const market = String(body.market ?? DEFAULT_MARKET).toUpperCase();
     const vertical = String(body.vertical ?? 'ALL').toUpperCase();
+    this.assertScope(u, 'read', { market, vertical });
     const active = await this.activeFor(market, vertical);
     const defaults = proposedDefaultPolicyPayload(vertical);
     const thresholds = validateThresholds(

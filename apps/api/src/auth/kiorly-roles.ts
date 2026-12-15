@@ -110,6 +110,31 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
   g('admin/internal/control-center/providers/exports/:id/download', 'admin'),
   g('admin/internal/control-center/providers/:orgRef'),
+  // R10-19 / R11-02 Activity policies (Business; assignment-preserving ABAC in service)
+  g('admin/internal/control-center/activity-policies/defaults'),
+  g('admin/internal/control-center/activity-policies'),
+  p('admin/internal/control-center/activity-policies'),
+  p('admin/internal/control-center/activity-policies/:id/activate', 'admin'),
+  p('admin/internal/control-center/activity-policies/classify'),
+  // R10-20 / R11-02 Provider follow-up automation (no live messaging / financial mutation)
+  g('admin/internal/control-center/provider-followups/rules'),
+  p('admin/internal/control-center/provider-followups/rules'),
+  p('admin/internal/control-center/provider-followups/rules/seed'),
+  p('admin/internal/control-center/provider-followups/rules/:id/enable'),
+  p('admin/internal/control-center/provider-followups/rules/:id/disable'),
+  p('admin/internal/control-center/provider-followups/rules/:id/pause'),
+  p('admin/internal/control-center/provider-followups/rules/:id/resume'),
+  g('admin/internal/control-center/provider-followups/runs'),
+  p('admin/internal/control-center/provider-followups/evaluate'),
+  p('admin/internal/control-center/provider-followups/runs/:id/approve', 'admin'),
+  p('admin/internal/control-center/provider-followups/runs/:id/cancel'),
+  // R10-17 / R11-02 Provider acquisition CRM (Growth SoR; no PHI)
+  g('admin/internal/control-center/provider-acquisition/prospects'),
+  p('admin/internal/control-center/provider-acquisition/prospects'),
+  p('admin/internal/control-center/provider-acquisition/prospects/import', 'admin'),
+  g('admin/internal/control-center/provider-acquisition/prospects/:id'),
+  { m: 'PATCH', path: 'admin/internal/control-center/provider-acquisition/prospects/:id', level: 'ops' },
+  g('admin/internal/control-center/provider-acquisition/prospects/:id/duplicates'),
 ];
 
 const norm = (s: string): string => s.split('/').filter(Boolean).join('/');

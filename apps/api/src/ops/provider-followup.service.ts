@@ -1,5 +1,7 @@
 /**
  * R10-20 — Automated provider follow-ups (internal tasks + approved notifications only).
+ * R11-02 — assignment-preserving Business × market ABAC on evaluate/approve/list.
+ * Does not change facts loading (R11-05 owns that trust boundary).
  */
 import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
@@ -21,6 +23,13 @@ import {
   type FollowupEvalFacts,
   type FollowupTriggerKind,
 } from './provider-followup';
+import {
+  assertFollowupAccess,
+  followupRuleInScope,
+  followupScopeFor,
+  resolveFollowupMarkets,
+  type FollowupAction,
+} from './control-center-provider-followup-scope';
 
 @Injectable()
 export class ProviderFollowupService {
@@ -35,6 +44,27 @@ export class ProviderFollowupService {
     if (!u.roles.some((r) => roles.includes(r))) {
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role for provider follow-up automation', { capability });
     }
+  }
+
+  private assertScope(
+    u: AuthUser,
+    action: FollowupAction,
+    opts: { market?: string | null; resourceId?: string } = {},
+  ) {
+    const decision = assertFollowupAccess({
+      principal: u,
+      action,
+      market: opts.market,
+      resourceId: opts.resourceId,
+    });
+    if (!decision.ok) {
+      throw forbidden(
+        decision.reason === 'FORBIDDEN_ROLE' ? 'FORBIDDEN_ROLE' : 'FORBIDDEN_SCOPE',
+        decision.detail,
+        { reason: decision.reason, markets: decision.markets, capability: action },
+      );
+    }
+    return decision;
   }
 
   private audit(u: AuthUser | { sub: string }, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -139,13 +169,21 @@ export class ProviderFollowupService {
   async listRules(u: AuthUser) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_READ_ROLES, 'read');
+    const scope = followupScopeFor(u, { action: 'read' });
+    if (!scope.tuples.length || !scope.markets.length) {
+      return { enabled: true, items: [], markets: [] };
+    }
     const rows = await this.prisma.growthProviderFollowUpRule.findMany({ orderBy: { key: 'asc' }, take: 200 });
-    return { enabled: true, items: rows.map((r) => this.ruleView(r)) };
+    const items = rows
+      .filter((r) => followupRuleInScope(scope, (r.scope ?? {}) as Record<string, unknown>))
+      .map((r) => this.ruleView(r));
+    return { enabled: true, items, markets: scope.markets };
   }
 
   async seedDefaults(u: AuthUser) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_WRITE_ROLES, 'write');
+    this.assertScope(u, 'write');
     const created: string[] = [];
     for (const seed of DEFAULT_FOLLOWUP_RULE_SEEDS) {
       const planned = planFollowupRule(seed);
@@ -165,13 +203,21 @@ export class ProviderFollowupService {
   async upsertRule(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_WRITE_ROLES, 'write');
+    const scopeObj = typeof body.scope === 'object' && body.scope ? (body.scope as Record<string, unknown>) : {};
+    const scopeMarkets = scopeObj.markets ?? scopeObj.market ?? scopeObj.countries;
+    const firstMarket = Array.isArray(scopeMarkets)
+      ? String(scopeMarkets[0] ?? '').toUpperCase()
+      : scopeMarkets != null
+        ? String(scopeMarkets).toUpperCase()
+        : undefined;
+    this.assertScope(u, 'write', { market: firstMarket || undefined });
     const planned = planFollowupRule({
       key: String(body.key ?? ''),
       triggerKind: String(body.triggerKind ?? '') as FollowupTriggerKind,
       title: String(body.title ?? ''),
       enabled: body.enabled === true,
       paused: body.paused === true,
-      scope: typeof body.scope === 'object' && body.scope ? (body.scope as Record<string, unknown>) : {},
+      scope: scopeObj,
       conditions: typeof body.conditions === 'object' && body.conditions ? (body.conditions as Record<string, unknown>) : {},
       cooldownHours: typeof body.cooldownHours === 'number' ? body.cooldownHours : undefined,
       dedupeKeyTemplate: typeof body.dedupeKeyTemplate === 'string' ? body.dedupeKeyTemplate : undefined,
@@ -251,42 +297,55 @@ export class ProviderFollowupService {
   async setEnabled(u: AuthUser, id: string, enabled: boolean) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_WRITE_ROLES, 'write');
-    try {
-      const row = await this.prisma.growthProviderFollowUpRule.update({
-        where: { id },
-        data: { enabled, updatedBy: u.sub, revision: { increment: 1 } },
-      });
-      await this.audit(u, enabled ? 'provider_followup.rule_enabled' : 'provider_followup.rule_disabled', id, {
-        key: row.key,
-      });
-      return this.ruleView(row);
-    } catch (e) {
-      if ((e as { code?: string }).code === 'P2025') throw notFound('RULE_NOT_FOUND', 'Follow-up rule not found');
-      throw e;
+    const existing = await this.prisma.growthProviderFollowUpRule.findUnique({ where: { id } });
+    if (!existing) throw notFound('RULE_NOT_FOUND', 'Follow-up rule not found');
+    const scope = followupScopeFor(u, { action: 'write' });
+    if (!followupRuleInScope(scope, (existing.scope ?? {}) as Record<string, unknown>)) {
+      throw forbidden('FORBIDDEN_SCOPE', 'Follow-up rule is outside assignment scope', { id });
     }
+    this.assertScope(u, 'write', { resourceId: id });
+    const row = await this.prisma.growthProviderFollowUpRule.update({
+      where: { id },
+      data: { enabled, updatedBy: u.sub, revision: { increment: 1 } },
+    });
+    await this.audit(u, enabled ? 'provider_followup.rule_enabled' : 'provider_followup.rule_disabled', id, {
+      key: row.key,
+    });
+    return this.ruleView(row);
   }
 
   async setPaused(u: AuthUser, id: string, paused: boolean) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_WRITE_ROLES, 'write');
-    try {
-      const row = await this.prisma.growthProviderFollowUpRule.update({
-        where: { id },
-        data: { paused, updatedBy: u.sub, revision: { increment: 1 } },
-      });
-      await this.audit(u, paused ? 'provider_followup.rule_paused' : 'provider_followup.rule_resumed', id, {
-        key: row.key,
-      });
-      return this.ruleView(row);
-    } catch (e) {
-      if ((e as { code?: string }).code === 'P2025') throw notFound('RULE_NOT_FOUND', 'Follow-up rule not found');
-      throw e;
+    const existing = await this.prisma.growthProviderFollowUpRule.findUnique({ where: { id } });
+    if (!existing) throw notFound('RULE_NOT_FOUND', 'Follow-up rule not found');
+    const scope = followupScopeFor(u, { action: 'write' });
+    if (!followupRuleInScope(scope, (existing.scope ?? {}) as Record<string, unknown>)) {
+      throw forbidden('FORBIDDEN_SCOPE', 'Follow-up rule is outside assignment scope', { id });
     }
+    this.assertScope(u, 'write', { resourceId: id });
+    const row = await this.prisma.growthProviderFollowUpRule.update({
+      where: { id },
+      data: { paused, updatedBy: u.sub, revision: { increment: 1 } },
+    });
+    await this.audit(u, paused ? 'provider_followup.rule_paused' : 'provider_followup.rule_resumed', id, {
+      key: row.key,
+    });
+    return this.ruleView(row);
   }
 
   async listRuns(u: AuthUser, q: Record<string, string> = {}) {
     this.assertEnabled();
     this.caps(u, FOLLOWUP_READ_ROLES, 'read');
+    const scope = followupScopeFor(u, { action: 'read' });
+    const markets = resolveFollowupMarkets({
+      principal: u,
+      action: 'read',
+      requestedMarket: q.market,
+    });
+    if (!markets.length || !scope.tuples.length) {
+      return { enabled: true, items: [], markets: scope.markets };
+    }
     const where: Record<string, unknown> = {};
     if (q.status) where.status = q.status.toUpperCase();
     if (q.triggerKind) where.triggerKind = q.triggerKind.toUpperCase();
@@ -296,7 +355,17 @@ export class ProviderFollowupService {
       orderBy: { createdAt: 'desc' },
       take: Math.min(Math.max(Number(q.take ?? 100) || 100, 1), 200),
     });
-    return { enabled: true, items: rows.map((r) => this.runView(r)) };
+    const allow = new Set(markets);
+    const items = rows
+      .filter((r) => {
+        const m = String((r.metadata as { market?: string } | null)?.market ?? '').toUpperCase();
+        // Runs without market metadata stay visible only to seats that already passed the coarse gate
+        // and have at least one market — never expand past the seat allow-list when market is present.
+        if (!m) return true;
+        return allow.has(m);
+      })
+      .map((r) => this.runView(r));
+    return { enabled: true, items, markets };
   }
 
   /**
@@ -319,9 +388,11 @@ export class ProviderFollowupService {
     if (!targetRef || targetRef.length > 80) throw badRequest('TARGET_INVALID', 'targetRef is required');
     const targetKind = input.targetKind ?? 'ORG';
     const market = (input.market ?? DEFAULT_MARKET).toUpperCase();
-    const rules = await this.prisma.growthProviderFollowUpRule.findMany({
+    this.assertScope(u, 'write', { market });
+    const scope = followupScopeFor(u, { action: 'write' });
+    const rules = (await this.prisma.growthProviderFollowUpRule.findMany({
       where: { enabled: true, paused: false },
-    });
+    })).filter((r) => followupRuleInScope(scope, (r.scope ?? {}) as Record<string, unknown>));
     const day = now.toISOString().slice(0, 10);
     const results: Array<Record<string, unknown>> = [];
 
@@ -403,13 +474,14 @@ export class ProviderFollowupService {
     const rule = await this.prisma.growthProviderFollowUpRule.findUnique({ where: { id: run.ruleId } });
     if (!rule) throw notFound('RULE_NOT_FOUND', 'Follow-up rule not found');
     if (rule.paused || !rule.enabled) throw conflict('RULE_INACTIVE', 'Rule is paused or disabled');
+    const market = String((run.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET);
+    this.assertScope(u, 'approve', { market, resourceId: runId });
 
     await this.prisma.growthProviderFollowUpRun.update({
       where: { id: runId },
       data: { status: 'APPROVED', approvedBy: u.sub, approvedAt: now },
     });
     await this.audit(u, 'provider_followup.run_approved', runId, { triggerKind: run.triggerKind });
-    const market = String((run.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET);
     return this.executeRunInternal(u, runId, rule, market, now);
   }
 
@@ -421,6 +493,8 @@ export class ProviderFollowupService {
     if (!['PENDING_APPROVAL', 'APPROVED'].includes(run.status)) {
       throw conflict('RUN_NOT_CANCELLABLE', `Run is ${run.status}`);
     }
+    const market = String((run.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET);
+    this.assertScope(u, 'write', { market, resourceId: runId });
     const out = await this.prisma.growthProviderFollowUpRun.update({
       where: { id: runId },
       data: { status: 'CANCELLED' },

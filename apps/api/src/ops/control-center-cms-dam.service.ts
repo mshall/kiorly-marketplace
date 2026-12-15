@@ -1,7 +1,8 @@
 /**
  * R10-09 CMS Digital Asset Management service.
- * Flag-gated by CONTROL_CENTER_CMS_PUBLISH_ENABLED. Surface ABAC via CMS-10; market scoped on the asset row.
- * Residual: R10-03 assignment ABAC (#280); production malware scanner; CDN/hosted public asset URLs (R10-10).
+ * Flag-gated by CONTROL_CENTER_CMS_PUBLISH_ENABLED. Surface ABAC via CMS-10;
+ * R11-02 assignment-preserving product × market resource ABAC on every path.
+ * Residual: production malware scanner (R11-03); CDN/hosted public asset URLs (R10-10).
  */
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
@@ -11,12 +12,10 @@ import { MockMalwareScanner, type MalwareScanner } from '../onboarding-import/on
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
-  cmsCanAccessSurface,
   cmsCapabilities,
   cmsPublishDenial,
   collectDamAssetIdsFromBlocks,
   type CmsCapabilities,
-  type CmsSurface,
 } from './control-center-cms-publish';
 import {
   assertDamMarket,
@@ -25,14 +24,19 @@ import {
   CMS_DAM_MAX_BYTES,
   CMS_DAM_ALLOWED_MIME,
   damObjectKey,
-  damProductToSurface,
   decodeStrictBase64,
   extForMime,
   normalizeDamFolder,
   normalizeDamTags,
   validateDamUploadBytes,
-  type CmsDamProduct,
 } from './control-center-cms-dam';
+import {
+  assertDamResourceAccess,
+  damAssetScopeWhere,
+  damScopeFor,
+  resolveDamMarkets,
+  resolveDamProducts,
+} from './control-center-cms-dam-scope';
 import { deleteCmsDamObject, getCmsDamObject, putCmsDamObject } from './control-center-cms-dam-storage';
 
 type DamRow = {
@@ -64,12 +68,31 @@ export class ControlCenterCmsDamService {
     return c;
   }
 
-  private assertProductAccess(u: AuthUser, product: string, need: keyof CmsCapabilities) {
-    const surface = damProductToSurface(assertDamProduct(product));
-    if (!cmsCanAccessSurface(u.roles ?? [], surface, need)) {
-      throw forbidden('FORBIDDEN_SURFACE', `CMS DAM ${need} denied for product ${product}`, { product, surface, capability: need });
+  /** R11-02: surface role gate + assignment-preserving product × market ABAC. */
+  private assertAssetAccess(
+    u: AuthUser,
+    asset: { product: string; market: string; id?: string },
+    need: keyof CmsCapabilities,
+  ) {
+    const product = assertDamProduct(asset.product);
+    const market = assertDamMarket(asset.market);
+    const decision = assertDamResourceAccess({
+      principal: u,
+      product,
+      market,
+      resourceId: asset.id,
+      need,
+    });
+    if (!decision.ok) {
+      throw forbidden(
+        decision.reason === 'FORBIDDEN_SURFACE' || decision.reason === 'FORBIDDEN_ROLE'
+          ? decision.reason
+          : 'FORBIDDEN_SCOPE',
+        decision.detail,
+        { product, market, reason: decision.reason, capability: need },
+      );
     }
-    return surface;
+    return { product, market, decision };
   }
 
   private audit(u: AuthUser, action: string, resourceId: string, metadata: Record<string, unknown>) {
@@ -105,20 +128,18 @@ export class ControlCenterCmsDamService {
   catalogue(u: AuthUser) {
     this.assertEnabled();
     this.caps(u, 'read');
-    const roles = u.roles ?? [];
-    const products = (['marketplace', 'business', 'shared'] as CmsDamProduct[]).filter((p) =>
-      cmsCanAccessSurface(roles, p as CmsSurface, 'read'),
-    );
+    const scope = damScopeFor(u, { need: 'read' });
     return {
       contract: 'kiorly.cms-dam.v1',
       enabled: true,
-      products,
+      products: scope.products,
+      allowedMarkets: scope.markets,
       allowedMime: CMS_DAM_ALLOWED_MIME,
       maxBytes: CMS_DAM_MAX_BYTES,
       malware: { adapter: 'MockMalwareScanner', residual: CMS_DAM_MALWARE_RESIDUAL },
       abac: {
-        mode: 'surface+market',
-        residual: 'R10-03 assignment-preserving resource ABAC lands with open PR #280; rebase after merge.',
+        mode: 'assignment-preserving',
+        note: 'R11-02 product × market resource ABAC (control-center-cms-dam-scope); CMS-10 surface roles remain coarse gates.',
       },
       note: 'Public marketing assets only — clinical attachments refused. No CDN/public URL minting (R10-10).',
     };
@@ -127,19 +148,35 @@ export class ControlCenterCmsDamService {
   async list(u: AuthUser, q: Record<string, string>) {
     this.assertEnabled();
     this.caps(u, 'read');
-    const roles = u.roles ?? [];
-    const products = (['marketplace', 'business', 'shared'] as CmsDamProduct[]).filter((p) =>
-      cmsCanAccessSurface(roles, p as CmsSurface, 'read'),
-    );
-    if (!products.length) return { items: [], total: 0 };
-
-    let productFilter = products;
+    const scope = damScopeFor(u, { need: 'read' });
     if (q.product) {
-      const p = assertDamProduct(q.product);
-      this.assertProductAccess(u, p, 'read');
-      productFilter = [p];
+      try {
+        assertDamProduct(q.product);
+      } catch (e) {
+        const err = e as { code?: string; message?: string };
+        throw badRequest(err.code ?? 'INVALID_PRODUCT', err.message ?? 'invalid product');
+      }
     }
-    const market = q.market ? assertDamMarket(q.market) : undefined;
+    if (q.market) {
+      try {
+        assertDamMarket(q.market);
+      } catch (e) {
+        const err = e as { code?: string; message?: string };
+        throw badRequest(err.code ?? 'INVALID_MARKET', err.message ?? 'invalid market');
+      }
+    }
+    const products = resolveDamProducts({ principal: u, need: 'read', requestedProduct: q.product });
+    if (!products.length || !scope.tuples.length) return { items: [], total: 0, markets: scope.markets, products: [] };
+
+    const markets = resolveDamMarkets({
+      principal: u,
+      need: 'read',
+      product: products.length === 1 ? products[0] : undefined,
+      requestedMarket: q.market,
+    });
+    // Explicit out-of-scope market/product filter ⇒ empty (never unrestricted).
+    if (!markets.length) return { items: [], total: 0, markets: scope.markets, products };
+
     const folder = q.folder != null ? normalizeDamFolder(q.folder) : null;
     if (folder && !folder.ok) throw badRequest('FOLDER_INVALID', folder.issues[0]!.message);
 
@@ -149,29 +186,32 @@ export class ControlCenterCmsDamService {
     const take = Math.min(Math.max(Number(q.limit) || 50, 1), 100);
     const skip = Math.max(Number(q.offset) || 0, 0);
 
-    const where: Record<string, unknown> = {
-      product: { in: productFilter },
-      ...(market ? { market } : {}),
-      ...(folder?.ok && folder.folder !== '/' ? { folder: folder.folder } : {}),
-      ...(status ? { status } : {}),
-      ...(tag ? { tags: { has: tag } } : {}),
-      ...(search
-        ? {
-            OR: [
-              { filename: { contains: search, mode: 'insensitive' } },
-              { title: { contains: search, mode: 'insensitive' } },
-              { altTextEn: { contains: search, mode: 'insensitive' } },
-              { altTextAr: { contains: search, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
-    };
+    const scopeWhere = damAssetScopeWhere(scope, {
+      product: products.length === 1 ? products[0] : undefined,
+      markets,
+    });
+    const and: Record<string, unknown>[] = [scopeWhere];
+    if (products.length > 1) and.push({ product: { in: products } });
+    if (folder?.ok && folder.folder !== '/') and.push({ folder: folder.folder });
+    if (status) and.push({ status });
+    if (tag) and.push({ tags: { has: tag } });
+    if (search) {
+      and.push({
+        OR: [
+          { filename: { contains: search, mode: 'insensitive' } },
+          { title: { contains: search, mode: 'insensitive' } },
+          { altTextEn: { contains: search, mode: 'insensitive' } },
+          { altTextAr: { contains: search, mode: 'insensitive' } },
+        ],
+      });
+    }
+    const where = { AND: and };
 
     const [items, total] = await Promise.all([
       this.prisma.cmsDamAsset.findMany({ where, orderBy: { updatedAt: 'desc' }, take, skip }) as Promise<DamRow[]>,
       this.prisma.cmsDamAsset.count({ where }),
     ]);
-    return { items: items.map((a) => this.view(a)), total, limit: take, offset: skip };
+    return { items: items.map((a) => this.view(a)), total, limit: take, offset: skip, markets, products };
   }
 
   async get(u: AuthUser, id: string) {
@@ -179,7 +219,7 @@ export class ControlCenterCmsDamService {
     this.caps(u, 'read');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'read');
+    this.assertAssetAccess(u, asset, 'read');
     const versions = await this.prisma.cmsDamAssetVersion.findMany({
       where: { assetId: id },
       orderBy: { version: 'desc' },
@@ -205,8 +245,8 @@ export class ControlCenterCmsDamService {
     this.caps(u, 'write');
     assertControlCenterCapability('adminWrites');
     const product = assertDamProduct(body.product);
-    this.assertProductAccess(u, product, 'write');
     const market = assertDamMarket(body.market ?? 'EG');
+    this.assertAssetAccess(u, { product, market }, 'write');
     const folderN = normalizeDamFolder(body.folder ?? '/');
     if (!folderN.ok) throw badRequest('FOLDER_INVALID', folderN.issues[0]!.message, { issues: folderN.issues });
     const tagsN = normalizeDamTags(body.tags);
@@ -297,7 +337,7 @@ export class ControlCenterCmsDamService {
     assertControlCenterCapability('adminWrites');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'write');
+    this.assertAssetAccess(u, asset, 'write');
     if (asset.status === 'ARCHIVED') throw conflict('DAM_ARCHIVED', 'archived assets cannot receive new versions; restore first');
 
     const decoded = decodeStrictBase64(String(body.contentBase64 ?? ''));
@@ -363,7 +403,7 @@ export class ControlCenterCmsDamService {
     assertControlCenterCapability('adminWrites');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'write');
+    this.assertAssetAccess(u, asset, 'write');
 
     const data: Record<string, unknown> = {};
     if (body.folder != null) {
@@ -391,7 +431,7 @@ export class ControlCenterCmsDamService {
     assertControlCenterCapability('adminWrites');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'write');
+    this.assertAssetAccess(u, asset, 'write');
     if (asset.status === 'ARCHIVED') return { asset: this.view(asset) };
     const updated = await this.prisma.cmsDamAsset.update({
       where: { id },
@@ -407,7 +447,7 @@ export class ControlCenterCmsDamService {
     assertControlCenterCapability('adminWrites');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'write');
+    this.assertAssetAccess(u, asset, 'write');
     const updated = await this.prisma.cmsDamAsset.update({
       where: { id },
       data: { status: 'ACTIVE', archivedAt: null },
@@ -423,7 +463,7 @@ export class ControlCenterCmsDamService {
     assertControlCenterCapability('adminWrites');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'approve');
+    this.assertAssetAccess(u, asset, 'approve');
 
     const refs = await this.findReferences(id);
     if (refs.length) {
@@ -447,7 +487,7 @@ export class ControlCenterCmsDamService {
     this.caps(u, 'read');
     const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
     if (!asset) throw notFound('DAM_ASSET_NOT_FOUND', 'asset not found');
-    this.assertProductAccess(u, asset.product, 'read');
+    this.assertAssetAccess(u, asset, 'read');
     const bytes = await getCmsDamObject(asset.storageKey);
     if (!bytes) throw notFound('DAM_BLOB_MISSING', 'asset bytes are missing from object storage');
     return {

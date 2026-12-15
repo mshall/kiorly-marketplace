@@ -1,0 +1,86 @@
+/**
+ * R11-02 — architecture fitness for universal ABAC across expanded Control Center modules.
+ *
+ * Pins that DAM / activity-policy / follow-up / provider-acquisition CRM keep
+ * assignment-preserving resource checks (assert*Access / *ScopeWhere) and do not
+ * flip CONTROL_CENTER_LEGACY_BROAD_WORKSPACE.
+ */
+import { describe, expect, it } from '@jest/globals';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = join(__dirname, '..');
+const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
+
+const CALL_SITES: ReadonlyArray<{
+  rel: string;
+  helpers: readonly string[];
+  note: string;
+}> = [
+  {
+    rel: 'ops/control-center-cms-dam.service.ts',
+    helpers: ['assertDamResourceAccess', 'damAssetScopeWhere', 'damScopeFor'],
+    note: 'DAM list/get/upload/download/archive',
+  },
+  {
+    rel: 'ops/activity-policy.service.ts',
+    helpers: ['assertActivityPolicyAccess', 'activityPolicyScopeWhere', 'activityPolicyScopeFor'],
+    note: 'activity policy list/create/activate/classify',
+  },
+  {
+    rel: 'ops/provider-followup.service.ts',
+    helpers: ['assertFollowupAccess', 'followupScopeFor', 'resolveFollowupMarkets'],
+    note: 'follow-up evaluate/approve/list',
+  },
+  {
+    rel: 'growth/provider-acquisition/provider-acquisition.service.ts',
+    helpers: ['assertPacResourceAccess', 'pacProspectScopeWhere', 'pacScopeFor'],
+    note: 'provider acquisition CRM list/get/write',
+  },
+  {
+    rel: 'ops/control-center-cms-publish.service.ts',
+    helpers: ['assertCmsResourceAccess', 'cmsScopeFor'],
+    note: 'CMS publish + page builder (R10-03 retained)',
+  },
+  {
+    rel: 'ops/control-center-commercial-management.service.ts',
+    helpers: ['assertComResourceAccess', 'comScopeFor'],
+    note: 'Commercial Management (R10-04 retained)',
+  },
+];
+
+describe('R11-02 architecture fitness (universal ABAC call sites)', () => {
+  it('every expanded-module call site wires assignment-preserving helpers', () => {
+    for (const site of CALL_SITES) {
+      const src = read(site.rel);
+      for (const helper of site.helpers) {
+        expect({ site: site.rel, helper, present: src.includes(helper) }).toEqual({
+          site: site.rel,
+          helper,
+          present: true,
+        });
+      }
+      // Coarse role gates may remain, but must not be the sole authority on scoped paths.
+      expect(src).not.toMatch(/process\.env\.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE\s*=/);
+    }
+  });
+
+  it('DAM / activity-policy / follow-up / PAC scope modules stay assignment-preserving (no seat cross-product)', () => {
+    for (const rel of [
+      'ops/control-center-cms-dam-scope.ts',
+      'ops/control-center-activity-policy-scope.ts',
+      'ops/control-center-provider-followup-scope.ts',
+      'growth/provider-acquisition/provider-acquisition-scope.ts',
+    ]) {
+      const src = read(rel);
+      expect(src).toMatch(/evaluateAbacAccess|buildScopeTuples/);
+      expect(src).toMatch(/One eligible assignment|ONE eligible assignment|assignment-preserving|ONE assignment/i);
+      expect(src).not.toMatch(/process\.env\.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE\s*=/);
+    }
+  });
+
+  it('R10-03/R10-04 CMS + COM scope modules remain (no regression)', () => {
+    expect(read('ops/control-center-cms-scope.ts')).toMatch(/assertCmsResourceAccess/);
+    expect(read('ops/control-center-commercial-scope.ts')).toMatch(/assertComResourceAccess/);
+  });
+});
