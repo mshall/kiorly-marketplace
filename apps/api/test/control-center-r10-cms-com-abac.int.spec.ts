@@ -140,26 +140,30 @@ describe('R10-03/R10-04 CMS + Commercial resource ABAC (negative HTTP)', () => {
 
   it('R10-04: invalid product filter ⇒ 400; SA-only seat denied on default EG dental', async () => {
     const saOps = await auth('r10_com_sa', ['ops_admin'], [bizSa()]);
+    // JWT country ABAC evaluates missing header as EG; SA-only seats must send SA to reach the handler
+    // so product validation (400 INVALID_PRODUCT) runs before resource ABAC — not FORBIDDEN_COUNTRY.
+    const saHdr = { ...saOps, 'X-Kiorly-Market': 'SA' };
 
-    const bad = await c.http().get(`${COM}/change-history?product=WIDGET`).set(saOps);
+    const bad = await c.http().get(`${COM}/change-history?product=WIDGET`).set(saHdr);
     expect(bad.status).toBe(400);
     expect(bad.body.code).toBe('INVALID_PRODUCT');
 
-    const radiology = await c.http().get(`${COM}/change-history?product=RADIOLOGY`).set(saOps);
+    const radiology = await c.http().get(`${COM}/change-history?product=RADIOLOGY`).set(saHdr);
     // Authorized product filter (may be empty history) — not 400, not unrestricted widen.
-    expect([200, 403]).toContain(radiology.status);
-    if (radiology.status === 200) expect(Array.isArray(radiology.body)).toBe(true);
+    expect(radiology.status).toBe(200);
+    expect(Array.isArray(radiology.body)).toBe(true);
 
-    const dentalEg = await c.http().get(`${COM}/dental`).set(saOps); // defaults market=EG
+    // No market header ⇒ JWT defaults to EG ⇒ SA-only seat denied before/at resource ABAC.
+    const dentalEg = await c.http().get(`${COM}/dental`).set(saOps);
     expect(dentalEg.status).toBe(403);
     expect(dentalEg.body.code).toMatch(/FORBIDDEN_/);
 
-    const dentalSa = await c.http().get(`${COM}/dental?market=SA`).set(saOps);
+    const dentalSa = await c.http().get(`${COM}/dental?market=SA`).set(saHdr);
     expect(dentalSa.status).toBe(200);
     expect(dentalSa.body.priceStatus).toBe('NO_ACTIVE_PRICE');
     expect(dentalSa.body.marketCode).toBe('SA');
 
-    const cat = await c.http().get(`${COM}/catalogue`).set(saOps);
+    const cat = await c.http().get(`${COM}/catalogue`).set(saHdr);
     expect(cat.status).toBe(200);
     expect(cat.body.historyProducts).toEqual(expect.arrayContaining(['RADIOLOGY', 'NURSE', 'DENTAL']));
     expect(cat.body.allowedMarkets).toEqual(['SA']);
