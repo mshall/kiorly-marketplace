@@ -113,7 +113,7 @@ describe('applicant portal (OB-14)', () => {
     expect(sent.progress.remaining).toEqual([]);
     expect((await c.http().post(`${B}/drafts/${id}/submit`).set(mona).send({ declaration: true }).expect(409)).body.code).toBe('ALREADY_SUBMITTED');
     expect((await upload(id, 'national_id').expect(409)).body.code).toBe('APPLICATION_LOCKED');
-    // Kiorex (a person) rejects the ID and asks for changes with a reason
+    // Kiorly (a person) rejects the ID and asks for changes with a reason
     await c.http().post(`/api/v1/provider-applications/${appId}/transitions`).set(ops).send({ to: 'AWAITING_DOCUMENTS' }).expect(200);
     await c.http().post(`/api/v1/provider-applications/${appId}/tasks/national_id/decision`).set(ops).send({ decision: 'REJECTED' }).expect(200);
     await c.http().post(`/api/v1/provider-applications/${appId}/transitions`).set(ops).send({ to: 'AWAITING_PROVIDER_ACTION', reason: 'The ID photo is blurred; please upload a clear copy of both sides' }).expect(200);
@@ -197,7 +197,7 @@ describe('applicant portal (OB-14)', () => {
     // budget: 20 AI turns a day, then the checklist
     await c.prisma.onboardingConsultantTurn.createMany({ data: Array.from({ length: 20 }, (_, i) => ({ id: `pct_fill_${i}`, draftId: id, sub: 'sub_mona', source: 'AI', model: 'fixture-consultant-v1' })) });
     expect((await ask('what next').expect(200)).body).toMatchObject({ source: 'CHECKLIST', refused: 'BUDGET' });
-    // a Kiorex assistant reads the checklist only and cannot confirm a suggestion
+    // a Kiorly assistant reads the checklist only and cannot confirm a suggestion
     const code = (await c.http().post(`${B}/drafts/${id}/assist-codes`).set(mona).expect(201)).body;
     const grant = (await c.http().post(`${B}/assist/redeem`).set(support).send({ code: code.code }).expect(200)).body;
     expect((await c.http().post(`${B}/drafts/${id}/consultant`).set(support).set('X-Kiorex-Assist', grant.assistId).send({ message: 'city: Luxor' }).expect(200)).body.source).toBe('CHECKLIST');

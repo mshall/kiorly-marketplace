@@ -20,7 +20,7 @@ const cases: Case[] = [
   { name: 'lt token wins over LAST_NON_DIRECT when a campaign touch is newer', b: { ltValidForOrg: true }, p: { precedence: 'LAST_NON_DIRECT' }, t: [touch('PROVIDER_LINK', 3 * H), touch('CAMPAIGN', 1 * H)], origin: 'PROVIDER_LED', reason: 'EXPLICIT_PROVIDER_CHANNEL' },
   { name: 'lt not valid for this org is NOT provider-led', b: { ltValidForOrg: false }, origin: 'UNATTRIBUTED', reason: 'NO_PROVIDER_EVIDENCE' },
   // ── 2 provider touch ──
-  { name: 'provider link touch inside the window with dwell is provider-led (Kiorex-visible touch before booking)', t: [touch('PROVIDER_LINK', 2 * D, { id: 'p1' })], origin: 'PROVIDER_LED', reason: 'PRIOR_PROVIDER_TOUCH', winner: 'p1' },
+  { name: 'provider link touch inside the window with dwell is provider-led (Kiorly-visible touch before booking)', t: [touch('PROVIDER_LINK', 2 * D, { id: 'p1' })], origin: 'PROVIDER_LED', reason: 'PRIOR_PROVIDER_TOUCH', winner: 'p1' },
   { name: 'QR touch counts like a link', t: [touch('PROVIDER_QR', 5 * D, { id: 'q1' })], origin: 'PROVIDER_LED', reason: 'PRIOR_PROVIDER_TOUCH', winner: 'q1' },
   { name: 'widget touch counts', t: [touch('WIDGET', 1 * H, { id: 'w1' })], origin: 'PROVIDER_LED', reason: 'PRIOR_PROVIDER_TOUCH', winner: 'w1' },
   { name: 'PROVIDER_FIRST: provider touch beats a NEWER organic touch', t: [touch('PROVIDER_LINK', 10 * D, { id: 'p1' }), touch('ORGANIC_SEARCH', 1 * H)], origin: 'PROVIDER_LED', reason: 'PRIOR_PROVIDER_TOUCH', winner: 'p1' },
@@ -47,7 +47,7 @@ const cases: Case[] = [
   { name: 'a touch AT the booking instant is not before it (ignored)', t: [touch('PROVIDER_LINK', 0)], origin: 'UNATTRIBUTED', reason: 'NO_PROVIDER_EVIDENCE' },
   { name: 'a touch after the booking is ignored', t: [touch('PROVIDER_LINK', -1 * H)], origin: 'UNATTRIBUTED', reason: 'NO_PROVIDER_EVIDENCE' },
   // ── 3 patient referral ──
-  { name: 'referral touch in window: Kiorex-acquired', t: [touch('REFERRAL', 3 * D, { id: 'r1' })], origin: 'MARKETPLACE', reason: 'PATIENT_REFERRAL', winner: 'r1' },
+  { name: 'referral touch in window: Kiorly-acquired', t: [touch('REFERRAL', 3 * D, { id: 'r1' })], origin: 'MARKETPLACE', reason: 'PATIENT_REFERRAL', winner: 'r1' },
   { name: 'referral at 29 d 23 h is in, at 30 d 1 s is out', t: [touch('REFERRAL', 30 * D + 1000)], origin: 'UNATTRIBUTED', reason: 'NO_PROVIDER_EVIDENCE' },
   { name: 'referral beats a campaign click (rule 3 before rule 4)', t: [touch('CAMPAIGN', 1 * D), touch('REFERRAL', 3 * D, { id: 'r1' })], origin: 'MARKETPLACE', reason: 'PATIENT_REFERRAL', winner: 'r1' },
   { name: 'referral window is its own policy value (10 days): 12 days old falls out', p: { patientReferralWindowDays: 10 }, t: [touch('REFERRAL', 12 * D)], origin: 'UNATTRIBUTED', reason: 'NO_PROVIDER_EVIDENCE' },
@@ -91,10 +91,10 @@ describe('founder scenarios, named', () => {
     const d = decide(booking(), [touch('PROVIDER_LINK', 4 * D, { id: 'p1' }), touch('ORGANIC_SEARCH', 1 * H)], policy());
     expect(d).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH', winningTouchId: 'p1' });
   });
-  it('Kiorex-originated: patient found the provider through search and never touched a provider link', () => {
+  it('Kiorly-originated: patient found the provider through search and never touched a provider link', () => {
     expect(decide(booking(), [touch('ORGANIC_SEARCH', 1 * D)], policy())).toMatchObject({ origin: 'MARKETPLACE', reasonCode: 'MARKETPLACE_TOUCH' });
   });
-  it('patient referral: Kiorex-acquired, even if the same patient once clicked another provider\'s link', () => {
+  it('patient referral: Kiorly-acquired, even if the same patient once clicked another provider\'s link', () => {
     expect(decide(booking(), [touch('PROVIDER_LINK', 2 * D, { providerOrgRef: 'org_B' }), touch('REFERRAL', 1 * D)], policy())).toMatchObject({ origin: 'MARKETPLACE', reasonCode: 'PATIENT_REFERRAL' });
   });
   it('paid campaign: marketplace, and a provider touch older than the campaign click still wins under PROVIDER_FIRST (the fee can only be removed)', () => {

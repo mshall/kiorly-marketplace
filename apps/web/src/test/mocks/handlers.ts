@@ -23,7 +23,7 @@ const state = {
   ] as { purpose: string; granted: boolean; version: string | null; updatedAt: string | null }[],
   sessions: [
     { id: "s1", device: "Chrome · macOS", clientId: "kiorex-web", createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), current: true },
-    { id: "s2", device: "Kiorex app · iPhone", clientId: "kiorex-mobile", createdAt: new Date().toISOString(), lastSeenAt: new Date(Date.now() - 86_400_000).toISOString(), current: false },
+    { id: "s2", device: "Kiorly app · iPhone", clientId: "kiorex-mobile", createdAt: new Date().toISOString(), lastSeenAt: new Date(Date.now() - 86_400_000).toISOString(), current: false },
   ],
   takenSlots: new Set<string>(),
 };
@@ -246,7 +246,7 @@ export const handlers = [
     const g = guard("kiorex.reviews"); if (g) return g;
     const b = state.bookings.get(params.id as string);
     if (!b) return err(404, "BOOKING_NOT_FOUND", "Booking not found");
-    if (b.status !== "COMPLETED") return err(403, "NOT_A_COMPLETED_VISIT", "Only completed Kiorex visits can be reviewed");
+    if (b.status !== "COMPLETED") return err(403, "NOT_A_COMPLETED_VISIT", "Only completed Kiorly visits can be reviewed");
     if (b.reviewed) return err(409, "REVIEW_EXISTS", "One review per completed appointment");
     const body = (await request.json()) as { rating: number; text?: string };
     b.reviewed = true;

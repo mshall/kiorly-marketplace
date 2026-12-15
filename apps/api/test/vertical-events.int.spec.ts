@@ -7,9 +7,9 @@ import { VerticalsService } from '../src/verticals/verticals.service';
 import { providerIdOf } from '../src/verticals/vertical-core';
 
 /**
- * Wave 2 (contracts 1.58.0, 1.59.0): Kiorex receives the six cross-product vertical events from Kiorly Clinic (Nurse, Physio), Kiorly Radiology and Kiorly Dental
+ * Wave 2 (contracts 1.58.0, 1.59.0): Kiorly receives the six cross-product vertical events from Kiorly Clinic (Nurse, Physio), Kiorly Radiology and Kiorly Dental
  * (a signed Dental source is new) and lets a product verify a family grant. Events are idempotent on eventId, update the patient's read models where they match
- * (a hold made in the Kiorex app, a form receipt for a known patient) and are otherwise acknowledged and recorded; never dead-lettered. SYNTHETIC data.
+ * (a hold made in the Kiorly app, a form receipt for a known patient) and are otherwise acknowledged and recorded; never dead-lettered. SYNTHETIC data.
  */
 describe('vertical events and family-grant verification (wc-patient)', () => {
   let c: TestCtx; let mock: MockVerticalAdapter; let me: { Authorization: string }; let admin: { Authorization: string };
@@ -58,7 +58,7 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
     // the practice cancels later: the patient's booking shows it
     await partnerEvent('dental', 'VerticalBookingHoldResolved', { holdId, product: 'DENTAL', orgRef: 'mock-dental-1', outcome: 'RELEASED', resolvedAt: new Date().toISOString() }).expect(200);
     expect((await c.http().get('/api/v1/me/care/bookings').set(me).expect(200)).body.items).toEqual([]);
-    // a hold the desk made (STAFF) is not the patient's Kiorex booking: acknowledged and recorded
+    // a hold the desk made (STAFF) is not the patient's Kiorly booking: acknowledged and recorded
     const staff = await partnerEvent('dental', 'VerticalBookingHeld', { ...held, holdId: 'desk_hold_1', channel: 'STAFF' }, 'ev_dh_staff').expect(200);
     expect(staff.body.status).toBe('IGNORED');
     expect(await c.prisma.webhookReceipt.findUnique({ where: { eventId: 'ev_dh_staff' } })).toMatchObject({ source: 'dental', type: 'VerticalBookingHeld', status: 'IGNORED' });

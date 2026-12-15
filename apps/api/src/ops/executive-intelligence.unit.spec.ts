@@ -32,7 +32,7 @@ describe('executive-intelligence (FIN-02)', () => {
   it('GMV / estimated MRR / movement / ARPC / margin / CAC / LTV honesty labels', () => {
     const by = Object.fromEntries(executiveMetricDefinitions().map((d) => [d.key, d]));
     expect(by['marketplace.gmvMinor'].evidence).toBe('BUILT');
-    expect(by['marketplace.gmvMinor'].limitations).toMatch(/NOT Kiorex revenue/i);
+    expect(by['marketplace.gmvMinor'].limitations).toMatch(/NOT Kiorly revenue/i);
     expect(by['subscription.mrrMinor'].revenueKind).toBe('contracted_estimated');
     // CLOSE-018: authoritative MRR / ARR / ARPC / paid counts come from signed product billing reads.
     expect(by['subscription.mrrRecognizedMinor'].evidence).toBe('BUILT');

@@ -67,7 +67,7 @@ test.describe.serial("records vault, consent centre, prescriptions, follow-ups (
     const verify = await (await request.get(`${API}/api/v1/rx/verify`, { params: { t: detail.verification.token } })).json();
     expect(verify).toMatchObject({ valid: true, status: "ACTIVE" });
 
-    // revoke: confirmation explains deletion, then Kiorex copies are gone and the QR stops verifying
+    // revoke: confirmation explains deletion, then Kiorly copies are gone and the QR stops verifying
     await page.goto("/records?tab=sharing");
     await page.getByTestId("share-PRESCRIPTIONS").click();
     await page.getByTestId("confirm-revoke").click();

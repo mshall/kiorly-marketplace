@@ -41,7 +41,7 @@ export const toPickerDays = (s: CareSlots | undefined): [string, Slot[]][] =>
   (s?.days ?? []).filter((d) => d.slots.length).map((d) => [d.date, d.slots.map((x) => ({ slotId: x.startsAt, startsAt: x.startsAt, endsAt: x.endsAt, visitTypeId: s!.service.serviceRef }))]);
 /** Arabic or English text with the English as the fallback. */
 export const loc = (lang: string, en: string, ar?: string | null) => (lang.startsWith("ar") && ar ? ar : en);
-/** What the app says for a provider refusal: not offered here (a flag off at the provider or a Kiorex launch gate), unreachable, taken, expired, changed, or generic. */
+/** What the app says for a provider refusal: not offered here (a flag off at the provider or a Kiorly launch gate), unreachable, taken, expired, changed, or generic. */
 export function careErrorKey(code: string | undefined): "OFF" | "DOWN" | "TAKEN" | "EXPIRED" | "CHANGED" | "GUARDIAN" | "GENERIC" {
   switch (code) {
     case "FEATURE_DISABLED": return "OFF";

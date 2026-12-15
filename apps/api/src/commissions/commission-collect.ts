@@ -1,7 +1,7 @@
 /**
  * COM-1 commission collection: pure domain (no I/O). Everything here is deterministic and unit-tested.
  *
- * Founder decision (binding): Kiorex collects the commissions it is owed and settles them automatically through the payment provider each organisation chose, with full
+ * Founder decision (binding): Kiorly collects the commissions it is owed and settles them automatically through the payment provider each organisation chose, with full
  * transparency on both sides. Kiorly never holds funds in the design: money moves on licensed provider rails only (counsel decides the funds flow, LG-COM-3).
  *
  * Rules enforced here:

@@ -17,7 +17,7 @@ class PartnerProviderApplicationEvidenceBody { @IsString() @MaxLength(200) evide
 /**
  * Product-facing provider application API (contracts 1.78.0, openapi/kiorex-provider-onboarding.v1, base /api/v1/partners/v1). Signed with the Kiorly request
  * signature; the organisation is ALWAYS the authenticated one (X-Kiorly-Org-Ref for the Clinic and multi-centre products), never a body field, and another
- * organisation's application is 404. Products may create, read, submit and attach evidence; only Kiorex ops verify tasks (person-only) and decide activation.
+ * organisation's application is 404. Products may create, read, submit and attach evidence; only Kiorly ops verify tasks (person-only) and decide activation.
  */
 @ApiTags('provider-applications-partner')
 @Public()

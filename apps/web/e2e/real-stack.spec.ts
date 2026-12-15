@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Gap closure: the loyalty, referral and corporate pages against a PRIVATE REAL stack (no route mocks): the real Kiorex API (:4139, own cloned database) answers every call, the session is a REAL Passport
+ * Gap closure: the loyalty, referral and corporate pages against a PRIVATE REAL stack (no route mocks): the real Kiorly API (:4139, own cloned database) answers every call, the session is a REAL Passport
  * access token (OTP login against the shared dev IdP, read only) injected the way `helpers.ts` re-injects a cached sign-in (the Passport redirect URI is registered for :5180 and :5181 only, so a private Vite
  * cannot do the redirect), and the launch-locked flags carry the DEV-ONLY gate rows ('DEV-TEST-FIXTURE-NOT-A-REAL-GATE', private database only; `e2e/scripts/gap-web-session.ts` records and releases them).
  *   cd e2e && E2E_KIOREX_URL=http://localhost:4139 npx tsx scripts/gap-web-session.ts > /tmp/real-session.json

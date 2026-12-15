@@ -1,4 +1,4 @@
-// Kiorex Digital Health Passport, patient side: /api/v1/me/passport/*. The QR holds only a short-lived signed token (no demographics); history rows carry ids and codes, never values.
+// Kiorly Digital Health Passport, patient side: /api/v1/me/passport/*. The QR holds only a short-lived signed token (no demographics); history rows carry ids and codes, never values.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toApiError } from "./errors";
 import { useAuth } from "@/auth/AuthProvider";

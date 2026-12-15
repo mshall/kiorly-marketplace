@@ -32,7 +32,7 @@ const WEB_PUSH_FLAG = 'kiorex.comms_web_push';
 type Body = Record<string, any>;
 
 /**
- * ADR-101 brief A: the single communication layer's ingress and routing engine. Every product (and Kiorex itself, in-process) asks the hub with a template key
+ * ADR-101 brief A: the single communication layer's ingress and routing engine. Every product (and Kiorly itself, in-process) asks the hub with a template key
  * and typed variables; the hub authorises, validates, de-duplicates, applies consent and suppression, picks the purpose chain, respects quiet hours, sends
  * through MessagingHub (which keeps MessageLog, the adapters, the real-mode gate, the test-mode allow-list and per-provider failover) with channel fallback,
  * records attempts, audits, and reports Delivered/Failed back to the product over a signed callback (the platform outbox retries it).
@@ -376,8 +376,8 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * An inbound WhatsApp or SMS from an address a PRODUCT messaged in the last 24 hours (the WhatsApp session window) belongs to that product's conversation:
-   * it is forwarded to the product's reply endpoint (signed REST through the platform outbox, never an event: it contains contact data and text) and Kiorex's
-   * own inbound handler is skipped. The latest product communication to that address wins. Anything else stays with Kiorex.
+   * it is forwarded to the product's reply endpoint (signed REST through the platform outbox, never an event: it contains contact data and text) and Kiorly's
+   * own inbound handler is skipped. The latest product communication to that address wins. Anything else stays with Kiorly.
    */
   async routeReply(m: { channel: string; from: string; text?: string; buttonPayload?: string; providerRef?: string }): Promise<boolean> {
     if (m.channel !== 'WHATSAPP' && m.channel !== 'SMS') return false;

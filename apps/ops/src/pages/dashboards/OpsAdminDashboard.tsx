@@ -65,7 +65,7 @@ const template = { templateId: "ops-admin", version: 1, dashboardId: "ops-admin"
 const who = { context: "console", capabilities: new Set<string>() };
 const storeKey = { product: "ops", dashboardId: "ops-admin", context: "console" };
 
-/** ops_admin: the Kiorex operations queues. Counts and links only; the detail lives on the screens. */
+/** ops_admin: the Kiorly operations queues. Counts and links only; the detail lives on the screens. */
 export default function OpsAdminDashboard() {
   const { t } = useTranslation();
   return (

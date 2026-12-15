@@ -11,7 +11,7 @@ import { PrescriptionCard } from "@/components/PrescriptionCard";
 import { formatBytes, formatDate } from "@/lib/format";
 import { saveBlob } from "@/lib/download";
 
-/** A lab result lives at the lab: Kiorex stores only the signed-report pointer, never values (KLCRIT03). The patient opens it through the lab's secure link. */
+/** A lab result lives at the lab: Kiorly stores only the signed-report pointer, never values (KLCRIT03). The patient opens it through the lab's secure link. */
 function LabResultCard({ report }: { report: Record<string, unknown> | null | undefined }) {
   const { t } = useTranslation();
   if (!report) return <div className="kx-card p-5" data-testid="record-content"><p className="text-muted-foreground">{t("records.noContent")}</p></div>;

@@ -11,7 +11,7 @@ import type { ProductAcquisitionBlockOut } from '../growth/growth-ports-public';
  *   GET  /pharmacies                          opted-in branches: delivery options (KPMKT01)
  *   GET  /catalogue?q&pharmacyId              OTC + Rx-only items with availability-to-promise (KPINV07); controlled items NEVER listed (KPRX05)
  *   POST /catalogue/quote                     authoritative price/availability for a cart (minor units)
- *   POST /orders            orderId = Kiorex order id (idempotent)   create order intent AFTER payment capture (KPMKT02)
+ *   POST /orders            orderId = Kiorly order id (idempotent)   create order intent AFTER payment capture (KPMKT02)
  *   POST /prescriptions/validate              Rx validation request (KPMKT04): pharmacist-gated, answer may be PENDING
  *   POST /orders/{orderId}/cancel
  */
@@ -23,7 +23,7 @@ export class PharmacyClient {
   async pharmacies(registrationId?: string | null) { return partnerRequest<{ items: PharmacyDto[] }>(await this.conn(registrationId), { method: 'GET', path: '/pharmacies' }); }
   async catalogue(q: { q?: string; pharmacyId?: string }, registrationId?: string | null) { return partnerRequest<{ items: CatalogueItemDto[] }>(await this.conn(registrationId), { method: 'GET', path: '/catalogue', query: q }); }
   async quote(body: { pharmacyId: string; items: { sku: string; qty: number }[]; delivery?: { method: string } }, registrationId?: string | null) { return partnerRequest<QuoteDto>(await this.conn(registrationId), { method: 'POST', path: '/catalogue/quote', body }); }
-  /** `key` = Kiorex order id: the Idempotency-Key header AND the contract's `orderId`, so a retry (timeout, outbox replay) can never double-create. */
+  /** `key` = Kiorly order id: the Idempotency-Key header AND the contract's `orderId`, so a retry (timeout, outbox replay) can never double-create. */
   async createOrder(key: string, body: PharmacyOrderIntent, registrationId?: string | null) { return partnerRequest<{ orderId: string; status: PharmacyPartnerStatus; slaDueAt?: string; replayed?: boolean }>(await this.conn(registrationId), { method: 'POST', path: '/orders', body, idempotencyKey: key }); }
   async validatePrescription(body: { orderId: string; prescriptionRef: string; verificationToken: string; patientRef: string }, registrationId?: string | null) { return partnerRequest<{ status: 'VALID' | 'INVALID' | 'PENDING'; reason?: string }>(await this.conn(registrationId), { method: 'POST', path: '/prescriptions/validate', body }); }
   /** eRx P2-5 (read only): has anything of these handed-off prescriptions been dispensed at that pharmacy? Flags and ids only. Throws when the pharmacy cannot answer: the caller fails closed. */
@@ -32,7 +32,7 @@ export class PharmacyClient {
 }
 
 export type PharmacyPartnerStatus = 'RECEIVED' | 'ACCEPTED' | 'PARTIALLY_ACCEPTED' | 'READY' | 'OUT_FOR_DELIVERY' | 'DISPENSED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED';
-/** Kiorex -> Pharmacy order intent. Unit prices are decimal MAJOR units (the pharmacy ledger unit); the pharmacy refuses a stale price. */
+/** Kiorly -> Pharmacy order intent. Unit prices are decimal MAJOR units (the pharmacy ledger unit); the pharmacy refuses a stale price. */
 export interface PharmacyOrderIntent {
   orderId: string; branchId: string; patientRef: string; customer?: { name?: string; phone?: string; address?: string }; prepaid: true;
   lines: { sku: string; quantity: number; unitPrice: string }[];

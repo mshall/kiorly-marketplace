@@ -7,7 +7,7 @@ Status: BUILT, FIXTURE_TESTED, LOCAL_E2E_TESTED (private stack). Not deployed. R
 Module `apps/api/src/onboarding-kpis/`. The pure core is in `onboarding-kpis-core.ts`. Inputs:
 - the OB-09 provider applications, using the engine record and its history;
 - the partner connection each application is linked to;
-- the organisation's first confirmed booking (Kiorex `BookingIntent` by tenant, or `VerticalBooking` by organisation).
+- the organisation's first confirmed booking (Kiorly `BookingIntent` by tenant, or `VerticalBooking` by organisation).
 
 | KPI | Definition |
 |---|---|
@@ -22,7 +22,7 @@ Module `apps/api/src/onboarding-kpis/`. The pure core is in `onboarding-kpis-cor
 | Marketplace conversion | Activated applications in marketplace mode whose linked connection is LIVE, or that are marketplace-eligible. |
 | Time to first value | Activation to the organisation's first confirmed booking. |
 | Renewal completion | Credentials that lapsed (EXPIRED or REVOKED) and were verified again. |
-| Staff activation | **Not available.** Staff invitations are accepted inside each product (Clinic ON-06), and no event reaches Kiorex yet. |
+| Staff activation | **Not available.** Staff invitations are accepted inside each product (Clinic ON-06), and no event reaches Kiorly yet. |
 
 - **Segments:** country, vertical (a multi-vertical application counts in each of its verticals), organisation type, operating mode, channel, workflow version and verification mode.
   - Channel is PARTNER_CONNECT, SELF_SERVICE or OPS_ASSISTED.

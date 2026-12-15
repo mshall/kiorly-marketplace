@@ -269,7 +269,7 @@ function ReviewStep(p: { boot: Boot; cfg: WidgetConfig; lang: Lang; provider: Pr
     } finally { setBusy(false); }
   }, [provider.id, fee.typeId, slot.startsAt, slot.endsAt, p.lt]);
 
-  // low-friction registration: Passport knows the phone (and usually the name); creating the Kiorex profile is one read, a name is asked only when it is missing
+  // low-friction registration: Passport knows the phone (and usually the name); creating the Kiorly profile is one read, a name is asked only when it is missing
   useEffect(() => {
     if (!signed || profile !== 'pending') return;
     get<{ nameEn: string | null }>('/me/profile').then((pr) => setProfile(pr.nameEn && pr.nameEn.trim() ? 'ready' : 'needName')).catch((e) => { if (e instanceof ApiError && e.status === 401) { setBearer(null); setSigned(false); } else setMsg(T('errGeneric')); });

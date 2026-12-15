@@ -75,7 +75,7 @@ export class FakePartner {
   reset() { this.labOrderEvents = []; this.resultDeliveryEvents = []; this.resultDeliveryMode = undefined; this.criticalAcks = []; this.orderEventMode = undefined; this.ackMode = undefined; this.facilityDecisions = []; this.facilityMode = undefined; this.calls = []; this.orders.clear(); this.orderMode = undefined; this.rxMode = 'VALID'; this.cancelMode = undefined; this.slots = []; this.bad = 0; this.flagOff = false; this.contractViolations = []; this.custody = []; this.orderClients.clear(); }
   callsTo(method: string, part: string) { return this.calls.filter((c) => c.method === method && c.path.includes(part)); }
 
-  /** Body + headers of a partner -> Kiorex outbox webhook, signed with the partner webhook secret. */
+  /** Body + headers of a partner -> Kiorly outbox webhook, signed with the partner webhook secret. */
   event(type: string, data: Record<string, unknown>, o: { eventId?: string; aggregateId?: string; aggregateType?: string } = {}) {
     const body = JSON.stringify({ eventId: o.eventId ?? `pev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? (type.startsWith('Lab') ? 'LabReport' : 'PharmacyOrder'), aggregateId: o.aggregateId ?? String(data.orderId), target: 'KIOREX', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: this.cfg.webhookSecret, body, eventType: type, clientKey: this.cfg.clientKey });

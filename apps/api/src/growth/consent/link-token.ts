@@ -69,7 +69,7 @@ export function verifyProviderLinkTouch(secret: string | null, token: unknown, n
   return { ok: true, claims: { org: c.o, code: c.c.toUpperCase(), iat: Math.floor(c.t / 1000) } };
 }
 
-/** Either format. `kxl1.*` is the in-session token minted by Kiorex tooling; anything else is tried as the Clinic's provider-link token. */
+/** Either format. `kxl1.*` is the in-session token minted by Kiorly tooling; anything else is tried as the Clinic's provider-link token. */
 export function verifyAnyLinkToken(keys: { kxl1: Buffer | null; provider: string | null }, token: unknown, now = Date.now()): { ok: true; claims: { org: string; code: string }; format: 'KXL1' | 'PROVIDER_LT' } | { ok: false; reason: 'INVALID' | 'EXPIRED' } {
   if (typeof token === 'string' && token.startsWith(`${LT_PREFIX}.`)) { const r = verifyLinkToken(keys.kxl1, token, now); return r.ok ? { ok: true, claims: { org: r.claims.org, code: r.claims.code }, format: 'KXL1' } : r; }
   const r = verifyProviderLinkTouch(keys.provider, token, now);

@@ -119,7 +119,7 @@ function ReviewStep({ d }: { d: Draft }) {
   );
 }
 
-/** Assisted onboarding: a one-time code the applicant reads to Kiorex support; the people helping now; stop. */
+/** Assisted onboarding: a one-time code the applicant reads to Kiorly support; the people helping now; stop. */
 function AssistPanel({ d }: { d: Draft }) {
   const { t, i18n } = useTranslation();
   const code = useAssistCode(d.draftId);
@@ -148,7 +148,7 @@ function AssistPanel({ d }: { d: Draft }) {
   );
 }
 
-/** After sending: plain status, what Kiorex needs (correction loop), the checks, the timeline, withdraw. */
+/** After sending: plain status, what Kiorly needs (correction loop), the checks, the timeline, withdraw. */
 function StatusView({ d }: { d: Draft }) {
   const { t, i18n } = useTranslation();
   const resubmit = useResubmit(d.draftId);

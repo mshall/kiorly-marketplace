@@ -9,7 +9,7 @@ const CLINIC = 'cl_1';
 const TESTS = [{ code: 'CBC', nameEn: 'Complete blood count', loincNum: '58410-2', specimenType: 'blood' }];
 const BASE = [{ labId: 'lab_1', labName: 'Nile Lab', code: 'CBC', name: 'Complete blood count', priceMinor: 15000, sampleType: 'blood', homeCollection: true }];
 
-/** Contracts 1.18.0 on the Kiorex side: Clinic orders in, the order to the chosen lab, lab events back to the issuing Clinic, critical acknowledgement to the lab, ops facility decisions. Fake Lab and fake Clinic verify the real signatures. Synthetic data. */
+/** Contracts 1.18.0 on the Kiorly side: Clinic orders in, the order to the chosen lab, lab events back to the issuing Clinic, critical acknowledgement to the lab, ops facility decisions. Fake Lab and fake Clinic verify the real signatures. Synthetic data. */
 describe('Lab integration 1.18.0 (Kiorly relay)', () => {
   let c: TestCtx; let lab: FakePartner; let auth: { Authorization: string }; let admin: { Authorization: string };
   beforeAll(async () => { c = await createCtx(); lab = await new FakePartner('lab').start(); });

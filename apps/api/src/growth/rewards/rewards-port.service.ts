@@ -8,7 +8,7 @@ import { RewardPolicyService } from './reward-policy.service';
 import { RewardRedemptionService } from './reward-redemption.service';
 import { RewardReversalService } from './reward-reversal.service';
 
-/** What the Kiorex Pay module sees of the reward ledger (the `REWARDS_PORT` token). Pay never imports growth code; with the rewards switch OFF every call is a no-op or an empty answer. */
+/** What the Kiorly Pay module sees of the reward ledger (the `REWARDS_PORT` token). Pay never imports growth code; with the rewards switch OFF every call is a no-op or an empty answer. */
 @Injectable()
 export class RewardsPortService implements RewardsPort {
   constructor(private readonly prisma: PrismaService, private readonly redemption: RewardRedemptionService, private readonly issuance: RewardIssuanceService, private readonly policy: RewardPolicyService, private readonly events: RewardEventsService, private readonly reversal: RewardReversalService, @Optional() @Inject(LOYALTY_PORT) private readonly loyalty?: LoyaltyPort) {}

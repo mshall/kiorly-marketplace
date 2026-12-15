@@ -6,7 +6,7 @@ import { OutboxService } from '../src/outbox/outbox-public';
 import { SurveyService } from '../src/verticals/verticals-public';
 
 /**
- * Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once by Kiorex; dimensions per provider type;
+ * Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once by Kiorly; dimensions per provider type;
  * offensive-language and personal-data filter before publishing; ops moderation; provider reply over the signed API; ProviderRatingUpdated to the product.
  * SYNTHETIC patients, providers, registrations and tokens; VERTICALS_MODE=mock records what would be sent.
  */

@@ -3,7 +3,7 @@ import type { PspAdapter, PspCheckoutInput } from './psp-types';
 /**
  * Threat 6 (PAY_THREAT_MODEL.md): no medical data reaches a payment provider.
  *
- * Kiorex never sends a diagnosis, a prescription, clinical text or patient identity to a PSP. Two allow-lists enforce this:
+ * Kiorly never sends a diagnosis, a prescription, clinical text or patient identity to a PSP. Two allow-lists enforce this:
  *  1. PORT allow-list: the ONLY fields an adapter may receive, per operation (`PROVIDER_PORT_FIELDS`). Every adapter the platform builds is wrapped by `providerBound()`. A field outside
  *     the list, or a value that is not an opaque reference, an amount, a currency or an enumerated code, is refused before any adapter code runs (PROVIDER_FIELD_NOT_ALLOWED).
  *     Product-supplied free text (intent metadata, subject, refund reason, return URL, customer refs) therefore has no path to a provider.
@@ -90,6 +90,6 @@ export const PROVIDER_WIRE_FIELDS: Record<string, string[]> = {
   kashier: ['merchantId', 'order', 'amount', 'currency', 'allowedMethods', 'merchantRedirect', 'serverWebhook', 'manualCapture', 'enable3DS', 'apiOperation', 'reason', 'transaction.amount'],
 };
 /** The only free texts a provider ever receives in a name, description, person or reason field: fixed labels, or `refund <refundId>`. */
-export const PROVIDER_FIXED_TEXT = ['Kiorly payment', 'Kiorly', 'noreply@kiorly.com', 'kiorly-payment', 'Kiorex payment', 'Kiorex', 'Patient', 'NA', 'noreply@kiorex.com', 'kiorex-payment', 'ar-eg', 'en-gb'];
+export const PROVIDER_FIXED_TEXT = ['Kiorly payment', 'Kiorly', 'noreply@kiorly.com', 'kiorly-payment', 'Kiorly payment', 'Kiorly', 'Patient', 'NA', 'noreply@kiorex.com', 'kiorex-payment', 'ar-eg', 'en-gb'];
 export const FIXED_TEXT_FIELDS = /(^|\.|\[)(name|description|first_name|last_name|email|phone_number|street|building|city|state|apartment|floor|reason|customerName|customerEmail|customerMobile|itemId)(\]|$)/;
 export const isFixedProviderText = (v: string) => PROVIDER_FIXED_TEXT.includes(v) || /^refund [A-Za-z0-9_:.\-]{1,160}$/.test(v);

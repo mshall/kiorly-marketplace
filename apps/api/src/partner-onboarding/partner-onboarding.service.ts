@@ -59,7 +59,7 @@ const MSG: Record<string, { en: string; ar: string }> = {
   PAUSED: { en: 'Your Kiorly listing is paused. Open Connect to Kiorly in your settings for details.', ar: 'تم إيقاف ظهورك على كيورلي مؤقتا. افتح الربط بكيورلي في الإعدادات للتفاصيل.' },
 };
 
-/** Keys of `readiness` that only Kiorex may set (N-2 / OB-13). A partner snapshot that carries them has them dropped at intake. */
+/** Keys of `readiness` that only Kiorly may set (N-2 / OB-13). A partner snapshot that carries them has them dropped at intake. */
 export const RESERVED_READINESS_KEYS = ['documentIntelligence', 'verification', 'providerPolicy', 'whatsappOptIn', 'kycResult', 'kybResult', 'riskSignals', 'verificationMode', 'duplicateScore', 'ocrConfidenceMin'] as const;
 export function stripReservedReadiness(r: unknown): Record<string, unknown> {
   const out = { ...((r && typeof r === 'object' && !Array.isArray(r) ? r : {}) as Record<string, unknown>) };
@@ -406,7 +406,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
       label: i.label,
     });
     const stored = { ...advice, provenance: 'FIXTURE' as const };
-    // OB-13: Kiorex-only record; the partner-writable readiness snapshot is never touched
+    // OB-13: Kiorly-only record; the partner-writable readiness snapshot is never touched
     const u = await this.prisma.partnerConnection.update({ where: { id }, data: { verification: { ...kiorlyRecord(r), documentIntelligence: stored } as any } });
     await this.audit(actor, 'document_intelligence', id, { recommendation: advice.recommendation, quality: advice.quality, classification: advice.classification });
     return { ...stored, connectionId: id, view: this.view(u) };
@@ -586,7 +586,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     const guide = guidedBodies(guideEvent, locale, policy);
     try {
       await this.hub.send({ channel: 'EMAIL', to: r.contactEmail, templateId: `partner.onboarding.${event.toLowerCase()}`, locale, subject: locale === 'ar' ? 'الربط بكيورلي' : 'Connect to Kiorly', body: MSG[event][locale], data: { connectionId: r.id } });
-      // Guided follow-up (OB-12 / N-3): WhatsApp ONLY with the flag ON, an opt-in recorded by Kiorex (never a number the partner merely supplies) and an
+      // Guided follow-up (OB-12 / N-3): WhatsApp ONLY with the flag ON, an opt-in recorded by Kiorly (never a number the partner merely supplies) and an
       // APPROVED template for this update in this language; otherwise e-mail on SUBMITTED. Through the MessagingHub only.
       const waTo = await this.guidedWhatsappTarget(r, guide.templateId, locale);
       if (waTo) {

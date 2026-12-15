@@ -83,7 +83,7 @@ export const RAD_FIELDS: FieldDef[] = [
   f('arabicSource', ['Arabic Source', 'Arabic Layer']),
 ];
 
-/** Contracts 1.70.0: the Kiorex-curated dental procedure list (codes KXD-0000). Every row needs both names, a category and a tooth scope. */
+/** Contracts 1.70.0: the Kiorly-curated dental procedure list (codes KXD-0000). Every row needs both names, a category and a tooth scope. */
 export const DENTAL_FIELDS: FieldDef[] = [
   f('procedureCode', ['Code', 'Procedure Code', 'KXD Code'], true),
   f('nameEn', ['Name', 'Name (English)', 'English Name', 'Procedure'], true),
@@ -223,7 +223,7 @@ export function buildRows(kind: ReferenceCatalogueKind, headers: string[], data:
     } else if (kind === 'DENTAL_PROCEDURE_CURATED') {
       const code = keyOf(get(r, 'procedureCode'))?.toUpperCase() ?? null; const name = text('nameEn'); const nameAr = text('nameAr');
       if (!code) add(rowNo, 'ERROR', 'MISSING_CODE', 'Procedure code is empty');
-      else if (!isValidDentalProcedureCode(code)) add(rowNo, 'ERROR', 'BAD_DENTAL_CODE', `Procedure code "${code.slice(0, 20)}" is not KXD- and four digits (the list is Kiorex-curated; CDT and SNOMED CT codes are not accepted)`);
+      else if (!isValidDentalProcedureCode(code)) add(rowNo, 'ERROR', 'BAD_DENTAL_CODE', `Procedure code "${code.slice(0, 20)}" is not KXD- and four digits (the list is Kiorly-curated; CDT and SNOMED CT codes are not accepted)`);
       if (!name) add(rowNo, 'ERROR', 'MISSING_NAME', 'English name is empty');
       if (!nameAr) add(rowNo, 'ERROR', 'MISSING_NAME_AR', 'Arabic name is empty');
       const category = clean(get(r, 'category'))?.toUpperCase().replace(/[\s-]+/g, '_') ?? null;

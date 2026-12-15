@@ -4,7 +4,7 @@ import { encryptField } from '../src/common/crypto';
 import { SurveyService } from '../src/verticals/survey.service';
 
 /**
- * Contracts 1.63.0: the shared Kiorex survey page. A product signs an sv1 token with its webhook secret; Kiorex verifies it, records one answer and sends it to the
+ * Contracts 1.63.0: the shared Kiorly survey page. A product signs an sv1 token with its webhook secret; Kiorly verifies it, records one answer and sends it to the
  * product (mock delivery here: VERTICALS_MODE=mock); the comment is cleared once delivered. SYNTHETIC registrations and tokens.
  */
 describe('shared survey page (contracts 1.63.0)', () => {

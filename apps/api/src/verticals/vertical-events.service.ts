@@ -9,7 +9,7 @@ import { isVerticalProduct, type VerticalProduct } from './vertical-core';
 const MARKET = 'EG';
 const CLINIC_HOST = 'kiorly-clinic';
 export const VERTICAL_EVENT_TYPES: ReadonlySet<string> = new Set(['VerticalBookingHeld', 'VerticalBookingHoldResolved', 'FormSubmitted', 'InsuranceClaimStateChanged', 'SerialDispensed', 'AssessmentScored', 'VerticalVisitOutcome']);
-/** Patient reliability (contracts 1.65.0): the attended / no-show / late-cancel / payment outcome of a Kiorex vertical booking, applied by the reliability module when it is registered. */
+/** Patient reliability (contracts 1.65.0): the attended / no-show / late-cancel / payment outcome of a Kiorly vertical booking, applied by the reliability module when it is registered. */
 export type VisitOutcomeHandler = (e: { product: string; registrationId: string | null; orgRef: string; data: Record<string, any> }) => Promise<'APPLIED' | 'IGNORED'>;
 /** Which vertical products a signed source may speak for (a Dental source never speaks for Radiology, the Clinic only for its Nurse and Physio organisations). */
 const PRODUCTS_OF: Record<string, readonly string[]> = { dental: ['DENTAL'], radiology: ['RADIOLOGY'], kiorly: ['NURSE', 'PHYSIO', 'CLINIC'], pharmacy: ['PHARMACY'] };
@@ -18,8 +18,8 @@ export type GrantCaller = { product: string; orgRef: string };
 const ISO = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
 
 /**
- * Wave 2 (contracts 1.59.0, flag kiorex.vertical_events): Kiorex consumes the six cross-product vertical events (1.56.0). Each answers APPLIED when it moved a patient-facing
- * read model (a hold or booking the patient made in the Kiorex app; a form receipt for a patient matched by their organisation-local key) and IGNORED otherwise; the webhook
+ * Wave 2 (contracts 1.59.0, flag kiorex.vertical_events): Kiorly consumes the six cross-product vertical events (1.56.0). Each answers APPLIED when it moved a patient-facing
+ * read model (a hold or booking the patient made in the Kiorly app; a form receipt for a patient matched by their organisation-local key) and IGNORED otherwise; the webhook
  * receipt keeps the redacted envelope either way, so nothing is dead-lettered. Never stores answers, scores, claim amounts or clinical content.
  * Also (contracts 1.58.0, flag kiorex.vertical_grant_verify) the family-grant check a product makes before it answers the family view.
  */
@@ -91,7 +91,7 @@ export class VerticalEventsService {
     return r.count ? 'APPLIED' : 'IGNORED';
   }
 
-  // ── 1.58.0 family-grant verification (product -> Kiorex) ──────────────────────────────────────────────────────────────────────────────────────
+  // ── 1.58.0 family-grant verification (product -> Kiorly) ──────────────────────────────────────────────────────────────────────────────────────
   async verifyGrant(caller: GrantCaller, b: { grantRef?: unknown; orgRef?: unknown; patientRef?: unknown }) {
     await this.flags.assertEnabled('kiorex.vertical_grant_verify', { market: MARKET });
     const grantRef = typeof b.grantRef === 'string' && /^kx_cf_[A-Za-z0-9_-]{4,60}$/.test(b.grantRef) ? b.grantRef : null;

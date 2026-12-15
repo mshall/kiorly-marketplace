@@ -4,7 +4,7 @@ import { registerTemplate } from "../registry";
 import { metaFromTemplate } from "../seo/meta-templates";
 import { breadcrumbs, partnerBusiness } from "../seo/jsonld";
 
-/** Pharmacy and lab pages (partner registry LIVE and the feature flag effective). Only the public name is known: the page explains what Kiorex offers with this partner, nothing invented. */
+/** Pharmacy and lab pages (partner registry LIVE and the feature flag effective). Only the public name is known: the page explains what Kiorly offers with this partner, nothing invented. */
 registerTemplate<PartnerData>({
   types: ["pharmacy", "lab"],
   Component: ({ data, ctx }) => (

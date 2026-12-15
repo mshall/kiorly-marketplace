@@ -49,7 +49,7 @@ async function uiLogin(page: Page, phone: string, home: RegExp) {
   await page.waitForFunction(() => Object.keys(sessionStorage).some((k) => k.startsWith("oidc.user:")), undefined, { timeout: 15_000 }); // callback page exchanges the code asynchronously
 }
 
-/** Signs the patient in through the real Kiorex Passport (dev IdP :4400). The first call in a run drives the real OIDC + OTP UI;
+/** Signs the patient in through the real Kiorly Passport (dev IdP :4400). The first call in a run drives the real OIDC + OTP UI;
  *  later tests reuse the resulting session (sessionStorage is not part of Playwright storageState, so it is re-injected). */
 export async function signIn(page: Page, to = "/", phone: string = PATIENT_PHONE) {
   const cacheName = phone === PATIENT_PHONE ? "patient" : `patient${phone.replace(/\D/g, "")}`; // other demo personas (TEST_DATA.md) get their own cached session
@@ -63,7 +63,7 @@ export async function signIn(page: Page, to = "/", phone: string = PATIENT_PHONE
   resetOtpLimits();
   await page.goto("/");
   await page.getByTestId("sign-in").click();
-  await page.getByTestId("entry-continue").click(); // the Kiorex entry page (Sign in / Join us) sits before Passport since 28 Nov 2026
+  await page.getByTestId("entry-continue").click(); // the Kiorly entry page (Sign in / Join us) sits before Passport since 28 Nov 2026
   await page.waitForURL(PASSPORT_HOST_RE);
   await uiLogin(page, phone, /localhost:5180/);
   const fresh = await readOidc(page);
@@ -105,7 +105,7 @@ export async function payFakeDeposit(page: Page) {
   await page.waitForURL(/\/appointments\//);
 }
 
-/** Pays a Kiorex Pay sandbox checkout (opened by the order/booking page in a new tab). */
+/** Pays a Kiorly Pay sandbox checkout (opened by the order/booking page in a new tab). */
 export async function paySandbox(page: Page, checkoutUrl: string) {
   const pay = await page.context().newPage();
   await pay.goto(checkoutUrl);

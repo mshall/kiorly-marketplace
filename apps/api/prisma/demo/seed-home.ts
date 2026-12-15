@@ -1,5 +1,5 @@
 /**
- * Kiorex Rev 2.3 DEMO data: home bookings, address book, hold-for-review deposits, safety console feed, family shares, care-plan requests
+ * Kiorly Rev 2.3 DEMO data: home bookings, address book, hold-for-review deposits, safety console feed, family shares, care-plan requests
  * (synthetic, DEV ONLY — see /TEST_DATA.md). Called at the end of seed-demo.ts (needs the Kiorly demo seed + provider sync first, so the
  * home-visit-enabled providers exist). Reads prisma/demo/demo-home-visits.json, mirrored byte-identical in clinics-management:
  * every origin=KIOREX visit exists there as appointment `demo_mk_<key>` (externalReference `demo_bk_<key>`) and here as booking `demo_bk_<key>`.
@@ -162,7 +162,7 @@ export async function seedHome(prisma: PrismaClient, o: { at: (off: number, hour
     await many('kiorlyPatientLink', [{ id: `demo_kl_hv_${b.phone.slice(-4)}_${p.clinicId.slice(-8)}`, sub: subOf(b.phone), clinicId: p.clinicId, kiorlyPatientId: kiorlyPatient(b.provider, b.phone), evidence: 'PHONE', status: 'LINKED' }]);
   }
 
-  // ── safety console feed (KXMOP12): mirrors the Kiorly alerts of Kiorex bookings; one SLO breach, every status ──
+  // ── safety console feed (KXMOP12): mirrors the Kiorly alerts of Kiorly bookings; one SLO breach, every status ──
   const sa: any[] = []; const saActions: any[] = []; let alertN = 0;
   for (const b of list) for (const al of b.alerts ?? []) {
     alertN++; const sid = `kx_sa_demo_${alertN}`; const raisedAt = new Date(now.getTime() + al.raisedRel * MIN); const st = al.kiorexStatus;

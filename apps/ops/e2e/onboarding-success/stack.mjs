@@ -1,5 +1,5 @@
 // Private stack for the OB-19 onboarding funnel and OB-36 provider success browser journeys: a THROWAWAY database on a private Postgres, the fake Passport
-// (apps/web/e2e/reliability/fake-passport.mjs, ops user), the Kiorex API from this checkout and the ops console dev server. SYNTHETIC data only.
+// (apps/web/e2e/reliability/fake-passport.mjs, ops user), the Kiorly API from this checkout and the ops console dev server. SYNTHETIC data only.
 // Gate rows are labelled E2E-FIXTURE (never a human approval). Never the shared dev database or ports 3000, 5173, 5175, 5433.
 //   OBK_PG=postgresql://postgres:postgres@127.0.0.1:<private port> node e2e/onboarding-success/stack.mjs up | seed | down
 import { execFileSync, spawn } from "node:child_process";

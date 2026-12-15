@@ -1,4 +1,4 @@
-/** Join requests from the Kiorly site (admin API /admin/leads). Used by both consoles: the Kiorex super admin and the Kiorly admin edition. */
+/** Join requests from the Kiorly site (admin API /admin/leads). Used by both consoles: the Kiorly super admin and the Kiorly admin edition. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi, rawText } from "./client";
 

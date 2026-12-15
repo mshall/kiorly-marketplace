@@ -12,7 +12,7 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
 export class ModelDataService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Attended new-patient conversions (the canonical conversion, KX-32) whose event falls in the market days [from, to], one per booking, with their net Kiorex revenue facts. */
+  /** Attended new-patient conversions (the canonical conversion, KX-32) whose event falls in the market days [from, to], one per booking, with their net Kiorly revenue facts. */
   async conversions(market: string, from: string, to: string): Promise<ConversionFact[]> {
     const zone = marketTimezone(market);
     const ev = await this.prisma.growthEvent.findMany({ where: { market, name: 'BookingAttended', bookingId: { not: null }, props: { path: ['bucket'], equals: 'new' }, occurredAt: { gte: startOfLocalDay(from, zone), lt: startOfLocalDay(addDays(to, 1), zone) } }, select: { bookingId: true, occurredAt: true }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }] });

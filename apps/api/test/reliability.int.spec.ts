@@ -16,7 +16,7 @@ describe('patient reliability record (kiorex.patient_reliability)', () => {
   const DAY = 86400_000;
   const gate = async (key: string, ids: string[]) => { for (const gateId of ids) await c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops).send({ gateId, approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200); };
   const flagOff = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/values`).set(ops).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
-  /** A past Kiorex booking that already ended (system history; the facts are DERIVED from these rows, never typed). */
+  /** A past Kiorly booking that already ended (system history; the facts are DERIVED from these rows, never typed). */
   let n = 0;
   const past = async (status: string, daysAgo: number, o: { sub?: string; tenantId?: string; cancelledBy?: string; cancelHoursBefore?: number; urgency?: string; dependantId?: string } = {}) => {
     const startsAt = new Date(Date.now() - daysAgo * DAY);

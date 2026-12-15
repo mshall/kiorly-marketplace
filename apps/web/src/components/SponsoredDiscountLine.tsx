@@ -4,7 +4,7 @@ import { formatMoney } from "@/lib/format";
 import type { SponsoredQuote } from "@/api/sponsored";
 
 /**
- * GRW-P2-S: the sponsored discount line of the checkout. Always "sponsored by <clinic> until <date>", never a Kiorex discount. The meaning is carried by text and an icon (not by colour alone);
+ * GRW-P2-S: the sponsored discount line of the checkout. Always "sponsored by <clinic> until <date>", never a Kiorly discount. The meaning is carried by text and an icon (not by colour alone);
  * it is a labelled group so a screen reader hears the label, the amount and the note together; the amount is a left-to-right island inside right-to-left Arabic text.
  */
 export function SponsoredDiscountLine({ quote, lang }: { quote: SponsoredQuote; lang: string }) {

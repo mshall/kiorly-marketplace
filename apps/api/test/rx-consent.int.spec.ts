@@ -4,7 +4,7 @@ import { createCtx, TestCtx } from './harness';
 import { PartnerRegistry } from '../src/partners/partners-public';
 import { RxRelayService } from '../src/rx-relay/rx-relay-public';
 
-/** Consent introspection for a relayed prescription (item 9). Signed pharmacy request; answers only from what Kiorex relayed and the patient's vault consent; off unless ERX_CONSENT_INTROSPECT. */
+/** Consent introspection for a relayed prescription (item 9). Signed pharmacy request; answers only from what Kiorly relayed and the patient's vault consent; off unless ERX_CONSENT_INTROSPECT. */
 describe('eRx consent introspection (pharmacy asks Kiorly)', () => {
   let c: TestCtx; let relay: RxRelayService; let server: Server; let regA: string; let regB: string; let url = ''; let saved: string | undefined;
   const PATH = '/api/v1/partner/erx/consent/introspect';

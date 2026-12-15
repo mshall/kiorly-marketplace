@@ -2,7 +2,7 @@ import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './
 import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from '../src/control-plane/control-plane-public';
 
 /**
- * Flag-OFF contract (ADR-023, KX-08 §08): for EVERY Kiorex flag, OFF => the capability's NEW-action endpoint answers
+ * Flag-OFF contract (ADR-023, KX-08 §08): for EVERY Kiorly flag, OFF => the capability's NEW-action endpoint answers
  * 403 { code: FEATURE_DISABLED, key, scope }; reads of existing data keep working; reversible with no migration.
  */
 describe('flag-OFF contract per Kiorly flag', () => {

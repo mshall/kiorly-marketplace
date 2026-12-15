@@ -6,8 +6,8 @@ import { createCtx, TestCtx } from './harness';
 import { FlagsService } from '../src/control-plane/control-plane-public';
 
 /**
- * G-P1-04 / E06: Kiorex is the flag control plane and keeps its evaluator (persisted values, gate evidence, cohorts, emergency overrides). Every product
- * evaluates the SIGNED SNAPSHOT Kiorex serves with the shared @kiorly/engines flagGate. This parity test proves the two never disagree: for every flag of
+ * G-P1-04 / E06: Kiorly is the flag control plane and keeps its evaluator (persisted values, gate evidence, cohorts, emergency overrides). Every product
+ * evaluates the SIGNED SNAPSHOT Kiorly serves with the shared @kiorly/engines flagGate. This parity test proves the two never disagree: for every flag of
  * every product snapshot, at global, market and organisation scope, with values switched OFF at each layer.
  */
 describe('G-P1-04 flag gate parity: control plane vs shared engine on the served snapshot', () => {

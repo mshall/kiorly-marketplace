@@ -19,7 +19,7 @@ function lang(v?: string): DocLang | undefined {
 function send(res: Res, r: { filename: string; pdf: Buffer }) { res.setHeader('content-type', 'application/pdf'); res.setHeader('content-disposition', `attachment; filename="${r.filename}"`); return new StreamableFile(r.pdf, { type: 'application/pdf' }); }
 function sendCsv(res: Res, r: { filename: string; csv: string }) { res.setHeader('content-type', 'text/csv; charset=utf-8'); res.setHeader('content-disposition', `attachment; filename="${r.filename}"`); return r.csv; }
 
-/** G22 (Kiorly Pay WS3): bilingual Kiorex financial documents. Patient: own receipts. Finance: any commission invoice. Partner (signed Kiorly request): its own organisation's invoices. */
+/** G22 (Kiorly Pay WS3): bilingual Kiorly financial documents. Patient: own receipts. Finance: any commission invoice. Partner (signed Kiorly request): its own organisation's invoices. */
 @ApiTags('finance-documents')
 @Controller()
 export class FinanceDocumentsController {

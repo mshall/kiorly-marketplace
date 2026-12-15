@@ -1,5 +1,5 @@
 // Private stack for the patient-reliability browser journeys: a THROWAWAY database on a private Postgres, the fake Passport (fake-passport.mjs, with an ops user),
-// the Kiorex API from this checkout (mock vertical products), the patient web and the ops console dev servers. The launch-locked flags are effective here only through
+// the Kiorly API from this checkout (mock vertical products), the patient web and the ops console dev servers. The launch-locked flags are effective here only through
 // clearly labelled E2E-FIXTURE gate rows in that database (never a human approval). SYNTHETIC data only. Never the shared dev database or ports 3000, 5173, 5175, 5433.
 //   REL_PG=postgresql://postgres:postgres@127.0.0.1:55741 node e2e/reliability/stack.mjs up | down
 import { execFileSync, spawn } from "node:child_process";

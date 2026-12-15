@@ -12,14 +12,14 @@ Providers **never** rate patients publicly. These were the reasons:
 - Providers could retaliate, which suppresses honest patient reviews.
 - No healthcare marketplace does it.
 
-Kiorex keeps a **private, fact-based record** instead.
+Kiorly keeps a **private, fact-based record** instead.
 
 ## What is recorded (system facts only)
 
 | Fact | Source | Notes |
 |---|---|---|
-| `ATTENDED` | Kiorex booking reaches `COMPLETED` (Clinic appointment events already consumed); `VerticalVisitOutcome` from Dental, Radiology, Nurse, Physio | |
-| `NO_SHOW` | Kiorex booking `NO_SHOW`; `VerticalVisitOutcome` | |
+| `ATTENDED` | Kiorly booking reaches `COMPLETED` (Clinic appointment events already consumed); `VerticalVisitOutcome` from Dental, Radiology, Nurse, Physio | |
+| `NO_SHOW` | Kiorly booking `NO_SHOW`; `VerticalVisitOutcome` | |
 | `LATE_CANCEL` | Patient cancellation less than *N* hours before the visit (N per provider type, ops-configurable) | A cancellation by the provider or the system never counts |
 | `PAYMENT_SETTLED` | Booking deposit paid, released or forfeited; `VerticalVisitOutcome.payment=SETTLED` | |
 | `PAYMENT_OVERDUE` | `VerticalVisitOutcome.payment=OVERDUE` only | A later `SETTLED` removes it |
@@ -29,7 +29,7 @@ Never recorded:
 - Anything clinical: no diagnosis and no service detail.
 - The type of visit beyond the provider type.
 
-A provider can only contribute what happened **at that provider**. The outcome event is applied only to a booking made in the Kiorex app at the sending organisation. A dependant's (minor's) visits never count against the account holder. Urgent and emergency visits (`BookingIntent.urgency`, or `urgent` on the event) are shown to the patient but **never counted**.
+A provider can only contribute what happened **at that provider**. The outcome event is applied only to a booking made in the Kiorly app at the sending organisation. A dependant's (minor's) visits never count against the account holder. Urgent and emergency visits (`BookingIntent.urgency`, or `urgent` on the event) are shown to the patient but **never counted**.
 
 Storage:
 - `ReliabilityFact`: one row per fact, with `purpose = BOOKING_PROTECTION` and `expiresAt` set to the occurrence date plus the window.
@@ -52,8 +52,8 @@ All of these come from migration `20270511090000_patient_reliability`, which is 
 | Viewer | What | Where |
 |---|---|---|
 | A provider the patient is **booking or booked with** (active booking, at most 1 day after its start) | `RELIABLE`, `NEW` (fewer than `newPatientMinBookings` outcomes), or `NOTE` with factual AR/EN text such as "2 no-shows in the last 6 bookings". Counts only. Includes the valued-patient badge only with the patient's consent, and `depositAdvised` | Signed `POST /api/v1/vertical/reliability/indicator {bookingRef}` (contracts 1.65.0). Each Kiorly product's booking view renders it. **Every read is audited** (`AuditLog` `reliability.view`, actor `PRODUCT:org`) |
-| The patient | Every entry, with the provider name (their own provider), status, expiry and dispute state, plus the indicator a provider would see | Kiorex web `/account/reliability` and the Kiorex app (Account, then My booking record), both AR/EN with RTL; `GET /api/v1/me/reliability` |
-| Kiorex ops | Disputes, conduct reports, appeals, rules and wording, an audited per-patient look-up (a reason is required), a preview of the provider card, and the audit trail | Ops console `/reliability` |
+| The patient | Every entry, with the provider name (their own provider), status, expiry and dispute state, plus the indicator a provider would see | Kiorly web `/account/reliability` and the Kiorly app (Account, then My booking record), both AR/EN with RTL; `GET /api/v1/me/reliability` |
+| Kiorly ops | Disputes, conduct reports, appeals, rules and wording, an audited per-patient look-up (a reason is required), a preview of the provider card, and the audit trail | Ops console `/reliability` |
 | Anyone else | Nothing. Not on profiles, not in search, not in reviews, not shown to other patients | Tests prove it (see below) |
 
 By default, facts from other providers are **counted** (`shareAcrossProviders`), but no other provider, place or service is ever named. Ops can switch this off so that each provider sees only what happened at its own organisation. Whether counts may be shared is a question for counsel.
@@ -70,7 +70,7 @@ By default, facts from other providers are **counted** (`shareAcrossProviders`),
 ## Use: protection, never exclusion
 
 - `kiorex.reliability_deposit_rule` has its own flag, behind gates GREL1 and GREL2.
-- When the rule applies, Kiorex **adds** a deposit to a **ROUTINE** booking once the counted no-shows reach `depositNoShowThreshold`. It uses the existing deposit flow (`depositStatus = REQUIRED`) and only when `kiorex.pay_deposits` is on.
+- When the rule applies, Kiorly **adds** a deposit to a **ROUTINE** booking once the counted no-shows reach `depositNoShowThreshold`. It uses the existing deposit flow (`depositStatus = REQUIRED`) and only when `kiorex.pay_deposits` is on.
 - When `depositAmountMinor` is 0, the rule only records `RELIABILITY {depositAdvised, simulated}` on the booking.
 - Live payments stay OFF, so deposits are recorded or simulated.
 - The rule never blocks or refuses a booking. A failure means no deposit.
@@ -124,7 +124,7 @@ All three are launch-locked. They are effective only after gate evidence has bee
 
 ## Data-protection note (for counsel, NEEDS_HUMAN)
 
-- **Controller and purpose:** Kiorex, purpose `BOOKING_PROTECTION`. The aim is to protect providers' time and keep booking open for everyone. The record is never used for exclusion, pricing or marketing, and never to refuse care.
+- **Controller and purpose:** Kiorly, purpose `BOOKING_PROTECTION`. The aim is to protect providers' time and keep booking open for everyone. The record is never used for exclusion, pricing or marketing, and never to refuse care.
 - **Personal data:**
   - Booking outcome facts linked to the patient's account (`sub`).
   - Provider type and organisation key.
@@ -133,7 +133,7 @@ All three are launch-locked. They are effective only after gate evidence has bee
   - Account decisions.
 - **Health data:** no clinical content. However, attendance at a provider type (for example dental or radiology) may itself be **health-related data under law 151/2020**. Counsel must confirm whether it is "sensitive data" and what follows from that.
 - **Proposed legal basis (to confirm):**
-  - Legitimate interest of providers and Kiorex in reducing no-shows, balanced by the safeguards below.
+  - Legitimate interest of providers and Kiorly in reducing no-shows, balanced by the safeguards below.
   - Or performance of the booking contract, with notice in the terms and the privacy policy.
   - If the facts are sensitive data, **explicit consent** may be required. Counsel to decide, and the flag stays locked until then.
 - **Minimisation:**
@@ -189,4 +189,4 @@ The suites cover these requirements:
 
 - Counsel review (GREL1). Founder sign-off of the thresholds and the deposit amount (GREL2).
 - Clinic, Dental and Radiology must render the signed indicator in their booking views, and emit `VerticalVisitOutcome`. Both live in those repositories.
-- The Kiorex provider console does not exist as a provider-facing surface. Providers see the indicator in their own product's booking view, through the signed read. The ops console shows the same card as a preview.
+- The Kiorly provider console does not exist as a provider-facing surface. Providers see the indicator in their own product's booking view, through the signed read. The ops console shows the same card as a preview.

@@ -1,4 +1,4 @@
-# Kiorex API image (GRW-P1-E): ONE image, two roles. The public SEO site is a role of this image (ADR-043): SITE_ROLE=all (default, API + site),
+# Kiorly API image (GRW-P1-E): ONE image, two roles. The public SEO site is a role of this image (ADR-043): SITE_ROLE=all (default, API + site),
 # api (API only) or site (public pages only, same image on a second service later). Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t kiorex-api .
 #

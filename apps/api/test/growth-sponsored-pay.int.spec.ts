@@ -11,7 +11,7 @@ const H = { marketplaceConsent: true, remindersConsent: true };
 let seq = 0;
 
 /**
- * GRW-P2-S Kiorex Pay wiring on the real HTTP stack and Postgres (mock PSP, fake Clinic): the worked example of KX-30 section 14.4 (deposit D 500, sponsored S 100, patient credit C 150, card K 250, in minor
+ * GRW-P2-S Kiorly Pay wiring on the real HTTP stack and Postgres (mock PSP, fake Clinic): the worked example of KX-30 section 14.4 (deposit D 500, sponsored S 100, patient credit C 150, card K 250, in minor
  * units 50000 / 10000 / 15000 / 25000): deposit reduced by the sponsored line, `tender.sponsoredDiscountMinor` on `deposit-paid`, the SPONSOR_FUNDED posting only when REWARD_RULES.postToPayLedger is true (default
  * false, finance H-25), refund allocation across card / credit / sponsor, forfeit, the payout gate until the Clinic DEBIT, and the reconciliation check RC-S4 (Pay side).
  */

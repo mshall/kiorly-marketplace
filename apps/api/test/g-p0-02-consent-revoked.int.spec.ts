@@ -4,11 +4,11 @@ import { signWebhook } from '@kiorly/contracts';
 import { createCtx, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from './harness';
 
 /**
- * G-P0-02 (Kiorex as consumer): a Clinic PatientConsentRevoked stops on receipt what that consent covered on Kiorex, one path per purpose:
+ * G-P0-02 (Kiorly as consumer): a Clinic PatientConsentRevoked stops on receipt what that consent covered on Kiorly, one path per purpose:
  *  - MARKETPLACE_SHARING: the link stops every relay (ADR-102) AND every open wallet viewer token that shows a record from that clinic is revoked;
  *  - RECORD_SHARE_<scope>: the scope is revoked and its vault copies purged (so no token or screen can show them), later shares of the scope are refused;
  *  - RECORD_SHARE_RADIOLOGY_REFERRALS: live radiology referrals of that patient from that organisation are cancelled, an open imaging booking with them;
- *  - DATA_PROCESSING, AI_PROCESSING, MESSAGING_<purpose>: the Clinic's own processing; acknowledged, nothing on Kiorex changes.
+ *  - DATA_PROCESSING, AI_PROCESSING, MESSAGING_<purpose>: the Clinic's own processing; acknowledged, nothing on Kiorly changes.
  * Always scoped to the event's organisation; another organisation's revocation changes nothing.
  */
 const SHARE_SECRET = 'dev-record-share-secret';

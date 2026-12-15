@@ -1,4 +1,4 @@
-// Private diagnostics stack for the patient Playwright flows (playwright.dx.config.ts). Everything is its own: databases dx_kiorex and dx_account, Passport :4930, Kiorex API :4933,
+// Private diagnostics stack for the patient Playwright flows (playwright.dx.config.ts). Everything is its own: databases dx_kiorex and dx_account, Passport :4930, Kiorly API :4933,
 // patient web :5930, fake Clinic and fake Lab on ephemeral loopback ports. Nothing on the shared stack (:3010 :4000 :4400 :5180 :5181) is read, written or stopped.
 // The launch-locked diagnostics flags are NOT enabled here: the spec records TEST-FIXTURE gate rows itself (after the flag-OFF tests), like apps/api/test/harness.ts. Synthetic data only.
 //   node e2e/dx/stack.mjs up | down
@@ -52,7 +52,7 @@ if (cmd === "up") {
   execFileSync("bash", ["-c", `"${PG_DUMP}" -h 127.0.0.1 -p 5433 -U postgres kiorex_account | "${PSQL}" -q -h 127.0.0.1 -p 5433 -U postgres -d ${ADB} >/dev/null 2>&1`], { env: env0 });
   run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: url(DB) });
   run("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { DATABASE_URL: url(DB) });
-  // Kiorex's market gate (Egypt live) as the API harness does it; the diagnostics flags are left locked for the flag-OFF tests
+  // Kiorly's market gate (Egypt live) as the API harness does it; the diagnostics flags are left locked for the flag-OFF tests
   psql(DB, `INSERT INTO "FlagGateEvidence" ("flagKey","gateId","approver","approvedOn","documentUrl","recordedBy") VALUES ('market.eg.live','E2E-FIXTURE-NOT-A-REAL-GATE','e2e fixture (not a human approval)',now(),'https://dev.invalid/e2e-fixture','E2E_FIXTURE') ON CONFLICT ("flagKey","gateId") DO NOTHING`);
   // Passport with this stack's ports only
   const idp = readFileSync(path.join(accountDir, "config/idp.json"), "utf8").replaceAll("localhost:5180", `localhost:${P.web}`).replaceAll("localhost:4000", `localhost:${P.api}`).replaceAll("localhost:4400", `localhost:${P.passport}`).replaceAll("localhost:4401", `localhost:${P.upstream}`);

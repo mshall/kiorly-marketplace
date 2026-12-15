@@ -14,7 +14,7 @@ export interface SponsoredBlock { promotionId: string; promotionVersion: number;
 type Intent = QuoteIntent;
 
 /**
- * The Kiorex end of a sponsored booking (GRW-P2-S): at confirm it quotes, asks the Clinic to reserve, and sends the optional `sponsoredDiscount` block with the booking call; it records what the Clinic
+ * The Kiorly end of a sponsored booking (GRW-P2-S): at confirm it quotes, asks the Clinic to reserve, and sends the optional `sponsoredDiscount` block with the booking call; it records what the Clinic
  * answers and mirrors the Clinic's budget events into `BookingSponsoredDiscount` (RESERVED -> APPLIED -> DEBITED | RELEASED -> REVERSED). One sponsored promotion per booking (unique on the booking).
  * The booking never fails because of a promotion: any refusal, outage or flag OFF means the booking goes ahead at the full price. Holds are never silently reduced after a reservation.
  */
@@ -63,10 +63,10 @@ export class SponsoredDiscountService implements SponsoredPayPort {
     return r.count ? 'APPLIED' : 'IGNORED';
   }
 
-  /** What Kiorex Pay needs to know: the sponsored line of a booking and how much of its payout is still held (the predicate lives in promotion-math). */
+  /** What Kiorly Pay needs to know: the sponsored line of a booking and how much of its payout is still held (the predicate lives in promotion-math). */
   line(bookingId: string) { return this.prisma.bookingSponsoredDiscount.findUnique({ where: { bookingIntentId: bookingId } }); }
 
-  // ───────────── Kiorex Pay (the SPONSORED_PAY_PORT) ─────────────
+  // ───────────── Kiorly Pay (the SPONSORED_PAY_PORT) ─────────────
 
   async lineForDeposit(bookingId: string) {
     const l = await this.prisma.bookingSponsoredDiscount.findUnique({ where: { bookingIntentId: bookingId } });

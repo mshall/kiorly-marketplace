@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LogoMark } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
-/** Hero visual: a phone drawn in CSS showing the real shape of the Kiorex booking screen (search, a doctor card with the verified mark, real-slot pills, the fee line).
+/** Hero visual: a phone drawn in CSS showing the real shape of the Kiorly booking screen (search, a doctor card with the verified mark, real-slot pills, the fee line).
  *  It is an illustration: names are skeleton bars, so it shows no invented doctor, price or rating. The animated brand mark sits in its header. */
 export function PhoneMockup({ className }: { className?: string }) {
   const { t } = useTranslation();

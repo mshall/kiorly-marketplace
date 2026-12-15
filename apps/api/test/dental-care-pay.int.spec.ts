@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 /**
- * WS5: Kiorly Pay on Kiorly Dental invoices from the Kiorex patient app, through the patient's own link (Kiorex holds a Passport session, Dental a service
+ * WS5: Kiorly Pay on Kiorly Dental invoices from the Kiorly patient app, through the patient's own link (Kiorly holds a Passport session, Dental a service
  * credential; Dental's patient shapes are passed through). SYNTHETIC: the mock practice, and a stub server for the HTTP adapter's paths.
  */
 describe('dental care: invoices and payments through the patient link (WS5)', () => {

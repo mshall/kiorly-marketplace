@@ -4,8 +4,8 @@
 
 # kiorex-platform
 
-**The Kiorex patient marketplace: web, mobile, ops console and the Kiorex API.**
-Real slots from real clinics, deposits through Kiorex Pay, verified reviews, and the feature-flag control plane.
+**The Kiorly patient marketplace: web, mobile, ops console and the Kiorly API.**
+Real slots from real clinics, deposits through Kiorly Pay, verified reviews, and the feature-flag control plane.
 
 ![NestJS](https://img.shields.io/badge/NestJS-12-3730A3?logo=nestjs&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-0369A1?logo=prisma&logoColor=white)
@@ -27,11 +27,11 @@ Real slots from real clinics, deposits through Kiorex Pay, verified reviews, and
 
 ---
 
-Kiorex platform: marketplace API, patient web and app, ops console and the flag control plane.
+Kiorly platform: marketplace API, patient web and app, ops console and the flag control plane.
 
 ## Status and documentation (1 Dec 2026)
 
-Kiorex platform: marketplace, vault, wallet, diagnostics, Pay, eRx relay, Health Passport, ops console and the Kiorex patient app (`apps/mobile`).
+Kiorly platform: marketplace, vault, wallet, diagnostics, Pay, eRx relay, Health Passport, ops console and the Kiorly patient app (`apps/mobile`).
 
 | Area | Status |
 |---|---|

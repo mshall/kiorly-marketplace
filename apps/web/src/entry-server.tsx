@@ -9,7 +9,7 @@ import { matchPublicPath } from "./public/routes";
 import type { PublicState, SsrInput, SsrOutput } from "./public/types";
 
 /**
- * SSR entry (GRW-P1-E). The Kiorex API loads this bundle (CommonJS, self-contained, apps/web/dist-public/server/entry-server.cjs) and calls
+ * SSR entry (GRW-P1-E). The Kiorly API loads this bundle (CommonJS, self-contained, apps/web/dist-public/server/entry-server.cjs) and calls
  * `render` with PLAIN JSON that it loaded from public APIs and services: the bundle never fetches, never reads cookies and never sees a user.
  * React 19 `renderToPipeableStream` renders the tree; the response is buffered until `onAllReady` because the server needs the complete body for the
  * ETag and the CDN cache (Suspense boundaries are therefore resolved, not streamed to the browser).

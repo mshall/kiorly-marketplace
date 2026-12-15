@@ -1,10 +1,10 @@
 /**
  * Branding customisation within safe bounds (GRW-P1-G). Providers may set a brand colour, a corner radius and show or hide their own logo. Everything else is fixed
- * by Kiorex so the widget stays accessible (WCAG AA) whatever a site owner chooses:
+ * by Kiorly so the widget stays accessible (WCAG AA) whatever a site owner chooses:
  *   - colour: `#rrggbb` only; text on it is white or ink, whichever reaches 4.5:1 (a mid-tone fill is darkened until one does); when the colour itself is too light to be used as text or a focus ring on white
  *     it is darkened step by step until it reaches 4.5:1 (the derived `accentText`).
  *   - radius: integer 0..16 px (default 10).
- *   - logo: never a URL from the page: only the logo the clinic already published to Kiorex (https), shown when `logo` is not switched off.
+ *   - logo: never a URL from the page: only the logo the clinic already published to Kiorly (https), shown when `logo` is not switched off.
  * Pure functions; the same maths runs in the widget app (src/lib/contrast.ts is a copy kept in sync by a unit test).
  */
 export interface Brand { accent: string; onAccent: string; accentText: string; radius: number; logo: boolean }

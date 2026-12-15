@@ -1,6 +1,6 @@
 /**
- * The size of one corporate benefit (GRW-P4-C). Pure. The benefit covers a share of the DEPOSIT Kiorex collects for a booking (never the visit fee, never anything the clinic is paid:
- * it reduces what the patient pays Kiorex, like every platform-funded line, so a provider's income never falls because of it). It is bounded by four things at once and by the deposit
+ * The size of one corporate benefit (GRW-P4-C). Pure. The benefit covers a share of the DEPOSIT Kiorly collects for a booking (never the visit fee, never anything the clinic is paid:
+ * it reduces what the patient pays Kiorly, like every platform-funded line, so a provider's income never falls because of it). It is bounded by four things at once and by the deposit
  * itself, and the card always keeps at least one minor unit (the PSP never sees a zero charge). Any bound that is missing means 0: an account without terms funds nothing.
  */
 export interface BenefitInput { depositMinor: number; coverBp: number | null; perVisitMaxMinor: number | null; memberRemainingMinor: number; accountRemainingMinor: number; minCardMinor?: number }

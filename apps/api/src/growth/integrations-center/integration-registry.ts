@@ -6,7 +6,7 @@ import { pushProblems } from '../../common/providers/vendors/push';
 /**
  * Registry behind the Integrations Control Center. DATA ONLY plus pure readers over an env map: it never returns a value, only variable NAMES and whether each is set.
  * Mode and problems come from the same helpers the startup gate uses (`providerEnv`, `providerProblems`, `vendorPspProblems`...), so this page cannot disagree with `/health/providers`.
- * Things the Kiorex API cannot see (Clinic and Passport deployments) are marked `observable: false`: the page says "verify in that deployment" instead of guessing.
+ * Things the Kiorly API cannot see (Clinic and Passport deployments) are marked `observable: false`: the page says "verify in that deployment" instead of guessing.
  */
 type Env = Record<string, string | undefined>;
 export const INTEGRATION_KEYS = ['PAYMOB', 'FAWRY', 'INSTAPAY', 'CARD_GATEWAY', 'BANK_IPN', 'STRIPE', 'KIOREX_PAY', 'SMTP', 'SMS', 'EMAIL', 'WHATSAPP_CLOUD', 'PUSH_FCM', 'PUSH_APNS', 'PUSH_EXPO', 'GOOGLE_ADS', 'GA4', 'SEARCH_CONSOLE', 'META_ADS', 'TIKTOK', 'PLAY_CONSOLE', 'APP_STORE_CONNECT', 'CRUX', 'LLM_ASSISTANT', 'LLM_RECOMMENDATIONS', 'LLM_AI_GATEWAY', 'TURN_VIDEO', 'PASSPORT_IDP', 'MAPS_GEOCODING', 'OBJECT_STORAGE', 'ERROR_MONITORING'] as const;

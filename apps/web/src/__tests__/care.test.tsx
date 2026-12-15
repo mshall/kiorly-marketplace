@@ -117,7 +117,7 @@ describe("Book online", () => {
     await userEvent.click(screen.getByTestId("care-confirm"));
     expect(await screen.findByTestId("care-confirmed")).toHaveTextContent("Booked");
   });
-  it("a time taken meanwhile says so and the times reload; Kiorex gate off says not offered", async () => {
+  it("a time taken meanwhile says so and the times reload; Kiorly gate off says not offered", async () => {
     server.use(http.post(`${B}/holds`, () => HttpResponse.json({ code: "SLOT_UNAVAILABLE", message: "x" }, { status: 409 })));
     page();
     await userEvent.click(await screen.findByTestId("care-service"));

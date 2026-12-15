@@ -97,7 +97,7 @@ export class MedicalTravelMarketController {
   trips(@CurrentUser() u: AuthUser) { return this.ops.travellerTrips(u); }
 }
 
-/** Clinical counterparties and Kiorex operations review. Flag OFF. */
+/** Clinical counterparties and Kiorly operations review. Flag OFF. */
 @ApiTags('medical-travel-partners')
 @Controller('medical-travel')
 @RequiresFlag(SURGICAL_TRAVEL_FLAG)

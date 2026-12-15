@@ -1,4 +1,4 @@
-# Kiorex platform (patient web, patient app, ops console, API): demo data and manual test guide (DEV ONLY)
+# Kiorly platform (patient web, patient app, ops console, API): demo data and manual test guide (DEV ONLY)
 
 > **DEV ONLY / synthetic.** Fictional patients, doctors and payments. OTP `000000`, the ops TOTP seeds and every id exist only on the local stack (the demo seed refuses to run in production). **All providers are mocked**: PSP `sandbox-fake`, messaging `log` (rows in the message log / dev inbox), video `mock`, maps `mock` tiles, AI `fake`. Workspace index: [../DEMO_DATA.md](../DEMO_DATA.md) · shared tables: [../TEST_DATA.md](../TEST_DATA.md) · seed reference: [Docs/TEST_DATA.md](Docs/TEST_DATA.md) · identity side: [../kiorex-account/DEMO_DATA.md](../kiorex-account/DEMO_DATA.md).
 > Checked against the API on `:4000` (a patient OIDC login and an ops super-admin login with TOTP both succeeded) and the `kiorex_platform` database on 21 Nov 2026. The dev DB is also written by the e2e suites (1,348 booking intents in total, of which 60 are demo), so **counts drift**.
@@ -8,12 +8,12 @@
 The patient marketplace and its operations side: search 22 providers (doctors, physiotherapists, home nurses), book live Kiorly slots with a deposit, see every booking / deposit / refund state, review, keep a record vault, act for family members, join waitlists, take a telemedicine call, order from a pharmacy or book a lab test, book **home visits** and care plans with a live timeline and safety card, and (as ops) watch the money, the outbox, the safety console, held deposits and the feature-flag control plane.
 
 ## All 36 specialties (added 22 Nov 2026)
-Every Kiorex specialty (36 codes) now has 2 LIVE verified doctors, with bookable slots, 3 demo bookings in varied states, 14 home-visit doctors and 11 video bookings: new Kiorly tenant `demo_t_sp` (72 doctors, staff logins `<key>.sp@demo.kiorex.test` / `Demo@12345`, owner `owner.sp@`), provider-synced into Kiorex, bookings for the demo patients `+201000001001`..`1012` (OTP `000000`). The full specialty -> doctor -> login/slug -> booking table is in [Docs/TEST_DATA.md](Docs/TEST_DATA.md) (section "All 36 specialties"). Seed order is unchanged (`scripts/seed-all.sh`).
+Every Kiorly specialty (36 codes) now has 2 LIVE verified doctors, with bookable slots, 3 demo bookings in varied states, 14 home-visit doctors and 11 video bookings: new Kiorly tenant `demo_t_sp` (72 doctors, staff logins `<key>.sp@demo.kiorex.test` / `Demo@12345`, owner `owner.sp@`), provider-synced into Kiorly, bookings for the demo patients `+201000001001`..`1012` (OTP `000000`). The full specialty -> doctor -> login/slug -> booking table is in [Docs/TEST_DATA.md](Docs/TEST_DATA.md) (section "All 36 specialties"). Seed order is unchanged (`scripts/seed-all.sh`).
 
 ## 2. Start and seed
 
 ```bash
-e2e/scripts/up.sh [--build] [--seed]        # workspace root: Kiorex API :4000 with Passport :4400, Kiorly :3010, Pharmacy :3100, Lab :3200
+e2e/scripts/up.sh [--build] [--seed]        # workspace root: Kiorly API :4000 with Passport :4400, Kiorly :3010, Pharmacy :3100, Lab :3200
 cd kiorex-platform
 npm run dev -w apps/web                      # patient web  http://localhost:5180
 npm run dev -w apps/ops                      # ops console  http://localhost:5181
@@ -21,7 +21,7 @@ npm run mobile:install && npm run mobile:web # patient app (Expo web) http://loc
 cd apps/api
 npm run db:seed                              # base: flag registry, product keys, partner dev registrations
 # prerequisites for the demo seed: Kiorly demo seed + provider sync (the workspace script does both)
-../../../scripts/seed-all.sh [--reset]       # workspace root (preferred): Passport -> Kiorly -> Pharmacy -> Lab -> provider sync -> Kiorex
+../../../scripts/seed-all.sh [--reset]       # workspace root (preferred): Passport -> Kiorly -> Pharmacy -> Lab -> provider sync -> Kiorly
 npm run db:seed:demo                          # idempotent, this repo only (needs the Kiorly seed and sync first)
 npm run db:seed:demo -- --reset               # removes only demo rows (ids demo_*, kx_ph_demo_*, kx_lb_demo_*, subs 01HZKXD*) then re-creates
 ```
@@ -81,13 +81,13 @@ Dependants (Yassin, Laila, Salma, Adam, ...) have no login; they appear under th
 
 **K1. Sign in and search (Hoda).** 1) Open `http://localhost:5180`, Sign in. 2) Passport: phone `+201000001001`, code `000000`. *Expected:* back on the web app as Hoda (Arabic UI available; switch to English/RTL). 3) Search: filter by Cardiology. *Expected:* Dr Tamer Shawky with live slots; map view shows pins (offline mock tiles). 4) Open a doctor page: reviews, fees, languages, clinic.
 
-**K2. Book with a deposit (Hoda -> Dr Nadia).** 1) Doctor page -> pick a slot -> continue. 2) Checkout: deposit amount shown, pay through the sandbox PSP (`sandbox-fake`, no real card needed). *Expected:* booking CONFIRMED, deposit PAID, a confirmation message in the message log; in Kiorly (`frontdesk1.na@`) the appointment appears with source Kiorex marketplace. 3) Try the same slot as Samir in another window before confirming. *Expected:* the second confirm fails with a slot-taken error (slot race).
+**K2. Book with a deposit (Hoda -> Dr Nadia).** 1) Doctor page -> pick a slot -> continue. 2) Checkout: deposit amount shown, pay through the sandbox PSP (`sandbox-fake`, no real card needed). *Expected:* booking CONFIRMED, deposit PAID, a confirmation message in the message log; in Kiorly (`frontdesk1.na@`) the appointment appears with source Kiorly marketplace. 3) Try the same slot as Samir in another window before confirming. *Expected:* the second confirm fails with a slot-taken error (slot race).
 
 **K3. Booking states (Hoda, Mahmoud, Dalia, Tarek, Heba).** 1) Hoda -> My bookings: completed (`mk01`, `mk02`), the expired hold (`mk28`), home bookings. 2) Dalia (`…1008`): the **no-show** with the deposit FORFEITED. 3) Tarek (`…1009`): **checked-in** today. 4) Heba (`…1010`): **cancelled** with the deposit REFUNDED. 5) Nourhan (`…1004`): `mk26` **pending clinic** confirmation. *Expected:* each status badge and deposit chip match section 4.
 
 **K4. Cancel and refund (Samir `…1002`, `mk03`, 5 days ahead).** 1) My bookings -> `mk03` -> Cancel. *Expected inside the policy window:* CANCELLED + deposit refund requested then REFUNDED (watch Ops -> Finance for the REFUND ledger rows). Outside the window the cancel is allowed without refund.
 
-**K5. Review (Hoda, `mk02`).** 1) My bookings -> completed visit -> Leave a review (stars + text). *Expected:* a verified review, rating aggregate updates, the clinic can reply in Kiorly (Kiorex tab -> reviews). Ops -> Moderation shows the HIDDEN demo review.
+**K5. Review (Hoda, `mk02`).** 1) My bookings -> completed visit -> Leave a review (stars + text). *Expected:* a verified review, rating aggregate updates, the clinic can reply in Kiorly (Kiorly tab -> reviews). Ops -> Moderation shows the HIDDEN demo review.
 
 **K6. Pharmacy order (Nourhan).** 1) `/pharmacy` -> pick a pharmacy, add items, checkout; or open the demo order `kx_ph_demo_4` (READY). 2) In Pharmacy (../kiorly-pharmacy/DEMO_DATA.md PH5) accept / ready / dispense. *Expected:* the patient sees each state; `…_3` and `…_7` show REJECTED with a reason, `…_8` CANCELLED.
 
@@ -153,7 +153,7 @@ Mock flows to rehearse first (dummy data): `POST /api/v1/dev/messaging/samples` 
 Steps: (1) staging first: store the secrets, set the params in the service task definition (infra: add the entries to the existing empty secret containers; the `PSP_MODE` / `MESSAGING_MODE` `TODO_NEEDS_HUMAN` tfvars become the `<KIND>_MODE` values; no tofu was run); (2) point the vendor webhooks at `https://<api>/api/v1/messaging/webhooks/{sms|email|whatsapp}` and `https://<api>/api/v1/pay/webhooks/paymob` (and `fawry`, `instapay`); (3) deploy: the API refuses to start if any real kind lacks URL / key / sender / secret (check the log for the names); (4) golden flow: book with deposit, pay, receive confirmation, reminder, waitlist offer, refund; confirm `MessageLog` rows show `mode=real`, `providerRef`, status progressing to DELIVERED; (5) rollback = set the kind back to `mock`.
 
 ## Deposit demo doctor and patient-web walkthrough (added 23 Nov 2026)
-* **Dr Jihan Eissa** (`demo_l_sp_enta`, Consultation) has a 100 EGP deposit configured on the Kiorly appointment type `demo_ty_sp_cairo_consult` (`depositAmount = 100`) and in the Kiorex provider row. Book her as Hoda: Checkout shows "Due now 100 EGP", Confirm goes straight to the Kiorex Pay sandbox page (`PSP_MODE=sandbox-fake`), **Pay** returns to the appointment with the deposit PAID; cancelling inside the policy window refunds, closer to the visit it is kept (policy copy on the cancel dialog). All other doctors have no deposit because `DEPOSIT_DEFAULT_MINOR=0` (amount is NEEDS_HUMAN, KX-12). A seed reset or a Kiorly->Kiorex provider re-sync keeps the Kiorly value; re-apply the Kiorex row with `update "Provider" set "acceptsDeposit"=true, raw=jsonb_set(raw,'{provider,fees,0,depositAmount}','100') where id='demo_l_sp_enta'` if it is overwritten.
+* **Dr Jihan Eissa** (`demo_l_sp_enta`, Consultation) has a 100 EGP deposit configured on the Kiorly appointment type `demo_ty_sp_cairo_consult` (`depositAmount = 100`) and in the Kiorly provider row. Book her as Hoda: Checkout shows "Due now 100 EGP", Confirm goes straight to the Kiorly Pay sandbox page (`PSP_MODE=sandbox-fake`), **Pay** returns to the appointment with the deposit PAID; cancelling inside the policy window refunds, closer to the visit it is kept (policy copy on the cancel dialog). All other doctors have no deposit because `DEPOSIT_DEFAULT_MINOR=0` (amount is NEEDS_HUMAN, KX-12). A seed reset or a Kiorly->Kiorly provider re-sync keeps the Kiorly value; re-apply the Kiorly row with `update "Provider" set "acceptsDeposit"=true, raw=jsonb_set(raw,'{provider,fees,0,depositAmount}','100') where id='demo_l_sp_enta'` if it is overwritten.
 * Lab results come back only when the Lab's outbox delivers to `POST :4000/api/v1/webhooks/lab`. Lab staff steps (assign, collect, result, sign, release) are scripted in `e2e/test/05-lab.e2e.ts`.
 * New patient-web screens: `/notifications` (inbox + channel preferences), Account -> Edit profile / Download my data / Sign out, review edit within 7 days.
 

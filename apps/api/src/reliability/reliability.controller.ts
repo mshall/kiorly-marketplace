@@ -39,7 +39,7 @@ export class ReliabilityConfigBody {
   @IsOptional() @IsObject() wording?: Record<string, { en: string; ar: string }>;
 }
 
-/** The patient's own record (Kiorex app, AR/EN). */
+/** The patient's own record (Kiorly app, AR/EN). */
 @ApiTags('reliability')
 @Controller('me')
 export class ReliabilityPatientController {

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 /**
  * Public site (GRW-P1-E) runtime configuration. Read lazily so tests can override process.env. No secret lives here.
  *
- * ROLE (ADR-043 D6): the SSR site is a role of the existing Kiorex API image.
+ * ROLE (ADR-043 D6): the SSR site is a role of the existing Kiorly API image.
  *   all  = API and public site in one process (default; local and the first deployment)
  *   api  = API only (the site routes are NOT mounted)
  *   site = public site only (the /api/v1 surface answers 404 except health), so the same image can run as a second service later

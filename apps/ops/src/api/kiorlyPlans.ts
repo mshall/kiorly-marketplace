@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
-/** Kiorly admin and Kiorex console, Plans. The Clinic owns plans and prices (this is the audited door to them); the Pharmacy and Lab site text is saved in the Kiorex API. Nothing is kept here beyond the query cache. */
+/** Kiorly admin and Kiorly console, Plans. The Clinic owns plans and prices (this is the audited door to them); the Pharmacy and Lab site text is saved in the Kiorly API. Nothing is kept here beyond the query cache. */
 export interface L10n { en: string; ar: string }
 export interface L10nLines { en: string[]; ar: string[] }
 export interface ClinicPrice { id: string; planId: string; marketId: string; currency: string; interval: "MONTHLY" | "ANNUAL"; unit: "PER_TENANT" | "PER_CLINICIAN"; amount: string; includedClinicians: number; extraClinicianAmount: string | null; cohortKey: string | null; priceVersion: number; validFrom: string; validTo: string | null }

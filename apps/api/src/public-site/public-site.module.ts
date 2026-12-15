@@ -22,7 +22,7 @@ import { CmsPublicController } from './cms-public.controller';
 import { CmsPublicService } from './cms-public.service';
 
 /**
- * Public SEO site role (GRW-P1-E, ADR-043): hybrid SSR for public routes only, a role of the existing Kiorex API image (SITE_ROLE=all|api|site).
+ * Public SEO site role (GRW-P1-E, ADR-043): hybrid SSR for public routes only, a role of the existing Kiorly API image (SITE_ROLE=all|api|site).
  * Depends on the global Catalog, Trust, ControlPlane, Market and Prisma modules through their public barrels. Exports only the cache owner, which
  * the Kiorly webhook consumer calls to purge pages and sitemaps.
  */

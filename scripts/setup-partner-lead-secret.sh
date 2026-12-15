@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ADR-040 front door: generate ONE random 256-bit partner-lead signing secret and store the SAME value in
-#   Kiorex Platform  /kiorex-platform/<env>/partner-lead-signing   -> env PARTNER_LEAD_SIGNING_SECRET   (verifier)
+#   Kiorly Platform  /kiorex-platform/<env>/partner-lead-signing   -> env PARTNER_LEAD_SIGNING_SECRET   (verifier)
 #   Kiorly Pharmacy  /kiorly-pharmacy/<env>/kiorex-lead-signing    -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
 #   Kiorly Lab       /kiorly-lab/<env>/kiorex-lead-signing         -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
 #   Kiorly Clinic    /kiorly-clinic/<env>/kiorex-lead-signing      -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
@@ -10,11 +10,11 @@
 #                                        [--targets platform,pharmacy,lab,clinic]
 #                                        [--profile-platform P] [--profile-pharmacy P] [--profile-lab P] [--profile-clinic P]
 #
-# - Default (idempotent): fills only the containers that have no value yet; never overwrites. If Kiorex already holds a secret, the products get
+# - Default (idempotent): fills only the containers that have no value yet; never overwrites. If Kiorly already holds a secret, the products get
 #   that same value. A product that holds a different value is reported as MISMATCH (exit 6) and left untouched.
-# - --rotate: new secret. Kiorex is set to "<new>,<old>" (dual accept), then every product gets <new>. Redeploy all services, then run
-#   --finish-rotation to drop the old secret from Kiorex. Only two values are ever accepted by Kiorex.
-# - --finish-rotation: refuses unless every product already holds the new secret, then sets Kiorex to "<new>" only.
+# - --rotate: new secret. Kiorly is set to "<new>,<old>" (dual accept), then every product gets <new>. Redeploy all services, then run
+#   --finish-rotation to drop the old secret from Kiorly. Only two values are ever accepted by Kiorly.
+# - --finish-rotation: refuses unless every product already holds the new secret, then sets Kiorly to "<new>" only.
 # - Secrets travel by shell variable + stdin pipes only: no temp files, no argv, no `set -x`, the value is NEVER printed.
 #   Output = status lines and secret ARNs. App Runner resolves secrets when an instance starts: redeploy a service after its value changes.
 # - AWS profile: --profile, else AWS_PROFILE, else aws-kiorex-profile (staging account, eu-central-1). prod requires an explicit --profile.
@@ -118,7 +118,7 @@ case "$MODE" in
         V="$(read_value "$t")"
         if [ "$V" = "$CUR" ]; then report "$t" "unchanged"
         elif [ -n "$PREV" ] && [ "$V" = "$PREV" ]; then report "$t" "still on the PREVIOUS secret (rotation in progress: redeploy it, then --finish-rotation)"
-        else echo "MISMATCH: $t ($(secret_id "$t")) holds a different value than Kiorex; left untouched. Use --rotate to realign every service." >&2; RC=6
+        else echo "MISMATCH: $t ($(secret_id "$t")) holds a different value than Kiorly; left untouched. Use --rotate to realign every service." >&2; RC=6
         fi
         V=""
       else
@@ -127,19 +127,19 @@ case "$MODE" in
     done
     CUR=""; PREV=""; PLATFORM_VALUE=""
     [ "$RC" -eq 0 ] || exit "$RC"
-    echo "Next: set lead_signing_secret_inject = true in each live stack and apply (OpenTofu wires the secret into the runtime env); then redeploy Kiorex and the products."
+    echo "Next: set lead_signing_secret_inject = true in each live stack and apply (OpenTofu wires the secret into the runtime env); then redeploy Kiorly and the products."
     ;;
   rotate)
-    if [ -z "$CUR" ]; then echo "Nothing to rotate: Kiorex holds no secret yet. Run without --rotate first." >&2; exit 7; fi
-    if [ -n "$PREV" ]; then echo "A rotation is already in progress (Kiorex accepts a previous secret). Redeploy the services, then run --finish-rotation first." >&2; exit 7; fi
+    if [ -z "$CUR" ]; then echo "Nothing to rotate: Kiorly holds no secret yet. Run without --rotate first." >&2; exit 7; fi
+    if [ -n "$PREV" ]; then echo "A rotation is already in progress (Kiorly accepts a previous secret). Redeploy the services, then run --finish-rotation first." >&2; exit 7; fi
     NEW="$(openssl rand -hex 32)"
     write_value platform "${NEW},${CUR}"; report platform "rotated: accepts the new AND the previous secret"
     for t in $PRODUCTS; do write_value "$t" "$NEW"; report "$t" "rotated"; done
     NEW=""; CUR=""; PLATFORM_VALUE=""
-    echo "Next: REDEPLOY Kiorex and every product now (App Runner reads secrets at instance start), verify a Talk to us lead, then run: $0 $ENV_NAME --finish-rotation"
+    echo "Next: REDEPLOY Kiorly and every product now (App Runner reads secrets at instance start), verify a Talk to us lead, then run: $0 $ENV_NAME --finish-rotation"
     ;;
   finish)
-    if [ -z "$PREV" ]; then echo "No rotation in progress (Kiorex accepts only one secret). Nothing was changed."; exit 0; fi
+    if [ -z "$PREV" ]; then echo "No rotation in progress (Kiorly accepts only one secret). Nothing was changed."; exit 0; fi
     for t in $PRODUCTS; do
       has_value "$t" || { echo "$t has no value; run without flags first. Nothing was changed." >&2; exit 7; }
       V="$(read_value "$t")"
@@ -148,6 +148,6 @@ case "$MODE" in
     done
     write_value platform "$CUR"; report platform "rotation finished: previous secret dropped"
     CUR=""; PREV=""; PLATFORM_VALUE=""
-    echo "Next: redeploy Kiorex so it stops reading the previous secret (health/ready shows previousAccepted=false)."
+    echo "Next: redeploy Kiorly so it stops reading the previous secret (health/ready shows previousAccepted=false)."
     ;;
 esac

@@ -6,7 +6,7 @@ import { OPS_A, OPS_B, OPS_FINANCE, resetOtp, rolesOf, setRoles, signInAs } from
 const signIn = (page: Page, to: string) => signInAs(page, OPS_A, to);
 
 /**
- * Super Admin "Growth & Patient Acquisition" (GRW-P1-K) against the REAL local stack: Kiorex API :4000, Passport :4400 (OTP 000000 + dev TOTP), ops :5181.
+ * Super Admin "Growth & Patient Acquisition" (GRW-P1-K) against the REAL local stack: Kiorly API :4000, Passport :4400 (OTP 000000 + dev TOTP), ops :5181.
  * Admin A is the seeded ops super admin; admin B is the seeded demo ops admin lifted to super_admin for this run (restored in afterAll), so the
  * maker-checker path is exercised by two real, different sessions. Screenshots: _docs/test-flow/growth/.
  */

@@ -16,10 +16,10 @@ type Claims = SurveyClaims & { expiresAt: Date };
 type Target = { base: string; clientKey: string; clientSecret: string };
 
 /**
- * Contracts 1.63.0: the shared Kiorex survey page behind review-invitation links (flag kiorex.survey_page). A product signs a self-contained `sv1` token with the secret it
- * already uses for its webhooks to Kiorex; Kiorex verifies it (current secret), shows the organisation's public name and a 0-10 score with an optional comment, records one
+ * Contracts 1.63.0: the shared Kiorly survey page behind review-invitation links (flag kiorex.survey_page). A product signs a self-contained `sv1` token with the secret it
+ * already uses for its webhooks to Kiorly; Kiorly verifies it (current secret), shows the organisation's public name and a 0-10 score with an optional comment, records one
  * answer per survey and sends it to the product (POST /vertical/v1/surveys/{surveyRef}/responses, signed like every verticals call). The comment is held encrypted only until the
- * product has it, then cleared; nothing identifies the patient on Kiorex's side. VERTICALS_MODE=mock records delivery in memory (`delivered`) instead of calling a product.
+ * product has it, then cleared; nothing identifies the patient on Kiorly's side. VERTICALS_MODE=mock records delivery in memory (`delivered`) instead of calling a product.
  */
 @Injectable()
 export class SurveyService implements OnModuleInit, OnModuleDestroy {

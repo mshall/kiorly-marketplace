@@ -21,7 +21,7 @@ const FINAL = new Set(['CANCELLED', 'REPORT_RELEASED']);
 const CANCEL_REASONS = ['ISSUED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST', 'DUPLICATE', 'OTHER'];
 
 /**
- * Imaging marketplace (R-P0-10; launch-locked `kiorex.radiology_bookings`, FD-R05). Kiorex owns centre verification, search and booking; the radiology product owns the
+ * Imaging marketplace (R-P0-10; launch-locked `kiorex.radiology_bookings`, FD-R05). Kiorly owns centre verification, search and booking; the radiology product owns the
  * examination, the images and the report. Everything that reaches a centre goes through the ImagingPort, which is a MOCK until a real Kiorly Radiology adapter is approved.
  *  - Verification: a centre is listed only while VERIFIED (facility licence in date; ionising modalities also need a valid radiation licence). A sync never verifies.
  *  - Listing: a service is shown only when the framework decision is acceptNew (flag, then organisation, branch, department, service: most restrictive wins).
@@ -90,7 +90,7 @@ export class ImagingService {
   }
   /** Checker: a DIFFERENT ops user. The state change and the audit row are one transaction; a decision the rules refuse is final (REFUSED) and the proposer may propose again. */
   /**
-   * Licence evidence checked and entered by Kiorex operations (the Radiology partner contract carries none). Audited with the old and new values; refused while a decision is
+   * Licence evidence checked and entered by Kiorly operations (the Radiology partner contract carries none). Audited with the old and new values; refused while a decision is
    * pending (the evidence cannot change under a proposal); the person who enters it cannot confirm the approval. It never verifies a centre by itself.
    */
   async recordLicenceEvidence(actor: string, facilityId: string, b: { licenceNo?: unknown; issuer?: unknown; licenceValidUntil?: unknown; radiationLicenceNo?: unknown; radiationLicenceValidUntil?: unknown; documentRef?: unknown; note?: unknown }) {
@@ -355,7 +355,7 @@ export class ImagingService {
     return 'APPLIED';
   }
 
-  /** RadiologyReportReleased (radiology to Kiorex): ids and the sealed content hash only, never report text. Matches only when the patient has exactly one open booking (fail closed, no guessing). */
+  /** RadiologyReportReleased (radiology to Kiorly): ids and the sealed content hash only, never report text. Matches only when the patient has exactly one open booking (fail closed, no guessing). */
   async onReportReleased(e: { data?: Record<string, any> } & Record<string, any>, registrationId: string | null = null): Promise<'APPLIED' | 'IGNORED' | 'UNKNOWN_BOOKING'> {
     const d = e.data ?? {};
     if (typeof d.reportId !== 'string' || typeof d.patientRef !== 'string' || typeof d.contentHash !== 'string') return 'IGNORED';
@@ -407,7 +407,7 @@ export class ImagingService {
     const open = await this.prisma.imagingBooking.findMany({ where: { status: 'CONFIRMED', facilityId: { in: [...byFacility.keys()] } } });
     return open.filter((b) => kiorexPatientRef(b.sub, null, byFacility.get(b.facilityId)!, 'RADIOLOGY') === ref);
   }
-  /** RadiologyCriticalFindingEscalated: the escalation chain lives in the radiology product and the ordering clinician; Kiorex only keeps the audit fact (ids and level, no clinical content). */
+  /** RadiologyCriticalFindingEscalated: the escalation chain lives in the radiology product and the ordering clinician; Kiorly only keeps the audit fact (ids and level, no clinical content). */
   async onCriticalEscalated(e: { data?: Record<string, any> } & Record<string, any>, registrationId: string | null = null): Promise<'APPLIED' | 'IGNORED'> {
     const d = e.data ?? {};
     if (typeof d.findingId !== 'string' || typeof d.reportId !== 'string') return 'IGNORED';

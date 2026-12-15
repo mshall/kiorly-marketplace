@@ -54,7 +54,7 @@ const ADAPTERS: Record<string, { wire: keyof typeof PROVIDER_WIRE_FIELDS | 'none
   card: { wire: 'gateway', make: (f) => new CardGatewayPspAdapter(CARDGW_ENV, f, S) },
   kiorex_pay: { wire: 'gateway', make: (f) => new KiorlyPayPspAdapter({ KIOREXPAY_API_URL: 'https://kxpay.example/v1', KIOREXPAY_API_KEY: 'kxp_dummy', KIOREXPAY_WEBHOOK_SECRET: 'dummy-webhook-test' }, f, S) },
   instapay: { wire: 'gateway', make: (f) => new HttpPspAdapter('instapay', paymentMapping, f, () => instapayEnv(INSTAPAY_ENV), S) },
-  bank_ipn: { wire: 'none', make: () => new BankIpnPspAdapter({ BANK_IPN_BENEFICIARY_LABEL: 'Kiorex', BANK_IPN_ACCOUNT_MASKED: '****0000', BANK_IPN_WEBHOOK_SECRET: 'bank_whsec_dummy_0123456789' }) },
+  bank_ipn: { wire: 'none', make: () => new BankIpnPspAdapter({ BANK_IPN_BENEFICIARY_LABEL: 'Kiorly', BANK_IPN_ACCOUNT_MASKED: '****0000', BANK_IPN_WEBHOOK_SECRET: 'bank_whsec_dummy_0123456789' }) },
   kashier: { wire: 'kashier', make: (f) => new KashierPspAdapter('kiorex_pay' as PspName, { merchantId: 'MID-1-1', paymentApiKey: 'kpak_dummy', secretKey: 'ksk_test_fixture', webhookUrl: 'https://api.kiorex.test/api/v1/pay/webhooks/kashier', redirectUrl: 'https://kiorex.test/pay/return' }, 'SANDBOX', f) },
   synthetic: { wire: 'none', make: () => new SyntheticPspAdapter('kiorex_pay' as PspName, 'acct_tm6') },
   fake: { wire: 'none', make: () => new FakePspAdapter('paymob') },
@@ -141,7 +141,7 @@ describe('threat 6: provider-bound allow-list (no medical data reaches a payment
 
   it('control: the wire check catches a leaky adapter (a test that cannot fail proves nothing)', async () => {
     const rec = recorder();
-    const leaky = { name: 'paymob', createCheckout: async (i: Record<string, unknown>) => { await rec.fn('https://accept.paymob.com/v1/intention/', { method: 'POST', body: JSON.stringify({ amount: 1, items: [{ name: 'Kiorex payment', description: i.diagnosis }], extra_note: 'x' }) }); return { pspRef: 'r', checkoutUrl: 'https://psp.example/c' }; } } as unknown as PspAdapter;
+    const leaky = { name: 'paymob', createCheckout: async (i: Record<string, unknown>) => { await rec.fn('https://accept.paymob.com/v1/intention/', { method: 'POST', body: JSON.stringify({ amount: 1, items: [{ name: 'Kiorly payment', description: i.diagnosis }], extra_note: 'x' }) }); return { pspRef: 'r', checkoutUrl: 'https://psp.example/c' }; } } as unknown as PspAdapter;
     await drive(leaky, PLANT);
     const body = rec.calls[0].body; expect(body).toContain(SENTINELS[0]);
     const keys = leaves(rec.calls[0]).map(([k]) => k); expect(keys).toContain('extra_note'); expect(PROVIDER_WIRE_FIELDS.paymob).not.toContain('extra_note');

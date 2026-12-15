@@ -43,7 +43,7 @@ export function decideProductFact(fact: ProductFact, touches: readonly DecisionT
   return { ...d, product: fact.product, factKind: fact.factKind, factId: fact.factId };
 }
 
-/** A continuity decision (ADR-056, proposed): the downstream fact came through a Kiorex continuity entry point of a clinic booking. Evidence hash covers the parent so it is reproducible. */
+/** A continuity decision (ADR-056, proposed): the downstream fact came through a Kiorly continuity entry point of a clinic booking. Evidence hash covers the parent so it is reproducible. */
 export function continuityHash(fact: ProductFact, parentDecisionId: string, parentOrigin: string, policyVersion: string): string {
   return computeAttributionInputsHash({ booking: { id: `${fact.factKind}:${fact.factId}`, orgId: fact.orgRef, createdAt: fact.createdAt, channel: 'CONTINUITY', hasValidLt: false }, touches: [{ id: parentDecisionId, occurredAt: parentOrigin }], policyVersion, precedence: 'PROVIDER_FIRST' });
 }

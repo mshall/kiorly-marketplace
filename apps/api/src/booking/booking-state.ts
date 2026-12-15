@@ -1,5 +1,5 @@
 /**
- * Kiorex booking state machine — exactly KX-03 §05. Kiorly's appointment status is authoritative;
+ * Kiorly booking state machine — exactly KX-03 §05. Kiorly's appointment status is authoritative;
  * transitions are driven by outbox webhook events (or GET-by-ref reconciliation).
  */
 export type BookingStatus = 'INTENT' | 'HELD' | 'PENDING_CLINIC' | 'CONFIRMED' | 'CHECKED_IN' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED' | 'EXPIRED';
@@ -79,7 +79,7 @@ export function nextStatus(current: BookingStatus, type: string): BookingStatus 
   return (RANK[t] ?? 0) > (RANK[current] ?? 0) ? t : null;
 }
 
-/** Map Kiorly appointment status (GET /bookings/:ref) to a Kiorex status. */
+/** Map Kiorly appointment status (GET /bookings/:ref) to a Kiorly status. */
 export function fromKiorlyStatus(s: string | undefined | null): BookingStatus | null {
   switch ((s ?? '').toUpperCase()) {
     case 'SCHEDULED': return 'PENDING_CLINIC';

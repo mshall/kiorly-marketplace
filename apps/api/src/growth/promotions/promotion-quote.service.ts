@@ -16,7 +16,7 @@ export interface SponsoredQuote {
 export interface QuoteIntent { id: string; sub: string; tenantId: string | null; clinicId: string; clinicianId: string; typeId: string; startsAt: Date; feeMinor: number | null; currency: string; serviceLocation: string; telehealth: unknown; providerId: string }
 const LIVE_STATUSES = ['PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
 
-/** Finds the single best eligible ACTIVE sponsored promotion for a booking and builds the line the patient sees ("Discount sponsored by <clinic>", the end date): never presented as a Kiorex discount. Read only. */
+/** Finds the single best eligible ACTIVE sponsored promotion for a booking and builds the line the patient sees ("Discount sponsored by <clinic>", the end date): never presented as a Kiorly discount. Read only. */
 @Injectable()
 export class PromotionQuoteService {
   constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}

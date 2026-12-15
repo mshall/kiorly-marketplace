@@ -14,7 +14,7 @@ const NPS = Array.from({ length: 11 }, (_, i) => i);
 const npsToStars = (n: number) => Math.max(1, Math.ceil(n / 2));
 
 /**
- * The one Kiorex review form, for every provider type (doctor, nurse, physio, pharmacy, lab, radiology, dental). Questions and tags come from the provider type's
+ * The one Kiorly review form, for every provider type (doctor, nurse, physio, pharmacy, lab, radiology, dental). Questions and tags come from the provider type's
  * configuration (AR/EN). Overall is required; every detail, the tags and the comment are optional. The comment is checked as the patient types: a kind note asks to
  * rephrase offensive wording or leave out health details, and says personal data will be hidden.
  */

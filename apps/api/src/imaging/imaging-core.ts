@@ -18,7 +18,7 @@ export const IONISING: ReadonlySet<Modality> = new Set<Modality>(['XR', 'CT', 'M
 
 /**
  * FD-R03 default: self-booking is blocked for EVERY modality (a literal `false`, not a configuration). The Egyptian allow-list is a regulatory input a Kiorly admin
- * sets inside the radiology product, never on Kiorex; Kiorex does not hold or guess it, so the marketplace always asks for a referral.
+ * sets inside the radiology product, never on Kiorly; Kiorly does not hold or guess it, so the marketplace always asks for a referral.
  */
 export const SELF_BOOKING_ALLOWED: Readonly<Record<Modality, false>> = Object.freeze(Object.fromEntries(MODALITIES.map((m) => [m, false])) as Record<Modality, false>);
 export const selfBookingAllowed = (m: string): boolean => (SELF_BOOKING_ALLOWED as Record<string, boolean>)[m] === true;

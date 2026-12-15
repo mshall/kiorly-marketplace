@@ -3,7 +3,7 @@ import { ANY_ON_SCAN, canActFor, issuePassportToken, normalizePhone, verifyPassp
 import { growthKey } from '../common/privacy-hash';
 
 /**
- * Kiorex Digital Health Passport: the pure rules (no I/O). A `kxhp1` token carries only an opaque reference; the demographics a provider may read are decided here from an explicit,
+ * Kiorly Digital Health Passport: the pure rules (no I/O). A `kxhp1` token carries only an opaque reference; the demographics a provider may read are decided here from an explicit,
  * patient-approved field list (a grant), never from the request. Medical history is never part of the passport.
  */
 

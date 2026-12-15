@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 
 /**
- * Consent introspection for a relayed prescription (backlog item 9, 30 Nov 2026). The pharmacy asks Kiorex whether the consent token that travelled with a PrescriptionIssued still holds.
- * Kiorex answers ONLY from what it genuinely knows: it relayed that token to THIS pharmacy (hash match, the pharmacy's own registration), the patient reference is the one relayed, and the patient's
+ * Consent introspection for a relayed prescription (backlog item 9, 30 Nov 2026). The pharmacy asks Kiorly whether the consent token that travelled with a PrescriptionIssued still holds.
+ * Kiorly answers ONLY from what it genuinely knows: it relayed that token to THIS pharmacy (hash match, the pharmacy's own registration), the patient reference is the one relayed, and the patient's
  * PRESCRIPTIONS sharing consent in the vault is still granted. Anything else is a closed refusal; nothing about the patient or the prescription is returned. Pure rules; the controller reads the rows.
  */
 export const sha256Hex = (v: string) => createHash('sha256').update(v).digest('hex');

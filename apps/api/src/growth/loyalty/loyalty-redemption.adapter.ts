@@ -5,7 +5,7 @@ import { RewardIssuanceService, issueKey, type IssuePolicy, type IssueResult } f
 /**
  * The ONLY place the loyalty module touches the patient reward ledger (P2-B2). Points become value by one route: a reward lot issued through RewardIssuanceService inside the caller's transaction, so its
  * caps (annual cap per person, rule budget ceiling, maximum open balance, active lots), idempotency and ledger trigger apply unchanged and a refusal rolls the whole conversion back.
- * Two kinds are issued here: `LOYALTY` (points converted) and `PROMO` (a partnership code, tied to the program's campaign). Both are marketing-funded: Kiorex pays, nothing is cash, transferable or withdrawable.
+ * Two kinds are issued here: `LOYALTY` (points converted) and `PROMO` (a partnership code, tied to the program's campaign). Both are marketing-funded: Kiorly pays, nothing is cash, transferable or withdrawable.
  */
 @Injectable()
 export class LoyaltyRedemptionAdapter {

@@ -46,7 +46,7 @@ export class RewardsAdminController {
     return {
       mode: rules.mode, effectiveMode: await this.policy.issueMode(rules), ruleVersionId: versionId, source, flags: { rewards: await this.policy.rewardsOn(), patientCredit: await this.policy.creditOn(), refundAsCredit: await this.policy.refundCreditAvailable(rules), family: await this.policy.familyAvailable(rules), goodwill: await this.policy.goodwillOn(), referral: await this.policy.referralOn() },
       amounts: rules.amounts, postToPayLedger: rules.postToPayLedger,
-      // AD-4: with no deposit configured and no Kiorex fee there is nothing for a reward to discount
+      // AD-4: with no deposit configured and no Kiorly fee there is nothing for a reward to discount
       banner: cfg().depositDefaultMinor === 0 && cfg().homeDepositDefaultMinor === 0 ? 'NO_DEPOSIT_CONFIGURED' : null,
       openApprovals: await this.prisma.rewardApprovalRequest.count({ where: { status: 'PENDING' } }),
     };

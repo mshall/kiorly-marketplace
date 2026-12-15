@@ -3,7 +3,7 @@
  * replaced the six copied adapters. Advice only: never approves credentials, never flips LIVE, never treats FIXTURE or SIMULATED as production.
  *
  * Trust (verification report 4 Dec 2026, OB-13): `readiness` is what the PARTNER said and only describes the organisation (type, operating mode, verticals);
- * everything about how a provider was verified comes from `verification`, the Kiorex-held record. A market with no policy pack yields CLOSED advice
+ * everything about how a provider was verified comes from `verification`, the Kiorly-held record. A market with no policy pack yields CLOSED advice
  * (every gate shut, manual review) so existing connections still display; new provider applications refuse such a market (OB-09).
  */
 import { providerOnboarding } from '@kiorly/engines';
@@ -45,7 +45,7 @@ export function adviceForConnection(input: {
   market?: string | null;
   /** Partner-supplied: describes the organisation only. Any verification or activation field in it is ignored. */
   readiness?: Record<string, unknown> | null;
-  /** Kiorex-held verification record (never partner input). */
+  /** Kiorly-held verification record (never partner input). */
   verification?: KiorlyVerification | null;
 }): ProviderPolicyAdvice {
   const verticals = [VERTICAL[input.kind]];

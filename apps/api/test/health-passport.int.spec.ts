@@ -7,7 +7,7 @@ import { parseKeyring, signPassport } from '../src/passport/passport-core';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 
-/** Kiorex Digital Health Passport: issue, redeem (signed partner), approval, grants, revoke. All people and numbers are synthetic test values. */
+/** Kiorly Digital Health Passport: issue, redeem (signed partner), approval, grants, revoke. All people and numbers are synthetic test values. */
 describe('Health Passport', () => {
   let c: TestCtx; let ph: FakePartner; let phReg = '';
   const CLINIC = { key: 'kx_dev_client', secret: 'kx_dev_webhook_secret' };

@@ -9,7 +9,7 @@ import { PageHeader, StatusChip } from "@/components/kit";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** `/lab/orders`: electronic lab orders from a Kiorex video-visit doctor or an outside doctor (ADR-103). The patient chooses the lab; nothing is booked or charged automatically. */
+/** `/lab/orders`: electronic lab orders from a Kiorly video-visit doctor or an outside doctor (ADR-103). The patient chooses the lab; nothing is booked or charged automatically. */
 export default function LabOrdersPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;
   const q = useLabOrders(); const claim = useClaimCode();

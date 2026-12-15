@@ -2,7 +2,7 @@ import { validateEvent } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { KiorlyClient } from '../src/kiorly/kiorly-public';
 
-/** GRW-P2-C: the Clinic asks Kiorex ops to update a verified field; Kiorex queues it (no new table), ops reads the value live and decides, the decision goes back to the Clinic. */
+/** GRW-P2-C: the Clinic asks Kiorly ops to update a verified field; Kiorly queues it (no new table), ops reads the value live and decides, the decision goes back to the Clinic. */
 describe('provider verification update requests (contracts 1.12.0)', () => {
   let c: TestCtx; let ops: { Authorization: string }; let sa: { Authorization: string };
   const ORG = `vu_org_${Date.now().toString(36)}`; let connId: string;

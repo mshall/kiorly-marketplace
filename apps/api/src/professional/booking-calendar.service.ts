@@ -11,7 +11,7 @@ const HELD = ['INTENT', 'HELD', 'PENDING_CLINIC'];
 const BOOKED = ['CONFIRMED', 'CHECKED_IN'];
 
 /**
- * Puts Kiorex marketplace bookings on the practitioner calendar. The hold is taken synchronously BEFORE the Clinic is asked, so a surgery or another product's
+ * Puts Kiorly marketplace bookings on the practitioner calendar. The hold is taken synchronously BEFORE the Clinic is asked, so a surgery or another product's
  * commitment blocks the slot at once. With the flag off, or for a provider with no confirmed link, booking behaves exactly as before.
  */
 @Injectable()

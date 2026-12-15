@@ -34,7 +34,7 @@ function Rate({ source }: { source: FormSource }) {
   );
 }
 
-/** `/rate/:kind/:id` (signed in: a completed Kiorex booking or order) and `/review/:token` (a provider's signed invitation, no sign-in). One form for every provider type. */
+/** `/rate/:kind/:id` (signed in: a completed Kiorly booking or order) and `/review/:token` (a provider's signed invitation, no sign-in). One form for every provider type. */
 export default function RateServicePage() {
   const { kind, id, token } = useParams();
   const source: FormSource = token ? { token } : { kind: (kind ?? "booking") as "booking", id: id ?? "" };

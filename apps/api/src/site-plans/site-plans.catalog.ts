@@ -4,7 +4,7 @@
  * Where each module's plans come from (LLM_HANDOFF section 19):
  *  - Clinic: the Clinic owns the plan catalogue (Plan, PlanEntitlement, effective-dated PlanPrice per market). This module only maps what the Clinic publishes.
  *  - Pharmacy and Lab: the products have edition definitions in code (LITE, PRO, CHAIN) and an EMPTY PlanPrice table with no editing surface (NEEDS_HUMAN LG-SUB-1). The
- *    site text of those editions is a Kiorex setting edited in the Kiorly admin. It carries NO price: a price is shown only when the product itself holds one.
+ *    site text of those editions is a Kiorly setting edited in the Kiorly admin. It carries NO price: a price is shown only when the product itself holds one.
  * A public field is whitelisted here, never "everything the source has": unknown entitlement keys are dropped, cohort prices are dropped, nothing internal leaves.
  */
 
@@ -126,7 +126,7 @@ export function mapClinicPlans(raw: unknown): { market: { code: string; currency
   return { market, plans };
 }
 
-// ───────────── Pharmacy and Lab: the site text of the editions (a Kiorex setting) ─────────────
+// ───────────── Pharmacy and Lab: the site text of the editions (a Kiorly setting) ─────────────
 export interface ContentPlan { id: string; visible: boolean; name: L10n; summary: L10n; limits: L10n<string[]>; features: L10n<string[]> }
 export interface ContentConfig { pharmacy: { plans: ContentPlan[] }; lab: { plans: ContentPlan[] } }
 

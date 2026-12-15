@@ -23,7 +23,7 @@ function OfferRow({ offer, entryId }: { offer: WaitlistOffer; entryId: string })
   const live = offer.status === "OFFERED" && !cd.expired;
   const onAccept = () =>
     accept.mutate(offer.id, {
-      // a Kiorex offer is the normal hold → checkout; a CLINIC offer (G-P0-03) is already CONFIRMED by the Clinic → the appointment
+      // a Kiorly offer is the normal hold → checkout; a CLINIC offer (G-P0-03) is already CONFIRMED by the Clinic → the appointment
       onSuccess: (b) => { if (b.status === "HELD") nav(`/checkout/${b.id}`); else { toast.success(t("waitlist.booked")); nav(`/appointments/${b.id}`); } },
       onError: (e) => {
         if (e instanceof ApiError && e.code === "SLOT_TAKEN") toast.error(t("waitlist.errors.taken"));

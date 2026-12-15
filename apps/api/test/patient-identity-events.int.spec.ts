@@ -4,7 +4,7 @@ import { signWebhook } from '@kiorly/contracts';
 import { createCtx, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from './harness';
 
 /**
- * G-P1-07 (gap list, 1 Dec 2026): of the 14 Clinic patient identity events (contracts 1.21.0) Kiorex acts on the three that change WHO a Kiorex
+ * G-P1-07 (gap list, 1 Dec 2026): of the 14 Clinic patient identity events (contracts 1.21.0) Kiorly acts on the three that change WHO a Kiorly
  * account is linked to or WHETHER data may flow to it: PatientIdentityMerged (link awareness), PatientConsentRevoked and PatientConsentGranted for the
  * sharing purposes (consent awareness). Every relay path reads only links in status LINKED, so a link's status is the single switch.
  * Nothing about the person is stored (opaque ids only); the other 11 events stay acknowledged without behaviour (ADR in the workspace).

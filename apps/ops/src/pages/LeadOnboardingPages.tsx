@@ -17,7 +17,7 @@ import { onboardingUrlForLead } from "@/lib/leadOnboarding";
 const TONE: Record<string, Tone> = { DRAFT: "neutral", SUBMITTED: "brand", APPROVED: "success", REJECTED: "neutral", CANCELLED: "neutral" };
 const selectCls = "h-10 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-/** The drafts that won join requests created: one list for the Kiorex console and the Kiorly admin. */
+/** The drafts that won join requests created: one list for the Kiorly console and the Kiorly admin. */
 export function LeadOnboardingListPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language; const [sp, setSp] = useSearchParams();
   const f = { status: sp.get("status") ?? "", assignee: sp.get("assignee") ?? "", mode: sp.get("mode") ?? "", page: Number(sp.get("page") ?? 1) || 1 };

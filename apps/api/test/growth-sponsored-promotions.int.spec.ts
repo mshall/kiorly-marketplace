@@ -6,7 +6,7 @@ const ADMIN = '/api/v1/admin/growth/sponsored-promotions';
 const FLAG = 'growth.sponsored_promotions';
 let seq = 0;
 
-/** GRW-P2-S, Kiorex side, over the real HTTP stack and Postgres with the fake Clinic (mock providers only): projection, quote, reservation and the booking block, the Clinic's budget events, review with maker-checker, ledger view, flag OFF. */
+/** GRW-P2-S, Kiorly side, over the real HTTP stack and Postgres with the fake Clinic (mock providers only): projection, quote, reservation and the booking block, the Clinic's budget events, review with maker-checker, ledger view, flag OFF. */
 describe('growth sponsored promotions (GRW-P2-S, Kiorly side)', () => {
   let c: TestCtx; let auth: { Authorization: string }; let pid: string; let admin: { Authorization: string }; let admin2: { Authorization: string }; let ops: { Authorization: string };
   const unlock = async () => { await c.prisma.flagGateEvidence.upsert({ where: { flagKey_gateId: { flagKey: FLAG, gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE' } }, create: { flagKey: FLAG, gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' }, update: {} }); c.flags.invalidate(); };

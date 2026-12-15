@@ -2,7 +2,7 @@ import { createCtx, seedProvider, TestCtx } from './harness';
 
 const JOIN = 'https://clinic.example.test/v/tok_abc123';
 
-/** Kiorex side of Clinic-owned telehealth: the booking carries the Clinic's `telehealth` block; Kiorex stores it, shows it and follows the Clinic's events. */
+/** Kiorly side of Clinic-owned telehealth: the booking carries the Clinic's `telehealth` block; Kiorly stores it, shows it and follows the Clinic's events. */
 describe('Clinic-owned telehealth (P2P): booking telehealth block + events', () => {
   let c: TestCtx; let auth: { Authorization: string }; let pid: string; let bk: string; let start: Date;
   beforeAll(async () => { c = await createCtx(); }, 120_000);

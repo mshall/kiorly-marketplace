@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Rev 2.3 home-visit journeys against the ISOLATED stack from e2e/home/stack.mjs: Kiorex API :4001 on a throwaway DB with DEV-ONLY gate rows
+ * Rev 2.3 home-visit journeys against the ISOLATED stack from e2e/home/stack.mjs: Kiorly API :4001 on a throwaway DB with DEV-ONLY gate rows
  * (GHV1, GHV2, GPR1 recorded; GKN1/GKN2 not, so care plans stay awaiting-gate), real Passport :4400, the API's HMAC-verifying fake Kiorly.
  * Uses whatever web dev server owns :5180 (Passport redirect URIs are registered for it); the spec re-points /api to :4001.
  *   node e2e/home/stack.mjs up && npx playwright test -c playwright.home.config.ts ; node e2e/home/stack.mjs down

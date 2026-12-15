@@ -1,5 +1,5 @@
 /**
- * Kiorex platform TRIMMED demo seed for DEPLOYED non-production environments (kx-test and similar). Synthetic data only, every row registered in "DemoMarker".
+ * Kiorly platform TRIMMED demo seed for DEPLOYED non-production environments (kx-test and similar). Synthetic data only, every row registered in "DemoMarker".
  *
  *   DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed -w apps/api          (ts-node; or `npm run db:seed:demo:deployed:dist` from the compiled seed image)
  *
@@ -240,7 +240,7 @@ export async function seedDeployed(prisma: any, deps: SeedDeps): Promise<Record<
 
 async function main() {
   const environment = checkDeployedSeedAllowed();
-  assertDemoSeedAllowed(`Kiorex platform trimmed demo seed for a deployed environment (${environment})`);
+  assertDemoSeedAllowed(`Kiorly platform trimmed demo seed for a deployed environment (${environment})`);
   process.env.JOBS_ENABLED = 'false';
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
   try {

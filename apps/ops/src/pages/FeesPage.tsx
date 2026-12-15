@@ -12,7 +12,7 @@ import { formatBps, formatDateTime, formatMinor, toCsv } from "@/lib/format";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Kiorex's own marketplace fee statement per partner. The VAT line is plain configuration (FEE_STATEMENT_VAT_BPS); this is an export for the accountant, nothing is submitted anywhere. */
+/** Kiorly's own marketplace fee statement per partner. The VAT line is plain configuration (FEE_STATEMENT_VAT_BPS); this is an export for the accountant, nothing is submitted anywhere. */
 export default function FeesPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;

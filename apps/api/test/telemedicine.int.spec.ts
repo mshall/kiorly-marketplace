@@ -74,7 +74,7 @@ describe('telemedicine orchestration (launch-locked kiorex.telemedicine; MOCK vi
     await c.http().post(`/api/v1/telemedicine/sessions/${s.id}/join`).set(auth).expect(409);
   });
 
-  it('video has no vendor: VIDEO_MODE real is rejected at startup, clinic-p2p adapter creates no rooms/tokens and the Kiorex-owned path is dormant', async () => {
+  it('video has no vendor: VIDEO_MODE real is rejected at startup, clinic-p2p adapter creates no rooms/tokens and the Kiorly-owned path is dormant', async () => {
     const { ClinicP2pVideoAdapter, videoAdapter } = await import('../src/telemedicine/video');
     const { verifyProviderStartup } = await import('../src/common/providers/startup');
     expect(() => verifyProviderStartup({ VIDEO_MODE: 'real' })).toThrow('VIDEO_MODE must be mock or clinic-p2p');

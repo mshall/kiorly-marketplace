@@ -17,7 +17,7 @@ export const LEAD_TONE: Record<string, Tone> = { NEW: "brand", CONTACTED: "neutr
 const selectCls = "h-10 w-full rounded-md border border-input bg-background px-2 text-sm";
 const PARAMS = ["intent", "sla", "status", "type", "mode", "market", "from", "to", "q", "owner", "test", "duplicates"] as const;
 
-/** Join requests from the Kiorly site: the inbox. Same page in the Kiorex super admin and in the Kiorly admin (roles ops_admin and super_admin). */
+/** Join requests from the Kiorly site: the inbox. Same page in the Kiorly super admin and in the Kiorly admin (roles ops_admin and super_admin). */
 export default function SiteLeadsPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;
   const [sp, setSp] = useSearchParams();

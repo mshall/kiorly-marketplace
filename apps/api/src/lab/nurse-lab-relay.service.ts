@@ -23,7 +23,7 @@ const PUSH = 'nurse_lab.status_push';
 const RELAYED = new Set(['COLLECTED', 'IN_LAB', 'PARTIALLY_RESULTED', 'AWAITING_VALIDATION', 'VALIDATED', 'CANCELLED']);
 
 /**
- * KNLAB01 / KLORD05: Kiorex is the relay between Kiorly Nurse (an edition of Kiorly Clinic) and Kiorly Lab.
+ * KNLAB01 / KLORD05: Kiorly is the relay between Kiorly Nurse (an edition of Kiorly Clinic) and Kiorly Lab.
  *   LabOrderPlaced (Nurse) -> POST lab /orders with the KIORLY_NURSE client (idempotent on the clinic's order id) -> ACCEPTED/REJECTED_BY_LAB to the clinic.
  *   LabOrderStatusChanged / LabResultReleased (lab) -> status + sanitized custody (+ secure link) pushed to the clinic's connector, through the outbox.
  * Demographics, identifiers and tube labels are relayed and never stored here (only ids, statuses and the report id). A transient lab failure throws,
@@ -99,7 +99,7 @@ export class NurseLabRelayService implements OnModuleInit {
     };
   }
 
-  /** Does the patient have a linked Kiorex vault, and has she not revoked LAB_RESULTS sharing there? */
+  /** Does the patient have a linked Kiorly vault, and has she not revoked LAB_RESULTS sharing there? */
   private async vaultState(patientRef: string): Promise<{ vault: boolean; revoked: boolean }> {
     const links = await this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientRef, status: 'LINKED' }, select: { sub: true } });
     if (!links.length) return { vault: false, revoked: false };

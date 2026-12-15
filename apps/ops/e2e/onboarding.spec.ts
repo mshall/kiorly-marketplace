@@ -11,7 +11,7 @@ import { localTotpSeed } from "./totp";
 /**
  * Org onboarding through the REAL console on the real stack: ops_admin (+201000009001) prepares in one browser context - creates the batch,
  * uploads the messy dump + 20 patient files, resolves every blocker in the resolution queue, requests the commit - and a DIFFERENT person, the
- * super admin (+201000000099), approves and commits in another context. Tokens come from real Kiorex Passport (OIDC + OTP + TOTP).
+ * super admin (+201000000099), approves and commits in another context. Tokens come from real Kiorly Passport (OIDC + OTP + TOTP).
  */
 const KEY = "oidc.user:http://localhost:4400:kiorex-ops";
 async function signInAs(page: Page, login: Awaited<ReturnType<typeof loginWithPhone>>, to: string) {

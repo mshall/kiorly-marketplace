@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { signIn } from "./helpers";
 
-/** GRW-P1-I against the real Kiorex API: the privacy banner and the preference centre. These tests start with NO stored choice (the other suites start with a stored reject). */
+/** GRW-P1-I against the real Kiorly API: the privacy banner and the preference centre. These tests start with NO stored choice (the other suites start with a stored reject). */
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const touches = (page: Page) => { const seen: Request[] = []; page.on("request", (r) => { if (r.url().includes("/api/v1/growth/v1/touch")) seen.push(r); }); return seen; };

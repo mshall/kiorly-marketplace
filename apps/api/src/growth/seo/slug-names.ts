@@ -2,7 +2,7 @@ import { candidateSlug, SLUG_PATTERN, slugify, type SlugEntityType } from '../sl
 import { stripLatinHonorifics, transliterateArabic } from './arabic';
 
 /**
- * Slug proposal for a Kiorex entity (ARCH 4.1 rule 2): the Kiorly `bookingSlug` when it is a valid slug, else the transliterated English name, else
+ * Slug proposal for a Kiorly entity (ARCH 4.1 rule 2): the Kiorly `bookingSlug` when it is a valid slug, else the transliterated English name, else
  * the transliterated Arabic name, else `<type>-<short id>`. The result always satisfies SLUG_PATTERN. Uniqueness (-2, -3 ...) is the SlugService's job.
  */
 export interface SlugNames { bookingSlug?: string | null; nameEn?: string | null; nameAr?: string | null }

@@ -1,6 +1,6 @@
-# @kiorly/marketplace-web — Kiorex patient web (port 5180)
+# @kiorly/marketplace-web — Kiorly patient web (port 5180)
 
-React 19 + Vite 8 + TypeScript 6 + Tailwind 4 + shadcn/ui + TanStack Query + i18next (AR default, EN) + react-router. Auth: OIDC code + PKCE against Kiorex Passport (`oidc-client-ts`, client `kiorex-web`, redirect `/auth/callback`).
+React 19 + Vite 8 + TypeScript 6 + Tailwind 4 + shadcn/ui + TanStack Query + i18next (AR default, EN) + react-router. Auth: OIDC code + PKCE against Kiorly Passport (`oidc-client-ts`, client `kiorex-web`, redirect `/auth/callback`).
 
 ## Language in the URL (founder decision, 29 Nov 2026)
 
@@ -24,13 +24,13 @@ npm run typecheck -w apps/web && npm run lint -w apps/web && npm test -w apps/we
 Types come from the generated contract (`src/api/schema.d.ts`, `npm run gen:api`); `src/api/services.ts` (Phase 2/3 hooks) uses them directly and `src/api/adapters.ts` only maps them to bilingual/whole-EGP presentation models. There is **no MSW in app code paths**: MSW lives under `src/test/mocks` and is used by unit tests only.
 
 ## Public site (SSR, GRW-P1-E)
-Public pages under `/{ar,en}/{cc}/...` are rendered by the Kiorex API (role `all`) from `src/entry-server.tsx` and hydrated by `src/entry-client.tsx`; the SPA (`dist/`) is unchanged and `noindex`. `npm run build:public` builds the client and the SSR bundle into `dist-public/`; `npm run dev:public` watches both; the dev server proxies `/{ar,en}/{cc}/*`, `/_p`, robots and sitemaps to the API. Templates live in `src/public/templates` (registry: `src/public/registry.ts`). Details, config and tests: [`Docs/SEO.md`](../../Docs/SEO.md).
+Public pages under `/{ar,en}/{cc}/...` are rendered by the Kiorly API (role `all`) from `src/entry-server.tsx` and hydrated by `src/entry-client.tsx`; the SPA (`dist/`) is unchanged and `noindex`. `npm run build:public` builds the client and the SSR bundle into `dist-public/`; `npm run dev:public` watches both; the dev server proxies `/{ar,en}/{cc}/*`, `/_p`, robots and sitemaps to the API. Templates live in `src/public/templates` (registry: `src/public/registry.ts`). Details, config and tests: [`Docs/SEO.md`](../../Docs/SEO.md).
 
 ## Features (Phase 2/3)
-Waitlist (join from the no-slot state; 409 `SLOTS_AVAILABLE` shows "book directly"; offers inbox), records vault (list/view/download/delete/upload, per-scope sharing consent, prescriptions with QR, follow-ups, read-only banner), pharmacy (search, cart, delivery, Kiorex Pay sandbox checkout, order tracking, cancel, rejected/refunded states), lab bookings (home-collection slots, result delivered into the vault), telemedicine (providers, sessions, mock video room), services hub + WhatsApp info, market selector (`market.<cc>.live`), booking channel badges, sponsored label, whitelisted analytics (`POST /analytics/events`). Launch-locked flags render "awaiting approval"; test/sandbox providers are called out via `MockNotice`. Set `VITE_WHATSAPP_NUMBER` once the real number exists (NEEDS_HUMAN); consent-centre and prescription copy needs legal/clinical review before launch.
+Waitlist (join from the no-slot state; 409 `SLOTS_AVAILABLE` shows "book directly"; offers inbox), records vault (list/view/download/delete/upload, per-scope sharing consent, prescriptions with QR, follow-ups, read-only banner), pharmacy (search, cart, delivery, Kiorly Pay sandbox checkout, order tracking, cancel, rejected/refunded states), lab bookings (home-collection slots, result delivered into the vault), telemedicine (providers, sessions, mock video room), services hub + WhatsApp info, market selector (`market.<cc>.live`), booking channel badges, sponsored label, whitelisted analytics (`POST /analytics/events`). Launch-locked flags render "awaiting approval"; test/sandbox providers are called out via `MockNotice`. Set `VITE_WHATSAPP_NUMBER` once the real number exists (NEEDS_HUMAN); consent-centre and prescription copy needs legal/clinical review before launch.
 
 ## E2E (Playwright, real stack only)
-Prerequisites running: Postgres :5433, Passport :4400, Kiorly :3010, Kiorex API :4000 (providers synced). OTP `000000`; the first test signs in through the real OIDC UI and caches the session in `e2e/.auth/` (git-ignored).
+Prerequisites running: Postgres :5433, Passport :4400, Kiorly :3010, Kiorly API :4000 (providers synced). OTP `000000`; the first test signs in through the real OIDC UI and caches the session in `e2e/.auth/` (git-ignored).
 ```bash
 npm run e2e -w apps/web                       # golden journey, vault, waitlist, new screens (AR/RTL, dark), analytics
 # Pharmacy / lab / telemedicine are launch-locked on the shared dev DB. Isolated stack with TEST-FIXTURE gates and API :4001 (real Kiorly Pharmacy/Lab partners must be running):
@@ -39,7 +39,7 @@ node apps/web/e2e/verticals/stack.mjs up && (cd apps/web && npx playwright test 
 ```
 
 ### Running the default suite against a PRIVATE stack (27 Nov 2026)
-`npx playwright test` (fixed port 5180) used to assume the shared dev stack (Passport :4400, API :4000, database `kiorex_account`). Everything is now parameterised, so a run never has to touch the shared stack: start a private stack (`e2e/scripts/reg-stack.sh up`: Passport :4810, Kiorex :4813), then
+`npx playwright test` (fixed port 5180) used to assume the shared dev stack (Passport :4400, API :4000, database `kiorex_account`). Everything is now parameterised, so a run never has to touch the shared stack: start a private stack (`e2e/scripts/reg-stack.sh up`: Passport :4810, Kiorly :4813), then
 ```bash
 KIOREX_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5180 --strictPort &      # patient web (5180 must be free)
 (cd ../ops && KIOREX_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5181 --strictPort &)   # ops web (the fixtures sign in as ops)

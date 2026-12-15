@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 /**
- * "My care" (wave 2, wc-patient) in a real browser against the real Kiorex API with the MOCK vertical products (Dental, Imaging, Home nursing, Physio):
+ * "My care" (wave 2, wc-patient) in a real browser against the real Kiorly API with the MOCK vertical products (Dental, Imaging, Home nursing, Physio):
  * sign in through the fake Passport, book with a held time from the provider's calendar, fill an outcome questionnaire, accept a dental plan, tick home
  * exercises, invite a family member who then follows the home-nursing care. EN and AR, desktop and phone, light and dark, keyboard, axe (serious and critical).
  * Run: CARE_PG=postgresql://postgres:postgres@127.0.0.1:<private port> node e2e/care/stack.mjs up && npx playwright test -c e2e/care/playwright.config.ts
@@ -102,7 +102,7 @@ test("Dental: book a check-up, then accept the presented plan with the estimate 
 
 test("Family: the patient invites a family member, who accepts and follows the home-nursing care; access ends when revoked", async ({ browser }) => {
   const member = await newPage(browser);
-  await signIn(member, "family", "/care/family"); // the family member has a Kiorex account with +201000000002 (created by signing in)
+  await signIn(member, "family", "/care/family"); // the family member has a Kiorly account with +201000000002 (created by signing in)
   const owner = await newPage(browser);
   await signIn(owner, "patient", "/care");
   await book(owner, "NURSE", /Home nursing visit/);

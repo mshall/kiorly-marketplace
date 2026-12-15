@@ -9,7 +9,7 @@ export const RADIOLOGY_RESOURCE = 'urn:kiorly:radiology';
 /** Scopes per operation, contracts 1.36.0 openapi/kiorly-radiology-partner.v1 (read and book since 1.35.0; inbox and reports added in 1.36.0). */
 const S = { read: 'radiology.partner.read', write: 'radiology.partner.book', status: 'radiology.partner.read', inbox: 'radiology.partner.inbox', reports: 'radiology.partner.reports' } as const;
 const P = '/partner/v1';
-/** Contract error codes that mean the same as a code the Kiorex service already uses. Anything else passes through as the centre sent it. */
+/** Contract error codes that mean the same as a code the Kiorly service already uses. Anything else passes through as the centre sent it. */
 const SAME: Record<string, string> = { SLOT_UNAVAILABLE: 'SLOT_TAKEN', MARKETPLACE_CLOSED: 'MARKETPLACE_SWITCH_OFF' };
 type Facility = { facilityId: string; organizationId: string; name: string; nameAr?: string; timezone?: string; modalities: string[]; licenceNo?: string; licenceValidUntil?: string; radiationLicenceNo?: string; radiationLicenceValidUntil?: string };
 /** The contract (1.36.0) carries no licence evidence; licence fields are used only if a centre ever sends them, and sync never blanks what it does not send. */
@@ -35,8 +35,8 @@ export class HttpImagingAdapter implements ImagingPort {
     return { link, base: reg.baseUrl.replace(/\/$/, '') };
   }
   /**
-   * The per-centre pseudonym. Keyed by the Kiorex PARTNER REGISTRATION id of the centre, exactly like the Passport redeem at the centre (passport-redeem.service:
-   * kiorexPatientRef(sub, dependant, partner orgRef = registration id, 'RADIOLOGY')), which is the value the centre stores as the patient's Kiorex reference.
+   * The per-centre pseudonym. Keyed by the Kiorly PARTNER REGISTRATION id of the centre, exactly like the Passport redeem at the centre (passport-redeem.service:
+   * kiorexPatientRef(sub, dependant, partner orgRef = registration id, 'RADIOLOGY')), which is the value the centre stores as the patient's Kiorly reference.
    * The Radiology organisation id is only the routing value of the relay; it is never a pseudonym input (close-e2e xp-05, 3 Dec 2026: PATIENT_NOT_LINKED).
    */
   pseudonym(sub: string, registrationId: string, dependantId: string | null = null) { return kiorexPatientRef(sub, dependantId, registrationId, 'RADIOLOGY'); }
@@ -106,7 +106,7 @@ export class HttpImagingAdapter implements ImagingPort {
     const { link, base } = await this.linkOf(ctx.facilityId);
     return this.deliver(base, link.radiologyOrgId, envelope);
   }
-  /** 1.36.0: the centre's inbox for Kiorex, by organisation (the centre's own /v1/inbound/events takes only its own service principal). The centre dedupes on eventId. */
+  /** 1.36.0: the centre's inbox for Kiorly, by organisation (the centre's own /v1/inbound/events takes only its own service principal). The centre dedupes on eventId. */
   private async deliver(base: string, organizationId: string, event: Record<string, unknown>) {
     const r = await this.call<{ outcome?: string }>(base, S.inbox, 'POST', `${P}/inbound/events`, { organizationId, source: 'kiorex', event }, {}, { 404: 'FACILITY_NOT_LINKED' });
     return { duplicate: r.json?.outcome === 'DUPLICATE_IGNORED' };

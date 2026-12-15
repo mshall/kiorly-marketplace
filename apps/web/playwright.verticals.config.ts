@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Phase 3 verticals (pharmacy, lab, telemedicine) against the ISOLATED stack from e2e/verticals/stack.mjs:
- * Kiorex API :4001 on a throwaway DB with TEST-FIXTURE gate rows, real Kiorly Pharmacy/Lab dev services, real Passport :4400, real Kiorly :3010.
+ * Kiorly API :4001 on a throwaway DB with TEST-FIXTURE gate rows, real Kiorly Pharmacy/Lab dev services, real Passport :4400, real Kiorly :3010.
  * The web dev server is started here pointed at :4001, so :5180 must be free (stop the normal dev web server first).
  *   node e2e/verticals/stack.mjs up && npx playwright test -c playwright.verticals.config.ts ; node e2e/verticals/stack.mjs down
  */

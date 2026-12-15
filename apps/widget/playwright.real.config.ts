@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Widget popup flow against the REAL local stack (no stand-in Passport, no hermetic API): `e2e/scripts/widget-real.sh` registers the host origin through the real Clinic API,
- * then runs this config. Kiorex API :4000 (serves the embed), Kiorly Clinic :3010, Passport :4400 (client `kiorex-widget`). Only the provider's host page is synthetic.
+ * then runs this config. Kiorly API :4000 (serves the embed), Kiorly Clinic :3010, Passport :4400 (client `kiorex-widget`). Only the provider's host page is synthetic.
  */
 export default defineConfig({
   testDir: './e2e', testMatch: /real-passport\.spec\.ts/, timeout: 120_000, fullyParallel: false, workers: 1, reporter: [['list']],

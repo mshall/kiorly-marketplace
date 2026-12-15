@@ -20,7 +20,7 @@ type Action = { kind: "replay" | "dismiss" | "bind"; row: RelayRow };
 const errText = (e: unknown, t: (k: string) => string) => (e instanceof ApiError ? (t(`rxRelay.err.${e.code}`) !== `rxRelay.err.${e.code}` ? t(`rxRelay.err.${e.code}`) : e.message) : t("rxRelay.err.generic"));
 
 /**
- * eRx relay monitor for Kiorex operations (ADR-066 area, backlog P3-2): what the relay holds, what failed, what waits for a pharmacy. Ids and closed codes only; no prescription content exists in this screen or its API.
+ * eRx relay monitor for Kiorly operations (ADR-066 area, backlog P3-2): what the relay holds, what failed, what waits for a pharmacy. Ids and closed codes only; no prescription content exists in this screen or its API.
  * Replay, dismiss and bind are decisions: each asks for a confirmation, dismiss and bind need a written note, and every one is audited by the API. Role: ops_admin and super_admin (the API refuses anyone else).
  */
 export default function RxRelayPage() {

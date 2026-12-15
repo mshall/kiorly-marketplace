@@ -1,6 +1,6 @@
 /**
- * COM-3 settlement statement: pure arithmetic (no I/O). One statement per organisation and period, the same figures for Kiorex finance and for the provider.
- * Kiorex pays providers in Egypt by bank transfer only and never holds or pays out cash: a commission on a cash-paid visit is ACCRUED, shown to both sides and netted in the provider's next settlement (or invoiced when no payout is due).
+ * COM-3 settlement statement: pure arithmetic (no I/O). One statement per organisation and period, the same figures for Kiorly finance and for the provider.
+ * Kiorly pays providers in Egypt by bank transfer only and never holds or pays out cash: a commission on a cash-paid visit is ACCRUED, shown to both sides and netted in the provider's next settlement (or invoiced when no payout is due).
  */
 export type ReconStatus = 'MATCHED' | 'UNMATCHED' | 'DISPUTED';
 export interface PayoutFacts { payoutRef: string; paidAt: Date; cashMinor: number; commissionDeductedMinor: number; bankReference: string | null; lines: { matched: boolean }[] }

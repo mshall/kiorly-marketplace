@@ -2,7 +2,7 @@ import { validateEvent } from '@kiorly/contracts';
 
 /**
  * Patient identity events from the Clinic (contracts 1.21.0). The contract carries opaque ids, closed codes, counts and timestamps only (never a name, phone, national id, date of birth,
- * address, e-mail or free text). Kiorex acts on three of them (merge, consent revoked and granted: ADR-102, identity-link-events.service) and acknowledges the rest; a valid event's (already minimal) envelope is kept in the receipt; an event that does not
+ * address, e-mail or free text). Kiorly acts on three of them (merge, consent revoked and granted: ADR-102, identity-link-events.service) and acknowledges the rest; a valid event's (already minimal) envelope is kept in the receipt; an event that does not
  * match its contract is acknowledged too (never a 4xx/5xx: that would be retried forever) but its data is NOT stored, so an unexpected field can never put PII into the receipt store.
  */
 export const PATIENT_IDENTITY_EVENT_TYPES: ReadonlySet<string> = new Set([
@@ -12,8 +12,8 @@ export const PATIENT_IDENTITY_EVENT_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * G-P1-07: what Kiorex does with each Clinic identity event, decided per event (workspace ADR-102). ACTS = routed to behaviour in webhooks.service; ACK_ONLY = acknowledged
- * and contract-validated, nothing on Kiorex changes, for the reason given. A Kiorex account reaches a Clinic patient only through KiorlyPatientLink, and the Passport keeps
+ * G-P1-07: what Kiorly does with each Clinic identity event, decided per event (workspace ADR-102). ACTS = routed to behaviour in webhooks.service; ACK_ONLY = acknowledged
+ * and contract-validated, nothing on Kiorly changes, for the reason given. A Kiorly account reaches a Clinic patient only through KiorlyPatientLink, and the Passport keeps
  * its own consented profile, so only events that change WHO a link points at or WHETHER data may flow need behaviour.
  */
 export const KIORLY_IDENTITY_DISPOSITION: Readonly<Record<string, { kiorex: 'ACTS' | 'ACK_ONLY'; why: string }>> = {

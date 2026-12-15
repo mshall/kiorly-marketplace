@@ -1,6 +1,6 @@
 /**
- * Kiorex side of Clinic-owned telehealth (P2P WebRTC, TELEHEALTH_PLAN.md flow A). The Clinic owns the TelehealthSession and issues the patient
- * join link; Kiorex only stores what the confirmation / event carries and shows "Join video visit". No media, no tokens minted here.
+ * Kiorly side of Clinic-owned telehealth (P2P WebRTC, TELEHEALTH_PLAN.md flow A). The Clinic owns the TelehealthSession and issues the patient
+ * join link; Kiorly only stores what the confirmation / event carries and shows "Join video visit". No media, no tokens minted here.
  *
  * Shape (plan section 4, Flow A): booking confirmation and event `data.telehealth = { sessionId, joinUrl, opensAt?, closesAt? }`, where
  * joinUrl = `<clinic public web>/v/<token>`. `telehealth: null` (or serviceLocation moving back to IN_CLINIC) means "changed to in-person".
@@ -51,7 +51,7 @@ export function presentTelehealth(block: TeleBlock | null, booking: { status: st
   return { sessionId: block.sessionId, state, joinUrl: joinable ? block.joinUrl : null, opensAt: w.opensAt, closesAt: w.closesAt, movedFrom: state === 'SCHEDULED' || state === 'LIVE' ? block.movedFrom : null };
 }
 
-/** Clinic `telehealth.session.*` event types Kiorex understands; everything else under the prefix is ignored (forward compatible). */
+/** Clinic `telehealth.session.*` event types Kiorly understands; everything else under the prefix is ignored (forward compatible). */
 export const TELE_EVENT_STATE: Record<string, TeleState | 'LINK' | 'WINDOW'> = {
   'telehealth.session.created': 'SCHEDULED',
   'telehealth.session.link_regenerated': 'LINK',

@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  *
  * 1. Per-organisation Clinic credentials. Pharmacy and Lab already sign with a secret registered per partner. The Clinic used ONE shared secret for every tenant, so a leak of it
  *    exposed every tenant's statement. A Clinic tenant's signing secret can now be DERIVED: HMAC-SHA256(master, "kiorex-statement-org-v1|" + orgRef), hex. The master never leaves
- *    Kiorex; the Clinic (or the operator provisioning it) gets only the per-organisation value. An explicit per-organisation map can pin a value instead (for rotation of one tenant).
+ *    Kiorly; the Clinic (or the operator provisioning it) gets only the per-organisation value. An explicit per-organisation map can pin a value instead (for rotation of one tenant).
  *    Both are configuration (secrets by reference in the environment, never committed). The shared secret keeps working while COMMISSION_STATEMENT_CLINIC_AUTH is `either` (default).
  * 2. Signed query string. The contract HMAC covers method, path (query stripped) and body hash, so `from`/`to`/`orgRef` could be altered in transit. A second HMAC,
  *    `X-Kiorly-Query-Signature`, covers the canonical string below: same secret, same timestamp and nonce as the request signature, so it cannot be replayed on another request.

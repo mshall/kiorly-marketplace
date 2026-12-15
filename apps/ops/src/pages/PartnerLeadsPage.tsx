@@ -40,7 +40,7 @@ function FunnelPanel() {
 }
 
 const CHANNELS: AlertChannel[] = ["EMAIL", "WHATSAPP", "PUSH"];
-/** Who on the Kiorex team is told about a new lead, and through which channels (super admin: global; everyone: their own row). */
+/** Who on the Kiorly team is told about a new lead, and through which channels (super admin: global; everyone: their own row). */
 function AlertsPanel() {
   const { t, i18n } = useTranslation(); const { user } = useAuth(); const q = useLeadAlertSettings(); const change = useLeadAlertChange();
   const isSuper = !!user?.roles.includes("super_admin");

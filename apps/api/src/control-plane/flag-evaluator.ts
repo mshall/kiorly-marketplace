@@ -1,6 +1,6 @@
 /**
  * Flag evaluation delegates to @kiorly/contracts evaluateFlag (KX-08 §08: any-OFF-wins, launch-locked gate,
- * dependencies). This file only adapts the decision shape used by Kiorex modules.
+ * dependencies). This file only adapts the decision shape used by Kiorly modules.
  */
 import { evaluateFlag as contractEvaluate, FlagSnapshotShape } from '@kiorly/contracts';
 

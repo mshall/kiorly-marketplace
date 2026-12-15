@@ -6,7 +6,7 @@ import { deriveIntakeSigningKey, newIntakeNonce } from "@kiorly/contracts";
 import { API, signIn } from "./helpers";
 
 /**
- * Ops "Partner leads" against the REAL local stack (Kiorex API :4000, Passport :4400, ops :5181). Leads are created through the real signed
+ * Ops "Partner leads" against the REAL local stack (Kiorly API :4000, Passport :4400, ops :5181). Leads are created through the real signed
  * partner endpoint, so nothing is mocked. Covers the list, filters, status change, assignee, notes, funnel, the lead-alert settings and the
  * unread nav badge, AR/EN (RTL), light/dark, 390 and 1440 widths and axe. Screenshots: _docs/test-flow/partner-leads/.
  */

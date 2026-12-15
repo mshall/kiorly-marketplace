@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export const PRODUCT_ICON: Record<CareProduct, ReactNode> = { DENTAL: <ToothIcon />, RADIOLOGY: <ScanLine />, NURSE: <HeartPulse />, PHYSIO: <Activity /> };
 
-/** The error a provider (or a Kiorex gate) answered, in the patient's words. */
+/** The error a provider (or a Kiorly gate) answered, in the patient's words. */
 export function CareError({ error, testId = "care-error" }: { error: unknown; testId?: string }) {
   const { t } = useTranslation();
   if (!error) return null;

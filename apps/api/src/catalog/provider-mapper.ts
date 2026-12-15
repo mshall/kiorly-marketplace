@@ -1,7 +1,7 @@
 import { normalizeDistrict } from '../common/district';
 import { isSpecialtyCode, normalizeText, SPECIALTY_LABELS } from '../safety/safety-public';
 
-/** Kiorly stores free-text/US spellings; fold them onto the Kiorex launch specialty codes (KXM-DS-02 filter by specialty). */
+/** Kiorly stores free-text/US spellings; fold them onto the Kiorly launch specialty codes (KXM-DS-02 filter by specialty). */
 const SPECIALTY_ALIASES: Record<string, string> = {
   pediatrics: 'paediatrics', pediatric: 'paediatrics', paediatric: 'paediatrics', paediatrician: 'paediatrics',
   gynecology: 'obgyn', gynaecology: 'obgyn', obstetrics_and_gynecology: 'obgyn', obstetrics_gynaecology: 'obgyn', obstetrics_gynecology: 'obgyn', ob_gyn: 'obgyn', obstetrics: 'obgyn',

@@ -100,7 +100,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/seo", [...SUPERS, "ops_admin", "marketing", "kiorly_marketing"]],
   // patient feedback engine (1.64.0): ops moderate; marketing edits the questions (the page shows marketing the Questions tab only)
   ["/reviews", [...SUPERS, "ops_admin", "marketing", "growth_admin"]],
-  // Kiorly-side work: Kiorex ops and super admin and the two Kiorly roles
+  // Kiorly-side work: Kiorly ops and super admin and the two Kiorly roles
   ["/providers", [...OPS, ...KIORLY]], ["/leads", [...OPS, ...KIORLY, "sales", "kiorly_sales"]], ["/partner-leads", [...OPS, ...KIORLY, "sales", "kiorly_sales"]], ["/onboarding", [...OPS, ...KIORLY]], ["/partner-onboarding", [...OPS, ...KIORLY]],
   ["/fees", [...OPS, ...KIORLY, "kiorly_finance"]], ["/kiorly-markets", [...OPS, ...KIORLY]],
   // Pricing editor: ops + marketing (API gates propose vs publish; publish needs pricing_publisher or super_admin)
@@ -116,9 +116,9 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/revenue-assurance", PAY_CONTROL],
   // E34 Insurance Control Center (programme 2026-12-08): ops + finance read; API still flag-gated
   ["/insurance-control", [...OPS, "finance"]],
-  // OB-15 / OB-21 Provider Operations Center, provisioning and enterprise onboarding: Kiorex ops and super admin (the API enforces OpsOnly and SuperAdminOnly)
+  // OB-15 / OB-21 Provider Operations Center, provisioning and enterprise onboarding: Kiorly ops and super admin (the API enforces OpsOnly and SuperAdminOnly)
   ["/provider-ops", OPS],
-  // Kiorex operations (ops_admin and super_admin only; refused for every other role by the API)
+  // Kiorly operations (ops_admin and super_admin only; refused for every other role by the API)
   ["/bookings", OPS], ["/outbox", OPS], ["/finance", OPS], ["/moderation", OPS], ["/onboarding-kpis", OPS], ["/provider-success", OPS], ["/identity", OPS], ["/qualification", [...OPS, "support"]], ["/reliability", OPS], ["/resolution", [...OPS, "support", "finance"]], ["/liquidity", OPS], ["/messaging", OPS], ["/integrations", OPS], ["/orders", OPS], ["/policy", OPS],
   ["/operations", OPS], ["/safety", OPS], ["/held-deposits", OPS], ["/payments-connection", OPS], ["/channels-config", OPS], ["/reconciliation", OPS], ["/home-gate", OPS], ["/availability", OPS], ["/flags", OPS],
   ["/growth-analytics", OPS], ["/acquisition", OPS], ["/rx-relay", OPS], ["/imaging-links", OPS], ["/lab-result-holds", SUPERS], ["/comms", OPS],

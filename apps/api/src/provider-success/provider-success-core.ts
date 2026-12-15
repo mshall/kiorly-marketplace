@@ -1,5 +1,5 @@
 /**
- * OB-36 provider success after activation (mandate section 28): pure rules. Detects setup gaps for a provider organisation from what Kiorex already holds
+ * OB-36 provider success after activation (mandate section 28): pure rules. Detects setup gaps for a provider organisation from what Kiorly already holds
  * (the onboarding application, the partner connection's PHI-free readiness snapshot, the marketplace listing), decides whether a nudge may go out
  * (consent, opt-out, frequency caps, holdout), and measures whether nudges help (resolution rate, nudged vs holdout). No I/O, no clock reads.
  */

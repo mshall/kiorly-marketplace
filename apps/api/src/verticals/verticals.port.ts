@@ -48,6 +48,6 @@ export interface VerticalPort {
   programmes(t: ProviderTarget, patientRef: string): Promise<Programme[]>;
   /** PROPOSED 1.57.0 POST /programmes/{programmeRef}/adherence (idempotent on tickRef). */
   logAdherence(t: ProviderTarget, programmeRef: string, b: { patientRef: string; date: string; exerciseRef: string; done: number; tickRef: string }): Promise<void>;
-  /** PROPOSED 1.57.0 GET /patients/{patientRef}/family-view (the provider checks nurse.family_portal; Kiorex holds the owner's grant). */
+  /** PROPOSED 1.57.0 GET /patients/{patientRef}/family-view (the provider checks nurse.family_portal; Kiorly holds the owner's grant). */
   familyView(t: ProviderTarget, patientRef: string, grantRef: string): Promise<FamilyViewFacts>;
 }

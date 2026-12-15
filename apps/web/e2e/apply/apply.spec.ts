@@ -4,9 +4,9 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import pg from "pg";
 
 /**
- * OB-14 applicant portal and OB-35 checklist in a real browser against the real Kiorex API on a private stack (e2e/apply/stack.mjs): fake Passport, a
+ * OB-14 applicant portal and OB-35 checklist in a real browser against the real Kiorly API on a private stack (e2e/apply/stack.mjs): fake Passport, a
  * throwaway database. A nurse applies (setup, pack questions with autosave and a past-expiry error, scanned uploads with a refused test-virus file,
- * declaration, send); Kiorex asks for a correction; the applicant replaces the document in Arabic on a phone (dark) and sends it back; a support person
+ * declaration, send); Kiorly asks for a correction; the applicant replaces the document in Arabic on a phone (dark) and sends it back; a support person
  * helps with a code as themselves; a new applicant sees the deterministic checklist. EN and AR, desktop and phone, axe (serious and critical).
  * Run: CARE_PG=postgresql://postgres:postgres@127.0.0.1:<private port> node e2e/apply/stack.mjs up && npx playwright test -c e2e/apply/playwright.config.ts
  * SYNTHETIC people and files only; the fake Passport's /test-token exists only in this stack.
@@ -109,7 +109,7 @@ test("EN desktop: a nurse applies; only the pack's questions; autosave with a cl
   await page.screenshot({ path: path.join(SHOTS, "status-sent-en.png"), fullPage: true });
 });
 
-test("AR phone (dark): Kiorex asks for a correction with a reason; the applicant replaces the ID and sends it back; RTL, no overflow, axe", async ({ browser }) => {
+test("AR phone (dark): Kiorly asks for a correction with a reason; the applicant replaces the ID and sends it back; RTL, no overflow, axe", async ({ browser }) => {
   if (!AXE) test.skip(true, "axe-core not found (set AXE_CORE_PATH)");
   const list = await api("GET", "/provider-applications?status=SUBMITTED");
   const app = list.body.find((a: { orgRef: string }) => a.orgRef.startsWith("kxo_"));
@@ -133,7 +133,7 @@ test("AR phone (dark): Kiorex asks for a correction with a reason; the applicant
   await page.screenshot({ path: path.join(SHOTS, "resubmitted-ar-phone-dark.png"), fullPage: true });
 });
 
-test("assisted onboarding: the applicant shares a code, a Kiorex support person opens the application as themselves (banner, no send or withdraw); axe", async ({ browser }) => {
+test("assisted onboarding: the applicant shares a code, a Kiorly support person opens the application as themselves (banner, no send or withdraw); axe", async ({ browser }) => {
   if (!AXE) test.skip(true, "axe-core not found (set AXE_CORE_PATH)");
   const applicant = await newPage(browser);
   await signIn(applicant, "patient", "/apply");

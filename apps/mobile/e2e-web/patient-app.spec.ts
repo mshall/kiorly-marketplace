@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from "@playwright/test";
 
-/** Kiorex patient app, Expo web build, real Passport + real Kiorex API + seeded demo data (TEST_DATA.md). The app defaults to Arabic, so text assertions accept both languages. */
+/** Kiorly patient app, Expo web build, real Passport + real Kiorly API + seeded demo data (TEST_DATA.md). The app defaults to Arabic, so text assertions accept both languages. */
 const PHONE = process.env.E2E_PATIENT_PHONE ?? "+201000001006"; // Mariam: pharmacy orders, lab bookings, results
 const errors: string[] = [];
 const APP = new URL(process.env.WEB_URL ?? "http://localhost:8081");

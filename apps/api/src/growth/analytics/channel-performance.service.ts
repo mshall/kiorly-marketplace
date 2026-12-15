@@ -14,7 +14,7 @@ const round2 = (n: number | null) => (n === null ? null : Math.round(n * 100) / 
  * Advanced acquisition analytics (GRW-P2-F). First-party facts (the rollup, k >= 10) next to external aggregates (read-only adapters). Definitions, so a number cannot be gamed:
  *  - CAC = spend / attended new patients attributed to the campaign; spend is approved manual spend, replaced by the adapter figure when the two disagree by more than 5 percent (the note says so).
  *  - Blended CAC adds the reward cost (redeemed minus reversed, marketing-funded lots) and is always shown beside the one without it.
- *  - ROAS = Kiorex revenue facts in the window / spend, labelled "revenue to date", a finance view; MER = Kiorex revenue / total marketing spend.
+ *  - ROAS = Kiorly revenue facts in the window / spend, labelled "revenue to date", a finance view; MER = Kiorly revenue / total marketing spend.
  *  - Every ratio hides itself under k < 10 or under the spend floor and prints its denominators. Missing external data is "not connected", never zero.
  * No person-level field is read: only GrowthMetricDaily, GrowthSpendEntry, GrowthExternalMetricDaily and the reward ledger SUM.
  */

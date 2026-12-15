@@ -8,7 +8,7 @@ import { candidateSlug, SLUG_ENTITY_TYPES, SLUG_PATTERN, withSuffix, type SlugEn
 export type SlugResolution = { kind: 'CURRENT'; entityId: string; slug: string } | { kind: 'REDIRECT'; entityId: string; slug: string; to: string; status: 301 };
 
 /**
- * Slug service with history (GRW-P1-B). Kiorex owns the SEO slug: a provider renaming their Kiorly link or profile never changes it silently.
+ * Slug service with history (GRW-P1-B). Kiorly owns the SEO slug: a provider renaming their Kiorly link or profile never changes it silently.
  * `ensure` is idempotent (the same entity always keeps its slug), `rename` moves the old slug into GrowthSlugHistory so it answers 301 forever (while the
  * entity exists), and a slug that belongs to ANY entity (current or history) of the same type is never handed to another entity. Collisions get -2, -3...
  */

@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Passport contract (docs/PASSPORT_ENTRY_CONTRACT in the web README): `ui_locales` (ar|en) and the extra parameter `intent=register|signin`.
-  // Passport may ignore `intent` (the phone code creates the account on first verification either way); Kiorex never relies on it: it decides "new or existing" from its own profile after the return.
+  // Passport may ignore `intent` (the phone code creates the account on first verification either way); Kiorly never relies on it: it decides "new or existing" from its own profile after the return.
   const login = useCallback(async (returnTo?: string, opts?: { intent?: AuthIntent }) => {
     const intent: AuthIntent = opts?.intent ?? "signin";
     sessionStorage.setItem(RETURN_KEY, returnTo ?? appPathNow());

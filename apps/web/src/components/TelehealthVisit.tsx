@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Telehealth } from "@/api/types";
 
 /**
- * Clinic-owned video visit. The Clinic hosts the peer-to-peer call at its public page (`joinUrl` = .../v/<token>); Kiorex only shows the state,
+ * Clinic-owned video visit. The Clinic hosts the peer-to-peer call at its public page (`joinUrl` = .../v/<token>); Kiorly only shows the state,
  * the join window and the button. The page asks for camera and microphone itself, so we open it in a new tab (same-origin popups are never needed).
  */
 export function telehealthPhase(t: Telehealth, now = Date.now()): "inPerson" | "cancelled" | "ended" | "missed" | "beforeWindow" | "open" | "live" | "windowPassed" | "noLink" {

@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-/** Harvested from kiorex-web-app FeatureCard, restyled to the Kiorex system. */
+/** Harvested from kiorex-web-app FeatureCard, restyled to the Kiorly system. */
 export function FeatureCard({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
     <div className="kx-card h-full p-6">

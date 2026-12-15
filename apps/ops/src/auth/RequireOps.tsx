@@ -18,7 +18,7 @@ export function RequireOps({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   useEffect(() => { if (status === "signedOut") void login(window.location.pathname + window.location.search); }, [status, login]);
   if (status !== "signedIn") return <LoadingState />;
-  // Kiorly-only roles belong to the Kiorly admin: the Kiorex console refuses them, and a sign-in that mixes Kiorex and Kiorly roles is refused in both (separate accounts, ADR-062)
+  // Kiorly-only roles belong to the Kiorly admin: the Kiorly console refuses them, and a sign-in that mixes Kiorly and Kiorly roles is refused in both (separate accounts, ADR-062)
   const wrongHome = !!user && isKiorlyOnly(user.roles) && !isKiorly;
   if (!user || !isOps(user.roles) || wrongHome || isMixed(user.roles)) {
     return (

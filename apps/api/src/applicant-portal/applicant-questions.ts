@@ -13,7 +13,7 @@ import { providerOnboarding } from '@kiorly/engines';
 export type Vertical = providerOnboarding.VerticalKind;
 export type OrgType = providerOnboarding.OrganizationType;
 export type OperatingMode = providerOnboarding.OperatingMode;
-/** The mandate's operating modes: A Kiorly software only, B Kiorex marketplace only, C both, D enterprise or multi-vertical group (both, group structure). */
+/** The mandate's operating modes: A Kiorly software only, B Kiorly marketplace only, C both, D enterprise or multi-vertical group (both, group structure). */
 export type ModeLetter = 'A' | 'B' | 'C' | 'D';
 export const MODE_LETTERS: readonly ModeLetter[] = ['A', 'B', 'C', 'D'];
 export const ENTERPRISE_ORG_TYPES: readonly OrgType[] = ['MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE', 'MULTI_BRANCH'];

@@ -11,7 +11,7 @@ const stepOf = (i: ChecklistItem): StepKey | null => (i.kind === "ANSWER" || i.k
 
 /**
  * OB-35: the next steps. With the consultant flag OFF (default) the deterministic checklist; ON, the applicant may also ask, and a suggestion changes
- * nothing until they press "Use this". Decisions on documents and licences always stay with Kiorex people.
+ * nothing until they press "Use this". Decisions on documents and licences always stay with Kiorly people.
  */
 export function ConsultantPanel({ draftId, version, assistId, onGo }: { draftId: string; version: number; assistId?: string; onGo: (s: StepKey) => void }) {
   const { t } = useTranslation();

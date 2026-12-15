@@ -6,7 +6,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { cn } from "@/lib/utils";
 import type { ServiceKind } from "@/api/feedback";
 
-/** "Rate your experience" on a completed Kiorex booking or order (patient feedback engine, contracts 1.64.0). */
+/** "Rate your experience" on a completed Kiorly booking or order (patient feedback engine, contracts 1.64.0). */
 export function RateCta({ kind, id }: { kind: ServiceKind; id: string }) {
   const { t } = useTranslation();
   const fb = useFeature("kiorex.patient_feedback");

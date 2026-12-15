@@ -1,6 +1,6 @@
-# Kiorex mobile (Expo)
+# Kiorly mobile (Expo)
 
-Patient app for iOS, Android and web, built with Expo and Expo Router. It uses the same Kiorex API and Passport sign-in (client `kiorex-mobile`, PKCE) as the web app, with Arabic and English and RTL. Back to the [platform README](../../README.md).
+Patient app for iOS, Android and web, built with Expo and Expo Router. It uses the same Kiorly API and Passport sign-in (client `kiorex-mobile`, PKCE) as the web app, with Arabic and English and RTL. Back to the [platform README](../../README.md).
 
 ```bash
 npm run mobile:install       # from the repo root: installs apps/mobile
@@ -46,7 +46,7 @@ flowchart TD
 ## Navigation and sign-out
 * Pushed screens (appointment, care-plans, doctor, lab, pharmacy, records/*, results, review, safety, settings/*, telemedicine list, waitlist, family-share) live in `app/(tabs)/(more)/`: one hidden tab inside `(tabs)` with its own Stack, so the bottom tab bar stays and a back button is always there (Home fallback for deep links). URLs are unchanged. In expo-router 58 `href: null` tabs are not navigable, so the tab stays mounted with its button hidden. `checkout/[id]` (payment) and `telemedicine/room/[id]` stay full-screen on the root Stack on purpose.
 * Sign out: Home header button and Account (button above the list and at the bottom) open `SignOutSheet` (confirm), which removes this device's push registration (`DELETE /me/devices/:id`), clears the session and the query cache and returns to `/sign-in`. Strings `signOutDlg.*` (ar/en).
-* **Sign-out ends the Passport session too** (`src/auth/endSession.ts`): after the local session is cleared, `AuthProvider.logout()` runs RP-initiated logout against the IdP `end_session_endpoint` with `id_token_hint` and `post_logout_redirect_uri` (`kiorex://auth/logout` on device, `<origin>/` on web; both registered for client `kiorex-mobile`). With the hint Passport confirms by itself, so there is no "Stay signed in" page, and the next "Continue with Kiorex Passport" asks for the phone again instead of silently re-using the browser SSO cookie. Failure (offline, sheet dismissed) never blocks the local sign-out. Cold-start 401s without a token no longer sign the patient out (`api/client.ts`); screens that call authed endpoints sit behind `RequireAuth`.
+* **Sign-out ends the Passport session too** (`src/auth/endSession.ts`): after the local session is cleared, `AuthProvider.logout()` runs RP-initiated logout against the IdP `end_session_endpoint` with `id_token_hint` and `post_logout_redirect_uri` (`kiorex://auth/logout` on device, `<origin>/` on web; both registered for client `kiorex-mobile`). With the hint Passport confirms by itself, so there is no "Stay signed in" page, and the next "Continue with Kiorly Passport" asks for the phone again instead of silently re-using the browser SSO cookie. Failure (offline, sheet dismissed) never blocks the local sign-out. Cold-start 401s without a token no longer sign the patient out (`api/client.ts`); screens that call authed endpoints sit behind `RequireAuth`.
 * Web e2e against the real stack: `e2e-web/` (`npx expo start --web --port 8081`, then `cd e2e-web && npx playwright test`).
 * Offline UI check: `EXPO_PUBLIC_MOCK=1 npx expo start --web` then Continue with Passport (mock session). Expo Go 58 lacks `ExpoCrypto`, so device runs need a dev build.
 

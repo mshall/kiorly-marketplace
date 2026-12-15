@@ -32,7 +32,7 @@ function prune<T>(v: T): T {
 }
 
 /**
- * SEO settings for Marketing (3 Dec 2026). Kiorex marketing edits the marketplace, Kiorly marketing edits the Kiorly site, ops reads both. Everything is a new
+ * SEO settings for Marketing (3 Dec 2026). Kiorly marketing edits the marketplace, Kiorly marketing edits the Kiorly site, ops reads both. Everything is a new
  * version with a reason; ROBOTS and REDIRECTS wait for a second person. The settings can only narrow what the sites do: test hosts stay noindex whatever is saved here.
  */
 export default function SeoSettingsPage() {

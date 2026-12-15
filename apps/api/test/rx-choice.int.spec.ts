@@ -5,7 +5,7 @@ import { RxRelayService } from '../src/rx-relay/rx-relay-public';
 
 /**
  * eRx P2-5 (30 Nov 2026): the patient chooses the pharmacy for an issued prescription. The "pharmacy" is a real HTTP server: it answers the machine API (pharmacy list, read-only hand-off state)
- * and the signed inbound webhook, so the whole path (choice -> binding -> relay delivery -> cancellation of the old hand-off) runs through the real Kiorex API.
+ * and the signed inbound webhook, so the whole path (choice -> binding -> relay delivery -> cancellation of the old hand-off) runs through the real Kiorly API.
  */
 interface Seen { type: string; eventId: string; branch: string | undefined; body: any }
 class FakePharmacy {

@@ -178,7 +178,7 @@ export function specForTender(spec: RateSpec, kind: TenderKind | null): RateSpec
 /** Commission for one charge in minor units: percent of the fee basis (rounded per `rounding`, half up when unset: what always shipped) or the flat amount, then the floor and the cap. */
 export function computeCommissionMinor(basisMinor: number, spec: RateSpec): number {
   if (spec.feeType === 'PERCENT' && (spec.rounding === 'DOWN' || spec.rounding === 'UP')) {
-    // The contracts reference (`commissionAmountMinor`) is half-up only; DOWN and UP (COM-3, optional) are Kiorex-side and stay here.
+    // The contracts reference (`commissionAmountMinor`) is half-up only; DOWN and UP (COM-3, optional) are Kiorly-side and stay here.
     const exact = basisMinor * (spec.percentBps ?? 0);
     let v = spec.rounding === 'DOWN' ? Math.floor(exact / 10_000) : Math.ceil(exact / 10_000);
     if (spec.minMinor != null) v = Math.max(v, spec.minMinor);
@@ -231,7 +231,7 @@ export interface RateSnapshot { source: RateSource; policyId: string | null; ver
 export const snapshotOf = (r: EffectiveRate): RateSnapshot | null => (r.state === 'SET' && r.spec && r.source ? { source: r.source, policyId: r.policyId, version: r.version, effectiveFrom: r.effectiveFrom ? r.effectiveFrom.toISOString() : null, spec: r.spec } : null);
 
 /**
- * Kiorex's fee on a pharmacy order or lab booking at release (the marketplace take, netted from the payout: no collection run).
+ * Kiorly's fee on a pharmacy order or lab booking at release (the marketplace take, netted from the payout: no collection run).
  * The snapshot taken at creation decides (percent or flat, floor and cap); without one the legacy take rate applies (0 while unset: nothing is invented).
  */
 export function orderFeeMinor(goodsMinor: number, snapshot: unknown, legacyBps: number): number {

@@ -12,7 +12,7 @@ const num = (k: string, d: number) => { const n = Number(process.env[k]); return
 
 export interface ShareEventInput { subjectSub: string; dependantId?: string | null; kind: string; grantId?: string | null; approvalId?: string | null; jti?: string | null; providerOrgId?: string | null; providerProduct?: string | null; providerName?: string | null; purpose?: string | null; fields?: string[]; reasonCode?: string | null }
 
-/** Patient side of the Kiorex Digital Health Passport: issue and revoke tokens, sharing history, grants, pending approvals. Values of demographics are never stored or logged here. */
+/** Patient side of the Kiorly Digital Health Passport: issue and revoke tokens, sharing history, grants, pending approvals. Values of demographics are never stored or logged here. */
 @Injectable()
 export class PassportService {
   private readonly limiter: RateLimiter;

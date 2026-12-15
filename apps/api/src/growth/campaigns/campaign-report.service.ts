@@ -18,7 +18,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export class CampaignReportService {
   constructor(private readonly prisma: PrismaService, private readonly campaigns: CampaignService) {}
 
-  /** `includeRevenue` is the finance capability: Kiorex commission revenue and return on spend are money views (a plain ops admin sees the funnel, the spend that was approved and the unit costs, not revenue). */
+  /** `includeRevenue` is the finance capability: Kiorly commission revenue and return on spend are money views (a plain ops admin sees the funnel, the spend that was approved and the unit costs, not revenue). */
   async report(id: string, q: { from?: string; to?: string } = {}, now = new Date(), includeRevenue = true) {
     const c = await this.campaigns.must(id); const zone = marketTimezone(c.market);
     const to = q.to && ISO.test(q.to) ? q.to : localDay(c.endsAt && c.endsAt < now ? c.endsAt : now, zone);

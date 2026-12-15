@@ -255,7 +255,7 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
 
   private readonly staffSeen = new Map<string, number>();
   /**
-   * Registers the signed-in console user as assignable (and as active for the round-robin). Kiorex ops roles and the Kiorly-only roles both count. Throttled per process (5 minutes);
+   * Registers the signed-in console user as assignable (and as active for the round-robin). Kiorly ops roles and the Kiorly-only roles both count. Throttled per process (5 minutes);
    * `force` skips the throttle. Never throws.
    */
   async registerStaff(u: AuthUser, force = false) {

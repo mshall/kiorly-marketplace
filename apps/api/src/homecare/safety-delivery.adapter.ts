@@ -3,7 +3,7 @@ import { providerProblems } from '../common/providers/env';
 import { createMessagingAdapter } from '../messaging/messaging-public';
 
 /**
- * Safety-alert delivery to Kiorex ops on-call (KX-09 §08: <= 60 s). MODE=mock|real (SAFETY_DELIVERY_MODE, default mock): the mock
+ * Safety-alert delivery to Kiorly ops on-call (KX-09 §08: <= 60 s). MODE=mock|real (SAFETY_DELIVERY_MODE, default mock): the mock
  * records a deterministic delivery (the console shows it as the on-call page); real paging goes out as SMS to SAFETY_ONCALL_PHONES through the real SMS provider
  * (Docs/PROVIDERS.md); a dedicated paging tool (PagerDuty/voice) would be another adapter here. Payload carries ids + district only, never an address or phone.
  */

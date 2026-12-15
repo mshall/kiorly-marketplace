@@ -26,7 +26,7 @@ export class ProviderSuccessOpsController {
   preference(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() b: ProviderSuccessPreferenceBody) { return this.svc.setPreference(u.sub, orgRef, b); }
 }
 
-/** OB-36 self-service for a signed product (Clinic, Pharmacy, Lab, Radiology, Dental): the organisation opts in or out of Kiorex setup reminders itself. */
+/** OB-36 self-service for a signed product (Clinic, Pharmacy, Lab, Radiology, Dental): the organisation opts in or out of Kiorly setup reminders itself. */
 @ApiTags('partner')
 @Controller('vertical/provider-success')
 export class ProviderSuccessVerticalController {

@@ -73,7 +73,7 @@ export class GrowthAnalyticsOpsController {
 
 /**
  * Provider reporting (GRW-P1-J): a signed Kiorly Clinic request with `X-Kiorly-Org-Ref`. The organisation is a WHERE clause of every query (never a post-filter), so another
- * organisation's rows cannot appear; Kiorex's own money (revenue, spend, CAC, MER, ROAS, GBV) is not in the provider audience at all. k >= 10 applies here too.
+ * organisation's rows cannot appear; Kiorly's own money (revenue, spend, CAC, MER, ROAS, GBV) is not in the provider audience at all. k >= 10 applies here too.
  */
 @ApiTags('growth')
 @Controller('growth/v1/provider-analytics')

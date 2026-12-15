@@ -3,7 +3,7 @@ import { API, bearer, hdr, labEvent, labFacility, noOverflow, payFromPage, setGa
 
 /**
  * Diagnostics patient flows on the private stack (playwright.dx.config.ts). Order matters (serial): flag OFF first, then the launch-locked flags get TEST-FIXTURE gate rows.
- * "Wallet" here is the Diagnostic Wallet (structured results and shares); lab bookings are paid with Kiorex Pay (sandbox fake checkout): there is no stored-value payment method for labs.
+ * "Wallet" here is the Diagnostic Wallet (structured results and shares); lab bookings are paid with Kiorly Pay (sandbox fake checkout): there is no stored-value payment method for labs.
  */
 test.describe.configure({ mode: "serial" });
 let token = "";
@@ -65,7 +65,7 @@ test.describe("flags ON", () => {
     await expect(page.locator('[data-lab="lab_2"] [data-testid="compare-not-verified"]')).toBeVisible();
   });
 
-  test("order from the comparison, pay with the Kiorex Pay sandbox fake checkout, result released and critical value shown in the wallet", async ({ page }) => {
+  test("order from the comparison, pay with the Kiorly Pay sandbox fake checkout, result released and critical value shown in the wallet", async ({ page }) => {
     await page.request.put(`${API}/api/v1/me/record-sharing/LAB_RESULTS`, { headers: hdr(token), data: { granted: true } });
     await page.goto("/lab/compare?tests=CBC,TSH");
     await page.locator('[data-lab="lab_1"] [data-testid="compare-choose"]').click();

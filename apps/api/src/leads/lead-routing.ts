@@ -4,7 +4,7 @@
  */
 import { zoneOffsetMinutes } from '../common/market-time';
 
-/** Console roles that can own a join request: the Kiorex ops roles and the two Kiorly-only roles (ADR-062). */
+/** Console roles that can own a join request: the Kiorly ops roles and the two Kiorly-only roles (ADR-062). */
 export const ROUTING_ROLES: readonly string[] = ['ops_admin', 'super_admin', 'kiorly_ops', 'kiorly_admin'];
 
 export interface RoutingConfig {

@@ -15,8 +15,8 @@ export function linkTokenKey(): Buffer | null {
 }
 
 /**
- * Secret of the Clinic-issued provider-link token (`lt`, format `<payload>.<sig>` with the `kx-lt1` prefix). It is the HMAC secret Kiorex already shares with the Clinic
- * for webhooks (the Clinic signs with LINK_TOUCH_SIGNING_SECRET, falling back to KIOREX_OUTBOX_WEBHOOK_SECRET), so Kiorex uses LINK_TOUCH_SIGNING_SECRET, then KIORLY_WEBHOOK_SECRET.
+ * Secret of the Clinic-issued provider-link token (`lt`, format `<payload>.<sig>` with the `kx-lt1` prefix). It is the HMAC secret Kiorly already shares with the Clinic
+ * for webhooks (the Clinic signs with LINK_TOUCH_SIGNING_SECRET, falling back to KIOREX_OUTBOX_WEBHOOK_SECRET), so Kiorly uses LINK_TOUCH_SIGNING_SECRET, then KIORLY_WEBHOOK_SECRET.
  */
 export function providerLinkTouchSecret(): string | null {
   const s = process.env.LINK_TOUCH_SIGNING_SECRET?.trim() || cfg().kiorlyWebhookSecret;

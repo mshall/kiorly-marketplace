@@ -134,7 +134,7 @@ export class AttributionService implements OnModuleInit {
     return rows.filter((r) => !superseded.has(r.id)).pop() ?? null;
   }
 
-  /** The additive `acquisition` block Kiorex sends to the Clinic on POST /marketplace/v1/bookings (contracts 1.10.0). Package C attaches it. */
+  /** The additive `acquisition` block Kiorly sends to the Clinic on POST /marketplace/v1/bookings (contracts 1.10.0). Package C attaches it. */
   async acquisitionBlock(bookingId: string): Promise<AcquisitionBlock | null> {
     const d = await this.latest(bookingId);
     if (!d) return null;

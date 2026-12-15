@@ -1,9 +1,9 @@
 /**
  * Kiorly Pay threat 5 (checkout integrity), redirect side: a checkout only sends the payer to a host this deployment trusts.
  * Allowed hosts = PAY_REDIRECT_HOSTS (comma list; exact host or "*.suffix") plus the hosts of the pay URLs this deployment is configured with
- * (PUBLIC_BASE_URL: Kiorex's own hosted checkout). Only https; http only for localhost outside production.
+ * (PUBLIC_BASE_URL: Kiorly's own hosted checkout). Only https; http only for localhost outside production.
  * Production: anything else is refused (the caller shows no link and logs the host, never the query). Outside production with no list set, any https host and
- * localhost pass, so local and mock gateways keep working. Pure; the same rule is in every product (Clinic, Pharmacy, Lab, Radiology, Dental; here for Kiorex).
+ * localhost pass, so local and mock gateways keep working. Pure; the same rule is in every product (Clinic, Pharmacy, Lab, Radiology, Dental; here for Kiorly).
  */
 export const PAY_REDIRECT_ENV_KEYS = ["PUBLIC_BASE_URL"] as const;
 

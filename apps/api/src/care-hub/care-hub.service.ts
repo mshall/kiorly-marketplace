@@ -59,7 +59,7 @@ export class CareHubService implements OnModuleInit {
     return { ok: true };
   }
 
-  /** The healthcare calendar: what Kiorex knows is scheduled, for this account, in a window of at most 62 days. */
+  /** The healthcare calendar: what Kiorly knows is scheduled, for this account, in a window of at most 62 days. */
   async calendar(sub: string, q: { from?: string; to?: string }) {
     await this.on();
     const from = q.from ? day(q.from) : day(ymd(new Date()));
@@ -92,7 +92,7 @@ export class CareHubService implements OnModuleInit {
     return { from: ymd(from), to: ymd(to), items: items.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 500) };
   }
 
-  /** Only money actually moved through Kiorex. Cash paid at a provider is unknown here and is not estimated. */
+  /** Only money actually moved through Kiorly. Cash paid at a provider is unknown here and is not estimated. */
   async expenses(sub: string) {
     await this.on();
     const rows = await this.prisma.paymentIntent.findMany({ where: { sub, status: { in: ['CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED'] } }, include: { refunds: true }, orderBy: { createdAt: 'desc' }, take: 500 });

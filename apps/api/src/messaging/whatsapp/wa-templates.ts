@@ -69,7 +69,7 @@ export class WaTemplateRegistry {
     const legacy = this.legacyMap()[d.templateId];
     return { ...d, ...(legacy && /^[a-z][a-z0-9_]*$/.test(legacy) ? { metaName: legacy } : {}), ...(o?.name ? { metaName: o.name } : {}), ...(o?.category ? { category: o.category } : {}), enabled: o?.enabled !== false };
   }
-  /** By Kiorex template id (`TODO_NEEDS_HUMAN_booking_confirmed`) or notification kind (`BOOKING_CONFIRMED`) and language. */
+  /** By Kiorly template id (`TODO_NEEDS_HUMAN_booking_confirmed`) or notification kind (`BOOKING_CONFIRMED`) and language. */
   resolve(idOrKey: string, language: string): WaTemplateDef | null {
     const l = language === 'en' ? 'en' : 'ar';
     const d = this.defs.find((x) => x.language === l && (x.templateId === idOrKey || x.key === idOrKey));

@@ -1,4 +1,4 @@
-/** Settlement statement lines for one released lab booking: what the patient paid, what the lab is owed, what Kiorex keeps. Reference-lab work is a line without an invented amount. */
+/** Settlement statement lines for one released lab booking: what the patient paid, what the lab is owed, what Kiorly keeps. Reference-lab work is a line without an invented amount. */
 export interface LabSettlementLine { kind: 'TESTS' | 'HOME_COLLECTION_FEE' | 'MARKETPLACE_FEE' | 'REFERENCE_LAB' | 'REFUND'; amountMinor: number | null; note?: string }
 export function labSettlementLines(b: { subtotalMinor: number; collectionFeeMinor: number; platformFeeMinor: number; origin: string; status: string; performingLabId?: string | null; labId: string; refundedMinor?: number }): LabSettlementLine[] {
   const out: LabSettlementLine[] = [{ kind: 'TESTS', amountMinor: b.subtotalMinor }];

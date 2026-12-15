@@ -44,7 +44,7 @@ export function applicantTaskState(t: { kind: string; status: string; evidenceRe
 /**
  * OB-14 self-service applicant portal. The applicant (any verified Passport account) works on one application: setup, pack-driven questions with autosave,
  * scanned document uploads, submit, status, correction loop and withdrawal. Every change of the application itself goes through the OB-09 service (the
- * engine: compare-and-set, idempotency, audit, events); a task becomes VERIFIED only by a Kiorex person, never here. Assisted onboarding: a Kiorex support
+ * engine: compare-and-set, idempotency, audit, events); a task becomes VERIFIED only by a Kiorly person, never here. Assisted onboarding: a Kiorly support
  * person helps as themselves after the applicant shares a code (audited with onBehalfOf), never by signing in as the applicant.
  */
 @Injectable()
@@ -243,7 +243,7 @@ export class ApplicantPortalService {
     return this.view(a, u);
   }
 
-  /** Correction loop: after Kiorex asked for changes (AWAITING_PROVIDER_ACTION), every document that needed replacing is uploaded again: send it back. */
+  /** Correction loop: after Kiorly asked for changes (AWAITING_PROVIDER_ACTION), every document that needed replacing is uploaded again: send it back. */
   async resubmit(u: AuthUser, draftId: string) {
     const a = await this.access(u, draftId); this.ownerOnly(a);
     await this.on(this.setupOf(a.draft).market);
@@ -278,7 +278,7 @@ export class ApplicantPortalService {
     await this.audit(a, 'assist_code_issued', draftId, { assistId: g.id });
     return { assistId: g.id, code, codeExpiresAt: g.codeExpiresAt }; // shown once to the applicant, who reads it to the support person
   }
-  /** A Kiorex support person redeems a code the applicant gave them (one use, 30 minutes). They then act as themselves for 24 hours. */
+  /** A Kiorly support person redeems a code the applicant gave them (one use, 30 minutes). They then act as themselves for 24 hours. */
   async redeemAssistCode(u: AuthUser, code: string) {
     if (!u.roles.some((r) => ASSIST_ROLES.includes(r))) throw forbidden('NOT_SUPPORT_STAFF', 'Only Kiorly support can help an applicant');
     const g = await this.prisma.providerApplicantAssist.findUnique({ where: { codeHash: sha(`assist|${String(code ?? '').trim().toUpperCase()}`) } });
@@ -305,7 +305,7 @@ export class ApplicantPortalService {
 
   private currentDocs(draftId: string) { return this.prisma.providerApplicantDocument.findMany({ where: { draftId, supersededAt: null }, orderBy: { createdAt: 'desc' } }); }
 
-  /** Latest reason Kiorex gave when it asked for changes (from the application's history; reasons are written by ops for the applicant). */
+  /** Latest reason Kiorly gave when it asked for changes (from the application's history; reasons are written by ops for the applicant). */
   private async correctionReason(applicationId: string): Promise<string | null> {
     const row = await this.prisma.providerApplication.findUnique({ where: { id: applicationId }, select: { record: true } });
     const h = ((row?.record as { history?: { kind: string; to?: string; note?: string }[] } | null)?.history ?? []).filter((e) => e.kind === 'APPLICATION' && e.to === 'AWAITING_PROVIDER_ACTION');

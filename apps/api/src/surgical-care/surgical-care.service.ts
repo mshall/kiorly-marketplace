@@ -74,7 +74,7 @@ const parseTime = (s: string, field: string): Date => {
 };
 
 /**
- * Kiorex Surgical Care & Medical Travel orchestration (product-owned persistence).
+ * Kiorly Surgical Care & Medical Travel orchestration (product-owned persistence).
  * Flag OFF → FlagGuard returns FEATURE_DISABLED before this service runs; the Kiorly Pay consumer re-checks the flag itself.
  * Phase D: every case read/write is object-scoped (`caseFor`), actors are derived from the authenticated principal, time is the server's, and settlement only arrives as a signed Kiorly Pay event.
  */

@@ -13,7 +13,7 @@ const label = (v: string | undefined, none: string) => v || none;
 
 /**
  * Growth Analytics (GRW-P1-J): executive overview, funnel, channel table and cohort retention under one filter bar. Definitions are KX-32 section 04.
- * Gross booking value is shown only as a volume indicator and labelled so; Kiorex revenue is commission charges net of reversals. Cells under 10 are masked by the server.
+ * Gross booking value is shown only as a volume indicator and labelled so; Kiorly revenue is commission charges net of reversals. Cells under 10 are masked by the server.
  */
 export default function GrowthAnalyticsPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;

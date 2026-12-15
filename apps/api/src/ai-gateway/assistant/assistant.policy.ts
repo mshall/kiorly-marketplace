@@ -21,7 +21,7 @@ export const TOOLS_BY_STATE: Readonly<Record<SessionState, readonly ToolName[]>>
   CLOSED: [...ALWAYS, ...BROWSE],
 };
 
-/** Unverified numbers (no Kiorex profile): search tools and the hand-off link only (Passport verifies on the link). */
+/** Unverified numbers (no Kiorly profile): search tools and the hand-off link only (Passport verifies on the link). */
 export const UNVERIFIED_TOOLS: readonly ToolName[] = ['search_providers', 'get_slots', 'get_next_available', 'create_booking_link', 'handoff_to_human', 'end_conversation'];
 
 /** Tools that act for the patient on their own bookings: they need a verified subject and, for the last three, the button nonce. */

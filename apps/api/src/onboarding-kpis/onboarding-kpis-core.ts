@@ -19,13 +19,13 @@ export const SEGMENTS = ['country', 'vertical', 'organizationType', 'mode', 'cha
 export type Segment = (typeof SEGMENTS)[number];
 export const TERMINAL = ['REJECTED', 'WITHDRAWN', 'EXPIRED'];
 const ACTIVE_AFTER = ['ACTIVATED', 'RESTRICTED', 'SUSPENDED'];
-/** Statuses where the next step is the provider's (a long silence here is abandonment, not a Kiorex backlog). */
+/** Statuses where the next step is the provider's (a long silence here is abandonment, not a Kiorly backlog). */
 export const PROVIDER_ACTION = ['DRAFT', 'AWAITING_SUBMISSION', 'AWAITING_DOCUMENTS', 'AWAITING_PROVIDER_ACTION', 'AWAITING_AGREEMENT', 'AWAITING_PAYMENT'];
 const AFTER_PROVISIONING = ['CONFIGURATION_IN_PROGRESS', 'AWAITING_READINESS', 'READY_FOR_ACTIVATION', 'ACTIVATED'];
 const FAIL_TASK = ['REJECTED', 'UNVERIFIED', 'INCONCLUSIVE'];
 const HOUR = 3600_000;
 
-/** Channel of an application: from a partner product's connection request, self-service (applicant portal, OB-14) or opened by Kiorex ops. */
+/** Channel of an application: from a partner product's connection request, self-service (applicant portal, OB-14) or opened by Kiorly ops. */
 export const channelOf = (a: AppInput) => (a.createdBy.startsWith('self:') ? 'SELF_SERVICE' : a.partnerConnectionId ? 'PARTNER_CONNECT' : 'OPS_ASSISTED');
 
 export function segmentValues(a: AppInput, s: Segment): string[] {
@@ -129,7 +129,7 @@ export function kpisOf(apps: AppInput[], o: KpiOptions) {
     marketplaceConversion: { eligible: mkt.length, converted: mkt.filter((x) => x.converted).length, ratePct: pct(mkt.filter((x) => x.converted).length, mkt.length) },
     timeToFirstValue: dist(activated.filter((x) => x.firstValueMs !== null).map((x) => x.firstValueMs!), o.minCell),
     renewal: { lapsed, renewed, completionRatePct: pct(renewed, lapsed) },
-    /** Staff activation lives in each product (Clinic ON-06 invitations); Kiorex receives no event for it yet. */
+    /** Staff activation lives in each product (Clinic ON-06 invitations); Kiorly receives no event for it yet. */
     staffActivation: null as null,
   };
 }

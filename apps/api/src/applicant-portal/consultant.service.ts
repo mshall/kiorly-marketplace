@@ -47,7 +47,7 @@ export class ConsultantService {
     return this.prisma.onboardingConsultantTurn.create({ data: { id: newId('pct'), draftId, sub, source: d.source, model: d.model, inputChars: d.inputChars ?? 0, outputChars: d.outputChars ?? 0, toolCalls: (d.toolCalls ?? []) as Prisma.InputJsonValue, ...(d.refused ? { refused: d.refused } : {}) } });
   }
 
-  /** One consultant turn for the applicant (or a Kiorex assistant reading along: checklist only). */
+  /** One consultant turn for the applicant (or a Kiorly assistant reading along: checklist only). */
   async ask(u: AuthUser, draftId: string, message?: string, assistId?: string) {
     const a = await this.portal.access(u, draftId, assistId);
     const view = await this.portal.view(a, u);

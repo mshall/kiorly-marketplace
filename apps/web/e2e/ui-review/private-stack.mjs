@@ -1,6 +1,6 @@
 // Private stack for the patient-web UI/UX review (screenshots, axe, Lighthouse) — 3 Dec 2026.
 //
-// REAL: the Kiorex API (built from this checkout) on its own database, the API's HMAC-verifying fake Clinic (e2e/home/fake-kiorly-server.cts),
+// REAL: the Kiorly API (built from this checkout) on its own database, the API's HMAC-verifying fake Clinic (e2e/home/fake-kiorly-server.cts),
 // the web dev server. REPLACED: Passport — a tiny local issuer serves an RS256 JWKS at <issuer>/jwks (the only thing the API reads) and the
 // browser gets a signed-in session injected (e2e/ui-review/session.ts). Passport's own hosted pages are reviewed in kiorex-account.
 // Never the shared databases or ports: the Postgres URL is REQUIRED (UI_PG, e.g. postgresql://postgres:postgres@127.0.0.1:55731), and the

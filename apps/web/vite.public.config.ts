@@ -5,7 +5,7 @@ import path from "node:path";
 /**
  * Public site build (GRW-P1-E). Two outputs, both separate from the SPA build in `dist/` (which is unchanged):
  *   vite build --config ./vite.public.config.ts                              -> dist-public/client  (hydration entry + hashed assets, served under /_p/)
- *   vite build --config ./vite.public.config.ts --ssr src/entry-server.tsx   -> dist-public/server/entry-server.cjs (self-contained CommonJS, loaded by the Kiorex API)
+ *   vite build --config ./vite.public.config.ts --ssr src/entry-server.tsx   -> dist-public/server/entry-server.cjs (self-contained CommonJS, loaded by the Kiorly API)
  */
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
