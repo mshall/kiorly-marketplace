@@ -29,7 +29,7 @@ export class FinanceDocumentsService {
     };
     const pdf = paymentReceiptPdf(data, lang);
     await this.audit({ kind: 'PATIENT', id: patientSub }, 'finance.document.receipt', 'PaymentIntent', p.id, { lang: lang ?? 'en+ar' });
-    return { filename: `kiorex-receipt-${p.id}.pdf`, pdf };
+    return { filename: `kiorly-receipt-${p.id}.pdf`, pdf };
   }
 
   /** Commission invoice of one run. `orgRef` set = a partner reading its own organisation's invoice (another organisation's run is 404). */
@@ -53,7 +53,7 @@ export class FinanceDocumentsService {
     };
     const pdf = commissionInvoicePdf(data, opts.lang);
     await this.audit(actor, 'finance.document.commission_invoice', 'CommissionRun', run.id, { invoiceNo: run.invoiceNo, org: run.orgRef, lang: opts.lang ?? 'en+ar', issuer: issuer.legalEntityId ?? 'DEFAULT', taxBps: tax?.rateBps ?? null });
-    return { filename: `kiorex-commission-invoice-${run.invoiceNo}.pdf`, pdf };
+    return { filename: `kiorly-commission-invoice-${run.invoiceNo}.pdf`, pdf };
   }
 
   /**
@@ -77,7 +77,7 @@ export class FinanceDocumentsService {
       rows.push({ invoiceNo: r.invoiceNo!, issuedAt, dueAt: r.invoiceDueAt, orgRef: r.orgRef, market: r.market, periodKey: r.periodKey, currency: r.currency, invoicedMinor: r.invoicedMinor, paidMinor: r.paidMinor, tax, issuer, runId: r.id });
     }
     await this.audit(actor, 'finance.document.invoice_export', 'CommissionRun', f.orgRef ?? 'ALL', { from: f.from ?? null, to: f.to ?? null, market: f.market ?? null, rows: rows.length });
-    return { filename: `kiorex-commission-invoices-${f.orgRef ?? 'all'}-${f.from ?? 'start'}-${f.to ?? 'now'}.csv`, csv: commissionInvoicesCsv(rows), rows: rows.length };
+    return { filename: `kiorly-commission-invoices-${f.orgRef ?? 'all'}-${f.from ?? 'start'}-${f.to ?? 'now'}.csv`, csv: commissionInvoicesCsv(rows), rows: rows.length };
   }
 
   /** Issuer and VAT line as configured at `at` (the invoice's issue time), so a reprint or an export never picks up a later rate change; now when unknown. */

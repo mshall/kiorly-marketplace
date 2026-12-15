@@ -16,7 +16,7 @@ export function clamp(s: string, max: number): string {
 
 const SUFFIX: Record<Locale, string> = { ar: "كيورلي", en: "Kiorly" };
 
-/** `Page title | Kiorex`, at most 60 characters: the brand suffix is dropped before the page title is cut. */
+/** `Page title | Kiorly`, at most 60 characters: the brand suffix is dropped before the page title is cut. */
 export function buildTitle(page: string, locale: Locale): string {
   const suffix = ` | ${SUFFIX[locale]}`;
   const p = collapse(page);

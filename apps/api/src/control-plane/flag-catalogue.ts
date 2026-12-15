@@ -38,7 +38,7 @@ export const PHYSIO_TEMPLATE_CODE = 'physio';
 
 export const FLAG_CATALOGUE: FlagDef[] = [
   // ── Kiorly Clinic
-  g('clinic.kiorex_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorex.marketplace'], 'Listings PAUSED on Kiorex; confirmed bookings honoured; booking link still works'),
+  g('clinic.kiorex_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorex.marketplace'], 'Listings PAUSED on Kiorly; confirmed bookings honoured; booking link still works'),
   g('clinic.commission_settlement', 'kiorly-clinic', 'COMMERCIAL', GM, ['clinic.kiorex_listing'], 'New commission charges stop; invoices = subscription only; confirmed charges still settle', { moneyPath: true }),
   g('clinic.kiorly_pay_deposits', 'kiorly-clinic', 'COMMERCIAL', GMO, [], 'No new deposit requirements or links; existing deposits refund/convert per policy', { moneyPath: true }),
   // Kiorly Pay WS5 product flags (contracts 1.49.0-1.53.0): each product is a thin client of the Kiorly Pay product API. Launch-locked, OFF; payments already made through Kiorly Pay stay serviceable when off.
@@ -186,7 +186,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('nurse.mar', 'kiorly-nurse', 'LAUNCH_LOCKED', GMO, [], 'Medication recorded as free text in the visit record', { launchLocked: true, gateIds: ['GKN1'], gateHint: 'GKN1 CMO + nursing advisor sign-off', edition: 'NURSE' }),
   g('nurse.private_duty_shifts', 'kiorly-nurse', 'MODULE', GMO, ['nurse.edition'], 'Shift booking hidden', { edition: 'NURSE' }),
   g('nurse.family_updates', 'kiorly-nurse', 'INTEGRATION', GMO, ['whatsapp_reminders'], 'No family messages', { edition: 'NURSE' }),
-  g('nurse.individual_kiorex_listing', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['kiorex.home_visits'], 'Solo nurses not listed on Kiorex', { launchLocked: true, gateIds: ['GKN2'], gateHint: 'GKN2 counsel memo on independent home nursing (Q7)', edition: 'NURSE' }),
+  g('nurse.individual_kiorex_listing', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['kiorex.home_visits'], 'Solo nurses not listed on Kiorly', { launchLocked: true, gateIds: ['GKN2'], gateHint: 'GKN2 counsel memo on independent home nursing (Q7)', edition: 'NURSE' }),
   // ── Kiorex Passport
   g('account.passkeys', 'kiorex-account', 'MODULE', GM, [], 'OTP only'),
   g('account.provider_sso', 'kiorex-account', 'MODULE', GMO, [], 'Providers use product login'),
