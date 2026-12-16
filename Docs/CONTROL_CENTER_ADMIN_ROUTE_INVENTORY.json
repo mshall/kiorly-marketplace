@@ -121,10 +121,10 @@
     "operationCount": 962
   },
   "counts": {
-    "GLOBAL": 308,
+    "GLOBAL": 280,
     "MARKETPLACE": 248,
     "BUSINESS": 236,
-    "SHARED": 74,
+    "SHARED": 102,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 106,
@@ -9064,11 +9064,11 @@
       ],
       "summary": "Validate constrained page-builder blocks (no arbitrary JS/unsafe HTML)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9087,11 +9087,11 @@
       ],
       "summary": "CMS publish catalogue: content types, constrained templates, workflow pipeline, hub links to existing SEO/landing/plans (flag-gated; not a second CMS)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9110,11 +9110,11 @@
       ],
       "summary": "Browse/search DAM assets (folder/tags/product/market/ownership); R11-02 assignment-preserving scope — omitted filters never broaden",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9133,11 +9133,11 @@
       ],
       "summary": "Upload a new DAM asset (strict base64 + MIME signature + size; clinical refused)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9156,11 +9156,11 @@
       ],
       "summary": "Safe delete: blocked when referenced by CMS page-builder blocks or staging",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9179,11 +9179,11 @@
       ],
       "summary": "DAM asset detail + version history",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9202,11 +9202,11 @@
       ],
       "summary": "Patch DAM metadata: folder, tags, alt text, title",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9225,11 +9225,11 @@
       ],
       "summary": "Archive a DAM asset (soft retire)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9248,11 +9248,11 @@
       ],
       "summary": "Authenticated download of DAM bytes (base64); no public CDN URL",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9271,11 +9271,11 @@
       ],
       "summary": "Restore an archived DAM asset to ACTIVE",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9294,11 +9294,11 @@
       ],
       "summary": "Upload a new version of an existing DAM asset",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9317,11 +9317,11 @@
       ],
       "summary": "CMS DAM catalogue: products, MIME/size limits, ClamAV scan capability + GuardDuty NEEDS_HUMAN; R11-02 assignment-preserving ABAC markets",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9340,11 +9340,11 @@
       ],
       "summary": "List CMS documents (type/status/surface/market filters; surface + assignment-preserving market/type ABAC; omitted filters never broaden)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9363,11 +9363,11 @@
       ],
       "summary": "Create a CMS document draft (constrained template; EN+AR locales; audited)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9386,11 +9386,11 @@
       ],
       "summary": "CMS document detail with version history and publish staging rows",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9409,11 +9409,11 @@
       ],
       "summary": "Edit draft/rejected payload in place (preserves prior published versions)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9432,11 +9432,11 @@
       ],
       "summary": "Maker-checker approve → APPROVED (different person from author)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9455,11 +9455,11 @@
       ],
       "summary": "R10-08: apply page-builder block ops (add/remove/reorder/duplicate/update) and save draft revision",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9478,11 +9478,11 @@
       ],
       "summary": "Compare two versions (field-level diffs)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9501,11 +9501,11 @@
       ],
       "summary": "Full version history with payloads",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9524,11 +9524,11 @@
       ],
       "summary": "Mint a preview token → PREVIEWED (preview-only is not complete; publish path required)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9547,11 +9547,11 @@
       ],
       "summary": "Publish → PUBLISHED and write CmsPublishStaging for the SEO/static pipeline",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9570,11 +9570,11 @@
       ],
       "summary": "Maker-checker reject → REJECTED",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9593,11 +9593,11 @@
       ],
       "summary": "R10-08: restore a prior version into a new draft (alias of rollback; history preserved)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9616,11 +9616,11 @@
       ],
       "summary": "Rollback: new DRAFT version cloned from an older version (history preserved)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9639,11 +9639,11 @@
       ],
       "summary": "Schedule publish (+ optional expiration) → SCHEDULED",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9662,11 +9662,11 @@
       ],
       "summary": "Submit for review → IN_REVIEW",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9685,11 +9685,11 @@
       ],
       "summary": "Validate constrained template + HTML allow-list → VALIDATED",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9708,11 +9708,11 @@
       ],
       "summary": "Verify staging rows present → VERIFIED (Test-env render check remains manual follow-up)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9731,11 +9731,11 @@
       ],
       "summary": "Withdraw a non-published workflow → WITHDRAWN",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9754,11 +9754,11 @@
       ],
       "summary": "Validate CMS media library metadata (MIME/size; clinical attachments refused as public assets)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -9777,11 +9777,11 @@
       ],
       "summary": "Content ops dashboard: real document/staging counts by status/surface/market; assignment-preserving ABAC (R10-03); no fabricated traffic",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -9800,11 +9800,11 @@
       ],
       "summary": "Published staging store for the SEO/static pipeline (non-expired rows)",
       "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -34632,13 +34632,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/blocks/validate",
       "resource": "cms/blocks/validate",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34652,7 +34652,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/blocks/validate",
       "operationId": "ControlCenterCmsPublishController_validateBlocks"
     },
@@ -34664,13 +34664,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/catalogue",
       "resource": "cms/catalogue",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34684,7 +34684,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/catalogue",
       "operationId": "ControlCenterCmsPublishController_catalogue"
     },
@@ -34696,13 +34696,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/dam/assets",
       "resource": "cms/dam/assets",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34716,7 +34716,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets",
       "operationId": "ControlCenterCmsDamController_list"
     },
@@ -34728,13 +34728,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/dam/assets",
       "resource": "cms/dam/assets",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34748,7 +34748,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets",
       "operationId": "ControlCenterCmsDamController_upload"
     },
@@ -34760,13 +34760,13 @@
       "method": "DELETE",
       "route": "admin/internal/control-center/cms/dam/assets/{id}",
       "resource": "cms/dam/assets/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34780,7 +34780,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}",
       "operationId": "ControlCenterCmsDamController_remove"
     },
@@ -34792,13 +34792,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/dam/assets/{id}",
       "resource": "cms/dam/assets/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34812,7 +34812,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}",
       "operationId": "ControlCenterCmsDamController_get"
     },
@@ -34824,13 +34824,13 @@
       "method": "PATCH",
       "route": "admin/internal/control-center/cms/dam/assets/{id}",
       "resource": "cms/dam/assets/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34844,7 +34844,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}",
       "operationId": "ControlCenterCmsDamController_patch"
     },
@@ -34856,13 +34856,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/dam/assets/{id}/archive",
       "resource": "cms/dam/assets/:id/archive",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34876,7 +34876,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}/archive",
       "operationId": "ControlCenterCmsDamController_archive"
     },
@@ -34888,13 +34888,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/dam/assets/{id}/content",
       "resource": "cms/dam/assets/:id/content",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34908,7 +34908,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content",
       "operationId": "ControlCenterCmsDamController_download"
     },
@@ -34920,13 +34920,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/dam/assets/{id}/restore",
       "resource": "cms/dam/assets/:id/restore",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34940,7 +34940,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}/restore",
       "operationId": "ControlCenterCmsDamController_restore"
     },
@@ -34952,13 +34952,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/dam/assets/{id}/versions",
       "resource": "cms/dam/assets/:id/versions",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -34972,7 +34972,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/assets/{id}/versions",
       "operationId": "ControlCenterCmsDamController_newVersion"
     },
@@ -34984,13 +34984,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/dam/catalogue",
       "resource": "cms/dam/catalogue",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35004,7 +35004,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/dam/catalogue",
       "operationId": "ControlCenterCmsDamController_catalogue"
     },
@@ -35016,13 +35016,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/documents",
       "resource": "cms/documents",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35036,7 +35036,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
       "operationId": "ControlCenterCmsPublishController_list"
     },
@@ -35048,13 +35048,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents",
       "resource": "cms/documents",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35068,7 +35068,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents",
       "operationId": "ControlCenterCmsPublishController_create"
     },
@@ -35080,13 +35080,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/documents/{id}",
       "resource": "cms/documents/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35100,7 +35100,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
       "operationId": "ControlCenterCmsPublishController_get"
     },
@@ -35112,13 +35112,13 @@
       "method": "PATCH",
       "route": "admin/internal/control-center/cms/documents/{id}",
       "resource": "cms/documents/:id",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35132,7 +35132,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}",
       "operationId": "ControlCenterCmsPublishController_edit"
     },
@@ -35144,13 +35144,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/approve",
       "resource": "cms/documents/:id/approve",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "step_up",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35164,7 +35164,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/approve",
       "operationId": "ControlCenterCmsPublishController_approve"
     },
@@ -35176,13 +35176,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/blocks",
       "resource": "cms/documents/:id/blocks",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35196,7 +35196,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/blocks",
       "operationId": "ControlCenterCmsPublishController_applyBlocks"
     },
@@ -35208,13 +35208,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/documents/{id}/compare",
       "resource": "cms/documents/:id/compare",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35228,7 +35228,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/compare",
       "operationId": "ControlCenterCmsPublishController_compare"
     },
@@ -35240,13 +35240,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/documents/{id}/history",
       "resource": "cms/documents/:id/history",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35260,7 +35260,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/history",
       "operationId": "ControlCenterCmsPublishController_history"
     },
@@ -35272,13 +35272,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/preview",
       "resource": "cms/documents/:id/preview",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35292,7 +35292,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/preview",
       "operationId": "ControlCenterCmsPublishController_preview"
     },
@@ -35304,13 +35304,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/publish",
       "resource": "cms/documents/:id/publish",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "maker_checker",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35324,7 +35324,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/publish",
       "operationId": "ControlCenterCmsPublishController_publish"
     },
@@ -35336,13 +35336,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/reject",
       "resource": "cms/documents/:id/reject",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "maker_checker",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35356,7 +35356,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/reject",
       "operationId": "ControlCenterCmsPublishController_reject"
     },
@@ -35368,13 +35368,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/restore",
       "resource": "cms/documents/:id/restore",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35388,7 +35388,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/restore",
       "operationId": "ControlCenterCmsPublishController_restore"
     },
@@ -35400,13 +35400,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/rollback",
       "resource": "cms/documents/:id/rollback",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35420,7 +35420,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/rollback",
       "operationId": "ControlCenterCmsPublishController_rollback"
     },
@@ -35432,13 +35432,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/schedule",
       "resource": "cms/documents/:id/schedule",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35452,7 +35452,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/schedule",
       "operationId": "ControlCenterCmsPublishController_schedule"
     },
@@ -35464,13 +35464,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/submit",
       "resource": "cms/documents/:id/submit",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35484,7 +35484,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/submit",
       "operationId": "ControlCenterCmsPublishController_submit"
     },
@@ -35496,13 +35496,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/validate",
       "resource": "cms/documents/:id/validate",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35516,7 +35516,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/validate",
       "operationId": "ControlCenterCmsPublishController_validate"
     },
@@ -35528,13 +35528,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/verify",
       "resource": "cms/documents/:id/verify",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35548,7 +35548,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/verify",
       "operationId": "ControlCenterCmsPublishController_verify"
     },
@@ -35560,13 +35560,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/documents/{id}/withdraw",
       "resource": "cms/documents/:id/withdraw",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35580,7 +35580,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/documents/{id}/withdraw",
       "operationId": "ControlCenterCmsPublishController_withdraw"
     },
@@ -35592,13 +35592,13 @@
       "method": "POST",
       "route": "admin/internal/control-center/cms/media/validate",
       "resource": "cms/media/validate",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "roles_guard",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35612,7 +35612,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/media/validate",
       "operationId": "ControlCenterCmsPublishController_validateMedia"
     },
@@ -35624,13 +35624,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/ops-summary",
       "resource": "cms/ops-summary",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35644,7 +35644,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/ops-summary",
       "operationId": "ControlCenterCmsPublishController_opsSummary"
     },
@@ -35656,13 +35656,13 @@
       "method": "GET",
       "route": "admin/internal/control-center/cms/staging",
       "resource": "cms/staging",
-      "requiredPermission": "roles+global_workspace",
+      "requiredPermission": "shared_policy+roles",
       "scopeDimensions": [
         "product",
         "country"
       ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
       "mutationEnforcement": "none_read",
       "sensitiveFieldPolicy": "redact_allowlist",
       "mfaRequirement": "not_required",
@@ -35676,7 +35676,7 @@
         "apps/api/test/admin-route-classification.int.spec.ts"
       ],
       "emergencyGate": null,
-      "class": "GLOBAL",
+      "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/cms/staging",
       "operationId": "ControlCenterCmsPublishController_staging"
     },

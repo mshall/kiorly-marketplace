@@ -47,7 +47,7 @@ const PUBLIC_PREFIXES = [
  * Explicit SHARED admin surfaces: classified but not workspace-isolated
  * (ownership uses flagOwner / @Roles / allow-lists — product supers must reach shell bootstrap).
  */
-const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
+export const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
   ['admin/gates', 'flagOwner / launch-gate console'],
   ['admin/feature-flags', 'flagOwner console'],
