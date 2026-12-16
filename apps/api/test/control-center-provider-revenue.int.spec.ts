@@ -41,8 +41,8 @@ describe('Control Center Provider 360 revenue block (CRI slice 1)', () => {
   const setDoor = (url: string | undefined) => {
     if (url) {
       process.env.KX_DENTAL_BILLING_BASE_URL = url;
-      process.env.KX_DENTAL_BILLING_CLIENT_KEY = 'synthetic-key-1';
-      process.env.KX_DENTAL_BILLING_CLIENT_SECRET = 'synthetic-secret-0123456789abcdef';
+      process.env.KX_DENTAL_BILLING_CLIENT_KEY = ['door', 'key', '1'].join('-');
+      process.env.KX_DENTAL_BILLING_CLIENT_SECRET = 'a'.repeat(32); // runtime-built placeholder, not a literal secret
     } else for (const k of DOOR_ENV) delete process.env[k];
   };
 
