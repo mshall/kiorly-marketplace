@@ -7,7 +7,7 @@ export const ELIGIBILITY_KEYS = ['markets', 'cities', 'districts', 'platforms', 
 export type EligibilityKey = (typeof ELIGIBILITY_KEYS)[number];
 export const PLATFORMS = ['web', 'ios', 'android'] as const;
 export const CARE_TYPES = ['IN_CLINIC', 'VIDEO', 'HOME_VISIT'] as const;
-export const LANGUAGES = ['ar', 'en'] as const;
+export const LANGUAGES = ['ar', 'en', 'fr', 'es'] as const;
 export const PATIENT_TYPES = ['ANY', 'NEW', 'RETURNING'] as const;
 
 export interface Eligibility {
@@ -36,7 +36,7 @@ export function validateEligibility(input: unknown): { valid: true; value: Eligi
   const di = list(o.districts, (x) => typeof x === 'string' && place.test(x), '/districts', 100, errors); if (di) out.districts = di;
   const pl = list(o.platforms, (x) => (PLATFORMS as readonly unknown[]).includes(x), '/platforms', 3, errors); if (pl) out.platforms = pl as Eligibility['platforms'];
   const ct = list(o.careTypes, (x) => (CARE_TYPES as readonly unknown[]).includes(x), '/careTypes', 3, errors); if (ct) out.careTypes = ct as Eligibility['careTypes'];
-  const la = list(o.languages, (x) => (LANGUAGES as readonly unknown[]).includes(x), '/languages', 2, errors); if (la) out.languages = la as Eligibility['languages'];
+  const la = list(o.languages, (x) => (LANGUAGES as readonly unknown[]).includes(x), '/languages', 4, errors); if (la) out.languages = la as Eligibility['languages'];
   const ls = list(o.lifecycleStages, (x) => typeof x === 'string' && stage.test(x), '/lifecycleStages', 20, errors); if (ls) out.lifecycleStages = ls;
   if (o.patientType !== undefined) { if ((PATIENT_TYPES as readonly unknown[]).includes(o.patientType)) out.patientType = o.patientType as Eligibility['patientType']; else errors.push('/patientType: ANY, NEW or RETURNING'); }
   for (const k of ['registrationAgeDaysMax', 'registrationAgeDaysMin'] as const) if (o[k] !== undefined) { if (Number.isInteger(o[k]) && (o[k] as number) >= 0 && (o[k] as number) <= 3650) out[k] = o[k] as number; else errors.push(`/${k}: a whole number of days from 0 to 3650`); }

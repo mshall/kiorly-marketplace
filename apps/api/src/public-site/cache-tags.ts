@@ -4,6 +4,7 @@ import { SiteMetrics } from './metrics';
 import { SitemapService } from './sitemap.service';
 import { SiteDataService } from './site-data.service';
 import { siteCfg } from './site.config';
+import { pathOfCacheKey } from './url-policy';
 import { createCdnPurgePort, MockCdnPurgeAdapter, type CdnPurgePort } from '../platform/platform-public';
 
 /** CDN invalidation. Delegates to the `CdnPurgePort` (src/platform/adapters/cdn): `mock` records, `real` is the CloudFront skeleton (G-22), configured only by env and never faked. */
@@ -38,7 +39,7 @@ export class PublicSiteCache {
     this.sitemap.invalidate();
     const keys = known.length ? this.pages.purgeTags(['list', ...known.flatMap((i) => [`provider:${i}`, `clinic:${i}`])]) : (() => { const n = this.pages.clear(); return n ? ['*'] : []; })();
     this.metrics.inc('purges');
-    await this.cdn.purge([...new Set([...keys.map((k) => k.split('?')[0]!), '/sitemap.xml', '/sitemaps/*'])]);
+    await this.cdn.purge([...new Set([...keys.map((k) => (k === '*' ? k : pathOfCacheKey(k))), '/sitemap.xml', '/sitemaps/*'])]);
     return { purged: keys.length };
   }
 

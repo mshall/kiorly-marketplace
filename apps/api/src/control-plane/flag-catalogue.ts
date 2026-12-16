@@ -5,7 +5,7 @@
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
 export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
 /** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorly-contracts 1.5.0 CHANGELOG, Assumptions). */
-export type FlagProduct = 'kiorly-clinic' | 'kiorly-nurse' | 'kiorex' | 'kiorex-account' | 'kiorly-pharmacy' | 'kiorly-lab' | 'kiorly-dental' | 'kiorly-radiology' | 'all';
+export type FlagProduct = 'kiorly-clinic' | 'kiorly-nurse' | 'kiorex' | 'kiorex-account' | 'kiorly-pharmacy' | 'kiorly-lab' | 'kiorly-dental' | 'kiorly-radiology' | 'kiorly-migration-hub' | 'all';
 /* `kiorly-dental` keys (contracts 1.20.0, ADR-095) are catalogue entries of the Dental edition; like Nurse they are SERVED in the `kiorly-clinic` snapshot (and listed with the Kiorex effective flags, which gate the Dental category). */
 
 export interface FlagDef {
@@ -37,6 +37,17 @@ export const SPECIALTY_TEMPLATE_CODES = ['dermatology', 'paediatrics', 'obgyn', 
 export const PHYSIO_TEMPLATE_CODE = 'physio';
 
 export const FLAG_CATALOGUE: FlagDef[] = [
+  // contracts 1.89.0 to 1.91.0 (Migration Hub, Free Forever): same key, product, class, scopes, dependencies and gate as the contracts catalogue
+  g('migration.hub.enabled', 'kiorly-migration-hub', 'LAUNCH_LOCKED', GMO, [], 'Independent Migration Hub API rejects new projects; Clinic façade alias may still gate legacy Nest module', { launchLocked: true, gateHint: 'legal_residency_connector_cert' }),
+  g('migration.router.enabled', 'kiorly-migration-hub', 'LAUNCH_LOCKED', GM, ['migration.hub.enabled'], 'Intelligent Execution Router disabled; only explicitly selected providers run', { launchLocked: true, gateHint: 'router_activation_review' }),
+  g('migration.execution.browser_files', 'kiorly-migration-hub', 'MODULE', GMO, ['migration.hub.enabled'], 'Browser file import execution provider unavailable'),
+  g('migration.execution.windows_agent', 'kiorly-migration-hub', 'LAUNCH_LOCKED', GMO, ['migration.hub.enabled'], 'Windows Desktop Migration Agent enrollment blocked', { launchLocked: true, gateHint: 'code_signing_and_security_review' }),
+  g('migration.execution.cloud_browser', 'kiorly-migration-hub', 'LAUNCH_LOCKED', GM, ['migration.hub.enabled'], 'Cloud Browser RPA workers not scheduled', { launchLocked: true, gateHint: 'ssrf_and_cost_controls' }),
+  g('clinic.migration_hub_v1', 'kiorly-clinic', 'LAUNCH_LOCKED', GMO, [], 'Clinic Nest Migration Hub façade disabled (temporary alias during extraction)', { launchLocked: true, gateHint: 'superseded_by_migration.hub.enabled' }),
+  g('clinic.free_forever_v1', 'kiorly-clinic', 'LAUNCH_LOCKED', GMO, [], 'No Free Forever plan: entitlements, patient and appointment creation unchanged; /free-forever routes answer 403', { launchLocked: true, gateHint: 'founder_approval_of_limits_and_per_org_enablement_no_money_collected' }),
+  // KIORLY_I18N_FR_ES (contracts 1.91.0): per-language offer flags. Default OFF; the flag never enables messaging or indexing by itself. Public-site serving also needs the renderer to declare the language (SITE_SERVED_LOCALES).
+  g('platform.i18n_fr', 'all', 'LAUNCH_LOCKED', GMO, [], 'French is not offered anywhere: not in language switchers, not accepted from a URL, a saved preference or Accept-Language, and no outbound message is rendered in it; Arabic and English behave exactly as today', { launchLocked: true, gateHint: 'Founder enables per environment (TEST first); French text is MACHINE_DRAFT until a native reviewer approves it (NEEDS_HUMAN)' }),
+  g('platform.i18n_es', 'all', 'LAUNCH_LOCKED', GMO, [], 'Spanish is not offered anywhere: not in language switchers, not accepted from a URL, a saved preference or Accept-Language, and no outbound message is rendered in it; Arabic and English behave exactly as today', { launchLocked: true, gateHint: 'Founder enables per environment (TEST first); Spanish text is MACHINE_DRAFT until a native reviewer approves it (NEEDS_HUMAN)' }),
   // ── Kiorly Clinic
   g('clinic.kiorex_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorly.marketplace'], 'Listings PAUSED on Kiorly; confirmed bookings honoured; booking link still works'),
   g('clinic.commission_settlement', 'kiorly-clinic', 'COMMERCIAL', GM, ['clinic.kiorex_listing'], 'New commission charges stop; invoices = subscription only; confirmed charges still settle', { moneyPath: true }),

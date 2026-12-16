@@ -1,4 +1,4 @@
-import type { Alternate } from './url-policy';
+import { LOCALES, type Alternate, type Locale } from './url-policy';
 
 /**
  * Sitemap XML builders (sitemaps.org 0.9 plus xhtml:link hreflang alternates, Google localized-versions guidance). Pure and size-checked:
@@ -26,9 +26,9 @@ export function buildSitemapIndex(refs: readonly SitemapRef[]): string {
 }
 
 /** Shard file name: `{type}-{cc}-{locale}-{n}.xml` (n starts at 1). */
-export const SHARD_NAME = /^([a-z-]+)-([a-z]{2})-(ar|en)-(\d{1,4})\.xml$/;
+export const SHARD_NAME = new RegExp(`^([a-z-]+)-([a-z]{2})-(${LOCALES.join('|')})-(\\d{1,4})\\.xml$`);
 export const shardName = (type: string, cc: string, locale: string, n: number): string => `${type}-${cc.toLowerCase()}-${locale}-${n}.xml`;
-export function parseShardName(file: string): { type: string; cc: string; locale: 'ar' | 'en'; n: number } | null {
+export function parseShardName(file: string): { type: string; cc: string; locale: Locale; n: number } | null {
   const m = SHARD_NAME.exec(file);
-  return m ? { type: m[1]!, cc: m[2]!, locale: m[3] as 'ar' | 'en', n: Number(m[4]) } : null;
+  return m ? { type: m[1]!, cc: m[2]!, locale: m[3] as Locale, n: Number(m[4]) } : null;
 }

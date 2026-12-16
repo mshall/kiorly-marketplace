@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ClientAssets } from './head';
 import type { PageData } from './site-data.types';
-import type { Locale, PageQuery } from './url-policy';
+import { BASE_LOCALES, type Locale, type PageQuery } from './url-policy';
 import { siteCfg } from './site.config';
 
 /** Contract with the Vite SSR bundle (apps/web/src/entry-server.tsx exports `render`). Plain JSON in, plain JSON and an HTML string out. */
@@ -18,7 +18,11 @@ export interface SsrOutput {
   meta: { title: string; description: string; ogImage?: string | null };
   jsonLd: unknown[];
 }
-export interface SsrModule { render(input: SsrInput): Promise<SsrOutput> | SsrOutput }
+export interface SsrModule {
+  render(input: SsrInput): Promise<SsrOutput> | SsrOutput;
+  /** The languages this bundle renders (`export const locales = ['ar','en','fr','es']`). A bundle that does not export it is an ar and en bundle. */
+  locales?: readonly string[];
+}
 
 /** Port so tests can inject a renderer and the role can be split later without touching the controller. */
 export abstract class SiteRenderer {
@@ -27,6 +31,8 @@ export abstract class SiteRenderer {
   abstract assets(): ClientAssets;
   /** Assets the SPA shell fallback needs are the patient web's own; nothing to resolve here. */
   abstract spaShell(): string | null;
+  /** Languages this renderer can render faithfully. Default ar and en: the site answers 404 for any other language instead of showing it another language's text. */
+  locales(): readonly string[] { return BASE_LOCALES; }
 }
 
 interface ManifestEntry { file: string; css?: string[]; imports?: string[]; isEntry?: boolean; src?: string; assets?: string[] }
@@ -39,6 +45,10 @@ export class BundleRenderer extends SiteRenderer {
   private assetsCache: { key: string; value: ClientAssets } | null = null;
 
   available(): boolean { return existsSync(siteCfg().ssrBundle); }
+
+  override locales(): readonly string[] {
+    try { const l = this.load().locales; return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : BASE_LOCALES; } catch { return BASE_LOCALES; }
+  }
 
   private load(): SsrModule {
     const file = siteCfg().ssrBundle;

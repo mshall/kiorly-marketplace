@@ -22,7 +22,7 @@ describe('ADR-025: safety controls can never be registered as flags', () => {
     for (const c of CONTRACT_CATALOGUE as readonly any[]) {
       if (String(c.key).includes('<')) continue; // patterns
       const m = mine.get(canonicalFlagKey(c.key)); // contracts still publish the legacy kiorex.* names
-      expect(m).toBeDefined();
+      expect(m ? 'present' : `missing ${c.key}`).toBe('present');
       expect(m!.product).toBe(c.product);
     }
   });

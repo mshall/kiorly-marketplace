@@ -76,7 +76,26 @@ const TERMS: [Intent, string[]][] = [
   ['FAMILY', ['family', 'child', 'mother', 'father', 'dependant', 'عيله', 'اسره', 'ابني', 'بنتي', 'والدتي', 'والدي']],
   ['FIND_CARE', ['doctor', 'clinic', 'find', 'book', 'dentist', 'nurse', 'دكتور', 'طبيب', 'عياده', 'احجز', 'دور علي']],
 ];
-const NORMALIZED = TERMS.map(([i, l]) => [i, l.map(normalizeText)] as const);
+/**
+ * French and Spanish routing words (KIORLY_I18N_FR_ES, W2-MP-SAFETY). ADDITIVE: they only add ways to reach a screen; the emergency test above them (detectEmergency, which now
+ * also reads the French and Spanish emergency lists) runs first and can never be bypassed by a word here. A clinical question keeps its priority (the first row), so
+ * "dois-je arreter mon medicament" or "debo dejar mi medicina" never opens the prescriptions screen as if it were answered.
+ * NEEDS_HUMAN: the CMO approves these words with the emergency lists (tier T3); they are routing keys, not patient-facing copy.
+ */
+const TERMS_FR_ES: Record<Intent, string[]> = {
+  CLINICAL_QUESTION: ['dois-je prendre', 'dois-je arrêter', 'puis-je arrêter', 'quelle dose', 'combien dois-je', "qu'ai-je", "est-ce normal", "est-ce grave", 'diagnostic', 'symptôme', 'douleur', 'fièvre', 'ai-je besoin d\'une opération',
+    'debo tomar', 'debo dejar', 'puedo dejar', 'qué dosis', 'cuánto debo', 'qué tengo', 'es normal', 'es grave', 'diagnóstico', 'síntoma', 'dolor', 'fiebre', 'necesito cirugía'],
+  REPORT_PROBLEM: ['plainte', 'problème', 'erreur', 'confidentialité', 'signaler', 'queja', 'problema', 'error', 'privacidad', 'reclamo', 'denuncia'],
+  PAYMENTS: ['remboursement', 'paiement', 'payé', 'facture', 'reçu', 'argent', 'reembolso', 'pago', 'pagado', 'factura', 'recibo', 'dinero'],
+  INSURANCE: ['assurance', 'mutuelle', 'couverture', 'seguro', 'cobertura', 'aseguradora'],
+  PRESCRIPTIONS: ['ordonnance', 'médicament', 'médicaments', 'pharmacie', 'receta', 'medicamento', 'medicamentos', 'medicina', 'farmacia'],
+  RESULTS: ['résultat', 'résultats', 'analyse', 'analyses', 'laboratoire', 'radio', 'irm', 'scanner', 'resultado', 'resultados', 'análisis', 'laboratorio', 'radiografía', 'resonancia'],
+  APPOINTMENTS: ['rendez-vous', 'réservation', 'reporter', 'annuler', 'visite', 'cita', 'reserva', 'reprogramar', 'cancelar', 'visita'],
+  FAMILY: ['famille', 'enfant', 'mère', 'père', 'fils', 'fille', 'familia', 'hijo', 'hija', 'madre', 'padre', 'niño', 'niña'],
+  FIND_CARE: ['médecin', 'docteur', 'clinique', 'infirmier', 'infirmière', 'dentiste', 'réserver', 'trouver', 'médico', 'doctor', 'clínica', 'enfermero', 'enfermera', 'dentista', 'reservar', 'buscar'],
+  EMERGENCY: [], UNKNOWN: [],
+};
+const NORMALIZED = TERMS.map(([i, l]) => [i, [...l, ...(TERMS_FR_ES[i] ?? [])].map(normalizeText)] as const);
 
 export function route(text: string): { intent: Intent; route: string | null; emergency: boolean } {
   if (detectEmergency(text).emergency) return { intent: 'EMERGENCY', route: null, emergency: true };

@@ -12,6 +12,7 @@ import { birthDate, personName } from '../common/person-fields';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProvidersService } from '../providers/providers-public';
 import { ALL_CONSENT_PURPOSES, ConsentService, CORE_CONSENT_PURPOSES, type SetConsentOpts } from './consent/consent.service';
+import { coerceLocale, invalidLocaleParams, isApiLocale } from '../common/locales';
 
 /** The Rev 2.2 consent centre list (unchanged shape). The growth purposes (ANALYTICS_MEASUREMENT, MARKETING_*) live in the preference centre and are also accepted by setConsent. */
 export const CONSENT_PURPOSES = CORE_CONSENT_PURPOSES;
@@ -64,7 +65,7 @@ export class PatientService implements OnModuleInit {
     if (existing) return existing;
     let created: PatientProfile;
     try {
-      created = await this.prisma.patientProfile.create({ data: { sub: u.sub, phone: u.phone, nameEn: u.name, preferredLocale: u.locale === 'en' ? 'en' : 'ar' } });
+      created = await this.prisma.patientProfile.create({ data: { sub: u.sub, phone: u.phone, nameEn: u.name, preferredLocale: coerceLocale(u.locale, 'ar') } });
     } catch (e) {
       // two first requests of one account at once: the other one made the profile, use it (was a 500)
       const other = (e as { code?: string }).code === 'P2002' ? await this.prisma.patientProfile.findUnique({ where: { sub: u.sub } }) : null;
@@ -91,7 +92,7 @@ export class PatientService implements OnModuleInit {
   async updateProfile(u: AuthUser, i: ProfileInput) {
     await this.ensureProfile(u);
     if (i.nationalId && !/^\d{14}$/.test(i.nationalId.trim())) throw badRequest('INVALID_NATIONAL_ID', 'National ID must be 14 digits');
-    if (i.preferredLocale && !['ar', 'en'].includes(i.preferredLocale)) throw badRequest('INVALID_LOCALE', 'locale must be ar or en');
+    if (i.preferredLocale && !isApiLocale(i.preferredLocale)) throw badRequest('INVALID_LOCALE', 'locale must be one of ar, en, fr, es', { params: invalidLocaleParams() });
     if (i.market !== undefined) { await this.markets.assertLive(i.market.toUpperCase()); } // sign-up country must be a LIVE market
     const data: Record<string, unknown> = {};
     if (i.market) data.market = i.market.toUpperCase();

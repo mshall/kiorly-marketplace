@@ -3,10 +3,25 @@
  * locale negotiation. No framework imports, so it is unit-testable and shared by render, sitemap, redirects and robots.
  * Canonical convention: https://<host>/{ar|en}/{cc}/{type}/{slug}, lowercase, no trailing slash, no tracking query.
  */
-export const LOCALES = ['ar', 'en'] as const;
+import { LOCALE_IDS, negotiateLocale as negotiateContractLocale, type LocaleSupport } from '@kiorly/contracts/i18n';
+
+/**
+ * Languages of the public namespace: the four of the shared contract (@kiorly/contracts/i18n). The language is ALWAYS the FIRST path segment and the
+ * market (country) the second, so `/es/eg/...` is Spanish in Egypt and `/es` alone is never read as the country Spain. Which of them a deployment
+ * SERVES and which it INDEXES are separate switches (siteCfg().servedLocales / indexableLocales): fr and es are noindex until a native reader signs
+ * the pages off (contract fallback policy, domain `seo` needs HUMAN_REVIEWED).
+ */
+export const LOCALES = LOCALE_IDS;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'ar';
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
+/** The languages that existed before the fr/es widening: they stay served and indexable in every deployment, whatever the configuration says. */
+export const BASE_LOCALES = ['ar', 'en'] as const satisfies readonly Locale[];
+/** Regex alternation of every language segment, longest-safe order is irrelevant (all two letters). */
+const LOCALE_ALT = LOCALES.join('|');
+/** ar and en: the two languages the stored SEO decisions, landing edits and settings overrides exist for. */
+export const isBaseLocale = (l: Locale): l is (typeof BASE_LOCALES)[number] => (BASE_LOCALES as readonly string[]).includes(l);
+export const rtlLocale = (l: Locale): boolean => l === 'ar';
 
 export const PAGE_TYPES = ['home', 'hub', 'city', 'district', 'care-district', 'city-hub', 'district-hub', 'same-day', 'telemedicine', 'doctor', 'clinic', 'nurse', 'pharmacy', 'lab', 'static'] as const;
 export type PageType = (typeof PAGE_TYPES)[number];
@@ -70,7 +85,8 @@ export type ParseResult =
   | { kind: 'redirect'; to: string; reason: 'case' | 'trailing-slash' | 'duplicate-slash' }
   | { kind: 'none' };
 
-const PREFIX = /^\/(ar|en)\/([a-z]{2})(\/.*)?$/i;
+export const PUBLIC_PREFIX = new RegExp(`^/(${LOCALE_ALT})/([a-z]{2})(/.*)?$`, 'i');
+const PREFIX = PUBLIC_PREFIX;
 
 const matchers: { def: RouteDef; re: RegExp; names: string[] }[] = ROUTES.filter((r) => r.type !== 'static').map((def) => {
   const names: string[] = [];
@@ -145,6 +161,16 @@ export function cacheKey(pathname: string, q: PageQuery): string {
   return parts.length ? `${pathname}?${parts.join('&')}` : pathname;
 }
 
+/**
+ * Version of the language-dependent rendering (copy, labels, head tags). Bump it when a catalogue or the SSR bundle changes what a language shows: every
+ * in-process entry then misses once. It is part of the page cache key together with the language, never a request value.
+ */
+export const I18N_CACHE_VERSION = 'i18n1';
+/** In-process page cache key: version, language and the path with its whitelisted content query. The language is also in the path; naming it again keeps a key unambiguous if a route ever stops carrying it. */
+export const pageCacheKey = (locale: Locale, pathname: string, q: PageQuery): string => `${I18N_CACHE_VERSION}|${locale}|${cacheKey(pathname, q)}`;
+/** The public path (no query, no experiment suffix) of a page cache key: what a CDN purge needs. A key that is not in the versioned shape is returned as its path. */
+export const pathOfCacheKey = (key: string): string => (key.startsWith(`${I18N_CACHE_VERSION}|`) ? key.split('|').slice(2).join('|') : key).split('|x:')[0]!.split('?')[0]!;
+
 // ── canonical and hreflang ─────────────────────────────────────────────────────────────────────────────────────
 
 const host = (h: string) => h.replace(/\/+$/, '');
@@ -156,31 +182,48 @@ export function canonicalUrl(canonicalHost: string, path: string, q?: PageQuery)
 
 export interface Alternate { hreflang: string; href: string }
 
+export interface AlternateOpts {
+  rootSelector?: boolean;
+  /** Languages offered as alternates (the INDEXABLE set). Default: ar and en only, so a deployment that has not switched fr or es on emits exactly what it emitted before. */
+  locales?: readonly Locale[];
+  /** The language of the page itself. When it is outside `locales` (a noindex fr or es page) its self reference is added, so the page still names itself. */
+  self?: Locale;
+}
+
 /**
- * hreflang set: ar, en (self-referencing, reciprocal, fully qualified) plus x-default. x-default is the default-locale version while one market is
- * live (root / redirects there); `rootSelector` points it at the host root once more than one market is live (ARCH rule 5).
+ * hreflang set: one self-referencing, reciprocal, fully qualified alternate per INDEXABLE language plus x-default. A language that is served but not
+ * indexable (fr and es until reviewed) is never offered by the indexable pages, so no ar or en page points at a noindex URL; the noindex page itself
+ * lists the indexable set plus its own entry. x-default is the default-locale version while one market is live (root / redirects there);
+ * `rootSelector` points it at the host root once more than one market is live (ARCH rule 5).
  */
-export function hreflangAlternates(canonicalHost: string, cc: string, rest: string, opts: { rootSelector?: boolean } = {}): Alternate[] {
+export function hreflangAlternates(canonicalHost: string, cc: string, rest: string, opts: AlternateOpts = {}): Alternate[] {
   const tail = rest ? `/${rest}` : '';
-  const alts: Alternate[] = LOCALES.map((l) => ({ hreflang: l, href: `${host(canonicalHost)}/${l}/${cc.toLowerCase()}${tail}` }));
-  alts.push({ hreflang: 'x-default', href: opts.rootSelector ? `${host(canonicalHost)}/` : `${host(canonicalHost)}/${DEFAULT_LOCALE}/${cc.toLowerCase()}${tail}` });
+  const offered = new Set<Locale>(opts.locales ?? BASE_LOCALES);
+  if (opts.self) offered.add(opts.self);
+  const alts: Alternate[] = LOCALES.filter((l) => offered.has(l)).map((l) => ({ hreflang: l, href: `${host(canonicalHost)}/${l}/${cc.toLowerCase()}${tail}` }));
+  const def = offered.has(DEFAULT_LOCALE) ? DEFAULT_LOCALE : (alts[0]?.hreflang as Locale);
+  alts.push({ hreflang: 'x-default', href: opts.rootSelector ? `${host(canonicalHost)}/` : `${host(canonicalHost)}/${def}/${cc.toLowerCase()}${tail}` });
   return alts;
 }
 
 /** Swap the locale segment (language switcher and tests). */
-export const switchLocale = (path: string, to: Locale): string => path.replace(/^\/(ar|en)\//, `/${to}/`);
+export const switchLocale = (path: string, to: Locale): string => path.replace(new RegExp(`^/(${LOCALE_ALT})/`), `/${to}/`);
 
 // ── locale negotiation (redirects only, never rendering: locale is in the path) ─────────────────────────────────
 
-export function negotiateLocale(opts: { cookie?: string | null; acceptLanguage?: string | null }): Locale {
-  const c = /(?:^|;\s*)kx-lang=(ar|en)\b/.exec(opts.cookie ?? '');
-  if (c) return c[1] as Locale;
-  const ranked = (opts.acceptLanguage ?? '').split(',').map((part, i) => {
-    const [tag = '', ...params] = part.trim().split(';');
-    const q = params.map((x) => /^\s*q=([\d.]+)/.exec(x)?.[1]).find(Boolean);
-    return { lang: tag.trim().toLowerCase().split('-')[0] ?? '', q: q === undefined ? 1 : Number(q), i };
-  }).filter((x) => isLocale(x.lang) && Number.isFinite(x.q) && x.q > 0).sort((a, b) => b.q - a.q || a.i - b.i);
-  return (ranked[0]?.lang as Locale | undefined) ?? DEFAULT_LOCALE;
+const supportFor = (served: readonly Locale[]): LocaleSupport => Object.fromEntries(LOCALES.map((l) => [l, { selectable: served.includes(l), indexable: false, messaging: false }]));
+
+/**
+ * Picks the language for a redirect from the `kx-lang` cookie, then Accept-Language (RFC 9110 q-values through the shared contract). Only SERVED languages can
+ * win, so a deployment that serves ar and en never redirects a French browser to a /fr page that answers 404; the answer is always one of the served
+ * languages, the default when nothing matches. Hostile or oversized headers resolve to the default, they never throw.
+ */
+export function negotiateLocale(opts: { cookie?: string | null; acceptLanguage?: string | null; served?: readonly Locale[] }): Locale {
+  const served = opts.served ?? BASE_LOCALES;
+  const c = new RegExp(`(?:^|;\\s*)kx-lang=(${LOCALE_ALT})(?![A-Za-z0-9_-])`).exec(opts.cookie ?? '');
+  if (c && served.includes(c[1] as Locale)) return c[1] as Locale;
+  const hit = negotiateContractLocale(opts.acceptLanguage ?? null, undefined, supportFor(served)).locale;
+  return hit && isLocale(hit) && served.includes(hit) ? hit : DEFAULT_LOCALE;
 }
 
 // ── private paths: never indexed, never rendered by the site ───────────────────────────────────────────────────

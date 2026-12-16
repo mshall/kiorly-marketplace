@@ -8,6 +8,7 @@ import { RequiresFlag } from '../control-plane/control-plane-public';
 import { PatientService } from './patient.service';
 import { AuthSessionDto, ConsentRecordDto, ConsentSetResultDto, ConsentStateDto, DataExportDto, DeletionResultDto, DependantDto, KiorlyLinkDto, PatientProfileDto } from './patient.dto';
 import { OkDto } from '../common/dto';
+import { IsApiLocale } from '../common/locales';
 
 class ProfileBody {
   @IsOptional() @IsString() @MaxLength(120) nameEn?: string;
@@ -15,7 +16,7 @@ class ProfileBody {
   @IsOptional() @IsDateString() dateOfBirth?: string;
   @IsOptional() @IsIn(['MALE', 'FEMALE']) gender?: string;
   @IsOptional() @IsString() nationalId?: string | null;
-  @IsOptional() @IsIn(['ar', 'en']) preferredLocale?: string;
+  @IsOptional() @IsApiLocale() preferredLocale?: string;
   @IsOptional() @IsEmail() email?: string;
   @IsOptional() @IsString() @MaxLength(2) market?: string;
 }

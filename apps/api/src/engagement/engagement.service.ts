@@ -11,6 +11,7 @@ import { newId } from '../common/ids';
 import { isRetryableError, reportDeliveryFailure, reportDeliverySuccess } from '../channel-config/channel-config-public';
 import { NotifyKind, render, TEMPLATES } from './templates';
 import { createPlatformNotifier, outcomeOf, PlatformPreferenceStore } from './notification.layer';
+import { legacyLocale } from '../common/locales';
 
 export const DEVICE_PLATFORMS = ['IOS', 'ANDROID', 'WEB'] as const;
 
@@ -109,7 +110,8 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
   async notify(sub: string, o: { kind: NotifyKind; bookingId?: string; params?: Record<string, unknown>; scheduledFor?: Date; dedupeKey: string; channels?: string[]; /** GRW-P2-E: send on exactly `channels`, no implicit in-app copy. */ exact?: boolean }) {
     const channels = o.exact ? [...(o.channels ?? [])] : ['INAPP', ...(o.channels ?? ['WHATSAPP', 'PUSH'])];
     const profile = await this.patients.profileBySub(sub);
-    const locale = profile?.preferredLocale ?? 'ar';
+    // outbound messages: fr and es stay on the approved English source until their templates are human reviewed (contract: messaging switch off by default)
+    const locale = legacyLocale(profile?.preferredLocale);
     const t = TEMPLATES[o.kind];
     const created: string[] = [];
     for (const channel of channels) {

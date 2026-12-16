@@ -5,6 +5,7 @@ import { CurrentUser, OpsOnly, Public, SuperAdminOnly, type AuthUser } from '../
 import { StatusService } from './status.service';
 import { SupportService } from './support.service';
 import { GUEST_CATEGORIES } from './guest-support-core';
+import { IsApiLocale } from '../common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
@@ -17,7 +18,7 @@ class EventBody {
   @IsOptional() @IsString() @MaxLength(40) startsAt?: string; @IsOptional() @IsString() @MaxLength(40) endsAt?: string; @IsOptional() @IsBoolean() published?: boolean;
 }
 class EventPatch { @IsOptional() @IsIn(['INVESTIGATING', 'IDENTIFIED', 'MONITORING', 'RESOLVED', 'SCHEDULED']) status?: string; @IsOptional() @IsBoolean() published?: boolean; @IsOptional() @IsString() @MaxLength(2000) bodyAr?: string; @IsOptional() @IsString() @MaxLength(2000) bodyEn?: string; @IsOptional() @IsBoolean() resolve?: boolean }
-class GuestTicketBody { @IsIn([...GUEST_CATEGORIES]) category!: string; @IsString() @MaxLength(254) contact!: string; @IsOptional() @IsIn(['ar', 'en']) locale?: string; @IsBoolean() consent!: boolean }
+class GuestTicketBody { @IsIn([...GUEST_CATEGORIES]) category!: string; @IsString() @MaxLength(254) contact!: string; @IsOptional() @IsApiLocale() locale?: string; @IsBoolean() consent!: boolean }
 class GuestLookupBody { @IsString() @MaxLength(20) ref!: string; @IsString() @MaxLength(254) contact!: string }
 class TicketPatch { @IsOptional() @IsString() @MaxLength(20) status?: string; @IsOptional() @IsString() @MaxLength(128) ownerSub?: string; @IsOptional() @IsBoolean() escalate?: boolean; @IsOptional() @IsString() @MaxLength(20) complaintStatus?: string; @IsOptional() @IsString() @MaxLength(20) refundStatus?: string; @IsOptional() @IsBoolean() contacted?: boolean }
 class PolicyBody { @IsOptional() @IsString() @MaxLength(200) hoursAr?: string; @IsOptional() @IsString() @MaxLength(200) hoursEn?: string; @IsOptional() @IsInt() @Min(1) @Max(720) firstResponseHours?: number; @IsOptional() @IsInt() @Min(1) @Max(90) complaintDays?: number; @IsOptional() @IsInt() @Min(1) @Max(90) refundDays?: number }

@@ -37,7 +37,7 @@ export function validateSegmentRule(input: unknown): { valid: true; value: Segme
     if (!Array.isArray(v) || v.length === 0 || v.length > max || !v.every((x) => typeof x === 'string' && re.test(x))) errors.push(`/${k}: a non-empty list of at most ${max} valid values is required`);
     else out[k] = [...new Set(v as string[])];
   };
-  strList('stage', /^[A-Z][A-Z0-9_]{1,31}$/, 10); strList('platform', /^(web|ios|android)$/, 3); strList('language', /^(ar|en)$/, 2);
+  strList('stage', /^[A-Z][A-Z0-9_]{1,31}$/, 10); strList('platform', /^(web|ios|android)$/, 3); strList('language', /^(ar|en|fr|es)$/, 4);
   strList('city', /^[\p{L}\p{N} .'’-]{1,60}$/u, 50); strList('district', /^[\p{L}\p{N} .'’-]{1,60}$/u, 100); strList('referralStatus', /^[A-Z][A-Z0-9_]{1,31}$/, 10);
   for (const k of ['registeredDaysAgo', 'lastBookingDaysAgo'] as const) {
     if (o[k] === undefined) continue;

@@ -1,4 +1,7 @@
-import type { Alternate, Locale, PageQuery } from './url-policy';
+import { BASE_LOCALES, isLocale, rtlLocale, type Alternate, type Locale, type PageQuery } from './url-policy';
+
+/** Open Graph locale per language: the market's regional form (Egypt stays ar_EG and en_US as before; fr and es use the neutral international regions fr_FR and es_ES, never a country claim). */
+export const OG_LOCALE: Record<Locale, string> = { ar: 'ar_EG', en: 'en_US', fr: 'fr_FR', es: 'es_ES' };
 import type { PageData } from './site-data.types';
 import { sha256Base64 } from './headers';
 
@@ -33,10 +36,12 @@ export interface DocumentInput {
 export const robotsMeta = (indexable: boolean): string => (indexable ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow');
 
 export function composeDocument(i: DocumentInput): { html: string; styleHash: string } {
-  const dir = i.locale === 'ar' ? 'rtl' : 'ltr';
+  const dir = rtlLocale(i.locale) ? 'rtl' : 'ltr';
   const styleHash = sha256Base64(i.assets.css);
-  const ogLocale = i.locale === 'ar' ? 'ar_EG' : 'en_US';
-  const altLocale = i.locale === 'ar' ? 'en_US' : 'ar_EG';
+  const ogLocale = OG_LOCALE[i.locale];
+  // og:locale:alternate lists the OTHER languages of the page's own hreflang set (never a language that is not offered, so a noindex fr page does not advertise es to a share card)
+  const fromAlternates = i.alternates.map((a) => a.hreflang).filter((h): h is Locale => h !== 'x-default' && h !== i.locale && isLocale(h));
+  const altLocales = (i.alternates.length ? fromAlternates : BASE_LOCALES.filter((l) => l !== i.locale)).map((h) => OG_LOCALE[h]);
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -49,7 +54,7 @@ export function composeDocument(i: DocumentInput): { html: string; styleHash: st
     `<meta property="og:type" content="website"><meta property="og:site_name" content="${escapeHtml(i.siteName)}">`,
     `<meta property="og:title" content="${escapeHtml(i.title)}"><meta property="og:description" content="${escapeHtml(i.description)}">`,
     `<meta property="og:url" content="${escapeHtml(i.canonical)}"><meta property="og:image" content="${escapeHtml(i.ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
-    `<meta property="og:locale" content="${ogLocale}"><meta property="og:locale:alternate" content="${altLocale}">`,
+    `<meta property="og:locale" content="${ogLocale}">${altLocales.map((a) => `<meta property="og:locale:alternate" content="${a}">`).join('')}`,
     `<meta property="og:image:alt" content="${escapeHtml(i.title)}">`,
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(i.title)}"><meta name="twitter:description" content="${escapeHtml(i.description)}"><meta name="twitter:image" content="${escapeHtml(i.ogImage)}">`,
     ...(i.verification?.google ? [`<meta name="google-site-verification" content="${escapeHtml(i.verification.google)}">`] : []),

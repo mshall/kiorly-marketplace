@@ -11,6 +11,8 @@ export class EmergencyDto {
   @ApiProperty() service!: string;
   @ApiProperty() messageEn!: string;
   @ApiProperty() messageAr!: string;
+  @ApiPropertyOptional({ description: 'French wording (NEEDS_HUMAN_APPROVAL until the CMO and a native clinical reviewer sign it; tier T3). Older clients ignore it.' }) messageFr?: string;
+  @ApiPropertyOptional({ description: 'Spanish wording (NEEDS_HUMAN_APPROVAL until the CMO and a native clinical reviewer sign it; tier T3). Older clients ignore it.' }) messageEs?: string;
   @ApiProperty() bookingBlocked!: boolean;
   @ApiProperty({ type: [String] }) categories!: string[];
 }
