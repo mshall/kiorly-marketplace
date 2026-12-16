@@ -1,0 +1,157 @@
+{
+  "suite": "GUIDE-AT",
+  "title": "User Guide acceptance (supplementary, 25 assertions)",
+  "authority": "Recovery directive 2026-12-17 (Workstream G); authored by G, additive",
+  "cases": [
+    {
+      "id": "GUIDE-AT01",
+      "definition": "A Help or User Guide entry is present in the Control Center sidebar for every role allowed to see it, in all four languages.",
+      "title": "sidebar entry",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT02",
+      "definition": "Each article is visible only to the roles named in its audience; a role outside the audience sees neither the article nor its title in lists.",
+      "title": "role-aware access",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT03",
+      "definition": "A direct request for an article outside the caller's role returns 403 or 404 with an audited denial and no article body.",
+      "title": "unauthorized article denied",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT04",
+      "definition": "A direct request for a screenshot or attachment belonging to an article the caller may not read is denied; asset URLs are not guessable and not public.",
+      "title": "unauthorized screenshot denied",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT05",
+      "definition": "Search never returns titles, snippets, counts or suggestions from articles the caller may not read.",
+      "title": "search no-leak",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT06",
+      "definition": "Every published article and UI string of the guide exists in English with no placeholder or untranslated key.",
+      "title": "English completeness",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT07",
+      "definition": "Every published article exists in Arabic, renders right-to-left, and screenshots are the Arabic UI where the UI differs.",
+      "title": "Arabic completeness",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT08",
+      "definition": "Every published article exists in French with no English fallback text in the body.",
+      "title": "French completeness",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT09",
+      "definition": "Every published article exists in Spanish with no English fallback text in the body.",
+      "title": "Spanish completeness",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT10",
+      "definition": "A missing translation is reported by the coverage check and blocks release; it is never silently shown in another language.",
+      "title": "language fallback rules",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT11",
+      "definition": "Every mapped screen offers a help link that opens the matching article for the caller's role and language.",
+      "title": "contextual help",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT12",
+      "definition": "The contextual help link on a screen never reveals an article the caller cannot open directly.",
+      "title": "contextual help role safety",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT13",
+      "definition": "For every task article, each numbered step is executed against the environment by an automated or recorded run, with the run bound to the guide version.",
+      "title": "steps execute",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT14",
+      "definition": "Labels, buttons and routes quoted in steps exist on the screen at the tested build; a drift check fails the release.",
+      "title": "steps match UI",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT15",
+      "definition": "Articles, screenshots, search index and exports contain no secret, token, real credential, real patient data or production identifier.",
+      "title": "no secrets",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT16",
+      "definition": "All screenshots and examples use synthetic data and the correct environment hostname.",
+      "title": "synthetic data only",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT17",
+      "definition": "Every article has a version, a publish date and the product build it was verified against; superseded versions stay retrievable to authorised editors.",
+      "title": "versioning",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT18",
+      "definition": "Publishing requires an editor and a reviewer who are different people, recorded in the audit log.",
+      "title": "review workflow",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT19",
+      "definition": "A reader can submit helpful/not-helpful and a comment; the record stores article, version, language, role and time, and no personal data beyond the account id.",
+      "title": "feedback record",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT20",
+      "definition": "Negative feedback creates a triage item visible to the guide owner and is not visible to other readers.",
+      "title": "feedback routing",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT21",
+      "definition": "Guide pages meet WCAG 2.2 AA in all four languages: keyboard use, focus order, contrast, heading structure, alt text and RTL.",
+      "title": "accessibility",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT22",
+      "definition": "When a person's role is removed or the account is disabled, access to role-restricted articles and assets ends at the next request and active sessions are revoked.",
+      "title": "offboarding revocation",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT23",
+      "definition": "Every workspace, route and action in the feature inventory maps to at least one article, or to an explicit documented exemption.",
+      "title": "coverage",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT24",
+      "definition": "A reproducible coverage report is generated from the feature inventory and the article index and shows zero unmapped features at release.",
+      "title": "coverage report",
+      "probe": null
+    },
+    {
+      "id": "GUIDE-AT25",
+      "definition": "Reads of restricted articles and denials are recorded in the audit log with actor, role, article id and outcome.",
+      "title": "audit of guide access",
+      "probe": null
+    }
+  ]
+}

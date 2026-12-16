@@ -1,0 +1,12 @@
+# Defects found by Workstream G (qualification)
+
+Format: one line per defect, `ID | severity | OPEN/CLOSED | finding | evidence | suggested owner`. `score.mjs` counts lines with P0/P1 and OPEN against gate RG-36.
+
+- G-001 | P1 | OPEN | Canonical Test API host `api.test.kiorly.com` does not resolve in DNS (NXDOMAIN). The live Test API answers only on the legacy host `api.test.kiorex.com` (health live and ready 200). Provider callback URLs (Paymob and others) cannot be canonical while this holds. | `Docs/recovery/evidence/deployment-latest.json` (api.canonical.resolves=false); BRAND-AT01 ledger entry | A (naming/payments) with infra
+- G-002 | P1 | OPEN | The API build is not identifiable from outside: there is no public build, version, image digest or migration-state endpoint. Only the admin SPA exposes `/build-id.json`. A hosted run therefore cannot prove which API build it tested. | deployment record `apiVersion.exposed=false`, `migrationState.exposed=false` | D or C (add an authenticated ops endpoint or a signed public build marker)
+- G-003 | P2 | OPEN | Docs/CONTROL_CENTER.md still names `api.test.kiorex.com` as the AWS pilot API. | `Docs/CONTROL_CENTER.md` line 6 | A
+- G-004 | P2 | OPEN | Test is behind main: admin build `148a63fb` deployed, `main` is `60bce35c` (1 commit). Evidence recorded now is for the deployed build and cannot be credited to main. | deployment record releaseCheck.verdict = DEPLOYMENT_OLDER_THAN_RELEASE | coordinator (deploy)
+- G-005 | P2 | OPEN | Source of the 43 supplementary strategic scenarios and the preserved 60 release gates was not found in any repository or worktree. Neither was invented. | search of marketplace, workspace and sibling worktrees | coordinator / founder to supply
+- G-006 | P3 | OPEN | `https://admin.test.kiorly.com/health` returns HTTP 200 with the SPA HTML shell, which any naive monitor reads as healthy. The real health endpoints are under `/api/v1/health/*`. | curl | E or D
+- G-007 | P3 | OPEN | `GET /api/v1/flags/effective` is public and returns 163 flag keys with state (54 enabled, 103 AWAITING_GATE) for any caller. Intentional for client gating, but it discloses the full flag catalogue of the Test environment to the internet. Review whether names of unreleased products should be public. | `deployment-latest.json` api.adminProxy.flags | D
+- G-008 | P3 | OPEN | Open PR kiorly-workspace#262 fails its `fitness` check; it is outside Control Center scope but blocks a clean workspace main. | `Docs/recovery/pr-inventory.md` | workspace owner

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "caseId": "BRAND-AT01",
+      "probe": "canonical-api-host-live",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "FAIL",
+      "status": "NOT_STARTED",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464923213",
+      "ts": "2026-12-16T23:48:43.213Z",
+      "evidenceDigest": "bd1ed318ffad785f92ac8341f4c4f52a990a587533906d6bc3bd3b09803392bb",
+      "detail": {
+        "reason": "api.test.kiorly.com does not resolve (ENOTFOUND)"
+      }
+    },
+    {
+      "caseId": "BRAND-AT04",
+      "probe": "no-legacy-host-in-shell",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "PASS",
+      "status": "DEPLOYED_TEST",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464924264",
+      "ts": "2026-12-16T23:48:44.264Z",
+      "evidenceDigest": "a82091ddcdf423a8538479a82b81fa5265ebfe992ae5cdffe70d68f9768cd5ba",
+      "detail": {
+        "filesScanned": 24,
+        "legacyHostnames": []
+      }
+    },
+    {
+      "caseId": "BRAND-AT07",
+      "probe": "no-prod-url-in-test-shell",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "PASS",
+      "status": "DEPLOYED_TEST",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464924602",
+      "ts": "2026-12-16T23:48:44.602Z",
+      "evidenceDigest": "ac7a8524be2119b6eb595e59e57bf8c0ea7b81f24ebf298f2ebe3504749329a1",
+      "detail": {
+        "filesScanned": 24,
+        "nonTestKiorlyUrls": [],
+        "scope": "admin shell bundle only; rendered integration screens need an authenticated run"
+      }
+    },
+    {
+      "caseId": "BRAND-AT08",
+      "probe": "legacy-webhook-unsigned-rejected",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "SKIPPED",
+      "status": "NOT_STARTED",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464924602",
+      "ts": "2026-12-16T23:48:44.602Z",
+      "evidenceDigest": "12f61167fd3489e8424da91f9711865b424b7dda378ac4ca3ac42c67c2cac126",
+      "detail": {
+        "reason": "sends an unsigned POST; opt in with --allow-negative-post"
+      }
+    },
+    {
+      "caseId": "BRAND-AT09",
+      "probe": "legacy-host-compat-state",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "SKIPPED",
+      "status": "NOT_STARTED",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464924602",
+      "ts": "2026-12-16T23:48:44.602Z",
+      "evidenceDigest": "61d4e8323481ac673f32ec9d4986bbf050d7c01eaf2e3d34c939ee2939cd9fb5",
+      "detail": {
+        "observed": {
+          "legacyResolves": true,
+          "live": 200
+        },
+        "reason": "sunset schedule and advertised hosts need document review; observation recorded only"
+      }
+    },
+    {
+      "caseId": "BRAND-AT10",
+      "probe": "oidc-canonical",
+      "kind": "hosted",
+      "authenticated": false,
+      "result": "PASS",
+      "status": "DEPLOYED_TEST",
+      "testedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+      "deploymentId": "dep-148a63fbb0c9-20261216T2348",
+      "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE",
+      "runId": "probe-1797464924602",
+      "ts": "2026-12-16T23:48:44.602Z",
+      "evidenceDigest": "c07e5f4f8a3eb077d6bd4470a8e30ed84546840e10eb7117f5561a9ca6ff8b0a",
+      "detail": {
+        "checked": 9,
+        "offending": []
+      }
+    }
+  ]
+}
