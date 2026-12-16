@@ -8950,3 +8950,61 @@ model PublicSandboxTenant {
 
   @@index([expiresAt])
 }
+
+/// Strategic slice 2 (unit economics, flag CONTROL_CENTER_UNIT_ECONOMICS_ENABLED, default OFF). Manual, maker-checked cost lines. NOT a ledger: management-accounting inputs only.
+/// Immutable once APPROVED (trigger in the migration); a correction is a new line whose supersedesId points at the corrected one. No payroll or per-person data (no such category, refused in code).
+model ControlCenterCostLine {
+  id           String    @id @default(cuid())
+  category     String
+  amountMinor  BigInt? // null only for sourceClass UNAVAILABLE
+  currency     String
+  period       String // YYYY-MM calendar month (Africa/Cairo)
+  sourceClass  String // ACTUAL_INVOICED ACTUAL_ACCRUED ALLOCATED ESTIMATED FORECAST UNAVAILABLE
+  owner        String
+  market       String    @default("EG")
+  product      String? // null = shared, goes through the allocation policy
+  environment  String?
+  vendor       String?
+  sourceRef    String? // invoice or import row reference, de-duplication key
+  note         String    @default("")
+  status       String    @default("PENDING_CHECK") // PENDING_CHECK APPROVED REJECTED
+  makerSub     String
+  checkerSub   String?
+  decisionNote String?
+  contentHash  String?
+  supersedesId String?
+  createdAt    DateTime  @default(now())
+  approvedAt   DateTime?
+
+  @@index([period, currency, status])
+  @@index([supersedesId])
+}
+
+/// Append-only audit trail of cost line and allocation policy actions (SUBMITTED, APPROVED, REJECTED, CORRECTION_SUBMITTED). Never updated or deleted (trigger).
+model ControlCenterCostEvent {
+  id          String   @id @default(cuid())
+  subjectKind String // COST_LINE | ALLOCATION_POLICY
+  subjectId   String
+  action      String
+  actorSub    String
+  detail      Json     @default("{}")
+  at          DateTime @default(now())
+
+  @@index([subjectKind, subjectId, at])
+}
+
+/// Versioned shared-cost allocation policy. One row per (policyKey, version); immutable once APPROVED; a new version supersedes, never edits.
+model ControlCenterCostAllocationPolicy {
+  id          String    @id @default(cuid())
+  policyKey   String
+  version     Int
+  payload     Json // categories, driver, rationale, weights (basis points), effectiveFrom
+  contentHash String
+  status      String    @default("PENDING_CHECK") // PENDING_CHECK APPROVED REJECTED SUPERSEDED
+  makerSub    String
+  checkerSub  String?
+  createdAt   DateTime  @default(now())
+  approvedAt  DateTime?
+
+  @@unique([policyKey, version])
+}
