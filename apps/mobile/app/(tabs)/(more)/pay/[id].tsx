@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBlockLanguageSwitch } from "@/hooks/useBlockLanguageSwitch";
 import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -58,4 +59,4 @@ function Body() {
     </Screen>
   );
 }
-export default function PaymentScreen() { return <RequireAuth><Body /></RequireAuth>; }
+export default function PaymentScreen() { useBlockLanguageSwitch(true, "payment"); return <RequireAuth><Body /></RequireAuth>; }

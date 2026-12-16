@@ -28,4 +28,5 @@ export const secureStore = {
 export const prefs = {
   async get(key: string) { try { return await AsyncStorage.getItem(key); } catch { return null; } },
   async set(key: string, value: string) { try { await AsyncStorage.setItem(key, value); } catch { /* ignore */ } },
+  async remove(key: string) { try { await AsyncStorage.removeItem(key); } catch { /* ignore */ } },
 };

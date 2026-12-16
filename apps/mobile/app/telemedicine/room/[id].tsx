@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBlockLanguageSwitch } from "@/hooks/useBlockLanguageSwitch";
 import { Pressable, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -92,6 +93,7 @@ function Body({ id }: { id: string }) {
   );
 }
 export default function TeleRoom() {
+  useBlockLanguageSwitch(true, "video-visit");
   const { id = "" } = useLocalSearchParams<{ id: string }>();
   return <RequireAuth><FlagScreen flag="kiorly.telemedicine"><Stack.Screen options={{ title: "" }} /><Body id={id} /></FlagScreen></RequireAuth>;
 }

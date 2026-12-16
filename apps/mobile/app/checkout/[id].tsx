@@ -21,6 +21,7 @@ import { RequireAuth } from "@/components/feature";
 import { SponsoredDiscountLine } from "@/modules/sponsored/SponsoredDiscountLine";
 import { depositAfterSponsored, useSponsoredQuote } from "@/modules/sponsored/api";
 import { useTheme } from "@/theme";
+import { useBlockLanguageSwitch } from "@/hooks/useBlockLanguageSwitch";
 
 function CheckoutBody() {
   const { id = "" } = useLocalSearchParams<{ id: string }>();
@@ -167,4 +168,4 @@ function CheckoutBody() {
 }
 
 /** Deep links open before the session is restored: wait for sign-in so the first request carries the token. */
-export default function Checkout() { return <RequireAuth><CheckoutBody /></RequireAuth>; }
+export default function Checkout() { useBlockLanguageSwitch(true, "checkout"); return <RequireAuth><CheckoutBody /></RequireAuth>; }
