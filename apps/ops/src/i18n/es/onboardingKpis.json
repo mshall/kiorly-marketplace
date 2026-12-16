@@ -1,0 +1,135 @@
+{
+  "nav": {
+    "onboardingKpis": "Embudo de incorporación",
+    "providerSuccess": "Éxito de los prestadores"
+  },
+  "obk": {
+    "title": "Embudo de incorporación",
+    "hint": "Solicitudes de prestadores, desde el inicio hasta la primera reserva. Solo agregados; los segmentos con menos de {{n}} solicitudes se ocultan.",
+    "window": "Ventana",
+    "days": {
+      "30": "30 días",
+      "90": "90 días",
+      "365": "12 meses"
+    },
+    "segment": "Desglosar por",
+    "filter": "Filtro",
+    "all": "Todos",
+    "seg": {
+      "country": "País",
+      "vertical": "Vertical",
+      "organizationType": "Tipo de organización",
+      "mode": "Modo de operación",
+      "channel": "Canal",
+      "workflowVersion": "Versión del flujo",
+      "verificationMode": "Modo de verificación"
+    },
+    "funnel": "Embudo",
+    "started": "Iniciadas",
+    "completed": "Enviadas",
+    "activated": "Activadas",
+    "abandoned": "Abandonadas",
+    "rate": {
+      "completion": "Tasa de finalización",
+      "abandonment": "Tasa de abandono",
+      "straightThrough": "Procesamiento automático",
+      "manual": "Intervención manual",
+      "provisioning": "Éxito del aprovisionamiento",
+      "marketplace": "Conversión al marketplace",
+      "renewal": "Tasa de renovación"
+    },
+    "time": {
+      "register": "Tiempo hasta el envío",
+      "verify": "Tiempo hasta la verificación",
+      "activate": "Tiempo hasta la activación",
+      "firstValue": "Tiempo hasta la primera reserva",
+      "median": "mediana {{v}} h",
+      "p90": "p90 {{v}} h",
+      "few": "menos de {{n}} solicitudes"
+    },
+    "manual": "Revisión manual",
+    "manualMinutes": "{{v}} min en la cola",
+    "decisions": "{{v}} decisiones humanas",
+    "failures": "Fallos de verificación",
+    "failuresBy": "Por requisito",
+    "dropOff": "Dónde se detienen las solicitudes",
+    "hidden": "oculto (pocas)",
+    "staffActivation": "Activación por el personal",
+    "na": "No disponible",
+    "segments": "Segmentos",
+    "col": {
+      "segment": "Segmento",
+      "n": "Solicitudes",
+      "completion": "Tasa de finalización",
+      "activation": "Activadas",
+      "stp": "Procesamiento automático",
+      "tta": "Tiempo hasta la activación (mediana)"
+    },
+    "live": "Ahora mismo",
+    "liveQueue": "Cola de revisión manual",
+    "liveOldest": "La más antigua en revisión",
+    "liveStalled": "Detenidas por el prestador",
+    "liveFailures": "Fallos (24 h)",
+    "liveProvisioning": "Fallos de aprovisionamiento (24 h)",
+    "liveActivations": "Activaciones (24 h)",
+    "liveFixture": "Solicitudes FIXTURE abiertas",
+    "hours": "{{v}} h",
+    "empty": "No hay solicitudes en esta ventana."
+  },
+  "ps": {
+    "title": "Éxito de los prestadores",
+    "hint": "Carencias de configuración tras la activación, recordatorios mediante el centro de comunicación con consentimiento, topes y baja, y si los recordatorios ayudan.",
+    "evaluate": "Evaluar ahora",
+    "evaluated": "Evaluación finalizada.",
+    "nudgesOff": "Los recordatorios están desactivados (bloqueados en el lanzamiento: la redacción y los topes necesitan la aprobación del fundador). Las señales se siguen detectando.",
+    "nudgesOn": "Los recordatorios están activados.",
+    "rules": "Un recordatorio por señal cada {{cooldown}} días, como máximo {{max}} por organización en 30 días, grupo de control del {{holdout}} %.",
+    "signals": "Señales abiertas",
+    "sig": {
+      "ABANDONED_ONBOARDING": "Incorporación abandonada",
+      "INCOMPLETE_SETUP": "Configuración incompleta",
+      "UNACCEPTED_INVITES": "Invitaciones no aceptadas",
+      "MISSING_CATALOGUE": "Sin servicios ni precios",
+      "MISSING_AVAILABILITY": "Sin horarios abiertos",
+      "INACTIVE_LISTING": "Ficha en pausa",
+      "SUBSCRIPTION_ISSUE": "El plan necesita atención"
+    },
+    "orgs": "Organizaciones (primero las de menor salud)",
+    "col": {
+      "org": "Organización",
+      "health": "Salud",
+      "signals": "Señales abiertas",
+      "consent": "Recordatorios",
+      "actions": ""
+    },
+    "consent": {
+      "yes": "Con consentimiento",
+      "no": "Sin consentimiento",
+      "out": "De baja"
+    },
+    "recordConsent": "Registrar el consentimiento",
+    "optOut": "Darse de baja",
+    "source": "¿Cómo dio su acuerdo la organización? (quién, cómo, cuándo)",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "holdout": "grupo de control",
+    "nudges30d": "Recordatorios en 30 días",
+    "status": {
+      "SENT": "Enviados",
+      "SKIPPED_NO_CONSENT": "Sin consentimiento",
+      "SKIPPED_OPTED_OUT": "De baja",
+      "SKIPPED_CAP": "Con tope",
+      "SKIPPED_NO_CONTACT": "Sin alta en WhatsApp",
+      "SKIPPED_HOLDOUT": "Grupo de control",
+      "HUB_REFUSED": "Rechazado por el centro"
+    },
+    "effect": "¿Ayudan los recordatorios?",
+    "effectHint": "Proporción de señales resueltas en {{d}} días: con recordatorio frente al grupo de control (nunca recordado).",
+    "nudged": "Con recordatorio",
+    "control": "Grupo de control",
+    "uplift": "Incremento",
+    "points": "{{v}} puntos",
+    "tooFew": "muy pocos para juzgar",
+    "none": "No hay señales abiertas."
+  }
+}

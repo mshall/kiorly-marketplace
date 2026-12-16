@@ -1,0 +1,124 @@
+{
+  "nav": {
+    "reliability": "Fiabilidad de los pacientes"
+  },
+  "rel": {
+    "title": "Fiabilidad de los pacientes",
+    "hint": "Historial de reservas privado y basado en hechos. Nunca público, nunca en la búsqueda. Cada decisión necesita un motivo y queda auditada.",
+    "lockNote": "Bloqueado en el lanzamiento: revisión del equipo jurídico (ley egipcia 151/2020, ética médica) antes de producción.",
+    "tabs": {
+      "disputes": "Disputas",
+      "conduct": "Denuncias de conducta",
+      "appeals": "Apelaciones",
+      "settings": "Reglas y redacción",
+      "audit": "Auditoría"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "UPHELD": "Confirmada",
+      "REJECTED": "Rechazada",
+      "ACTIONED": "Tramitada",
+      "DISMISSED": "Desestimada",
+      "APPEALED": "Apelada",
+      "LIFTED": "Levantada",
+      "ACTIVE": "Activa"
+    },
+    "kind": {
+      "ATTENDED": "Asistió",
+      "NO_SHOW": "Inasistencia",
+      "LATE_CANCEL": "Cancelación tardía",
+      "PAYMENT_SETTLED": "Pago liquidado",
+      "PAYMENT_OVERDUE": "Pago vencido"
+    },
+    "col": {
+      "opened": "Abierta el",
+      "patient": "Paciente (ID)",
+      "entry": "Entrada",
+      "reason": "Motivo del paciente",
+      "provider": "Prestador",
+      "category": "Categoría",
+      "note": "Nota",
+      "decision": "Decisión",
+      "sanction": "Decisión",
+      "appeal": "Apelación"
+    },
+    "reasons": {
+      "DID_ATTEND": "Dice que asistió",
+      "PROVIDER_CANCELLED": "El prestador canceló o la cambió",
+      "WRONG_PERSON": "No fue él",
+      "EMERGENCY": "Tuvo una urgencia",
+      "PAID_ALREADY": "Ya pagó",
+      "OTHER": "Otro"
+    },
+    "cat": {
+      "HARASSMENT": "Acoso",
+      "VERBAL_ABUSE": "Maltrato verbal",
+      "THREAT": "Amenaza",
+      "VIOLENCE": "Violencia",
+      "DISCRIMINATION": "Discriminación",
+      "OTHER": "Otro"
+    },
+    "act": {
+      "uphold": "Confirmar (quitar la entrada)",
+      "reject": "Rechazar (mantener la entrada)",
+      "warn": "Advertir",
+      "suspend": "Suspender las reservas rutinarias",
+      "dismiss": "Sin acción",
+      "lift": "Levantar",
+      "keep": "Mantener la decisión"
+    },
+    "dialog": {
+      "reason": "Motivo (se muestra al paciente)",
+      "reasonHint": "Al menos 5 caracteres. Solo hechos.",
+      "days": "Días (vacío = hasta que se levante)",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
+    },
+    "none": "No hay nada en espera.",
+    "done": "Guardado y auditado.",
+    "settings": {
+      "windows": "Ventanas",
+      "windowBookings": "Últimas X reservas",
+      "windowMonths": "Últimos N meses",
+      "newMin": "«Nuevo» hasta este número de reservas",
+      "lateCancel": "Cancelación tardía (horas antes de la visita)",
+      "deposit": "Regla del anticipo (indicador propio, nunca para visitas urgentes o de emergencia)",
+      "depositThreshold": "Inasistencias antes de un anticipo",
+      "depositAmount": "Importe del anticipo (unidades menores, 0 = solo registro)",
+      "badge": "Paciente valorado",
+      "badgeMin": "Visitas atendidas sin ningún punto negativo",
+      "share": "La proporción cuenta entre todos los prestadores (nunca cuál)",
+      "wording": "Redacción (árabe e inglés)",
+      "en": "Inglés",
+      "ar": "Árabe",
+      "placeholders": "{n} es el número, {total} las reservas consideradas, {n:one|many} elige el singular en inglés.",
+      "reason": "Motivo de este cambio",
+      "save": "Guardar",
+      "version": "Versión {{v}}"
+    },
+    "preview": {
+      "title": "Lo que ve un prestador",
+      "hint": "En la vista de reservas del prestador, junto al nombre del paciente, solo para una reserva con él.",
+      "sample": "Ejemplo",
+      "lookup": "Ver un paciente (auditado)",
+      "sub": "ID del paciente",
+      "go": "Ver",
+      "deposit": "Se puede pedir un anticipo (solo visitas rutinarias)",
+      "patient": "Paciente con reserva",
+      "time": "Mañana, 10:30"
+    },
+    "w": {
+      "RELIABLE": "Fiable",
+      "NEW": "Nuevo",
+      "NOTE_NO_SHOWS": "Inasistencias",
+      "NOTE_LATE_CANCELS": "Cancelaciones tardías",
+      "NOTE_OVERDUE": "Pagos vencidos",
+      "VALUED": "Insignia de paciente valorado"
+    },
+    "err": {
+      "generic": "No se pudo guardar. Revise los valores.",
+      "REASON_REQUIRED": "Se requiere un motivo.",
+      "INVALID_CONFIG": "Algunos valores están fuera de rango."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "qualification": "Qualification"
+  },
+  "qual": {
+    "title": "Qualification des intégrations et des appareils",
+    "hint": "Ce que chaque connexion et chaque appareil est prouvé capable de faire. Un niveau ne compte qu’une fois sa preuve approuvée par une seconde personne.",
+    "devices": "Appareils",
+    "integrations": "Intégrations",
+    "none": "Rien d’enregistré pour le moment.",
+    "owner": "Responsable",
+    "noOwner": "Aucun responsable défini",
+    "pending": "En attente d’approbation",
+    "approve": "Approuver",
+    "revoke": "Retirer",
+    "done": "Enregistré",
+    "stepUp": "Confirmez votre connexion, puis réessayez.",
+    "status": {
+      "NOT_CONFIGURED": "Non configuré",
+      "FIXTURE": "Scénario de test uniquement",
+      "SANDBOX": "Bac à sable",
+      "SANDBOX_VERIFIED": "Bac à sable vérifié",
+      "UAT": "Recette réussie",
+      "PRODUCTION_APPROVED": "Approuvé pour la production",
+      "LIVE_VERIFIED": "Vérifié en production",
+      "UNVERIFIED": "Non vérifié",
+      "REAL_DEVICE": "Testé sur un appareil réel",
+      "CERTIFIED": "Certifié"
+    }
+  }
+}

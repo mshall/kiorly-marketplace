@@ -1,0 +1,163 @@
+{
+  "growth": {
+    "experiments": {
+      "title": "Expériences",
+      "new": "Nouvelle expérience",
+      "back": "Retour aux expériences",
+      "tabs": "Vues des expériences",
+      "tab": {
+        "overview": "Vue d’ensemble",
+        "history": "Historique"
+      },
+      "policyLine": "Une expérience ne peut jamais porter sur l’urgence, le tri, la sécurité, le consentement, la confidentialité, les prix, les frais, l’annulation ou le contenu clinique, et ne peut jamais modifier les montants, les commissions ou l’attribution. Sans consentement à l’analyse, tout le monde voit le groupe témoin.",
+      "filters": {
+        "all": "Tous les statuts",
+        "status": "Statut"
+      },
+      "list": {
+        "empty": "Aucune expérience pour le moment.",
+        "key": "Clé",
+        "name": "Nom",
+        "surface": "Espace",
+        "status": "Statut",
+        "mode": "Mode",
+        "started": "Démarrée",
+        "open": "Ouvrir"
+      },
+      "status": {
+        "DRAFT": "Brouillon",
+        "PENDING_APPROVAL": "En attente d’une seconde personne",
+        "RUNNING": "En cours",
+        "STOPPED": "Arrêtée",
+        "CONCLUDED": "Conclue",
+        "ARCHIVED": "Archivée"
+      },
+      "mode": {
+        "FIXED": "Horizon fixe",
+        "SEQUENTIAL": "Séquentiel (toujours valide)"
+      },
+      "verdict": {
+        "COLLECTING": "Collecte de données",
+        "SRM_DETECTED": "Déséquilibre du ratio d’échantillon : résultats masqués",
+        "GUARDRAIL_BREACH": "Garde-fou franchi : arrêtée",
+        "NO_WINNER": "Aucun gagnant",
+        "WINNER": "Gagnant",
+        "INCONCLUSIVE": "Non concluant : échantillon insuffisant"
+      },
+      "wizard": {
+        "title": "Créer une expérience",
+        "fields": {
+          "key": "Clé",
+          "name": "Nom",
+          "surface": "Espace",
+          "hypothesis": "Hypothèse",
+          "variantB": "Clé de la variante B",
+          "weights": "Part du groupe témoin (%)",
+          "allocation": "Part des personnes éligibles dans l’expérience (%)",
+          "metric": "Indicateur principal",
+          "guardrails": "Garde-fous (une hausse au-delà de la marge arrête l’expérience)",
+          "margin": "Marge (points)",
+          "mode": "Mode d’analyse",
+          "days": "Jours prévus",
+          "baseline": "Taux de référence (facultatif, %)",
+          "mde": "Plus petit effet significatif (facultatif, points)"
+        },
+        "hints": {
+          "key": "Lettres minuscules, chiffres, tiret et tiret bas.",
+          "surface": "Seuls les espaces de la liste fermée peuvent être testés. Les espaces de sécurité, de consentement, de prix et cliniques n’y figurent pas.",
+          "variants": "Deux variantes : le groupe témoin et une modification. Les pondérations doivent totaliser 100 %.",
+          "sample": "Avec un taux de référence et un effet, la taille de l’échantillon est calculée avant le démarrage (puissance de 80 %)."
+        },
+        "create": "Créer le brouillon",
+        "created": "Expérience créée en brouillon.",
+        "invalid": "Vérifiez ce champ.",
+        "needsRole": "Seul un super administrateur peut créer des expériences."
+      },
+      "detail": {
+        "design": "Conception",
+        "surface": "Espace",
+        "hypothesis": "Hypothèse",
+        "metric": "Indicateur principal",
+        "allocation": "Répartition",
+        "sample": "Échantillon préenregistré par groupe",
+        "days": "Jours prévus",
+        "started": "Démarrée",
+        "author": "Auteur",
+        "approver": "Approuvée par",
+        "stopReason": "Motif de l’arrêt",
+        "flag": "Indicateur lié",
+        "actions": "Actions",
+        "submit": "Soumettre pour approbation",
+        "approve": "Approuver et démarrer",
+        "approveHint": "Un super administrateur autre que l’auteur doit approuver.",
+        "stop": "Arrêter l’expérience",
+        "stopReason2": "Motif de l’arrêt",
+        "stopHint": "L’arrêt ramène tout le monde au groupe témoin immédiatement.",
+        "archive": "Archiver",
+        "ship": "Demander le déploiement du gagnant",
+        "shipHint": "Cela enregistre uniquement une proposition. La modification d’un indicateur ou d’une configuration passe toujours par la double approbation habituelle.",
+        "done": "Terminé.",
+        "shipped": "Proposition enregistrée. Rien n’a été modifié automatiquement.",
+        "stopConfirm": "Arrêter maintenant",
+        "results": "Résultats",
+        "noResult": "Pas encore de résultat. L’évaluateur s’exécute toutes les heures.",
+        "hiddenTitle": "Les résultats ne sont pas encore affichés",
+        "blocker": {
+          "MIN_DAYS": "La durée minimale d’exécution n’est pas écoulée.",
+          "MIN_SAMPLE": "L’échantillon préenregistré n’a pas été atteint.",
+          "FIXED_HORIZON_NOT_REACHED": "Les jours prévus ne sont pas écoulés (horizon fixe).",
+          "SRM": "La répartition des personnes entre les variantes ne correspond pas aux pondérations. Les résultats restent masqués et l’expérience a été arrêtée."
+        },
+        "arms": "Variantes",
+        "units": "Personnes",
+        "conversions": "Converties",
+        "rate": "Taux",
+        "diff": "Différence",
+        "interval": "Intervalle à 95 %",
+        "p": "Valeur p ajustée",
+        "pav": "Valeur p toujours valide",
+        "guardrails": "Garde-fous",
+        "guardrailBreach": "Franchi",
+        "guardrailOk": "Dans la marge",
+        "winner": "Gagnant",
+        "srmLine": "Contrôle du ratio d’échantillon",
+        "dayN": "Jour {{n}}"
+      },
+      "history": {
+        "title": "Historique en ajout seul",
+        "empty": "Aucun historique pour le moment.",
+        "at": "Date et heure",
+        "kind": "Événement",
+        "actor": "Qui",
+        "reason": "Motif",
+        "diff": "Modification",
+        "kinds": {
+          "CREATED": "Créée",
+          "EDITED": "Modifiée",
+          "SUBMITTED": "Soumise",
+          "APPROVED": "Approuvée",
+          "STARTED": "Démarrée",
+          "STOPPED": "Arrêtée",
+          "CONCLUDED": "Conclue",
+          "ARCHIVED": "Archivée",
+          "SRM": "Déséquilibre du ratio d’échantillon",
+          "GUARDRAIL": "Franchissement d’un garde-fou",
+          "SHIP_REQUESTED": "Déploiement proposé",
+          "FLAG_OFF": "Désactivé"
+        }
+      },
+      "err": {
+        "FEATURE_DISABLED": "Les expériences sont désactivées. Tout le monde voit le groupe témoin.",
+        "EXPERIMENT_SURFACE_FORBIDDEN": "Cet espace ne peut pas accueillir d’expérience : il ne figure pas dans la liste autorisée.",
+        "EXPERIMENT_FLAG_FORBIDDEN": "Cet indicateur ne peut pas être lié à une expérience.",
+        "EXPERIMENT_INVALID": "Certaines valeurs ne sont pas valides.",
+        "EXPERIMENT_KEY_TAKEN": "Une expérience avec cette clé existe déjà.",
+        "EXPERIMENT_SURFACE_BUSY": "Une autre expérience est déjà en cours sur cet espace.",
+        "SECOND_APPROVER_REQUIRED": "Un autre super administrateur doit approuver cette expérience.",
+        "EXPERIMENT_NOT_SHIPPABLE": "Seule une expérience conclue avec un gagnant peut être déployée.",
+        "EXPERIMENT_INVALID_TRANSITION": "Cette étape n’est pas possible dans l’état actuel.",
+        "generic": "Une erreur s’est produite. Réessayez."
+      }
+    }
+  }
+}

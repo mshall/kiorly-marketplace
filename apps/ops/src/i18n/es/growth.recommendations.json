@@ -1,0 +1,101 @@
+{
+  "growth": {
+    "recommendations": {
+      "run": "Buscar propuestas ahora",
+      "ran": "Hecho: {{created}} nuevas, {{existing}} ya abiertas.",
+      "back": "Volver a las recomendaciones",
+      "banner": "Las recomendaciones son sugerencias construidas a partir de agregados de al menos 10 personas. Nunca envían, gastan, activan ni cambian un presupuesto. Aprobar crea como mucho un borrador, que aún necesita su propio segundo aprobador.",
+      "filters": {
+        "status": "Estado",
+        "kind": "Tipo",
+        "all": "Todas"
+      },
+      "status": {
+        "PROPOSED": "Propuesta",
+        "APPROVED": "Aprobada",
+        "REJECTED": "Rechazada",
+        "EXPIRED": "Vencida",
+        "CONVERTED": "Borrador creado"
+      },
+      "kind": {
+        "REALLOCATE_BUDGET": "Mover presupuesto entre canales",
+        "PAUSE_CAMPAIGN": "Valorar pausar una campaña",
+        "CONTENT_SUGGESTION": "Probar el texto de una página",
+        "SEO_GAP": "Corregir un grupo de páginas en la búsqueda",
+        "LIFECYCLE_HOLDOUT": "Resultado del recorrido frente al grupo de control"
+      },
+      "ai": "Asistida por IA",
+      "rulesOnly": "Solo reglas",
+      "confidence": "Confianza {{n}} %",
+      "expires": "Vence el {{date}}",
+      "empty": "No hay recomendaciones. Ejecute una búsqueda de propuestas cuando haya suficientes datos.",
+      "detail": {
+        "rationale": "Por qué",
+        "summary": "Resumen asistido por IA",
+        "numbers": "Las cifras que lo respaldan",
+        "evidence": "Evidencia",
+        "decision": "Decisión",
+        "note": "Motivo (obligatorio para rechazar)",
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "feedback": "¿Le resultó útil?",
+        "useful": "Útil",
+        "notUseful": "No útil",
+        "approveHint": "Aprobar solo crea un borrador. No se activa, envía ni gasta nada.",
+        "created": "Se creó un borrador: {{ref}}. Aún necesita su propia aprobación.",
+        "next": "Continúe en la pantalla {{screen}}. No se cambió nada.",
+        "conversionError": "Aprobada, pero no se pudo crear el borrador ({{code}}). Créelo a mano.",
+        "decidedBy": "Decidida por {{who}}"
+      },
+      "num": {
+        "fromChannel": "Del canal",
+        "toChannel": "Al canal",
+        "shiftBp": "Proporción sugerida por mover (puntos básicos)",
+        "shiftMinor": "Importe (unidades menores)",
+        "basis": "Base",
+        "fromCacMinor": "Costo por paciente nuevo, de",
+        "toCacMinor": "Costo por paciente nuevo, a",
+        "fromAttended": "Pacientes nuevos, de",
+        "toAttended": "Pacientes nuevos, a",
+        "fromSpendMinor": "Gasto, de",
+        "window": "Ventana",
+        "campaignKey": "Campaña",
+        "channel": "Canal",
+        "activeDays": "Días activa",
+        "spendMinor": "Gasto (unidades menores)",
+        "attendedNew": "Pacientes nuevos",
+        "cacMinor": "Costo por paciente nuevo",
+        "medianCacMinor": "Mediana de campañas comparables",
+        "finding": "Hallazgo",
+        "landingKind": "Tipo de página",
+        "surface": "Superficie de prueba",
+        "viewToRegistrationBp": "De vistas a registros (pb)",
+        "averageOthersBp": "Otros tipos de página (pb)",
+        "views": "Vistas",
+        "registrations": "Registros",
+        "action": "Acción sugerida",
+        "pageGroup": "Grupo de páginas",
+        "locale": "Idioma",
+        "pages": "Páginas",
+        "failingPages": "Páginas con fallos",
+        "failingBp": "Proporción con fallos (pb)",
+        "topFailedChecks": "Comprobaciones fallidas más frecuentes",
+        "indexedBp": "Proporción indexada (pb)",
+        "journey": "Recorrido",
+        "sent": "Contactados",
+        "holdout": "Grupo de control",
+        "sentBookedBp": "Reservaron, contactados (pb)",
+        "holdoutBookedBp": "Reservaron, grupo de control (pb)",
+        "liftBp": "Incremento (pb)"
+      },
+      "err": {
+        "generic": "Algo salió mal. Intente de nuevo.",
+        "FEATURE_DISABLED": "Las recomendaciones asistidas por IA están bloqueadas hasta que se registre la revisión de gobernanza. Aún puede leer las que existen.",
+        "RECOMMENDATION_EXPIRED": "Esta recomendación ha vencido.",
+        "RECOMMENDATION_NOT_PROPOSED": "Alguien ya decidió esta recomendación.",
+        "RECOMMENDATION_NOTE_REQUIRED": "Escriba un motivo breve para rechazar.",
+        "FORBIDDEN_ROLE": "Su rol no puede hacer esto."
+      }
+    }
+  }
+}

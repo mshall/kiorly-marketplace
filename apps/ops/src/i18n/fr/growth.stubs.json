@@ -1,0 +1,160 @@
+{
+  "growth": {
+    "sections": {
+      "approvals": {
+        "nav": "Approbations de campagnes",
+        "title": "Approbations de campagnes",
+        "hint": "Approbation par une seconde personne de l’activation des campagnes, des augmentations de budget et des réactivations.",
+        "scope": [
+          "File des approbations en attente avec le hachage exact du contenu examiné",
+          "Approuvez ou rejetez avec un motif ; le demandeur ne peut jamais décider de sa propre demande",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Moteur de campagnes GRW-P2-A",
+          "Indicateur growth.campaign_approval_required",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Aucune approbation n’existe pour le moment.",
+        "flag": "growth.campaigns"
+      },
+      "assistant": {
+        "nav": "Conversations de l’assistant",
+        "title": "Conversations de l’assistant",
+        "hint": "Escalades, budgets et usage de l’assistant de réservation WhatsApp.",
+        "scope": [
+          "File d’escalade avec le chronomètre du SLA",
+          "Usage de jetons et coûts par rapport aux budgets quotidiens, et état du disjoncteur",
+          "Audit des échanges expurgé (30 jours)"
+        ],
+        "deps": [
+          "Assistant WhatsApp GRW-P2-D",
+          "Indicateur verrouillé au lancement kiorly.whatsapp_ai_assistant ; modèle réel derrière growth.assistant_real_model",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Le moteur de réservation WhatsApp déterministe répond aujourd’hui ; aucun échange d’assistant n’est exécuté.",
+        "flag": "kiorly.whatsapp_ai_assistant"
+      },
+      "attribution-models": {
+        "nav": "Modèles d’attribution",
+        "title": "Modèles d’attribution",
+        "hint": "Modèles de suivi multi-contacts côte à côte. Suivi uniquement ; la commission reste fondée sur la décision déterministe.",
+        "scope": [
+          "Rapports premier contact, dernier contact, dernier contact hors direct, linéaire, dégradation temporelle et fondé sur la position",
+          "Un modèle fondé sur les données qui refuse de s’exécuter sous 1 000 conversions en 90 jours",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Attribution avancée GRW-P3-B",
+          "Contrats 1.13.0",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Seule la décision d’attribution déterministe existe. Voir Attribution.",
+        "flag": "growth.attribution_models"
+      },
+      "cohorts": {
+        "nav": "Cohortes et valeur vie client",
+        "title": "Cohortes et valeur vie client",
+        "hint": "Cohortes de rétention et estimations de la valeur vie client, présentées comme des estimations.",
+        "scope": [
+          "Cohortes d’acquisition avec suppression pour k >= 10",
+          "Courbe de valeur vie client avec intervalles ; contribution nette du coût des récompenses",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Cohortes et valeur vie client GRW-P3-C",
+          "Registre des récompenses (GRW-P2-B2)",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Le tableau de cohortes des prestataires existe dans l’analyse des prestataires ; il n’y a pas de valeur vie client.",
+        "flag": "growth.cohorts_ltv"
+      },
+      "review-queue": {
+        "nav": "File de revue de la fraude",
+        "title": "File de revue de la fraude",
+        "hint": "Dossiers, scores et blocages issus du score de fraude (d’abord en mode observation).",
+        "scope": [
+          "Dossiers avec contributions des règles explicables",
+          "Blocage et libération des récompenses ; ne modifie jamais une décision d’attribution ni une commission",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Détection de fraude GRW-P3-D",
+          "Parrainage et récompenses (GRW-P2-B)",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Les signaux de fraude sont examinés sur la page Fraude. Il n’existe pas encore de dossiers ni de scores.",
+        "flag": "growth.fraud_scoring"
+      },
+      "onboarding": {
+        "nav": "Intégration d’un marché",
+        "title": "Intégration d’un marché",
+        "hint": "Un assistant pour configurer un nouveau marché sans code.",
+        "scope": [
+          "Profil du marché, géographie, spécialités, indicateurs réglementaires et cellule de données",
+          "Contrôles à blanc avant qu’un marché puisse être mis en ligne",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Expansion internationale GRW-P3-G",
+          "Contrats 1.13.0 MARKET_PROFILE",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Les marchés se configurent sur la page Marchés ; market.<cc>.live reste la validation humaine.",
+        "flag": "growth.market_onboarding"
+      },
+      "recommendations": {
+        "nav": "Recommandations",
+        "title": "Recommandations",
+        "hint": "Recommandations de campagnes assistées par IA, proposées et tranchées par des personnes.",
+        "scope": [
+          "Boîte de réception des recommandations avec preuves et effet attendu",
+          "Acceptez ou refusez avec double validation ; rien n’est appliqué automatiquement",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Automatisation marketing et recommandations GRW-P3-E",
+          "Gouvernance de l’IA KX-11",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Aucune recommandation n’existe.",
+        "flag": "growth.ai_recommendations"
+      },
+      "corporate": {
+        "nav": "Programmes d’entreprise",
+        "title": "Programmes d’entreprise",
+        "hint": "Programmes employeurs, codes d’entreprise, pipeline de prospects entreprises et rapports agrégés uniquement (groupes de 10 ou plus).",
+        "scope": [
+          "Comptes d’entreprise, codes et avantage financé par le sponsor dans son propre registre séparé (jamais le crédit du patient ni du prestataire)",
+          "Rapports uniquement à partir de k >= 10 ; aucun employeur ne voit un salarié identifiable",
+          "Toutes les chaînes en arabe et en anglais, droite-à-gauche vérifié"
+        ],
+        "deps": [
+          "Partenariats d’entreprise GRW-P4-C",
+          "Indicateur verrouillé au lancement growth.corporate (conseil juridique)",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Aucun programme d’entreprise n’existe.",
+        "flag": "growth.corporate"
+      },
+      "loyalty": {
+        "nav": "Fidélité",
+        "title": "Fidélité",
+        "hint": "Points, niveaux et offres de partenaires sur un registre de points distinct. Les points ne sont pas de l’argent.",
+        "scope": [
+          "Points sur les réservations terminées, niveaux, expiration premier entré premier sorti, plafond annuel et conversion en bons de récompense normaux",
+          "Programmes de partenaires sur une campagne PARTNER avec un plafond de budget en base de données",
+          "Soumis à la validation du conseil juridique : chaque montant commence à 0"
+        ],
+        "deps": [
+          "Fidélité et partenariats GRW-P4-D",
+          "Indicateur verrouillé au lancement growth.loyalty (conseil juridique)",
+          "Aucune donnée de santé, aucun ciblage fondé sur la santé et aucun identifiant de patient, jamais"
+        ],
+        "today": "Aucun programme de fidélité n’existe.",
+        "flag": "growth.loyalty"
+      }
+    },
+    "livePhase": "Phase {{phase}}"
+  }
+}

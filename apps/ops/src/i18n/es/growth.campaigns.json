@@ -1,0 +1,307 @@
+{
+  "growth": {
+    "campaigns": {
+      "list": {
+        "empty": "Aún no hay campañas",
+        "emptyHint": "Una campaña es un plan: canales, presupuesto, seguimiento y audiencia. No se gasta ni se publica nada en una plataforma publicitaria.",
+        "new": "Nueva campaña",
+        "newPromo": "Nueva campaña promocional",
+        "search": "Buscar por nombre o clave",
+        "allStatuses": "Todos los estados",
+        "colName": "Campaña",
+        "colStatus": "Estado",
+        "colBudget": "Presupuesto",
+        "colSpent": "Gastado",
+        "colWindow": "Ventana",
+        "colChannels": "Canales",
+        "open": "Abrir",
+        "readOnly": "Puede leer las campañas; crearlas y cambiarlas requiere un superadministrador.",
+        "plansOnly": "Solo planes: Kiorly nunca crea, edita ni gasta en una plataforma publicitaria desde aquí. El gasto llega como entradas que aprueba una segunda persona.",
+        "utilisation": "{{pct}} % utilizado"
+      },
+      "promo": {
+        "banner": "Campañas promocionales por tiempo limitado: ventana, audiencia (no clínica), tope de presupuesto, creatividades y página de destino. Una promoción aquí no cambia el precio para el paciente ni puede descontar una visita: el crédito de recompensas (recompensas de pacientes) y las promociones patrocinadas por consultorios son paquetes distintos con sus propias aprobaciones.",
+        "hint": "Aquí solo aparecen las campañas con el objetivo Promoción."
+      },
+      "status": {
+        "DRAFT": "Borrador",
+        "PENDING_APPROVAL": "A la espera de aprobación",
+        "SCHEDULED": "Programada",
+        "ACTIVE": "Activa",
+        "PAUSED": "En pausa",
+        "COMPLETED": "Completada",
+        "ARCHIVED": "Archivada"
+      },
+      "objective": {
+        "AWARENESS": "Notoriedad",
+        "ACQUISITION": "Pacientes nuevos",
+        "REACTIVATION": "Reactivación",
+        "PROMOTION": "Promoción",
+        "APP_INSTALL": "Instalaciones de la aplicación",
+        "PROVIDER_GROWTH": "Crecimiento de prestadores"
+      },
+      "channel": {
+        "ORGANIC_SEARCH": "Búsqueda orgánica",
+        "EMAIL": "Correo electrónico",
+        "SMS": "SMS",
+        "WHATSAPP": "WhatsApp",
+        "PUSH": "Notificación push",
+        "IN_APP": "En la aplicación",
+        "PARTNER": "Socio",
+        "PAID_SEARCH": "Búsqueda de pago",
+        "PAID_SOCIAL": "Redes sociales de pago",
+        "PAID_VIDEO": "Vídeo de pago",
+        "OFFLINE": "Sin conexión",
+        "REFERRAL": "Recomendación"
+      },
+      "wizard": {
+        "title": "Nueva campaña",
+        "steps": {
+          "basics": "Datos básicos",
+          "budget": "Presupuesto y canales",
+          "audience": "Audiencia",
+          "tracking": "Seguimiento",
+          "review": "Revisión"
+        },
+        "back": "Atrás",
+        "next": "Siguiente",
+        "create": "Crear borrador",
+        "creating": "Creando",
+        "name": "Nombre",
+        "nameHint": "Solo lo ve su equipo.",
+        "key": "Clave",
+        "keyHint": "Letras minúsculas, números y guiones. Pasa a ser la etiqueta de la campaña y no puede cambiar una vez que la campaña se ha ejecutado.",
+        "objective": "Objetivo",
+        "startsAt": "Inicio",
+        "endsAt": "Fin",
+        "total": "Presupuesto total (EGP)",
+        "totalHint": "Gasto planificado. Aquí no se compra nada.",
+        "daily": "Tope diario (EGP)",
+        "dailyHint": "La campaña se pausa durante el día cuando el gasto aprobado lo alcanza.",
+        "channels": "Canales",
+        "channelsHint": "Los canales de pago son solo etiquetas.",
+        "sensitive": "El marketing por WhatsApp y SMS siempre necesita un segundo aprobador.",
+        "audience": "Audiencia",
+        "audienceHint": "Solo criterios no clínicos: lugar, plataforma, idioma, nuevo o recurrente, tipo de atención. Nunca una especialidad, un prestador ni un atributo de salud.",
+        "patientType": "Pacientes",
+        "patientTypes": {
+          "ANY": "Todos",
+          "NEW": "Nuevos",
+          "RETURNING": "Recurrentes"
+        },
+        "cities": "Ciudades (separadas por comas)",
+        "districts": "Distritos (separados por comas)",
+        "platforms": "Plataformas",
+        "languages": "Idiomas",
+        "careTypes": "Tipos de atención",
+        "careType": {
+          "IN_CLINIC": "En el consultorio",
+          "VIDEO": "Vídeo",
+          "HOME_VISIT": "Visita a domicilio"
+        },
+        "platform": {
+          "web": "Web",
+          "ios": "iOS",
+          "android": "Android"
+        },
+        "language": {
+          "ar": "Árabe",
+          "en": "Inglés"
+        },
+        "source": "Origen (utm_source)",
+        "medium": "Medio (utm_medium)",
+        "content": "Contenido (utm_content)",
+        "term": "Término (utm_term)",
+        "targetPath": "Ruta de la página de destino",
+        "targetHint": "Una ruta del sitio de Kiorly, por ejemplo /doctors.",
+        "preview": "Enlaces con seguimiento",
+        "campaignTag": "Etiqueta de la campaña",
+        "webUrl": "Enlace web",
+        "appLink": "Enlace de la aplicación",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "reviewHint": "Revise el plan. Se crea como borrador; nada está en vivo hasta que se apruebe (cuando haga falta), se programe y llegue su hora de inicio.",
+        "needsApproval": "Esta campaña necesitará un segundo aprobador antes de poder ejecutarse.",
+        "noApproval": "La política actual no exige un segundo aprobador.",
+        "created": "Borrador creado",
+        "invalid": "Corrija los campos resaltados",
+        "datesRequired": "Se necesitan fechas antes de poder programar la campaña"
+      },
+      "detail": {
+        "back": "Todas las campañas",
+        "tabs": {
+          "overview": "Resumen",
+          "approvals": "Aprobaciones",
+          "spend": "Gasto",
+          "creatives": "Creatividades",
+          "report": "Rendimiento",
+          "history": "Historial"
+        },
+        "budget": "Presupuesto",
+        "approvedSpend": "Gasto aprobado",
+        "pendingSpend": "Pendiente de aprobación",
+        "remaining": "Restante",
+        "daily": "Tope diario",
+        "window": "Ventana",
+        "owner": "Responsable",
+        "tag": "Etiqueta de la campaña",
+        "links": "Enlaces con seguimiento",
+        "eligibility": "Audiencia",
+        "none": "Todos en el mercado",
+        "approvalState": "Aprobación",
+        "approvalNeeded": "Se necesita un segundo aprobador",
+        "approvalReasons": {
+          "BUDGET_ABOVE_THRESHOLD": "presupuesto superior al umbral de la política",
+          "SENSITIVE_CHANNEL": "un canal sensible (WhatsApp o SMS)",
+          "POLICY_FLAG": "la política exige aprobación para cada campaña"
+        },
+        "approvalCurrent": "Cubierto por una aprobación",
+        "approvalMissing": "No cubierto por una aprobación",
+        "actions": "Acciones",
+        "actionLabel": {
+          "DRAFT": "Volver a borrador",
+          "PENDING_APPROVAL": "Enviar para aprobación",
+          "SCHEDULED": "Programar",
+          "ACTIVE": "Iniciar o reanudar",
+          "PAUSED": "Pausar",
+          "COMPLETED": "Completar",
+          "ARCHIVED": "Archivar"
+        },
+        "reasonPrompt": "Motivo (obligatorio)",
+        "confirm": "Confirmar",
+        "cancel": "Cancelar",
+        "moved": "Estado cambiado",
+        "pauseReason": {
+          "BUDGET": "En pausa: presupuesto agotado",
+          "MANUAL": "Pausada por una persona",
+          "GUARDRAIL": "En pausa hasta el día siguiente (tope diario)"
+        },
+        "autoExpires": "Termina automáticamente el {{at}}",
+        "edit": "Editar",
+        "save": "Guardar",
+        "saved": "Guardado",
+        "readOnly": "Solo lectura: los cambios requieren un superadministrador."
+      },
+      "approvals": {
+        "title": "Aprobaciones",
+        "none": "No hay nada a la espera de una decisión.",
+        "request": "Pedir aprobación",
+        "requestBudget": "Solicitar un aumento de presupuesto",
+        "newTotal": "Nuevo total (EGP)",
+        "newDaily": "Nuevo tope diario (EGP)",
+        "requestReactivate": "Solicitar reactivación",
+        "requested": "Aprobación solicitada",
+        "kind": {
+          "ACTIVATE": "Activación",
+          "BUDGET_INCREASE": "Aumento de presupuesto",
+          "REACTIVATE": "Reactivación"
+        },
+        "by": "Solicitado por {{who}}",
+        "decision": {
+          "APPROVED": "Aprobada",
+          "REJECTED": "Rechazada"
+        },
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "reasonLabel": "Motivo",
+        "payload": "Qué se está aprobando",
+        "hash": "Contenido revisado",
+        "self": "Usted pidió esta aprobación, por lo que debe decidirla otro superadministrador.",
+        "decided": "Decidida",
+        "pending": "En espera",
+        "history": "Decidida",
+        "reviewed": "Decisión registrada"
+      },
+      "spend": {
+        "title": "Líneas de gasto",
+        "hint": "Una línea de gasto es un registro introducido por una persona y aprobado por otra distinta en la página de Finanzas. Solo las líneas aprobadas cuentan para el presupuesto.",
+        "add": "Agregar línea de gasto",
+        "day": "Día",
+        "amount": "Importe (EGP)",
+        "note": "Nota (sin datos de contacto)",
+        "added": "Línea de gasto agregada",
+        "none": "Aún no se ha registrado ningún gasto.",
+        "daily": "Utilización diaria",
+        "status": {
+          "PENDING": "En espera",
+          "APPROVED": "Aprobado",
+          "REJECTED": "Rechazado"
+        },
+        "finance": "Aprobar en la página de Finanzas"
+      },
+      "creatives": {
+        "title": "Referencias de creatividades",
+        "hint": "Solo una referencia: una clave del almacén de objetos de esta campaña o un enlace a un host permitido. Aquí nunca se almacenan archivos.",
+        "kind": "Tipo",
+        "kinds": {
+          "IMAGE": "Imagen",
+          "VIDEO": "Vídeo",
+          "COPY": "Texto",
+          "LANDING": "Página de destino",
+          "LINK": "Enlace"
+        },
+        "ref": "Referencia",
+        "locale": "Idioma",
+        "add": "Agregar referencia",
+        "added": "Referencia agregada",
+        "none": "Aún no hay referencias de creatividades."
+      },
+      "report": {
+        "title": "Rendimiento",
+        "from": "Desde",
+        "to": "Hasta",
+        "notConnected": "No conectado",
+        "notConnectedHint": "No hay cifras de plataformas publicitarias conectadas. Las impresiones y los clics solo se muestran cuando una integración de solo lectura los proporciona; una cifra que falta nunca se muestra como cero.",
+        "connected": "Cifras externas de {{kinds}}",
+        "funnel": "Embudo",
+        "stage": {
+          "PageViewed": "Páginas vistas",
+          "SearchStarted": "Búsquedas",
+          "ResultsViewed": "Resultados vistos",
+          "ProviderViewed": "Páginas de prestadores",
+          "SlotSelected": "Franjas elegidas",
+          "BookingInitiated": "Reservas iniciadas",
+          "BookingConfirmed": "Reservas confirmadas",
+          "BookingAttended": "Asistieron",
+          "AttendedNewPatient": "Pacientes nuevos que asistieron"
+        },
+        "kpi": "Costos unitarios",
+        "cpa": "Costo por reserva",
+        "cac": "Costo por paciente nuevo",
+        "roas": "Retorno del gasto",
+        "conversion": "Conversión",
+        "revenue": "Ingresos netos de Kiorly",
+        "daily": "Por día",
+        "bySource": "Por origen",
+        "day": "Día",
+        "spend": "Gasto",
+        "views": "Páginas vistas",
+        "bookings": "Reservas",
+        "source": "Origen",
+        "masked": "Menos de 10 personas: oculto para proteger la privacidad",
+        "budgetUsed": "Presupuesto utilizado",
+        "nothing": "No hay actividad en este período."
+      },
+      "history": {
+        "title": "Historial",
+        "none": "Aún no hay cambios de estado.",
+        "by": "Por",
+        "when": "Fecha y hora",
+        "change": "Cambio"
+      },
+      "err": {
+        "CAMPAIGN_INVALID": "La campaña no es válida.",
+        "CAMPAIGN_INVALID_TRANSITION": "Ese cambio no está permitido desde el estado actual.",
+        "CAMPAIGN_CEILING_EXCEEDED": "Se superaría el límite mensual de los presupuestos de campañas.",
+        "CAMPAIGN_APPROVAL_REQUIRED": "Primero se necesita un segundo aprobador.",
+        "CAMPAIGN_SELF_APPROVAL": "Debe decidir esto otro superadministrador.",
+        "CAMPAIGN_BUDGET_EXHAUSTED": "El presupuesto está agotado: se necesita un aumento de presupuesto aprobado por una segunda persona.",
+        "CAMPAIGN_LOCKED": "La campaña cambió o está bloqueada: recargue e intente de nuevo.",
+        "CAMPAIGN_KEY_TAKEN": "Ya existe una campaña con esta clave.",
+        "CAMPAIGN_NOT_FOUND": "Campaña no encontrada.",
+        "FEATURE_DISABLED": "Las campañas están desactivadas para este mercado (indicador growth.campaigns).",
+        "generic": "Algo salió mal."
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "comms": "Comunicaciones"
+  },
+  "comms": {
+    "title": "Comunicaciones",
+    "hint": "Mensajes que los productos enviaron a través del centro de Kiorly: finalidad, estado y canales intentados. Esta pantalla nunca muestra un número de teléfono, una dirección de correo electrónico, variables ni el texto del mensaje.",
+    "tabs": {
+      "messages": "Mensajes",
+      "templates": "Plantillas",
+      "senders": "Perfiles de remitente",
+      "costs": "Costos",
+      "audit": "Cadena de auditoría"
+    },
+    "filters": {
+      "product": "Producto",
+      "state": "Estado",
+      "all": "Todos"
+    },
+    "cols": {
+      "created": "Creado",
+      "product": "Producto",
+      "org": "Organización",
+      "purpose": "Finalidad",
+      "state": "Estado",
+      "channels": "Canales intentados",
+      "template": "Plantilla",
+      "version": "Versión",
+      "status": "Estado",
+      "maker": "Propuesto por",
+      "checker": "Decidido por",
+      "from": "Nombre del remitente de correo electrónico",
+      "sms": "Remitente de SMS",
+      "actions": "Decisión"
+    },
+    "shadow": "en observación",
+    "empty": "Aún no hay nada que mostrar.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "reasonPrompt": "¿Por qué se rechaza? (al menos 3 caracteres)",
+    "twoPerson": "Debe decidir otro superadministrador.",
+    "done": "Decisión registrada.",
+    "costs": {
+      "hint": "Mensajes aceptados con sus unidades facturables (segmentos de SMS) y el costo según la tarifa del documento de canales. Una línea sin tarifa no muestra costo; nada se estima.",
+      "from": "Desde",
+      "to": "Hasta",
+      "total": "Total",
+      "noRate": "Mensajes sin tarifa",
+      "units": "Unidades",
+      "messages": "Mensajes",
+      "provider": "Proveedor",
+      "cost": "Costo"
+    },
+    "audit": {
+      "hint": "Cadena de hash sobre los registros de auditoría de comunicaciones (solicitudes, enrutamiento, intentos, resultados, bajas, decisiones sobre plantillas y remitentes). Se sella cada hora; verificar recalcula cada segmento sellado.",
+      "verify": "Verificar ahora",
+      "seal": "Sellar ahora",
+      "result": "Resultado"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "growth": {
+    "sponsored": {
+      "nav": "Promociones patrocinadas",
+      "title": "Promociones patrocinadas por prestadores",
+      "hint": "Revise los descuentos que los consultorios financian con su propio crédito: redacción, alcance y segundo aprobador para los de mayor importe.",
+      "queue": "Cola de revisión",
+      "queueHint": "Una promoción solo entra en vivo cuando la redacción y el alcance se aprueban aquí (y por un segundo aprobador cuando es de importe elevado).",
+      "ownerNote": "Una promoción patrocinada es el descuento del consultorio, financiado con su propio crédito de prestador. Kiorly solo revisa la redacción y el alcance: nunca edita una promoción, nunca fija el presupuesto y nunca toca la billetera del consultorio. Los pacientes siempre ven «patrocinado por el consultorio».",
+      "filter": "Filtro",
+      "filters": {
+        "IN_REVIEW": "En revisión",
+        "ACTIVE": "Activas",
+        "ALL": "Todas"
+      },
+      "empty": "No hay promociones aquí.",
+      "colName": "Promoción",
+      "colOrg": "Organización",
+      "colStatus": "Estado",
+      "colBudget": "Presupuesto",
+      "colReviews": "Revisiones",
+      "colUpdated": "Actualizado",
+      "colBooking": "Reserva",
+      "colLine": "Línea del libro",
+      "colAmount": "Importe",
+      "status": {
+        "DRAFT": "Borrador",
+        "SUBMITTED": "Enviada",
+        "IN_REVIEW": "En revisión",
+        "APPROVED": "Aprobada",
+        "ACTIVE": "Activa",
+        "PAUSED": "En pausa",
+        "EXHAUSTED": "Presupuesto agotado",
+        "EXPIRED": "Finalizada",
+        "REJECTED": "No aprobada",
+        "ARCHIVED": "Archivada"
+      },
+      "kind": {
+        "CONTENT": "Redacción",
+        "SCOPE": "Alcance",
+        "HIGH_VALUE": "Segundo aprobador"
+      },
+      "back": "Atrás",
+      "patientText": "Lo que lee el paciente",
+      "patientTextHint": "Exactamente como lo redactó el consultorio, en ambos idiomas.",
+      "sponsorLine": "El paciente siempre ve «Descuento patrocinado por <consultorio>» y la fecha de fin; nunca se presenta como un descuento de Kiorly.",
+      "rules": "Reglas",
+      "discount": "Descuento",
+      "window": "Ventana",
+      "careTypes": "Tipos de visita",
+      "care": {
+        "IN_CLINIC": "En el consultorio",
+        "VIDEO": "Vídeo",
+        "HOME_VISIT": "Visita a domicilio"
+      },
+      "highValue": "Importe elevado",
+      "secondApprover": "Necesita un segundo aprobador",
+      "no": "No",
+      "guard": "Comprobación automática de la redacción",
+      "guardHint": "Una redacción bloqueada no se puede aprobar. La lista de palabras es provisional hasta que el equipo jurídico confirme las normas de publicidad.",
+      "guardOk": "Ninguna redacción bloqueada",
+      "guardBlocked": "Se encontró redacción bloqueada",
+      "decisions": "Decisiones",
+      "decisionsHint": "El autor no puede decidir. Una promoción de importe elevado necesita un segundo aprobador que no sea el primer revisor.",
+      "readOnly": "Puede leer esta revisión. Decidir requiere un superadministrador o un administrador de crecimiento.",
+      "pending": "En espera",
+      "decision": {
+        "APPROVED": "Aprobada",
+        "REJECTED": "No aprobada",
+        "NEEDS_CHANGES": "Se necesitan cambios"
+      },
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "needsChanges": "Pedir cambios",
+      "note": "Motivo",
+      "noteHint": "Necesario para rechazar o pedir cambios.",
+      "decided": {
+        "APPROVED": "Aprobada",
+        "REJECTED": "Rechazada",
+        "NEEDS_CHANGES": "Cambios solicitados"
+      },
+      "errors": {
+        "generic": "No se pudo guardar la decisión.",
+        "REVIEW_ROLE_REQUIRED": "Solo un superadministrador o un administrador de crecimiento puede decidir.",
+        "SECOND_APPROVER_REQUIRED": "Para esta revisión se necesita un segundo aprobador distinto.",
+        "GUARD_BLOCKS_APPROVAL": "La comprobación de la redacción bloquea la aprobación. Rechace o pida cambios.",
+        "NOTE_REQUIRED": "Escriba un motivo breve.",
+        "CLINIC_REFUSED_DECISION": "El sistema del consultorio rechazó la decisión.",
+        "CLINIC_UNAVAILABLE": "El sistema del consultorio está ocupado. Intente de nuevo.",
+        "REVIEW_ALREADY_DECIDED": "Esta revisión ya está decidida.",
+        "PROMOTION_NOT_IN_REVIEW": "La promoción ya no está en revisión."
+      },
+      "ledger": "Abrir el libro de promociones patrocinadas",
+      "ledgerTitle": "Líneas de descuento patrocinadas por prestadores",
+      "ledgerHint": "Una línea por reserva. El consultorio la financia con su propio crédito; no son ingresos ni un gasto de Kiorly.",
+      "ledgerEmpty": "Ninguna reserva usa aún esta promoción.",
+      "lineName": "Descuento patrocinado por el prestador",
+      "byState": "Por estado",
+      "bookings": "{{count}} reserva(s)",
+      "lineState": {
+        "RESERVED": "Retenida",
+        "APPLIED": "Aplicada",
+        "DEBITED": "Debitada",
+        "RELEASED": "Liberada",
+        "REVERSED": "Revertida"
+      }
+    },
+    "sections": {
+      "sponsored-promotions": {
+        "nav": "Promociones patrocinadas",
+        "title": "Promociones patrocinadas por prestadores",
+        "hint": "Revise los descuentos que los consultorios financian con su propio crédito: redacción, alcance y segundo aprobador para los de mayor importe."
+      }
+    }
+  }
+}

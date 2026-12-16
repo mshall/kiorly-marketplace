@@ -1,0 +1,89 @@
+{
+  "growth": {
+    "cohorts": {
+      "tabs": "Vues des cohortes",
+      "tab": {
+        "cohorts": "Cohortes et rétention",
+        "ltv": "Valeur vie client",
+        "payback": "Retour sur investissement"
+      },
+      "recompute": "Recalculer maintenant",
+      "recomputing": "Recalcul en cours…",
+      "recomputed": "Les cohortes et la valeur vie client ont été recalculées.",
+      "fewerThan10": "moins de 10",
+      "privacy": "Agrégats uniquement. Une cellule issue de moins de 10 personnes affiche « moins de 10 » et ne porte aucun chiffre qui en découle. Rien ici n’est individuel.",
+      "basis": "Cohorte par",
+      "basisFirst": "Première réservation terminée",
+      "basisRegistration": "Mois d’inscription",
+      "dimension": "Détailler par",
+      "value": "Valeur",
+      "pick": "Choisir…",
+      "dim": {
+        "ALL": "Tous les patients",
+        "SOURCE": "Source",
+        "CAMPAIGN": "Campagne",
+        "PLATFORM": "Plateforme"
+      },
+      "empty": "Aucune cohorte n’a encore été calculée pour cette sélection.",
+      "summary": "Synthèse des cohortes",
+      "cohorts": "Cohortes",
+      "cohortsHint": "Mois d’acquisition comptant au moins 10 patients, ou masqués",
+      "patients": "Patients acquis",
+      "patientsHint": "Somme des cohortes visibles",
+      "visits": "Visites par patient (mois 0 à 3)",
+      "visitsHint": "Réservations terminées des cohortes assez anciennes, par patient acquis. La part des patients ayant une seconde visite nécessite des données individuelles et n’est pas stockée.",
+      "tableTitle": "Tableau des cohortes",
+      "tableHint": "Chaque cellule : patients conservés ce mois-là depuis l’acquisition, avec le chiffre d’affaires dans la devise du marché en dessous.",
+      "tableCaption": "Cohortes par mois d’acquisition : taille et patients conservés pour les mois 0 à 3",
+      "notObserved": "pas encore observé",
+      "col": {
+        "cohort": "Cohorte",
+        "patients": "Patients",
+        "m0": "Mois 0",
+        "m1": "Mois 1",
+        "m2": "Mois 2",
+        "m3": "Mois 3"
+      },
+      "month": "Mois {{n}}",
+      "months": "{{n}} mois",
+      "heatTitle": "Carte thermique de la rétention",
+      "heatHint": "Part de la cohorte ayant terminé une réservation chaque mois depuis l’acquisition. Le chiffre est toujours affiché ; la barre sert seulement à faciliter la lecture.",
+      "heatCaption": "Taux de rétention par cohorte et par mois depuis l’acquisition",
+      "estimate": "ESTIMATION",
+      "ltvNote": "La valeur vie client est une estimation sur {{months}} mois avec un intervalle de {{pct}} %. C’est une moyenne de groupe, jamais une valeur pour une personne.",
+      "ltvEmpty": "Pas encore d’estimation de valeur vie client : un groupe doit compter au moins 10 patients acquis, et la tâche quotidienne (ou un recalcul) doit avoir été exécutée.",
+      "ltvTitle": "Valeur vie client par groupe",
+      "ltvHint": "Modèle {{version}}. Contribution observée plus une queue décroissante pour les mois pas encore observés.",
+      "ltvCaption": "Estimations de la valeur vie client avec intervalles",
+      "ltvCol": {
+        "group": "Groupe",
+        "estimate": "Estimation",
+        "interval": "Intervalle",
+        "n": "Patients (n)",
+        "horizon": "Horizon"
+      },
+      "allPatients": "Tous les patients acquis",
+      "methodTitle": "Méthode de calcul",
+      "method": "Contribution cumulée observée (chiffre d’affaires moins récompenses financées par la plateforme) par patient acquis. Pour les mois que le groupe n’a pas encore atteints, une queue géométrique issue de la décroissance des derniers mois observés, jamais supérieure au dernier niveau observé. L’intervalle est un bootstrap à graine fixe sur les patients et n’inclut pas le risque de modèle. Un modèle de type BG/NBD n’est volontairement pas construit : le volume est trop faible pour l’ajuster honnêtement.",
+      "policyLine": "Politique {{source}} : horizon de {{horizon}} mois, {{resamples}} rééchantillonnages, actualisation de {{discount}} % par an. Modifiez-la dans la configuration de croissance (LTV_POLICY, deux personnes).",
+      "paybackSummary": "Synthèse du retour sur investissement",
+      "blendedCac": "CAC moyen",
+      "blendedCacHint": "Dépenses approuvées des mois de cohorte rapportées aux patients acquis",
+      "ltvCac": "Valeur vie client : CAC",
+      "ltvCacHint": "ESTIMATION avec son intervalle, n = {{n}}",
+      "ltvCacNone": "Nécessite des dépenses approuvées et une estimation de la valeur vie client",
+      "notAvailable": "non disponible",
+      "paybackTitle": "Retour sur investissement par cohorte",
+      "paybackHint": "Le premier mois où la contribution cumulée par patient atteint le CAC.",
+      "paybackCaption": "Mois de retour sur investissement par cohorte d’acquisition",
+      "pbCol": {
+        "cohort": "Cohorte",
+        "patients": "Patients",
+        "cac": "CAC",
+        "payback": "Retour sur investissement"
+      },
+      "notYet": "pas encore",
+      "paybackMonth": "mois {{n}}"
+    }
+  }
+}

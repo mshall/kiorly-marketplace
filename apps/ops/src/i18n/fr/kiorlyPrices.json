@@ -1,0 +1,139 @@
+{
+  "kiorlyPrices": {
+    "product": {
+      "CLINIC": "Clinic",
+      "PHARMACY": "Pharmacie",
+      "LAB": "Laboratoire"
+    },
+    "rule": {
+      "superAdmin": "Vous pouvez proposer une version de prix et approuver ou rejeter les propositions des autres. Vous n’approuvez jamais la vôtre : un autre super administrateur s’en charge."
+    },
+    "market": "Marché",
+    "currency": "Devise",
+    "interval": "Période de facturation",
+    "unit": "Prix par",
+    "amount": "Montant",
+    "included": "Praticiens inclus",
+    "extra": "Montant du praticien supplémentaire (facultatif)",
+    "validFrom": "Début à (facultatif)",
+    "note": "Note pour l’approbateur (facultatif)",
+    "cancel": "Annuler",
+    "working": "En cours…",
+    "proposed": "Proposé. Il n’est publié qu’après l’approbation d’un autre super administrateur.",
+    "field": {
+      "market": "Deux lettres, par exemple EG.",
+      "currency": "Trois lettres, par exemple EGP.",
+      "amount": "Des chiffres avec au plus deux décimales.",
+      "included": "Un nombre entier d’au moins 1.",
+      "extra": "Des chiffres avec au plus deux décimales.",
+      "validFrom": "Date et heure non valides."
+    },
+    "propose": {
+      "button": "Proposer un prix",
+      "title": "Proposer un prix",
+      "intro": "Une proposition ne publie rien. Prévisualisez l’impact, puis proposez ; un autre super administrateur l’approuve, et le prix prend effet à l’heure que vous indiquez (vide : dès l’approbation).",
+      "confirm": "Prévisualisez d’abord, puis proposez.",
+      "submit": "Proposer ce prix"
+    },
+    "preview": {
+      "button": "Prévisualiser l’impact",
+      "title": "Impact",
+      "current": "Actuel",
+      "proposed": "Proposé",
+      "clinic": "{{count}} abonné(s) passeraient à ce prix à leur prochain renouvellement après préavis. Variation du revenu mensuel récurrent : {{delta}}.",
+      "product": "{{count}} organisation(s) sont sur cette édition sur ce marché et paieraient ce prix à leur prochain renouvellement.",
+      "none": "Aucun abonné existant n’est concerné.",
+      "version": "Ce serait la version {{version}}.",
+      "replaces": "Il remplace {{amount}} {{currency}}."
+    },
+    "warn": {
+      "title": "À vérifier avant de décider",
+      "advisory": "Ce ne sont que des avertissements. Ils ne bloquent pas le prix.",
+      "ANNUAL_NOT_ABOVE_MONTHLY": "Le prix annuel ({{annual}} {{currency}}) n’est pas supérieur au prix mensuel ({{monthly}} {{currency}}) de la même offre. Le prix annuel est-il par an ou par mois ?",
+      "ANNUAL_ABOVE_TWELVE_MONTHS": "Le prix annuel ({{annual}} {{currency}}) dépasse douze mois du prix mensuel ({{monthly}} {{currency}}).",
+      "HIGHER_PLAN_CHEAPER": "{{plan}} coûterait {{amount}} {{currency}}, moins que l’offre inférieure {{other}} ({{otherAmount}} {{currency}}).",
+      "LOWER_PLAN_DEARER": "{{plan}} coûterait {{amount}} {{currency}}, plus que l’offre supérieure {{other}} ({{otherAmount}} {{currency}}).",
+      "BIG_CHANGE": "Le prix varie de {{percent}} % ({{from}} à {{to}} {{currency}}).",
+      "ZERO_AMOUNT": "Le prix est nul.",
+      "CURRENCY_CHANGED": "La devise passe de {{from}} à {{to}} pour cette offre et ce marché.",
+      "FREE_EDITION_PRICED": "Lite est l’édition gratuite : la facturation ne la fait jamais payer, ce prix ne serait donc affiché que sur la page d’accueil."
+    },
+    "section": {
+      "pharmacy": "Prix Pharmacie",
+      "lab": "Prix Laboratoire",
+      "productIntro": "Le produit détient les prix (éditions Lite, Pro, Chain). Rien n’est défini tant qu’un prix n’est pas proposé et approuvé ; d’ici là, la page d’accueil indique « Tarifs à venir ».",
+      "unavailable": "Le produit {{product}} est actuellement injoignable ; ses prix ne peuvent donc pas être affichés. Rien n’est perdu ; réessayez dans un instant.",
+      "notConfigured": "La connexion des prix avec le produit {{product}} n’est pas encore configurée ; ses prix ne peuvent donc être ni affichés ni proposés.",
+      "orgs": "{{count}} organisation(s) sur cette édition",
+      "noOrgs": "aucune organisation sur cette édition pour le moment",
+      "liteNote": "Lite est l’édition gratuite : la facturation ne la fait jamais payer."
+    },
+    "proposals": {
+      "title": "Propositions de prix",
+      "intro": "Chaque proposition reste ici, même rejetée ou retirée. Une proposition n’est publiée que lorsqu’un super administrateur autre que son auteur l’approuve.",
+      "empty": "Aucune proposition.",
+      "filter": {
+        "ALL": "Toutes",
+        "PENDING": "En attente",
+        "APPROVED": "Approuvées",
+        "REJECTED": "Rejetées",
+        "WITHDRAWN": "Retirées"
+      },
+      "status": {
+        "PENDING": "En attente d’approbation",
+        "APPROVED": "Approuvée et publiée",
+        "REJECTED": "Rejetée",
+        "WITHDRAWN": "Retirée"
+      },
+      "col": {
+        "product": "Produit",
+        "plan": "Offre",
+        "market": "Marché",
+        "interval": "Facturation",
+        "amount": "Prix",
+        "starts": "Début",
+        "by": "Proposé par",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "decidedBy": "Tranché par {{who}}",
+      "version": "Version {{version}}",
+      "lastError": "La dernière tentative de publication a échoué : {{code}}",
+      "warnings": "{{count}} avertissement(s)",
+      "ownHint": "Votre propre proposition : un autre super administrateur la tranche.",
+      "approved": "Approuvée et publiée.",
+      "rejected": "Rejetée. Elle reste dans l’historique.",
+      "withdrawn": "Retirée. Elle reste dans l’historique."
+    },
+    "decide": {
+      "approveTitle": "Approuver et publier ce prix",
+      "approveBody": "Le prix {{plan}} de {{product}} de {{amount}} {{currency}} sera publié maintenant (daté, jamais modifié ensuite, audité).",
+      "approveButton": "Approuver",
+      "rejectTitle": "Rejeter ce prix",
+      "rejectBody": "Le prix {{plan}} de {{product}} de {{amount}} {{currency}} ne sera pas publié. La proposition reste dans l’historique.",
+      "rejectButton": "Rejeter",
+      "withdrawButton": "Retirer",
+      "note": "Note (facultatif)"
+    },
+    "errors": {
+      "generic": "La modification n’a pas pu être effectuée. Réessayez.",
+      "PROPOSAL_PENDING": "Une proposition pour cette offre, ce marché et cette période est déjà en attente : tranchez-la ou retirez-la d’abord.",
+      "TWO_PERSON_RULE": "Un autre super administrateur doit trancher cette proposition. Vous pouvez retirer la vôtre.",
+      "ALREADY_DECIDED": "Cette proposition a déjà été tranchée.",
+      "NOT_YOUR_PROPOSAL": "Seule la personne qui l’a proposée peut la retirer.",
+      "PRODUCT_UNAVAILABLE": "Le produit est actuellement injoignable. Rien n’a été modifié.",
+      "PRODUCT_PRICES_NOT_CONFIGURED": "La connexion des prix avec ce produit n’est pas configurée.",
+      "PRODUCT_PRICES_UNAVAILABLE": "Ce produit ne propose pas encore de prix.",
+      "PRODUCT_PRICES_REJECTED": "Le produit n’a pas accepté la connexion.",
+      "PRICE_NOT_AFTER_LATEST": "Le prix doit commencer après la version la plus récente de cette offre, de ce marché et de cette période. Choisissez un début plus tardif.",
+      "PRICE_VERSION_CONFLICT": "Une autre version a été publiée en même temps. Prévisualisez à nouveau.",
+      "PLAN_NOT_FOUND": "Cette offre n’existe pas.",
+      "UNKNOWN_MARKET": "Clinic ne connaît pas ce marché.",
+      "INVALID_AMOUNT": "Le montant n’est pas valide.",
+      "INVALID_CURRENCY": "La devise n’est pas valide.",
+      "INVALID_MARKET": "Le marché n’est pas valide.",
+      "INVALID_VALID_FROM": "Le début n’est pas une date valide.",
+      "APPROVAL_REQUIRED": "Un prix n’est publié qu’à partir d’une proposition approuvée."
+    }
+  }
+}

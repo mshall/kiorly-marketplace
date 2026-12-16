@@ -1,0 +1,50 @@
+{
+  "chcfg": {
+    "title": "Canaux : paiements, WhatsApp, e-mail, SMS",
+    "hint": "Mode et fournisseur de chaque canal pour cet environnement, présence des secrets (jamais leurs valeurs), liste de contrôle de mise en ligne et liste des lettres mortes. Passer un canal à un fournisseur réel est un changement de configuration revu ici, pas un changement de code.",
+    "environment": "Environnement",
+    "noDocument": "Aucun document de canaux par environnement n’est chargé : les variables d’environnement brutes s’appliquent (rien n’est validé par rapport au schéma).",
+    "channel": "Canal",
+    "mode": "Mode",
+    "provider": "Fournisseur",
+    "runtime": "Fonctionne en",
+    "testMode": "Mode test",
+    "testModeOn": "Activé : liste autorisée uniquement",
+    "testModeOff": "Désactivé",
+    "problems": "Problèmes",
+    "none": "aucun",
+    "secrets": "Références de secrets",
+    "founder": "Ce qu’apporte le fondateur",
+    "checklist": "Liste de contrôle de mise en ligne",
+    "state": {
+      "PASS": "Terminé",
+      "FAIL": "Bloqué",
+      "PENDING": "À faire",
+      "NA": "Non nécessaire"
+    },
+    "test": "Test sans risque",
+    "testTo": "Destinataire autorisé (téléphone ou e-mail)",
+    "testRun": "Lancer le test",
+    "testPayments": "Exécuter l’autotest de signature (aucun appel au fournisseur, aucun paiement)",
+    "testResult": "Résultat",
+    "dead": "Lettres mortes",
+    "deadEmpty": "Aucun échec.",
+    "attempts": "Tentatives",
+    "error": "Dernière erreur",
+    "requeue": "Remettre en file",
+    "discard": "Abandonner",
+    "channels": {
+      "payments": "Paiements",
+      "whatsapp_messages": "Messages WhatsApp",
+      "whatsapp_bot": "Assistant WhatsApp",
+      "email": "E-mail",
+      "sms": "SMS"
+    },
+    "modes": {
+      "simulated": "Simulé",
+      "sandbox": "Bac à sable",
+      "live": "Réel"
+    },
+    "readOnly": "Les actions de test et de lettres mortes sont réservées aux super administrateurs."
+  }
+}

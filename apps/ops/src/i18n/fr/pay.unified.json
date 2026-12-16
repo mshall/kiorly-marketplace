@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "payOps": "Rapprochement et risque Pay"
+  },
+  "payOps": {
+    "title": "Paiements : rapprochement, risque et rapports",
+    "hint": "Kiorly fournit le logiciel ; des partenaires de paiement agréés traitent et règlent l’argent. Rien ici ne déplace de fonds.",
+    "tabs": {
+      "match": "Rapprochement des factures",
+      "fraud": "Fraude (observation)",
+      "report": "Rapports"
+    },
+    "match": {
+      "upload": "Téléverser un fichier IPN bancaire",
+      "file": "Fichier IPN (CSV ou JSON)",
+      "send": "Rapprocher",
+      "pick": "Choisissez d’abord un fichier",
+      "result": "Reçus {{received}}, appliqués {{applied}}, en attente de revue {{queued}}, déjà vus {{duplicates}}",
+      "queue": "À examiner",
+      "empty": "Rien n’attend de revue",
+      "ref": "Référence",
+      "amount": "Montant",
+      "confidence": "Confiance",
+      "reasons": "Pourquoi",
+      "decision": "Le rapprocheur a indiqué",
+      "target": "Identifiant du paiement",
+      "confirm": "Confirmer le rapprochement",
+      "reject": "Rejeter",
+      "financeOnly": "Rôle de finance requis",
+      "decisions": {
+        "AUTO": "Rapproché automatiquement",
+        "REVIEW": "À examiner",
+        "UNMATCHED": "Aucune correspondance"
+      }
+    },
+    "fraud": {
+      "shadow": "Mode observation : les scores sont seulement enregistrés. Un score ne bloque jamais un paiement ni n’exclut un compte ; une personne décide.",
+      "empty": "Aucun paiement noté en attente",
+      "score": "Score",
+      "band": "Niveau",
+      "signals": "Signaux",
+      "payment": "Paiement",
+      "review": "Revue",
+      "fp": "Fausse alerte",
+      "ok": "Doute confirmé",
+      "dismiss": "Écarter",
+      "bands": {
+        "LOW": "Faible",
+        "MEDIUM": "Moyen",
+        "HIGH": "Élevé"
+      }
+    },
+    "report": {
+      "level": "Regrouper par",
+      "levels": {
+        "platform": "Plateforme",
+        "organisation": "Organisation",
+        "psp": "Prestataire",
+        "day": "Jour"
+      },
+      "lang": "Langue du rapport",
+      "download": "Télécharger",
+      "csv": "CSV",
+      "pdf": "PDF",
+      "branchNote": "Les cumuls par site se trouvent dans la Clinic de chaque organisation."
+    }
+  }
+}

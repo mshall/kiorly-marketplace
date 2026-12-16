@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "payOps": "Conciliación y riesgo de Pay"
+  },
+  "payOps": {
+    "title": "Pagos: conciliación, riesgo e informes",
+    "hint": "Kiorly proporciona el software; los socios de pago autorizados procesan y liquidan el dinero. Nada de lo que hay aquí mueve fondos.",
+    "tabs": {
+      "match": "Conciliación de facturas",
+      "fraud": "Fraude (sombra)",
+      "report": "Informes"
+    },
+    "match": {
+      "upload": "Cargar un archivo IPN del banco",
+      "file": "Archivo IPN (CSV o JSON)",
+      "send": "Conciliar",
+      "pick": "Elija primero un archivo",
+      "result": "Recibidos {{received}}, aplicados {{applied}}, en espera de revisión {{queued}}, ya vistos {{duplicates}}",
+      "queue": "Requiere revisión",
+      "empty": "Nada espera revisión",
+      "ref": "Referencia",
+      "amount": "Importe",
+      "confidence": "Confianza",
+      "reasons": "Por qué",
+      "decision": "El conciliador indicó",
+      "target": "ID del pago",
+      "confirm": "Confirmar la coincidencia",
+      "reject": "Rechazar",
+      "financeOnly": "Se requiere el rol de finanzas",
+      "decisions": {
+        "AUTO": "Conciliado automáticamente",
+        "REVIEW": "Requiere revisión",
+        "UNMATCHED": "Sin coincidencia"
+      }
+    },
+    "fraud": {
+      "shadow": "Modo sombra: las puntuaciones solo se registran. Una puntuación nunca bloquea un pago ni suspende una cuenta; decide una persona.",
+      "empty": "No hay pagos puntuados en espera",
+      "score": "Puntuación",
+      "band": "Nivel",
+      "signals": "Señales",
+      "payment": "Pago",
+      "review": "Revisión",
+      "fp": "Falsa alarma",
+      "ok": "Sospecha confirmada",
+      "dismiss": "Descartar",
+      "bands": {
+        "LOW": "Bajo",
+        "MEDIUM": "Medio",
+        "HIGH": "Alto"
+      }
+    },
+    "report": {
+      "level": "Agrupar por",
+      "levels": {
+        "platform": "Plataforma",
+        "organisation": "Organización",
+        "psp": "Prestador",
+        "day": "Día"
+      },
+      "lang": "Idioma del informe",
+      "download": "Descargar",
+      "csv": "CSV",
+      "pdf": "PDF",
+      "branchNote": "Los acumulados por sucursal están en el Clinic de cada organización."
+    }
+  }
+}

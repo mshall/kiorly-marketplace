@@ -1,0 +1,101 @@
+{
+  "growth": {
+    "recommendations": {
+      "run": "Chercher des propositions maintenant",
+      "ran": "Terminé : {{created}} nouvelles, {{existing}} déjà ouvertes.",
+      "back": "Retour aux recommandations",
+      "banner": "Les recommandations sont des suggestions construites à partir d’agrégats d’au moins 10 personnes. Elles n’envoient, ne dépensent, n’activent ni ne modifient jamais un budget. L’approbation crée au plus un brouillon, qui nécessite encore son propre second approbateur.",
+      "filters": {
+        "status": "Statut",
+        "kind": "Type",
+        "all": "Toutes"
+      },
+      "status": {
+        "PROPOSED": "Proposée",
+        "APPROVED": "Approuvée",
+        "REJECTED": "Rejetée",
+        "EXPIRED": "Expirée",
+        "CONVERTED": "Brouillon créé"
+      },
+      "kind": {
+        "REALLOCATE_BUDGET": "Déplacer le budget entre canaux",
+        "PAUSE_CAMPAIGN": "Envisager de mettre une campagne en pause",
+        "CONTENT_SUGGESTION": "Tester le texte d’une page",
+        "SEO_GAP": "Corriger un groupe de pages dans la recherche",
+        "LIFECYCLE_HOLDOUT": "Résultat du parcours par rapport au groupe témoin"
+      },
+      "ai": "Assistée par IA",
+      "rulesOnly": "Règles uniquement",
+      "confidence": "Confiance {{n}} %",
+      "expires": "Expire le {{date}}",
+      "empty": "Aucune recommandation. Lancez une recherche de propositions lorsqu’il y a assez de données.",
+      "detail": {
+        "rationale": "Pourquoi",
+        "summary": "Synthèse assistée par IA",
+        "numbers": "Les chiffres derrière",
+        "evidence": "Preuve",
+        "decision": "Décision",
+        "note": "Motif (obligatoire pour rejeter)",
+        "approve": "Approuver",
+        "reject": "Rejeter",
+        "feedback": "Cela vous a-t-il été utile ?",
+        "useful": "Utile",
+        "notUseful": "Pas utile",
+        "approveHint": "L’approbation crée seulement un brouillon. Rien n’est activé, envoyé ni dépensé.",
+        "created": "Un brouillon a été créé : {{ref}}. Il nécessite encore sa propre approbation.",
+        "next": "Poursuivez sur l’écran {{screen}}. Rien n’a été modifié.",
+        "conversionError": "Approuvée, mais le brouillon n’a pas pu être créé ({{code}}). Créez-le manuellement.",
+        "decidedBy": "Décidée par {{who}}"
+      },
+      "num": {
+        "fromChannel": "Du canal",
+        "toChannel": "Vers le canal",
+        "shiftBp": "Part suggérée à déplacer (points de base)",
+        "shiftMinor": "Montant (unités mineures)",
+        "basis": "Base",
+        "fromCacMinor": "Coût par nouveau patient, de",
+        "toCacMinor": "Coût par nouveau patient, à",
+        "fromAttended": "Nouveaux patients, de",
+        "toAttended": "Nouveaux patients, à",
+        "fromSpendMinor": "Dépenses, de",
+        "window": "Fenêtre",
+        "campaignKey": "Campagne",
+        "channel": "Canal",
+        "activeDays": "Jours d’activité",
+        "spendMinor": "Dépenses (unités mineures)",
+        "attendedNew": "Nouveaux patients",
+        "cacMinor": "Coût par nouveau patient",
+        "medianCacMinor": "Médiane des campagnes comparables",
+        "finding": "Constat",
+        "landingKind": "Type de page",
+        "surface": "Espace de test",
+        "viewToRegistrationBp": "Des vues aux inscriptions (pb)",
+        "averageOthersBp": "Autres types de pages (pb)",
+        "views": "Vues",
+        "registrations": "Inscriptions",
+        "action": "Action suggérée",
+        "pageGroup": "Groupe de pages",
+        "locale": "Langue",
+        "pages": "Pages",
+        "failingPages": "Pages en échec",
+        "failingBp": "Part en échec (pb)",
+        "topFailedChecks": "Contrôles échoués les plus fréquents",
+        "indexedBp": "Part indexée (pb)",
+        "journey": "Parcours",
+        "sent": "Contactés",
+        "holdout": "Groupe témoin",
+        "sentBookedBp": "Ont réservé, contactés (pb)",
+        "holdoutBookedBp": "Ont réservé, groupe témoin (pb)",
+        "liftBp": "Gain (pb)"
+      },
+      "err": {
+        "generic": "Une erreur s’est produite. Réessayez.",
+        "FEATURE_DISABLED": "Les recommandations assistées par IA sont verrouillées tant que la revue de gouvernance n’est pas enregistrée. Vous pouvez toujours lire celles qui existent.",
+        "RECOMMENDATION_EXPIRED": "Cette recommandation a expiré.",
+        "RECOMMENDATION_NOT_PROPOSED": "Quelqu’un a déjà décidé de cette recommandation.",
+        "RECOMMENDATION_NOTE_REQUIRED": "Rédigez un court motif pour rejeter.",
+        "FORBIDDEN_ROLE": "Votre rôle ne permet pas cette action."
+      }
+    }
+  }
+}

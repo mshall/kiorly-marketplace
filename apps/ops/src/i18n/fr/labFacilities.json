@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "labFacilities": "Établissements de laboratoire"
+  },
+  "labFac": {
+    "title": "Établissements de laboratoire et accréditation",
+    "hint": "La façon dont chaque laboratoire apparaît aux patients lorsqu’ils comparent les laboratoires. L’accréditation n’est affichée qu’à partir d’un enregistrement vérifié et non expiré.",
+    "readOnly": "Lecture seule. La vérification est tranchée dans la file à double validation du laboratoire lui-même et arrive ici sous forme de flux signé. Rien sur cette page n’approuve, ne modifie ni ne classe un laboratoire, et la commission n’y joue aucun rôle.",
+    "none": "Aucun laboratoire à examiner.",
+    "col": {
+      "lab": "Laboratoire",
+      "state": "État de la vérification",
+      "body": "Organisme d’accréditation",
+      "until": "Valide jusqu’au",
+      "shown": "Présenté aux patients comme"
+    },
+    "state": {
+      "NOT_VERIFIED": "Non vérifié",
+      "VERIFIED": "Vérifié",
+      "EXPIRED": "Expiré",
+      "REVOKED": "Révoqué"
+    },
+    "shown": {
+      "VERIFIED": "Accréditation vérifiée",
+      "NOT_VERIFIED": "Non vérifié"
+    }
+  }
+}

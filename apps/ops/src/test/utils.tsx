@@ -10,7 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 const testAuth: AuthCtx = { status: "signedIn", user: { sub: "test-ops-1", name: "Ops Admin", token: "test-token", roles: ["ops_admin", "super_admin"] }, login: async () => {}, logout: async () => {}, completeLogin: async () => "/" };
 const AuthProvider = ({ children }: { children: ReactNode }) => { configureApi({ getToken: async () => "test-token" }); return <AuthContext.Provider value={testAuth}>{children}</AuthContext.Provider>; };
 
-export function renderOps(ui: ReactElement, { route = "/", lang = "en" }: { route?: string; lang?: "ar" | "en" } = {}) {
+export function renderOps(ui: ReactElement, { route = "/", lang = "en" }: { route?: string; lang?: "ar" | "en" | "fr" | "es" } = {}) {
   void i18n.changeLanguage(lang);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><AuthProvider><MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter><Toaster /></AuthProvider></QueryClientProvider>);

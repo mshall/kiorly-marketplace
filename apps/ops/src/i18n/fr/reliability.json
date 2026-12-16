@@ -1,0 +1,124 @@
+{
+  "nav": {
+    "reliability": "Fiabilité des patients"
+  },
+  "rel": {
+    "title": "Fiabilité des patients",
+    "hint": "Historique de réservation privé et factuel. Jamais public, jamais dans la recherche. Chaque décision nécessite un motif et est auditée.",
+    "lockNote": "Verrouillé au lancement : revue par le conseil juridique (loi égyptienne 151/2020, déontologie médicale) avant la production.",
+    "tabs": {
+      "disputes": "Litiges",
+      "conduct": "Signalements de comportement",
+      "appeals": "Recours",
+      "settings": "Règles et formulation",
+      "audit": "Audit"
+    },
+    "status": {
+      "OPEN": "Ouvert",
+      "UPHELD": "Confirmé",
+      "REJECTED": "Rejeté",
+      "ACTIONED": "Traité",
+      "DISMISSED": "Écarté",
+      "APPEALED": "Contesté",
+      "LIFTED": "Levé",
+      "ACTIVE": "Actif"
+    },
+    "kind": {
+      "ATTENDED": "Présent",
+      "NO_SHOW": "Absence",
+      "LATE_CANCEL": "Annulation tardive",
+      "PAYMENT_SETTLED": "Paiement réglé",
+      "PAYMENT_OVERDUE": "Paiement en retard"
+    },
+    "col": {
+      "opened": "Ouvert le",
+      "patient": "Patient (identifiant)",
+      "entry": "Entrée",
+      "reason": "Motif du patient",
+      "provider": "Prestataire",
+      "category": "Catégorie",
+      "note": "Note",
+      "decision": "Décision",
+      "sanction": "Décision",
+      "appeal": "Recours"
+    },
+    "reasons": {
+      "DID_ATTEND": "Dit être venu",
+      "PROVIDER_CANCELLED": "Le prestataire a annulé ou modifié",
+      "WRONG_PERSON": "Ce n’est pas lui",
+      "EMERGENCY": "Avait une urgence",
+      "PAID_ALREADY": "Déjà payé",
+      "OTHER": "Autre"
+    },
+    "cat": {
+      "HARASSMENT": "Harcèlement",
+      "VERBAL_ABUSE": "Violence verbale",
+      "THREAT": "Menace",
+      "VIOLENCE": "Violence",
+      "DISCRIMINATION": "Discrimination",
+      "OTHER": "Autre"
+    },
+    "act": {
+      "uphold": "Confirmer (retirer l’entrée)",
+      "reject": "Rejeter (garder l’entrée)",
+      "warn": "Avertir",
+      "suspend": "Suspendre les réservations de routine",
+      "dismiss": "Aucune action",
+      "lift": "Lever",
+      "keep": "Maintenir la décision"
+    },
+    "dialog": {
+      "reason": "Motif (affiché au patient)",
+      "reasonHint": "Au moins 5 caractères. Faits uniquement.",
+      "days": "Jours (vide = jusqu’à la levée)",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
+    },
+    "none": "Rien en attente.",
+    "done": "Enregistré et audité.",
+    "settings": {
+      "windows": "Fenêtres",
+      "windowBookings": "X dernières réservations",
+      "windowMonths": "N derniers mois",
+      "newMin": "« Nouveau » jusqu’à ce nombre de réservations",
+      "lateCancel": "Annulation tardive (heures avant la visite)",
+      "deposit": "Règle d’acompte (indicateur propre, jamais pour les visites urgentes ou d’urgence)",
+      "depositThreshold": "Absences avant un acompte",
+      "depositAmount": "Montant de l’acompte (unités mineures, 0 = enregistrement seul)",
+      "badge": "Patient apprécié",
+      "badgeMin": "Visites honorées sans aucun point négatif",
+      "share": "La part compte tous prestataires confondus (jamais lequel)",
+      "wording": "Formulation (arabe et anglais)",
+      "en": "Anglais",
+      "ar": "Arabe",
+      "placeholders": "{n} est le nombre, {total} les réservations prises en compte, {n:one|many} choisit le singulier anglais.",
+      "reason": "Motif de cette modification",
+      "save": "Enregistrer",
+      "version": "Version {{v}}"
+    },
+    "preview": {
+      "title": "Ce que voit un prestataire",
+      "hint": "Dans la vue de réservation du prestataire, à côté du nom du patient, pour une réservation avec lui uniquement.",
+      "sample": "Exemple",
+      "lookup": "Prévisualiser un patient (audité)",
+      "sub": "Identifiant du patient",
+      "go": "Prévisualiser",
+      "deposit": "Un acompte peut être demandé (visites de routine uniquement)",
+      "patient": "Patient ayant réservé",
+      "time": "Demain, 10 h 30"
+    },
+    "w": {
+      "RELIABLE": "Fiable",
+      "NEW": "Nouveau",
+      "NOTE_NO_SHOWS": "Absences",
+      "NOTE_LATE_CANCELS": "Annulations tardives",
+      "NOTE_OVERDUE": "Paiements en retard",
+      "VALUED": "Badge de patient apprécié"
+    },
+    "err": {
+      "generic": "Impossible d’enregistrer. Vérifiez les valeurs.",
+      "REASON_REQUIRED": "Un motif est obligatoire.",
+      "INVALID_CONFIG": "Certaines valeurs sont hors limites."
+    }
+  }
+}

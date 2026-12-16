@@ -1,0 +1,37 @@
+{
+  "messaging": {
+    "channels": {
+      "title": "Canaux de messagerie",
+      "hint": "État de préparation de WhatsApp, SMS, e-mail et notifications push. Les secrets ne sont jamais affichés : seuls les noms des références de secrets et leur état (défini ou non) le sont.",
+      "backToLog": "Retour au journal des messages",
+      "mode": "Mode",
+      "ready": "Prêt",
+      "readyYes": "Prêt",
+      "readyNo": "Pas prêt",
+      "providers": "Fournisseurs (ordre)",
+      "sender": "Expéditeur",
+      "problems": "Manquant ou invalide",
+      "failover": "Ordre de bascule",
+      "webhook": "Enregistrer dans la console du fournisseur",
+      "url": "URL de rappel",
+      "verifyToken": "Jeton de vérification",
+      "notSet": "non défini",
+      "fields": "S’abonner aux champs",
+      "reveal": "Afficher pour l’enregistrement (audité)",
+      "test": "Envoi de test et vérification de la connexion",
+      "testHint": "Les envois de test ne vont qu’aux numéros et adresses internes de la liste autorisée ({{n}} configurés), cinq par heure.",
+      "to": "Destinataire",
+      "testSend": "Envoyer un test",
+      "check": "Vérification de la connexion",
+      "skipped": "ignorée",
+      "templates": "Modèles WhatsApp",
+      "sync": "Synchroniser le statut depuis Meta",
+      "export": "Exporter pour approbation",
+      "synced": "{{n}} modèles mis à jour",
+      "language": "Langue",
+      "metaName": "Nom Meta",
+      "category": "Catégorie",
+      "open": "Canaux et envoi de test"
+    }
+  }
+}

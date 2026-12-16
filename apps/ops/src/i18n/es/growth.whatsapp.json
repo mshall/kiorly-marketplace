@@ -1,0 +1,125 @@
+{
+  "growth": {
+    "whatsapp": {
+      "tabs": "Vistas del asistente de WhatsApp",
+      "tab": {
+        "assistant": "Asistente",
+        "conversations": "Conversaciones",
+        "escalations": "Escalamientos",
+        "budgets": "Presupuestos"
+      },
+      "close": "Cerrar",
+      "yes": "Sí",
+      "no": "No",
+      "assistant": {
+        "mode": "Modo",
+        "model": "Modelo",
+        "realConfigured": "Modelo real configurado (clave presente)",
+        "policy": "Política",
+        "retention": "Retención del texto de los turnos",
+        "sla": "SLA de escalamiento",
+        "gates": "Puertas y disyuntor",
+        "breaker": "Disyuntor de costo diario",
+        "escalations": "Escalamientos abiertos",
+        "modes": {
+          "mock": "Simulado (reglas, sin proveedor)",
+          "fixture": "Guion grabado",
+          "real": "Modelo real"
+        },
+        "active": "Versión activa",
+        "proposed": "Valor predeterminado propuesto",
+        "days": "{{n}} días",
+        "minutes": "{{n}} minutos",
+        "effective": "Vigente",
+        "locked": "Bloqueado ({{reason}})",
+        "tripped": "Activado",
+        "ok": "Normal",
+        "escSummary": "{{open}} abiertos, {{overdue}} vencidos",
+        "safety": "Lo que nunca cambia",
+        "safetyItems": [
+          "El lenguaje de emergencia recibe la orientación fija del 123 antes de cualquier llamada al modelo. Es un control de seguridad, nunca un indicador.",
+          "El modelo solo devuelve pasos estructurados: cada frase que lee un paciente es una plantilla fija rellenada con el resultado de una herramienta.",
+          "Reservar, cambiar y cancelar exigen que el paciente pulse el botón Confirmar; el texto escrito nunca confirma.",
+          "Sin consejo médico, sin diagnóstico, sin dosis: esas solicitudes reciben una derivación fija a la elección de una especialidad o a una persona.",
+          "Ningún enlace procede de un modelo: los únicos enlaces son de un solo uso y de 15 minutos, creados por la plataforma.",
+          "El texto de los mensajes solo se almacena tras redactarlo, durante el período de retención, y se elimina al borrar los datos."
+        ]
+      },
+      "conv": {
+        "all": "Todos los estados",
+        "caption": "Conversaciones del asistente",
+        "empty": "Aún no hay conversaciones",
+        "emptyHint": "Las conversaciones aparecen aquí cuando se activa el asistente y un paciente escribe por WhatsApp.",
+        "colStarted": "Iniciada",
+        "colState": "Estado",
+        "colLang": "Idioma",
+        "colTurns": "Turnos",
+        "colTokens": "Tokens",
+        "colWho": "Número",
+        "colEscalation": "Escalamiento",
+        "verified": "Verificado",
+        "unverified": "No verificado",
+        "noTranscript": "Las transcripciones solo las ven soporte y los superadministradores.",
+        "transcript": "Transcripción redactada",
+        "redactedNote": "El texto está redactado (se eliminan teléfonos, correos, identificadores y nombres; los mensajes de síntomas se muestran como un marcador). Abrir una transcripción queda registrado en el registro de auditoría.",
+        "patient": "Paciente",
+        "assistant": "Asistente (plantilla)"
+      },
+      "esc": {
+        "note": "Un paciente espera a una persona. Cerrar un escalamiento devuelve la conversación al asistente.",
+        "caption": "Cola de escalamiento",
+        "empty": "No hay escalamientos abiertos",
+        "emptyHint": "Las derivaciones, las palabras desencadenantes y dos malentendidos seguidos aparecen aquí con su cronómetro de SLA.",
+        "colCreated": "Creado",
+        "colReason": "Motivo",
+        "colStatus": "Estado",
+        "colSla": "SLA",
+        "view": "Transcripción",
+        "ack": "Reconocer",
+        "close": "Cerrar",
+        "readOnly": "Reconocer y cerrar requiere el rol de soporte o superadministrador.",
+        "overdue": "{{n}} min de retraso",
+        "left": "Quedan {{n}} min",
+        "status": {
+          "OPEN": "Abierto",
+          "ACKED": "Reconocido",
+          "CLOSED": "Cerrado"
+        },
+        "reason": {
+          "USER_REQUEST": "El paciente pidió hablar con una persona",
+          "MODEL_HANDOFF": "El asistente derivó",
+          "CLARIFY_FAILED": "Dos malentendidos"
+        }
+      },
+      "budgets": {
+        "today": "Hoy",
+        "tokens": "Tokens",
+        "conversations": "Conversaciones",
+        "cost": "Costo (EGP) / tope",
+        "breaker": "Disyuntor",
+        "tripped": "Activado",
+        "ok": "Normal",
+        "trippedNote": "Se alcanzó el tope de costo diario (10 000 EGP por defecto, configurable en ASSISTANT_POLICY): la máquina determinista de reservas responde hasta la medianoche, hora de El Cairo. Operaciones también recibe correo, SMS y WhatsApp cuando se definen destinatarios COST_CAP_ALERT_*.",
+        "reset": "Restablecer el disyuntor",
+        "limits": "Límites",
+        "metrics": "Métricas (30 días)",
+        "masked": "Las métricas aparecen a partir de {{k}} conversaciones.",
+        "containment": "Resolución autónoma",
+        "handoff": "Tasa de derivación",
+        "completion": "Reservas completadas",
+        "costPerBooking": "Costo por reserva (EGP)",
+        "p95": "Latencia p95",
+        "history": "Últimos 14 días",
+        "day": "Día",
+        "limit": {
+          "tokensPerTurn": "Tokens por turno",
+          "tokensPerConversation": "Tokens por conversación",
+          "turnsPerConversation": "Turnos por conversación",
+          "tokensPerSubjectDay": "Tokens por persona y día",
+          "messagesPerNumberPerHour": "Mensajes por número y hora",
+          "globalConcurrency": "Turnos simultáneos"
+        }
+      }
+    }
+  }
+}

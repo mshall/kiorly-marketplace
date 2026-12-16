@@ -1,0 +1,319 @@
+{
+  "nav": {
+    "staff": "Directorio del personal",
+    "accessReview": "Revisión de accesos",
+    "supportLookup": "Búsqueda segura",
+    "groupPeople": "Personas"
+  },
+  "roleHome": {
+    "roles": {
+      "support": "Soporte",
+      "marketing": "Marketing",
+      "sales": "Ventas",
+      "legal": "Jurídico y cumplimiento",
+      "hr": "RR. HH.",
+      "kiorly_marketing": "Marketing de Kiorly",
+      "kiorly_sales": "Ventas de Kiorly",
+      "kiorly_finance": "Finanzas de Kiorly",
+      "kiorly_legal": "Jurídico y cumplimiento de Kiorly",
+      "kiorly_hr": "RR. HH. de Kiorly",
+      "kiorly_support": "Soporte de Kiorly"
+    },
+    "titles": {
+      "support": "Soporte",
+      "marketing": "Marketing",
+      "sales": "Ventas",
+      "legal": "Jurídico y cumplimiento",
+      "hr": "RR. HH.",
+      "kiorly_marketing": "Marketing de Kiorly",
+      "kiorly_sales": "Ventas de Kiorly",
+      "kiorly_finance": "Finanzas de Kiorly",
+      "kiorly_legal": "Jurídico y cumplimiento de Kiorly",
+      "kiorly_hr": "RR. HH. de Kiorly",
+      "kiorly_support": "Soporte de Kiorly"
+    },
+    "hints": {
+      "support": "Colas de socios y pacientes y búsqueda segura por referencia. Sin datos de pacientes por defecto.",
+      "marketing": "SEO, campañas, embudos y analítica con consentimiento.",
+      "sales": "Clientes potenciales, embudo, acuerdos con socios y comisiones.",
+      "legal": "Consentimientos, estado de los acuerdos de tratamiento de datos, solicitudes de los interesados, sello de auditoría y lista de verificación normativa.",
+      "hr": "Directorio interno del personal, altas y bajas, revisiones de accesos.",
+      "kiorly_marketing": "SEO, campañas, embudos y analítica con consentimiento.",
+      "kiorly_sales": "Clientes potenciales, embudo, acuerdos con socios y comisiones.",
+      "kiorly_finance": "Libro, pagos, reembolsos, costo de comunicaciones y conciliación.",
+      "kiorly_legal": "Consentimientos, estado de los acuerdos de tratamiento de datos, solicitudes de los interesados, sello de auditoría y lista de verificación normativa.",
+      "kiorly_hr": "Directorio interno del personal, altas y bajas, revisiones de accesos.",
+      "kiorly_support": "Colas de socios y pacientes y búsqueda segura por referencia. Sin datos de pacientes por defecto."
+    }
+  },
+  "internal": {
+    "overview": "Resumen",
+    "tabsLabel": "Paneles",
+    "brand": "Marca",
+    "notBuilt": "Aún no construido. Este origen no existe en la plataforma; se muestra aquí para que el vacío sea visible, nunca como un cero.",
+    "nothingYet": "Todavía nada.",
+    "noData": "Sin datos",
+    "manual": "Seguimiento manual",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "days_many": "{{count}} de días",
+    "auditedNote": "Su consulta de este panel queda registrada en el registro de auditoría. Solo agregados: sin datos de pacientes.",
+    "dashboards": {
+      "operations": "Operaciones",
+      "marketing": "Marketing",
+      "sales": "Ventas",
+      "finance": "Finanzas",
+      "legal": "Jurídico y cumplimiento",
+      "hr": "RR. HH.",
+      "support": "Soporte",
+      "access-review": "Revisión de accesos"
+    },
+    "sections": {
+      "partnerQueue": {
+        "title": "Cola de incorporación de socios",
+        "hint": "Solicitudes de conexión aún no activas"
+      },
+      "licenceEvidence": {
+        "title": "Evidencia de licencia de los centros",
+        "hint": "Laboratorios sin verificar, licencias de imagen por vencer o sin evidencia"
+      },
+      "incidents": {
+        "title": "Incidentes",
+        "hint": "Alertas de seguridad sin resolver"
+      },
+      "commsHealth": {
+        "title": "Estado de las comunicaciones y la bandeja de salida",
+        "hint": "Cola de reintentos, mensajes sin entregar, mensajes fallidos en 24 h"
+      },
+      "slaBreaches": {
+        "title": "Incumplimientos del SLA"
+      },
+      "seoSettings": {
+        "title": "Ajustes de SEO",
+        "hint": "Títulos, robots, redirecciones, mapas del sitio (doble validación)"
+      },
+      "seoQuality": {
+        "title": "Calidad SEO"
+      },
+      "campaigns": {
+        "title": "Campañas"
+      },
+      "partnerFunnel": {
+        "title": "Embudo de socios"
+      },
+      "joinRequests": {
+        "title": "Solicitudes de adhesión"
+      },
+      "consentedAnalytics": {
+        "title": "Analítica con consentimiento",
+        "hint": "Visitantes que permitieron la analítica, últimos 30 días"
+      },
+      "content": {
+        "title": "Contenido"
+      },
+      "leads": {
+        "title": "Clientes potenciales"
+      },
+      "pipeline": {
+        "title": "Embudo"
+      },
+      "partnerDeals": {
+        "title": "Acuerdos con socios"
+      },
+      "commissions": {
+        "title": "Comisiones",
+        "hint": "Importes por estado de cobro"
+      },
+      "ledger": {
+        "title": "Libro de Kiorly Pay"
+      },
+      "settlements": {
+        "title": "Liquidaciones"
+      },
+      "payouts": {
+        "title": "Pagos"
+      },
+      "refunds": {
+        "title": "Reembolsos"
+      },
+      "commsCost": {
+        "title": "Costo de comunicaciones por mensaje",
+        "hint": "Últimos 30 días, según la tarifa de canales"
+      },
+      "reconciliation": {
+        "title": "Excepciones de conciliación"
+      },
+      "consents": {
+        "title": "Consentimientos"
+      },
+      "dpaStatus": {
+        "title": "Estado de los acuerdos de tratamiento de datos"
+      },
+      "dataSubjectRequests": {
+        "title": "Solicitudes de los interesados"
+      },
+      "auditSeal": {
+        "title": "Sello de auditoría",
+        "hint": "Registro de auditoría encadenado por hash; verificarlo requiere una comprobación MFA reciente"
+      },
+      "regulatoryChecklist": {
+        "title": "Lista de verificación normativa"
+      },
+      "staffDirectory": {
+        "title": "Directorio del personal"
+      },
+      "onboardingOffboarding": {
+        "title": "Altas y bajas"
+      },
+      "accessReviews": {
+        "title": "Revisiones de accesos"
+      },
+      "tickets": {
+        "title": "Tickets"
+      },
+      "queues": {
+        "title": "Colas de soporte"
+      },
+      "safeLookup": {
+        "title": "Búsqueda segura",
+        "hint": "Estado por referencia; nunca un nombre, teléfono ni documento nacional de identidad"
+      },
+      "roleHolders": {
+        "title": "Titulares de roles"
+      },
+      "reviewFindings": {
+        "title": "Hallazgos"
+      }
+    },
+    "figures": {
+      "open": "Abiertos",
+      "awaitingApproval": "A la espera de aprobación",
+      "changesRequested": "Cambios solicitados",
+      "labUnverified": "Laboratorios sin verificar",
+      "imagingExpiring30d": "Licencias de imagen que vencen en 30 días",
+      "imagingNoEvidence": "Centros de imagen sin evidencia de licencia",
+      "openIncidents": "Incidentes abiertos",
+      "outboxPending": "Bandeja de salida pendiente",
+      "outboxFailed": "Bandeja de salida en reintento",
+      "outboxDead": "Mensajes sin entregar",
+      "commsFailed24h": "Mensajes fallidos (24 h)",
+      "outboxStale1h": "Bandeja de salida con más de 1 h",
+      "partnersIdle5d": "Socios inactivos desde hace 5 días o más",
+      "joinRequestsUnanswered2d": "Solicitudes de adhesión sin respuesta desde hace 2 días o más",
+      "consentRate30d": "Tasa de consentimiento de analítica",
+      "consentDecisions30d": "Decisiones de consentimiento",
+      "joinRequests30d": "Solicitudes de adhesión (30 días)",
+      "pagesChecked": "Páginas comprobadas",
+      "avgScore": "Puntuación media",
+      "pagesBelow70": "Páginas por debajo de 70",
+      "wentLive30d": "Puesto en vivo (30 días)",
+      "attempts30d": "Mensajes (30 días)",
+      "cost30d": "Costo (30 días)",
+      "costPerMessage": "Costo por mensaje",
+      "ledgerTx30d": "Transacciones del libro (30 días)",
+      "lastSettlementLines": "Líneas de la última liquidación",
+      "lastSettlementRejected": "Líneas rechazadas",
+      "lastSettlementAt": "Última liquidación",
+      "exceptions": "Excepciones abiertas",
+      "overdue30d": "Vencidas hace 30 días o más",
+      "lastSealSeq": "Último sello",
+      "sealedUpTo": "Sellado hasta",
+      "activeStaff": "Personal activo",
+      "offboarded": "Dado de baja",
+      "daysSinceReview": "Desde la última revisión",
+      "lastDecision": "Última decisión",
+      "joinRequestsNew": "Nuevas solicitudes de adhesión",
+      "partnerLeadsNew": "Nuevas solicitudes de socios",
+      "dataRequestsOpen": "Solicitudes de datos abiertas",
+      "signInsNotInDirectory": "Inicios de sesión que no están en el directorio",
+      "seoSurface": "Superficie"
+    },
+    "prefix": {
+      "status": "Estado",
+      "collection": "Cobro",
+      "stage": "Etapa",
+      "dept": "Departamento",
+      "EXPORT": "Exportación",
+      "DELETION": "Eliminación",
+      "marketing": "Marketing",
+      "analytics": "Analítica"
+    },
+    "values": {
+      "ACTIVE": "Activo",
+      "OFFBOARDED": "Dado de baja",
+      "CONFIRMED": "Confirmado",
+      "CHANGES_REQUIRED": "Se requieren cambios",
+      "granted": "concedido",
+      "withdrawn": "retirado",
+      "COMPLETED": "completado",
+      "PENDING": "pendiente",
+      "NEW": "nuevo",
+      "LIVE": "en vivo",
+      "kiorex-marketplace": "Marketplace de Kiorly",
+      "kiorly-site": "Sitio de Kiorly"
+    },
+    "checklist": {
+      "pdpl_registration": "Registro PDPL",
+      "dpo_appointed": "Delegado de protección de datos designado",
+      "cross_border_transfer": "Base de la transferencia transfronteriza",
+      "breach_notification_72h": "Notificación de brechas en 72 h",
+      "health_data_licence": "Licencia de datos de salud",
+      "records_retention": "Calendario de conservación de registros",
+      "dpa_with_partners": "Acuerdos de tratamiento de datos con socios",
+      "consent_texts_versioned": "Textos de consentimiento versionados"
+    },
+    "stepUp": {
+      "body": "Esta acción requiere una nueva comprobación de seguridad. Inicie sesión de nuevo con el código de su autenticador; volverá aquí.",
+      "go": "Verificar de nuevo"
+    },
+    "errors": {
+      "FORBIDDEN_GRANT": "Solo un superadministrador puede conceder un rol de RR. HH.",
+      "ROLE_INVALID": "Elija un rol de esta marca.",
+      "STAFF_EXISTS": "Este correo electrónico ya está en el directorio.",
+      "FORBIDDEN_BRAND": "Esta marca no es suya.",
+      "REASON_REQUIRED": "Se requiere un motivo.",
+      "SELF_OFFBOARD": "No puede darse de baja a sí mismo."
+    },
+    "staff": {
+      "title": "Directorio del personal",
+      "hint": "Las personas internas de esta marca y el rol de mínimo privilegio que tiene cada una.",
+      "onboard": "Dar de alta",
+      "name": "Nombre",
+      "email": "Correo electrónico de trabajo",
+      "role": "Rol",
+      "pickRole": "Elegir un rol",
+      "status": "Estado",
+      "offboard": "Dar de baja",
+      "reason": "Motivo",
+      "passportNote": "El rol se concede en Passport después del alta aquí. La baja requiere una nueva comprobación de seguridad."
+    },
+    "review": {
+      "title": "Revisión de accesos",
+      "hint": "Quién tiene cada rol interno, los inicios de sesión que nadie dio de alta y cuándo se firmó la última revisión.",
+      "attest": "Firmar la revisión",
+      "note": "Nota (opcional)",
+      "confirm": "Los accesos son correctos",
+      "changes": "Se requieren cambios"
+    },
+    "lookup": {
+      "title": "Búsqueda segura",
+      "hint": "Estado a partir de una referencia de reserva, pedido, pago, solicitud de adhesión o socio. Cada consulta queda auditada.",
+      "ref": "Referencia",
+      "go": "Buscar",
+      "none": "No hay ningún registro con esta referencia.",
+      "masked": "Enmascarado: no se muestra ningún nombre, teléfono ni documento nacional de identidad.",
+      "fields": {
+        "ref": "Referencia",
+        "kind": "Tipo",
+        "status": "Estado",
+        "channel": "Canal",
+        "date": "Fecha",
+        "amountMinor": "Importe (unidades menores)",
+        "currency": "Moneda",
+        "providerType": "Tipo de prestador",
+        "market": "Mercado",
+        "partnerKind": "Tipo de socio"
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "growth": {
+    "sections": {
+      "approvals": {
+        "nav": "Aprobaciones de campañas",
+        "title": "Aprobaciones de campañas",
+        "hint": "Aprobación por una segunda persona de la activación de campañas, los aumentos de presupuesto y las reactivaciones.",
+        "scope": [
+          "Cola de aprobaciones pendientes con el hash exacto del contenido revisado",
+          "Apruebe o rechace con un motivo; quien solicita nunca puede decidir su propia solicitud",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Motor de campañas GRW-P2-A",
+          "Indicador growth.campaign_approval_required",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "Aún no existe ninguna aprobación.",
+        "flag": "growth.campaigns"
+      },
+      "assistant": {
+        "nav": "Conversaciones del asistente",
+        "title": "Conversaciones del asistente",
+        "hint": "Escalamientos, presupuestos y uso del asistente de reservas por WhatsApp.",
+        "scope": [
+          "Cola de escalamiento con el cronómetro del SLA",
+          "Uso de tokens y costo frente a los presupuestos diarios, y estado del disyuntor",
+          "Auditoría de turnos redactada (30 días)"
+        ],
+        "deps": [
+          "Asistente de WhatsApp GRW-P2-D",
+          "Indicador bloqueado en el lanzamiento kiorly.whatsapp_ai_assistant; modelo real detrás de growth.assistant_real_model",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "Hoy responde la máquina determinista de reservas de WhatsApp; no se ejecuta ningún turno del asistente.",
+        "flag": "kiorly.whatsapp_ai_assistant"
+      },
+      "attribution-models": {
+        "nav": "Modelos de atribución",
+        "title": "Modelos de atribución",
+        "hint": "Modelos de informes multicontacto lado a lado. Solo informes; la comisión sigue basada en la decisión determinista.",
+        "scope": [
+          "Informes de primer contacto, último contacto, último contacto no directo, lineal, decaimiento temporal y basado en la posición",
+          "Un modelo basado en datos que se niega a ejecutarse con menos de 1000 conversiones en 90 días",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Atribución avanzada GRW-P3-B",
+          "Contratos 1.13.0",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "Solo existe la decisión de atribución determinista. Consulte Atribución.",
+        "flag": "growth.attribution_models"
+      },
+      "cohorts": {
+        "nav": "Cohortes y valor del cliente",
+        "title": "Cohortes y valor del cliente",
+        "hint": "Cohortes de retención y estimaciones del valor del cliente, presentadas como estimaciones.",
+        "scope": [
+          "Cohortes de captación con supresión para k >= 10",
+          "Curva del valor del cliente con intervalos; contribución neta del costo de las recompensas",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Cohortes y valor del cliente GRW-P3-C",
+          "Libro de recompensas (GRW-P2-B2)",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "La tabla de cohortes de prestadores existe en la analítica de prestadores; no hay valor del cliente.",
+        "flag": "growth.cohorts_ltv"
+      },
+      "review-queue": {
+        "nav": "Cola de revisión de fraude",
+        "title": "Cola de revisión de fraude",
+        "hint": "Casos, puntuaciones y retenciones de la puntuación de fraude (primero en modo sombra).",
+        "scope": [
+          "Casos con contribuciones de reglas explicables",
+          "Retención y liberación de recompensas; nunca cambia una decisión de atribución ni una comisión",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Detección de fraude GRW-P3-D",
+          "Recomendaciones y recompensas (GRW-P2-B)",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "Las señales de fraude se revisan en la página de Fraude. Aún no hay casos ni puntuaciones.",
+        "flag": "growth.fraud_scoring"
+      },
+      "onboarding": {
+        "nav": "Incorporación de mercados",
+        "title": "Incorporación de mercados",
+        "hint": "Un asistente para configurar un mercado nuevo sin código.",
+        "scope": [
+          "Perfil del mercado, geografía, especialidades, indicadores normativos y celda de datos",
+          "Comprobaciones en seco antes de poder poner un mercado en vivo",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Expansión internacional GRW-P3-G",
+          "Contratos 1.13.0 MARKET_PROFILE",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "Los mercados se configuran en la página Mercados; market.<cc>.live sigue siendo la puerta humana.",
+        "flag": "growth.market_onboarding"
+      },
+      "recommendations": {
+        "nav": "Recomendaciones",
+        "title": "Recomendaciones",
+        "hint": "Recomendaciones de campañas asistidas por IA, propuestas y decididas por personas.",
+        "scope": [
+          "Bandeja de recomendaciones con evidencia y efecto esperado",
+          "Acepte o rechace con doble validación; nada se aplica automáticamente",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Automatización de marketing y recomendaciones GRW-P3-E",
+          "Gobernanza de IA KX-11",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "No existen recomendaciones.",
+        "flag": "growth.ai_recommendations"
+      },
+      "corporate": {
+        "nav": "Programas corporativos",
+        "title": "Programas corporativos",
+        "hint": "Programas de empleadores, códigos de empresa, embudo de clientes potenciales empresariales e informes solo agregados (grupos de 10 o más).",
+        "scope": [
+          "Cuentas corporativas, códigos y un beneficio financiado por el patrocinador en su propio libro separado (nunca crédito de pacientes ni de prestadores)",
+          "Informes solo con k >= 10; ningún empleador ve a un empleado identificable",
+          "Todas las cadenas en árabe e inglés, de derecha a izquierda verificado"
+        ],
+        "deps": [
+          "Alianzas corporativas GRW-P4-C",
+          "Indicador bloqueado en el lanzamiento growth.corporate (equipo jurídico)",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "No existe ningún programa corporativo.",
+        "flag": "growth.corporate"
+      },
+      "loyalty": {
+        "nav": "Fidelización",
+        "title": "Fidelización",
+        "hint": "Puntos, niveles y ofertas de socios en un libro de puntos aparte. Los puntos no son dinero.",
+        "scope": [
+          "Puntos en reservas completadas, niveles, vencimiento por orden de antigüedad, tope anual y conversión en cupones de recompensa normales",
+          "Programas de socios en una campaña PARTNER con un tope de presupuesto en la base de datos",
+          "Sujeto a la aprobación del equipo jurídico: cada importe empieza en 0"
+        ],
+        "deps": [
+          "Fidelización y alianzas GRW-P4-D",
+          "Indicador bloqueado en el lanzamiento growth.loyalty (equipo jurídico)",
+          "Sin datos de salud, sin segmentación por salud y sin identificadores de pacientes, nunca"
+        ],
+        "today": "No existe ningún programa de fidelización.",
+        "flag": "growth.loyalty"
+      }
+    },
+    "livePhase": "Fase {{phase}}"
+  }
+}

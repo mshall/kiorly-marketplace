@@ -1,0 +1,88 @@
+{
+  "growth": {
+    "attributionModels": {
+      "tabs": "Vues des modèles d’attribution",
+      "tab": {
+        "compare": "Comparer les modèles",
+        "paths": "Parcours",
+        "models": "À propos des modèles"
+      },
+      "reportingOnly": "Suivi uniquement. Ces modèles expliquent d’où viennent les réservations ; ils ne modifient jamais une décision de commission (la politique d’attribution déterministe reste la règle financière).",
+      "tableCaption": "Conversions et chiffre d’affaires par source selon chaque modèle d’attribution",
+      "source": "Source",
+      "total": "Total",
+      "default": "Par défaut",
+      "status": "État des modèles",
+      "reconciled": "Tous les modèles concordent",
+      "yes": "Oui",
+      "no": "Non",
+      "reconciledHint": "Chaque modèle attribue le même total de conversions et le même chiffre d’affaires.",
+      "defaultModel": "Rapport par défaut",
+      "defaultWhy": "Un parcours de réservation compte peu de points de contact ; le premier contact de découverte et le dernier contact de conversion comptent tous deux.",
+      "dataDriven": "Modèle fondé sur les données",
+      "ddOk": "En cours d’exécution",
+      "ddInsufficient": "Volume insuffisant",
+      "ddHint": "{{n}} nouveaux patients présents en 90 jours ; il en faut {{needed}}.",
+      "compare": "Comparaison des modèles",
+      "compareHint": "Conversions fractionnées avec chiffre d’affaires en EGP ci-dessous. Une cellule issue de moins de 10 parcours s’affiche <10.",
+      "lift": "Incrémentalité",
+      "liftHint": "Groupe témoin comparé aux unités exposées d’une expérience avec variante témoin. Présentée comme un gain issu de l’expérience.",
+      "experimentKey": "Clé de l’expérience",
+      "liftNotFound": "Aucune expérience avec cette clé.",
+      "liftLabel": "Gain issu de l’expérience",
+      "liftSummary": "Gain de {{pp}} points de pourcentage (intervalle à 95 % de {{lo}} à {{hi}}), p = {{p}}.",
+      "liftReason": {
+        "NO_HOLDOUT_VARIANT": "Cette expérience n’a pas de variante témoin.",
+        "K_FLOOR": "Moins de 10 unités dans un groupe : non communiqué.",
+        "NO_DATA": "Aucune exposition pour le moment."
+      },
+      "paths": "Parcours de conversion fréquents",
+      "path": "Sources ordonnées",
+      "length": "Points de contact",
+      "conversions": "Conversions",
+      "lengths": "Longueur du parcours",
+      "pathsEmpty": "Aucun parcours n’a encore 10 conversions ou plus.",
+      "pathsPrivacy": "Les parcours n’affichent que des types de sources ordonnés. Aucun identifiant, et un parcours n’apparaît que lorsque {{k}} conversions ou plus le partagent.",
+      "modelsTitle": "Les modèles",
+      "modelsHint": "Sept modèles de suivi. Chacun attribue exactement une conversion par parcours.",
+      "windowsTitle": "Fenêtres de rétrospection",
+      "windowsHint": "Fenêtres de suivi. Elles ne modifient jamais la politique d’attribution utilisée pour la commission.",
+      "windowWeb": "Points de contact web et application : 30 jours.",
+      "windowCampaign": "Points de contact de campagne : 7 jours.",
+      "windowProvider": "Points de contact du lien du prestataire : 30 jours, conformément à la politique financière.",
+      "windowNever": "Les limites de jour suivent le fuseau horaire du marché ; le 30e jour compte.",
+      "crossDeviceTitle": "Rapprochement entre appareils",
+      "crossDevice": "Les points de contact ne sont rattachés à une même personne que par le sujet connecté ou la clé de visiteur consentie déjà enregistrée. Une installation d’application différée se rattache via son code de réclamation. Aucune empreinte numérique, aucun appariement probabiliste, aucun graphe d’identité tiers.",
+      "model": {
+        "LAST_TOUCH": "Dernier contact",
+        "LAST_NON_DIRECT": "Dernier contact hors direct",
+        "FIRST_TOUCH": "Premier contact",
+        "LINEAR": "Linéaire",
+        "TIME_DECAY": "Dégradation temporelle",
+        "POSITION_BASED": "Fondé sur la position",
+        "DATA_DRIVEN": "Fondé sur les données"
+      },
+      "explain": {
+        "LAST_TOUCH": "Tout le mérite au dernier contact avant la réservation.",
+        "LAST_NON_DIRECT": "Tout le mérite au dernier contact qui n’était pas une visite directe.",
+        "FIRST_TOUCH": "Tout le mérite au premier contact.",
+        "LINEAR": "Mérite égal pour chaque contact.",
+        "TIME_DECAY": "Plus de mérite aux contacts récents ; le poids est divisé par deux tous les 7 jours.",
+        "POSITION_BASED": "40 % au premier contact, 40 % au dernier, 20 % partagés entre ceux du milieu. Le rapport par défaut.",
+        "DATA_DRIVEN": "Effet de suppression par chaîne de Markov sur le graphe des parcours. S’exécute uniquement avec 1 000 nouveaux patients présents en 90 jours ; sinon il indique un volume insuffisant."
+      },
+      "kind": {
+        "ORGANIC_SEARCH": "Recherche naturelle",
+        "DIRECT": "Direct",
+        "PROVIDER_LINK": "Lien du prestataire",
+        "PROVIDER_QR": "Code QR du prestataire",
+        "WIDGET": "Widget",
+        "REFERRAL": "Parrainage",
+        "CAMPAIGN": "Campagne",
+        "WHATSAPP": "WhatsApp",
+        "OFFLINE": "Hors ligne",
+        "UNATTRIBUTED": "Aucun point de contact trouvé"
+      }
+    }
+  }
+}

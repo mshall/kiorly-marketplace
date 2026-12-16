@@ -1,0 +1,50 @@
+{
+  "chcfg": {
+    "title": "Canales: pagos, WhatsApp, correo electrónico, SMS",
+    "hint": "Modo y proveedor de cada canal para este entorno, presencia de los secretos (nunca sus valores), lista de comprobación de puesta en vivo y lista de mensajes no entregables. Pasar un canal a un proveedor real es un cambio de configuración que se revisa aquí, no un cambio de código.",
+    "environment": "Entorno",
+    "noDocument": "No hay cargado ningún documento de canales por entorno: se aplican las variables de entorno sin procesar (nada se valida contra el esquema).",
+    "channel": "Canal",
+    "mode": "Modo",
+    "provider": "Proveedor",
+    "runtime": "Funciona como",
+    "testMode": "Modo de prueba",
+    "testModeOn": "Activado: solo lista autorizada",
+    "testModeOff": "Desactivado",
+    "problems": "Problemas",
+    "none": "ninguno",
+    "secrets": "Referencias de secretos",
+    "founder": "Lo que aporta el fundador",
+    "checklist": "Lista de comprobación de puesta en vivo",
+    "state": {
+      "PASS": "Hecho",
+      "FAIL": "Bloqueado",
+      "PENDING": "Pendiente",
+      "NA": "No necesario"
+    },
+    "test": "Prueba segura",
+    "testTo": "Destinatario autorizado (teléfono o correo electrónico)",
+    "testRun": "Ejecutar prueba",
+    "testPayments": "Ejecutar la autoprueba de firma (sin llamada al proveedor, sin pago)",
+    "testResult": "Resultado",
+    "dead": "Mensajes no entregables",
+    "deadEmpty": "No falló nada.",
+    "attempts": "Intentos",
+    "error": "Último error",
+    "requeue": "Volver a encolar",
+    "discard": "Descartar",
+    "channels": {
+      "payments": "Pagos",
+      "whatsapp_messages": "Mensajes de WhatsApp",
+      "whatsapp_bot": "Asistente de WhatsApp",
+      "email": "Correo electrónico",
+      "sms": "SMS"
+    },
+    "modes": {
+      "simulated": "Simulado",
+      "sandbox": "Entorno de pruebas",
+      "live": "Real"
+    },
+    "readOnly": "Las acciones de prueba y de mensajes no entregables son para superadministradores."
+  }
+}

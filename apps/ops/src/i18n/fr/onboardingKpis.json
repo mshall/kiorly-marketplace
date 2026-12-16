@@ -1,0 +1,135 @@
+{
+  "nav": {
+    "onboardingKpis": "Entonnoir d’intégration",
+    "providerSuccess": "Réussite des prestataires"
+  },
+  "obk": {
+    "title": "Entonnoir d’intégration",
+    "hint": "Candidatures de prestataires, du début à la première réservation. Agrégats uniquement ; les segments de moins de {{n}} candidatures sont masqués.",
+    "window": "Fenêtre",
+    "days": {
+      "30": "30 jours",
+      "90": "90 jours",
+      "365": "12 mois"
+    },
+    "segment": "Ventiler par",
+    "filter": "Filtre",
+    "all": "Tous",
+    "seg": {
+      "country": "Pays",
+      "vertical": "Vertical",
+      "organizationType": "Type d’organisation",
+      "mode": "Mode d’exploitation",
+      "channel": "Canal",
+      "workflowVersion": "Version du parcours",
+      "verificationMode": "Mode de vérification"
+    },
+    "funnel": "Entonnoir",
+    "started": "Démarrées",
+    "completed": "Soumises",
+    "activated": "Activées",
+    "abandoned": "Abandonnées",
+    "rate": {
+      "completion": "Taux d’achèvement",
+      "abandonment": "Taux d’abandon",
+      "straightThrough": "Traitement automatique",
+      "manual": "Intervention manuelle",
+      "provisioning": "Réussite du provisionnement",
+      "marketplace": "Conversion vers la marketplace",
+      "renewal": "Taux de renouvellement"
+    },
+    "time": {
+      "register": "Délai de soumission",
+      "verify": "Délai de vérification",
+      "activate": "Délai d’activation",
+      "firstValue": "Délai jusqu’à la première réservation",
+      "median": "médiane {{v}} h",
+      "p90": "p90 {{v}} h",
+      "few": "moins de {{n}} candidatures"
+    },
+    "manual": "Revue manuelle",
+    "manualMinutes": "{{v}} min dans la file",
+    "decisions": "{{v}} décisions humaines",
+    "failures": "Échecs de vérification",
+    "failuresBy": "Par exigence",
+    "dropOff": "Où les candidatures s’arrêtent",
+    "hidden": "masqué (petit effectif)",
+    "staffActivation": "Activation par le personnel",
+    "na": "Non disponible",
+    "segments": "Segments",
+    "col": {
+      "segment": "Segment",
+      "n": "Candidatures",
+      "completion": "Taux d’achèvement",
+      "activation": "Activées",
+      "stp": "Traitement automatique",
+      "tta": "Délai d’activation (médiane)"
+    },
+    "live": "En ce moment",
+    "liveQueue": "File de revue manuelle",
+    "liveOldest": "Plus ancienne en revue",
+    "liveStalled": "Bloquées côté prestataire",
+    "liveFailures": "Échecs (24 h)",
+    "liveProvisioning": "Échecs de provisionnement (24 h)",
+    "liveActivations": "Activations (24 h)",
+    "liveFixture": "Candidatures FIXTURE ouvertes",
+    "hours": "{{v}} h",
+    "empty": "Aucune candidature sur cette fenêtre."
+  },
+  "ps": {
+    "title": "Réussite des prestataires",
+    "hint": "Lacunes de configuration après l’activation, rappels via le centre de communication avec consentement, plafonds et désinscription, et utilité des rappels.",
+    "evaluate": "Évaluer maintenant",
+    "evaluated": "Évaluation terminée.",
+    "nudgesOff": "Les rappels sont désactivés (verrouillés au lancement : la formulation et les plafonds nécessitent l’approbation du fondateur). Les signaux sont tout de même détectés.",
+    "nudgesOn": "Les rappels sont activés.",
+    "rules": "Un rappel par signal tous les {{cooldown}} jours, au plus {{max}} par organisation en 30 jours, groupe témoin de {{holdout}} %.",
+    "signals": "Signaux ouverts",
+    "sig": {
+      "ABANDONED_ONBOARDING": "Intégration abandonnée",
+      "INCOMPLETE_SETUP": "Configuration incomplète",
+      "UNACCEPTED_INVITES": "Invitations non acceptées",
+      "MISSING_CATALOGUE": "Aucun service ni prix",
+      "MISSING_AVAILABILITY": "Aucun créneau ouvert",
+      "INACTIVE_LISTING": "Annonce en pause",
+      "SUBSCRIPTION_ISSUE": "Offre à surveiller"
+    },
+    "orgs": "Organisations (les moins en forme d’abord)",
+    "col": {
+      "org": "Organisation",
+      "health": "Santé",
+      "signals": "Signaux ouverts",
+      "consent": "Rappels",
+      "actions": ""
+    },
+    "consent": {
+      "yes": "Consentement donné",
+      "no": "Aucun consentement",
+      "out": "Désinscrit"
+    },
+    "recordConsent": "Enregistrer le consentement",
+    "optOut": "Se désinscrire",
+    "source": "Comment l’organisation a-t-elle donné son accord ? (qui, comment, quand)",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "holdout": "groupe témoin",
+    "nudges30d": "Rappels sur 30 jours",
+    "status": {
+      "SENT": "Envoyés",
+      "SKIPPED_NO_CONSENT": "Aucun consentement",
+      "SKIPPED_OPTED_OUT": "Désinscrits",
+      "SKIPPED_CAP": "Plafonnés",
+      "SKIPPED_NO_CONTACT": "Pas d’adhésion WhatsApp",
+      "SKIPPED_HOLDOUT": "Groupe témoin",
+      "HUB_REFUSED": "Refusé par le centre"
+    },
+    "effect": "Les rappels aident-ils ?",
+    "effectHint": "Part des signaux résolus en {{d}} jours : relancés contre groupe témoin (jamais relancé).",
+    "nudged": "Relancés",
+    "control": "Groupe témoin",
+    "uplift": "Gain",
+    "points": "{{v}} points",
+    "tooFew": "trop peu pour juger",
+    "none": "Aucun signal ouvert."
+  }
+}

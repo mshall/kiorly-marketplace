@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, Languages, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
+import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/auth/AuthProvider";
 import { useTheme } from "@/hooks/useTheme";
@@ -11,6 +11,7 @@ import { useLeadsUnread } from "@/api/partnerLeads";
 import { useLabHoldCount } from "@/api/labHolds";
 import { useSiteLeadSummary } from "@/api/siteLeads";
 import { GrowthNav } from "@/components/growth/GrowthNav";
+import { HeldCopyNotice, LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { KiorlyLogo, KiorlyMark } from "@/components/KiorlyLogo";
 import { KIORLY_ROUTES, OPS_EDITION, isKiorly } from "@/lib/edition";
 import { canOpen } from "@/lib/roleAccess";
@@ -133,7 +134,6 @@ export function OpsLayout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
-  const next = i18n.language.startsWith("ar") ? "en" : "ar";
   const rolesKey = (user?.roles ?? []).join("\0");
   const roles = useMemo(() => (rolesKey ? rolesKey.split("\0") : []), [rolesKey]);
   const meCc = useQuery({
@@ -243,11 +243,12 @@ export function OpsLayout() {
           </nav>
           <div className="ms-auto flex items-center gap-1">
             <CommandPalette commands={commands} labels={{ title: t("shell.palette"), placeholder: t("shell.paletteHint"), empty: t("shell.paletteEmpty") }} />
-            <Button variant="ghost" size="sm" onClick={() => void i18n.changeLanguage(next)} data-testid="lang-toggle"><Languages aria-hidden="true" /><span lang={next}>{next === "ar" ? "العربية" : "English"}</span></Button>
+            <LanguageSwitcher />
             <Button variant="ghost" size="icon" onClick={toggle} aria-label={t("nav.theme")}>{theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button>
             <Button variant="outline" size="sm" onClick={() => void logout()}><LogOut className="rtl-flip" aria-hidden="true" />{t("nav.signOut")}</Button>
           </div>
         </header>
+        <HeldCopyNotice />
         <main key={pathname} id="main-content" className="kx-page flex-1 p-4 md:p-8" tabIndex={-1}>{allowed ? <Outlet /> : <NoAccessPage />}</main>
       </div>
     </div>

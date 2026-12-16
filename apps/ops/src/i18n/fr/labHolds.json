@@ -1,0 +1,51 @@
+{
+  "nav": {
+    "labHolds": "Résultats de laboratoire retenus"
+  },
+  "labHold": {
+    "title": "Résultats de laboratoire retenus",
+    "hint": "Un résultat de laboratoire est retenu lorsqu’il désigne un compte Kiorly autre que celui qui a passé la commande (par exemple après la fusion de deux dossiers patients par le laboratoire). Il n’est dans aucun compte tant que vous n’avez pas décidé. Le laboratoire en a été informé.",
+    "privacy": "Identifiants uniquement : aucun patient, valeur ni nom d’examen n’est affiché ici.",
+    "none": "Rien de retenu.",
+    "filter": {
+      "HELD": "Retenu",
+      "DELIVERED": "Remis",
+      "REJECTED": "Rejeté"
+    },
+    "col": {
+      "held": "Retenu le",
+      "order": "Commande de laboratoire",
+      "report": "Compte rendu (version)",
+      "merge": "Fusion du laboratoire",
+      "notice": "Laboratoire informé",
+      "status": "Statut",
+      "action": ""
+    },
+    "notice": {
+      "PENDING": "En attente",
+      "SENT": "Envoyé",
+      "FAILED": "Échec"
+    },
+    "deliver": "Remettre au compte de la commande",
+    "reject": "Rejeter",
+    "resend": "Informer à nouveau le laboratoire",
+    "dialogTitle": {
+      "DELIVER": "Remettre au compte qui a passé la commande",
+      "REJECT": "Rejeter le résultat retenu"
+    },
+    "dialogBody": {
+      "DELIVER": "Le résultat est placé dans le compte qui a passé cette commande, jamais dans le compte que le résultat désignait. C’est définitif et audité, et le laboratoire en est informé.",
+      "REJECT": "Le résultat n’est placé dans aucun compte ; le laboratoire le corrige et le libère à nouveau. C’est définitif et audité, et le laboratoire en est informé."
+    },
+    "noteLabel": "Motif (au moins 3 caractères)",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "done": "Décision enregistrée",
+    "resent": "Avis envoyé au laboratoire",
+    "err": {
+      "HOLD_ALREADY_DECIDED": "Quelqu’un a déjà décidé de ce résultat.",
+      "VALIDATION_FAILED": "Un motif d’au moins 3 caractères est obligatoire.",
+      "generic": "Impossible d’enregistrer la décision."
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "commissionPolicy": "Politique de commission"
+  },
+  "auth": {
+    "kiorlyOnlyTitle": "Utilisez l’administration Kiorly",
+    "kiorlyOnlyBody": "Votre compte a un rôle réservé à Kiorly. Connectez-vous à l’administration Kiorly ; la console de la marketplace Kiorly lui est fermée."
+  },
+  "roleHome": {
+    "open": "Ouvrir",
+    "loading": "Chargement…",
+    "failed": "Impossible de charger cette carte.",
+    "forbidden": "Cette carte ne fait pas partie du travail de votre rôle.",
+    "unknown": "inconnu",
+    "switch": "Changer de tableau de bord",
+    "age": {
+      "hours": "{{n}} h",
+      "days": "{{n}} j"
+    },
+    "roles": {
+      "platform_owner": "Propriétaire de la plateforme",
+      "super_admin": "Super administrateur (ancien)",
+      "marketplace_super_admin": "Super administrateur de la marketplace",
+      "business_super_admin": "Super administrateur Business",
+      "ops_admin": "Administrateur des opérations",
+      "finance": "Finance",
+      "growth_admin": "Administrateur croissance",
+      "kiorly_admin": "Administrateur Kiorly",
+      "kiorly_ops": "Opérations Kiorly"
+    },
+    "titles": {
+      "platform_owner": "Centre de contrôle : approbations globales et système",
+      "super_admin": "Super administrateur : approbations et système",
+      "marketplace_super_admin": "Marketplace : approbations et santé de la marketplace",
+      "business_super_admin": "Business : intégration et SaaS des prestataires",
+      "ops_admin": "Administrateur des opérations : files des opérations",
+      "finance": "Finance : rapprochement et relevés",
+      "growth_admin": "Croissance : indicateurs du moteur",
+      "kiorly_admin": "Administrateur Kiorly : intégration et modifications",
+      "kiorly_ops": "Opérations Kiorly : intégration et revue"
+    },
+    "hints": {
+      "platform_owner": "Espace global de dernier recours : files à double validation, audit et santé du système sur la marketplace et Business.",
+      "super_admin": "Ce qui attend une seconde personne, ce qui a changé récemment et où vérifier le système.",
+      "marketplace_super_admin": "Espace marketplace : approbations commerciales et opérationnelles en attente, audit et santé du système de la marketplace.",
+      "business_super_admin": "Espace Business : demandes d’adhésion, intégration des prestataires, offres et marchés.",
+      "ops_admin": "Les files Kiorly qui nécessitent une personne aujourd’hui.",
+      "finance": "Relevés de commissions, encaissements, ancienneté, litiges et rapprochement.",
+      "growth_admin": "Chiffres du moteur de croissance sur les 30 derniers jours.",
+      "kiorly_admin": "Demandes d’adhésion, intégration des prestataires, offres et marchés, avec les raccourcis pour les modifier.",
+      "kiorly_ops": "Demandes d’adhésion, intégration des prestataires, offres et marchés. Vous pouvez examiner et agir sur l’intégration ; au-delà, les modifications relèvent d’un administrateur Kiorly."
+    },
+    "noAccess": {
+      "title": "Aucun accès",
+      "body": "Votre rôle ne peut pas ouvrir cette page. Utilisez le menu pour ce qui vous est accessible.",
+      "home": "Retour à mon tableau de bord"
+    },
+    "joinRequests": {
+      "title": "Demandes d’adhésion",
+      "hint": "Nouvelles demandes du site Kiorly, les plus anciennes d’abord.",
+      "new": "Nouvelles",
+      "last7": "Nouvelles en 7 jours",
+      "unassigned": "Ouvertes non affectées",
+      "oldest": "Attente la plus longue",
+      "none": "Aucune nouvelle demande d’adhésion en attente."
+    },
+    "partnerQueue": {
+      "title": "File d’intégration des prestataires",
+      "hint": "Demandes de connexion pas encore en ligne.",
+      "open": "En cours",
+      "changes": "Modifications demandées",
+      "awaiting": "En attente d’approbation",
+      "none": "Rien dans la file d’intégration."
+    },
+    "imports": {
+      "title": "Brouillons d’intégration",
+      "hint": "Lots d’import pas encore validés.",
+      "drafts": "Brouillons ouverts",
+      "total": "Tous les lots",
+      "none": "Aucun brouillon ouvert."
+    },
+    "partnerLeads": {
+      "title": "Prospects partenaires et vérification",
+      "hint": "Prospects « parlons-en » pas encore vus et mises à jour de vérification des prestataires.",
+      "unread": "Nouveaux prospects partenaires"
+    },
+    "verif": {
+      "open": "Mises à jour de vérification ouvertes"
+    },
+    "plans": {
+      "title": "Offres",
+      "hint": "Offres affichées sur la page d’accueil Kiorly. Vous pouvez les consulter ici.",
+      "visible": "Offres visibles",
+      "proposals": "Propositions de prix en attente",
+      "proposalsHint": "Propositions de prix en attente d’un super administrateur. Les prix ne sont approuvés que par un super administrateur."
+    },
+    "markets": {
+      "title": "Marchés",
+      "hint": "Marchés Kiorly et leur état.",
+      "none": "Aucun marché Kiorly n’est configuré.",
+      "readOnly": "Lecture seule. Le lancement d’un marché revient à un super administrateur."
+    },
+    "policy": {
+      "title": "Politique de commission",
+      "hint": "Mode de paiement et statut du conseil juridique, en lecture seule.",
+      "mode": "Mode de paiement",
+      "counsel": "Validation du conseil juridique",
+      "notReviewed": "Non examiné",
+      "readOnly": "Lecture seule. Proposer et approuver des modifications revient aux super administrateurs."
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "hintAdmin": "Où modifier.",
+      "hintOps": "Autres écrans Kiorly.",
+      "hintFinance": "Où trouver les détails.",
+      "hintGrowth": "Sections croissance.",
+      "assign": "Affecter ou exporter les demandes d’adhésion",
+      "enrol": "Codes d’inscription et mise en ligne",
+      "imports": "Imports d’intégration",
+      "partnerLeads": "Prospects partenaires",
+      "plans": "Textes des offres"
+    },
+    "approvals": {
+      "title": "Approbations en attente",
+      "hint": "Modifications proposées par une personne qui nécessitent une seconde personne.",
+      "total": "Total en attente",
+      "commissionPolicy": "Politique de commission (conseil juridique et information)",
+      "commissionRates": "Taux de commission",
+      "commissionConfig": "Paramètres de commission",
+      "flags": "Indicateurs de fonctionnalité",
+      "markets": "Demandes de modification de marché",
+      "partners": "Approbations de partenaires",
+      "plans": "Offres et prix",
+      "passport": "Passport (décidé là-bas)",
+      "mfa": "Politique MFA",
+      "limits": "Limites de connexion",
+      "kiorlyRoles": "Rôles Kiorly",
+      "passportNote": "Ouvrir Passport, Opérations.",
+      "partial": "{{n}} listes n’ont pas pu être lues ; leurs chiffres s’affichent comme inconnus."
+    },
+    "audit": {
+      "title": "Faits marquants de l’audit",
+      "hint": "Les dernières actions enregistrées.",
+      "none": "Aucune entrée d’audit pour le moment."
+    },
+    "health": {
+      "title": "Santé du système",
+      "hint": "Boîte d’envoi et liens vers les écrans du système.",
+      "dead": "Événements morts de la boîte d’envoi",
+      "pending": "Boîte d’envoi en attente"
+    },
+    "ops": {
+      "trustTitle": "Modération et réclamations",
+      "trustHint": "Avis et réclamations ouverts.",
+      "moderation": "Avis ouverts",
+      "complaints": "Réclamations ouvertes",
+      "safetyTitle": "Sécurité et acomptes retenus",
+      "safetyHint": "Alertes de sécurité des visites à domicile et acomptes retenus pour revue.",
+      "safetyOpen": "Alertes ouvertes",
+      "safetyUnack": "Non prises en compte",
+      "heldDeposits": "Acomptes retenus",
+      "outboxTitle": "Boîte d’envoi",
+      "outboxHint": "Événements dont la livraison a échoué."
+    },
+    "finance": {
+      "commissionsTitle": "Demandes de commission",
+      "commissionsHint": "Décomptes par état.",
+      "claims": "Demandes",
+      "agingTitle": "Ancienneté et litiges",
+      "agingHint": "Factures ouvertes et demandes contestées.",
+      "openInvoices": "Factures ouvertes",
+      "disputes": "Litiges",
+      "reconTitle": "Rapprochement",
+      "reconHint": "Constats et file de rapprochement des paiements.",
+      "findings": "Constats",
+      "matching": "À rapprocher",
+      "runsTitle": "Dernières exécutions de règlement",
+      "runsHint": "Exécutions d’encaissement et de versement.",
+      "noRuns": "Aucune exécution de règlement pour le moment.",
+      "statements": "Relevés de règlement",
+      "growthFinance": "Finance de la croissance"
+    },
+    "growth": {
+      "kpiTitle": "Indicateurs de croissance",
+      "kpiHint": "Égypte, 30 derniers jours.",
+      "decisions": "Décisions de routage",
+      "providerLed": "Part initiée par le prestataire",
+      "fraudOpen": "Signaux de fraude ouverts",
+      "widgets": "Widgets actifs",
+      "landing": "Pages d’accueil indexables",
+      "funnelTitle": "Entonnoir",
+      "funnelHint": "De la visite à la réservation.",
+      "noFunnel": "Aucune donnée d’entonnoir pour le moment.",
+      "overview": "Vue d’ensemble",
+      "channels": "Canaux",
+      "fraud": "Fraude",
+      "seo": "Référencement"
+    }
+  }
+}
