@@ -54,6 +54,7 @@ import {
   type ProvListFilter,
   type ProvRegistryRow,
 } from './control-center-provider-360';
+import { revenueBlockForProfile } from './control-center-provider-revenue.service';
 import {
   assertNoClinicalColumns,
   authorizeExportDownload,
@@ -382,6 +383,16 @@ export class ControlCenterProvider360Service {
         note:
           'commercialReadiness is onboarding only; subscriptionStatus is product OrgSubscription×PlanPrice / Subscription×PlanPrice via signed billing door. Missing billing ⇒ UNKNOWN. No high-risk financial mutation from Provider 360. Dental SoR readable without inventing Egypt prices.',
       };
+    }
+    if (tabs.includes('commercial') && caps.commercial) {
+      // Customer Revenue Intelligence slice 1: finance-scope gated, flag OFF by default; key omitted when not allowed.
+      const revenue = await revenueBlockForProfile(
+        { partners: this.partners, audit: (action, metadata) => this.audit(u, action, f.orgRef, metadata) },
+        u,
+        { orgRef: f.orgRef, market: f.market, canonicalOrgId: f.canonicalOrgId, product: f.product },
+        now,
+      );
+      if (revenue) tabPayload.revenue = revenue;
     }
     if (tabs.includes('activity')) {
       tabPayload.activity = activity;
