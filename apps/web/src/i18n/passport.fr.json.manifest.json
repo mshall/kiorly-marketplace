@@ -1,0 +1,19 @@
+{
+  "schema": "kiorly.i18n.bundle/1",
+  "surface": "marketplace-web",
+  "namespace": "passport",
+  "locale": "fr",
+  "version": "0.1.0",
+  "sourceLocale": "en",
+  "sourceFingerprint": "662b9575460959a8",
+  "fingerprint": "f330de1ac6bdf925",
+  "keyCount": 58,
+  "review": "MACHINE_DRAFT",
+  "reviewedAt": "2026-12-17",
+  "clearedDomains": [
+    "ui",
+    "error",
+    "marketing"
+  ],
+  "minClientContract": 1
+}

@@ -24,6 +24,9 @@ import { useConsentHistory, useExportData, useUpdateProfile } from "@/api/engage
 import type { FamilyInput } from "@/api/hooks";
 import { IconTile, PageHeader, StatusChip } from "@/components/kit";
 import { useReferralEnabled } from "@/api/referral";
+import { chooseLanguage } from "@/i18n/LangRouter";
+import { useComprehensionHold } from "@/i18n/held";
+import { AUTONYMS, selectableLangs, toRouteLang, type RouteLang } from "@/i18n/langRoute";
 
 function Profile() {
   const { t, i18n } = useTranslation();
@@ -59,13 +62,13 @@ function EditProfile() {
   const me = useMe();
   const update = useUpdateProfile();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ nameEn: "", nameAr: "", email: "", preferredLocale: "ar" as "ar" | "en" });
+  const [f, setF] = useState({ nameEn: "", nameAr: "", email: "", preferredLocale: "ar" as RouteLang });
   if (!me.data) return null;
-  const start = () => { setF({ nameEn: me.data!.nameEn ?? "", nameAr: me.data!.nameAr ?? "", email: me.data!.email ?? "", preferredLocale: me.data!.locale }); setOpen(true); };
+  const start = () => { setF({ nameEn: me.data!.nameEn ?? "", nameAr: me.data!.nameAr ?? "", email: me.data!.email ?? "", preferredLocale: toRouteLang(i18n.language) }); setOpen(true); };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    update.mutate({ nameEn: f.nameEn.trim() || undefined, nameAr: f.nameAr.trim() || undefined, email: f.email.trim() || undefined, preferredLocale: f.preferredLocale }, {
-      onSuccess: () => { toast.success(t("account.profileSaved")); setOpen(false); if (f.preferredLocale !== i18n.language.slice(0, 2)) void i18n.changeLanguage(f.preferredLocale); },
+    update.mutate({ nameEn: f.nameEn.trim() || undefined, nameAr: f.nameAr.trim() || undefined, email: f.email.trim() || undefined, ...(f.preferredLocale === "ar" || f.preferredLocale === "en" ? { preferredLocale: f.preferredLocale } : {}) }, { // the account stores ar or en only; fr and es stay a device choice
+      onSuccess: () => { toast.success(t("account.profileSaved")); setOpen(false); if (f.preferredLocale !== toRouteLang(i18n.language)) void chooseLanguage(f.preferredLocale); },
       onError: () => toast.error(t("account.profileFailed")),
     });
   };
@@ -80,7 +83,7 @@ function EditProfile() {
             <div className="space-y-2"><Label htmlFor="pf-ar">{t("account.nameAr")}</Label><Input id="pf-ar" value={f.nameAr} maxLength={120} onChange={(e) => setF({ ...f, nameAr: e.target.value })} dir="rtl" /></div>
             <div className="space-y-2"><Label htmlFor="pf-mail">{t("account.email")}</Label><Input id="pf-mail" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} dir="ltr" /></div>
             <div className="space-y-2"><Label htmlFor="pf-loc">{t("account.language")}</Label>
-              <select id="pf-loc" value={f.preferredLocale} onChange={(e) => setF({ ...f, preferredLocale: e.target.value as "ar" | "en" })} className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm"><option value="ar">العربية</option><option value="en">English</option></select></div>
+              <select id="pf-loc" value={f.preferredLocale} onChange={(e) => setF({ ...f, preferredLocale: e.target.value as RouteLang })} className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm">{selectableLangs().map((l) => <option key={l} value={l} lang={l}>{AUTONYMS[l]}</option>)}</select></div>
             <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("appointment.keep")}</Button><Button type="submit" disabled={update.isPending}>{t("account.save")}</Button></DialogFooter>
           </form>
         </DialogContent>
@@ -202,7 +205,8 @@ function Sessions() {
 }
 
 function DeleteAccount() {
-  const { t } = useTranslation();
+  const { t, i18n: dli } = useTranslation();
+  const hold = useComprehensionHold(dli.language);
   const { logout } = useAuth();
   const del = useDeleteAccount();
   const [open, setOpen] = useState(false);
@@ -220,7 +224,7 @@ function DeleteAccount() {
           <label className="flex min-h-11 items-center gap-3"><Checkbox checked={exportData} onCheckedChange={(c) => setExportData(c === true)} /><span className="text-sm">{t("account.exportFirst")}</span></label>
           <div className="space-y-2"><Label htmlFor="del-confirm">{t("account.typeToConfirm", { word })}</Label><Input id="del-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} /></div>
           <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>{t("appointment.keep")}</Button>
-            <Button variant="destructive" disabled={typed.trim() !== word || del.isPending} onClick={() => del.mutate(exportData, { onSuccess: (r) => { if (r.export) downloadJson("kiorex-data-export.json", r.export); toast.success(t("account.deleteRequested")); void logout(); }, onError: () => toast.error(t("states.errorTitle")) })}>{t("account.deleteConfirm")}</Button></DialogFooter>
+            <Button variant="destructive" disabled={typed.trim() !== word || del.isPending || hold} onClick={() => del.mutate(exportData, { onSuccess: (r) => { if (r.export) downloadJson("kiorex-data-export.json", r.export); toast.success(t("account.deleteRequested")); void logout(); }, onError: () => toast.error(t("states.errorTitle")) })}>{t("account.deleteConfirm")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </section>

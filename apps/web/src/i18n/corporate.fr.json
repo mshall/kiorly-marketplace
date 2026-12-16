@@ -1,0 +1,33 @@
+{
+  "title": "Avantage employeur",
+  "hint": "Si votre employeur propose un avantage Kiorly, rejoignez-le avec le code qui vous a été remis.",
+  "joinTitle": "Rejoindre le programme de votre entreprise",
+  "codeLabel": "Code de l’entreprise",
+  "codeHelp": "Lettres et chiffres uniquement. Les tirets et les espaces sont ignorés.",
+  "join": "Rejoindre",
+  "orEmail": "Pas de code ? Si l’adresse e-mail de votre entreprise est vérifiée dans votre compte Kiorly, vous pouvez rejoindre le programme sans code.",
+  "useEmail": "Utiliser mon e-mail professionnel vérifié",
+  "memberTitle": "Vous participez au programme {{sponsor}}",
+  "until": "Valable jusqu’au {{date}}",
+  "allowanceCap": "Votre enveloppe",
+  "allowanceUsed": "Utilisé ou réservé",
+  "allowanceLeft": "Restant",
+  "how": "L’avantage réduit l’acompte d’une réservation au moment du paiement, dans la limite de votre enveloppe. Il n’a aucune valeur en espèces et ne peut être ni transféré, ni offert, ni retiré.",
+  "privacy": "Votre employeur ne voit jamais qui a rejoint le programme, ni quels rendez-vous vous prenez ni pourquoi. Il reçoit uniquement des totaux anonymes, et seulement pour des groupes de 10 personnes ou plus.",
+  "leave": "Quitter le programme",
+  "leaveConfirm": "Quitter ce programme ?",
+  "leaveHint": "Vous cessez d’être éligible immédiatement. Les réservations ayant déjà utilisé l’avantage ne sont pas modifiées.",
+  "leaveYes": "Oui, quitter",
+  "cancel": "Annuler",
+  "terms": "Les conditions du programme et vos droits sur vos données seront affichés ici une fois le texte approuvé par le service juridique.",
+  "errors": {
+    "CORPORATE_CODE_INVALID": "Ce code n’est pas valide. Vérifiez-le et réessayez.",
+    "CORPORATE_CODE_EXPIRED": "Ce code a expiré. Demandez-en un nouveau à votre entreprise.",
+    "CORPORATE_CODE_EXHAUSTED": "Ce code a atteint son nombre maximal d’utilisations. Demandez-en un nouveau à votre entreprise.",
+    "CORPORATE_NOT_ELIGIBLE": "Vous n’êtes pas éligible à ce programme.",
+    "CORPORATE_ALREADY_MEMBER": "Vous participez déjà à un programme d’entreprise. Quittez-le d’abord pour en rejoindre un autre.",
+    "CORPORATE_ACCOUNT_NOT_ACTIVE": "Ce programme n’est pas actif.",
+    "CORPORATE_EMAIL_NOT_VERIFIED": "Vérifiez d’abord votre adresse e-mail professionnelle dans votre compte Kiorly, ou saisissez un code d’entreprise.",
+    "GENERIC": "Une erreur s’est produite. Veuillez réessayer."
+  }
+}

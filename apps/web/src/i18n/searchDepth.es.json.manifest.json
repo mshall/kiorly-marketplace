@@ -1,0 +1,19 @@
+{
+  "schema": "kiorly.i18n.bundle/1",
+  "surface": "marketplace-web",
+  "namespace": "searchDepth",
+  "locale": "es",
+  "version": "0.1.0",
+  "sourceLocale": "en",
+  "sourceFingerprint": "e1f59131225cc2b8",
+  "fingerprint": "84544851bdedc2ea",
+  "keyCount": 151,
+  "review": "MACHINE_DRAFT",
+  "reviewedAt": "2026-12-17",
+  "clearedDomains": [
+    "ui",
+    "error",
+    "marketing"
+  ],
+  "minClientContract": 1
+}

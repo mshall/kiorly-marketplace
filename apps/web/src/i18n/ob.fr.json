@@ -1,0 +1,102 @@
+{
+  "entry": {
+    "signinTab": "Se connecter",
+    "joinTab": "Nous rejoindre",
+    "signinTitle": "Content de vous revoir",
+    "signinLead": "Connectez-vous avec votre numéro de téléphone et un code de vérification qui vous est envoyé.",
+    "joinTitle": "Créer votre compte Kiorly",
+    "joinLead": "Inscrivez-vous avec votre numéro de téléphone. Cela prend environ une minute et nous ne demandons aucune information médicale.",
+    "continue": "Continuer avec votre téléphone",
+    "continueJoin": "Créer un compte avec votre téléphone",
+    "how": "Ce qui se passe ensuite",
+    "s1": "Kiorly vérifie votre numéro de téléphone avec un code à usage unique.",
+    "s2": "Vous revenez ici et nous parlez un peu de vous. Chaque étape est facultative.",
+    "s3": "Vous arrivez sur votre accueil, prêt à trouver des soins.",
+    "passportNote": "Connectez-vous avec votre numéro de téléphone et un code de vérification que nous vous envoyons. Votre Passeport santé est distinct de la connexion.",
+    "browse": "Parcourir sans compte",
+    "providersQ": "Vous êtes un cabinet, une pharmacie ou un laboratoire ?",
+    "providers": "Rejoindre Kiorly for Business",
+    "cancelled": "La connexion a été annulée et rien n’a été modifié. Vous pouvez réessayer quand vous le souhaitez.",
+    "expired": "Votre session est terminée. Connectez-vous à nouveau et nous vous ramènerons là où vous étiez.",
+    "required": "Connectez-vous pour continuer. Nous vous ramènerons là où vous étiez.",
+    "error": "Une erreur s’est produite lors de votre connexion. Veuillez réessayer.",
+    "unavailable": "La connexion n’est pas disponible pour le moment. Veuillez réessayer dans quelques minutes.",
+    "marketSoon": "La prise de rendez-vous n’a pas encore commencé en {{country}}. Vous pouvez dès maintenant créer votre compte et parcourir le site.",
+    "alreadyIn": "Votre session est déjà ouverte."
+  },
+  "welcome": {
+    "title": "Configurer Kiorly",
+    "step": "Étape {{n}} sur {{total}}",
+    "back": "Retour",
+    "next": "Continuer",
+    "skip": "Passer",
+    "skipAll": "Passer la configuration",
+    "saving": "Enregistrement en cours…",
+    "finish": "Terminer",
+    "saveError": "Nous n’avons pas pu enregistrer cette étape. Vérifiez votre connexion et réessayez.",
+    "loadError": "Nous n’avons pas pu charger votre compte. Réessayez.",
+    "retry": "Réessayer",
+    "deviceNote": "Enregistré sur cet appareil uniquement.",
+    "welcome": {
+      "title": "Bienvenue sur Kiorly",
+      "body": "Quelques choix rapides pour personnaliser Kiorly. Tout est facultatif, aucune information médicale n’est demandée et vous pourrez tout modifier plus tard dans votre compte.",
+      "start": "Commençons"
+    },
+    "name": {
+      "title": "Comment devons-nous vous appeler ?",
+      "body": "Les médecins et les cabinets voient ce nom sur vos rendez-vous.",
+      "label": "Votre nom",
+      "hint": "Tel que vous le souhaitez sur vos rendez-vous",
+      "tooLong": "Veuillez utiliser 80 caractères ou moins."
+    },
+    "language": {
+      "title": "Langue et lieu",
+      "body": "Choisissez votre langue et l’endroit où vous cherchez des soins.",
+      "lang": "Langue",
+      "market": "Pays",
+      "live": "Ouvert",
+      "soon": "Bientôt disponible",
+      "soonNote": "La prise de rendez-vous dans ce pays ouvrira lors de son lancement. Vous pouvez tout de même parcourir le site et conserver votre compte."
+    },
+    "interests": {
+      "title": "Quels soins vous intéressent ?",
+      "body": "Choisissez tout ce qui vous convient. Nous nous en servons pour organiser votre écran d’accueil. Aucune information de santé.",
+      "items": {
+        "doctors": "Médecins et cabinets",
+        "labs": "Analyses de laboratoire",
+        "pharmacy": "Pharmacie",
+        "tele": "Téléconsultations",
+        "physio": "Kinésithérapie",
+        "homeNursing": "Soins infirmiers à domicile"
+      }
+    },
+    "privacy": {
+      "title": "Vos choix de confidentialité",
+      "body": "Kiorly n’utilise jamais d’informations de santé pour la mesure d’audience. Décidez si nous pouvons mesurer l’utilisation de l’application afin de l’améliorer.",
+      "analytics": "Aider à améliorer Kiorly en mesurant mon utilisation",
+      "service": "Les confirmations de rendez-vous, les reçus et les codes de connexion vous parviennent toujours ; ils ne sont pas facultatifs.",
+      "link": "Lire la liste complète des choix"
+    },
+    "notify": {
+      "title": "Comment pouvons-nous vous joindre ?",
+      "body": "Les rappels de rendez-vous sont utiles. Les offres sont facultatives et rien n’est coché à votre place.",
+      "reminders": "Me rappeler avant mes rendez-vous",
+      "offers": "Offres et actualités, par canal",
+      "notAvailable": "Les offres ne sont pas encore envoyées. Votre choix est enregistré pour le moment où elles commenceront."
+    },
+    "done": {
+      "title": "Tout est prêt",
+      "body": "Votre accueil est prêt. Vous pouvez modifier chaque choix à tout moment dans votre compte.",
+      "go": "Aller à mon accueil",
+      "skippedTitle": "Configuration ignorée",
+      "skippedBody": "Pas de problème. Vous pourrez la terminer depuis votre accueil quand vous le souhaitez."
+    }
+  },
+  "home": {
+    "finishSetup": "Terminer la configuration de Kiorly",
+    "finishSetupBody": "Ajoutez votre nom et choisissez comment nous pouvons vous joindre. Cela prend une minute.",
+    "finishSetupGo": "Poursuivre la configuration",
+    "forYou": "Pour vous",
+    "forYouEdit": "Modifier vos centres d’intérêt"
+  }
+}

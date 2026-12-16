@@ -1,0 +1,120 @@
+{
+  "nav": "Mi historial de citas",
+  "navHint": "Privado. Solo hechos, y puede disputar cualquier registro",
+  "title": "Mi historial de citas",
+  "hint": "Un registro privado de lo que ocurrió en sus citas. Nunca es público, nunca aparece en las búsquedas y nunca se muestra a otros pacientes.",
+  "back": "Cuenta",
+  "providerSees": "Lo que ve un prestador con el que reserva",
+  "providerSeesHint": "Solo un prestador con el que está reservando o ha reservado ve este breve resumen, y cada consulta queda registrada. Nunca ve adónde más fue ni por qué.",
+  "basedOn": "Según sus últimas {{bookings}} reservas de los últimos {{months}} meses",
+  "stat": {
+    "attended": "Asistencias",
+    "noShows": "Inasistencias",
+    "late": "Cancelaciones tardías",
+    "overdue": "Pagos vencidos"
+  },
+  "indicator": {
+    "RELIABLE": "Confiable",
+    "NEW": "Nuevo",
+    "NOTE": "Conviene revisarlo"
+  },
+  "deposit": "Debido a inasistencias recientes, un prestador puede pedir un pequeño anticipo en las citas habituales. Siempre puede reservar, y las consultas urgentes o de emergencia nunca se ven afectadas.",
+  "badge": {
+    "title": "Insignia de paciente valorado",
+    "earned": "La ganó: asistió a sus citas y no faltó a ninguna en este período.",
+    "granted": "Un prestador lo reconoció como paciente valorado.",
+    "notYet": "Consígala con {{n}} citas a las que asista y ninguna inasistencia. Los prestadores también pueden otorgársela.",
+    "toggle": "Mostrar mi insignia a los prestadores con los que reservo",
+    "toggleHint": "Desactivado por defecto. Solo los prestadores con los que reserva pueden verla, y puede ocultarla en cualquier momento.",
+    "shown": "Visible",
+    "hidden": "Oculta"
+  },
+  "entries": "Registros",
+  "entriesHint": "Cada registro desaparece por sí solo cuando supera el período de conservación.",
+  "empty": "Todavía no hay nada",
+  "emptyHint": "Los registros aparecen después de sus citas en Kiorly.",
+  "kind": {
+    "ATTENDED": "Asistencia",
+    "NO_SHOW": "Inasistencia",
+    "LATE_CANCEL": "Cancelación tardía",
+    "PAYMENT_SETTLED": "Pago liquidado",
+    "PAYMENT_OVERDUE": "Pago vencido"
+  },
+  "type": {
+    "CLINIC": "Consultorio",
+    "NURSE": "Enfermería",
+    "PHYSIO": "Fisioterapia",
+    "DENTAL": "Dental",
+    "RADIOLOGY": "Imagen",
+    "PHARMACY": "Farmacia",
+    "LAB": "Laboratorio"
+  },
+  "status": {
+    "ACTIVE": "Contabilizado",
+    "DISPUTED": "En revisión: no se contabiliza",
+    "EXCUSED": "Justificado: no se contabiliza",
+    "REMOVED": "Eliminado",
+    "URGENT": "Consulta urgente: no se contabiliza"
+  },
+  "until": "Hasta el {{date}}",
+  "dispute": {
+    "open": "Disputar",
+    "title": "Disputar este registro",
+    "body": "Mientras lo revisamos, este registro no se contabiliza. Un miembro del equipo de Kiorly decide y le explica por qué.",
+    "reason": "¿Qué ocurrió?",
+    "note": "¿Algo más? (opcional)",
+    "noteHint": "Por favor, no incluya datos de salud, de identidad ni de contacto.",
+    "send": "Enviar disputa",
+    "cancel": "Cancelar",
+    "sent": "Disputa enviada. Este registro no se contabiliza mientras lo revisamos.",
+    "state": {
+      "OPEN": "Disputa en revisión",
+      "UPHELD": "Disputa aceptada",
+      "REJECTED": "Disputa no aceptada"
+    },
+    "reasons": {
+      "DID_ATTEND": "Asistí",
+      "PROVIDER_CANCELLED": "El prestador canceló o modificó la cita",
+      "WRONG_PERSON": "No fui yo",
+      "EMERGENCY": "Tuve una emergencia",
+      "PAID_ALREADY": "Ya pagué",
+      "OTHER": "Otro motivo"
+    }
+  },
+  "excuse": {
+    "PATIENT_ILLNESS": "Justificado: enfermedad",
+    "PROVIDER_FAULT": "Justificado: por parte del prestador",
+    "OTHER_AGREED": "Justificado por el prestador"
+  },
+  "sanctions": "Decisiones sobre la cuenta",
+  "sanctionKind": {
+    "WARNING": "Advertencia",
+    "SUSPENSION": "Citas habituales en pausa"
+  },
+  "sanctionStatus": {
+    "ACTIVE": "En vigor",
+    "APPEALED": "Apelación en revisión",
+    "LIFTED": "Levantada",
+    "UPHELD": "Mantenida tras la apelación"
+  },
+  "sanctionNote": "Las citas urgentes y de emergencia nunca se pausan.",
+  "endsOn": "Termina el {{date}}",
+  "appeal": {
+    "open": "Apelar",
+    "title": "Apelar esta decisión",
+    "note": "Cuéntenos por qué",
+    "send": "Enviar apelación",
+    "sent": "Apelación enviada."
+  },
+  "privacy": {
+    "title": "Por qué conservamos esta información",
+    "body": "Solo para proteger el tiempo de los prestadores y mantener las reservas abiertas para todos (finalidad: protección de las reservas). Registramos hechos de sus reservas, nunca una calificación, una opinión ni nada sobre su salud. Nunca se usa para negar atención.",
+    "rights": "Puede disputar cualquier registro, descargarlo junto con los datos de su cuenta o eliminarlo al eliminar su cuenta."
+  },
+  "errors": {
+    "generic": "Ocurrió un error. Inténtelo de nuevo.",
+    "NOTE_LOOKS_SENSITIVE": "Por favor, quite de su nota los datos de salud, de identidad o de contacto.",
+    "ALREADY_HANDLED": "Este registro ya está en revisión.",
+    "APPEAL_TOO_SHORT": "Escriba al menos 10 caracteres."
+  }
+}

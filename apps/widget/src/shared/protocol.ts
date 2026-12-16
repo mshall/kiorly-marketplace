@@ -13,7 +13,7 @@ export type ToParent =
   | { kx: 1; type: 'kx:booked'; status: string; bookingRef: string }
   | { kx: 1; type: 'kx:error'; code: string };
 
-export type ToWidget = { kx: 1; type: 'kx:init'; lt?: string; ref?: string; locale?: 'ar' | 'en' };
+export type ToWidget = { kx: 1; type: 'kx:init'; lt?: string; ref?: string; locale?: 'ar' | 'en' | 'fr' | 'es' };
 
 const str = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -37,7 +37,7 @@ export function parseToWidget(d: unknown): ToWidget | null {
   const out: ToWidget = { kx: 1, type: 'kx:init' };
   if (d.lt !== undefined) { if (!str(d.lt, 512) || !TOKEN.test(d.lt)) return null; out.lt = d.lt; }
   if (d.ref !== undefined) { if (!str(d.ref, 80) || !REF.test(d.ref)) return null; out.ref = d.ref; }
-  if (d.locale !== undefined) { if (d.locale !== 'ar' && d.locale !== 'en') return null; out.locale = d.locale; }
+  if (d.locale !== undefined) { if (d.locale !== 'ar' && d.locale !== 'en' && d.locale !== 'fr' && d.locale !== 'es') return null; out.locale = d.locale === 'fr' || d.locale === 'es' ? 'en' : d.locale; } // the widget ships ar and en only: fr and es fall to the approved source
   return out;
 }
 

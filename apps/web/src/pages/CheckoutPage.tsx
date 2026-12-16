@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { appUrl } from "@/i18n/LangRouter";
+import { useComprehensionHold } from "@/i18n/held";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AlarmClock, CalendarClock, CreditCard, Lock, MapPin, ShieldCheck, UserRound } from "lucide-react";
@@ -31,6 +32,7 @@ export default function CheckoutPage() {
   const { bookingId = "" } = useParams();
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const hold = useComprehensionHold(lang); // price, deposit and consent wording not yet approved in this language: the commitment waits (lang.heldHold)
   const nav = useNavigate();
   const booking = useBooking(bookingId);
   const confirm = useConfirmBooking();
@@ -101,9 +103,12 @@ export default function CheckoutPage() {
   const feeEgp = vt?.feeEgp;
   const dueNow = hasDeposit ? (sponsoredQuote ? depositAfterSponsored(b.deposit.requiredEgp, sponsoredQuote.amountMinor) : b.deposit.requiredEgp) : 0;
   const confirmBtn = (
-    <Button size="lg" className="w-full" disabled={!canConfirm} onClick={onConfirm} data-testid="confirm-booking">
+    <>
+    <Button size="lg" className="w-full" disabled={!canConfirm || hold} onClick={onConfirm} data-testid="confirm-booking">
       {confirm.isPending ? t("states.loading") : t("checkout.confirm")}
     </Button>
+    {hold && <p role="status" className="text-sm text-muted-foreground" data-testid="held-hold">{t("lang.heldHold")}</p>}
+    </>
   );
 
   return (

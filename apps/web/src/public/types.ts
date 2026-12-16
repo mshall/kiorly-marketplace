@@ -118,6 +118,8 @@ export interface TemplateCtx {
   templates: MetaTemplates;
   imageCdn: string | null;
   query: PageQuery;
+  /** Languages offered in the switcher (ar and en always; fr and es only while their flags are ON). Absent = ar and en. */
+  langs?: readonly ("ar" | "en" | "fr" | "es")[];
   /** Variant key per experiment surface (empty = control). */
   variants?: Record<string, string>;
   /** Translate a key of the `public` catalogue. */

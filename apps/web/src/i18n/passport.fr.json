@@ -1,0 +1,70 @@
+{
+  "title": "Passeport santé",
+  "linkHint": "Affichez un code QR pour qu’un cabinet, une pharmacie ou un laboratoire puisse vous identifier, et voyez avec qui vous avez partagé vos informations",
+  "hint": "Un code QR de courte durée qui permet à un prestataire de vous identifier. Le code ne contient aucune donnée personnelle et aucune information sur votre santé n’est jamais partagée.",
+  "forWho": "Pour qui",
+  "me": "Moi",
+  "purposeLabel": "Objectif",
+  "purpose": {
+    "IDENTITY_SHARE": "Partager mes informations",
+    "CHECK_IN": "Enregistrement rapide"
+  },
+  "purposeHint": {
+    "IDENTITY_SHARE": "Pour une première visite : le prestataire vous demande d’approuver ce qu’il peut voir.",
+    "CHECK_IN": "Pour un prestataire avec lequel vous avez déjà partagé vos informations."
+  },
+  "show": "Afficher mon code QR",
+  "refreshNow": "Nouveau code",
+  "qrAlt": "Code QR du Passeport santé",
+  "expiresIn": "Renouvellement dans {{seconds}} s",
+  "expired": "Ce code a expiré.",
+  "scanned": "Code scanné. Si le prestataire a besoin de votre approbation, la demande apparaît ci-dessous.",
+  "hiddenNote": "Ne montrez ce code qu’à un membre du personnel de confiance. Il ne fonctionne qu’une fois et expire au bout de deux minutes.",
+  "revokeAll": "J’ai perdu mon téléphone : annuler tous les codes",
+  "revokeAllConfirm": "Annuler tous les codes non utilisés et refuser les demandes en attente ?",
+  "revokeAllDone": "Tous les codes non utilisés ont été annulés.",
+  "revokeAllNote": "Se déconnecter d’un appareil annule aussi les codes créés sur cet appareil.",
+  "pendingTitle": "En attente de votre décision",
+  "pendingNone": "Aucune demande en attente.",
+  "pendingAsk": "{{name}} a scanné votre code et demande à voir :",
+  "approve": "Approuver",
+  "deny": "Refuser",
+  "forDependant": "Pour {{name}}",
+  "sharesTitle": "Qui peut voir vos informations",
+  "sharesNone": "Vous n’avez encore partagé vos informations avec personne.",
+  "revoke": "Arrêter le partage",
+  "active": "Actif",
+  "revoked": "Arrêté",
+  "expiredShare": "Expiré",
+  "since": "Depuis le {{date}}",
+  "historyTitle": "Historique",
+  "historyNone": "Aucune activité pour le moment.",
+  "unknownProvider": "Un prestataire",
+  "product": {
+    "CLINIC": "Cabinet",
+    "PHARMACY": "Pharmacie",
+    "LAB": "Laboratoire",
+    "RADIOLOGY": "Radiologie",
+    "DENTAL": "Dentaire"
+  },
+  "field": {
+    "name": "Nom",
+    "dob": "Date de naissance",
+    "sex": "Sexe",
+    "phone": "Numéro de téléphone",
+    "nationalIdLast4": "4 derniers chiffres de la pièce d’identité nationale",
+    "nationalIdFull": "Numéro complet de la pièce d’identité nationale"
+  },
+  "event": {
+    "TOKEN_ISSUED": "Code créé",
+    "TOKEN_REVOKED": "Code annulé",
+    "TOKENS_REVOKED_ALL": "Tous les codes annulés",
+    "REDEEMED": "Informations partagées",
+    "APPROVAL_REQUESTED": "Approbation demandée",
+    "APPROVED": "Vous avez approuvé",
+    "DENIED": "Vous avez refusé",
+    "GRANT_REVOKED": "Partage arrêté",
+    "REDEEM_REFUSED": "Un scan a été refusé"
+  },
+  "error": "Une erreur s’est produite. Réessayez."
+}

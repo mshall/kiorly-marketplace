@@ -62,7 +62,7 @@ describe("account: profile edit, data export, sign-out", () => {
     await userEvent.clear(en); await userEvent.type(en, "Amira S");
     await userEvent.type(screen.getByLabelText("Email"), "amira@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(body).toMatchObject({ nameEn: "Amira S", email: "amira@example.com", preferredLocale: "ar" }));
+    await waitFor(() => expect(body).toMatchObject({ nameEn: "Amira S", email: "amira@example.com", preferredLocale: "en" }));
   });
 });
 

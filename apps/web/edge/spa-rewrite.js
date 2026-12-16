@@ -17,7 +17,7 @@ function handler(event) {
   if (uri.indexOf("/api") === 0) return request;
   if (uri.indexOf(".") !== -1) return request;
   var p = uri.replace(/\/+$/, "");
-  var m = /^\/(ar|en)(\/.*)?$/.exec(p);
+  var m = /^\/(ar|en|fr|es)(\/.*)?$/.exec(p);
   if (!m) {
     var qs = request.querystring || {};
     var ql = qs.lang && qs.lang.value;
@@ -39,6 +39,8 @@ function handler(event) {
     return request;
   }
   var lang = m[1];
+  // fr and es have no prerendered shells (human-reviewed share copy does not exist yet): the SPA shell answers, the app picks the language from the URL when its flag is ON
+  if (lang === "fr" || lang === "es") { request.uri = "/index.html"; return request; }
   var tail = m[2] || "";
   var info = /^\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status|trust)$/.exec(tail);
   if (info) {

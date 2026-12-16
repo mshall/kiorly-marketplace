@@ -1,0 +1,123 @@
+{
+  "type": {
+    "CLINIC_DOCTOR": "Consulta con un médico",
+    "NURSE": "Visita de enfermería",
+    "PHYSIO": "Sesión de fisioterapia",
+    "PHARMACY": "Pedido de farmacia",
+    "LAB": "Análisis de laboratorio",
+    "RADIOLOGY": "Estudio de imagen",
+    "DENTAL": "Consulta dental",
+    "HOSPITAL": "Estancia en el hospital",
+    "TRAVEL_AGENCY": "Empresa de viajes médicos"
+  },
+  "form": {
+    "title": "¿Cómo fue su experiencia?",
+    "subtitle": "{{type}} · {{name}}",
+    "overallQ": "En general, ¿cuál es su nivel de satisfacción?",
+    "stars": {
+      "1": "Muy mala",
+      "2": "Mala",
+      "3": "Regular",
+      "4": "Buena",
+      "5": "Excelente"
+    },
+    "starAria": "{{n}} de 5 estrellas: {{word}}",
+    "detailsTitle": "Valore los detalles",
+    "detailsHint": "Opcional: toque solo lo que desee valorar.",
+    "tagsTitle": "¿Qué le llamó la atención?",
+    "tagsHint": "Elija hasta {{max}}.",
+    "commentLabel": "Su opinión",
+    "commentOptional": "opcional",
+    "commentPlaceholder": "¿Qué salió bien? ¿Qué podría mejorar?",
+    "commentHint": "Por favor, no incluya nombres, números de teléfono ni datos de salud. Eliminamos los datos personales antes de publicar.",
+    "counter": "{{n}} / {{max}}",
+    "recommendQ": "¿Qué probabilidad hay de que recomiende a {{name}} a un amigo o familiar?",
+    "recommendLow": "Poco probable",
+    "recommendHigh": "Muy probable",
+    "rephrase": "Algunas palabras de su comentario no se pueden publicar. ¿Podría reformularlo? Sus estrellas se cuentan en cualquier caso.",
+    "rephraseHealth": "Su comentario parece mencionar un problema de salud. Para proteger su privacidad, le pedimos que no lo incluya.",
+    "strippedNote": "Ocultaremos el número de teléfono, el correo electrónico o el documento de identidad que escribió antes de publicar su opinión.",
+    "submit": "Publicar opinión",
+    "update": "Actualizar opinión",
+    "sending": "Enviando…",
+    "editWindow": "Puede cambiar su opinión hasta el {{date}}.",
+    "privacy": "Solo se muestran su nombre de pila y la inicial de su apellido, junto con la insignia «Consulta verificada». Los detalles de su consulta siguen siendo privados.",
+    "privacyInvite": "Su opinión se muestra como «Paciente verificado». Los detalles de su consulta siguen siendo privados.",
+    "needOverall": "Elija una calificación general para continuar.",
+    "notCompleted": "Podrá valorar esto cuando se complete la consulta o el pedido.",
+    "closed": "El plazo para editar esta opinión ya terminó.",
+    "yours": "Su opinión",
+    "reply": "Respuesta de {{name}}",
+    "err": {
+      "invalid": "Este enlace de opinión no es válido.",
+      "expired": "Este enlace de opinión ha caducado.",
+      "off": "Las opiniones no están disponibles en este momento.",
+      "notfound": "No encontramos esta consulta.",
+      "generic": "Ocurrió un error. Inténtelo de nuevo."
+    }
+  },
+  "thanks": {
+    "title": "Gracias por sus comentarios",
+    "published": "Su opinión ya aparece en el perfil y ayuda a otras personas a elegir con confianza.",
+    "pending": "Sus estrellas se han contado. Su comentario aparecerá después de una revisión rápida de nuestro equipo.",
+    "noComment": "Su calificación ya se cuenta en el perfil.",
+    "stripped": "Eliminamos los datos personales antes de publicar.",
+    "edit": "Editar mi opinión"
+  },
+  "summary": {
+    "title": "Opiniones de pacientes",
+    "outOf": "de 5",
+    "count_one": "{{count}} calificación verificada",
+    "count_many": "{{count}} de calificaciones verificadas",
+    "count_other": "{{count}} calificaciones verificadas",
+    "new": "Nuevo",
+    "newHint": "Todavía no hay suficientes opiniones para mostrar una calificación",
+    "distribution": "Distribución de calificaciones",
+    "starsRow": "{{n}} estrellas: {{count}} opiniones",
+    "byAspect": "Lo que valoran los pacientes",
+    "ratingAria": "Calificación de {{avg}} sobre 5 según {{count}} opiniones",
+    "empty": "Todavía no hay opiniones",
+    "emptyHint": "Las opiniones solo provienen de pacientes que completaron una consulta o un pedido."
+  },
+  "list": {
+    "sort": "Ordenar opiniones",
+    "recent": "Más recientes",
+    "highest": "Mejor valoradas",
+    "lowest": "Peor valoradas",
+    "filter": "Filtrar",
+    "all": "Todas",
+    "withComment": "Con comentarios",
+    "starsN": "{{n}} ★",
+    "verified": "Consulta verificada",
+    "anonymous": "Paciente verificado",
+    "edited": "Editada",
+    "reply": "Respuesta del prestador",
+    "more": "Mostrar más opiniones",
+    "noMatch": "Ninguna opinión coincide con este filtro.",
+    "showing": "{{shown}} de {{total}} opiniones escritas"
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "Denunciar esta opinión",
+    "hint": "Nuestro equipo revisa cada denuncia. La opinión sigue publicada hasta que se revise.",
+    "reasons": {
+      "OFFENSIVE": "Ofensiva o abusiva",
+      "PERSONAL_DATA": "Comparte datos personales",
+      "FAKE": "Parece falsa o pagada",
+      "NOT_A_PATIENT": "No es de un paciente real",
+      "OTHER": "Otro motivo"
+    },
+    "send": "Enviar denuncia",
+    "sent": "Gracias, la revisaremos.",
+    "already": "Ya denunció esta opinión."
+  },
+  "cta": {
+    "rate": "Valore su experiencia",
+    "rated": "Ver su opinión"
+  },
+  "profile": {
+    "title": "Opiniones",
+    "verifiedOnly": "Solo los pacientes verificados pueden dejar una opinión."
+  },
+  "rateHospital": "Valorar el hospital"
+}

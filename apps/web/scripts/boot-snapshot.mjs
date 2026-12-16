@@ -43,6 +43,11 @@ p.appendChild(el("div","min-h-16 border-b bg-card"));p.appendChild(main);d.docum
 setTimeout(show,2000);if(!d.fonts){show();return;}Promise.all(${JSON.stringify(FONTS)}[m[1]].map(function(f){return d.fonts.load(f[0]+' 16px "'+f[1]+'"',f[2]);})).then(show,show);})();</script>`;
 }
 
+/** In <head>, first thing: html lang and dir from the URL language (ar, en, fr, es) before the first paint, so there is no direction flip or hydration mismatch. The app sets the same values again once the resolved language is known. */
+export function langScript() {
+  return `<script>(function(){var m=/^\\/(ar|en|fr|es)(?:\\/|$)/i.exec(location.pathname);if(!m)return;var l=m[1].toLowerCase(),h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";})();</script>`;
+}
+
 /** In <head>, before the stylesheet has arrived: ask for the two faces the first screen is written in, in the URL's language. */
 export function fontScript(words) {
   return `<script>(function(){var m=/^\\/(ar|en)(?:\\/([a-z-]+))?\\/?$/.exec(location.pathname);if(!m||!Object.prototype.hasOwnProperty.call(${JSON.stringify(Object.fromEntries(Object.entries(words).map(([l, w]) => [l, Object.fromEntries(Object.keys(w).map((k) => [k, 1]))])))}[m[1]],m[2]||""))return;
@@ -51,7 +56,7 @@ export function fontScript(words) {
 
 export function withSnapshot(html, words, env = {}) {
   if (!html.includes('<div id="root"></div>')) throw new Error("no empty #root to put the first screen before");
-  return withCsp(html.replace("<title>", () => `${fontScript(words)}\n    <title>`).replace('<div id="root"></div>', () => `<div id="root"></div>\n    ${bootScript(words)}`), env);
+  return withCsp(html.replace("<title>", () => `${langScript()}\n    ${fontScript(words)}\n    <title>`).replace('<div id="root"></div>', () => `<div id="root"></div>\n    ${bootScript(words)}`), env);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

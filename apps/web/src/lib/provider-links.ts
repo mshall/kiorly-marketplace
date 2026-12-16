@@ -14,8 +14,8 @@ export type LinkChannel = "provider_link" | "qr" | "widget" | "referral";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MARKET = /^[a-z]{2}$/;
 
-/** https://host/{ar|en}/{market}/doctor/{slug}?ch=qr. Throws on anything that is not a plain public profile (no free text can enter the address). */
-export function providerBookingUrl(origin: string, lang: "ar" | "en", market: string, slug: string, channel: LinkChannel = "provider_link"): string {
+/** https://host/{ar|en|fr|es}/{market}/doctor/{slug}?ch=qr. Throws on anything that is not a plain public profile (no free text can enter the address). */
+export function providerBookingUrl(origin: string, lang: "ar" | "en" | "fr" | "es", market: string, slug: string, channel: LinkChannel = "provider_link"): string {
   const o = new URL(origin);
   if (o.protocol !== "https:" && o.hostname !== "localhost") throw new Error("link origin must be https");
   if (!MARKET.test(market.toLowerCase()) || !SLUG.test(slug)) throw new Error("not a public profile address");
@@ -34,7 +34,7 @@ export function isPublicShareLink(raw: string): boolean {
   let u: URL; try { u = new URL(raw); } catch { return false; }
   if ((u.protocol !== "https:" && u.hostname !== "localhost") || u.username || u.password || u.hash) return false;
   const keys = [...u.searchParams.keys()];
-  return keys.every((k) => k === "ch") && keys.length <= 1 && /^\/(ar|en)\/[a-z]{2}\/doctor\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(u.pathname);
+  return keys.every((k) => k === "ch") && keys.length <= 1 && /^\/(ar|en|fr|es)\/[a-z]{2}\/doctor\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(u.pathname);
 }
 
 /** First-touch channel for this browser session (kept only in sessionStorage, as one of the closed values): later pages of the visit keep the channel the link declared. */

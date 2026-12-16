@@ -1,0 +1,116 @@
+{
+  "title": "Mis recetas",
+  "intro": "Sus recetas digitales de los consultorios que usan Kiorly.",
+  "tabs": {
+    "all": "Mis recetas",
+    "active": "Activas",
+    "history": "Historial"
+  },
+  "empty": {
+    "title": "No hay recetas aquí",
+    "hint": "Cuando un consultorio emita una receta, aparecerá aquí."
+  },
+  "loading": "Cargando sus recetas…",
+  "error": "No pudimos cargar sus recetas. No se modificó nada. Inténtelo de nuevo.",
+  "retry": "Intentar de nuevo",
+  "noClaim": "La firma digital de esta receta es un registro técnico. No significa que la receta esté aprobada por ninguna autoridad ni que todas las farmacias la acepten.",
+  "status": {
+    "PENDING_SIGNATURE": "Pendiente de firma",
+    "SIGNED": "Firmada digitalmente",
+    "REQUIRES_AUTHORISATION": "Requiere autorización adicional",
+    "ELIGIBLE": "Apta para dispensar",
+    "IN_PROGRESS": "En preparación en una farmacia",
+    "PARTIALLY_DISPENSED": "Dispensada parcialmente",
+    "FULLY_DISPENSED": "Dispensada por completo",
+    "EXPIRED": "Caducada",
+    "REVOKED": "Revocada",
+    "REPLACED": "Reemplazada por una más reciente",
+    "UNKNOWN": "No se pudo confirmar el estado"
+  },
+  "statusHint": {
+    "PENDING_SIGNATURE": "Su médico todavía no la ha firmado. No se puede usar en una farmacia.",
+    "SIGNED": "Firmada por su médico. Las comprobaciones con la farmacia todavía no han terminado, por lo que no podemos asegurar que se pueda dispensar.",
+    "REQUIRES_AUTHORISATION": "Una farmacia o una norma requiere algo más antes de poder dispensarla. Abra los detalles.",
+    "ELIGIBLE": "Todas las comprobaciones que podemos ver están en orden. La decisión final sigue siendo de la farmacia.",
+    "IN_PROGRESS": "Una farmacia la está preparando.",
+    "PARTIALLY_DISPENSED": "Una parte ya se dispensó. Abra los detalles para ver lo que falta.",
+    "FULLY_DISPENSED": "Se dispensó todo lo que incluye.",
+    "EXPIRED": "El período de validez terminó. Consulte a su consultorio si todavía la necesita.",
+    "REVOKED": "Su consultorio la retiró. No la use.",
+    "REPLACED": "Su consultorio la reemplazó. Use la más reciente.",
+    "UNKNOWN": "No conocemos el estado actual. No dé por hecho que se puede usar. Consulte a su consultorio o a su farmacia."
+  },
+  "signedOn": "Firmada el {{date}}",
+  "expiresOn": "Válida hasta el {{date}}",
+  "actions": {
+    "view": "Ver",
+    "download": "Descargar",
+    "showQr": "Mostrar el código QR de verificación",
+    "share": "Compartir",
+    "findPharmacy": "Buscar una farmacia apta",
+    "refill": "Solicitar una renovación",
+    "schedule": "Calendario de medicamentos",
+    "history": "Historial de medicamentos"
+  },
+  "download": {
+    "unavailable": "Todavía no hay un archivo descargable para esta receta.",
+    "failed": "La descarga no funcionó. No se compartió nada."
+  },
+  "qr": {
+    "title": "Código QR de verificación",
+    "hint": "Muéstrelo a su farmacéutico. Le permite comprobar la receta.",
+    "limited": "El código QR solo confirma la autenticidad. No garantiza que una farmacia la acepte ni la dispense.",
+    "close": "Cerrar",
+    "notUsable": "No hay un código QR disponible porque esta receta no se puede usar.",
+    "loading": "Preparando el código QR…"
+  },
+  "share": {
+    "title": "Compartir esta receta",
+    "body": "Cualquier persona que reciba este enlace puede comprobar que la receta es auténtica. Solo ve información limitada y no puede ver su historia clínica completa.",
+    "confirm": "Compartir el enlace",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "cancel": "Cancelar",
+    "none": "No hay ningún enlace para compartir de esta receta."
+  },
+  "pharm": {
+    "title": "Farmacias que pueden recibir esta receta",
+    "privacy": "Solo mostramos si una farmacia puede suministrarla. Nunca se muestran existencias, precios ni datos de otros clientes.",
+    "AVAILABLE": "Disponible",
+    "PARTIAL": "Parcialmente disponible",
+    "UNAVAILABLE": "No disponible",
+    "UNKNOWN": "Disponibilidad no confirmada",
+    "pickup": "Retiro en la farmacia",
+    "delivery": "Entrega a domicilio",
+    "empty": "Ninguna farmacia conectada puede recibirla en este momento.",
+    "notUsable": "Esta receta no se puede enviar a una farmacia."
+  },
+  "refill": {
+    "requestable": "Puede pedir una renovación a su consultorio. Su médico decide. No se renueva nada automáticamente.",
+    "notAvailable": "No hay renovación disponible para esta receta.",
+    "unknown": "No pudimos comprobar si hay renovación disponible.",
+    "send": "Enviar la solicitud de renovación",
+    "sent": "Su solicitud de renovación se envió a su consultorio. Todavía no está aprobada.",
+    "failed": "La solicitud no se completó. Inténtelo de nuevo."
+  },
+  "schedule": {
+    "title": "Calendario de medicamentos",
+    "note": "Este calendario sigue las indicaciones escritas por su profesional de la salud. Un recordatorio nunca cambia su dosis. No cambie la forma de tomar un medicamento sin consultar a su profesional de la salud.",
+    "empty": "No se ha definido ningún calendario para esta receta.",
+    "loading": "Cargando su calendario…"
+  },
+  "hist": {
+    "title": "Historial de medicamentos",
+    "note": "Estas cuatro listas provienen de fuentes distintas. Se mantienen separadas a propósito y nunca se combinan.",
+    "empty": "No hay nada en esta lista.",
+    "unclassified": "Fuente no indicada",
+    "PRESCRIBED": "Recetado por un profesional de la salud",
+    "DISPENSED": "Dispensado por una farmacia",
+    "PATIENT_REPORTED": "Informado por usted",
+    "CLINICIAN_CONFIRMED": "Confirmado por un profesional de la salud",
+    "PRESCRIBED_hint": "Lo que un profesional de la salud escribió en una receta.",
+    "DISPENSED_hint": "Lo que una farmacia registró como entregado.",
+    "PATIENT_REPORTED_hint": "Lo que usted nos dijo que toma. No lo ha comprobado un profesional de la salud.",
+    "CLINICIAN_CONFIRMED_hint": "Un profesional de la salud lo revisó con usted."
+  }
+}

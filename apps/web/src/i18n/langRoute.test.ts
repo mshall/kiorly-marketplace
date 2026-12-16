@@ -55,7 +55,7 @@ describe("persistence (localStorage plus cookie, always guarded)", () => {
     const w = fakeWin({ throwLs: true, cookie: "a=b; kx-lang=en" }); expect(readStoredLang(w)).toBe("en"); expect(() => storeLang("ar", w)).not.toThrow();
     const w2 = fakeWin({ throwLs: true, throwCookie: true }); expect(readStoredLang(w2)).toBeNull(); expect(() => storeLang("ar", w2)).not.toThrow();
   });
-  it("ignores an invalid stored value", () => { expect(readStoredLang(fakeWin({ ls: { "kx-lang": "fr" } }))).toBeNull(); });
+  it("ignores an invalid stored value", () => { expect(readStoredLang(fakeWin({ ls: { "kx-lang": "de" } }))).toBeNull(); });
   it("first-time visitor: no prefix, nothing stored -> Arabic, regardless of the browser language", () => { expect(initialLang(fakeWin())).toBe("ar"); });
   it("returning visitor: stored en, bare URL -> en; explicit /ar URL -> ar", () => { expect(initialLang(fakeWin({ ls: { "kx-lang": "en" } }))).toBe("en"); expect(initialLang(fakeWin({ ls: { "kx-lang": "en" }, path: "/ar/doctors/1" }))).toBe("ar"); });
 });

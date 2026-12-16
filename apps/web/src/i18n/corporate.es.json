@@ -1,0 +1,33 @@
+{
+  "title": "Beneficio de la empresa",
+  "hint": "Si su empleador ofrece un beneficio de Kiorly, únase con el código que le entregaron.",
+  "joinTitle": "Únase al programa de su empresa",
+  "codeLabel": "Código de la empresa",
+  "codeHelp": "Solo letras y números. Se ignoran los guiones y los espacios.",
+  "join": "Unirse",
+  "orEmail": "¿No tiene un código? Si el correo electrónico de su empresa está verificado en su cuenta de Kiorly, puede unirse sin código.",
+  "useEmail": "Usar mi correo electrónico laboral verificado",
+  "memberTitle": "Usted participa en el programa {{sponsor}}",
+  "until": "Válido hasta el {{date}}",
+  "allowanceCap": "Su asignación",
+  "allowanceUsed": "Usado o reservado",
+  "allowanceLeft": "Restante",
+  "how": "El beneficio reduce el anticipo de una reserva cuando usted la paga, hasta el límite de su asignación. No tiene valor en efectivo y no puede transferirse, regalarse ni retirarse.",
+  "privacy": "Su empleador nunca ve quién se unió, a quién reserva usted ni por qué. Solo recibe totales anónimos, y únicamente de grupos de 10 personas o más.",
+  "leave": "Salir del programa",
+  "leaveConfirm": "¿Salir de este programa?",
+  "leaveHint": "Dejará de ser elegible de inmediato. Las reservas que ya usaron el beneficio no se modifican.",
+  "leaveYes": "Sí, salir",
+  "cancel": "Cancelar",
+  "terms": "Las condiciones del programa y sus derechos sobre sus datos se mostrarán aquí cuando el área legal apruebe el texto.",
+  "errors": {
+    "CORPORATE_CODE_INVALID": "Este código no es válido. Revíselo e inténtelo de nuevo.",
+    "CORPORATE_CODE_EXPIRED": "Este código ha caducado. Solicite uno nuevo a su empresa.",
+    "CORPORATE_CODE_EXHAUSTED": "Este código se usó el número máximo de veces. Solicite uno nuevo a su empresa.",
+    "CORPORATE_NOT_ELIGIBLE": "Usted no es elegible para este programa.",
+    "CORPORATE_ALREADY_MEMBER": "Usted ya participa en un programa de empresa. Salga primero de ese programa para unirse a otro.",
+    "CORPORATE_ACCOUNT_NOT_ACTIVE": "Este programa no está activo.",
+    "CORPORATE_EMAIL_NOT_VERIFIED": "Primero verifique su correo electrónico laboral en su cuenta de Kiorly, o escriba un código de empresa.",
+    "GENERIC": "Ocurrió un error. Inténtelo de nuevo."
+  }
+}

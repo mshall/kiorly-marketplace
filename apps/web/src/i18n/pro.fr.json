@@ -1,0 +1,261 @@
+{
+  "title": "Espace professionnel",
+  "hint": "Vos engagements, vos tâches et vos organisations au même endroit. Vos dossiers médicaux personnels ne s’affichent jamais ici.",
+  "nav": {
+    "home": "Accueil",
+    "calendar": "Agenda",
+    "surgeon": "Chirurgie",
+    "finance": "Revenus",
+    "profile": "Profil public"
+  },
+  "nothing": "Rien pour le moment.",
+  "save": "Enregistrer",
+  "saved": "Enregistré.",
+  "notPractitioner": "Aucune identité professionnelle pour le moment",
+  "notPractitionerHint": "Ce compte n’est pas associé à un professionnel de santé enregistré. Contactez l’assistance Kiorly.",
+  "licenceUntil": "Licence valable jusqu’au {{date}}",
+  "upcoming": "Engagements à venir",
+  "affiliations": "Établissements",
+  "organizations": "Organisations que vous gérez",
+  "status": {
+    "VERIFIED": "Vérifié",
+    "DRAFT": "En attente de vérification",
+    "SUSPENDED": "Suspendu",
+    "ACTIVE": "Actif",
+    "REQUESTED": "En attente d’approbation",
+    "REVOKED": "Terminé",
+    "PENDING_COUNTERPARTY": "En attente d’une réponse",
+    "UNDER_VERIFICATION": "En cours de vérification",
+    "TERMINATED": "Terminé",
+    "EXPIRED": "Expiré",
+    "SUBMITTED": "Soumis",
+    "CLOSED": "Clôturé"
+  },
+  "severity": {
+    "URGENT": "Urgent",
+    "WARNING": "Bientôt",
+    "INFO": "Information"
+  },
+  "tasks": {
+    "title": "Boîte de tâches",
+    "LICENCE_EXPIRY": "Licence professionnelle bientôt expirée",
+    "AFFILIATION_PENDING": "Approbation de l’établissement en attente",
+    "AFFILIATION_EXPIRY": "Rattachement à l’établissement bientôt expiré",
+    "PRIVILEGE_EXPIRY": "Habilitation à une intervention bientôt expirée",
+    "CASE_AWAITING_CLINICIAN": "Dossier chirurgical en attente de votre évaluation",
+    "CALENDAR_CONFLICT": "Deux engagements se chevauchent",
+    "FACILITY_LICENCE_EXPIRY": "Licence de l’établissement bientôt expirée",
+    "PRACTITIONER_NOT_VERIFIED": "Praticien non vérifié",
+    "PRACTITIONER_LICENCE_EXPIRY": "Licence du praticien bientôt expirée",
+    "INVITATION_PENDING": "Une invitation attend votre réponse",
+    "CONTRACT_RENEWAL": "Accord bientôt terminé",
+    "CREDENTIAL_EXPIRY": "Justificatif bientôt expiré",
+    "PAYMENTS_OUTSTANDING": "Paiements en attente depuis plus de 30 jours",
+    "NOTICE": "Notification"
+  },
+  "category": {
+    "APPOINTMENT": "Rendez-vous",
+    "SURGERY": "Chirurgie",
+    "TELEMEDICINE": "Téléconsultation",
+    "TRAVEL_CASE": "Dossier de voyage médical",
+    "NURSING": "Visite d’infirmier",
+    "ON_CALL": "Astreinte",
+    "EXTERNAL": "Engagement externe",
+    "PERSONAL_BLOCK": "Temps personnel"
+  },
+  "cal": {
+    "hint": "Les autres organisations voient uniquement « libre » ou « occupé », jamais le contenu de votre agenda.",
+    "commitments": "Engagements",
+    "block": "Bloquer un créneau",
+    "blockSave": "Bloquer ce créneau",
+    "from": "De",
+    "to": "À",
+    "note": "Note",
+    "noteHint": "Vous seul la voyez.",
+    "remove": "Retirer",
+    "taken": "Vous avez déjà un engagement à ce moment.",
+    "failed": "Impossible d’enregistrer. Vérifiez les horaires et réessayez.",
+    "hours": "Heures de travail",
+    "hoursHint": "Heure du Caire. En dehors de ces heures, vous apparaissez comme indisponible.",
+    "week": "Semaine du {{date}}",
+    "previous": "Semaine précédente",
+    "next": "Semaine suivante",
+    "conflicts": "Des engagements se chevauchent. Contactez les organisations concernées.",
+    "status": {
+      "AVAILABLE": "Disponible",
+      "BUSY": "Occupé",
+      "TENTATIVELY_HELD": "Réservé provisoirement",
+      "UNKNOWN": "Inconnu",
+      "UNAVAILABLE": "Indisponible"
+    },
+    "external": "Autres agendas",
+    "externalHint": "Connexions de test uniquement : aucun fournisseur d’agenda externe n’est encore connecté. Seules les plages occupées sont importées.",
+    "externalName": "Nom",
+    "connect": "Ajouter une connexion de test",
+    "sync": "Actualiser",
+    "connection": {
+      "CONNECTED": "Connecté",
+      "ERROR": "Ne répond pas"
+    }
+  },
+  "surgeon": {
+    "hint": "Uniquement les dossiers qui vous sont attribués.",
+    "cases": "Dossiers attribués",
+    "schedule": "Planning chirurgical",
+    "sites": "Lieux où vous pouvez opérer",
+    "usable": "Éligible",
+    "notUsable": "Actuellement non éligible",
+    "noPrivileges": "Aucune habilitation à des interventions dans cet établissement.",
+    "readiness": {
+      "NOT_STARTED": "Non évalué",
+      "APPROVED": "Médicalement prêt",
+      "PENDING": "Évaluation en attente"
+    },
+    "tasks": "À faire",
+    "quotations": "Devis sur vos dossiers",
+    "disputes": "Litiges sur vos dossiers",
+    "open": "Ouvert",
+    "approvedByMe": "Votre approbation médicale",
+    "next": {
+      "ASSESS": "Consultation : évaluer le patient",
+      "CONSENT": "Enregistrer le consentement clinique",
+      "READINESS": "Approuver l’aptitude médicale",
+      "FOLLOW_UP": "Suivi après l’intervention"
+    },
+    "quote": {
+      "DRAFT": "Brouillon",
+      "ISSUED": "Émis",
+      "ACCEPTED": "Accepté",
+      "EXPIRED": "Expiré",
+      "SUPERSEDED": "Remplacé"
+    },
+    "disputeState": {
+      "OPEN": "Ouvert",
+      "UNDER_REVIEW": "En cours d’examen",
+      "ESCALATED": "Escaladé",
+      "UPHELD": "Confirmé",
+      "REJECTED": "Rejeté"
+    },
+    "dispute": {
+      "ATTRIBUTION": "Qui a amené le patient",
+      "EXISTING_PATIENT": "Patient existant",
+      "SERVICE_COMPLETION": "Réalisation ou non du service",
+      "QUOTATION": "Devis",
+      "FEE_CALCULATION": "Calcul des honoraires",
+      "REFUND": "Remboursement",
+      "SETTLEMENT": "Règlement",
+      "CONTRACT_INTERPRETATION": "Conditions du contrat"
+    }
+  },
+  "finance": {
+    "hint": "Vos propres revenus professionnels. Les revenus de l’organisation ne sont jamais affichés.",
+    "mine": "Mes revenus",
+    "org": "Paiements professionnels de cette organisation",
+    "none": "Aucun revenu n’a encore été déclaré.",
+    "outstanding": "En attente de paiement",
+    "settled": "Payé",
+    "kind": {
+      "CONSULTATION": "Consultation",
+      "PROFESSIONAL_SERVICE": "Prestation professionnelle",
+      "SURGEON_FEE": "Honoraires du chirurgien",
+      "HOSPITAL_PAYMENT": "Paiement de l’hôpital",
+      "AGENCY_PAYMENT": "Paiement de l’agence",
+      "TELEMEDICINE": "Téléconsultation",
+      "ADJUSTMENT": "Ajustement",
+      "REFUND": "Remboursement"
+    }
+  },
+  "profile": {
+    "hint": "Vous décidez de ce que voient les patients.",
+    "title": "Profil public",
+    "unverified": "Vous pourrez publier votre profil une fois votre identité professionnelle vérifiée.",
+    "bioAr": "À propos de vous (arabe)",
+    "bioEn": "À propos de vous (anglais)",
+    "languages": "Langues",
+    "languagesHint": "Séparez-les par des virgules.",
+    "showAffiliations": "Afficher les établissements où je travaille",
+    "publish": "Publier mon profil",
+    "view": "Voir mon profil public"
+  },
+  "org": {
+    "title": "Espace de l’organisation",
+    "hint": "Uniquement les informations de cette organisation.",
+    "branches": "Sites",
+    "exceptions": "À traiter",
+    "people": "Praticiens",
+    "legalHint": "Uniquement ce qui concerne cette organisation.",
+    "registrations": "Enregistrements légaux",
+    "facilities": "Établissements et sites",
+    "products": "Produits et abonnements",
+    "integrations": "Intégrations",
+    "members": "Personnes et rôles",
+    "partners": "Partenaires",
+    "contracts": "Contrats",
+    "credentials": "Justificatifs",
+    "money": "Paiements professionnels",
+    "hidden": "Votre rôle n’inclut pas cet élément.",
+    "consolidated": "L’organisation avec ses établissements et ses sites. Aucune conversion de devises ni élimination intragroupe.",
+    "sources": "Uniquement ce que ces sources ont déclaré : {{list}}. Les autres sommes ne figurent pas dans ces chiffres.",
+    "noSources": "Aucune source n’a encore déclaré de paiement.",
+    "source": {
+      "CLINIC": "Cabinet",
+      "DENTAL": "Dentaire",
+      "NURSE": "Soins infirmiers",
+      "TELEMEDICINE": "Téléconsultation",
+      "HOSPITAL": "Hôpital"
+    }
+  },
+  "public": {
+    "title": "Professionnels de santé",
+    "search": "Rechercher par nom",
+    "offers": "Prendre rendez-vous pour une consultation",
+    "locations": "Exerce à",
+    "reviews": "Avis des patients",
+    "rating": "{{average}} sur 5 d’après {{count}} avis",
+    "verifiedPatient": "Patient vérifié",
+    "disclaimer": "Les avis décrivent l’expérience des patients. Ils ne mesurent ni la compétence clinique ni ne promettent de résultats."
+  },
+  "navHint": "Pour les professionnels de santé : agenda, tâches et dossiers",
+  "contracts": "Contrats et adhésions",
+  "unread": "{{count}} nouveaux",
+  "markRead": "Tout marquer comme vu",
+  "roles": {
+    "title": "Changer de rôle",
+    "PATIENT": "Mes propres soins",
+    "PRACTITIONER": "Professionnel de santé",
+    "OWNER": "Propriétaire",
+    "ORG_ADMIN": "Administrateur de l’organisation",
+    "ORG_MEMBER": "Membre de l’organisation",
+    "FACILITY": "Établissement",
+    "AGENCY": "Agence de voyage médical"
+  },
+  "relationship": {
+    "OWNS": "Propriétaire",
+    "REPRESENTS": "Représentant",
+    "MEMBER_OF": "Membre",
+    "EMPLOYED_BY": "Emploi",
+    "WORKS_AT": "Travaille à",
+    "CONTRACTS_WITH": "Contrat",
+    "COORDINATES_WITH": "Coordination",
+    "SUBSCRIBES_TO": "Abonnement",
+    "DELEGATED_ACCESS": "Accès délégué",
+    "MEDICAL_TRAVEL_AGREEMENT": "Accord de voyage médical"
+  },
+  "rules": {
+    "title": "Règles de planification",
+    "hoursHint": "Horaires d’ouverture, heure du Caire. Laissez tous les jours décochés pour ne fixer aucune limite.",
+    "resources": "Salles et équipements",
+    "resource": "Identifiant",
+    "capacity": "Combien à la fois",
+    "add": "Ajouter",
+    "onCall": "Limite d’astreinte",
+    "maxHours": "Nombre maximal d’heures sur 7 jours",
+    "rest": "Repos après un service (heures)"
+  },
+  "reviews": {
+    "title": "Avis reçus",
+    "reply": "Votre réponse publique",
+    "send": "Publier la réponse",
+    "failed": "La réponse n’a pas été publiée. Reformulez-la et réessayez."
+  }
+}

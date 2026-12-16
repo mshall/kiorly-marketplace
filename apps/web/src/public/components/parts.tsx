@@ -7,8 +7,9 @@ import { ConsentIsland } from "./ConsentIsland";
 const homePath = (c: TemplateCtx) => `/${c.locale}/${c.cc}`;
 
 export function PublicLayout({ ctx, children }: { ctx: TemplateCtx; children: ReactNode }) {
-  const other = ctx.t("lang.otherCode");
-  const switched = ctx.path.replace(/^\/(ar|en)\//, `/${other}/`);
+  // four autonyms, no flags; the language is the first path segment and the country the second, so /es/ is never Spain
+  const AUTONYM = { ar: "العربية", en: "English", fr: "Français", es: "Español" } as const;
+  const others = (ctx.langs ?? ["ar", "en"]).filter((l) => l !== ctx.locale);
   return (
     <>
       <a className="kxp-skip" href="#main">{ctx.t("skip")}</a>
@@ -17,7 +18,7 @@ export function PublicLayout({ ctx, children }: { ctx: TemplateCtx; children: Re
           <a href={homePath(ctx)} className="kxp-logo" aria-label={ctx.t("brand")}><><img className="lg-l" src="/brand/kiorly-logo.svg" alt="" width={119} height={40} /><img className="lg-d" src="/brand/kiorly-logo-dark.svg" alt="" width={119} height={40} /></></a>
           <nav className="kxp-nav" aria-label="Primary">
             <a href={`/${ctx.locale}/search`}>{ctx.t("nav.search")}</a>
-            <a href={switched} hrefLang={other} lang={other} className="kxp-lang">{ctx.t("lang.other")}</a>
+            {others.map((l) => <a key={l} href={ctx.path.replace(/^\/(ar|en|fr|es)\//, `/${l}/`)} hrefLang={l} lang={l} className="kxp-lang">{AUTONYM[l]}</a>)}
           </nav>
         </div>
       </header>
