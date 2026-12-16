@@ -33,8 +33,7 @@ describe('growth flags are registered (ADR-023/024/025)', () => {
       expect(m!.launchLocked === true).toBe(c.launchLocked);
       expect(m!.scopes.map((s) => s.toLowerCase())).toEqual(c.scopes);
       expect(m!.dependsOn).toEqual((c.dependsOn as string[]).map(canonicalFlagKey)); // contracts still publish the legacy kiorex.* names
-      // prose follows the one brand (#296); the published contract text still says the retired name until contracts is re-released
-      expect(m!.whenOff.replace(/Kiorex/g, 'Kiorly')).toBe(String(c.whenOff).replace(/Kiorex/g, 'Kiorly')); // normalised on both sides: only the brand word may differ
+      expect(m!.whenOff).toBe(c.whenOff); // exact: the catalogue prose stays identical to the published contract; renaming it needs a contracts re-release first
     }
     expect(GROWTH_FLAG.ATTRIBUTION).toBe(FLAGS.GROWTH_ATTRIBUTION);
   });
