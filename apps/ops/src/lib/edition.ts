@@ -15,6 +15,13 @@ export function resolveEdition(env: { VITE_OPS_EDITION?: string; VITE_KIORLY_ADM
   return parseHosts(env.VITE_KIORLY_ADMIN_HOSTS).includes(hostname.toLowerCase()) ? "kiorly" : "kiorex";
 }
 
+/**
+ * Single admin origin (D-admin-single-origin): one canonical host serves all three workspaces and every console role, so the host family no longer decides
+ * who may sign in. Build flag VITE_ADMIN_SINGLE_ORIGIN=1 (default OFF, so a build without it behaves as before). Read at call time.
+ * It lifts only the host-edition refusal of Business roles; the mixed-account refusal and every API authorization stay as they are.
+ */
+export const isSingleOrigin = (env: { VITE_ADMIN_SINGLE_ORIGIN?: string } = import.meta.env): boolean => env.VITE_ADMIN_SINGLE_ORIGIN === "1" || env.VITE_ADMIN_SINGLE_ORIGIN === "true";
+
 export const OPS_EDITION: OpsEdition = resolveEdition(import.meta.env, typeof window === "undefined" ? "" : window.location.hostname);
 export const isKiorly = OPS_EDITION === "kiorly";
 /** Brand accent of the shell: Business host = business, Marketplace host = core. Presentation only, never authorisation. */

@@ -1,6 +1,6 @@
 # Internal back-office roles and dashboards
 
-Founder request, 3 Dec 2026: every internal department has its own least-privilege role and its own dashboard as the landing page of the ops console (`admin.<env>.…` Marketplace host family, `admin.<env>.kiorly.com` for Kiorly for Business).
+Founder request, 3 Dec 2026: every internal department has its own least-privilege role and its own dashboard as the landing page of the ops console (one canonical admin origin `admin.<env>.kiorly.com` with three workspace entry routes `/global`, `/marketplace`, `/business`; see `CONTROL_CENTER.md` section Hosts).
 
 **Source of truth:** `apps/api/src/auth/internal-roles.ts`. The console table `apps/ops/src/lib/roleAccess.ts` mirrors it, and `apps/api/test/internal-roles.int.spec.ts` fails when either table or this document drifts.
 

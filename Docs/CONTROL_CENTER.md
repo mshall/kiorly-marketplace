@@ -92,7 +92,14 @@ Passport seat catalog (kiorly-account) defaults **EG only**; do not invent SA/AE
 
 ## Hosts
 
-Dual hosts remain (`kiorex.admin` / `kiorly.admin` in the workspace registry). Host edition only sets the default workspace. Preferred long-term entry: `admin.kiorly.com`.
+**One canonical admin origin (founder directive 16 Dec 2026; ADR `D-admin-single-origin` in the workspace repo, superseding the earlier multi-origin addendum).** Test: `https://admin.test.kiorly.com` (registry id `kiorly.admin`); production: `https://admin.kiorly.com` (prepared as IaC only, not applied). Stable entry routes on that one origin: `/global`, `/marketplace`, `/business` (existing `/control-center/*` routes and deep links keep working). `/` opens the signed-in person's own entry: `platform_owner` to `/global`, `marketplace_super_admin` to `/marketplace`, `business_super_admin` to `/business`; any other role to the first workspace it may open.
+
+- The path, the host and the query string select a view only. They never grant authority: the API guard authorizes every call (assignment-preserving RBAC/ABAC, unchanged). A person who may not open a workspace sees the access-denied page (no redirect, no role names, no loop).
+- `marketplace.admin.<env>.kiorly.com` and `business.admin.<env>.kiorly.com` are redirect-only aliases (HTTP 302 to the fixed entry route, GET/HEAD only, no session, no cookie, no OAuth callback, no query forwarding, no open redirect). They are edge functions, not apps.
+- The previous marketplace admin host (the legacy host family in the workspace registry) is a legacy host kept working through a temporary redirect to the canonical origin, and its Passport callbacks stay registered until the canonical origin is verified (migration mapping in the workspace repo `_docs/control-center/ADMIN_HOST_INVENTORY_2026-12-16.md`).
+- Build flag `VITE_ADMIN_SINGLE_ORIGIN=1` (default OFF; set by `scripts/build-kx-test-web.sh` for test only) lifts the host-edition refusal of Business roles on the canonical origin. The mixed-account refusal and every API authorization are unchanged. Rollback: build with `VITE_ADMIN_SINGLE_ORIGIN=0`.
+- Admin API responses (`/api/v1/admin/*`) now carry `Cache-Control: private, no-store`. The SPA stores the OIDC token in the browser (no session cookie of its own); Passport owns the only cookies and they stay host-only.
+- Not changed: Cognito stays the default identity provider; no Keycloak cutover.
 
 ## Naming — brand wire keys (NX-CC-BRAND-KIORX-ALIAS)
 

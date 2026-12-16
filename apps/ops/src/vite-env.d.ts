@@ -7,5 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_OIDC_CLIENT_ID?: string;
   readonly VITE_OPS_EDITION?: string;
   readonly VITE_KIORLY_ADMIN_HOSTS?: string;
+  /** "1": one canonical admin origin serves all workspaces and roles (D-admin-single-origin). Default OFF. */
+  readonly VITE_ADMIN_SINGLE_ORIGIN?: string;
 }
 interface ImportMeta { readonly env: ImportMetaEnv }
