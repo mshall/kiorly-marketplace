@@ -46,7 +46,9 @@ export interface RedirectSettings { rules: RedirectRule[] }
 export interface VerificationSettings { google?: string; bing?: string; yandex?: string }
 export interface AnalyticsSettings { ga4?: string; gtm?: string }
 export interface SeoSettings { meta: MetaSettings; indexing: IndexingSettings; robots: RobotsSettings; redirects: RedirectSettings; verification: VerificationSettings; analytics: AnalyticsSettings }
-export interface EffectiveSeoSettings extends SeoSettings { surface: SeoSurface; contract: 'kiorex.seo-settings.v1'; versions: Record<SeoSection, number>; updatedAt: string | null }
+/** W2-CMS-1: reviewed French and Spanish meta text, present ONLY when KX_I18N_CMS_TRANSLATIONS is on and a translation is published, current and HUMAN_REVIEWED (SEO is indexable text). Keys are `routes:<route>` and `entities:<type:slug>`. */
+export type SeoTranslations = Partial<Record<'fr' | 'es', Record<string, { title?: string; description?: string }>>>;
+export interface EffectiveSeoSettings extends SeoSettings { surface: SeoSurface; contract: 'kiorex.seo-settings.v1'; versions: Record<SeoSection, number>; updatedAt: string | null; translations?: SeoTranslations }
 
 /** Safe defaults: nothing overridden, nothing added. The products' own code decides everything until Marketing changes a section. */
 export const SECTION_DEFAULTS = (): SeoSettings => ({

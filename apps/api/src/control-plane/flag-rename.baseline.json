@@ -4536,5 +4536,137 @@
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
+ },
+ {
+  "flag": "migration.hub.enabled",
+  "product": "kiorly-migration-hub",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "migration.router.enabled",
+  "product": "kiorly-migration-hub",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "migration.hub.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "migration.execution.browser_files",
+  "product": "kiorly-migration-hub",
+  "class": "MODULE",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "migration.hub.enabled"
+  ],
+  "launchLocked": false,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "migration.execution.windows_agent",
+  "product": "kiorly-migration-hub",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "migration.hub.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "migration.execution.cloud_browser",
+  "product": "kiorly-migration-hub",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "migration.hub.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "clinic.migration_hub_v1",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "clinic.free_forever_v1",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "platform.i18n_fr",
+  "product": "all",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "platform.i18n_es",
+  "product": "all",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
  }
 ]

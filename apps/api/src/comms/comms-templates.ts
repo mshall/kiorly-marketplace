@@ -10,6 +10,8 @@ export type CommsVarType = keyof typeof COMMS_VARIABLE_TYPES;
 export interface CommsTemplate {
   key: string; version: number; purposes: readonly string[]; variables: Readonly<Record<string, CommsVarType>>; required: readonly string[];
   text: { en: string; ar: string }; subject: { en: string; ar: string };
+  /** W2-MP-CONTENT: French and Spanish text for ONE render (attached by the hub from the content layer when a translation may be shown). Never stored on the template row. */
+  i18n?: Partial<Record<'fr' | 'es', { text: string; subject: string }>>;
 }
 
 const t = (key: string, purposes: string[], variables: Record<string, CommsVarType>, required: string[], en: string, ar: string, subjectEn: string, subjectAr: string): CommsTemplate =>
@@ -64,9 +66,11 @@ export function withLinks(templateKey: string, vars: Record<string, string | num
   return { ...vars, link: `${base}${encodeURIComponent(String(vars.link))}` };
 }
 
-export function render(tpl: CommsTemplate, locale: 'en' | 'ar', vars: Record<string, string | number>): { text: string; subject: string } {
+export function render(tpl: CommsTemplate, locale: 'en' | 'ar' | 'fr' | 'es', vars: Record<string, string | number>): { text: string; subject: string } {
+  const text = locale === 'fr' || locale === 'es' ? (tpl.i18n?.[locale]?.text ?? tpl.text.en) : tpl.text[locale];
+  const subject = locale === 'fr' || locale === 'es' ? (tpl.i18n?.[locale]?.subject ?? tpl.subject.en) : tpl.subject[locale];
   const sub = (s: string) => s.replace(/\{(\w+)\?\s?([^{}]*(?:\{\w+\}[^{}]*)*)\}/g, (_, n: string, inner: string) => (vars[n] !== undefined && vars[n] !== '' ? ` ${inner}`.replace(/^\s+/, ' ') : '')).replace(/\{(\w+)\}/g, (_, n: string) => String(vars[n] ?? ''));
-  return { text: sub(tpl.text[locale]).replace(/\s+([.,])/g, '$1').replace(/\s{2,}/g, ' ').trim(), subject: sub(tpl.subject[locale]).trim() };
+  return { text: sub(text).replace(/\s+([.,])/g, '$1').replace(/\s{2,}/g, ' ').trim(), subject: sub(subject).trim() };
 }
 
 /** Variables check: missing required, undeclared, or a value that does not fit its type. */

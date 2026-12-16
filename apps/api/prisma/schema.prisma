@@ -948,6 +948,8 @@ model Message {
   readAt       DateTime?
   dedupeKey    String?   @unique
   createdAt    DateTime  @default(now())
+  /// W2-MP-CONTENT: how the message was rendered at the last delivery attempt (requested and rendered language, template and translation version, review status, fallback notice, archived inbox output). Null on rows from before the four-language contract.
+  renderInfo   Json?
 
   @@index([sub, createdAt])
   @@index([status, scheduledFor])
@@ -1285,6 +1287,11 @@ model MessageLog {
   deliveredAt     DateTime?
   readAt          DateTime?
   failedAt        DateTime?
+  /// W2-MP-CONTENT (additive, null on older rows): the language the recipient asked for (`locale` above is the language it was rendered in), the template version and the version and review status of the translation that was sent.
+  requestedLocale    String?
+  templateVersion    Int?
+  translationVersion Int?
+  translationReview  String?
 
   @@index([channel, createdAt])
   @@index([recipient, createdAt])
@@ -5073,6 +5080,8 @@ model Communication {
   purgedAt        DateTime?
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @default(now()) @updatedAt
+  /// W2-MP-CONTENT: the rendering pinned by the first send attempt (requested and rendered language, translation version and review status). A retry renders with the same pin unless that translation was withdrawn. Null on older rows.
+  renderInfo      Json?
   attempts        CommunicationAttempt[]
 
   @@unique([product, orgId, idempotencyKey])
@@ -9007,4 +9016,41 @@ model ControlCenterCostAllocationPolicy {
   approvedAt  DateTime?
 
   @@unique([policyKey, version])
+}
+
+
+/// W2-MP-CONTENT (programme KIORLY_I18N_FR_ES): one row per VERSION of one translated field of one record, keyed by (entity, entityKey, field, language). The ar and en
+/// columns of the source records stay where they are for older clients; fr and es live only here, so there are no *Fr/*Es columns and no per-language record ids.
+/// Lifecycle DRAFT -> IN_REVIEW -> APPROVED -> PUBLISHED (SUPERSEDED when a newer version is published; WITHDRAWN when rejected or taken back). Rollback and withdraw never delete.
+/// At most one PUBLISHED row per (entity, entityKey, field, language) (partial unique index in the migration). The approver is never the author (CHECK).
+model ContentTranslation {
+  id                  String    @id @default(cuid())
+  entity              String // NOTIFY_TEMPLATE | COMMS_TEMPLATE | REFERENCE_CATALOGUE | CMS_DOCUMENT | SEO_SETTING
+  entityKey           String // stable key of the source record (template kind, comms key or *.name, catalogue kind, CMS type:slug:market, seo surface:route)
+  field               String // text | subject | title | name | attribution | /locales/en/title ...
+  language            String // fr | es (ar and en stay on the source record)
+  version             Int
+  text                String
+  domain              String // messaging | financial | consent | clinical | legal | seo | marketing | ui
+  reviewStatus        String    @default("MACHINE_DRAFT") // MACHINE_DRAFT | NEEDS_NATIVE_REVIEW | HUMAN_REVIEWED | NATIVE_CRITICAL_APPROVED
+  lifecycle           String    @default("DRAFT") // DRAFT IN_REVIEW APPROVED PUBLISHED SUPERSEDED WITHDRAWN
+  origin              String    @default("EDITOR") // SEED (backfilled from code, never overwritten) | EDITOR | ROLLBACK
+  sourceRevision      String // sha-256 prefix of the source text (en and ar) this was translated from; a different current value = STALE
+  sourceLanguage      String    @default("en")
+  /// WhatsApp template bodies only: Meta approval is a vendor step; nothing is submitted from here. VENDOR_APPROVAL_PENDING until a human records APPROVED.
+  vendorStatus        String?
+  authorSub           String
+  reviewerSub         String?
+  approverSub         String?
+  note                String?
+  rolledBackFromVersion Int?
+  createdAt           DateTime  @default(now())
+  submittedAt         DateTime?
+  approvedAt          DateTime?
+  publishedAt         DateTime?
+  withdrawnAt         DateTime?
+
+  @@unique([entity, entityKey, field, language, version])
+  @@index([entity, entityKey, language, lifecycle])
+  @@index([lifecycle, entity])
 }

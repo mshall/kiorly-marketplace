@@ -51,6 +51,7 @@ export const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
   ['admin/gates', 'flagOwner / launch-gate console'],
   ['admin/feature-flags', 'flagOwner console'],
+  ['admin/content-translations', 'fr/es translation review workflow (maker-checker); no PHI, text only'],
   ['admin/internal/me', 'shell bootstrap for every Control Center seat'],
   ['admin/internal/dashboards', 'shell dashboard catalogue; filtered by role allow-lists'],
   // Support desk is cross-product; row-level productScope + market filters enforce isolation (control-center-tickets.ts).

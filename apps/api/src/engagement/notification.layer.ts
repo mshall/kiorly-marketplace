@@ -1,34 +1,73 @@
 import { Logger } from '@nestjs/common';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { marketOffsetMinutes, marketZone } from '../common/market-time';
 import {
   DEFAULT_ROUTING, MemoryDispatchStore, NotificationService, simpleTemplate, TemplateRegistry,
   type AuditRecord, type AuditSink, type ChannelPreference, type DispatchState, type PreferenceStore, type Purpose, type TemplateDefinition,
 } from '@kiorly/contracts/notify';
 import type { Channel } from '@kiorly/contracts/notify';
+import { localeDef, type LocaleSupport, type ReviewStatus } from '@kiorly/contracts/i18n';
 import { cfg } from '../common/config';
+import { emailHtml } from '../content-i18n/content-i18n-sources-public';
 import { HubChannelAdapter, InboxChannelAdapter, type MessagingHub } from '../messaging/messaging-public';
 import { messageClassOf, type NotifyKind, render, TEMPLATES } from './templates';
+import { NOTIFY_COPY } from './templates.i18n';
 import type { MessageClass } from './message-class';
 
 type TemplateRow = (typeof TEMPLATES)[NotifyKind];
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 
-/** The platform's NotifyKind templates as notify-layer templates (same copy, same placeholders, all five channels). */
+/**
+ * French and Spanish text for ONE delivery (W2-MP-CONTENT). The queue resolves the published translations of the kind from the content layer and runs the dispatch inside
+ * `withNotifyOverlay`, so the (synchronous) renderers and the language resolution see exactly the same texts, review statuses and versions, whatever else is delivered at the
+ * same time. Without an overlay the in-code seeds apply with a MACHINE_DRAFT status: they render in tests and previews and are never eligible to be sent.
+ */
+export interface NotifyOverlayEntry { text: string; subject?: string; title?: string; version: number; /** status handed to the layer: MACHINE_DRAFT when the text may not be shown */ review: ReviewStatus; storedReview: string; origin: 'DB' | 'SEED'; reason?: string }
+export type NotifyOverlay = Partial<Record<'fr' | 'es', NotifyOverlayEntry>>;
+const overlayStore = new AsyncLocalStorage<{ kind: string; overlay: NotifyOverlay }>();
+export const withNotifyOverlay = <T>(kind: string, overlay: NotifyOverlay, fn: () => T): T => overlayStore.run({ kind, overlay }, fn);
+const overlayOf = (kind: string): NotifyOverlay | undefined => { const s = overlayStore.getStore(); return s && s.kind === kind ? s.overlay : undefined; };
+/** The review map the layer reads (`localeReview`): fr and es are always listed (a text exists), MACHINE_DRAFT unless the overlay says the text may be shown. */
+const localeReviewOf = (kind: string): Partial<Record<'fr' | 'es', ReviewStatus>> => { const o = overlayOf(kind); return { fr: o?.fr?.review ?? 'MACHINE_DRAFT', es: o?.es?.review ?? 'MACHINE_DRAFT' }; };
+
+/** The platform's NotifyKind templates as notify-layer templates (same copy, same placeholders, all five channels; ar and en unchanged, fr and es from the overlay or the seed). */
 export function platformTemplate(kind: NotifyKind, t: TemplateRow): TemplateDefinition {
-  const allowedParams = [...new Set([...placeholders(t.en), ...placeholders(t.ar)])];
+  const frEs = NOTIFY_COPY[kind];
+  const allowedParams = [...new Set([...placeholders(t.en), ...placeholders(t.ar), ...placeholders(frEs?.fr ?? ''), ...placeholders(frEs?.es ?? '')])];
   const base = simpleTemplate({
     // a template is bound to exactly ONE purpose at definition time (ARCH section 9)
     type: kind, purpose: t.marketing ? 'MARKETING' : t.reminder ? 'REMINDER' : 'TRANSACTIONAL', en: t.en, ar: t.ar, allowedParams, quietBypass: t.bypassQuiet,
     channels: ['SMS', 'EMAIL', 'WHATSAPP', 'PUSH', 'INAPP'], smsMaxSegments: 20, // legacy sends never capped SMS length
     subject: { en: 'Kiorly', ar: 'كيورلي' },
   });
+  const isFrEs = (l: string): l is 'fr' | 'es' => l === 'fr' || l === 'es';
+  // the text of this delivery's language: the published translation, else the in-code seed. The brand stays the title and the e-mail subject in every language.
+  const frEsText = (c: { locale: string; t(s: string): string }) => c.t(overlayOf(kind)?.[c.locale as 'fr' | 'es']?.text ?? frEs?.[c.locale as 'fr' | 'es'] ?? t.en);
+  const brand = (l: 'fr' | 'es') => overlayOf(kind)?.[l]?.title ?? 'Kiorly';
+  const subject = (l: 'fr' | 'es') => overlayOf(kind)?.[l]?.subject ?? 'Kiorly';
+  const own = base.channels;
+  base.channels = {
+    ...own,
+    SMS: (c) => (isFrEs(c.locale) ? { text: frEsText(c) } : own.SMS!(c)),
+    EMAIL: (c) => { if (!isFrEs(c.locale)) return own.EMAIL!(c); const text = frEsText(c); return { subject: subject(c.locale), text, html: emailHtml(text, localeDef(c.locale).dir, c.locale === 'fr' ? 'Ouvrir' : 'Abrir') }; },
+    PUSH: (c) => { if (!isFrEs(c.locale)) return own.PUSH!(c); const r = own.PUSH!({ ...c, locale: 'en' }); return { title: brand(c.locale), body: frEsText(c), ...(r.data ? { data: r.data } : {}) }; },
+    INAPP: (c) => { if (!isFrEs(c.locale)) return own.INAPP!(c); const r = own.INAPP!({ ...c, locale: 'en' }); return { title: brand(c.locale), body: frEsText(c), ...(r.deepLink ? { deepLink: r.deepLink } : {}) }; },
+  };
   // WhatsApp keeps the Meta template id (placeholder until approved, Docs/NEEDS_HUMAN.md); the full text rides in vars.body for the legacy transport.
-  base.channels.WHATSAPP = (c) => { const text = render(c.locale === 'en' ? t.en : t.ar, c.params); return { text, template: { name: t.templateId, language: c.locale, vars: { ...Object.fromEntries(Object.entries(c.params ?? {}).map(([k, v]) => [k, String(v)])), body: text } } }; }; // named values ride along so a Meta template can be sent with its numbered parameters (messaging/whatsapp/wa-templates.ts)
+  base.channels.WHATSAPP = (c) => { const text = isFrEs(c.locale) ? frEsText(c) : render(c.locale === 'en' ? t.en : t.ar, c.params); return { text, template: { name: t.templateId, language: c.locale, vars: { ...Object.fromEntries(Object.entries(c.params ?? {}).map(([k, v]) => [k, String(v)])), body: text } } }; }; // named values ride along so a Meta template can be sent with its numbered parameters (messaging/whatsapp/wa-templates.ts)
   return base;
 }
 
+/** Registry whose `localeReview` follows the overlay of the delivery in progress (ar and en are unaffected). */
+export class OverlayTemplateRegistry extends TemplateRegistry {
+  override get(type: string): TemplateDefinition | undefined {
+    const d = super.get(type);
+    return d ? { ...d, localeReview: localeReviewOf(type) } : d;
+  }
+}
+
 export function createPlatformRegistry(): TemplateRegistry {
-  const r = new TemplateRegistry({ smsMaxSegments: 20 });
+  const r = new OverlayTemplateRegistry({ smsMaxSegments: 20 });
   for (const [kind, t] of Object.entries(TEMPLATES) as [NotifyKind, TemplateRow][]) r.register(platformTemplate(kind, t));
   return r;
 }
@@ -95,12 +134,23 @@ export class LogAuditSink implements AuditSink {
 
 export function createPlatformNotifier(hub: MessagingHub, prefs: PreferenceStore) {
   const registry = createPlatformRegistry();
-  const service = new NotificationService({
+  const store = new MemoryDispatchStore(5_000); // shared by every service variant: one idempotency memory whatever the language rollout of a delivery
+  const make = (localeSupport?: LocaleSupport) => new NotificationService({
     adapters: [new HubChannelAdapter('SMS', hub), new HubChannelAdapter('EMAIL', hub), new HubChannelAdapter('WHATSAPP', hub), new HubChannelAdapter('PUSH', hub), new InboxChannelAdapter()],
-    registry, preferences: prefs, audit: new LogAuditSink(), routing: DEFAULT_ROUTING, store: new MemoryDispatchStore(5_000),
-    clock: { now: () => Date.now() },
+    registry, preferences: prefs, audit: new LogAuditSink(), routing: DEFAULT_ROUTING, store,
+    clock: { now: () => Date.now() }, ...(localeSupport ? { localeSupport } : {}),
   });
-  return { service, registry };
+  const service = make(); // default rollout: ar and en only (fr and es are never rendered)
+  const variants = new Map<string, NotificationService>();
+  /** The service for a delivery whose language rollout is `support`. Variants share the registry, the preferences and the dispatch store. */
+  const serviceFor = (support: LocaleSupport): NotificationService => {
+    const key = `${support.fr?.messaging ? 'F' : '-'}${support.es?.messaging ? 'E' : '-'}`;
+    if (key === '--') return service;
+    let s = variants.get(key);
+    if (!s) { s = make(support); variants.set(key, s); }
+    return s;
+  };
+  return { service, registry, serviceFor };
 }
 
 /** What EngagementService.deliver() does with a layer result for ONE channel (the engagement queue owns retries and scheduling). */

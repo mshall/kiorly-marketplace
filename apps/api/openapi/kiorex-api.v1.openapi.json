@@ -42735,6 +42735,471 @@
         ]
       }
     },
+    "/api/v1/admin/content-translations": {
+      "get": {
+        "operationId": "ContentI18nController_listTranslation",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lifecycle",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Translation versions (filter by entity, entityKey, language, lifecycle)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/coverage": {
+      "get": {
+        "operationId": "ContentI18nController_coverageTranslation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Coverage by entity, language and review status (MACHINE_DRAFT, NEEDS_NATIVE_REVIEW, HUMAN_REVIEWED, NATIVE_CRITICAL_APPROVED)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/stale": {
+      "get": {
+        "operationId": "ContentI18nController_staleTranslation",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Published translations whose source text changed since they were written, and fields with no translation",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/history": {
+      "get": {
+        "operationId": "ContentI18nController_historyTranslation",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "field",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every version of one field and language, newest first",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/preview": {
+      "get": {
+        "operationId": "ContentI18nController_previewTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview with sample values: direction, SMS encoding and segments, push truncation, e-mail HTML. Writes nothing",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/backfill": {
+      "post": {
+        "operationId": "ContentI18nController_backfillTranslation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Copy the in-code fr and es seeds into the table (never overwrites; dryRun counts only)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/drafts": {
+      "post": {
+        "operationId": "ContentI18nController_draftTranslation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save a new DRAFT version ({ entity, entityKey, field, language, text, note })",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/rollback": {
+      "post": {
+        "operationId": "ContentI18nController_rollbackTranslation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish a new version carrying an earlier approved version ({ entity, entityKey, field, language, toVersion })",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/withdraw": {
+      "post": {
+        "operationId": "ContentI18nController_withdrawTranslation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw the published translation of a field and language (recipients get the approved source again)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/submit": {
+      "post": {
+        "operationId": "ContentI18nController_submitTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "DRAFT to IN_REVIEW (the author)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/approve": {
+      "post": {
+        "operationId": "ContentI18nController_approveTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "A different person approves ({ reviewStatus: HUMAN_REVIEWED | NATIVE_CRITICAL_APPROVED }); a stale draft is refused",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/reject": {
+      "post": {
+        "operationId": "ContentI18nController_rejectTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "A different person rejects a draft in review",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/publish": {
+      "post": {
+        "operationId": "ContentI18nController_publishTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish an approved version (the previous published version becomes SUPERSEDED)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/content-translations/{id}/vendor-status": {
+      "post": {
+        "operationId": "ContentI18nController_vendorTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record the vendor (WhatsApp / Meta) approval outcome a human obtained; nothing is submitted from here",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/reference-catalogues": {
       "get": {
         "operationId": "ReferenceCatalogueAdminController_overview",

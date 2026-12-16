@@ -10,24 +10,41 @@ import { PrismaService } from '../prisma/prisma.service';
 import { newId } from '../common/ids';
 import { isRetryableError, reportDeliveryFailure, reportDeliverySuccess } from '../channel-config/channel-config-public';
 import { NotifyKind, render, TEMPLATES } from './templates';
-import { createPlatformNotifier, outcomeOf, PlatformPreferenceStore } from './notification.layer';
+import { createPlatformNotifier, outcomeOf, PlatformPreferenceStore, withNotifyOverlay, type NotifyOverlay } from './notification.layer';
+import { createHash } from 'node:crypto';
+import { localeDef, DEFAULT_SUPPORT } from '@kiorly/contracts/i18n';
+import { resolveRecipientLocale, resolveTemplateLocale } from '@kiorly/contracts/notify';
+import { ContentI18nService } from '../content-i18n/content-i18n-public';
 
 export const DEVICE_PLATFORMS = ['IOS', 'ANDROID', 'WEB'] as const;
 
 export const CHANNELS = ['WHATSAPP', 'PUSH', 'SMS', 'EMAIL'] as const;
 
 /** Date-times travel through the app as ISO strings; a patient must read them in the market's local time (the zone argument, default the default market's) and their own language ("Mon 23 Nov, 6:45 PM"), never "2026-11-23T16:45:00.000Z". */
+/** Intl locale for patient-facing date-times: ar and en as before (ar-EG, en-GB); fr and es from the contract registry. French reads 24-hour time. */
+const intlFor = (locale: string): string => (locale === 'en' ? 'en-GB' : locale === 'fr' || locale === 'es' ? localeDef(locale).intl : 'ar-EG');
+
 export function humanizeTimes(params: Record<string, unknown>, locale: string, zone: string = marketTimezone(DEFAULT_MARKET)): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(params)) {
     // a date-only value (a reward expiry) reads as "26 Mar 2027" in the person's language: a raw 2027-03-26 also looks like a phone number to the PHI guard
-    if (k === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))) { out[k] = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${v}T00:00:00Z`)); continue; }
+    if (k === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))) { out[k] = new Intl.DateTimeFormat(intlFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${v}T00:00:00Z`)); continue; }
     out[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && !Number.isNaN(Date.parse(v))
-      ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: zone }).format(new Date(v))
+      ? new Intl.DateTimeFormat(intlFor(locale), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: locale !== 'fr', timeZone: zone }).format(new Date(v))
       : v;
   }
   return out;
 }
+
+/**
+ * Date-times and date-only values exactly as the caller gave them (ISO), kept under `__raw` next to the humanised text. A message still queued when the recipient changes
+ * language is re-humanised from these at delivery, so the date reads in the language the message is actually sent in. Never read as a template parameter.
+ */
+export function rawTimesOf(params: Record<string, unknown>): { __raw?: Record<string, string> } {
+  const raw = Object.fromEntries(Object.entries(params).filter(([k, v]) => typeof v === 'string' && (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) || (k === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v))) && !Number.isNaN(Date.parse(v))));
+  return Object.keys(raw).length ? { __raw: raw as Record<string, string> } : {};
+}
+const sha = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 24);
 
 @Injectable()
 export class EngagementService implements OnModuleInit, OnModuleDestroy {
@@ -35,7 +52,7 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
   /** Every channel send goes through the shared notification layer (@kiorly/contracts/notify); the hub stays the transport + MessageLog. */
   private readonly notifier: ReturnType<typeof createPlatformNotifier>;
   // forwardRef: the lifecycle package (growth) imports this module and the patient module imports growth, so the three patient classes may be mid-load when this class is defined
-  constructor(private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, private readonly hub: MessagingHub, @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, private readonly flags: FlagsService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService) {
+  constructor(private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, private readonly hub: MessagingHub, @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, private readonly flags: FlagsService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService, private readonly content: ContentI18nService) {
     this.notifier = createPlatformNotifier(hub, new PlatformPreferenceStore({
       hasConsent: (sub, purpose) => this.patients.hasConsent(sub, purpose),
       preference: (sub, channel) => this.prisma.notificationPreference.findUnique({ where: { sub_channel: { sub, channel } } }),
@@ -116,7 +133,7 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
       const dedupeKey = `${o.dedupeKey}:${channel}`;
       const exists = await this.prisma.message.findUnique({ where: { dedupeKey } });
       if (exists) continue;
-      const m = await this.prisma.message.create({ data: { sub, bookingId: o.bookingId, channel, templateId: t.templateId, locale, params: { kind: o.kind, ...humanizeTimes(o.params ?? {}, locale) } as any, scheduledFor: o.scheduledFor ?? new Date(), dedupeKey } });
+      const m = await this.prisma.message.create({ data: { sub, bookingId: o.bookingId, channel, templateId: t.templateId, locale, params: { kind: o.kind, ...humanizeTimes(o.params ?? {}, locale), ...rawTimesOf(o.params ?? {}) } as any, scheduledFor: o.scheduledFor ?? new Date(), dedupeKey } });
       created.push(m.id);
       if (m.scheduledFor <= new Date()) await this.deliver(m.id);
     }
@@ -133,25 +150,42 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
     if (purpose === 'MARKETING' && (await this.patients.hasConsent(m.sub, `MARKETING_${m.channel === 'INAPP' ? 'PUSH' : m.channel}` as never))) { const capped = await this.marketingCapped(m.sub, m.dedupeKey); if (capped) return finish('SKIPPED_FREQUENCY_CAP', capped); }
     const channel = m.channel as 'INAPP' | MsgChannel;
     const profile = channel === 'INAPP' ? null : await this.patients.profileBySub(m.sub);
+    // W2-MP-CONTENT: the language is the RECIPIENT's, resolved now (not when the message was queued): a preference changed while the message waited (quiet hours, retry, schedule) applies,
+    // and the staff member or booking flow that triggered it has no say. Account preference, then device, then the market default; a language the rollout does not offer is skipped.
+    const langProfile = profile ?? (await this.patients.profileBySub(m.sub).catch(() => null));
+    const market = langProfile?.market ?? DEFAULT_MARKET;
+    const support = await this.content.messagingSupport({ market }).catch(() => DEFAULT_SUPPORT);
     // PUSH goes to every active registered device (token registry); in MOCK mode an account without a device still gets the dev-inbox push so flows stay testable
     const devices = channel === 'PUSH' ? await this.activeDevices(m.sub) : [];
+    const requested = resolveRecipientLocale({ account: langProfile?.preferredLocale ?? m.locale, device: devices[0]?.locale ?? null, market: 'ar' }, support);
     const deviceIds = channel === 'PUSH' ? (devices.length ? devices.map((d) => d.token) : this.hub.channelMode('PUSH') === 'mock' ? [`device:${m.sub}`] : []) : undefined;
     await this.hub.config(profile?.market ?? DEFAULT_MARKET); // warms the MESSAGING_CHANNELS cache (quiet hours, sender ids) for this market before the layer decides
     const allowed = this.notifier.registry.get(params.kind as string)?.allowedParams ?? [];
-    const intentParams = Object.fromEntries(Object.entries(params).filter(([k, v]) => allowed.includes(k) && (typeof v === 'string' || typeof v === 'number'))) as Record<string, string | number>; // PHI-free guard: only declared params reach a template
+    const raw = (params.__raw ?? {}) as Record<string, unknown>;
+    const stale = requested !== m.locale && Object.keys(raw).length > 0; // queued in another language: dates are re-humanised in the language it is sent in
+    const humane = stale ? { ...params, ...humanizeTimes(raw, requested, marketTimezone(market)) } : params;
+    const overlay = await this.notifyOverlay(params.kind as NotifyKind, channel);
+    const planned = resolveTemplateLocale({ ...(overlay.fr ? { fr: overlay.fr.review } : {}), ...(overlay.es ? { es: overlay.es.review } : {}) }, requested, support);
+    const tr = planned.locale === 'fr' || planned.locale === 'es' ? overlay[planned.locale] : undefined;
+    const intentParams = Object.fromEntries(Object.entries(humane).filter(([k, v]) => allowed.includes(k) && (typeof v === 'string' || typeof v === 'number'))) as Record<string, string | number>; // PHI-free guard: only declared params reach a template
     try {
-      const state = await this.notifier.service.dispatch({
+      const state = await withNotifyOverlay(params.kind as string, overlay, () => this.notifier.serviceFor(support).dispatch({
         type: params.kind as string, severity: t.reminder || t.marketing ? 'ROUTINE' : 'IMPORTANT',
-        recipient: { id: m.sub, phone: profile?.phone ?? undefined, email: profile?.email ?? undefined, deviceIds, locale: m.locale === 'en' ? 'en' : 'ar' },
+        recipient: { id: m.sub, phone: profile?.phone ?? undefined, email: profile?.email ?? undefined, deviceIds, locale: requested },
         params: intentParams, channels: [channel],
         idempotencyKey: `${m.id}:${m.scheduledFor.getTime()}`, // a quiet-hours deferral moves scheduledFor, so the retry is a new key
         metadata: {
           messageId: m.id, sub: m.sub, templateId: m.templateId, messageClass: purpose, market: profile?.market ?? DEFAULT_MARKET,
+          ...(tr ? { translationVersion: String(tr.version), translationReview: tr.storedReview } : {}),
           // marketing e-mail always carries a signed one-click unsubscribe (List-Unsubscribe, RFC 8058); the adapter refuses marketing mail without it
           ...(purpose === 'MARKETING' && channel === 'EMAIL' && profile?.email ? { unsubscribeUrl: unsubscribeUrlFor(signUnsubscribeToken({ address: profile.email, sub: m.sub, market: profile?.market ?? DEFAULT_MARKET })) } : {}),
         },
-      });
+      }));
       const o = outcomeOf(state, channel, purpose);
+      // evidence of what this attempt rendered (requested and rendered language, template and translation version and review, the fallback notice). On SENT the output is archived:
+      // the inbox shows the archived text, so a later translation edit or rollback never changes a message that was already delivered.
+      const info = await this.renderInfo({ kind: params.kind as NotifyKind, channel, requested, planned, tr, overlay, intentParams, sent: o.kind === 'SENT', outcome: o.kind, support });
+      await this.prisma.message.update({ where: { id }, data: { renderInfo: info as never, locale: requested } });
       switch (o.kind) {
         case 'SENT': { if (m.reason?.startsWith('RETRY_')) await reportDeliverySuccess(m.id); return finish('SENT'); }
         case 'DEFERRED':
@@ -165,6 +199,45 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
       await reportDeliveryFailure({ messageId: m.id, channel: m.channel, error: String(e).slice(0, 200), retryable: false });
       return finish('FAILED', String(e).slice(0, 200));
     }
+  }
+
+  /**
+   * The French and Spanish text of one template for one channel, as the layer will see it: the published translation (else the in-code seed), its version, and the review status
+   * the layer may act on. A text that may not be shown (not published, stale, unreviewed, critical wording below NATIVE_CRITICAL_APPROVED) arrives as MACHINE_DRAFT, so the layer
+   * sends the approved source language instead. WhatsApp additionally needs the vendor's approval of exactly that text; nothing is ever submitted from here, so until a human records
+   * it the WhatsApp channel sends the source language.
+   */
+  private async notifyOverlay(kind: NotifyKind, channel: string): Promise<NotifyOverlay> {
+    const ov = await this.content.overlayFor('NOTIFY_TEMPLATE', kind, ['text', 'subject', 'title']);
+    const out: NotifyOverlay = {};
+    for (const l of ['fr', 'es'] as const) {
+      const t = ov[l]?.text;
+      if (!t) continue;
+      let review = t.effectiveReview; let reason: string | undefined = t.renderable ? undefined : t.reason;
+      if (channel === 'WHATSAPP' && !this.content.whatsappUsable(t)) { review = 'MACHINE_DRAFT'; reason = 'VENDOR_APPROVAL_PENDING'; }
+      const sub = ov[l]?.subject, ttl = ov[l]?.title;
+      out[l] = { text: t.text, ...(sub?.renderable ? { subject: sub.text } : {}), ...(ttl?.renderable ? { title: ttl.text } : {}), version: t.version, review, storedReview: t.storedReview, origin: t.origin, ...(reason ? { reason } : {}) };
+    }
+    return out;
+  }
+
+  /** Evidence of one delivery attempt, stored on the Message (see `renderInfo` in the schema). The rendered output of a SENT in-app message is archived here and served as is. */
+  private async renderInfo(a: { kind: NotifyKind; channel: string; requested: string; planned: { locale: string; degraded: boolean }; tr?: NotifyOverlay['fr']; overlay: NotifyOverlay; intentParams: Record<string, string | number>; sent: boolean; outcome: string; support: Record<string, { messaging: boolean } | undefined> }) {
+    const fell = a.planned.locale !== a.requested;
+    let reason: string | undefined;
+    if (fell && (a.requested === 'fr' || a.requested === 'es')) reason = !a.support[a.requested]?.messaging ? 'LANGUAGE_NOT_ENABLED_FOR_MESSAGING' : (a.overlay[a.requested]?.reason ?? 'NO_TRANSLATION');
+    const info: Record<string, unknown> = {
+      v: 1, requested: a.requested, rendered: a.planned.locale, degraded: fell, templateVersion: this.notifier.registry.versionOf(a.kind) ?? 1, channel: a.channel, outcome: a.outcome, at: new Date().toISOString(),
+      translation: a.tr ? { version: a.tr.version, review: a.tr.storedReview, origin: a.tr.origin } : null,
+      notice: reason ? { code: 'SOURCE_LANGUAGE_FALLBACK', reason, shownIn: a.planned.locale } : null,
+    };
+    if (a.sent) {
+      try {
+        const r = withNotifyOverlay(a.kind, a.overlay, () => this.notifier.registry.render(a.kind, a.channel as never, a.planned.locale as never, a.intentParams));
+        if (r.ok) { info.bodyHash = sha(r.body); if (a.channel === 'INAPP') info.inapp = r.body; }
+      } catch { /* evidence only: a render problem was already handled by the layer */ }
+    }
+    return info;
   }
 
   async processDue(limit = 100) {
@@ -220,6 +293,8 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
       rows.map((m) => {
         const p = (m.params ?? {}) as Record<string, unknown>;
         const t = TEMPLATES[p.kind as NotifyKind];
+        const info = (m.renderInfo ?? null) as { rendered?: string; requested?: string; degraded?: boolean; notice?: unknown; inapp?: { title: string; body: string; deepLink?: string } } | null;
+        if (info?.inapp) return { id: m.id, kind: p.kind, bookingId: m.bookingId, title: info.inapp.title, body: info.inapp.body, readAt: m.readAt, createdAt: m.createdAt, language: { requested: info.requested, rendered: info.rendered, degraded: info.degraded === true, notice: info.notice ?? null } }; // archived output: never re-rendered
         const item = this.notifier.registry.render(p.kind as string, 'INAPP', m.locale === 'en' ? 'en' : 'ar', Object.fromEntries(Object.entries(p).filter(([k, v]) => (this.notifier.registry.get(p.kind as string)?.allowedParams ?? []).includes(k) && (typeof v === 'string' || typeof v === 'number'))) as Record<string, string | number>);
         // first-class in-app item from the notify registry; falls back to the legacy copy if a template ever fails to render
         return { id: m.id, kind: p.kind, bookingId: m.bookingId, body: item.ok ? item.body.body : render(m.locale === 'en' ? t.en : t.ar, p), readAt: m.readAt, createdAt: m.createdAt };

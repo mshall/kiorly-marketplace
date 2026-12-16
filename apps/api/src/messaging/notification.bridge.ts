@@ -37,6 +37,9 @@ export class HubChannelAdapter implements ChannelAdapter {
     const r = await this.hub.send({
       messageId: m.metadata?.messageId, channel: this.channel as MsgChannel, sub: m.metadata?.sub, to: m.to,
       templateId: m.metadata?.templateId ?? m.type, locale: m.locale, body: flattenBody(m),
+      // W2-MP-CONTENT: what was asked for and which template and translation version produced the text (stored on the MessageLog row)
+      ...(m.requestedLocale ? { requestedLocale: m.requestedLocale } : {}), ...(m.templateVersion !== undefined ? { templateVersion: m.templateVersion } : {}),
+      ...(m.metadata?.translationVersion ? { translationVersion: Number(m.metadata.translationVersion) } : {}), ...(m.metadata?.translationReview ? { translationReview: m.metadata.translationReview } : {}),
       ...(m.channel === 'WHATSAPP' ? { variables: whatsappVars(m) } : {}),
       ...(m.metadata?.messageClass ? { messageClass: m.metadata.messageClass as OutboundMessage['messageClass'] } : {}), ...(m.metadata?.market ? { market: m.metadata.market } : {}),
       ...(m.metadata?.unsubscribeUrl ? { unsubscribeUrl: m.metadata.unsubscribeUrl } : {}), ...(m.metadata?.conversational === 'true' ? { conversational: true } : {}),

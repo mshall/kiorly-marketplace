@@ -1523,6 +1523,20 @@
 | POST | `/api/v1/admin/seo-settings/{surface}/versions/{id}/approve` | A different person with write rights approves a pending ROBOTS or REDIRECTS version |
 | POST | `/api/v1/admin/seo-settings/{surface}/versions/{id}/reject` | A different person rejects a pending version (kept in the history) |
 | POST | `/api/v1/admin/seo-settings/{surface}/versions/{id}/withdraw` | The maker withdraws a pending version |
+| GET | `/api/v1/admin/content-translations` | Translation versions (filter by entity, entityKey, language, lifecycle) |
+| GET | `/api/v1/admin/content-translations/coverage` | Coverage by entity, language and review status (MACHINE_DRAFT, NEEDS_NATIVE_REVIEW, HUMAN_REVIEWED, NATIVE_CRITICAL_APPROVED) |
+| GET | `/api/v1/admin/content-translations/stale` | Published translations whose source text changed since they were written, and fields with no translation |
+| GET | `/api/v1/admin/content-translations/history` | Every version of one field and language, newest first |
+| GET | `/api/v1/admin/content-translations/{id}/preview` | Preview with sample values: direction, SMS encoding and segments, push truncation, e-mail HTML. Writes nothing |
+| POST | `/api/v1/admin/content-translations/backfill` | Copy the in-code fr and es seeds into the table (never overwrites; dryRun counts only) |
+| POST | `/api/v1/admin/content-translations/drafts` | Save a new DRAFT version ({ entity, entityKey, field, language, text, note }) |
+| POST | `/api/v1/admin/content-translations/rollback` | Publish a new version carrying an earlier approved version ({ entity, entityKey, field, language, toVersion }) |
+| POST | `/api/v1/admin/content-translations/withdraw` | Withdraw the published translation of a field and language (recipients get the approved source again) |
+| POST | `/api/v1/admin/content-translations/{id}/submit` | DRAFT to IN_REVIEW (the author) |
+| POST | `/api/v1/admin/content-translations/{id}/approve` | A different person approves ({ reviewStatus: HUMAN_REVIEWED | NATIVE_CRITICAL_APPROVED }); a stale draft is refused |
+| POST | `/api/v1/admin/content-translations/{id}/reject` | A different person rejects a draft in review |
+| POST | `/api/v1/admin/content-translations/{id}/publish` | Publish an approved version (the previous published version becomes SUPERSEDED) |
+| POST | `/api/v1/admin/content-translations/{id}/vendor-status` | Record the vendor (WhatsApp / Meta) approval outcome a human obtained; nothing is submitted from here |
 | GET | `/api/v1/admin/reference-catalogues` | The two catalogues with licence, attribution, as-of date, snapshot, counts and what the caller may do |
 | GET | `/api/v1/admin/reference-catalogues/imports/{id}` | One import with validation counts, the diff against the current version and its provenance |
 | GET | `/api/v1/admin/reference-catalogues/imports/{id}/issues` | Validation issues of an import (keyset), optional ?severity=ERROR|WARNING |

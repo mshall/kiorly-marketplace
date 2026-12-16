@@ -4,6 +4,8 @@ import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { CATALOGUE_DEFAULTS } from './reference-defaults';
+import './reference-defaults.i18n';
+import { ContentI18nService } from '../content-i18n/content-i18n-public';
 
 type Row = Record<string, any>;
 const isKind = (k: string): k is ReferenceCatalogueKind => (REFERENCE_CATALOGUE_KINDS as readonly string[]).includes(k);
@@ -17,7 +19,20 @@ export interface ItemFilters { q?: string; form?: string; group?: string; lifecy
 
 @Injectable()
 export class ReferenceCatalogueService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly content: ContentI18nService) {}
+
+  /**
+   * French and Spanish name and attribution of a catalogue (W2-MP-CONTENT): only text that may be shown (published, current, reviewed enough for its domain: the name is UI copy,
+   * the attribution is legal wording and needs NATIVE_CRITICAL_APPROVED), each with its version and review status. Licence notices (LOINC, RadLex) are verbatim and never appear here.
+   * The signed feed contract (`info`) is unchanged.
+   */
+  async translations(kind: string) {
+    if (!isKind(kind)) throw badRequest('UNKNOWN_CATALOGUE', 'Unknown catalogue kind');
+    const ov = await this.content.overlayFor('REFERENCE_CATALOGUE', kind, ['name', 'attribution']);
+    const out: Record<string, Record<string, { text: string; version: number; review: string }>> = {};
+    for (const [lang, fields] of Object.entries(ov)) for (const [field, t] of Object.entries(fields ?? {})) if (t.renderable) (out[lang] ??= {})[field] = { text: t.text, version: t.version, review: t.storedReview };
+    return out;
+  }
 
   private async cat(kind: string) {
     if (!isKind(kind)) throw badRequest('UNKNOWN_CATALOGUE', 'Unknown catalogue kind');
