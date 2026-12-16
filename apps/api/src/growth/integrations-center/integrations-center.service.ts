@@ -1,4 +1,4 @@
-import { apiOrigins } from '../../pay/pay-public';
+import { apiOrigins } from '../../pay/pay-urls-public';
 import { Injectable, Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { COUNSEL_GATE_PORT, type CounselGatePort } from '../../common/counsel-gate-port';

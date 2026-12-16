@@ -34,7 +34,7 @@ browser/crawler ──► CloudFront ──► /{ar,en}/*  /robots.txt  /sitemap
 |---|---|---|
 | `SITE_ROLE` | `all` | `all` API + site in one process; `api` mounts no site routes; `site` serves the site and answers 404 on `/api/v1/*` except health (set `JOBS_ENABLED=false` on a site-only service so it does not run the catalogue sync) |
 | `SITE_ENVIRONMENT` | `development` | **Only `production` is indexable.** `staging`, `development` and unset: robots `Disallow: /`, no sitemap entries, `X-Robots-Tag: noindex` and `<meta robots noindex>` on every page |
-| `SITE_CANONICAL_HOST` | `https://kiorex.com` | canonical host from config, **never the request Host header** (cache-poisoning rule) |
+| `SITE_CANONICAL_HOST` | `https://kiorly.com` | canonical host from config, **never the request Host header** (cache-poisoning rule) |
 | `SITE_ENABLED` | `true` | hard off-switch (nothing mounted) |
 | `SITE_SSR_BUNDLE`, `SITE_PUBLIC_CLIENT_DIR`, `SITE_SPA_SHELL` | repo-relative `apps/web/...` | locations of the bundle, hashed assets and the SPA `index.html` fallback |
 | `SITE_CACHE_TTL_SECONDS` / `SITE_CACHE_MAX_ENTRIES` / `SITE_SITEMAP_TTL_SECONDS` | 60 / 500 / 300 | in-process cache tier below CloudFront |
@@ -46,7 +46,7 @@ browser/crawler ──► CloudFront ──► /{ar,en}/*  /robots.txt  /sitemap
 SEO parameters come from the `SEO` growth config (`GrowthConfigVersion`, ACTIVE MARKET then GLOBAL, else the PROPOSED_DEFAULT payload): `minLiveProviders` 3, `minUniqueBlocks` 3, `maxSiblingSimilarityPercent` 70, `sitemapShardSize` 10000, `edgeCacheSeconds` 300, `staleWhileRevalidateSeconds` 3600, `delistedGoneAfterDays` 30, `reviewMarkupEnabled`, `districtPagesEnabled`.
 
 ## URLs, canonical, hreflang
-`https://kiorex.com/{ar|en}/{cc}/{type}/{slug}`, lowercase, no trailing slash, absolute, no tracking query. Route table (single source for URL building: `public-site/url-policy.ts`; mirrored for rendering in `apps/web/src/public/routes.ts`, a parity test keeps them identical):
+`https://kiorly.com/{ar|en}/{cc}/{type}/{slug}`, lowercase, no trailing slash, absolute, no tracking query. Route table (single source for URL building: `public-site/url-policy.ts`; mirrored for rendering in `apps/web/src/public/routes.ts`, a parity test keeps them identical):
 
 | Page | Path after `/{locale}/{cc}` | Indexable when |
 |---|---|---|
@@ -146,7 +146,7 @@ Sitemaps come from the same facet table and entity rules as the renderer (so eve
 Read-only: `GET /ops/growth/seo/overview | pages | slugs | redirects | config | search-engines | search-engines/performance`. Idempotent audited actions: `POST rebuild` (recomputes the guard table into `GrowthLandingPage` per page and locale, drops caches), `POST slugs/bootstrap`, `POST search-engines/submit-sitemap` (mock). Hook for package K: `POST config/validate`.
 
 ### Audit and Core Web Vitals
-`public-site/seo-audit.ts` (pure) is run by `test/public-site-seo.int.spec.ts`, which crawls every sitemap URL of a seeded market in CI: status, title and description length, canonical, hreflang (present, self-referencing, reciprocal, absolute, in the sitemap), robots, lang and dir, one h1, Open Graph and Twitter tags, JSON-LD (parse, allowed types, forbidden keys, rating validity, links on the host), duplicate titles and descriptions, broken internal links, image width, height and alt, one eager image, no render-blocking CSS or script, HTML size. Against a running site: `npm run seo:audit -w apps/api -- --base http://localhost:4000 --host https://kiorex.com` (exit 1 on any error). Lab scores (Lighthouse) are still NOT measured here (`lighthouserc.json` and `ssr-smoke.mjs --lighthouse` are ready).
+`public-site/seo-audit.ts` (pure) is run by `test/public-site-seo.int.spec.ts`, which crawls every sitemap URL of a seeded market in CI: status, title and description length, canonical, hreflang (present, self-referencing, reciprocal, absolute, in the sitemap), robots, lang and dir, one h1, Open Graph and Twitter tags, JSON-LD (parse, allowed types, forbidden keys, rating validity, links on the host), duplicate titles and descriptions, broken internal links, image width, height and alt, one eager image, no render-blocking CSS or script, HTML size. Against a running site: `npm run seo:audit -w apps/api -- --base http://localhost:4000 --host https://kiorly.com` (exit 1 on any error). Lab scores (Lighthouse) are still NOT measured here (`lighthouserc.json` and `ssr-smoke.mjs --lighthouse` are ready).
 
 ### Tests
 Web (`npm test -w apps/web`): `templates.test.tsx` (30 AR and EN structure snapshots, meta length and uniqueness, template overrides, FAQ completeness and wording, JSON-LD validity, rating policy, privacy regex over every page, pagination, images, axe on doctor, listing and home), hydration for every page type. API unit: arabic, slug names, extensions, loose paths, facets and guard, search engines, audit. API integration: `public-site-seo.int.spec.ts`.
