@@ -13,7 +13,7 @@
  *  - No existing case system is duplicated: `caseRef` points at an existing resolution case, support ticket or CS task. Nothing here changes prices, charges, suspends,
  *    grants privileges or activates anything; every feed item reports `automaticAction: false`.
  *
- * Wiring (controller, flag registration, route inventory/classification, ops nav, locales, docs) is deferred to the final serial wire PR (M-9).
+ * Wired by M-9: control-center-exception-feed.controller.ts / .service.ts (read-only feed route), catalogue flag, route inventory, ops queues page, locales, docs.
  */
 import { exceptionCenter } from '@kiorly/engines';
 import { badRequest, conflict, forbidden } from '../common/errors';
@@ -27,7 +27,7 @@ export type Severity = exceptionCenter.Severity;
 export const SEVERITIES: readonly Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 const SEV_RANK: Record<Severity, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
 
-/** Flag that gates the whole surface. Default OFF; registered by the wire PR, not here. */
+/** Flag that gates the whole surface. Default OFF: launch-locked in the flag catalogue (control-plane/flag-catalogue.ts). */
 export const EXCEPTION_FEED_FLAG = 'control_center.exception_feed_v1';
 
 const TENANT = 'control-center';

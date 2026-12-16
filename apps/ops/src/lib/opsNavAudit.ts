@@ -94,6 +94,15 @@ export const OPS_NAV_AUDIT: readonly OpsNavExpectation[] = [
     deny: ["marketplace_super_admin", "marketing", "support", "finance"],
   },
   {
+    // M-9 wire: unit economics + manual cost lines (flag CONTROL_CENTER_UNIT_ECONOMICS_ENABLED, OFF); finance scope GLOBAL_FINANCIAL_GOVERNANCE
+    path: "/control-center/unit-economics",
+    workspace: "global",
+    navKey: "ccUnitEconomics",
+    status: "wired",
+    allow: ["platform_owner", "super_admin", "ops_admin", "finance"],
+    deny: ["support", "sales", "marketing", "legal", "kiorly_support", "kiorly_sales", "business_super_admin", "marketplace_super_admin", "kiorly_finance"],
+  },
+  {
     // Legacy Business provider list (tip main) — not Provider 360
     path: "/providers",
     workspace: "business",

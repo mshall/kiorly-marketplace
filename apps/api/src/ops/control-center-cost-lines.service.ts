@@ -12,8 +12,8 @@ import { unitEconomicsEnabled } from './control-center-unit-economics';
 type Actor = { sub: string; roles: readonly string[] };
 
 /**
- * Manual cost lines (strategic slice 2). NOT registered in any module and NOT exposed by a controller yet: the wire PR (after #301 and #302 settled) adds the
- * routes, finance-scope route prefixes, inventory and classification rows. Every method refuses while CONTROL_CENTER_UNIT_ECONOMICS_ENABLED is off.
+ * Manual cost lines (strategic slice 2), wired by M-9 through ControlCenterUnitEconomicsController under the finance route prefix
+ * admin/internal/control-center/unit-economics (GLOBAL_FINANCIAL_GOVERNANCE). Every method answers 404 while CONTROL_CENTER_UNIT_ECONOMICS_ENABLED is off.
  */
 @Injectable()
 export class ControlCenterCostLinesService {
@@ -38,8 +38,9 @@ export class ControlCenterCostLinesService {
       const ok = canCorrect(target as { status: 'APPROVED' }, actor);
       if (!ok.ok) throw badRequest(ok.code, 'Only an approved line can be corrected');
     }
+    const { section: _section, ...columns } = x; // section is derived from category and is not a column
     const row = await this.prisma.controlCenterCostLine.create({
-      data: { ...x, amountMinor: x.amountMinor, status: 'PENDING_CHECK', makerSub: actor.sub },
+      data: { ...columns, status: 'PENDING_CHECK', makerSub: actor.sub },
     });
     await this.audit(row.id, x.supersedesId ? 'CORRECTION_SUBMITTED' : 'SUBMITTED', actor.sub, { category: x.category, period: x.period, currency: x.currency, sourceClass: x.sourceClass, supersedesId: x.supersedesId });
     return row;
@@ -55,7 +56,8 @@ export class ControlCenterCostLinesService {
     if (cur.makerSub !== actor.sub) throw forbidden('NOT_MAKER', 'Only the maker may amend a pending line');
     const v = validateCostLine(input);
     if (!v.ok) throw badRequest('COST_LINE_INVALID', 'Cost line rejected', { errors: v.errors });
-    const row = await this.prisma.controlCenterCostLine.update({ where: { id }, data: { ...v.value } });
+    const { section: _section, ...columns } = v.value;
+    const row = await this.prisma.controlCenterCostLine.update({ where: { id }, data: columns });
     await this.audit(id, 'AMENDED_PENDING', actor.sub);
     return row;
   }
@@ -76,6 +78,12 @@ export class ControlCenterCostLinesService {
     });
     await this.audit(id, d.status, actor.sub, { reason: reason ?? null, contentHash: hash });
     return row;
+  }
+
+  /** Cost lines of one period (any status), newest first, at most 500. Read needs GLOBAL_FINANCIAL_GOVERNANCE read. */
+  async list(actor: Actor, period: string) {
+    this.gate(actor, 'read');
+    return this.prisma.controlCenterCostLine.findMany({ where: { period }, orderBy: { createdAt: 'desc' }, take: 500 });
   }
 
   async contribution(actor: Actor, period: string, revenue: readonly RevenueLine[]) {

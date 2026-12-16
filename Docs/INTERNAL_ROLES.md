@@ -51,7 +51,7 @@ Which money a token may touch, on top of `@Roles` (department) and the workspace
 |---|---|
 | `MARKETPLACE_FINANCE` | `admin/commissions/marketplace` (rules, accruals, publish), `ops/growth/finance`, `admin/growth/rewards/finance(.csv)`, `admin/growth/corporate/accounts/:id/statement`, `revenue-assurance/*` staff routes |
 | `BUSINESS_FINANCE` | `admin/fee-statements` |
-| `GLOBAL_FINANCIAL_GOVERNANCE` | the one Pay ledger and rails: `admin/payments/*` (PSP settings, settlement, reconciliation, payouts, disputes, matching, links, control plane / control center), `admin/payouts`, `admin/reconciliation`; platform commission governance `admin/commissions/*` (COM-1 ledger, COM-2 rates, COM-3 policy, invoices) |
+| `GLOBAL_FINANCIAL_GOVERNANCE` | the one Pay ledger and rails: `admin/payments/*` (PSP settings, settlement, reconciliation, payouts, disputes, matching, links, control plane / control center), `admin/payouts`, `admin/reconciliation`; platform commission governance `admin/commissions/*` (COM-1 ledger, COM-2 rates, COM-3 policy, invoices); `admin/internal/control-center/unit-economics/*` (manual cost lines and the contribution view, M-9) |
 
 Carve-outs (not finance permissions): `admin/payments/fraud/*` (support decides), `revenue-assurance/{partner,agency,clinician,my}/*` (RaPolicyGuard, own records only).
 

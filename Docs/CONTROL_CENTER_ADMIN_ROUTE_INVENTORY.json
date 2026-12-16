@@ -93,10 +93,10 @@
       "configuration": 81,
       "other_ops": 105,
       "bookings": 2,
-      "finance": 111,
+      "finance": 116,
       "exports": 4,
       "compliance": 42,
-      "reporting": 7,
+      "reporting": 8,
       "identity_provider_management": 58,
       "onboarding": 66,
       "entitlements": 16,
@@ -118,17 +118,17 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 962
+    "operationCount": 968
   },
   "counts": {
-    "GLOBAL": 280,
+    "GLOBAL": 284,
     "MARKETPLACE": 248,
     "BUSINESS": 236,
-    "SHARED": 102,
+    "SHARED": 103,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 106,
-  "opsPathEntries": 81,
+  "opsPathEntries": 85,
   "routes": [
     {
       "method": "POST",
@@ -11126,6 +11126,29 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/exceptions/feed",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/feed",
+      "operationId": "ControlCenterExceptionFeedController_feed",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Management by exception: ranked top-N exceptions for one role feed (platform_owner, marketplace_leadership, business_leadership, finance, operations, security, regional), built only from Operations Center queues the caller may open; read-only, advisory next action, no automatic action; flag control_center.exception_feed_v1 OFF answers status DISABLED with no items",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/executive",
       "openapiPath": "/api/v1/admin/internal/control-center/executive",
       "operationId": "ExecutiveDashboardController_overview",
@@ -13048,6 +13071,121 @@
       "policy": "support tickets: SHARED shell; productScope+market ABAC on each row",
       "productScope": "shared",
       "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/unit-economics/contribution",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/contribution",
+      "operationId": "ControlCenterUnitEconomicsController_contribution",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: approved manual cost lines per currency for one period (YYYY-MM). Revenue feed not connected, so contribution and margin are UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; currencies never summed",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/unit-economics/cost-lines",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines",
+      "operationId": "ControlCenterUnitEconomicsController_list",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: manual cost lines of one period (any status, at most 500); amounts as digit strings in minor units",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/cost-lines",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines",
+      "operationId": "ControlCenterUnitEconomicsController_submit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: submit a manual cost line (PENDING_CHECK, maker recorded, audited); compensation and person-level data refused; corrections point at an approved line",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/unit-economics/cost-lines/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}",
+      "operationId": "ControlCenterUnitEconomicsController_amend",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: amend a pending cost line (maker only); approved lines are immutable, submit a dated correction instead",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/cost-lines/{id}/decision",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}/decision",
+      "operationId": "ControlCenterUnitEconomicsController_decide",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: checker approves or rejects a pending cost line; the maker can never decide their own line; content hash stored at approval; audited",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -23315,7 +23453,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23350,7 +23489,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -23385,7 +23525,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23420,7 +23561,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23455,7 +23597,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23490,7 +23633,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23525,7 +23669,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -23563,7 +23708,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23598,7 +23744,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23704,7 +23851,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23739,7 +23887,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "MARKETPLACE",
@@ -23774,7 +23923,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -23812,7 +23962,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "MARKETPLACE",
@@ -23847,7 +23998,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "MARKETPLACE",
@@ -23882,7 +24034,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "MARKETPLACE",
@@ -23917,7 +24070,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "MARKETPLACE",
@@ -23952,7 +24106,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -23987,7 +24142,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24022,7 +24178,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24057,7 +24214,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24092,7 +24250,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24127,7 +24286,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24162,7 +24322,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24197,7 +24358,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -24235,7 +24397,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -24273,7 +24436,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24308,7 +24472,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24343,7 +24508,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24378,7 +24544,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24413,7 +24580,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "SHARED",
@@ -24448,7 +24616,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24483,7 +24652,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24518,7 +24688,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24553,7 +24724,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24588,7 +24760,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24623,7 +24796,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -24661,7 +24835,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -24699,7 +24874,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24734,7 +24910,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "adminWrites",
@@ -24772,7 +24949,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24807,7 +24985,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -24842,7 +25021,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -26862,7 +27042,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "BUSINESS",
@@ -37580,6 +37761,38 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "reporting",
+      "controller": "ControlCenterExceptionFeedController",
+      "handler": "feed",
+      "method": "GET",
+      "route": "admin/internal/control-center/exceptions/feed",
+      "resource": "exceptions/feed",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/feed",
+      "operationId": "ControlCenterExceptionFeedController_feed"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "reporting",
       "controller": "ExecutiveDashboardController",
       "handler": "overview",
       "method": "GET",
@@ -40386,6 +40599,186 @@
       "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/control-center/support-tickets/{id}",
       "operationId": "InternalDashboardsController_patchTicket"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "contribution",
+      "method": "GET",
+      "route": "admin/internal/control-center/unit-economics/contribution",
+      "resource": "unit-economics/contribution",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/contribution",
+      "operationId": "ControlCenterUnitEconomicsController_contribution"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/internal/control-center/unit-economics/cost-lines",
+      "resource": "unit-economics/cost-lines",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines",
+      "operationId": "ControlCenterUnitEconomicsController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "submit",
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/cost-lines",
+      "resource": "unit-economics/cost-lines",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines",
+      "operationId": "ControlCenterUnitEconomicsController_submit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "amend",
+      "method": "PATCH",
+      "route": "admin/internal/control-center/unit-economics/cost-lines/{id}",
+      "resource": "unit-economics/cost-lines/:id",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}",
+      "operationId": "ControlCenterUnitEconomicsController_amend"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "decide",
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/cost-lines/{id}/decision",
+      "resource": "unit-economics/cost-lines/:id/decision",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}/decision",
+      "operationId": "ControlCenterUnitEconomicsController_decide"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -45483,7 +45876,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45518,7 +45912,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45553,7 +45948,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -45591,7 +45987,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -45629,7 +46026,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45664,7 +46062,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45699,7 +46098,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45734,7 +46134,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45769,7 +46170,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45804,7 +46206,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45839,7 +46242,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45874,7 +46278,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45909,7 +46314,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45944,7 +46350,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -45979,7 +46386,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46014,7 +46422,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46049,7 +46458,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46084,7 +46494,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46119,7 +46530,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46154,7 +46566,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46189,7 +46602,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46224,7 +46638,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46259,7 +46674,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46294,7 +46710,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46329,7 +46746,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -46367,7 +46785,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46402,7 +46821,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46437,7 +46857,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46472,7 +46893,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46507,7 +46929,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46542,7 +46965,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46577,7 +47001,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46612,7 +47037,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46647,7 +47073,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46682,7 +47109,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46717,7 +47145,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46752,7 +47181,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46787,7 +47217,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46822,7 +47253,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46857,7 +47289,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46892,7 +47325,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -46930,7 +47364,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -46965,7 +47400,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47000,7 +47436,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47035,7 +47472,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47070,7 +47508,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -47108,7 +47547,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47143,7 +47583,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "adminWrites",
@@ -47181,7 +47622,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47216,7 +47658,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -47254,7 +47697,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47289,7 +47733,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -47359,7 +47804,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47394,7 +47840,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47429,7 +47876,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47464,7 +47912,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47499,7 +47948,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47534,7 +47984,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47569,7 +48020,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47604,7 +48056,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47639,7 +48092,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47674,7 +48128,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47709,7 +48164,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -47744,7 +48200,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": {
         "capability": "financialMutations",
@@ -49417,7 +49874,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -49452,7 +49910,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -49487,7 +49946,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",
@@ -49522,7 +49982,8 @@
       },
       "tests": [
         "apps/api/src/auth/finance-scopes.unit.spec.ts",
-        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts"
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
       ],
       "emergencyGate": null,
       "class": "GLOBAL",

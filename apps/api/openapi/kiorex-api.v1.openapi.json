@@ -38628,6 +38628,211 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/exceptions/feed": {
+      "get": {
+        "operationId": "ControlCenterExceptionFeedController_feed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Management by exception: ranked top-N exceptions for one role feed (platform_owner, marketplace_leadership, business_leadership, finance, operations, security, regional), built only from Operations Center queues the caller may open; read-only, advisory next action, no automatic action; flag control_center.exception_feed_v1 OFF answers status DISABLED with no items",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/unit-economics/contribution": {
+      "get": {
+        "operationId": "ControlCenterUnitEconomicsController_contribution",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: approved manual cost lines per currency for one period (YYYY-MM). Revenue feed not connected, so contribution and margin are UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; currencies never summed",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/unit-economics/cost-lines": {
+      "get": {
+        "operationId": "ControlCenterUnitEconomicsController_list",
+        "parameters": [
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: manual cost lines of one period (any status, at most 500); amounts as digit strings in minor units",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ControlCenterUnitEconomicsController_submit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: submit a manual cost line (PENDING_CHECK, maker recorded, audited); compensation and person-level data refused; corrections point at an approved line",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}": {
+      "patch": {
+        "operationId": "ControlCenterUnitEconomicsController_amend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: amend a pending cost line (maker only); approved lines are immutable, submit a dated correction instead",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/unit-economics/cost-lines/{id}/decision": {
+      "post": {
+        "operationId": "ControlCenterUnitEconomicsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: checker approves or rejects a pending cost line; the maker can never decide their own line; content hash stored at approval; audited",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/public/plans": {
       "get": {
         "operationId": "SitePlansPublicController_list",

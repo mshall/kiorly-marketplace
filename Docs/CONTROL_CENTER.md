@@ -406,6 +406,9 @@ Distinguish **built** (code shipped), **deployed** (present on a host image/conf
 | `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED` | `identityProviderOpsEnabled` | **OFF** | IdP / migration management | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` | `execIntelligenceEnabled` | **OFF** | Extra executive KPI materialisation | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` | `execBillingProjectionEnabled` | **OFF** | Pharmacy/Lab estimated contracted MRR | BUILT / FIXTURE_TESTED; **not ENABLED** |
+| `CONTROL_CENTER_UNIT_ECONOMICS_ENABLED` | `unitEconomicsEnabled` | **OFF** | Manual cost lines + contribution view (platform-wide cost figures) | BUILT / WIRED / FIXTURE_TESTED (M-9); kx-test template `false`; **not ENABLED** |
+| `CONTROL_CENTER_PROVIDER_REVENUE_ENABLED` | `providerRevenueEnabled` | **OFF** | `revenue` block on Provider 360 (needs `CONTROL_CENTER_PROVIDER_360_ENABLED` and `BUSINESS_FINANCE` read) | BUILT / WIRED / FIXTURE_TESTED (M-9); kx-test template `false`; **not ENABLED** |
+| catalogue flag `control_center.exception_feed_v1` | `FlagsService` (LAUNCH_LOCKED, GLOBAL) | **OFF** (no gate evidence) | Exception feed on the Operations queues page | BUILT / WIRED / FIXTURE_TESTED (M-9); **not ENABLED** |
 
 **Preserved intentional default-ON (emergency kill switches — unset means “allow”; set `false` to freeze):** `CONTROL_CENTER_ENABLED`, `CONTROL_CENTER_ADMIN_WRITES_ENABLED`, `CONTROL_CENTER_ELEVATION_ENABLED`, `CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED` — see below. These are deny-on-explicit-off freezes, not programme rollout flags.
 
@@ -804,6 +807,28 @@ Extends `control-center-export-ttl.ts` (4h TTL, signed download, size-class audi
 | Audit | `internal.export_requested` / `_approved` / `_generated` / `_download` / `_revoked` / `internal.reporting_*` — never CSV/PHI payload |
 
 Helpers/tests: `control-center-reporting.ts`, `control-center-secure-export.ts`, `control-center-reporting.unit.spec.ts`. Migration `20270925010000_control_center_reporting_exports` (additive). Does **not** flip Gate D, AI, secrets, or live Pay.
+
+## Control Center intelligence wire (M-9, 16 Dec 2026) - BUILT / WIRED / FIXTURE_TESTED, all flags OFF
+
+One serial PR connected three already-merged slices (#303, #304, #305). No new app, engine, table or infrastructure, no runtime AI, no money movement. HOSTED UNVERIFIED: every flag is OFF on kx-test and nothing was exercised on a host.
+
+| Slice | API | Ops console | Flag (default OFF) |
+|---|---|---|---|
+| Executive exception feed (M-2 adapter, `control-center-exception-map.ts`) | `GET admin/internal/control-center/exceptions/feed?feed=&limit=&market=` (`ControlCenterExceptionFeedController`). Classified SHARED (policy stated; leadership seats reach their own feed), domain `reporting`. | Top-N list at the top of `/queues` (`ExceptionTopList`); hidden when OFF, when the role holds no feed, or on error. No nav item of its own. | catalogue flag `control_center.exception_feed_v1`, launch-locked in the flag catalogue (OFF without gate evidence). OFF answers `status: DISABLED` with no items and never reads the board. |
+| Unit economics + manual cost lines (`control-center-unit-economics.ts`, `-cost-lines.ts`, `-contribution.ts`) | `admin/internal/control-center/unit-economics/*`: `GET contribution`, `GET cost-lines`, `POST cost-lines`, `PATCH cost-lines/:id`, `POST cost-lines/:id/decision` (`ControlCenterUnitEconomicsController`). Finance route prefix `GLOBAL_FINANCIAL_GOVERNANCE`, classified GLOBAL, domain `finance`. | `/control-center/unit-economics` (Money group, Global workspace). | `CONTROL_CENTER_UNIT_ECONOMICS_ENABLED`; OFF answers 404 before any database access. |
+| Provider 360 revenue block (`control-center-provider-revenue.ts`) | No new route: optional `revenue` key on `GET .../providers/:orgRef` (already in the Provider 360 service). | Block under the Provider 360 `commercial` tab (`ProviderRevenueBlock`). | `CONTROL_CENTER_PROVIDER_REVENUE_ENABLED`, on top of `CONTROL_CENTER_PROVIDER_360_ENABLED`. |
+
+**Access (assignment-preserving, fail closed).**
+- Exception feed: `@Roles` is the union of the feed roles and the route is SHARED because the feeds are role-scoped by design (a Global classification would lock out the marketplace and business leadership feeds); `buildFeed` then applies the feed role, the regional market check against the caller's seats, and `canSeeQueue` per queue, so counts, ranking and chart labels never reveal a queue the caller cannot open. The facts come from the server-side queue board only (a client body is never a fact source). Read-only and stateless: no lifecycle record, owner, suppression or notification is created; every item states `automaticAction: false`. The lifecycle mutation methods in the adapter are deliberately NOT routed until a durable store exists.
+- Unit economics: `@Roles` platform_owner, super_admin, ops_admin, finance for reads and writes. The route is GLOBAL (platform-wide cost), so product supers and Business finance seats (`kiorly_finance`) are refused by the workspace gate, like the Pay rails; they are not offered the page in the console. `FinanceScopeGuard` (route prefix) and the service both require `GLOBAL_FINANCIAL_GOVERNANCE` (read for reads, write for writes). The slice already uses the governance scope (platform-wide money); `BUSINESS_FINANCE` is not used here. Maker and checker must differ; approved lines are immutable and corrected by dated lines; compensation and person-level data are refused.
+- Provider 360 revenue: unchanged gate from #305 (Provider 360 scope first, then `BUSINESS_FINANCE` read through one seat covering organisation, tenant, country and vertical; denial omits the key and is audited).
+- Ops console mirrors: `OPS_PATH_WORKSPACE`, `roleAccess`, `financeScopes` (`/control-center/unit-economics` needs governance read), `opsNavAudit`. The API stays the authority.
+
+**Honest limits.**
+- The contribution view needs measured revenue lines. The revenue feed (signed billing reads and the Pay ledger) is NOT connected in this PR, and a client body is never trusted as revenue, so revenue, contribution and margin are `UNAVAILABLE (REVENUE_FEED_NOT_CONNECTED)` (never zero, never a negative margin). Approved cost totals per currency are shown. Labelled contribution margin, never net profit; currencies are never added or converted (no approved conversion policy).
+- NEEDS_FOUNDER: (1) whether PAST_DUE, GRACE and READ_ONLY count as paid MRR (conservative: ACTIVE only; see [CONTROL_CENTER_PROVIDER_REVENUE.md](CONTROL_CENTER_PROVIDER_REVENUE.md)); (2) the exception rule thresholds and feed ownership before `control_center.exception_feed_v1` is enabled; (3) which signed revenue source feeds the contribution view.
+- Cost-line writes are not behind an emergency capability gate or step-up: they record accounting inputs and move no money. Revisit when the revenue feed is connected.
+- Tests: `control-center-exception-feed.unit.spec.ts`, `control-center-unit-economics-wire.unit.spec.ts`, `control-center-provider-revenue-locales.unit.spec.ts` (API copy equals ops locale, EN and AR), `apps/ops/src/__tests__/control-center-intel-wire.test.tsx`; the three slice specs from #303-#305 are unchanged.
 
 ## Follow-ups
 

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusChip, type Tone } from "@/components/kit";
+import { ExceptionTopList } from "@/components/ExceptionTopList";
 import { CardSkeleton, ErrorState } from "@/components/states";
 import { Card, Figures, arr, num, pending, useAge, useDash, when } from "@/components/dash/Dash";
 import { ApiError } from "@/api/errors";
@@ -53,6 +54,7 @@ export default function ControlCenterQueuesPage() {
               { label: t("controlCenter.board.totals.unassigned"), value: num(board.data.totals.unassigned), tone: board.data.totals.unassigned > 0 ? "warn" : "ok", testid: "queues-unassigned-total" },
             ]} />
           </Card>
+          <ExceptionTopList />
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2" data-testid="queues-list">
             {board.data.items.map((x) => <QueueCard key={x.id} item={x} />)}
           </ul>

@@ -4524,5 +4524,17 @@
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
+ },
+ {
+  "flag": "control_center.exception_feed_v1",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
  }
 ]

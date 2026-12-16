@@ -33,6 +33,7 @@ export const OPS_PATH_FINANCE_SCOPE: ReadonlyArray<readonly [string, FinanceScop
   ["/commissions", "GLOBAL_FINANCIAL_GOVERNANCE", "read"], ["/commission-policy", "GLOBAL_FINANCIAL_GOVERNANCE", "read"],
   ["/revenue-assurance", "MARKETPLACE_FINANCE", "read"], ["/growth/finance", "MARKETPLACE_FINANCE", "read"], ["/growth/rewards/finance", "MARKETPLACE_FINANCE", "read"],
   ["/fees", "BUSINESS_FINANCE", "read"],
+  ["/control-center/unit-economics", "GLOBAL_FINANCIAL_GOVERNANCE", "read"],
 ];
 
 const isBusinessFamily = (r: string): boolean => r === "business_super_admin" || r.startsWith("kiorly_");
