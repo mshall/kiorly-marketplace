@@ -92,6 +92,8 @@ export type ProvProfile = {
     lastMeaningfulUsage: { at: string | null; status: string; sourceDetail: string; eventKinds: string[] };
     activityStatus: string;
   };
+  /** Present only when CONTROL_CENTER_PROVIDER_REVENUE_ENABLED is on and the caller holds BUSINESS_FINANCE read; omitted otherwise. */
+  revenue?: import("@/components/ProviderRevenueBlock").ProviderRevenue;
   onboarding?: Record<string, unknown>;
   acquisition?: Record<string, unknown>;
   commercial?: Record<string, unknown>;

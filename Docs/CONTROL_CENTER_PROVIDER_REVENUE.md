@@ -1,6 +1,6 @@
 # Control Center: Customer Revenue Intelligence, slice 1 (Provider 360 revenue block)
 
-Status: BUILT, FIXTURE_TESTED. Flag `CONTROL_CENTER_PROVIDER_REVENUE_ENABLED` (default OFF, on top of `CONTROL_CENTER_PROVIDER_360_ENABLED`). Source: strategic reuse matrix row 3 (kiorly-workspace `_docs/control-center/STRATEGIC_REUSE_MATRIX_2026-12-16.md`), PR M-1.
+Status: BUILT, WIRED, FIXTURE_TESTED. Flag `CONTROL_CENTER_PROVIDER_REVENUE_ENABLED` (default OFF, on top of `CONTROL_CENTER_PROVIDER_360_ENABLED`). Source: strategic reuse matrix row 3 (kiorly-workspace `_docs/control-center/STRATEGIC_REUSE_MATRIX_2026-12-16.md`), PR M-1.
 
 ## What it is
 An optional `revenue` key on `GET /admin/internal/control-center/providers/:orgRef` (no new route). It is built only from the existing signed per-organisation billing rows (`BillingSubscriptionProjection`, CLOSE-017). No new ledger, registry or product read. Commercial metadata only; `clinical: DENIED`. AI excluded.
@@ -31,8 +31,8 @@ Deterministic rules over the same rows, each with an `eligibilityBasis` and `bas
 ## One shared-file change
 `partner-read-contracts.ts` `validateSubscriptionRow` previously forced `discounts` and `addOns` to `null`, which dropped discounts the product reports. It now parses well-formed lines and keeps `null` for absent or malformed ones.
 
-## Deferred to the final serial wire PR (after #302)
-Ops nav entry and page, EN/AR locale wiring (strings exist in `control-center-provider-revenue-copy.ts`), `Docs/CONTROL_CENTER.md` section, `Docs/INTERNAL_ROLES.md`, flag registration in `control-center-workspaces.ts` if required. No route was added, so route inventory and classification need no entry.
+## Wired (M-9, 16 Dec 2026)
+Ops console: `ProviderRevenueBlock` under the Provider 360 `commercial` tab (shown only when the API returns the `revenue` key). EN/AR strings: `apps/ops/src/i18n/controlCenterIntel.json` (`controlCenter.prov.revenue.*`), kept identical to `control-center-provider-revenue-copy.ts` by `control-center-provider-revenue-locales.unit.spec.ts`. Flag registered in `apps/api/.env.example` and the kx-test template (`false`). No route was added, so route inventory and classification need no entry. The programme section is in [CONTROL_CENTER.md](CONTROL_CENTER.md#control-center-intelligence-wire-m-9-16-dec-2026---built--wired--fixture_tested-all-flags-off). `Docs/INTERNAL_ROLES.md` needed no change for this slice (the finance scope is the existing `BUSINESS_FINANCE`).
 
 ## Not verified
 Hosted behaviour (HOSTED UNVERIFIED): the flag is OFF on kx-test and the product billing doors are not proven reachable from the hosted API.

@@ -127,7 +127,8 @@ describe('flag-OFF contract per Kiorly flag', () => {
     const reliability = ['kiorly.patient_reliability', 'kiorly.valued_patient_badge', 'kiorly.reliability_deposit_rule'];
     // kiorly.professional_calendar guards a behaviour of booking, not a route (OFF = booking unchanged, never a 403): test/professional.int.spec.ts
     // kiorly.revenue_advisor_ai guards only the model's wording of the advisor (OFF = rule-based, never a 403): test/revenue-assurance.int.spec.ts
-    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai'];
+    // control_center.exception_feed_v1 guards a read feed: OFF answers 200 status DISABLED with no items, never a 403 (test/control-center-exception-feed-unit-economics.int.spec.ts)
+    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1'];
     expect(Object.keys(actions).sort()).toEqual(KIORLY_OWN_FLAGS.filter((k) => !rev23.includes(k) && !growth.includes(k) && !reliability.includes(k) && !behaviour.includes(k)).sort());
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorex' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });

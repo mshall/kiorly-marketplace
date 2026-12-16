@@ -1,6 +1,6 @@
 /**
- * Customer Revenue Intelligence slice 1: Arabic and English strings (new file only; the ops locale files are wired
- * in the final serial wire PR after #302 merges). Keyed by the codes the block returns.
+ * Customer Revenue Intelligence slice 1: Arabic and English strings (wired into the ops console by M-9 through
+ * apps/ops/src/i18n/controlCenterIntel.json; a unit spec keeps them identical). Keyed by the codes the block returns.
  */
 export type RevenueCopyLocale = 'en' | 'ar';
 

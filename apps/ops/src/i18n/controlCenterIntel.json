@@ -1,0 +1,242 @@
+{
+  "en": {
+    "controlCenter": {
+      "exceptions": {
+        "title": "Top exceptions",
+        "hint": "The most urgent items from the queues you can open, ranked by severity, overdue SLA and count.",
+        "degraded": "{{n}} source(s) could not be measured, so this list may be incomplete.",
+        "none": "No exceptions right now.",
+        "noneKnown": "No exceptions among the sources that could be measured.",
+        "more": "Showing {{shown}} of {{open}} exceptions.",
+        "overdue": "Overdue",
+        "noAuto": "Advisory only. Nothing is assigned, closed or changed automatically; open the queue to act.",
+        "severity": { "CRITICAL": "Critical", "HIGH": "High", "MEDIUM": "Medium", "LOW": "Low" },
+        "next": { "ASSIGN_OWNER": "Assign an owner", "OPEN_QUEUE": "Open the queue", "VERIFY_RESOLUTION": "Verify the resolution" }
+      },
+      "ue": {
+        "title": "Unit economics",
+        "hint": "Approved manual cost lines per month and currency. Revenue is not connected yet, so contribution and margin are unavailable.",
+        "disabled": "Unit economics is off",
+        "disabledHint": "Set CONTROL_CENTER_UNIT_ECONOMICS_ENABLED=true to enable. Default remains OFF.",
+        "period": "Month (YYYY-MM)",
+        "periodInvalid": "Enter the month as YYYY-MM.",
+        "contribution": "Contribution view",
+        "notNetProfit": "Contribution margin, not net profit. Each currency is shown on its own.",
+        "revenueFeedOff": "The revenue feed is not connected. Revenue, contribution and margin are unavailable (not zero).",
+        "noCosts": "No approved cost lines for this month.",
+        "noConversion": "Currencies are never added or converted: no conversion policy is approved.",
+        "unavailable": "Unavailable",
+        "cost": "Counted cost",
+        "direct": "Direct cost",
+        "variable": "Variable operating cost",
+        "acquisition": "Acquisition (shown beside, not subtracted)",
+        "revenue": "Revenue",
+        "margin": "Contribution margin",
+        "basis": { "ACTUAL": "Actual", "ESTIMATED": "Estimated" },
+        "reason": {
+          "NO_APPROVED_COST_LINES": "No approved cost lines",
+          "COST_UNAVAILABLE": "A cost line is marked unavailable",
+          "REVENUE_FEED_NOT_CONNECTED": "Revenue feed not connected"
+        },
+        "lines": "Cost lines",
+        "noLines": "No cost lines for this month.",
+        "status": { "PENDING_CHECK": "Awaiting check", "APPROVED": "Approved", "REJECTED": "Rejected" },
+        "source": {
+          "ACTUAL_INVOICED": "Invoiced (actual)",
+          "ACTUAL_ACCRUED": "Accrued (actual)",
+          "ALLOCATED": "Allocated",
+          "ESTIMATED": "Estimated",
+          "FORECAST": "Forecast (not counted)",
+          "UNAVAILABLE": "Unavailable"
+        },
+        "category": {
+          "CLOUD_HOSTING": "Cloud hosting",
+          "CLOUD_DATA": "Cloud data",
+          "PSP_FEES": "Payment provider fees",
+          "MESSAGING_COMMS": "Messaging and communications",
+          "THIRD_PARTY_SERVICES": "Third-party services",
+          "SUPPORT_TOOLING": "Support tooling",
+          "SOFTWARE_LICENCES": "Software licences",
+          "OTHER_VARIABLE": "Other variable cost",
+          "ACQUISITION_PAID": "Paid acquisition",
+          "ACQUISITION_OTHER": "Other acquisition"
+        },
+        "approve": "Approve",
+        "reject": "Reject",
+        "rejectReason": "Rejected by the checker",
+        "needsOtherChecker": "A different person must approve this line.",
+        "actionFailed": "The action failed.",
+        "submitTitle": "Add a cost line",
+        "submitHint": "Amounts are entered in minor units (for example piastres). No salary or person-level data. A different person approves.",
+        "categoryLabel": "Category",
+        "currency": "Currency",
+        "sourceLabel": "Source",
+        "amountMinor": "Amount (minor units)",
+        "sourceRef": "Invoice or source reference",
+        "note": "Note",
+        "submit": "Submit for check"
+      },
+      "prov": {
+        "revenue": {
+          "title": "Contracted revenue (from product billing)",
+          "arr": "Annual (12 x monthly)",
+          "unavailable": "Unavailable",
+          "statuses": { "VERIFIED": "Verified", "STALE": "Stale", "PARTIAL": "Partial", "UNAVAILABLE": "Unavailable" },
+          "mrrClass": { "PAID": "Paid MRR", "AT_RISK": "At risk (reported separately)", "EXCLUDED": "Not counted as MRR" },
+          "rules": {
+            "TRIAL_CONVERSION": "Trial could convert to paid",
+            "PRODUCT_REPORTED_EXPANSION": "Expansion reported by the product",
+            "AT_RISK_RECOVERY": "Recover an at-risk subscription"
+          },
+          "labels": {
+            "potential": "Potential",
+            "notContracted": "Not contracted; not included in MRR or ARR",
+            "needsFounder": "Needs founder decision: whether past-due, grace and read-only subscriptions count as paid MRR. Only active subscriptions are counted for now.",
+            "noCrossCurrency": "Each currency is shown on its own and is never converted or added to another currency.",
+            "unavailableNotZero": "Unavailable means the source did not provide the value. It is not zero."
+          },
+          "reasons": {
+            "NOT_CONFIGURED": "The product billing connection is not set up.",
+            "CIRCUIT_OPEN": "The product billing source is temporarily paused after repeated failures.",
+            "TIMEOUT": "The product billing source did not answer in time.",
+            "NETWORK": "The product billing source could not be reached.",
+            "HTTP_5XX": "The product billing source reported an error.",
+            "REJECTED_4XX": "The product billing source rejected the request.",
+            "INVALID_SCHEMA": "The product billing answer did not match the agreed format.",
+            "NO_BILLING_DOOR_FOR_PRODUCT": "This product has no billing source.",
+            "NO_SAAS_BILLING_SOR": "The product declares it has no subscription billing.",
+            "NO_SUBSCRIPTION_ROW_FOR_ORG": "The product has no subscription row for this organisation.",
+            "SOURCE_CACHED_STALE": "Showing the last good answer because the source is not reachable now.",
+            "SOURCE_FRESHNESS_UNKNOWN": "The freshness of the source cannot be proven.",
+            "SNAPSHOT_OLDER_THAN_THRESHOLD": "The source snapshot is older than the freshness limit.",
+            "SNAPSHOT_AS_OF_MISSING": "The source did not state when the snapshot was taken.",
+            "ROWS_DROPPED_SCHEMA": "Some source rows were rejected as malformed and are not shown.",
+            "ROW_NOT_AUTHORITATIVE_OR_AMOUNT_MISSING": "At least one subscription has no authoritative amount or currency.",
+            "RENEWAL_NOT_REPORTED": "No renewal date was reported.",
+            "INVOICE_STATUS_NOT_IN_CONTRACT": "The source gives invoice references only, not their paid or outstanding status."
+          }
+        }
+      }
+    }
+  },
+  "ar": {
+    "controlCenter": {
+      "exceptions": {
+        "title": "أهم الاستثناءات",
+        "hint": "أكثر البنود إلحاحًا من الطوابير التي يمكنك فتحها، مرتبة حسب الخطورة وتأخر اتفاقية الخدمة والعدد.",
+        "degraded": "تعذّر قياس {{n}} من المصادر، لذلك قد تكون هذه القائمة ناقصة.",
+        "none": "لا توجد استثناءات الآن.",
+        "noneKnown": "لا توجد استثناءات ضمن المصادر التي أمكن قياسها.",
+        "more": "يُعرض {{shown}} من أصل {{open}} استثناء.",
+        "overdue": "متأخر",
+        "noAuto": "للاسترشاد فقط. لا يُسند ولا يُغلق ولا يتغير أي شيء تلقائيًا؛ افتح الطابور لاتخاذ الإجراء.",
+        "severity": { "CRITICAL": "حرج", "HIGH": "مرتفع", "MEDIUM": "متوسط", "LOW": "منخفض" },
+        "next": { "ASSIGN_OWNER": "تعيين مسؤول", "OPEN_QUEUE": "افتح الطابور", "VERIFY_RESOLUTION": "تحقق من الحل" }
+      },
+      "ue": {
+        "title": "اقتصاديات الوحدة",
+        "hint": "بنود التكلفة اليدوية المعتمدة لكل شهر وعملة. الإيراد غير متصل بعد، لذلك المساهمة والهامش غير متاحين.",
+        "disabled": "اقتصاديات الوحدة متوقفة",
+        "disabledHint": "اضبط CONTROL_CENTER_UNIT_ECONOMICS_ENABLED=true للتفعيل. الوضع الافتراضي متوقف.",
+        "period": "الشهر (YYYY-MM)",
+        "periodInvalid": "أدخل الشهر بالصيغة YYYY-MM.",
+        "contribution": "عرض المساهمة",
+        "notNetProfit": "هامش المساهمة وليس صافي الربح. تُعرض كل عملة على حدة.",
+        "revenueFeedOff": "مصدر الإيراد غير متصل. الإيراد والمساهمة والهامش غير متاحة (وليست صفرًا).",
+        "noCosts": "لا توجد بنود تكلفة معتمدة لهذا الشهر.",
+        "noConversion": "لا تُجمع العملات ولا تُحوَّل: لا توجد سياسة تحويل معتمدة.",
+        "unavailable": "غير متاح",
+        "cost": "التكلفة المحتسبة",
+        "direct": "تكلفة مباشرة",
+        "variable": "تكلفة تشغيل متغيرة",
+        "acquisition": "الاستحواذ (يُعرض بجانبها دون خصمه)",
+        "revenue": "الإيراد",
+        "margin": "هامش المساهمة",
+        "basis": { "ACTUAL": "فعلي", "ESTIMATED": "تقديري" },
+        "reason": {
+          "NO_APPROVED_COST_LINES": "لا توجد بنود تكلفة معتمدة",
+          "COST_UNAVAILABLE": "بند تكلفة موسوم بأنه غير متاح",
+          "REVENUE_FEED_NOT_CONNECTED": "مصدر الإيراد غير متصل"
+        },
+        "lines": "بنود التكلفة",
+        "noLines": "لا توجد بنود تكلفة لهذا الشهر.",
+        "status": { "PENDING_CHECK": "بانتظار المراجعة", "APPROVED": "معتمد", "REJECTED": "مرفوض" },
+        "source": {
+          "ACTUAL_INVOICED": "مفوتر (فعلي)",
+          "ACTUAL_ACCRUED": "مستحق (فعلي)",
+          "ALLOCATED": "موزّع",
+          "ESTIMATED": "تقديري",
+          "FORECAST": "توقع (غير محتسب)",
+          "UNAVAILABLE": "غير متاح"
+        },
+        "category": {
+          "CLOUD_HOSTING": "استضافة سحابية",
+          "CLOUD_DATA": "بيانات سحابية",
+          "PSP_FEES": "رسوم مزود الدفع",
+          "MESSAGING_COMMS": "المراسلة والاتصالات",
+          "THIRD_PARTY_SERVICES": "خدمات أطراف ثالثة",
+          "SUPPORT_TOOLING": "أدوات الدعم",
+          "SOFTWARE_LICENCES": "تراخيص البرمجيات",
+          "OTHER_VARIABLE": "تكلفة متغيرة أخرى",
+          "ACQUISITION_PAID": "استحواذ مدفوع",
+          "ACQUISITION_OTHER": "استحواذ آخر"
+        },
+        "approve": "اعتماد",
+        "reject": "رفض",
+        "rejectReason": "رفضه المراجع",
+        "needsOtherChecker": "يجب أن يعتمد هذا البند شخص آخر.",
+        "actionFailed": "فشل الإجراء.",
+        "submitTitle": "إضافة بند تكلفة",
+        "submitHint": "تُدخل المبالغ بأصغر وحدة نقدية (مثل القروش). لا رواتب ولا بيانات على مستوى الأفراد. يعتمدها شخص آخر.",
+        "categoryLabel": "الفئة",
+        "currency": "العملة",
+        "sourceLabel": "المصدر",
+        "amountMinor": "المبلغ (بأصغر وحدة نقدية)",
+        "sourceRef": "مرجع الفاتورة أو المصدر",
+        "note": "ملاحظة",
+        "submit": "إرسال للمراجعة"
+      },
+      "prov": {
+        "revenue": {
+          "title": "الإيراد التعاقدي (من فوترة المنتج)",
+          "arr": "سنوي (12 × الشهري)",
+          "unavailable": "غير متاح",
+          "statuses": { "VERIFIED": "موثّق", "STALE": "قديم", "PARTIAL": "جزئي", "UNAVAILABLE": "غير متاح" },
+          "mrrClass": { "PAID": "إيراد شهري متكرر مدفوع", "AT_RISK": "معرّض للخطر (يُعرض منفصلًا)", "EXCLUDED": "غير محتسب ضمن الإيراد الشهري المتكرر" },
+          "rules": {
+            "TRIAL_CONVERSION": "يمكن أن تتحول الفترة التجريبية إلى اشتراك مدفوع",
+            "PRODUCT_REPORTED_EXPANSION": "توسّع أبلغ عنه المنتج",
+            "AT_RISK_RECOVERY": "استعادة اشتراك معرّض للخطر"
+          },
+          "labels": {
+            "potential": "محتمل",
+            "notContracted": "غير متعاقد عليه؛ غير داخل في الإيراد الشهري أو السنوي المتكرر",
+            "needsFounder": "يحتاج قرار المؤسس: هل تُحتسب الاشتراكات المتأخرة وفترة السماح والقراءة فقط ضمن الإيراد الشهري المتكرر المدفوع. حاليًا تُحتسب الاشتراكات النشطة فقط.",
+            "noCrossCurrency": "تُعرض كل عملة على حدة ولا تُحوَّل ولا تُجمع مع عملة أخرى.",
+            "unavailableNotZero": "غير متاح يعني أن المصدر لم يوفّر القيمة. وليس صفرًا."
+          },
+          "reasons": {
+            "NOT_CONFIGURED": "اتصال فوترة المنتج غير مُعدّ.",
+            "CIRCUIT_OPEN": "مصدر فوترة المنتج متوقف مؤقتًا بعد إخفاقات متكررة.",
+            "TIMEOUT": "لم يستجب مصدر فوترة المنتج في الوقت المحدد.",
+            "NETWORK": "تعذّر الوصول إلى مصدر فوترة المنتج.",
+            "HTTP_5XX": "أبلغ مصدر فوترة المنتج عن خطأ.",
+            "REJECTED_4XX": "رفض مصدر فوترة المنتج الطلب.",
+            "INVALID_SCHEMA": "رد فوترة المنتج لا يطابق الصيغة المتفق عليها.",
+            "NO_BILLING_DOOR_FOR_PRODUCT": "لا يوجد مصدر فوترة لهذا المنتج.",
+            "NO_SAAS_BILLING_SOR": "يعلن المنتج أنه لا يملك فوترة اشتراكات.",
+            "NO_SUBSCRIPTION_ROW_FOR_ORG": "لا يوجد لدى المنتج سجل اشتراك لهذه المنشأة.",
+            "SOURCE_CACHED_STALE": "يُعرض آخر رد سليم لأن المصدر غير متاح الآن.",
+            "SOURCE_FRESHNESS_UNKNOWN": "لا يمكن إثبات حداثة المصدر.",
+            "SNAPSHOT_OLDER_THAN_THRESHOLD": "لقطة المصدر أقدم من حد الحداثة.",
+            "SNAPSHOT_AS_OF_MISSING": "لم يذكر المصدر وقت أخذ اللقطة.",
+            "ROWS_DROPPED_SCHEMA": "رُفضت بعض سجلات المصدر لعدم سلامتها ولا تُعرض.",
+            "ROW_NOT_AUTHORITATIVE_OR_AMOUNT_MISSING": "اشتراك واحد على الأقل بلا مبلغ أو عملة معتمدة.",
+            "RENEWAL_NOT_REPORTED": "لم يُبلَّغ عن تاريخ التجديد.",
+            "INVOICE_STATUS_NOT_IN_CONTRACT": "يوفّر المصدر مراجع الفواتير فقط وليس حالة سدادها أو استحقاقها."
+          }
+        }
+      }
+    }
+  }
+}

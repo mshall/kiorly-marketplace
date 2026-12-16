@@ -181,6 +181,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/control-center/audit', 'global'],
   ['/control-center/identity-providers', 'global'],
   ['/control-center/reporting', 'global'],
+  ['/control-center/unit-economics', 'global'],
   ['/bookings', 'marketplace'],
   ['/moderation', 'marketplace'],
   ['/reviews', 'marketplace'],

@@ -6,6 +6,7 @@ import { rawApi } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
+import { ProviderRevenueBlock } from "@/components/ProviderRevenueBlock";
 import { cn } from "@/lib/utils";
 import { PROV_API, displayOrgName, healthTone, type ProvProfile } from "@/lib/provider360";
 
@@ -133,6 +134,7 @@ export default function ControlCenterProvider360Page() {
               {JSON.stringify((data as Record<string, unknown>)[activeTab], null, 2)}
             </pre>
           )}
+          {activeTab === "commercial" && data.revenue && <ProviderRevenueBlock revenue={data.revenue} />}
         </section>
       )}
     </div>

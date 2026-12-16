@@ -25,6 +25,8 @@ export const FINANCE_ROUTE_PREFIX: ReadonlyArray<readonly [string, FinanceScope 
   ['admin/payouts', 'GLOBAL_FINANCIAL_GOVERNANCE'],
   ['admin/reconciliation', 'GLOBAL_FINANCIAL_GOVERNANCE'],
   ['admin/commissions', 'GLOBAL_FINANCIAL_GOVERNANCE'],
+  // Unit economics and manual cost lines (M-9): platform-wide cost and contribution figures, so governance scope; writes need :write and a different checker.
+  ['admin/internal/control-center/unit-economics', 'GLOBAL_FINANCIAL_GOVERNANCE'],
   // Payment fraud review is a trust-and-safety act decided by support (PAY_FRAUD_REVIEW_ROLES), not a finance permission.
   ['admin/payments/fraud', null],
   ['admin/commissions/marketplace', 'MARKETPLACE_FINANCE'],
