@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { shareOrigin } from "./scripts/share-origin.mjs";
@@ -21,21 +21,20 @@ const builtAt = new Date().toISOString();
 /** Emits /build-id.json beside index.html: served no-cache (see scripts/sync-static-site.sh and the CDN behaviour), polled by the "new version" banner. */
 const buildIdMarker: Plugin = { name: "kx-build-id-marker", apply: "build", generateBundle() { this.emitFile({ type: "asset", fileName: "build-id.json", source: `${JSON.stringify({ buildId, builtAt })}\n` }); } };
 
-/** `vite preview` serves language share shells + Playwright prerenders for exactly the paths the CDN maps (cdn-edge spa_rewrite). */
-const spaShellRoutes: Record<string, string> = {
-  ...JSON.parse(readFileSync(path.join(import.meta.dirname, "scripts/share-routes.json"), "utf8")),
-  ...JSON.parse(readFileSync(path.join(import.meta.dirname, "scripts/prerender-routes.json"), "utf8")),
-};
-const INFO_SLUGS = Object.keys(JSON.parse(readFileSync(path.join(import.meta.dirname, "src/info/content.en.json"), "utf8")).pages);
+/** `vite preview` runs the very CloudFront Function the CDN runs (edge/spa-rewrite.js): language share shells, information pages, link families, ?lang= redirects. */
+const edgeHandler = (await import("./edge/load-handler.mjs")).loadEdgeHandler();
 const servePrerender: Plugin = {
   name: "kx-serve-prerender",
   configurePreviewServer(server) {
     if (process.env.KX_PRERENDER_OFF === "1") return; // the prerender script itself renders from the plain shell
-    server.middlewares.use((req, _res, next) => {
-      const urlPath = (req.url ?? "").split("?")[0].replace(/\/+$/, "");
-      const info = /^\/(ar|en)\/([a-z-]+)$/.exec(urlPath); // information pages (scripts/info-shells.mjs); the CDN function holds the same slug list
-      const file = spaShellRoutes[urlPath] ?? (info && INFO_SLUGS.includes(info[2]!) ? `prerender/${info[1]}/${info[2]}.html` : undefined);
-      if (file && existsSync(path.join(server.config.build.outDir ? path.resolve(server.config.root, server.config.build.outDir) : "dist", file))) req.url = `/${file}`;
+    const outDir = server.config.build.outDir ? path.resolve(server.config.root, server.config.build.outDir) : "dist";
+    server.middlewares.use((req, res, next) => {
+      const u = new URL(req.url ?? "/", "http://preview.local");
+      const querystring: Record<string, { value: string }> = {};
+      for (const [k, v] of u.searchParams) querystring[k] = { value: v };
+      const out = edgeHandler({ request: { uri: u.pathname, querystring } });
+      if (out.statusCode) { res.statusCode = out.statusCode; res.setHeader("location", out.headers?.location?.value ?? "/"); res.end(); return; }
+      if (out.uri?.startsWith("/prerender/") && existsSync(path.join(outDir, out.uri))) req.url = out.uri;
       next();
     });
   },

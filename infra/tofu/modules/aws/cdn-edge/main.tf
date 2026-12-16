@@ -124,47 +124,17 @@ resource "aws_cloudfront_origin_access_control" "web" {
 }
 
 # SPA deep links: serve index.html for paths without a file extension; leave /api/* unchanged.
-# Prerendered first screens (apps/web/scripts/prerender.mjs, 3 Dec 2026 phone LCP): the exact paths in apps/web/scripts/prerender-routes.json get
-# their snapshot file instead (a web unit test keeps this map and that file in step). The files are uploaded no-cache with index.html.
+# Link previews (crawlers run no JavaScript): a path under /ar or /en gets the shell of that language (information pages, sign-in, welcome, link families,
+# language home), and an unprefixed ?lang=ar|en is redirected to the prefixed path. The function is ONE file, apps/web/edge/spa-rewrite.js, shared with the
+# workspace static_site module and run by apps/web/src/__tests__/edge-share.test.ts. The shells are written by apps/web/scripts/share-shells.mjs,
+# info-shells.mjs and prerender.mjs and uploaded no-cache with index.html.
 # Do NOT use distribution-wide custom error responses - they would rewrite API JSON errors to HTML.
 resource "aws_cloudfront_function" "spa_rewrite" {
   name    = "${var.name}-spa-rewrite"
   runtime = "cloudfront-js-2.0"
-  comment = "SPA deep links: index.html for extension-less paths; /api/* untouched"
+  comment = "SPA deep links and per-language link-preview shells; /api/* untouched"
   publish = true
-  code    = <<-EOT
-    function handler(event) {
-      var request = event.request;
-      var uri = request.uri || "";
-      if (uri.startsWith("/api")) {
-        return request;
-      }
-      if (uri.indexOf(".") !== -1) {
-        return request;
-      }
-      var prerendered = {
-        "/ar": "/prerender/ar/home.html",
-        "/en": "/prerender/en/home.html",
-        "/en/signin": "/prerender/en/signin.html",
-        "/ar/signin": "/prerender/ar/signin.html",
-        "/en/welcome": "/prerender/en/welcome.html",
-        "/ar/welcome": "/prerender/ar/welcome.html"
-      };
-      var p = uri.replace(/\/+$/, "");
-      // information pages (apps/web/scripts/info-shells.mjs): /ar/<slug> and /en/<slug>; a web unit test keeps this slug list equal to src/info/content.en.json
-      var info = /^\/(ar|en)\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status|trust)$/.exec(p);
-      if (info) {
-        request.uri = "/prerender/" + info[1] + "/" + info[2] + ".html";
-        return request;
-      }
-      if (prerendered[p]) {
-        request.uri = prerendered[p];
-        return request;
-      }
-      request.uri = "/index.html";
-      return request;
-    }
-  EOT
+  code    = file("${path.module}/../../../../../apps/web/edge/spa-rewrite.js")
 }
 
 resource "aws_cloudfront_distribution" "this" {

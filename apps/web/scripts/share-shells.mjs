@@ -1,8 +1,11 @@
-// Language-specific SPA shells for /ar and /en so WhatsApp/Telegram/X crawlers (no JS) get the correct Open Graph locale.
-// Runs after `vite build` (CSP already applied). Meta/title/dir only — no Playwright.
+// Language-specific SPA shells so link-preview crawlers (WhatsApp, Telegram, X, Facebook, LinkedIn: no JavaScript) get the right language from the URL.
+// Runs after `vite build` (CSP already applied). Writes dist/prerender/<lang>/home.html (also the fallback for every other prefixed path), the sign-in and
+// welcome fallbacks (scripts/prerender.mjs replaces them with the rendered first screen when Chromium is available) and one shell per link family
+// (scripts/share-families.mjs). Head only: no Playwright. The edge (edge/spa-rewrite.js) picks the file from the URL.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildShareFiles } from "./share-families.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(here, "../dist");
@@ -11,79 +14,16 @@ if (!existsSync(indexPath)) {
   console.warn("[share-shells] skipped: dist/index.html missing");
   process.exit(0);
 }
-
-const SHARE = {
-  ar: {
-    lang: "ar",
-    dir: "rtl",
-    locale: "ar_AR",
-    altLocale: "en_US",
-    path: "/ar",
-    title: "كيورلي | احجز طبيبًا موثّقًا ومواعيد حقيقية",
-    description:
-      "كيورلي: احجز موعدًا مع طبيب موثّق، شاهد المواعيد الحقيقية من جدول العيادة والسعر قبل الحجز. أطباء وعيادات ومعامل وصيدليات وزيارات فيديو في مكان واحد — مصر والشرق الأوسط.",
-    ogTitle: "كيورلي | طبيب موثّق · موعد حقيقي · السعر قبل الحجز",
-    ogDescription:
-      "اعثر على أطباء وعيادات موثّقة، شاهد المواعيد المتاحة من جدول العيادة نفسها، واعرف الرسوم قبل أن تحجز. رعاية أوضح للمرضى في مصر.",
-    imageAlt: "كيورلي: أطباء موثّقون، مواعيد حقيقية، والسعر ظاهر مسبقًا",
-    keywords:
-      "كيورلي, حجز طبيب, موعد عيادة, طبيب موثّق, مواعيد حقيقية, حجز أونلاين, عيادات مصر, معامل, صيدليات, زيارة فيديو",
-  },
-  en: {
-    lang: "en",
-    dir: "ltr",
-    locale: "en_US",
-    altLocale: "ar_AR",
-    path: "/en",
-    title: "Kiorly | Book verified doctors with real slots",
-    description:
-      "Kiorly: find verified doctors and clinics, see real availability from the clinic schedule, and know the fee before you book. Doctors, labs, pharmacies and video visits in one place — Egypt and the Middle East.",
-    ogTitle: "Kiorly | Verified doctors · Real slots · Fee upfront",
-    ogDescription:
-      "Find verified doctors and clinics, see open slots from the clinic’s own schedule, and know the fee before you book. Clearer care booking for patients in Egypt.",
-    imageAlt: "Kiorly: verified doctors, real slots, the fee shown upfront",
-    keywords:
-      "Kiorly, book a doctor, clinic appointment, verified doctor, real availability, online booking, Egypt clinics, labs, pharmacies, video visit",
-  },
-};
-
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-
-function applyShare(html, m, origin) {
-  let out = html;
-  out = out.replace(/<html\b[^>]*>/, `<html lang="${m.lang}" dir="${m.dir}">`);
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`);
-  const setMeta = (attr, key, content) => {
-    const re = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="[^"]*"\\s*/?>`, "i");
-    const tag = `<meta ${attr}="${key}" content="${esc(content)}" />`;
-    if (re.test(out)) out = out.replace(re, tag);
-    else out = out.replace("</head>", `    ${tag}\n  </head>`);
-  };
-  setMeta("name", "description", m.description);
-  setMeta("name", "keywords", m.keywords);
-  setMeta("property", "og:title", m.ogTitle);
-  setMeta("property", "og:description", m.ogDescription);
-  setMeta("property", "og:locale", m.locale);
-  setMeta("property", "og:image:alt", m.imageAlt);
-  setMeta("name", "twitter:title", m.ogTitle);
-  setMeta("name", "twitter:description", m.ogDescription);
-  out = out.replace(/property="og:url"\s+content="[^"]*"/, `property="og:url" content="${origin}${m.path}"`);
-  out = out.replace(/rel="canonical"\s+href="[^"]*"/, `rel="canonical" href="${origin}${m.path}"`);
-  out = out.replace(
-    /property="og:locale:alternate"[^>]*>/,
-    `property="og:locale:alternate" content="${m.altLocale}" data-kx-alt="${m.altLocale}" />`,
-  );
-  return out;
-}
-
 const shell = readFileSync(indexPath, "utf8");
-const originMatch = shell.match(/property="og:url"\s+content="(https?:\/\/[^"/]+)/);
-const origin = originMatch?.[1] ?? "";
-
-for (const [lang, meta] of Object.entries(SHARE)) {
-  const file = `prerender/${lang}/home.html`;
-  const outPath = path.join(dist, file);
-  mkdirSync(path.dirname(outPath), { recursive: true });
-  writeFileSync(outPath, applyShare(shell, meta, origin));
-  console.log(`[share-shells] /${lang} -> dist/${file}`);
+const origin = shell.match(/property="og:url"\s+content="(https?:\/\/[^"/]+)/)?.[1] ?? "";
+if (!origin) {
+  console.warn("[share-shells] skipped: the build has no site origin (set VITE_SITE_URL)");
+  process.exit(0);
 }
+const files = buildShareFiles(shell, origin);
+for (const [file, html] of Object.entries(files)) {
+  const out = path.join(dist, file);
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, html);
+}
+console.log(`[share-shells] ${Object.keys(files).length} language shells (home, sign-in, welcome, link families) x 2 languages`);

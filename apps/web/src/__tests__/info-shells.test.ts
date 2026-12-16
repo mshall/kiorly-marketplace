@@ -55,8 +55,8 @@ describe("indexable information pages (section 10)", () => {
     }
   });
   it("the CDN function maps exactly these slugs (apps/web scripts and infra stay in step)", () => {
-    const tf = readFileSync(path.resolve("../../infra/tofu/modules/aws/cdn-edge/main.tf"), "utf8");
-    const m = /var info = \/\^\\\/\(ar\|en\)\\\/\(([^)]*)\)\$\/\.exec\(p\);/.exec(tf)!;
+    const tf = readFileSync(path.resolve("edge/spa-rewrite.js"), "utf8");
+    const m = /var info = \/\^\\\/\(([^)]*)\)\$\/\.exec\(tail\);/.exec(tf)!;
     expect(m, "info rule in the CDN function").toBeTruthy();
     expect(m[1]!.split("|").sort()).toEqual(pageSlugs().sort());
   });

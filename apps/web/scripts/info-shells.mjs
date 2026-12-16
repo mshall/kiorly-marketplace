@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { HOME_COPY, localizeHead } from "./share-head.mjs";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (p) => JSON.parse(readFileSync(path.join(web, p), "utf8"));
@@ -51,21 +52,10 @@ export function infoShell(html, { lang, slug, copy, origin, index }) {
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: HOME[lang], item: `${origin}/${lang}` }, { "@type": "ListItem", position: 2, name: copy.title, item: url(lang) }] },
     ],
   }).replace(/</g, "\\u003c");
-  const head = [
-    `<link rel="canonical" href="${url(lang)}" />`,
-    ...[...LANGS, "x-default"].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l === "x-default" ? "ar" : l)}" />`),
-    `<meta property="og:locale" content="${lang === "ar" ? "ar_AR" : "en_US"}" />`,
-    `<script type="application/ld+json">${ld}</script>`,
-  ].join("\n    ");
-  let out = html;
+  const alternates = { ar: url("ar"), en: url("en"), "x-default": url("ar") };
+  let out = localizeHead(html, { lang, title, desc: description, imageAlt: HOME_COPY[lang].imageAlt, url: url(lang), alternates, robots: index ? "index, follow" : "noindex, nofollow" });
   out = out.replace(/<html\b[^>]*>/, `<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}" class="kx-from-prerender">`);
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
-  out = out.replace(/<meta name="robots"[^>]*>/, `<meta name="robots" content="${index ? "index, follow" : "noindex, nofollow"}" />`);
-  out = out.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(description)}" />`);
-  for (const [attr, key, val] of [["property", "og:title", title], ["property", "og:description", description], ["property", "og:url", url(lang)], ["name", "twitter:title", title], ["name", "twitter:description", description]]) {
-    out = out.replace(new RegExp(`<meta ${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${esc(val)}" />`);
-  }
-  out = out.replace(/<link rel="canonical"[^>]*>/g, "").replace(/<link rel="alternate" hreflang[^>]*>/g, "").replace("</head>", () => `    ${head}\n  </head>`);
+  out = out.replace("</head>", () => `    <script type="application/ld+json">${ld}</script>\n  </head>`);
   if (!out.includes('<div id="root"></div>')) throw new Error("no empty #root");
   return out.replace('<div id="root"></div>', () => `${markup(copy)}<div id="root"></div>`);
 }
