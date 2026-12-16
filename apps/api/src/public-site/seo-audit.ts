@@ -103,7 +103,7 @@ export async function auditPages(pages: AuditPage[], o: AuditOptions): Promise<A
   for (const { p, h } of byUrl.values()) {
     const where = path(p.url, o.host);
     if (p.status !== 200 || !h) { add('STATUS', p.url, `sitemap URL answered ${p.status}`); continue; }
-    const loc = /^\/(ar|en)\//.exec(where)?.[1] ?? '';
+    const loc = /^\/(ar|en|fr|es)\//.exec(where)?.[1] ?? '';
     // head tags
     if (!h.title) add('TITLE_MISSING', p.url, 'no <title>'); else if (h.title.length > 60) add('TITLE_LONG', p.url, `title is ${h.title.length} characters`);
     if (!h.description) add('DESCRIPTION_MISSING', p.url, 'no meta description'); else if (h.description.length > 155) add('DESCRIPTION_LONG', p.url, `description is ${h.description.length} characters`);

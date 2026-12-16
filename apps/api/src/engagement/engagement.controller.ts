@@ -6,6 +6,7 @@ import { badRequest } from '../common/errors';
 import { CHANNELS, DEVICE_PLATFORMS, EngagementService } from './engagement.service';
 import { DeviceDto, InboxItemDto, NotificationPreferenceDto } from './engagement.dto';
 import { OkDto } from '../common/dto';
+import { IsApiLocale } from '../common/locales';
 
 class PrefBody {
   @IsOptional() @IsBoolean() enabled?: boolean;
@@ -17,7 +18,7 @@ class DeviceBody {
   @IsIn(DEVICE_PLATFORMS as unknown as string[]) platform!: 'IOS' | 'ANDROID' | 'WEB';
   @IsString() @MinLength(16) @MaxLength(4096) token!: string;
   @IsOptional() @IsString() @MaxLength(40) appVersion?: string;
-  @IsOptional() @IsIn(['ar', 'en']) locale?: string;
+  @IsOptional() @IsApiLocale() locale?: string;
 }
 
 @ApiTags('engagement')

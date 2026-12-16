@@ -25,7 +25,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     expect(keys.filter((k) => k.startsWith('clinic.specialty_templates.'))).toHaveLength(12);
     expect(keys).toContain('market.eg.live');
     const products = new Set((await c.prisma.flagDefinition.findMany()).map((f) => f.product));
-    expect([...products].sort()).toEqual(['all', 'kiorex', 'kiorex-account', 'kiorly-clinic', 'kiorly-dental', 'kiorly-lab', 'kiorly-nurse', 'kiorly-pharmacy', 'kiorly-radiology']);
+    expect([...products].sort()).toEqual(['all', 'kiorex', 'kiorex-account', 'kiorly-clinic', 'kiorly-dental', 'kiorly-lab', 'kiorly-migration-hub', 'kiorly-nurse', 'kiorly-pharmacy', 'kiorly-radiology']);
     expect(FLAG_CATALOGUE.length).toBe(keys.length);
     expect(await c.prisma.flagGateEvidence.count()).toBe(0); // seed never satisfies a gate
   });

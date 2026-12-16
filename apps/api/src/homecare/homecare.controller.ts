@@ -14,11 +14,12 @@ import { FamilyShareService } from './family-share.service';
 import { SafetyService } from './safety.service';
 import { CarePlanAvailabilityDto, CarePlanDto, EscalationLogDto, FamilyShareCreatedDto, FamilyShareDto, ProblemReportDto, PublicVisitStatusDto, SafetyAlertDto, SafetyAlertListDto, SafetyCardDto, SafetySummaryDto, SweepSafetyDto, UnsafeAbortDto } from './homecare.dto';
 import { cfg } from '../common/config';
+import { IsApiLocale } from '../common/locales';
 
 class FamilyShareBody {
   @IsString() @MaxLength(80) contactName!: string;
   @IsString() @MaxLength(20) phone!: string;
-  @IsOptional() @IsIn(['ar', 'en']) locale?: 'ar' | 'en';
+  @IsOptional() @IsApiLocale() locale?: string;
   @IsBoolean() consentAttested!: boolean;
   @IsOptional() @IsBoolean() visitStatusSharingConsent?: boolean;
 }

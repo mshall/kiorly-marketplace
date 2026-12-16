@@ -8,6 +8,8 @@
  * transliterateArabic: a URL TOKEN, not a translation (ARCH 4.1 rule 1). Known words and common given names map through a dictionary; everything
  * else uses a plain letter map, so every entity can get an ASCII slug. Operators can rename a slug (the old one 301s forever).
  */
+import { foldLatin } from '../../common/latin-fold';
+
 const TASHKEEL = /[ً-ٰٟۖ-ۭـ]/g;
 const ALEF = /[آأإٱ]/g;
 
@@ -41,7 +43,10 @@ export function searchMatches(haystack: string | null | undefined, query: string
 
 /** Honorifics and titles dropped from slugs (the page shows the full name; the URL stays short). Keys are normalised. */
 const HONORIFICS_AR = new Set(['د', 'دكتور', 'دكتوره', 'الدكتور', 'الدكتوره', 'استاذ', 'استاذه', 'استاذ دكتور', 'استشاري', 'اخصائي', 'ممرض', 'ممرضه']);
-const HONORIFICS_EN = new Set(['dr', 'doctor', 'prof', 'professor', 'consultant', 'mr', 'mrs', 'ms', 'eng', 'nurse']);
+// French and Spanish titles are dropped too ("Docteur Marie Curie", "Dra. Ana Pérez", "Enfermera ..."): compared after the Latin fold, so accents never matter
+const HONORIFICS_EN = new Set(['dr', 'doctor', 'prof', 'professor', 'consultant', 'mr', 'mrs', 'ms', 'eng', 'nurse',
+  'docteur', 'dre', 'professeur', 'professeure', 'mme', 'mlle', 'infirmier', 'infirmiere', 'medecin',
+  'dra', 'doctora', 'profesor', 'profesora', 'enfermero', 'enfermera', 'medico']);
 
 /** Words whose Egyptian Latin spelling is conventional. Keys use `normalizeArabic` spelling. */
 const WORDS: Record<string, string> = {
@@ -116,7 +121,7 @@ export function transliterateArabic(input: string | null | undefined): string {
     if (/^[؀-ۿ]+$/.test(t)) {
       if (HONORIFICS_AR.has(normalizeArabic(t))) continue;
       out.push(word(t));
-    } else if (!HONORIFICS_EN.has(t.toLowerCase())) out.push(t);
+    } else if (!HONORIFICS_EN.has(foldLatin(t))) out.push(t);
   }
   return out.join(' ');
 }
@@ -124,6 +129,6 @@ export function transliterateArabic(input: string | null | undefined): string {
 /** Latin honorifics ("Dr Sara Hassan") are dropped before slugifying; the Arabic title is handled in transliterateArabic. */
 export function stripLatinHonorifics(name: string): string {
   const parts = name.trim().split(/\s+/);
-  while (parts.length > 1 && HONORIFICS_EN.has(parts[0]!.toLowerCase().replace(/\.+$/, ''))) parts.shift();
+  while (parts.length > 1 && HONORIFICS_EN.has(foldLatin(parts[0]!).replace(/\.+$/, ''))) parts.shift();
   return parts.join(' ');
 }

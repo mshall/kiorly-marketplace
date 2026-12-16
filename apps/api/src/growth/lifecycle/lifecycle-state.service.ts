@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DEFAULT_STAGE_THRESHOLDS, deriveStage, type LifecycleStage, type StageFacts, type StageThresholds } from './lifecycle.stage';
+import { coerceLocale } from '../../common/locales';
 
 const BOOKED_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'PENDING_CLINIC'];
 const DAY = 86_400_000;
@@ -30,7 +31,7 @@ export class LifecycleStateService {
       intentCount: intents.length, bookedCount: booked.length,
       attendedInWindow: attended.filter((i) => i.startsAt.getTime() >= windowStart).length, attendedTotal: attended.length,
       hasUpcoming: intents.some((i) => ['CONFIRMED', 'PENDING_CLINIC'].includes(i.status) && i.startsAt.getTime() > now.getTime()),
-      market: profile.market, platform: (device?.platform ?? '').toLowerCase(), language: profile.preferredLocale === 'en' ? 'en' : 'ar', hasDependants: dependants > 0,
+      market: profile.market, platform: (device?.platform ?? '').toLowerCase(), language: coerceLocale(profile.preferredLocale, 'ar'), hasDependants: dependants > 0,
     };
   }
 

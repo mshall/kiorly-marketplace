@@ -9,6 +9,7 @@ import { ipHashOf } from '../common/privacy-hash';
 import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FeedbackService, SERVICE_KINDS, type ServiceKind } from './feedback.service';
+import { IsApiLocale } from '../common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 /** Ops and marketing may edit the questions; moderation and the lexicon stay with operations. */
@@ -20,7 +21,7 @@ export class FeedbackReviewBody {
   @IsOptional() @IsArray() @ArrayMaxSize(8) @IsString({ each: true }) @MaxLength(40, { each: true }) tags?: string[];
   @IsOptional() @IsString() @MaxLength(1000) comment?: string;
   @IsOptional() @IsInt() @Min(0) @Max(10) recommendNps?: number;
-  @IsOptional() @IsIn(['ar', 'en']) locale?: 'ar' | 'en';
+  @IsOptional() @IsApiLocale() locale?: string;
 }
 export class FeedbackCheckBody { @IsString() @MaxLength(1000) comment!: string }
 export class ReviewAppealBody { @IsOptional() @IsIn(['NOT_OFFENSIVE', 'EDIT_CHANGED_MEANING', 'OTHER']) reason?: string }

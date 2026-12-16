@@ -1,3 +1,5 @@
+import { foldLatin } from '../../common/latin-fold';
+
 /**
  * Slug rules (ARCH section 4.1): lowercase ASCII `[a-z0-9-]{3,60}`, identical in Arabic and English pages. Pure helpers; the service adds uniqueness and history.
  * An Arabic-only name is transliterated with a plain letter map (it is a URL token, not a translation), so every entity can get a slug.
@@ -14,7 +16,8 @@ const AR: Record<string, string> = {
 
 export function slugify(input: string): string {
   const mapped = [...input.normalize('NFKD').replace(/[ً-ٰٟـ]/g, '')].map((ch) => AR[ch] ?? ch).join('');
-  let s = mapped.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+  // foldLatin: accents, the Spanish n with tilde, ligatures (oe, ae, ss), stroked letters and every apostrophe, so French and Spanish names slug as readable ASCII ("Cœur" -> coeur, "Niño" -> nino, "L'Hôpital" -> lhopital)
+  let s = foldLatin(mapped.normalize('NFKD')).replace(/[^a-z0-9]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
   if (s.length > 60) s = s.slice(0, 60).replace(/-+$/g, '');
   return s;
 }

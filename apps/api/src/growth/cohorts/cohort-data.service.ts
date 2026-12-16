@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { marketTimezone } from '../../market/market-core-public';
 import { startOfLocalDay } from '../campaigns/market-day';
 import { addMonths, monthOf, monthStart, type CohortBasis, type PatientRecord } from './cohort-builder';
+import { isApiLocale } from '../../common/locales';
 
 const CHUNK = 3000;
 const REF = /^[A-Za-z0-9_-]{1,64}$/;
@@ -75,10 +76,10 @@ export class CohortDataService {
     return out;
   }
 
-  /** The preferred language of each person ('ar' or 'en'), for the language cut; a profile without one (or another value) has no language cut. */
+  /** The preferred language of each person ('ar', 'en', 'fr' or 'es'), for the language cut; a profile without one (or another value) has no language cut. */
   private async languagesOf(market: string, subs: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();
-    for (const c of chunks(subs)) for (const p of await this.prisma.patientProfile.findMany({ where: { market, sub: { in: c } }, select: { sub: true, preferredLocale: true } })) if (p.preferredLocale === 'ar' || p.preferredLocale === 'en') out.set(p.sub, p.preferredLocale);
+    for (const c of chunks(subs)) for (const p of await this.prisma.patientProfile.findMany({ where: { market, sub: { in: c } }, select: { sub: true, preferredLocale: true } })) if (isApiLocale(p.preferredLocale)) out.set(p.sub, p.preferredLocale);
     return out;
   }
 

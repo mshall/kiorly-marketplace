@@ -22,6 +22,6 @@ describe('sitemap XML', () => {
   });
   it('shard names round-trip and reject anything else (path traversal, wrong shape)', () => {
     expect(parseShardName(shardName('care-district', 'EG', 'ar', 12))).toEqual({ type: 'care-district', cc: 'eg', locale: 'ar', n: 12 });
-    for (const bad of ['../x.xml', 'doctor-eg-en-1.txt', 'doctor-eg-fr-1.xml', 'Doctor-eg-en-1.xml', 'doctor-egg-en-1.xml', 'doctor-eg-en-.xml']) expect(parseShardName(bad)).toBeNull();
+    for (const bad of ['../x.xml', 'doctor-eg-en-1.txt', 'doctor-eg-de-1.xml', 'Doctor-eg-en-1.xml', 'doctor-egg-en-1.xml', 'doctor-eg-en-.xml']) expect(parseShardName(bad)).toBeNull();
   });
 });

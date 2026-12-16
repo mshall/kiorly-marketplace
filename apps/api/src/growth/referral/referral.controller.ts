@@ -6,13 +6,14 @@ import { RequiresFlag } from '../../control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth-flags';
 import { ReferralClaimService } from './referral-claim.service';
 import { ReferralService } from './referral.service';
+import { IsApiLocale } from '../../common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const VISITOR_KEY = /^kxv_[A-Za-z0-9_-]{16,64}$/;
 
 class InviteBody {
   @IsOptional() @IsIn(['LINK', 'WHATSAPP_SHARE', 'SMS', 'COPY']) channel?: string;
-  @IsOptional() @IsIn(['ar', 'en']) locale?: string;
+  @IsOptional() @IsApiLocale() locale?: string;
 }
 class ClaimBody { @IsString() @MaxLength(40) code!: string }
 

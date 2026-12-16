@@ -17,6 +17,7 @@ import { LabClient, LabOrderIntent } from './lab.client';
 import { LabOrderRelayService } from './lab-order-relay.service';
 import { consentTokenFor } from '../common/lab-order-token';
 import { isLabOrigin, labFeeMinor, type LabOrigin } from './lab-fee';
+import { legacyLocale } from '../common/locales';
 
 /** Per-partner (ORG scope) capability flag (see pharmacy.service): the global launch-locked kiorly.lab_bookings stays the route guard. */
 const FLAG = 'lab.kiorex_bookings';
@@ -158,7 +159,7 @@ export class LabService implements OnModuleInit {
     const gender = /^f/i.test(prof?.gender ?? '') ? 'F' : /^m/i.test(prof?.gender ?? '') ? 'M' : undefined;
     const intent: LabOrderIntent = {
       sourceRef: b.id, labId: b.labId,
-      patient: { fullName: prof?.nameEn ?? prof?.nameAr ?? 'Kiorly patient', phone: prof?.phone ?? undefined, externalId: b.sub, dateOfBirth: prof?.dateOfBirth?.toISOString().slice(0, 10), sex: gender, preferredLocale: prof?.preferredLocale === 'en' ? 'en' : 'ar' },
+      patient: { fullName: prof?.nameEn ?? prof?.nameAr ?? 'Kiorly patient', phone: prof?.phone ?? undefined, externalId: b.sub, dateOfBirth: prof?.dateOfBirth?.toISOString().slice(0, 10), sex: gender, preferredLocale: legacyLocale(prof?.preferredLocale) },
       testCodes: (b.tests as unknown as { code: string }[]).map((t) => t.code),
       collection: { type: home ? 'HOME' : 'IN_LAB', address: home ? [addr.line1, addr.area, addr.governorate, addr.notes].filter(Boolean).join(', ') : undefined, windowStart: b.slotStartsAt.toISOString(), windowEnd: b.slotEndsAt.toISOString(), contactPhone: addr.phone ?? prof?.phone ?? undefined },
       consentChannels: ['KIOREX_VAULT'], vaultConsentToken: consentTokenFor(`vault|${b.id}`, b.sub), // the booking itself is the patient's request to receive the result in the Kiorly vault (secure link only)

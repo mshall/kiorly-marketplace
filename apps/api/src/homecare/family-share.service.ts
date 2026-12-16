@@ -11,6 +11,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { MessagingHub } from '../messaging/messaging-public';
 import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { legacyLocale } from '../common/locales';
 
 const STATUS_TEXT: Record<HomeStatusKind, { en: string; ar: string }> = {
   CONFIRMED: { en: 'Confirmed', ar: 'مؤكدة' }, ASSIGNED: { en: 'A clinician was assigned', ar: 'تم تعيين مقدم الرعاية' }, EN_ROUTE: { en: 'On the way', ar: 'في الطريق' },
@@ -51,7 +52,7 @@ export class FamilyShareService implements OnModuleInit {
     const phoneHash = blindIndex(phone);
     if (active.some((a) => a.phoneHash === phoneHash)) throw conflict('FAMILY_CONTACT_EXISTS', 'This contact already follows the visit');
     const token = randomBytes(24).toString('base64url');
-    const locale = i.locale === 'en' ? 'en' : 'ar';
+    const locale = legacyLocale(i.locale); // WhatsApp family updates exist in ar and en only until the fr and es templates are reviewed
     const row = await this.prisma.familyShare.upsert({
       where: { bookingId_phoneHash: { bookingId, phoneHash } },
       create: { id: newId('kx_fs'), bookingId, sub, contactName: i.contactName.trim(), phoneEnc: encryptField(phone), phoneMasked: maskPhone(phone), phoneHash, tokenHash: sha(token), consentAttestedAt: new Date(), locale },

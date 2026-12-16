@@ -1,3 +1,4 @@
+import { foldLatin } from '../common/latin-fold';
 import { normalizeArabic, transliterateArabic } from '../growth/seo/seo-public';
 import type { Bilingual } from './site-data.types';
 
@@ -6,7 +7,8 @@ export function slugifyPlace(v: string | null | undefined): string | null {
   if (!v) return null;
   // Arabic place names (Kiorly stores free text): known Arabic labels resolve to the same slug as their English spelling, others are transliterated
   if (/[\u0600-\u06FF]/.test(v)) { const known = arabicPlaceSlug(v); if (known) return known; v = transliterateArabic(v); }
-  const s = v.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  // apostrophes stay word breaks here ("Ma'adi" has always been ma-adi: a place URL never changes); only the letters that used to vanish (oe, ae, ss, o with stroke, l with stroke) are mapped now
+  const s = foldLatin(v.normalize('NFKD').replace(/['\u2018\u2019\u02BC`\u00B4]/g, ' ')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
   return s.length >= 2 ? s : null;
 }
 

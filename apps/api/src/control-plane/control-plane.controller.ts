@@ -29,7 +29,7 @@ class GateBody {
 }
 class DefinitionBody {
   @IsString() key!: string;
-  @IsIn(['kiorly-clinic', 'kiorly-nurse', 'kiorex', 'kiorex-account', 'kiorly-pharmacy', 'kiorly-lab', 'kiorly-dental', 'kiorly-radiology', 'all']) product!: any;
+  @IsIn(['kiorly-clinic', 'kiorly-nurse', 'kiorex', 'kiorex-account', 'kiorly-pharmacy', 'kiorly-lab', 'kiorly-dental', 'kiorly-radiology', 'kiorly-migration-hub', 'all']) product!: any;
   @IsIn(['MODULE', 'COMMERCIAL', 'INTEGRATION', 'AI', 'LAUNCH_LOCKED']) class!: any;
   @IsString({ each: true }) scopes!: any[];
   @IsOptional() @IsString({ each: true }) dependsOn?: string[];

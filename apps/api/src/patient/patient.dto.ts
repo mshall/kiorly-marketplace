@@ -11,7 +11,7 @@ export class PatientProfileDto {
   @ApiProperty({ enum: ['MALE', 'FEMALE'], nullable: true, type: String }) gender!: string | null;
   hasNationalId!: boolean;
   @ApiProperty({ nullable: true, type: String, description: 'National ID is never returned; last 4 digits only' }) nationalIdLast4!: string | null;
-  @ApiProperty({ enum: ['ar', 'en'] }) preferredLocale!: string;
+  @ApiProperty({ enum: ['ar', 'en', 'fr', 'es'] }) preferredLocale!: string;
   @ApiProperty({ example: 'EG' }) market!: string;
   noShowCount!: number;
   @ApiProperty({ format: 'date-time' }) createdAt!: string;

@@ -15,6 +15,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { DEFAULT_CONFIG, DEFAULT_SETTINGS, FeedbackSettings, isProviderType, OVERALL, ProviderType, TypeConfig, validateTypeConfig } from './feedback-config';
 import { buildLexicon, filterComment, LEXICON_CATEGORIES, LexiconCategory, LexiconLang, lexiconKey, Lexicon, SEED_LEXICON, stripPersonalData } from './review-filter';
 import { REVIEW_AI_MODERATOR, type ReviewAiModerator } from './ai-moderation';
+import { isApiLocale } from '../common/locales';
 
 const MARKET = 'EG';
 const FLAG = 'kiorly.patient_feedback';
@@ -276,7 +277,7 @@ export class FeedbackService implements OnModuleInit {
     const comment = typeof i.comment === 'string' ? i.comment.trim() : '';
     if (comment.length > MAX_COMMENT) throw badRequest('COMMENT_TOO_LONG', `At most ${MAX_COMMENT} characters`);
     if (i.recommendNps !== undefined && i.recommendNps !== null && (!Number.isInteger(i.recommendNps) || i.recommendNps < 0 || i.recommendNps > 10)) throw badRequest('NPS_INVALID', 'recommendNps must be 0..10');
-    const locale = i.locale === 'ar' || i.locale === 'en' ? i.locale : undefined;
+    const locale = isApiLocale(i.locale) ? i.locale : undefined;
     return { overall: i.overall, dimensions, tags, comment: comment || null, recommendNps: i.recommendNps ?? undefined, locale };
   }
 

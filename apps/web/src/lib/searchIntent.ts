@@ -7,6 +7,34 @@ import type { SearchParams } from "@/api/types";
 import { isEmergencyQuery } from "@/lib/emergency";
 import { toQuery } from "@/lib/searchParams";
 
+/**
+ * French and Spanish emergency phrases (KIORLY_I18N_FR_ES, W2-MP-SAFETY). ADDITIVE to `isEmergencyQuery` (Arabic and English, lib/emergency.ts): `isEmergencyAnyLanguage` is true when
+ * either says so, so detection can only widen. A safety control, never behind a flag (ADR-025). Mirrors the server lists in apps/api/src/safety/emergency.ts (same phrases, same fold).
+ * STATUS: NEEDS_HUMAN, tier T3: the CMO and a native clinical reviewer approve the lists before French or Spanish is offered to patients. Matching is local; the text never leaves the browser.
+ */
+export const EMERGENCY_PHRASES_FR_ES: readonly string[] = [
+  // French
+  "douleur thoracique", "douleur dans la poitrine", "douleur à la poitrine", "douleur poitrine", "mal à la poitrine", "mal dans la poitrine", "oppression thoracique", "serrement dans la poitrine", "crise cardiaque", "infarctus", "arrêt cardiaque", "douleur au cœur",
+  "ne peux pas respirer", "ne peut pas respirer", "peux plus respirer", "ne respire plus", "ne respire pas", "difficulté à respirer", "difficultés respiratoires", "détresse respiratoire", "souffle court", "manque d'air", "mal à respirer", "j'étouffe", "étouffement", "arrêt respiratoire",
+  "avc", "accident vasculaire cérébral", "visage qui tombe", "paralysie soudaine", "bouche de travers", "parole confuse", "perte de connaissance", "perdu connaissance", "évanoui", "évanouissement", "inconscient", "ne répond pas", "syncope",
+  "hémorragie", "saignement abondant", "saignement important", "saignement sévère", "saigne beaucoup", "ne s'arrête pas de saigner", "convulsion", "crise convulsive", "crise épileptique", "overdose", "surdose", "intoxication", "empoisonnement", "avalé du poison",
+  "suicid", "me tuer", "veux mourir", "envie de mourir", "envie d'en finir", "veux en finir", "en finir avec la vie", "mettre fin à mes jours", "me faire du mal", "automutilation", "crise d'épilepsie", "œdème de quincke", "angio-œdème", "poitrine qui serre", "douleur écrasante", "peut plus respirer", "saignement grave", "saignement massif", "saigne abondamment", "perd beaucoup de sang", "intoxiqué", "empoisonné", "inconsciente", "évanouie", "visage paralysé", "paralysie du visage", "troubles de la parole", "difficulté à parler", "perte de la parole", "anaphylaxie", "choc anaphylactique", "réaction allergique grave", "gorge qui gonfle", "gonflement de la gorge", "gonflement de la langue",
+  // Spanish
+  "dolor de pecho", "dolor en el pecho", "dolor fuerte en el pecho", "dolor intenso en el pecho", "dolor torácico", "dolor opresivo", "opresión en el pecho", "presión en el pecho", "me duele el pecho", "infarto", "ataque al corazón", "ataque cardíaco", "paro cardíaco",
+  "no puedo respirar", "no puede respirar", "no respira", "dificultad para respirar", "dificultad respiratoria", "falta de aire", "me falta el aire", "me cuesta respirar", "me ahogo", "ahogo", "asfixia", "paro respiratorio",
+  "derrame cerebral", "accidente cerebrovascular", "ictus", "cara caída", "boca torcida", "habla arrastrada", "parálisis repentina", "perdió el conocimiento", "pérdida de conocimiento", "sin conocimiento", "desmayo", "se desmayó", "no responde", "no reacciona",
+  "hemorragia", "sangrado abundante", "sangrado severo", "sangrado fuerte", "sangra mucho", "no para de sangrar", "convulsión", "ataque epiléptico", "crisis epiléptica", "sobredosis", "envenenamiento", "intoxicación", "tragó veneno",
+  "quitarme la vida", "quiero morir", "quiero morirme", "ganas de morir", "no quiero vivir", "matarme", "me quiero matar", "autolesión", "terminar con mi vida", "ataque de epilepsia", "crisis convulsiva", "sangrado intenso", "sangrado profuso", "no deja de sangrar", "pierde mucha sangre", "se me cierra la garganta", "lengua hinchada", "hinchazón de la lengua", "shock anafiláctico", "reacción alérgica severa", "embolia cerebral", "cara torcida", "dificultad para hablar", "no puedo hablar", "parálisis facial", "pérdida repentina del habla", "síncope", "desmayado", "desmayada", "me desmayé", "desvanecimiento", "intoxicado", "envenenado", "tragó veneno", "ingirió veneno", "sin aliento", "me cuesta respirar", "respiro mal", "dificultad respiratoria", "se está ahogando", "dejó de respirar", "ataque epiléptico", "acabar con mi vida", "hacerme daño", "anafilaxia", "choque anafiláctico", "reacción alérgica grave", "hinchazón de garganta", "garganta hinchada", "angioedema",
+  // parity with the server lists (apps/api/src/safety/emergency.ts), kept in step by a server unit test
+  "essoufflement", "respire mal", "s'étouffe", "sans connaissance", "ne réagit pas", "saignement qui ne s'arrête pas", "ingéré du poison", "réaction allergique sévère", "langue qui gonfle", "dolor agudo en el pecho", "duele mucho el pecho", "dolor en el corazón", "cuesta respirar", "perdí el conocimiento", "pérdida del conocimiento", "sangrando mucho", "sangrado que no para", "tomó veneno",
+];
+/** The same fold the server uses: lower case, accents, the Spanish n with tilde, ligatures and every apostrophe removed, hyphens as spaces, single spaces. Only ever widens a match (both sides are folded). */
+const foldLatin = (s: string): string => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").replace(/['‘’ʼ`´]/g, "").replace(/[‐-―−-]/g, " ").replace(/\s+/g, " ").trim();
+const FOLDED_EMERGENCY = EMERGENCY_PHRASES_FR_ES.map(foldLatin);
+export const isEmergencyQueryFrEs = (q: string): boolean => { const t = ` ${foldLatin(q).replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ")} `; return FOLDED_EMERGENCY.some((p) => t.includes(p)); };
+/** Arabic, English, French and Spanish: true when any list matches. The emergency test the search entry point uses. */
+export const isEmergencyAnyLanguage = (q: string): boolean => isEmergencyQuery(q) || isEmergencyQueryFrEs(q);
+
 export type IntentKind = "specialty" | "gender" | "area" | "maxFee" | "when" | "home" | "insurance" | "openNow" | "vertical";
 export type Vertical = "lab" | "imaging" | "pharmacy";
 /** A word that names more than one specialty. Carried in the URL as a closed key, never as free text. */
@@ -203,7 +231,7 @@ export function removeChip(p: SearchParams, chip: IntentChip): SearchParams {
 
 /** The /search URL for a typed request: an understood request becomes structured filters (the sentence itself is not put in the URL); anything not understood stays as the plain text query. */
 export function searchUrlFor(text: string, base: SearchParams = { sort: "earliest" }): string {
-  const intent = isEmergencyQuery(text) ? null : parseIntent(text); // an emergency phrase always reaches the guidance untouched
+  const intent = isEmergencyAnyLanguage(text) ? null : parseIntent(text); // an emergency phrase always reaches the guidance untouched
   const p = intent && (intent.chips.length || intent.ambiguity) ? applyIntent(base, intent) : { ...base, q: text.trim() || undefined };
   const qs = toQuery(p).toString();
   return qs ? `/search?${qs}` : "/search";

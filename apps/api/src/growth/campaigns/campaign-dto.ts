@@ -1,6 +1,7 @@
 import { CAMPAIGN_CHANNELS, CAMPAIGN_PAUSE_REASONS, CAMPAIGN_STATES } from '@kiorly/contracts';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsApiLocale } from '../../common/locales';
 
 const CHANNELS = [...CAMPAIGN_CHANNELS]; const STATES = [...CAMPAIGN_STATES]; const PAUSE = [...CAMPAIGN_PAUSE_REASONS];
 export const OBJECTIVES = ['AWARENESS', 'ACQUISITION', 'REACTIVATION', 'PROMOTION', 'APP_INSTALL', 'PROVIDER_GROWTH'] as const;
@@ -59,7 +60,7 @@ export class DecideApprovalDto {
 export class AddCreativeDto {
   @IsIn(['IMAGE', 'VIDEO', 'COPY', 'LANDING', 'LINK']) kind!: string;
   @IsString() @MinLength(3) @MaxLength(500) assetRef!: string;
-  @IsOptional() @IsIn(['ar', 'en']) locale?: string;
+  @IsOptional() @IsApiLocale() locale?: string;
   @IsOptional() @IsString() @Matches(/^[0-9a-f]{64}$/) checksum?: string;
 }
 

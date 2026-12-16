@@ -7,6 +7,7 @@ import { PartnerHttpError } from '../common/partner-http';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { LabCustodyDto, NurseLabClient, NurseLabOrderIntent } from './nurse-lab.client';
+import { legacyLocale } from '../common/locales';
 
 /** `LabOrderPlaced.data` from Kiorly Clinic (NURSE edition, kiorly-contracts 1.6.0). Only the fields the relay reads. */
 export interface NurseLabOrderPlaced {
@@ -85,7 +86,7 @@ export class NurseLabRelayService implements OnModuleInit {
     return {
       sourceRef: d.orderId,
       ...(d.preferredLabId ? { labId: d.preferredLabId } : {}),
-      patient: { fullName: p.fullName!, ...(p.dateOfBirth ? { dateOfBirth: p.dateOfBirth } : {}), ...(p.sex ? { sex: p.sex } : {}), ...(p.phone ? { phone: p.phone } : {}), ...(p.preferredLocale ? { preferredLocale: p.preferredLocale } : {}), externalId: d.patientRef },
+      patient: { fullName: p.fullName!, ...(p.dateOfBirth ? { dateOfBirth: p.dateOfBirth } : {}), ...(p.sex ? { sex: p.sex } : {}), ...(p.phone ? { phone: p.phone } : {}), ...(p.preferredLocale ? { preferredLocale: legacyLocale(p.preferredLocale) } : {}), externalId: d.patientRef },
       testCodes: d.items!.map((i) => i.code as string),
       priority: 'ROUTINE',
       ...(d.orderingClinicianId || d.prescriberName ? { referringDoctor: { ...(d.prescriberName ? { name: d.prescriberName } : {}), ...(d.orderingClinicianId ? { ref: d.orderingClinicianId } : {}) } } : {}),
