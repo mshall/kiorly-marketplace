@@ -1,12 +1,13 @@
 import { config } from "./config";
 import { prefs } from "./storage";
+import { applyBootstrapLanguageFlags } from "@/i18n/flags";
 
 /** GET /api/v1/bootstrap (GRW-P1-H): live markets, regional API endpoint, capabilities. Cached for a day so a cold start from a link never blocks on the network. */
 export interface Bootstrap {
   defaultMarket: string; resolvedMarket?: string; liveMarkets: string[]; showMarketSelector: boolean; locales: string[]; minAppVersion?: string | null;
   apiEndpoint?: string; capabilities?: Partial<Record<"deepLinks" | "marketplace" | "homeVisits", boolean>>;
   /** GRW-P2-B3 (additive): effective growth features. `referral` is true only when growth.patient_referral is on for the market. */
-  features?: { referral?: boolean; loyalty?: boolean };
+  features?: { referral?: boolean; loyalty?: boolean; /** programme KIORLY_I18N_FR_ES: platform.i18n_fr / platform.i18n_es for this market (OFF unless the API says true) */ i18nFr?: boolean; i18nEs?: boolean };
 }
 const KEY = "kx.bootstrap.v1";
 const MAX_AGE_MS = 24 * 3600_000;
@@ -34,6 +35,7 @@ export async function loadBootstrap(cc?: string, timeoutMs = 2500): Promise<Boot
     const b = (await res.json()) as unknown;
     if (!validBootstrap(b)) return cached;
     await prefs.set(KEY, JSON.stringify({ at: Date.now(), b }));
+    await applyBootstrapLanguageFlags(b.features);
     return b;
   } catch { return cached; }
 }

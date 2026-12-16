@@ -10,6 +10,7 @@ import { decodeClaims } from "./jwt";
 import { endPassportSession } from "./endSession";
 import { refreshPushRegistration } from "@/lib/push";
 import i18n from "@/i18n";
+import { toLang } from "@/i18n/languages";
 
 // Completes the popup / in-app browser session on web and native when returning to kiorex://auth/callback.
 WebBrowser.maybeCompleteAuthSession();
@@ -75,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, [getToken, setSession]);
 
-  useEffect(() => { if (status === "signedIn") void refreshPushRegistration(i18n.language?.startsWith("en") ? "en" : "ar"); }, [status]);
+  useEffect(() => { if (status === "signedIn") void refreshPushRegistration(toLang(i18n.language)); }, [status]);
 
   const login = useCallback(async (loginHint?: string) => {
     setError(null); setBusy(true);

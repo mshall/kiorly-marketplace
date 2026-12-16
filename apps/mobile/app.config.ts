@@ -43,6 +43,10 @@ export const androidIntentFilters = (host = appLinkHost()) => [
   },
 ];
 
+/** Languages declared to iOS (CFBundleLocalizations) and Android (locales_config.xml, the per-app language list). Inline on purpose: Expo's config loader cannot resolve sibling TS modules. */
+const flagOn = (v: string | undefined) => v === "1" || v === "true";
+export const nativeLanguages = (env: NodeJS.ProcessEnv = process.env): ("ar" | "en" | "fr" | "es")[] => ["ar", "en", ...(flagOn(env.EXPO_PUBLIC_I18N_FR) ? (["fr"] as const) : []), ...(flagOn(env.EXPO_PUBLIC_I18N_ES) ? (["es"] as const) : [])];
+
 const exists = (p: string) => { try { return fs.existsSync(p); } catch { return false; } };
 const pick = (envName: string, local: string): string | undefined => process.env[envName] || (exists(local) ? local : undefined);
 
@@ -54,7 +58,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const name = displayName("patient", variant);
   const id = applicationId("patient", variant);
   // Localised launcher name per variant: iOS reads CFBundleDisplayName, Android the `android.app_name` entry.
-  const locales = Object.fromEntries((["en", "ar"] as const).map((l) => [l, { ...JSON.parse(fs.readFileSync(`${__dirname}/src/i18n/infoplist/${l}.json`, "utf8")), CFBundleDisplayName: displayName("patient", variant, l), android: { app_name: displayName("patient", variant, l) } }]));
+  // fr and es (programme KIORLY_I18N_FR_ES) are declared natively (CFBundleLocalizations, Android per-app language list, permission strings) ONLY when the
+  // build sets EXPO_PUBLIC_I18N_FR / EXPO_PUBLIC_I18N_ES; the default (production) build stays ar + en, so a French device never sees a language the app does not offer yet.
+  const nativeLangs = nativeLanguages();
+  const locales = Object.fromEntries(nativeLangs.map((l) => [l, { ...JSON.parse(fs.readFileSync(`${__dirname}/src/i18n/infoplist/${l}.json`, "utf8")), CFBundleDisplayName: displayName("patient", variant, l === "ar" ? "ar" : "en"), android: { app_name: displayName("patient", variant, l === "ar" ? "ar" : "en") } }]));
   const icon = variant === "prod" ? config.icon : `./assets/env/icon-${variant}.png`;
   const adaptiveIcon = { ...config.android?.adaptiveIcon, ...(variant === "prod" ? {} : { foregroundImage: `./assets/env/adaptive-icon-${variant}.png` }) };
   const androidFile = pick("GOOGLE_SERVICES_JSON", "./config/firebase/google-services.json");
@@ -65,7 +72,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   const projectId = process.env.EAS_PROJECT_ID ?? (config.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
   const plugins = (config.plugins ?? []).map((p) => (Array.isArray(p) ? p : [p, undefined]) as [string, Record<string, unknown> | undefined]).map(([name, opts]) =>
-    name === "expo-notifications" ? ([name, { ...(opts ?? {}), defaultChannel: "kiorex-default", enableBackgroundRemoteNotifications: true }] as [string, Record<string, unknown>]) : opts ? ([name, opts] as [string, Record<string, unknown>]) : name,
+    name === "expo-localization" ? ([name, { ...(opts ?? {}), supportedLocales: { ios: nativeLangs, android: nativeLangs } }] as [string, Record<string, unknown>]) : name === "expo-notifications" ? ([name, { ...(opts ?? {}), defaultChannel: "kiorex-default", enableBackgroundRemoteNotifications: true }] as [string, Record<string, unknown>]) : opts ? ([name, opts] as [string, Record<string, unknown>]) : name,
   );
   return {
     ...config,

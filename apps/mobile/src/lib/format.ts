@@ -1,4 +1,6 @@
-const loc = (lang: string) => (lang.startsWith("ar") ? "ar-EG-u-nu-latn" : "en-GB");
+import { intlTag } from "@/i18n/languages";
+/** Intl tag from the contract registry: ar-EG, en, fr, es, all with Western digits. English keeps its en-GB date order. */
+const loc = (lang: string) => (lang.startsWith("en") ? "en-GB" : intlTag(lang));
 const TZ = "Africa/Cairo";
 /** Western digits 0-9 in every language (founder decision 28 Nov 2026). Some Hermes/iOS builds ignore `-u-nu-latn` for dates, so the result is normalised here too. */
 export const westernDigits = (s: string) => s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));

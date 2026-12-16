@@ -1,0 +1,21 @@
+{
+  "programme": "KIORLY_I18N_FR_ES",
+  "package": "W2-MP-MOBILE",
+  "contract": "1.91.0",
+  "languages": {
+    "fr": { "status": "MACHINE_DRAFT", "formality": "vous", "t3": "NEEDS_NATIVE_REVIEW: written, held, not served (falls back to en, then ar)" },
+    "es": { "status": "MACHINE_DRAFT", "formality": "usted", "t3": "NEEDS_NATIVE_REVIEW: written, held, not served (falls back to en, then ar)" }
+  },
+  "native": {
+    "infoplist": {
+      "NSCameraUsageDescription": "NEEDS_NATIVE_REVIEW (privacy claim, T3)",
+      "NSMicrophoneUsageDescription": "NEEDS_NATIVE_REVIEW (privacy claim, T3)",
+      "NSPhotoLibraryUsageDescription": "MACHINE_DRAFT",
+      "CFBundleDisplayName": "brand name, not translated"
+    },
+    "biometric": "not applicable: the app has no biometric prompt (no NSFaceIDUsageDescription)",
+    "notificationPermission": "not applicable: iOS has no usage string; Android notification channel names are localised in src/lib/notificationChannels.ts; push text is composed by the server",
+    "declarations": "CFBundleLocalizations, Android locales_config and the fr/es Info.plist strings are written into a build only when EXPO_PUBLIC_I18N_FR / EXPO_PUBLIC_I18N_ES is set at build time (default OFF)"
+  },
+  "flags": { "platform.i18n_fr": "OFF", "platform.i18n_es": "OFF" }
+}

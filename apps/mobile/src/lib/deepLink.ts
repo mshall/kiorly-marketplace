@@ -18,7 +18,7 @@ export interface LinkTarget {
   ref?: LinkRef;
   /** Lower case market code of the link, already reconciled with the live markets (a non-live market falls back to the default). */
   cc?: string;
-  locale?: "ar" | "en";
+  locale?: "ar" | "en" | "fr" | "es";
 }
 export interface ResolveOptions {
   /** Allowed web hosts (exact, lower case). */
@@ -31,7 +31,7 @@ export interface ResolveOptions {
 
 export const HOME: LinkTarget = { kind: "home", route: "/", requiresSignIn: false };
 const SCHEMES = ["kiorex"];
-const LOCALES = ["ar", "en"];
+const LOCALES = ["ar", "en", "fr", "es"];
 
 export const PROVIDER_CODE_RE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
 export const REF_CODE_RE = /^[0-9A-Za-z]{4,16}$/;
@@ -102,10 +102,10 @@ function matchPath(pathRaw: string, query: string, o: ResolveOptions, fromScheme
   if (!segs.length || segs.length > 6) return HOME;
   const clean: string[] = [];
   for (const s of segs) { const c = cleanSegment(s); if (c === null) return HOME; clean.push(c); }
-  let locale: "ar" | "en" | undefined;
+  let locale: "ar" | "en" | "fr" | "es" | undefined;
   let linkCc: string | null = queryParam(query, "cc");
   if (LOCALES.includes(clean[0]!.toLowerCase()) && clean.length >= 3 && CC_RE.test(clean[1]!.toLowerCase())) {
-    locale = clean[0]!.toLowerCase() as "ar" | "en"; linkCc = clean[1]!.toLowerCase(); clean.splice(0, 2);
+    locale = clean[0]!.toLowerCase() as "ar" | "en" | "fr" | "es"; linkCc = clean[1]!.toLowerCase(); clean.splice(0, 2);
   }
   const [head, arg, ...rest] = clean;
   const cc = market(linkCc, o);

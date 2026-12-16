@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 export { CrashScreen as ErrorBoundary } from "@/components/CrashScreen";
-import { Stack } from "expo-router";
+import { Stack, router, usePathname } from "expo-router";
+import { AppState } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,7 +10,7 @@ import { useFonts } from "expo-font";
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans";
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold } from "@expo-google-fonts/ibm-plex-sans-arabic";
 import { useTranslation } from "react-i18next";
-import { bootstrapI18n } from "@/i18n";
+import { bootstrapI18n, reconcileLanguageSwitch, setLanguageRouteProvider, takeRestoredRoute } from "@/i18n";
 import { reloadForDirection } from "@/i18n/restart";
 import { ThemeProvider, fontFamily, useTheme } from "@/theme";
 import { ToastProvider } from "@/components/ui";
@@ -40,6 +41,11 @@ const queryClient = new QueryClient({
 function Shell() {
   usePushRouting();
   useDeepLinkRouting();
+  // language switch that restarted the app: keep the person where they were (a safe route only, once), and finish or abandon a half-done switch on foreground
+  const pathname = usePathname();
+  useEffect(() => { setLanguageRouteProvider(() => pathname); }, [pathname]);
+  useEffect(() => { const r = takeRestoredRoute(); if (r) { try { router.replace(r as never); } catch { /* the route is optional */ } } }, []);
+  useEffect(() => { const sub = AppState.addEventListener("change", (s) => { if (s === "active") void reconcileLanguageSwitch(); }); return () => sub.remove(); }, []);
   useEffect(() => { void recordInstallOnce(); trackGrowth("PageViewed", { landingKind: "APP_OPEN" }); void flushGrowth(); }, []); // GRW-P1-J: AppInstalled once per install, one app-open view; sent only per growth consent
   const { t, i18n } = useTranslation();
   const { colors, scheme } = useTheme();
