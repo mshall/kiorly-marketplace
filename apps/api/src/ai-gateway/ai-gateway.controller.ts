@@ -14,6 +14,6 @@ export class AiGatewayController {
   constructor(private readonly svc: AiGatewayService) {}
   @ApiOkResponse({ type: NavigationResultDto })
   @Post('symptoms') @HttpCode(200)
-  @ApiOperation({ summary: 'Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map)' })
+  @ApiOperation({ summary: 'Symptom → specialty navigation (emergency check first; AI only when kiorly.ai_navigation is effective, else keyword map)' })
   navigate(@CurrentUser() u: AuthUser, @Body() b: NavBody) { return this.svc.navigate(u.sub, b.text); }
 }

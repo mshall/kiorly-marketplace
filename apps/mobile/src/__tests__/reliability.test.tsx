@@ -6,7 +6,7 @@ import { ThemeProvider } from "@/theme";
 import { ApiError } from "@/api/errors";
 import ReliabilityScreen from "../../app/(tabs)/(more)/reliability/index";
 
-/** My booking record (kiorex.patient_reliability) in the patient app: facts only, what a provider sees, dispute any negative entry, show the badge only by choice, AR and EN, flag off. */
+/** My booking record (kiorly.patient_reliability) in the patient app: facts only, what a provider sees, dispute any negative entry, show the badge only by choice, AR and EN, flag off. */
 const mockDispute = jest.fn(); const mockBadge = jest.fn(); const mockAppeal = jest.fn();
 let mockQ: { data?: unknown; error?: unknown; isLoading: boolean };
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), canGoBack: () => true, back: jest.fn() }) }));
@@ -62,7 +62,7 @@ describe("my booking record (EN)", () => {
     expect(screen.getByText("Urgent and emergency bookings are never paused.")).toBeTruthy();
   });
   it("flag off: shows unavailable, not an error", async () => {
-    mockQ = { error: new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorex.patient_reliability", scope: "GATE" }), isLoading: false };
+    mockQ = { error: new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorly.patient_reliability", scope: "GATE" }), isLoading: false };
     await wrap(<ReliabilityScreen />);
     expect(screen.queryByTestId("rel-summary")).toBeNull();
   });

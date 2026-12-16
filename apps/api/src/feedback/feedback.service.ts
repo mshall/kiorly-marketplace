@@ -17,8 +17,8 @@ import { buildLexicon, filterComment, LEXICON_CATEGORIES, LexiconCategory, Lexic
 import { REVIEW_AI_MODERATOR, type ReviewAiModerator } from './ai-moderation';
 
 const MARKET = 'EG';
-const FLAG = 'kiorex.patient_feedback';
-const AI_FLAG = 'kiorex.review_ai_moderation';
+const FLAG = 'kiorly.patient_feedback';
+const AI_FLAG = 'kiorly.review_ai_moderation';
 const MAX_COMMENT = 1000;
 const MAX_TAGS = 8;
 export type ServiceKind = 'booking' | 'pharmacy' | 'lab' | 'imaging' | 'surgery' | 'travel';

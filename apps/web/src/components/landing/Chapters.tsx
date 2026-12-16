@@ -44,7 +44,7 @@ export function HeroFigure() {
 export function Surgical() {
   const { t } = useTranslation();
   const on = useLiveFlags();
-  const live = on("kiorex.surgical_care");
+  const live = on("kiorly.surgical_care");
   const travel = false; // medical travel has no verified, enabled public service yet
   return (
     <section id="surgical" aria-labelledby="surgical-title" className="scroll-mt-28 space-y-8" data-testid="landing-surgical" data-live={live}>

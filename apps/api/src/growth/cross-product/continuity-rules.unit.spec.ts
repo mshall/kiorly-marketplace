@@ -49,7 +49,7 @@ describe('lag, entry kinds and hashed references', () => {
   it('every entry kind maps to exactly one product and fact kind; the home visit needs both home flags', () => {
     expect(Object.values(ENTRY_META).map((m) => m.toProduct).sort()).toEqual(['LAB', 'NURSE', 'PHARMACY']);
     expect(entryKindOfProduct('NURSE')).toBe('CARE_PLAN_TO_HOME_VISIT');
-    expect(ENTRY_META.CARE_PLAN_TO_HOME_VISIT.gateFlags).toEqual(['kiorex.home_visits', 'nurse.care_plans']);
+    expect(ENTRY_META.CARE_PLAN_TO_HOME_VISIT.gateFlags).toEqual(['kiorly.home_visits', 'nurse.care_plans']);
     expect(isEntryKind('RX_TO_PHARMACY')).toBe(true); expect(isEntryKind('x')).toBe(false);
   });
   it('a reference hash is 32 hex, stable, kind-separated and does not contain the id', () => {

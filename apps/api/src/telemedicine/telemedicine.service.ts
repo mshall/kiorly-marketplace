@@ -14,7 +14,7 @@ const CLOSE_AFTER_MS = 2 * 3600_000;
 const TOKEN_TTL_S = 3600;
 
 /**
- * Telemedicine orchestration (KX-03 §08, launch-locked kiorex.telemedicine): matching + video session orchestration only.
+ * Telemedicine orchestration (KX-03 §08, launch-locked kiorly.telemedicine): matching + video session orchestration only.
  * The clinical record stays in Kiorly Clinic: this module stores session metadata (times, status) and nothing clinical.
  * Video is NOT hosted by Kiorex: VIDEO_MODE=clinic-p2p means the Clinic owns the call (its own P2P WebRTC); Kiorex stores the booking's
  * `telehealth` block (session id + patient join URL, see booking/telehealth.ts) and shows "Join video visit". VIDEO_MODE=mock (dev) keeps the

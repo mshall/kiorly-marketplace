@@ -64,8 +64,8 @@ export default function DoctorProfilePage() {
   // GRW-P1-J: one ProviderViewed per profile view (care type only: the stream never carries a provider id)
   useEffect(() => { if (doctor.data) trackGrowth("ProviderViewed", { landingKind: "DOCTOR", careType: "DOCTORS" }); }, [doctor.isSuccess, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const homeFlag = useFeature("kiorex.home_visits");
-  const fbFlag = useFeature("kiorex.patient_feedback");
+  const homeFlag = useFeature("kiorly.home_visits");
+  const fbFlag = useFeature("kiorly.patient_feedback");
   const [locSel, setLocSel] = useState<ServiceLocation | null>(sp.get("loc") === "home" ? "HOME" : null);
   const [addr, setAddr] = useState<Address | undefined>();
   const offersHome = !!doctor.data?.serviceLocations.includes("HOME");
@@ -134,7 +134,7 @@ export default function DoctorProfilePage() {
             <Home className="h-4 w-4" aria-hidden="true" />{t("hv.atHome")}{!homeUnlocked && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}</button>
         </div>
       )}
-      {isHome && !homeUnlocked && <UnavailableState featureKey="kiorex.home_visits" awaiting={homeFlag.awaiting || !homeFlag.enabled} />}
+      {isHome && !homeUnlocked && <UnavailableState featureKey="kiorly.home_visits" awaiting={homeFlag.awaiting || !homeFlag.enabled} />}
       {isHome && homeUnlocked && (
         <>
           {p.home.surchargeEgp > 0 && <p className="text-sm text-muted-foreground" data-testid="home-surcharge">{t("hv.surchargeNote", { amount: formatMoney(p.home.surchargeEgp, lang) })}</p>}

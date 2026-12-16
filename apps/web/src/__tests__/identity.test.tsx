@@ -7,7 +7,7 @@ import { renderApp } from "@/test/utils";
 import IdentityPage from "@/features/identity/IdentityPage";
 import IdentityOpsPage from "@/features/identity/IdentityOpsPage";
 
-const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.identity_relationships": { enabled: true } } }));
+const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.identity_relationships": { enabled: true } } }));
 const me = http.get("*/api/v1/identity/me", () => HttpResponse.json({ accountSub: "sub_me", notices: [], claims: [], toConfirm: [] }));
 const rel = { id: "r1", type: "MEMBER_OF", sourceKind: "ACCOUNT", sourceId: "sub_me", targetKind: "ORGANIZATION", targetId: "o1", source: null, target: { nameEn: "Synthetic Clinic", nameAr: "عيادة" }, permissions: ["SCHEDULE"], status: "PENDING_COUNTERPARTY", effectiveStatus: "PENDING_COUNTERPARTY", version: 1, validTo: null, mayDecide: true };
 

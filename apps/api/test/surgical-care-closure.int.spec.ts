@@ -37,7 +37,7 @@ describe('surgical-care closure (D1–D5)', () => {
     hp_a = await c.as('sub_hp_a', { roles: ['hospital_partner'] }); hp_b = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
     tp_a = await c.as('sub_tp_a', { roles: ['travel_partner'] });
     for (const sub of ['sub_p1', 'sub_p2', 'sub_guardian']) await c.http().put('/api/v1/me/profile').set(await c.as(sub)).send({ nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    await gate('kiorex.surgical_care'); await gate('kiorex.surgical_travel');
+    await gate('kiorly.surgical_care'); await gate('kiorly.surgical_travel');
     await seedEligibility(c, ['sub_cl1', 'sub_cl2'], ['fac_a', 'fac_b'], ['proc_knee', 'proc_hip']);
     // scopes (ops only)
     await post(ops, '/ops/scopes', { sub: 'sub_hp_a', kind: 'FACILITY', ref: 'fac_a' }).expect(201);
@@ -180,8 +180,8 @@ describe('surgical-care closure (D1–D5)', () => {
         const un = await c.http()[r.method](`/api/v1${r.path}`).send({});
         expect([401, 403]).toContain(un.status);
       }
-      await c.flags.revokeGate('t', 'kiorex.surgical_care', 'test');
-      await c.flags.revokeGate('t', 'kiorex.surgical_travel', 'test');
+      await c.flags.revokeGate('t', 'kiorly.surgical_care', 'test');
+      await c.flags.revokeGate('t', 'kiorly.surgical_travel', 'test');
       const before = await c.prisma.surgicalCase.count();
       for (const r of routes) for (const h of [ops, p1, cl1]) {
         const res = await c.http()[r.method](`/api/v1${r.path}`).set(h).send({});
@@ -495,7 +495,7 @@ describe('surgical-care closure (D1–D5)', () => {
       await assignAll(); await assess();
       const q = (await issue()).body;
       await post(p1, `/quotations/${q.quotationId}/accept`, {}).expect(201);
-      await c.flags.revokeGate('t', 'kiorex.surgical_care', 'test');
+      await c.flags.revokeGate('t', 'kiorly.surgical_care', 'test');
       await deliver(subjectEvent());
       expect(await c.prisma.surgicalPaymentReceipt.count()).toBe(0);
       expect(((await dbCase()).domainStates as { payment?: string }).payment).not.toBe('PARTIAL');

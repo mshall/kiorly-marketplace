@@ -87,7 +87,7 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     expect((await c.prisma.bookingIntent.findFirstOrThrow({})).status).toBe('EXPIRED');
     expect(await state()).toBe('IDLE');
     // still active with the booking flag OFF, and nothing about the symptom was stored in analytics
-    await c.http().put('/api/v1/admin/flags/kiorex.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
     expect((await say('cant breathe'))[0]).toContain('123');
     const ev = await c.prisma.analyticsEvent.findMany({ where: { name: 'emergency_guidance_shown' } });
     expect(ev.length).toBeGreaterThan(0);
@@ -138,14 +138,14 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     expect((await c.prisma.bookingIntent.findFirstOrThrow({ where: { status: { not: 'CONFIRMED' } }, orderBy: { createdAt: 'desc' } })).status).toBe('EXPIRED');
   });
 
-  it('flag kiorex.whatsapp_booking OFF (market) => replies with the app link only; signed inbound webhook enforces HMAC and the flag', async () => {
-    await c.http().put('/api/v1/admin/flags/kiorex.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
+  it('flag kiorly.whatsapp_booking OFF (market) => replies with the app link only; signed inbound webhook enforces HMAC and the flag', async () => {
+    await c.http().put('/api/v1/admin/flags/kiorly.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
     const r = await say('hi');
     expect(r[0]).toContain('book in the Kiorly app');
     expect(await state()).toBe('IDLE');
     expect(await c.prisma.bookingIntent.count()).toBe(0);
-    await c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: PHONE, text: 'hi' }).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.whatsapp_booking' }));
-    await c.http().put('/api/v1/admin/flags/kiorex.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 't', ticket: 'T-1' }).expect(200);
+    await c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: PHONE, text: 'hi' }).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.whatsapp_booking' }));
+    await c.http().put('/api/v1/admin/flags/kiorly.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 't', ticket: 'T-1' }).expect(200);
     const body = JSON.stringify({ from: PHONE, text: 'hi' });
     await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').send(body).expect(401);
     const sig = 'sha256=' + createHmac('sha256', 'wa_dev_webhook_secret_change_me').update(body).digest('hex');

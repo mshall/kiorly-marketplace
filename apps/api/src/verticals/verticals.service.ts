@@ -55,7 +55,7 @@ export class VerticalsService {
   }
   /** Kiorly's own launch gates in front of booking: imaging bookings, the Dental category, home visits (GHV), else the marketplace. */
   private async gate(product: VerticalProduct, atHome: boolean) {
-    const key = product === 'RADIOLOGY' ? 'kiorex.radiology_bookings' : product === 'DENTAL' ? 'dental.marketplace' : atHome ? 'kiorex.home_visits' : 'kiorex.marketplace';
+    const key = product === 'RADIOLOGY' ? 'kiorly.radiology_bookings' : product === 'DENTAL' ? 'dental.marketplace' : atHome ? 'kiorly.home_visits' : 'kiorly.marketplace';
     await this.flags.assertEnabled(key, { market: MARKET });
   }
   private async who(w: Who): Promise<string | null> {
@@ -201,7 +201,7 @@ export class VerticalsService {
     return { items };
   }
   async acceptPlan(w: Who, providerId: string, planRef: string, b: { planVersion: number; estimateSha256: string }) {
-    await this.flags.assertEnabled('kiorex.patient_plan_acceptance', { market: MARKET });
+    await this.flags.assertEnabled('kiorly.patient_plan_acceptance', { market: MARKET });
     const dependantId = await this.who(w);
     const { t } = await this.target(providerId);
     if (t.product === 'DENTAL') await this.flags.assertEnabled('dental.patient_app', { market: MARKET }); // counsel gate on Dental plans in the app

@@ -10,7 +10,7 @@
    "openCount_other": "{{count}} open cases",
    "breachedCount_one": "{{count}} past SLA",
    "breachedCount_other": "{{count}} past SLA",
-   "flagOff": "The ops centre is off (kiorex.provider_ops_center). You can read cases, but nothing can be assigned, resolved or sent until the founder records the gate.",
+   "flagOff": "The ops centre is off (kiorly.provider_ops_center). You can read cases, but nothing can be assigned, resolved or sent until the founder records the gate.",
    "modules": "Operations center modules",
    "tabs": {
     "inbox": "Exception inbox",
@@ -530,7 +530,7 @@
    "openCount_other": "{{count}} حالات مفتوحة",
    "breachedCount_one": "حالة واحدة تجاوزت المهلة",
    "breachedCount_other": "{{count}} حالات تجاوزت المهلة",
-   "flagOff": "مركز العمليات متوقف (kiorex.provider_ops_center). يمكنك قراءة الحالات، لكن لا يمكن الإسناد أو الحل أو الإرسال حتى يسجل المؤسس بوابة التفعيل.",
+   "flagOff": "مركز العمليات متوقف (kiorly.provider_ops_center). يمكنك قراءة الحالات، لكن لا يمكن الإسناد أو الحل أو الإرسال حتى يسجل المؤسس بوابة التفعيل.",
    "modules": "أقسام مركز العمليات",
    "tabs": {
     "inbox": "صندوق الاستثناءات",

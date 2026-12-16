@@ -17,7 +17,7 @@ export class VaultItemDto {
 }
 export class VaultListDto {
   @ApiProperty({ type: [VaultItemDto] }) items!: VaultItemDto[];
-  @ApiProperty({ description: 'true when kiorex.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares' }) readOnly!: boolean;
+  @ApiProperty({ description: 'true when kiorly.record_vault is OFF: existing records stay readable/deletable, no uploads or new shares' }) readOnly!: boolean;
 }
 export class RxVerificationDto {
   @ApiProperty({ description: 'Opaque signed token' }) token!: string;

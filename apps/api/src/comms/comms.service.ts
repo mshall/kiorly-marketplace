@@ -28,7 +28,7 @@ const err = (http: number, code: string, message: string, extra: Record<string, 
 
 interface Contact { phone?: string; email?: string; push?: Array<{ deviceRef: string; token: string }>; webPush?: WebPushSubscription[] }
 /** Launch-locked (contracts 1.40.0): off = WEB_PUSH counts as unavailable and the chain moves on. */
-const WEB_PUSH_FLAG = 'kiorex.comms_web_push';
+const WEB_PUSH_FLAG = 'kiorly.comms_web_push';
 type Body = Record<string, any>;
 
 /**
@@ -36,7 +36,7 @@ type Body = Record<string, any>;
  * and typed variables; the hub authorises, validates, de-duplicates, applies consent and suppression, picks the purpose chain, respects quiet hours, sends
  * through MessagingHub (which keeps MessageLog, the adapters, the real-mode gate, the test-mode allow-list and per-provider failover) with channel fallback,
  * records attempts, audits, and reports Delivered/Failed back to the product over a signed callback (the platform outbox retries it).
- * Behind kiorex.comms_ingress (launch-locked, OFF): OFF answers 403 COMMS_DISABLED and the products keep their own senders.
+ * Behind kiorly.comms_ingress (launch-locked, OFF): OFF answers 403 COMMS_DISABLED and the products keep their own senders.
  */
 @Injectable()
 export class CommsService implements OnModuleInit, OnModuleDestroy {
@@ -89,7 +89,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     const market = body.market ?? 'EG';
     const orgLim = await this.limiter.hit(`comms:org:${product}:${body.orgId}`, commsOrgRatePerMin(), 60_000); // per organisation inside the product budget: one tenant cannot use the whole product's share
     if (!orgLim.ok) throw err(429, 'RATE_LIMITED', 'Budget for this organisation exceeded', { retryable: true, retryAfterSeconds: orgLim.retryAfterSec });
-    if (!(await this.flags.isEnabled('kiorex.comms_ingress', { market, orgId: body.orgId }))) throw err(403, 'COMMS_DISABLED', 'The communications ingress is off for this organisation', { retryable: false });
+    if (!(await this.flags.isEnabled('kiorly.comms_ingress', { market, orgId: body.orgId }))) throw err(403, 'COMMS_DISABLED', 'The communications ingress is off for this organisation', { retryable: false });
     const tpl = await this.admin.resolve(body.templateKey);
     if (!tpl || !tpl.key.startsWith(`${TEMPLATE_PREFIX[product] ?? '\u0000'}.`)) throw err(404, 'TEMPLATE_UNKNOWN', 'Unknown template for this product');
     if (!tpl.purposes.includes(body.purpose)) throw err(422, 'TEMPLATE_VARIABLE_NOT_ALLOWED', 'Template not usable for this purpose', { details: ['/templateKey'] });

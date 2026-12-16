@@ -13,7 +13,7 @@ import { formatDate, formatTime } from "@/lib/format";
 import { downloadIcs } from "@/lib/ics";
 import { reminderIcs } from "@/lib/reminder-ics";
 
-const FLAG = "kiorex.patient_care_hub";
+const FLAG = "kiorly.patient_care_hub";
 const amount = (minor: number, currency: string, lang: string) => new Intl.NumberFormat(lang.startsWith("ar") ? "ar-EG-u-nu-latn" : "en-EG", { style: "currency", currency }).format(minor / 100);
 const LOOP_LINK: Record<string, string> = { LAB_ORDER_UNSCHEDULED: "/lab/orders", IMAGING_REPORT_DELAYED: "/imaging", APPOINTMENT_CANCELLED: "/appointments", IMAGING_REFERRAL_UNSCHEDULED: "/imaging", RESULT_DELAYED: "/lab/bookings", RESULT_HELD: "/lab/bookings", HANDOFF_FAILED: "/account/payments", PRESCRIPTION_NOT_ORDERED: "/records", FOLLOWUP_MISSED: "/appointments", APPROVAL_PENDING: "/passport", CARE_PLAN_UNCONFIRMED: "/care-plans" };
 

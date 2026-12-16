@@ -133,15 +133,15 @@ describe('records & continuity — vault, record shares, prescriptions, follow-u
     expect(c.kiorly.consentPushes.at(-1)).toEqual({ patientId: 'pat_1', consents: [{ scope: 'PRESCRIPTIONS', granted: false }] });
   });
 
-  it('flags: kiorex.record_vault OFF => vault read-only (list/view/delete work; upload, grant, new shares blocked)', async () => {
+  it('flags: kiorly.record_vault OFF => vault read-only (list/view/delete work; upload, grant, new shares blocked)', async () => {
     await share();
     const id = (await c.http().get('/api/v1/me/vault').set(auth)).body.items[0].id;
-    await off('kiorex.record_vault');
+    await off('kiorly.record_vault');
     const l = await c.http().get('/api/v1/me/vault').set(auth).expect(200);
     expect(l.body).toMatchObject({ readOnly: true }); expect(l.body.items).toHaveLength(1);
     await c.http().get(`/api/v1/me/vault/${id}`).set(auth).expect(200);
     const up = await c.http().post('/api/v1/me/vault/uploads').set(auth).send({ fileName: 'a.pdf', mimeType: 'application/pdf', contentBase64: PDF.toString('base64') }).expect(403);
-    expect(up.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.record_vault' });
+    expect(up.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.record_vault' });
     await c.http().put('/api/v1/me/record-sharing/PRESCRIPTIONS').set(auth).send({ granted: true }).expect(403);
     expect((await rx()).body.status).toBe('IGNORED'); // no new shares while read-only
     expect((await c.http().get('/api/v1/me/vault').set(auth)).body.items).toHaveLength(1);

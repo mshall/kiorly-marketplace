@@ -3,7 +3,7 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 export const PHONE = '+201000000001';
 
 /** Gate evidence for the launch-locked assistant flag: a TEST FIXTURE (DEV-prefixed gate id), never a real safety review. */
-export async function unlockAssistant(c: TestCtx, keys: Array<'kiorex.whatsapp_ai_assistant' | 'growth.assistant_real_model'> = ['kiorex.whatsapp_ai_assistant']) {
+export async function unlockAssistant(c: TestCtx, keys: Array<'kiorly.whatsapp_ai_assistant' | 'growth.assistant_real_model'> = ['kiorly.whatsapp_ai_assistant']) {
   for (const key of keys) await c.prisma.flagGateEvidence.upsert({ where: { flagKey_gateId: { flagKey: key, gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE' } }, create: { flagKey: key, gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' }, update: {} });
   c.flags.invalidate();
 }

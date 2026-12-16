@@ -1,7 +1,7 @@
 // Imaging (radiology) on the patient web (3 Dec 2026), the same journey as the app (apps/mobile src/modules/imaging/api.ts): own referrals from the
 // issuing clinic, verified centres, referral-gated booking, own appointments. Routes: kiorex-platform apps/api/src/imaging. The API reaches the centre
 // through the G-XP-01 partner adapter when KX_IMAGING_HTTP_ENABLED is on, else its mock; listing and booking sit behind the launch-locked flag
-// `kiorex.radiology_bookings` (403 FEATURE_DISABLED renders "unavailable"). Self-booking is blocked for every modality (FD-R03); no price or payment (FD-R05).
+// `kiorly.radiology_bookings` (403 FEATURE_DISABLED renders "unavailable"). Self-booking is blocked for every modality (FD-R03); no price or payment (FD-R05).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 
@@ -9,7 +9,7 @@ type R<D> = Promise<{ data?: D; error?: unknown; response: Response }>;
 const raw = api as unknown as { GET<D>(p: string): R<D>; POST<D>(p: string, o?: { body?: unknown }): R<D> };
 const BASE = "/api/v1";
 
-export const IMAGING_FLAG = "kiorex.radiology_bookings";
+export const IMAGING_FLAG = "kiorly.radiology_bookings";
 export interface ImagingReferral { referralId: string; version: number; modality: string; priority: string; status: string; validUntil: string; issuedAt: string; booked: boolean; trustLevel?: string }
 export interface ImagingFacility { facilityId: string; name: string; nameAr?: string | null; governorate?: string | null; area?: string | null; modalities: string[]; verified: boolean; referralRequired: boolean }
 export interface ImagingService { serviceId: string; facilityId: string; modality: string; code: string; nameEn: string; nameAr: string | null; referralRequired: boolean; selfBooking: boolean }

@@ -141,7 +141,7 @@ export class RaOversightService {
     const steps = [...new Set([...summary.findings.map((f) => ADVISOR_STEPS[f.ruleId] ?? 'OPEN_INVESTIGATION'), ...summary.suggestedSteps])];
     // only codes, counts and minor-unit amounts leave this service: no names, references or free text
     const facts = JSON.stringify({ completion: summary.completion.confidence, liveEvidence: summary.liveEvidence, findings: summary.findings.map((f) => ({ rule: f.ruleId, severity: f.severity, exposureMinor: f.exposureMinor, currency: f.currency })), steps });
-    const narrative = await this.ai.narrateOps(u.sub, 'kiorex.revenue_advisor_ai', facts, lang);
+    const narrative = await this.ai.narrateOps(u.sub, 'kiorly.revenue_advisor_ai', facts, lang);
     return { ...summary, steps, narrative, basis: narrative ? 'RULES_WITH_AI_WORDING' : 'RULE_BASED_SUMMARY_NOT_AI', decides: false };
   }
 

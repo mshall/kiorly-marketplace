@@ -7,7 +7,7 @@ import { renderApp } from "@/test/utils";
 import { CaseValuePanel } from "@/pages/CaseValuePanel";
 import RevenuePartnerPage from "@/pages/RevenuePartnerPage";
 
-const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.revenue_assurance": { enabled: true } } }));
+const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.revenue_assurance": { enabled: true } } }));
 const base = "*/api/v1/revenue-assurance";
 
 describe("revenue assurance, patient and partner screens", () => {

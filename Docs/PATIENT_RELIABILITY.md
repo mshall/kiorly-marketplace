@@ -69,8 +69,8 @@ By default, facts from other providers are **counted** (`shareAcrossProviders`),
 
 ## Use: protection, never exclusion
 
-- `kiorex.reliability_deposit_rule` has its own flag, behind gates GREL1 and GREL2.
-- When the rule applies, Kiorly **adds** a deposit to a **ROUTINE** booking once the counted no-shows reach `depositNoShowThreshold`. It uses the existing deposit flow (`depositStatus = REQUIRED`) and only when `kiorex.pay_deposits` is on.
+- `kiorly.reliability_deposit_rule` has its own flag, behind gates GREL1 and GREL2.
+- When the rule applies, Kiorly **adds** a deposit to a **ROUTINE** booking once the counted no-shows reach `depositNoShowThreshold`. It uses the existing deposit flow (`depositStatus = REQUIRED`) and only when `kiorly.pay_deposits` is on.
 - When `depositAmountMinor` is 0, the rule only records `RELIABILITY {depositAdvised, simulated}` on the booking.
 - Live payments stay OFF, so deposits are recorded or simulated.
 - The rule never blocks or refuses a booking. A failure means no deposit.
@@ -85,7 +85,7 @@ A provider can make a signed `POST /api/v1/vertical/reliability/conduct-reports`
 - Ops can warn, suspend (1 to 365 days, or until lifted) or take no action. A reason is required and the decision is audited.
 - Reports and decisions never appear on any profile or in the indicator.
 
-## Valued patient badge (`kiorex.valued_patient_badge`)
+## Valued patient badge (`kiorly.valued_patient_badge`)
 
 - Positive only.
 - **Earned** automatically: at least `badgeMinAttended` (default 5) counted attended visits, and nothing negative in the window.
@@ -116,9 +116,9 @@ All three are launch-locked. They are effective only after gate evidence has bee
 
 | Key | Gate | Off means |
 |---|---|---|
-| `kiorex.patient_reliability` | GREL1: counsel review (Egypt data protection law 151/2020, medical ethics) before production | No provider read, no patient page, no new facts from events; bookings are unaffected |
-| `kiorex.valued_patient_badge` | GREL1 | No badge is shown or granted |
-| `kiorex.reliability_deposit_rule` | GREL1 + GREL2 (founder signs off the threshold and amount) | No reliability deposit |
+| `kiorly.patient_reliability` | GREL1: counsel review (Egypt data protection law 151/2020, medical ethics) before production | No provider read, no patient page, no new facts from events; bookings are unaffected |
+| `kiorly.valued_patient_badge` | GREL1 | No badge is shown or granted |
+| `kiorly.reliability_deposit_rule` | GREL1 + GREL2 (founder signs off the threshold and amount) | No reliability deposit |
 
 **kx-test:** the founder wants both main flags ON there. Turning them on means recording **test-environment gate evidence** for GREL1 in the kx-test ops console, labelled "kx-test only, not counsel approval". This is a human action and was not done here (no deploy).
 

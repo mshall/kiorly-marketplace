@@ -68,7 +68,7 @@ if (cmd === "up") {
   await waitFor(`http://localhost:${PORTS.passport}/jwks`);
   await waitFor(`http://localhost:${PORTS.api}/api/v1/health/ready`);
   // the app seeds the flag catalogue at start-up; the gate rows go in afterwards (E2E fixture, not a human approval)
-  for (const key of ["kiorex.patient_reliability", "kiorex.valued_patient_badge"]) await sql(DB, `INSERT INTO "FlagGateEvidence" ("flagKey","gateId","approver","approvedOn","documentUrl","recordedBy") VALUES ($1,'GREL1','e2e fixture (not a human approval)',now(),'https://dev.invalid/e2e-fixture','E2E_FIXTURE') ON CONFLICT ("flagKey","gateId") DO NOTHING`, [key]);
+  for (const key of ["kiorly.patient_reliability", "kiorly.valued_patient_badge"]) await sql(DB, `INSERT INTO "FlagGateEvidence" ("flagKey","gateId","approver","approvedOn","documentUrl","recordedBy") VALUES ($1,'GREL1','e2e fixture (not a human approval)',now(),'https://dev.invalid/e2e-fixture','E2E_FIXTURE') ON CONFLICT ("flagKey","gateId") DO NOTHING`, [key]);
   await seed();
   await waitFor(`http://localhost:${PORTS.web}/`);
   await waitFor(`http://localhost:${PORTS.ops}/`);

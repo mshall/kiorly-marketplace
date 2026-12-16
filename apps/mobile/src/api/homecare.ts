@@ -11,7 +11,7 @@ export const hk = {
   shares: (bookingId: string) => ["family-shares", bookingId] as const, safety: (bookingId: string) => ["safety-card", bookingId] as const, plans: ["care-plans"] as const,
 };
 
-/** Care-type categories with enabled state (flags kiorex.category.*). Disabled ones render as awaiting-gate, never hidden data. */
+/** Care-type categories with enabled state (flags kiorly.category.*). Disabled ones render as awaiting-gate, never hidden data. */
 export const useCareTypes = () => useQuery({ queryKey: hk.careTypes, staleTime: 60_000, retry: 0, queryFn: () => send(api.GET("/api/v1/care-types", { params: { query: {} } })) });
 /** Districts with at least one home-enabled provider (district level only, KXMHV02). */
 export const useHomeDistricts = (enabled = true) => useQuery({ queryKey: hk.districts, enabled, staleTime: 300_000, queryFn: () => send(api.GET("/api/v1/home/districts")) });

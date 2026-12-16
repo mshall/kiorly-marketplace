@@ -1,5 +1,5 @@
 /**
- * Patient feedback engine: the comment filter (contracts 1.64.0, kiorex.patient_feedback). Lexicon-based, deterministic, no AI.
+ * Patient feedback engine: the comment filter (contracts 1.64.0, kiorly.patient_feedback). Lexicon-based, deterministic, no AI.
  *
  * 1. Personal data (phone numbers in Latin or Arabic-Indic digits, emails, Egyptian national IDs, links, "my name is ...") is STRIPPED: replaced by "•••" and the comment is
  *    still published.

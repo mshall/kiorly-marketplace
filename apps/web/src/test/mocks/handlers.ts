@@ -66,8 +66,8 @@ const newFeatureDefaults = [
   http.get("/api/v1/telemedicine/visits", () => HttpResponse.json([])),
   http.get("/api/v1/care-types", () => HttpResponse.json([
     { code: "DOCTORS", enabled: true, flag: null, labelEn: "Doctors", labelAr: "أطباء", reason: "ON", providerCount: 3 },
-    { code: "PHYSIOTHERAPY", enabled: false, flag: "kiorex.category.physiotherapy", labelEn: "Physiotherapy", labelAr: "علاج طبيعي", reason: "AWAITING_GATE", providerCount: 0 },
-    { code: "HOME_NURSING", enabled: true, flag: "kiorex.category.nursing", labelEn: "Home nursing", labelAr: "تمريض منزلي", reason: "ON", providerCount: 2 },
+    { code: "PHYSIOTHERAPY", enabled: false, flag: "kiorly.category.physiotherapy", labelEn: "Physiotherapy", labelAr: "علاج طبيعي", reason: "AWAITING_GATE", providerCount: 0 },
+    { code: "HOME_NURSING", enabled: true, flag: "kiorly.category.nursing", labelEn: "Home nursing", labelAr: "تمريض منزلي", reason: "ON", providerCount: 2 },
   ])),
   http.get("/api/v1/me/addresses", () => HttpResponse.json([])),
   http.get("/api/v1/care-plans", () => HttpResponse.json([])),
@@ -75,7 +75,7 @@ const newFeatureDefaults = [
 ];
 
 const searchHandler = (sp: URLSearchParams) => {
-    const g = guard("kiorex.marketplace"); if (g) return g;
+    const g = guard("kiorly.marketplace"); if (g) return g;
     const p = (k: string) => sp.get(k) ?? "";
     let list = seeds.map((s) => ({ s, d: summaryFor(s) }));
     const q = p("q").toLowerCase();
@@ -105,7 +105,7 @@ export const handlers = [
   ...newFeatureDefaults,
   http.get("/api/v1/flags/effective", () => {
     const off = flagsOff();
-    const keys = ["kiorex.marketplace", "kiorex.pay_deposits", "kiorex.reviews", "kiorex.family_accounts", "kiorex.patient_feedback"];
+    const keys = ["kiorly.marketplace", "kiorly.pay_deposits", "kiorly.reviews", "kiorly.family_accounts", "kiorly.patient_feedback"];
     return HttpResponse.json({ flags: Object.fromEntries(keys.map((k) => [k, off.includes(k) ? { enabled: false, scope: "global" } : { enabled: true }])) });
   }),
   // Catalog handlers emit the REAL API wire shapes (minor-unit money, {en,ar} specialty labels, startsAt-keyed slots).
@@ -148,7 +148,7 @@ export const handlers = [
   }),
   http.get("/api/v1/me/dependants", () => HttpResponse.json(state.family)),
   http.post("/api/v1/me/dependants", async ({ request }) => {
-    const g = guard("kiorex.family_accounts"); if (g) return g;
+    const g = guard("kiorly.family_accounts"); if (g) return g;
     const b = (await request.json()) as { nameEn: string; dateOfBirth: string; relationship: string; gender?: string };
     const age = (Date.now() - new Date(b.dateOfBirth).getTime()) / (365.25 * 86_400_000);
     if (age >= 18) return err(400, "DEPENDANT_ADULT", "Dependants must be under 18; adults create their own account (KA06)");
@@ -172,7 +172,7 @@ export const handlers = [
   // ── bookings (real: POST /bookings creates intent + 5-min hold) ──
   http.get("/api/v1/bookings", () => HttpResponse.json([...state.bookings.values()].filter((b) => b.status !== "INTENT" && b.status !== "EXPIRED").sort((a, b) => b.startsAt.localeCompare(a.startsAt)).map(present))),
   http.post("/api/v1/bookings", async ({ request }) => {
-    const g = guard("kiorex.marketplace"); if (g) return g;
+    const g = guard("kiorly.marketplace"); if (g) return g;
     const b = (await request.json()) as { providerId: string; typeId: string; startsAt: string; endsAt?: string; dependantId?: string };
     const sd = seedById(b.providerId);
     if (!sd) return err(404, "PROVIDER_NOT_FOUND", "Provider not found");
@@ -243,7 +243,7 @@ export const handlers = [
     return HttpResponse.json(present(b));
   }),
   http.post("/api/v1/bookings/:id/review", async ({ params, request }) => {
-    const g = guard("kiorex.reviews"); if (g) return g;
+    const g = guard("kiorly.reviews"); if (g) return g;
     const b = state.bookings.get(params.id as string);
     if (!b) return err(404, "BOOKING_NOT_FOUND", "Booking not found");
     if (b.status !== "COMPLETED") return err(403, "NOT_A_COMPLETED_VISIT", "Only completed Kiorly visits can be reviewed");

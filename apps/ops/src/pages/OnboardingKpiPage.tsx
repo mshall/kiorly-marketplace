@@ -96,7 +96,7 @@ export default function OnboardingKpiPage() {
         </div>
         {filter && <StatusChip tone="info">{t(`obk.seg.${filter.seg}`)}: <bdi>{filter.value}</bdi> <button type="button" className="ms-1 underline" onClick={() => setFilter(null)}>{t("obk.all")}</button></StatusChip>}
       </div>
-      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorex.onboarding_kpis" /> : q.error || !k ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
+      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorly.onboarding_kpis" /> : q.error || !k ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
         <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className="kx-card space-y-4 p-5" data-testid="obk-funnel">
             <h2 className="flex items-center gap-2 text-base font-semibold"><Gauge className="h-4 w-4" aria-hidden="true" />{t("obk.funnel")}</h2>

@@ -72,7 +72,7 @@ function Body({ caseId }: { caseId: string }) {
 
 export function CaseValuePanel({ caseId }: { caseId: string }) {
   return (
-    <FeatureGate flag="kiorex.revenue_assurance" fallback={null}>
+    <FeatureGate flag="kiorly.revenue_assurance" fallback={null}>
       <Body caseId={caseId} />
     </FeatureGate>
   );

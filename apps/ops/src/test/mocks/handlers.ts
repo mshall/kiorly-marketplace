@@ -8,13 +8,13 @@ const err = (status: number, code: string, message: string) => HttpResponse.json
 
 type Def = { key: string; product: string; class: string; scopes: string[]; dependsOn: string[]; moneyPath: boolean; launchLocked: boolean; whenOff: string };
 const defs: Def[] = [
-  { key: "kiorex.marketplace", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Search shows clinic phone only; no new bookings; existing bookings honoured" },
-  { key: "kiorex.pay_deposits", product: "kiorex", class: "COMMERCIAL", scopes: ["GLOBAL", "MARKET"], dependsOn: ["kiorex.marketplace"], moneyPath: true, launchLocked: false, whenOff: "Deposit-required visit types bookable without deposit or hidden" },
-  { key: "kiorex.reviews", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: ["kiorex.marketplace"], moneyPath: false, launchLocked: false, whenOff: "No new reviews; aggregates still displayed" },
-  { key: "kiorex.family_accounts", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Existing dependants kept; cannot add new" },
-  { key: "kiorex.telemedicine", product: "kiorex", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Video option hidden" },
-  { key: "kiorex.ai_navigation", product: "kiorex", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Plain specialty search" },
-  { key: "clinic.kiorex_listing", product: "kiorly-clinic", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: ["kiorex.marketplace"], moneyPath: false, launchLocked: false, whenOff: "Listings PAUSED on Kiorly; confirmed bookings honoured" },
+  { key: "kiorly.marketplace", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Search shows clinic phone only; no new bookings; existing bookings honoured" },
+  { key: "kiorly.pay_deposits", product: "kiorex", class: "COMMERCIAL", scopes: ["GLOBAL", "MARKET"], dependsOn: ["kiorly.marketplace"], moneyPath: true, launchLocked: false, whenOff: "Deposit-required visit types bookable without deposit or hidden" },
+  { key: "kiorly.reviews", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: ["kiorly.marketplace"], moneyPath: false, launchLocked: false, whenOff: "No new reviews; aggregates still displayed" },
+  { key: "kiorly.family_accounts", product: "kiorex", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Existing dependants kept; cannot add new" },
+  { key: "kiorly.telemedicine", product: "kiorex", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Video option hidden" },
+  { key: "kiorly.ai_navigation", product: "kiorex", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Plain specialty search" },
+  { key: "clinic.kiorex_listing", product: "kiorly-clinic", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: ["kiorly.marketplace"], moneyPath: false, launchLocked: false, whenOff: "Listings PAUSED on Kiorly; confirmed bookings honoured" },
   { key: "clinic.commission_settlement", product: "kiorly-clinic", class: "COMMERCIAL", scopes: ["GLOBAL", "MARKET"], dependsOn: ["clinic.kiorex_listing"], moneyPath: true, launchLocked: false, whenOff: "New commission charges stop; confirmed charges still settle" },
   { key: "whatsapp_reminders", product: "kiorly-clinic", class: "INTEGRATION", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Reminders stop; manual call list shown" },
   { key: "account.passkeys", product: "kiorex-account", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "OTP only" },
@@ -34,7 +34,7 @@ export const ACTOR = "ops-1";
 
 export function resetOpsMock() {
   S.version = 7; S.overrides = []; S.gates.clear(); S.audit = [];
-  S.requests = [{ id: "req_seed", flagKey: "kiorex.pay_deposits", scope: "GLOBAL", scopeId: "", value: "OFF", reason: "PSP degraded — pausing new deposits", ticket: "OPS-412", expiresAt: null, requestedBy: "ops-2", status: "PENDING", approvedBy: null, emergency: false, reviewDueAt: null, reviewedBy: null, reviewedAt: null, createdAt: ago(25), decidedAt: null }];
+  S.requests = [{ id: "req_seed", flagKey: "kiorly.pay_deposits", scope: "GLOBAL", scopeId: "", value: "OFF", reason: "PSP degraded — pausing new deposits", ticket: "OPS-412", expiresAt: null, requestedBy: "ops-2", status: "PENDING", approvedBy: null, emergency: false, reviewDueAt: null, reviewedBy: null, reviewedAt: null, createdAt: ago(25), decidedAt: null }];
 }
 resetOpsMock();
 

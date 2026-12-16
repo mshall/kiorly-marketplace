@@ -22,7 +22,7 @@ describe('ADR-101 communications hub ingress', () => {
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications`, callbackSecretEnc: encryptField(CB_SECRET) } });
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-pharmacy', orgIds: ['org_2'] } });
   });
-  const gate = () => c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());
+  const gate = () => c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());
   const call = (method: string, path: string, body?: unknown, o: { product?: string; key?: string; secret?: string; idem?: string; nonce?: string } = {}) => {
     const full = `/api/v1/comms/v1${path}`; const raw = body === undefined ? '' : JSON.stringify(body);
     const s = signControlPlaneRequest({ productKey: o.key ?? `ff_${o.product ?? 'kiorly-clinic'}_dev`, productSecret: o.secret ?? 'ff_dev_secret_change_me', method, path: full, body: raw, ...(o.nonce ? { nonce: o.nonce } : {}) } as any);

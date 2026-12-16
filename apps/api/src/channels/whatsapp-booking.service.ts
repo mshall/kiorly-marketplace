@@ -91,9 +91,9 @@ export class WhatsAppBookingService implements OnModuleInit {
       await this.releaseHeld(conv.sub, ctx); await this.save(conv, 'IDLE', {});
       return this.reply(conv, 'stopped', copy.stopped(lang));
     }
-    // 2) flag OFF (kiorex.whatsapp_booking, market scope): reply with the app link only
+    // 2) flag OFF (kiorly.whatsapp_booking, market scope): reply with the app link only
     const market = profile?.market ?? 'EG';
-    if (!(await this.flags.isEnabled('kiorex.whatsapp_booking', { market })) || !(await this.marketLive(market))) return this.reply(conv, 'app_link', copy.appLink(lang));
+    if (!(await this.flags.isEnabled('kiorly.whatsapp_booking', { market })) || !(await this.marketLive(market))) return this.reply(conv, 'app_link', copy.appLink(lang));
     // 4) identity: booking needs an existing Kiorex profile (consent + identity live in the app)
     if (!profile) return this.reply(conv, 'not_registered', copy.notRegistered(lang));
     if (CANCEL.has(text)) { await this.releaseHeld(profile.sub, ctx); await this.save(conv, 'IDLE', {}); return this.reply(conv, 'cancelled', copy.cancelled(lang), profile.sub); }
@@ -179,7 +179,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     const b = await this.booking.confirm(sub, ctx.bookingId!, { marketplaceConsent: true }); // idempotent: Idempotency-Key = booking id (BK-03/05)
     await this.save(c, 'IDLE', {});
     await this.reply(c, 'confirmed', copy.confirmed(lang, ctx.doctor ?? '', ctx.startsAt ?? b.startsAt.toString(), b.status === 'PENDING_CLINIC'), sub);
-    if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorex.pay_deposits', { market: 'EG' }))) {
+    if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorly.pay_deposits', { market: 'EG' }))) {
       const d = await this.booking.depositCheckout(sub, b.id);
       await this.reply(c, 'deposit', copy.deposit(lang, d.checkoutUrl ?? ''), sub);
     }

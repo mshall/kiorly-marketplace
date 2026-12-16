@@ -1,4 +1,5 @@
 import { Injectable, Optional } from '@nestjs/common';
+import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -154,10 +155,10 @@ export class InternalDashboardsService {
     };
     try {
       const [n, rows] = await Promise.all([
-        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } }),
+        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } } }),
         allow('global')
           ? this.prisma.flagChangeRequest.findMany({
-            where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            where: { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: { id: true, flagKey: true, scope: true, scopeId: true, requestedBy: true, createdAt: true },
           })
           : Promise.resolve([]),

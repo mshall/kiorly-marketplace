@@ -7,7 +7,7 @@ import { renderOps } from "@/test/utils";
 import FlagsPage from "@/pages/FlagsPage";
 import { OutboxPage } from "@/pages/SimplePages";
 
-const open = async () => { renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorex.marketplace"); };
+const open = async () => { renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorly.marketplace"); };
 
 describe("Feature flags page (KXMOP07–11)", () => {
   it("lists every product's flags with class, effective value and dependencies", async () => {
@@ -15,14 +15,14 @@ describe("Feature flags page (KXMOP07–11)", () => {
     const rows = screen.getAllByTestId("row");
     expect(rows.length).toBeGreaterThanOrEqual(10);
     expect(screen.getAllByText("kiorly-pharmacy").length).toBeGreaterThan(0);
-    const awaiting = screen.getByText("kiorex.telemedicine").closest("tr")!;
+    const awaiting = screen.getByText("kiorly.telemedicine").closest("tr")!;
     expect(within(awaiting).getByTestId("flag-state")).toHaveTextContent("ON · awaiting gate"); // launch-locked, no gate evidence
-    expect(within(screen.getByText("kiorex.reviews").closest("tr")!).getByText("kiorex.marketplace")).toBeInTheDocument(); // dependency shown
+    expect(within(screen.getByText("kiorly.reviews").closest("tr")!).getByText("kiorly.marketplace")).toBeInTheDocument(); // dependency shown
   });
 
   it("requires reason + ticket before a toggle can be submitted, then applies it", async () => {
     await open();
-    await userEvent.click(screen.getByTestId("toggle-kiorex.reviews"));
+    await userEvent.click(screen.getByTestId("toggle-kiorly.reviews"));
     const submit = await screen.findByTestId("toggle-submit");
     expect(submit).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/Reason/), "Moderation backlog");
@@ -30,14 +30,14 @@ describe("Feature flags page (KXMOP07–11)", () => {
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
     await waitFor(() => expect(screen.queryByTestId("toggle-dialog")).not.toBeInTheDocument());
-    await waitFor(() => expect(within(screen.getByText("kiorex.reviews").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("OFF"));
+    await waitFor(() => expect(within(screen.getByText("kiorly.reviews").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("OFF"));
     // child of marketplace stays OFF when its parent is OFF (dependency)
   });
 
   it("a toggle refused with STEP_UP_REQUIRED keeps the dialog open and changes nothing", async () => {
-    server.use(http.put("*/api/v1/admin/flags/kiorex.reviews/values", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
+    server.use(http.put("*/api/v1/admin/flags/kiorly.reviews/values", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
     await open();
-    await userEvent.click(screen.getByTestId("toggle-kiorex.reviews"));
+    await userEvent.click(screen.getByTestId("toggle-kiorly.reviews"));
     await userEvent.type(await screen.findByLabelText(/Reason/), "Moderation backlog");
     await userEvent.type(screen.getByLabelText(/Ticket/), "OPS-1");
     await userEvent.click(screen.getByTestId("toggle-submit"));
@@ -47,7 +47,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
 
   it("money-path global OFF becomes a two-person approval request", async () => {
     await open();
-    await userEvent.click(screen.getByTestId("toggle-kiorex.pay_deposits"));
+    await userEvent.click(screen.getByTestId("toggle-kiorly.pay_deposits"));
     expect(await screen.findByTestId("two-person-note")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/Reason/), "PSP incident");
     await userEvent.type(screen.getByLabelText(/Ticket/), "OPS-2");
@@ -55,12 +55,12 @@ describe("Feature flags page (KXMOP07–11)", () => {
     await userEvent.click(screen.getByTestId("toggle-submit"));
     await waitFor(() => expect(screen.queryByTestId("toggle-dialog")).not.toBeInTheDocument());
     // still ON: only a request was filed
-    expect(within(screen.getByText("kiorex.pay_deposits").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("ON");
+    expect(within(screen.getByText("kiorly.pay_deposits").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("ON");
   });
 
   it("launch-locked flag becomes effective only after gate evidence (OP-09)", async () => {
     await open();
-    await userEvent.click(screen.getByTestId("gate-kiorex.telemedicine"));
+    await userEvent.click(screen.getByTestId("gate-kiorly.telemedicine"));
     const submit = await screen.findByTestId("gate-submit");
     expect(submit).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/Gate ID/), "G-TELE-1");
@@ -68,7 +68,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
     await userEvent.type(screen.getByLabelText(/Approved on/), "2026-11-19");
     await userEvent.type(screen.getByLabelText(/Document link/), "https://example.com/gate.pdf");
     await userEvent.click(submit);
-    await waitFor(() => expect(within(screen.getByText("kiorex.telemedicine").closest("tr")!).getByTestId("flag-state")).toHaveTextContent(/^ON$/));
+    await waitFor(() => expect(within(screen.getByText("kiorly.telemedicine").closest("tr")!).getByTestId("flag-state")).toHaveTextContent(/^ON$/));
   });
 
   it("the requester cannot approve their own request; a different admin's request can be approved", async () => {
@@ -77,7 +77,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
     const approve = await screen.findByTestId("approve-req_seed"); // seeded by ops-2
     await userEvent.click(approve);
     await userEvent.click(screen.getByTestId("tab-flags"));
-    await waitFor(() => expect(within(screen.getByText("kiorex.pay_deposits").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("OFF"));
+    await waitFor(() => expect(within(screen.getByText("kiorly.pay_deposits").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("OFF"));
   });
 
   it("surfaces server validation (SECOND_APPROVER_REQUIRED) from the API", async () => {
@@ -134,13 +134,13 @@ describe("Console pages map the real /admin wire shapes", () => {
 describe("market filter visibility (Egypt-only launch)", () => {
   it("is hidden with one live market and shown with two", async () => {
     server.use(http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true }, { code: "SA", live: false }])));
-    renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorex.marketplace");
+    renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorly.marketplace");
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByLabelText(/market/i)).toBeNull();
   });
   it("shows the market filter when two markets are live", async () => {
     server.use(http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true }, { code: "SA", live: true }])));
-    renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorex.marketplace");
+    renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorly.marketplace");
     expect(await screen.findByLabelText(/market/i)).toBeInTheDocument();
   });
 });

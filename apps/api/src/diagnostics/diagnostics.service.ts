@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { accreditationOf, distanceKm, openNow } from './facility-facts';
 import { rankLabs, type LabCandidate } from './ranking';
 
-export const FLAG_COMPARE = 'kiorex.lab_compare';
+export const FLAG_COMPARE = 'kiorly.lab_compare';
 const MAX_QUOTES = 8;
 /** Verified-review rating: the existing Review model is bound to a clinic appointment (bookingId, kiorlyAppointmentId), so it cannot carry lab reviews. Until a lab review bound to a RESULT_RELEASED booking exists, the honest answer is "none". */
 export const RATING_STUB = { status: 'NOT_AVAILABLE' as const, average: null, count: 0, reason: 'VERIFIED_LAB_REVIEWS_NOT_LIVE' };

@@ -15,7 +15,7 @@ const PSQL = process.env.PSQL ?? "/Users/postgres/bin/psql";
 const psql = (db: string, q: string) => execFileSync(PSQL, ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", db, "-tAc", q], { env: { ...process.env, PGPASSWORD: "postgres" }, encoding: "utf8" });
 export const sql = (q: string) => psql(DB, q);
 
-export const GATED = ["kiorex.lab_bookings", "kiorex.diagnostic_wallet", "kiorex.lab_compare", "kiorex.telemedicine", "kiorex.lab_orders", "kiorex.lab_order_intake"];
+export const GATED = ["kiorly.lab_bookings", "kiorly.diagnostic_wallet", "kiorly.lab_compare", "kiorly.telemedicine", "kiorly.lab_orders", "kiorly.lab_order_intake"];
 /** TEST-FIXTURE gate rows on the throwaway database (never a real approval; OFF also removes the dev seed's own DEV-ONLY rows of this throwaway database); the flag service re-reads within a second. */
 export async function setGates(on: boolean, keys = GATED) {
   for (const k of keys) {

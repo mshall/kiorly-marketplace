@@ -11,7 +11,7 @@ import { useCase, useCaseActions, useCases, type Case } from "@/api/careHub";
 import { useFeature } from "@/hooks/useFeature";
 import { formatDate, formatTime } from "@/lib/format";
 
-const FLAG = "kiorex.resolution_center";
+const FLAG = "kiorly.resolution_center";
 const CATEGORIES = ["BOOKING_PROBLEM", "PROVIDER_SERVICE", "ORDER_OR_DELIVERY", "CARE_SAFETY", "WRONG_OR_MISSING_RESULT", "PRIVACY", "ACCOUNT_SECURITY", "WRONG_IDENTITY", "PAYMENT_OR_REFUND", "OTHER"];
 const TONE: Record<string, Tone> = { OPEN: "info", IN_PROGRESS: "info", AWAITING_APPROVAL: "info", RESOLVED: "warning", VERIFIED: "success" };
 const newKey = () => crypto.randomUUID();

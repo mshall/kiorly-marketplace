@@ -34,7 +34,7 @@ function CheckoutBody() {
   const confirm = useConfirmBooking();
   const release = useReleaseHold();
   const restart = useStartBooking();
-  const deposits = useFeature("kiorex.pay_deposits");
+  const deposits = useFeature("kiorly.pay_deposits");
   const { patients } = usePatient();
   const { pay, busy: payBusy } = useDepositPay();
   const [consentData, setConsentData] = useState(false);
@@ -148,7 +148,7 @@ function CheckoutBody() {
             <Row gap={8}><Icon name="card" color={colors.ink2} /><T variant="h2">{t("checkout.depositTitle")}</T></Row>
             <T variant="small" muted>{t(home ? "hv.depositBody" : "checkout.depositBody", { amount: formatMoney(b.depositAmountMinor / 100, lang) })}</T>
             {sponsored ? <Row style={{ justifyContent: "space-between" }}><T variant="small" weight="bold">{t("sponsored.youPay")}</T><T variant="small" weight="bold" testID="deposit-after-sponsored">{formatMoney(depositAfterSponsored(b.depositAmountMinor, sponsored.amountMinor), lang)}</T></Row> : null}
-            {!deposits.enabled ? <UnavailableState featureKey="kiorex.pay_deposits" /> : <T variant="small" color={colors.ink}>{t("checkout.depositAfterConfirm")}</T>}
+            {!deposits.enabled ? <UnavailableState featureKey="kiorly.pay_deposits" /> : <T variant="small" color={colors.ink}>{t("checkout.depositAfterConfirm")}</T>}
           </Card>
         ) : null}
 

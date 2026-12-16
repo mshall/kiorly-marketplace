@@ -60,7 +60,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     private readonly addresses: AddressService, @Inject(BOOKING_GROWTH) private readonly growth: BookingGrowthPort, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort,
     /** GRW-P2-S: provider-sponsored discounts (flag growth.sponsored_promotions, launch-locked). Absent or OFF: the booking call is byte-identical to before. */
     @Optional() @Inject(SPONSORED_DISCOUNT_PORT) private readonly sponsored?: SponsoredDiscountPort,
-    /** Patient reliability (kiorex.patient_reliability): protection only. It may ADD a deposit to a ROUTINE booking; it never blocks one and never touches urgent or emergency visits. */
+    /** Patient reliability (kiorly.patient_reliability): protection only. It may ADD a deposit to a ROUTINE booking; it never blocks one and never touches urgent or emergency visits. */
     @Optional() private readonly reliability?: ReliabilityService,
     /** Depth Master 04: the single availability decision, applied again at submission time (a pause or a closed mode stops new holds and confirms; existing bookings are untouched). */
     @Optional() private readonly availability?: AvailabilityService,
@@ -165,7 +165,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const at = (to: string) => evs.find((e) => e.toStatus === to)?.createdAt ?? null;
     const done = b.status === 'COMPLETED';
     const arrived = b.homeState === 'ARRIVED' || b.status === 'CHECKED_IN' || done;
-    const trackingOn = await this.flags.isEnabled('kiorex.visit_tracking', { market: p?.market ?? 'EG' });
+    const trackingOn = await this.flags.isEnabled('kiorly.visit_tracking', { market: p?.market ?? 'EG' });
     const aborted = b.homeState === 'ABORTED_UNSAFE';
     const confirmed = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'].includes(b.status) || evs.some((e) => e.toStatus === 'CONFIRMED');
     const a: any = b.assignee ?? null;
@@ -207,13 +207,13 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     // Founder decision A (27 Nov 2026): a booking associates a patient with a provider of the SAME market only (the provider belongs to its country for life).
     const patientMarket = (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market;
     if (patientMarket && patientMarket !== p.market) throw forbidden('CROSS_MARKET_BOOKING', 'This provider belongs to another country market; a booking cannot cross markets', { providerMarket: p.market, patientMarket });
-    await this.flags.assertEnabled('kiorex.marketplace', { market: p.market });
+    await this.flags.assertEnabled('kiorly.marketplace', { market: p.market });
     if (p.tenantId && (await this.flags.evaluate('clinic.kiorex_listing', { market: p.market, orgId: p.tenantId })).reason === 'OFF_ORG') throw forbidden('FEATURE_DISABLED', 'Listing paused', { key: 'clinic.kiorex_listing', scope: 'ORG' });
     if (p.status !== 'LIVE') throw conflict('LISTING_NOT_LIVE', 'Unverified or paused listings are not bookable');
-    // KXMDS01: physiotherapy / home nursing are separate launch categories (kiorex.category.*): new bookings need the category effective
+    // KXMDS01: physiotherapy / home nursing are separate launch categories (kiorly.category.*): new bookings need the category effective
     const cat = await this.catalog.careTypeEnabled(p.careType as any, p.market);
     if (!cat.enabled && cat.key) await this.flags.assertEnabled(cat.key, { market: p.market });
-    // The fee entry of the visit type decides where the visit happens; HOME needs kiorex.home_visits + an address from the address book (KXMHV02/03).
+    // The fee entry of the visit type decides where the visit happens; HOME needs kiorly.home_visits + an address from the address book (KXMHV02/03).
     const fee = ((p.raw as any)?.provider?.fees ?? []).find((x: any) => x.appointmentTypeId === i.typeId);
     const location = (fee ? this.catalog.feeLocation(p, fee) : i.serviceLocation ?? 'IN_CLINIC') as 'IN_CLINIC' | 'HOME';
     if (i.serviceLocation && i.serviceLocation !== location) throw badRequest('SERVICE_LOCATION_MISMATCH', `This visit type is ${location}`, { serviceLocation: location });
@@ -221,7 +221,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     let visit: VisitAddress | undefined;
     let addressRow: Awaited<ReturnType<AddressService['resolveForBooking']>>['row'] | undefined;
     if (home) {
-      await this.flags.assertEnabled('kiorex.home_visits', { market: p.market });
+      await this.flags.assertEnabled('kiorly.home_visits', { market: p.market });
       if (!this.catalog.isHomeEnabled(p)) throw conflict('HOME_NOT_OFFERED', 'This provider does not offer home visits');
       if (!i.addressId) throw badRequest('ADDRESS_REQUIRED', 'Home visits need an address from your address book (addressId)');
       const r = await this.addresses.resolveForBooking(sub, i.addressId);
@@ -234,9 +234,9 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (Number.isNaN(start.getTime()) || start <= new Date()) throw badRequest('INVALID_START', 'startsAt must be a future time');
     const urgency: Urgency = i.urgency === 'URGENT' || i.urgency === 'EMERGENCY' ? i.urgency : 'ROUTINE';
     if (this.reliability) await this.reliability.assertMayBook(sub, urgency); // an ops suspension (conduct, appealable) stops ROUTINE bookings only
-    const depositsOn = await this.flags.isEnabled('kiorex.pay_deposits', { market: p.market });
+    const depositsOn = await this.flags.isEnabled('kiorly.pay_deposits', { market: p.market });
     let dep: { required: boolean; amountMinor: number; policy?: string } = depositsOn ? this.catalog.depositFor(p, i.typeId, { home }) : { required: false, amountMinor: 0 };
-    // Reliability deposit rule (kiorex.reliability_deposit_rule): only adds a deposit to a ROUTINE booking through the existing deposit flow; with deposits OFF it is recorded, not asked.
+    // Reliability deposit rule (kiorly.reliability_deposit_rule): only adds a deposit to a ROUTINE booking through the existing deposit flow; with deposits OFF it is recorded, not asked.
     const advice = !dep.required && this.reliability ? await this.reliability.depositAdvice(sub, urgency) : null;
     if (advice && depositsOn && advice.amountMinor > 0) dep = { required: true, amountMinor: advice.amountMinor, policy: 'RELIABILITY_NO_SHOWS' };
     const id = newId('kx_bk');
@@ -330,7 +330,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   private async confirmLocked(sub: string, id: string, c: ConfirmInput, g: BookingGrowthContext = {}) {
     let b = await this.owned(sub, id);
-    await this.flags.assertEnabled('kiorex.marketplace', { market: 'EG' });
+    await this.flags.assertEnabled('kiorly.marketplace', { market: 'EG' });
     if (b.status === 'HELD') await this.availability?.assertBookingOpen((await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } }))?.market ?? 'EG'); // a pause stops a hold from being confirmed; an already confirmed booking just returns
     if (['PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'].includes(b.status)) return this.present(b); // double click: same result
     if (b.status !== 'HELD') throw conflict('BOOKING_NOT_CONFIRMABLE', `Booking is ${b.status}`, { status: b.status, failureCode: b.failureCode });
@@ -498,7 +498,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const b = await this.owned(sub, id);
     if (b.depositStatus !== 'REQUIRED') throw conflict('NO_DEPOSIT_DUE', 'No deposit is due for this booking');
     if (!['PENDING_CLINIC', 'CONFIRMED'].includes(b.status)) throw conflict('BOOKING_NOT_PAYABLE', `Booking is ${b.status}`);
-    await this.flags.assertEnabled('kiorex.pay_deposits', { market: 'EG' });
+    await this.flags.assertEnabled('kiorly.pay_deposits', { market: 'EG' });
     const prov = await this.provider(b);
     // GRW-P2-B2: credit first (a coupon on request, credit lots automatically when patient credit is effective), then the card for the rest; with rewards off this is the plain deposit intent
     const r = await this.pay.createDepositIntentWithRewards({ bookingId: b.id, sub, clinicId: b.clinicId, amountMinor: b.depositAmountMinor, currency: b.currency, serviceKind: b.serviceLocation === 'HOME' ? 'HOME_VISIT' : b.telehealth ? 'VIDEO' : 'IN_CLINIC', specialty: prov?.specialty ?? null, dependantId: b.dependantId, couponCode: o.couponCode, lotId: o.lotId });
@@ -636,8 +636,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       return 'APPLIED';
     }
     const p = await this.provider(b);
-    if (state === 'EN_ROUTE' && !(await this.flags.isEnabled('kiorex.visit_tracking', { market: p?.market ?? 'EG' }))) {
-      await this.ev(b.id, 'HOME', { state, suppressed: 'kiorex.visit_tracking OFF' }); // timeline without on-the-way updates
+    if (state === 'EN_ROUTE' && !(await this.flags.isEnabled('kiorly.visit_tracking', { market: p?.market ?? 'EG' }))) {
+      await this.ev(b.id, 'HOME', { state, suppressed: 'kiorly.visit_tracking OFF' }); // timeline without on-the-way updates
       return 'IGNORED';
     }
     let upd: BookingIntent;

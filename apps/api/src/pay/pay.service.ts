@@ -131,7 +131,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
     return { name: c.psp, settings: c.settings };
   }
 
-  /** Idempotent per booking: returns the existing open intent. Caller (booking) gates on kiorex.pay_deposits. */
+  /** Idempotent per booking: returns the existing open intent. Caller (booking) gates on kiorly.pay_deposits. */
   async createDepositIntent(i: { bookingId: string; sub: string; clinicId: string; amountMinor: number; currency: string; psp?: string; rewardMinor?: number; sponsoredMinor?: number; corporateMinor?: number }): Promise<PaymentIntent> {
     assertPayableAmount(i.amountMinor); assertPayableCurrency(i.currency);
     if (process.env.KX_PAY_MARKETPLACE_ORCHESTRATED === 'true' && this.boundIntent && !i.psp) { // close-platform (WS5): orchestrated provider step, legacy purpose and accounting
@@ -1019,7 +1019,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
     return { token: l.token, clinicId: l.clinicId, amountMinor: l.amountMinor, currency: l.currency, status: l.expiresAt < new Date() && l.status === 'OPEN' ? 'EXPIRED' : l.status, expiresAt: l.expiresAt };
   }
   async payLinkCheckout(token: string) {
-    await this.flags.assertEnabled('kiorex.pay_deposits', { market: 'EG' });
+    await this.flags.assertEnabled('kiorly.pay_deposits', { market: 'EG' });
     // One link, one live intent: concurrent checkouts are serialised on the link, and an intent that FAILED (PSP declined / timed out) is replaced by a new one
     // so the patient can retry; a CAPTURED link is closed (never charged twice).
     return this.prisma.$transaction(async (tx) => {

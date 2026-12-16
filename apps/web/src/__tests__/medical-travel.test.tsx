@@ -8,7 +8,7 @@ import PackagesPage from "@/pages/medical-travel/PackagesPage";
 import AgencyPortalPage from "@/pages/medical-travel/AgencyPortalPage";
 import { toBody } from "@/pages/medical-travel/shared";
 
-const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.surgical_travel": { enabled: true } } }));
+const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.surgical_travel": { enabled: true } } }));
 const pkg = (id: string, agency: string, total: number) => ({
   id, procedureId: "proc_knee", titleEn: `Knee ${id}`, titleAr: "ركبة", currency: "EGP", totalMinor: total, priceValidTo: "2027-06-01", cancellationTerms: "c", refundTerms: "r",
   agency: { id: agency, nameEn: agency, nameAr: agency, languages: ["ar"], medianResponseHours: null }, options: [], included: ["PROCEDURE"], excluded: [],

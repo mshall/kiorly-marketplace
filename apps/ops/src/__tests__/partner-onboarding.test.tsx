@@ -16,9 +16,9 @@ const detail = (o: Record<string, unknown> = {}) => ({
   requestedBy: null, approvedBy: null, rotationPending: false, readiness: {}, blockers: ["STEP_VERIFY_LICENCE"], humanActions: ["verify_licence", "fees"], checksRunAt: new Date().toISOString(),
   steps: [
     { key: "credentials", ...auto("DONE", "CREDENTIALS_PRESENT") }, { key: "handshake", ...auto("FAILED", "SIGNATURE_REJECTED") }, { key: "sync_dry_run", ...auto("DONE", "CATALOGUE_READY", { items: 12 }) },
-    { key: "flags", ...auto("WARN", "AWAITING_GATE", { gates: [{ flag: "kiorex.pharmacy_orders", gateIds: [], satisfied: false }] }) }, { key: "market_pack", ...auto("DONE") }, { key: "duplicates", ...auto("DONE") }, { key: "documents", ...auto("DONE") },
+    { key: "flags", ...auto("WARN", "AWAITING_GATE", { gates: [{ flag: "kiorly.pharmacy_orders", gateIds: [], satisfied: false }] }) }, { key: "market_pack", ...auto("DONE") }, { key: "duplicates", ...auto("DONE") }, { key: "documents", ...auto("DONE") },
     { key: "review_documents", type: "HUMAN", state: "ACTION", actor: "ops_admin" }, { key: "verify_licence", type: "HUMAN", state: "ACTION", actor: "ops_admin" }, { key: "fees", type: "HUMAN", state: "ACTION", actor: "ops_admin" },
-    { key: "launch_gate", type: "HUMAN", state: "ACTION", actor: "super_admin", detail: { gates: [{ flag: "kiorex.pharmacy_orders", gateIds: [], satisfied: false }] } },
+    { key: "launch_gate", type: "HUMAN", state: "ACTION", actor: "super_admin", detail: { gates: [{ flag: "kiorly.pharmacy_orders", gateIds: [], satisfied: false }] } },
     { key: "approval", type: "HUMAN", state: "LOCKED", actor: "super_admin" }, { key: "go_live", type: "HUMAN", state: "LOCKED", actor: "ops_admin" },
   ], ...o,
 });

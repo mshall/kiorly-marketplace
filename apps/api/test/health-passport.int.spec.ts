@@ -318,16 +318,16 @@ describe('Health Passport', () => {
     });
   });
 
-  describe('flag kiorex.health_passport', () => {
+  describe('flag kiorly.health_passport', () => {
     it('OFF: every passport route answers 403 FEATURE_DISABLED; ON again restores them', async () => {
       const t = await issue(PATIENT);
-      await c.flags.setValue('admin', { key: 'kiorex.health_passport', scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1' });
+      await c.flags.setValue('admin', { key: 'kiorly.health_passport', scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1' });
       const h = await who(PATIENT);
       for (const [m, p, b] of [['post', `${M}/tokens`, { purpose: 'IDENTITY_SHARE' }], ['get', `${M}/shares`, undefined], ['get', `${M}/pending-approvals`, undefined], ['post', `${M}/tokens/revoke-all`, {}]] as const) {
         const r = await (c.http() as any)[m](p).set(h).send(b); expect([p, r.status, r.body.code]).toEqual([p, 403, 'FEATURE_DISABLED']);
       }
       const r = await redeem(t.token); expect([r.status, r.body.code]).toEqual([403, 'FEATURE_DISABLED']);
-      await c.flags.setValue('admin', { key: 'kiorex.health_passport', scope: 'GLOBAL', value: 'ON', reason: 'test', ticket: 'T-2' });
+      await c.flags.setValue('admin', { key: 'kiorly.health_passport', scope: 'GLOBAL', value: 'ON', reason: 'test', ticket: 'T-2' });
       await redeem(t.token).expect(202);
     });
     it('is ON by default (ADR-023)', async () => { await c.http().get(`${M}/shares`).set(await who(PATIENT)).expect(200); });

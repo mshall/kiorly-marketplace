@@ -28,7 +28,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   it('fail closed: wallet flag OFF (default), no consent evidence, or a revoked scope store nothing', async () => {
     await grantScope();
     expect((await structured()).body.status).toBe('IGNORED'); // launch-locked flag OFF
-    await gate('kiorex.diagnostic_wallet');
+    await gate('kiorly.diagnostic_wallet');
     await c.prisma.recordShareConsent.update({ where: { sub_scope: { sub: 'sub_amira', scope: 'LAB_RESULTS' } }, data: { granted: false } });
     expect((await structured()).body.status).toBe('IGNORED'); // patient revoked
     await c.prisma.recordShareConsent.delete({ where: { sub_scope: { sub: 'sub_amira', scope: 'LAB_RESULTS' } } });
@@ -39,7 +39,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('stores originals verbatim with provenance, encrypted; notification and receipt carry no values; idempotent and version-aware', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope();
+    await gate('kiorly.diagnostic_wallet'); await grantScope();
     expect((await structured()).body.status).toBe('APPLIED');
     const row = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });
     // encrypted at rest. Look for plaintext only: random base64url ciphertext can contain two digits such as "90" by chance (full run 3 Dec 2026), never a quote or these words
@@ -64,7 +64,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('trends: same method + same unit family join (mg/dL with g/L); another method or mmol/L stay separate WITH a reason; originals untouched', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope();
+    await gate('kiorly.diagnostic_wallet'); await grantScope();
     const g = (id: string, at: string, value: number, unit: string, method = 'Hexokinase') => structured({ reportId: id, collectedAt: at }, [{ loincNum: '2345-7', analyteName: 'Glucose', valueType: 'NUMERIC', value, unit, method }]);
     await g('r1', '2027-01-01T08:00:00Z', 90, 'mg/dL'); await g('r2', '2027-02-01T08:00:00Z', 1.0, 'g/L'); await g('r3', '2027-03-01T08:00:00Z', 5.4, 'mmol/L'); await g('r4', '2027-04-01T08:00:00Z', 99, 'mg/dL', 'Glucose oxidase');
     const t = (await c.http().get('/api/v1/me/wallet/trends').set(auth).expect(200)).body.items;
@@ -76,7 +76,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('LabReportRevoked: vault copies become WITHDRAWN, values are gone, the patient is notified without values, trends exclude it, a replayed old release cannot bring it back', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope();
+    await gate('kiorly.diagnostic_wallet'); await grantScope();
     await structured();
     // a plain lab-link record for the same report (LabResultReleased) is withdrawn too
     await c.prisma.sharedRecord.create({ data: { id: 'kx_rec_link', sub: 'sub_amira', kind: 'LAB_RESULT', sourceRef: 'rep_1', title: 'Lab report', status: 'ACTIVE', reportVersion: 1, verifyStatus: 'VERIFIED', payloadEnc: (await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } })).payloadEnc } });
@@ -97,35 +97,35 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('a revocation applies even when the wallet flag is OFF (the safe direction), and for an unknown patient it is acknowledged', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope(); await structured();
-    await c.flags.revokeGate('t', 'kiorex.diagnostic_wallet', 'test');
+    await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
+    await c.flags.revokeGate('t', 'kiorly.diagnostic_wallet', 'test');
     expect((await revoked()).body.status).toBe('APPLIED');
     expect((await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } })).verifyStatus).toBe('WITHDRAWN');
     expect((await revoked({ patientRef: 'ghost' })).body.status).toBe('UNKNOWN_BOOKING');
   });
 
   it('revoking the LAB_RESULTS scope deletes the structured copies as well', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope(); await structured();
+    await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
     await c.http().put('/api/v1/me/record-sharing/LAB_RESULTS').set(auth).send({ granted: false }).expect(200);
     expect(await c.prisma.sharedRecord.count({ where: { kind: 'LAB_STRUCTURED', status: 'ACTIVE' } })).toBe(0);
   });
 
   it('external upload is always UNVERIFIED, OCR is OFF (and never proof)', async () => {
     await c.http().post('/api/v1/me/wallet/external-reports').set(auth).send({ fileName: 'x.pdf', mimeType: 'application/pdf', contentBase64: PDF }).expect(403); // wallet flag OFF
-    await gate('kiorex.diagnostic_wallet');
+    await gate('kiorly.diagnostic_wallet');
     const up = (await c.http().post('/api/v1/me/wallet/external-reports').set(auth).send({ fileName: 'outside.pdf', mimeType: 'application/pdf', contentBase64: PDF }).expect(201)).body;
     expect(up).toMatchObject({ verifyStatus: 'UNVERIFIED', ocr: { enabled: false, notProof: true } });
     const rep = (await c.http().get('/api/v1/me/wallet/reports').set(auth)).body.items.find((i: any) => i.kind === 'UPLOAD');
     expect(rep).toMatchObject({ verifyStatus: 'UNVERIFIED', source: 'PATIENT' });
     const v = (await c.http().get('/api/v1/me/vault').set(auth)).body.items.find((i: any) => i.kind === 'UPLOAD');
     expect(v.verifyStatus).toBe('UNVERIFIED');
-    await c.http().post(`/api/v1/me/wallet/external-reports/${up.id}/ocr`).set(auth).expect(403).expect((r) => expect(r.body.key).toBe('kiorex.wallet_ocr'));
-    await gate('ai_assistant').catch(() => undefined); await gate('kiorex.wallet_ocr');
+    await c.http().post(`/api/v1/me/wallet/external-reports/${up.id}/ocr`).set(auth).expect(403).expect((r) => expect(r.body.key).toBe('kiorly.wallet_ocr'));
+    await gate('ai_assistant').catch(() => undefined); await gate('kiorly.wallet_ocr');
     await c.http().post(`/api/v1/me/wallet/external-reports/${up.id}/ocr`).set(auth).expect(503).expect((r) => expect(r.body.code).toBe('OCR_NOT_CONFIGURED'));
   });
 
   it('family: a guardian sees a dependant profile, a caregiver gets expiring read-only access that the owner can revoke', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope(); await structured();
+    await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
     const dep = (await c.http().post('/api/v1/me/dependants').set(auth).send({ nameEn: 'Kid Samy', dateOfBirth: '2022-05-05', relationship: 'CHILD' }).expect(201)).body;
     const rec = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });
     expect((await c.http().get(`/api/v1/me/wallet/reports?dependantId=${dep.id}`).set(auth)).body.items).toHaveLength(0);
@@ -148,7 +148,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('secure share: token once, expiry, revoke, withdrawn cannot be shared, uniform 404, no patient identity in the view', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope(); await structured();
+    await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
     const rec = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });
     const s = (await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [rec.id], hours: 2, label: 'For Dr X' }).expect(201)).body;
     expect(s.token).toBeTruthy(); expect(s.url).toContain(s.token);
@@ -169,12 +169,12 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
     const after = (await c.http().get(`/api/v1/wallet/shared/${s3.token}`).expect(200)).body;
     expect(after.items[0]).toMatchObject({ withdrawn: true, results: [] }); // a share never shows a withdrawn report's values
     await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [rec.id] }).expect(409);
-    await c.flags.revokeGate('t', 'kiorex.diagnostic_wallet', 'test');
+    await c.flags.revokeGate('t', 'kiorly.diagnostic_wallet', 'test');
     await c.http().get(`/api/v1/wallet/shared/${s3.token}`).expect(404); // flag OFF: shares stop resolving
   });
 
   it('PDF download (EN and AR) for structured results; refused for a withdrawn report', async () => {
-    await gate('kiorex.diagnostic_wallet'); await grantScope(); await structured();
+    await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
     const rec = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });
     for (const lang of ['en', 'ar']) {
       const r = await c.http().get(`/api/v1/me/wallet/reports/${rec.id}/pdf?lang=${lang}`).set(auth).buffer(true).parse((res, cb) => { const ch: Buffer[] = []; res.on('data', (d: Buffer) => ch.push(d)); res.on('end', () => cb(null, Buffer.concat(ch))); }).expect(200);
@@ -186,7 +186,7 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
   });
 
   it('consent evidence by the patient\'s own booking of that very order is enough (no explicit scope grant needed)', async () => {
-    await gate('kiorex.diagnostic_wallet'); await gate('kiorex.lab_bookings');
+    await gate('kiorly.diagnostic_wallet'); await gate('kiorly.lab_bookings');
     const slot = futureSlot(30); lab.slots = [slot];
     const b = (await c.http().post('/api/v1/lab/bookings').set(auth).send({ labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot, address: { line1: '1 Nile St' } }).expect(201)).body;
     await c.http().post(`/api/v1/pay/fake-checkout/${b.payment.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); await c.get(OutboxService).processBatch();

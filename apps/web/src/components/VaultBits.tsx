@@ -7,7 +7,7 @@ import type { VaultItem } from "@/api/services";
 export const KIND_ICON = { VISIT_SUMMARY: FileText, PRESCRIPTION: Pill, LAB_RESULT: FlaskConical, UPLOAD: Upload } as const;
 export const kindIcon = (k: VaultItem["kind"]) => KIND_ICON[k];
 
-/** kiorex.record_vault OFF: the vault stays readable and deletable, but uploads and new sharing are paused (ADR-023: OFF never hides data). */
+/** kiorly.record_vault OFF: the vault stays readable and deletable, but uploads and new sharing are paused (ADR-023: OFF never hides data). */
 export function ReadOnlyBanner() {
   const { t } = useTranslation();
   return (

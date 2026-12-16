@@ -30,11 +30,11 @@
           ],
           "deps": [
             "GRW-P2-D WhatsApp assistant",
-            "Launch-locked flag kiorex.whatsapp_ai_assistant; real model behind growth.assistant_real_model",
+            "Launch-locked flag kiorly.whatsapp_ai_assistant; real model behind growth.assistant_real_model",
             "No health data, no health targeting and no patient identifiers, ever"
           ],
           "today": "The deterministic WhatsApp booking machine answers today; no assistant turn runs.",
-          "flag": "kiorex.whatsapp_ai_assistant"
+          "flag": "kiorly.whatsapp_ai_assistant"
         },
         "attribution-models": {
           "nav": "Attribution models",
@@ -190,11 +190,11 @@
           ],
           "deps": [
             "حزمة مساعد واتساب GRW-P2-D",
-            "علم مقفل حتى الإطلاق kiorex.whatsapp_ai_assistant، والنموذج الحقيقي خلف growth.assistant_real_model",
+            "علم مقفل حتى الإطلاق kiorly.whatsapp_ai_assistant، والنموذج الحقيقي خلف growth.assistant_real_model",
             "لا بيانات صحية ولا استهداف صحي ولا معرفات مرضى أبداً"
           ],
           "today": "تجيب آلة الحجز الحتمية على واتساب اليوم ولا يعمل أي مساعد.",
-          "flag": "kiorex.whatsapp_ai_assistant"
+          "flag": "kiorly.whatsapp_ai_assistant"
         },
         "attribution-models": {
           "nav": "نماذج الإسناد",

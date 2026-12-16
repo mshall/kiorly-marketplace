@@ -8,7 +8,7 @@ import { renderApp } from "@/test/utils";
 import SurgicalCarePage from "@/pages/SurgicalCarePage";
 import SurgicalCasePage from "@/pages/SurgicalCasePage";
 
-const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.surgical_care": { enabled: true } } }));
+const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.surgical_care": { enabled: true } } }));
 const procedures = http.get("*/api/v1/surgical-care/procedures", () => HttpResponse.json([{ id: "p1", procedureId: "proc_knee", specialty: "ORTHOPAEDICS", nameEn: "Knee arthroscopy", nameAr: "منظار ركبة", descriptionEn: "", descriptionAr: "", complexity: "MODERATE", publicationStatus: "PUBLISHED" }]));
 const cases = http.get("*/api/v1/surgical-care/cases", () => HttpResponse.json([{ id: "case_1", procedureId: "proc_knee" }]));
 

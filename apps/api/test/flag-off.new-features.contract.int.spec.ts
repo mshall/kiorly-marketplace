@@ -22,13 +22,13 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
   const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(40, 1)]).toString('base64');
 
   const cases: { key: string; launchLocked?: boolean; act: () => any; scope?: string }[] = [
-    { key: 'kiorex.whatsapp_booking', act: () => c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: '+201000000001', text: 'hi' }) },
-    { key: 'kiorex.record_vault', act: () => c.http().post('/api/v1/me/vault/uploads').set(auth).send({ fileName: 'a.png', mimeType: 'image/png', contentBase64: png }) },
-    { key: 'kiorex.marketplace', act: () => c.http().post('/api/v1/waitlist').set(auth).send({ providerId: pid, typeId: 'typ_1' }) },
-    { key: 'kiorex.pharmacy_orders', launchLocked: true, act: () => c.http().get('/api/v1/pharmacy/pharmacies').set(auth) },
-    { key: 'kiorex.lab_bookings', launchLocked: true, act: () => c.http().get('/api/v1/lab/tests').set(auth) },
-    { key: 'kiorex.telemedicine', launchLocked: true, act: () => c.http().get('/api/v1/telemedicine/providers').set(auth) },
-    { key: 'kiorex.sponsored_listings', act: () => c.http().get('/api/v1/search/sponsored') },
+    { key: 'kiorly.whatsapp_booking', act: () => c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: '+201000000001', text: 'hi' }) },
+    { key: 'kiorly.record_vault', act: () => c.http().post('/api/v1/me/vault/uploads').set(auth).send({ fileName: 'a.png', mimeType: 'image/png', contentBase64: png }) },
+    { key: 'kiorly.marketplace', act: () => c.http().post('/api/v1/waitlist').set(auth).send({ providerId: pid, typeId: 'typ_1' }) },
+    { key: 'kiorly.pharmacy_orders', launchLocked: true, act: () => c.http().get('/api/v1/pharmacy/pharmacies').set(auth) },
+    { key: 'kiorly.lab_bookings', launchLocked: true, act: () => c.http().get('/api/v1/lab/tests').set(auth) },
+    { key: 'kiorly.telemedicine', launchLocked: true, act: () => c.http().get('/api/v1/telemedicine/providers').set(auth) },
+    { key: 'kiorly.sponsored_listings', act: () => c.http().get('/api/v1/search/sponsored') },
   ];
 
   it.each(cases.map((x) => [x.key, x] as const))('%s OFF => 403 {key, scope}; reversible', async (_k, x) => {
@@ -41,18 +41,18 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
   });
 
   it('launch-locked verticals are AWAITING_GATE (scope GATE) without evidence — the gate is only ever recorded by a human', async () => {
-    for (const [key, path] of [['kiorex.pharmacy_orders', '/api/v1/pharmacy/pharmacies'], ['kiorex.lab_bookings', '/api/v1/lab/tests'], ['kiorex.telemedicine', '/api/v1/telemedicine/providers']] as const) {
+    for (const [key, path] of [['kiorly.pharmacy_orders', '/api/v1/pharmacy/pharmacies'], ['kiorly.lab_bookings', '/api/v1/lab/tests'], ['kiorly.telemedicine', '/api/v1/telemedicine/providers']] as const) {
       disabled(await c.http().get(path).set(auth), key, 'GATE');
     }
-    expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { in: ['kiorex.pharmacy_orders', 'kiorex.lab_bookings', 'kiorex.telemedicine'] } } })).toBe(0);
+    expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { in: ['kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine'] } } })).toBe(0);
   });
 
-  it('kiorex.record_vault OFF: vault list stays readable (readOnly), uploads and grants blocked; clinic.record_share_patient_app OFF: grants blocked', async () => {
-    await off('kiorex.record_vault');
+  it('kiorly.record_vault OFF: vault list stays readable (readOnly), uploads and grants blocked; clinic.record_share_patient_app OFF: grants blocked', async () => {
+    await off('kiorly.record_vault');
     expect((await c.http().get('/api/v1/me/vault').set(auth).expect(200)).body).toMatchObject({ items: [], readOnly: true });
-    disabled(await c.http().put('/api/v1/me/record-sharing/VISIT_SUMMARY').set(auth).send({ granted: true }), 'kiorex.record_vault');
+    disabled(await c.http().put('/api/v1/me/record-sharing/VISIT_SUMMARY').set(auth).send({ granted: true }), 'kiorly.record_vault');
     await c.http().put('/api/v1/me/record-sharing/VISIT_SUMMARY').set(auth).send({ granted: false }).expect(200);
-    await on('kiorex.record_vault');
+    await on('kiorly.record_vault');
     await off('clinic.record_share_patient_app');
     disabled(await c.http().put('/api/v1/me/record-sharing/VISIT_SUMMARY').set(auth).send({ granted: true }), 'clinic.record_share_patient_app');
     expect((await c.http().get('/api/v1/me/record-sharing').set(auth).expect(200)).body.canGrant).toBe(false);

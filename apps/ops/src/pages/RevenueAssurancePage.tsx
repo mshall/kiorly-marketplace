@@ -36,7 +36,7 @@ export default function RevenueAssurancePage() {
       actions={<Button disabled={scan.isPending || !ws.data} onClick={() => scan.mutate(undefined, { onSuccess: (r) => toast.success(t("ra.scanDone", { cases: r.casesScanned, raised: r.raised, cleared: r.cleared })), onError })} data-testid="ra-scan">{t("ra.scan")}</Button>} />
   );
   if (ws.isLoading) return <>{header}<CardSkeleton rows={6} /></>;
-  if (ws.error instanceof ApiError && ws.error.code === "FEATURE_DISABLED") return <>{header}<UnavailableState featureKey="kiorex.revenue_assurance" /></>;
+  if (ws.error instanceof ApiError && ws.error.code === "FEATURE_DISABLED") return <>{header}<UnavailableState featureKey="kiorly.revenue_assurance" /></>;
   if (!ws.data) return <>{header}<ErrorState error={ws.error} onRetry={() => void ws.refetch()} /></>;
   const d = ws.data;
   const empty = t("ra.empty");

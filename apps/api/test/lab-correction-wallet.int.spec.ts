@@ -13,7 +13,7 @@ describe('lab correction reaches the Diagnostic Wallet', () => {
     await c.reset(); lab.reset();
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
-    await c.http().put(`/api/v1/admin/flags/kiorex.diagnostic_wallet/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put(`/api/v1/admin/flags/kiorly.diagnostic_wallet/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     await c.http().put('/api/v1/me/record-sharing/LAB_RESULTS').set(auth).send({ granted: true }).expect(200);
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
   });

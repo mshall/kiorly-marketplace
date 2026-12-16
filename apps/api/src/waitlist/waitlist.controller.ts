@@ -22,7 +22,7 @@ export class JoinWaitlistBody {
 export class WaitlistController {
   constructor(private readonly svc: WaitlistService) {}
 
-  @Post('waitlist') @HttpCode(201) @RequiresFlag('kiorex.marketplace')
+  @Post('waitlist') @HttpCode(201) @RequiresFlag('kiorly.marketplace')
   @ApiOperation({ summary: 'KXM-BK-12 join a doctor\'s waitlist (idempotent per patient+doctor+visit type). 409 SLOTS_AVAILABLE when the doctor already has open slots in the window: book directly' })
   @ApiCreatedResponse({ type: WaitlistEntryDto })
   join(@CurrentUser() u: AuthUser, @Body() b: JoinWaitlistBody) { return this.svc.join(u.sub, b); }
@@ -35,7 +35,7 @@ export class WaitlistController {
 
   @ApiOkResponse({ schema: { $ref: '#/components/schemas/BookingDto' } })
 
-  @Post('waitlist/offers/:id/accept') @HttpCode(200) @RequiresFlag('kiorex.marketplace')
+  @Post('waitlist/offers/:id/accept') @HttpCode(200) @RequiresFlag('kiorly.marketplace')
   @ApiOperation({ summary: 'KXM-BK-12 accept an offered slot: creates the normal 5-minute hold (returns the booking; then POST /bookings/{id}/confirm). 409 SLOT_TAKEN / 410 OFFER_EXPIRED' })
   accept(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.accept(u.sub, id); }
 

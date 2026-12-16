@@ -6,7 +6,7 @@ describe('control plane flag changes: step-up, audit, roles', () => {
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
   beforeEach(async () => { await c.reset(); });
-  const key = 'kiorex.marketplace';
+  const key = 'kiorly.marketplace';
   const body = (value: 'ON' | 'OFF') => ({ scope: 'GLOBAL', value, reason: 'test toggle', ticket: 'T-1' });
   const put = (h: Record<string, string>, value: 'ON' | 'OFF') => c.http().put(`/api/v1/admin/flags/${key}/values`).set(h).send(body(value));
   const staleMfa = { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) - 3600 };

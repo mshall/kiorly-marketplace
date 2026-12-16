@@ -72,7 +72,7 @@ export const PRIVATE_SPA_ROUTES = [
   "/surgical-care", "/surgical-care/cases/:id", "/surgical-care/ops",
   "/surgical-care/partners/hospital", "/surgical-care/partners/revenue", "/surgical-care/partners/travel",
   "/surgical-care/discover", "/medical-travel", "/medical-travel/agency", "/medical-travel/review", "/medical-travel/p/:slug",
-  // Professional OS: signed-in pages, plus a public directory that stays unindexed while kiorex.professional_profiles is launch-locked
+  // Professional OS: signed-in pages, plus a public directory that stays unindexed while kiorly.professional_profiles is launch-locked
   "/pro", "/pro/calendar", "/pro/surgeon", "/pro/finance", "/pro/profile", "/pro/organizations/:ref", "/pro/legal/:id", "/pro/agencies/:id", "/professionals", "/professionals/:id",
   "/identity", "/identity/ops",
 ] as const;

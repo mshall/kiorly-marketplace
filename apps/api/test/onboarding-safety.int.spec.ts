@@ -40,8 +40,8 @@ describe('onboarding safety: document fixture fencing, Kiorly-only advice, Whats
 
   it('N-1: flag OFF refuses (403 FEATURE_DISABLED); flag ON without fixture mode refuses (409 DOC_INTEL_NOT_CONFIGURED); fixture mode labels the answer FIXTURE', async () => {
     const { id } = await submit({});
-    const off = await doc(id).expect(403); expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.onboarding_document_intelligence' });
-    await gate('kiorex.onboarding_document_intelligence');
+    const off = await doc(id).expect(403); expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.onboarding_document_intelligence' });
+    await gate('kiorly.onboarding_document_intelligence');
     expect((await doc(id).expect(409)).body.code).toBe('DOC_INTEL_NOT_CONFIGURED');
     process.env.KX_DOC_INTEL_MODE = 'fixture';
     const r = (await doc(id).expect(200)).body;
@@ -52,8 +52,8 @@ describe('onboarding safety: document fixture fencing, Kiorly-only advice, Whats
   });
 
   it('fail closed: a launch-locked flag the database has not been seeded with yet evaluates OFF from the code catalogue (was UNKNOWN_FLAG = ON)', async () => {
-    await c.prisma.flagDefinition.deleteMany({ where: { key: { in: ['kiorex.onboarding_document_intelligence', 'kiorex.onboarding_whatsapp'] } } }); c.flags.invalidate();
-    for (const k of ['kiorex.onboarding_document_intelligence', 'kiorex.onboarding_whatsapp']) expect(await c.flags.evaluate(k, { market: 'EG' })).toMatchObject({ effective: false, reason: 'AWAITING_GATE' });
+    await c.prisma.flagDefinition.deleteMany({ where: { key: { in: ['kiorly.onboarding_document_intelligence', 'kiorly.onboarding_whatsapp'] } } }); c.flags.invalidate();
+    for (const k of ['kiorly.onboarding_document_intelligence', 'kiorly.onboarding_whatsapp']) expect(await c.flags.evaluate(k, { market: 'EG' })).toMatchObject({ effective: false, reason: 'AWAITING_GATE' });
     const { id } = await submit({}); await doc(id).expect(403);
   });
 
@@ -83,7 +83,7 @@ describe('onboarding safety: document fixture fencing, Kiorly-only advice, Whats
     await submit({ whatsapp: '+201000000011' });
     await new Promise((r) => setTimeout(r, 200));
     expect(await whatsapps()).toHaveLength(0); // flag OFF, no opt-in
-    await gate('kiorex.onboarding_whatsapp');
+    await gate('kiorly.onboarding_whatsapp');
     const { id } = await submit({ whatsapp: '+201000000012' });
     await new Promise((r) => setTimeout(r, 200));
     expect(await whatsapps()).toHaveLength(0); // flag ON but no recorded opt-in

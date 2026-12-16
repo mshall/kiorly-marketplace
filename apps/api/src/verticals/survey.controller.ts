@@ -10,7 +10,7 @@ export class SurveyAnswerBody {
 }
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
-/** Contracts 1.63.0: the shared survey page behind review-invitation links (public; the signed sv1 token is the only key; kiorex.survey_page). */
+/** Contracts 1.63.0: the shared survey page behind review-invitation links (public; the signed sv1 token is the only key; kiorly.survey_page). */
 @ApiTags('survey')
 @Controller('surveys')
 export class SurveyController {

@@ -14,7 +14,7 @@ import ar from "@/i18n/careHub.ar.json";
 
 const flat = (o: unknown, p = ""): string[] => (o && typeof o === "object" ? Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k)) : [p]);
 const violations = async () => (await axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, rules: { "color-contrast": { enabled: false }, region: { enabled: false } } })).violations.map((v) => v.id);
-const flags = (enabled: boolean) => http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.patient_care_hub": { enabled }, "kiorex.resolution_center": { enabled } } }));
+const flags = (enabled: boolean) => http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.patient_care_hub": { enabled }, "kiorly.resolution_center": { enabled } } }));
 const kase = { id: "kx_rc_1", category: "PRIVACY", status: "RESOLVED", severity: "HIGH", summary: "Someone saw my record", resolveDueAt: "2027-01-05T10:00:00Z", overdue: false, outcome: "Access was removed", events: [{ type: "OPENED", note: null, at: "2027-01-01T10:00:00Z" }] };
 
 describe("care hub strings", () => {

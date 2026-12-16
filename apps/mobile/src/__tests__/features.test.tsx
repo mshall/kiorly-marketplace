@@ -23,13 +23,13 @@ describe("awaiting-gate / flag-OFF states (AR + EN)", () => {
   afterEach(async () => { await setLang("ar"); });
   it("GATE scope explains launch approval, never a dead end", async () => {
     await setLang("en");
-    await wrap(<UnavailableState featureKey="kiorex.pharmacy_orders" scope="GATE" />);
+    await wrap(<UnavailableState featureKey="kiorly.pharmacy_orders" scope="GATE" />);
     expect(screen.getByText("Not available yet")).toBeTruthy();
     expect(screen.getByText(/waiting for its launch approval/)).toBeTruthy();
   });
   it("plain flag OFF keeps the 'temporarily unavailable' copy", async () => {
     await setLang("en");
-    await wrap(<UnavailableState featureKey="kiorex.lab_bookings" scope="GLOBAL" />);
+    await wrap(<UnavailableState featureKey="kiorly.lab_bookings" scope="GLOBAL" />);
     expect(screen.getByText("Temporarily unavailable")).toBeTruthy();
   });
   it("renders in Arabic", async () => {

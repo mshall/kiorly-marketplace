@@ -10,7 +10,7 @@ import { currencyOf } from "./medical-travel/shared";
 import { FacilityPanel } from "./medical-travel/FacilityPanel";
 import { SC, useGet, type Named } from "@/api/medicalTravel";
 
-const FLAG = "kiorex.surgical_care";
+const FLAG = "kiorly.surgical_care";
 
 function HospitalBody() {
   const { t, i18n } = useTranslation();

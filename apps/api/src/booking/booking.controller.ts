@@ -83,7 +83,7 @@ export class BookingController {
 
   @ApiOkResponse({ type: DepositCheckoutDto })
 
-  @Post('bookings/:id/deposit-checkout') @HttpCode(200) @RequiresFlag('kiorex.pay_deposits') @ApiOperation({ summary: 'KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits)' })
+  @Post('bookings/:id/deposit-checkout') @HttpCode(200) @RequiresFlag('kiorly.pay_deposits') @ApiOperation({ summary: 'KXM-PAY-01 start hosted deposit checkout (flag kiorly.pay_deposits)' })
   @ApiBody({ type: DepositCheckoutBody, required: false })
   deposit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: DepositCheckoutBody) { return this.svc.depositCheckout(u.sub, id, b ?? {}); }
 

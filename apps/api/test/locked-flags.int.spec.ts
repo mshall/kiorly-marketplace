@@ -9,7 +9,7 @@ import { say, setupAssistant } from './assistant-helpers';
  * send a marketing message, issue or show a reward, call a real model, mint a visitor key, redeem a corporate benefit, apply a sponsored discount. One spec, one place.
  */
 const LOCKED = ['growth.analytics_visitor', 'growth.marketing_messaging', 'growth.patient_referral', 'growth.rewards', 'growth.patient_credit', 'growth.refund_as_credit', 'growth.family_credit', 'growth.support_goodwill',
-  'growth.sponsored_promotions', 'growth.corporate', 'growth.assistant_real_model', 'kiorex.whatsapp_ai_assistant'];
+  'growth.sponsored_promotions', 'growth.corporate', 'growth.assistant_real_model', 'kiorly.whatsapp_ai_assistant'];
 
 describe('every launch-locked growth flag shipped: nothing happens (GRW-P3-H)', () => {
   let c: TestCtx; let pat: { Authorization: string };

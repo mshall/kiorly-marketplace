@@ -55,4 +55,4 @@ function Body({ id }: { id: string }) {
     </Screen>
   );
 }
-export default function PharmacyOrder() { const { id = "" } = useLocalSearchParams<{ id: string }>(); return <RequireAuth><FlagScreen flag="kiorex.pharmacy_orders"><Body id={id} /></FlagScreen></RequireAuth>; }
+export default function PharmacyOrder() { const { id = "" } = useLocalSearchParams<{ id: string }>(); return <RequireAuth><FlagScreen flag="kiorly.pharmacy_orders"><Body id={id} /></FlagScreen></RequireAuth>; }

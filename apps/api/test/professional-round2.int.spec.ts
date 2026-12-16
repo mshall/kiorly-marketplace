@@ -31,7 +31,7 @@ describe('professional operating system, round 2', () => {
     manager = await c.as('sub_mgr', { roles: ['hospital_partner'] });
     member = await c.as('sub_member');
     patient = await c.as('sub_pat');
-    await flag('kiorex.professional_workspace');
+    await flag('kiorly.professional_workspace');
     pid = (await c.prisma.registryPractitioner.create({ data: { accountSub: 'sub_doc', market: 'EG', nameEn: 'Synthetic Surgeon', nameAr: 'جراح تجريبي', specialty: 'ORTHOPAEDICS', licenceAuthority: 'SYN', licenceNumber: 'L1', status: 'VERIFIED', createdBy: 'seed', verifiedBy: 'seed2' } })).id;
     await c.prisma.registryFacility.create({ data: { id: 'fac_a', market: 'EG', kind: 'HOSPITAL', nameEn: 'Synthetic Hospital', nameAr: 'مستشفى تجريبي', licenceAuthority: 'SYN', licenceNumber: 'fa', procedureCapabilities: [], status: 'VERIFIED', createdBy: 'seed' } });
     await c.prisma.registryAffiliation.create({ data: { practitionerId: pid, facilityId: 'fac_a', status: 'ACTIVE', requestedBy: 'seed', decidedBy: 'seed2' } });

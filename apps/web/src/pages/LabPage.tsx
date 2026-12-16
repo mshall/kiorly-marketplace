@@ -24,7 +24,7 @@ export default function LabPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const nav = useNavigate();
-  const feat = useFeature("kiorex.lab_bookings");
+  const feat = useFeature("kiorly.lab_bookings");
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
   const tests = useLabTests(term);
@@ -117,7 +117,7 @@ export default function LabPage() {
         <PageHeader className="mb-0" icon={<FlaskConical />} title={t("lab.title")} hint={t("lab.intro")} actions={<><Link to="/lab/compare" className={cn(buttonVariants({ variant: "outline" }))} data-testid="compare-link">{t("dx.compare.title")}</Link><Link to="/lab/orders" className={cn(buttonVariants({ variant: "outline" }))} data-testid="orders-link">{t("dx.orders.title")}</Link><Link to="/wallet" className={cn(buttonVariants({ variant: "outline" }))} data-testid="wallet-link">{t("dx.wallet.title")}</Link><Link to="/lab/bookings" className={cn(buttonVariants({ variant: "outline" }))} data-testid="my-lab-link">{t("lab.myBookings")}</Link></>} />
       </div>
       <MockNotice kind="lab" />
-      {!feat.enabled ? <UnavailableState featureKey="kiorex.lab_bookings" awaiting={feat.awaiting} /> : (
+      {!feat.enabled ? <UnavailableState featureKey="kiorly.lab_bookings" awaiting={feat.awaiting} /> : (
         <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
           <div className="space-y-4">
             <h2 className="text-xl">{t("lab.tests")}</h2>

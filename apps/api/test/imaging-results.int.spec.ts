@@ -4,7 +4,7 @@ import { MockImagingAdapter } from '../src/imaging/imaging-mock.adapter';
 /** Patient results proxy (R-P0-10 follow-up): released reports, viewer link and sharing read through the centre. Synthetic data, mocked radiology adapter, no network, nothing stored. */
 describe('Imaging results proxy: released reports, images, sharing', () => {
   let c: TestCtx; let mock: MockImagingAdapter; let amira: { Authorization: string }; let omar: { Authorization: string }; let ops1: { Authorization: string }; let ops2: { Authorization: string };
-  const FLAG = 'kiorex.radiology_bookings';
+  const FLAG = 'kiorly.radiology_bookings';
   const base = '/api/v1/me/imaging/reports';
   const gate = () => c.http().put(`/api/v1/admin/flags/${FLAG}/gate`).set(ops1).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const verify = async (facilityId: string) => {

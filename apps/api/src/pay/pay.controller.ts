@@ -59,7 +59,7 @@ export class PayController {
   @Public() @Get('links/:token') @ApiOperation({ summary: 'Hosted pay link info' })
   link(@Param('token') token: string) { return this.svc.payLink(token); }
   @ApiOkResponse({ type: PayLinkCheckoutDto })
-  @Public() @Post('links/:token/checkout') @HttpCode(200) @RequiresFlag('kiorex.pay_deposits') @ApiOperation({ summary: 'Start hosted checkout for a pay link' })
+  @Public() @Post('links/:token/checkout') @HttpCode(200) @RequiresFlag('kiorly.pay_deposits') @ApiOperation({ summary: 'Start hosted checkout for a pay link' })
   async linkCheckout(@Param('token') token: string) {
     const p = await this.svc.payLinkCheckout(token);
     return { paymentId: p.id, checkoutUrl: p.checkoutUrl, status: p.status };

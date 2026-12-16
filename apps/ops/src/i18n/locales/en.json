@@ -1321,10 +1321,10 @@
         "deps": [
           "GRW-P2-5 and the KX-11 safety review",
           "Approved Meta message templates (NEEDS_HUMAN)",
-          "Flag kiorex.whatsapp_ai_assistant is launch-locked"
+          "Flag kiorly.whatsapp_ai_assistant is launch-locked"
         ],
         "today": "The deterministic WhatsApp booking flow exists (see Messaging). There is no AI assistant and nothing to configure here.",
-        "flag": "kiorex.whatsapp_ai_assistant"
+        "flag": "kiorly.whatsapp_ai_assistant"
       },
       "lifecycle": {
         "nav": "Patient lifecycle CRM",

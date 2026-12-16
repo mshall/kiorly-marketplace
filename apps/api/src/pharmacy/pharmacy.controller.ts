@@ -36,7 +36,7 @@ export class ResolvePartialBody {
 export class CreateOrderBody { @IsOptional() @IsString() prescriptionRecordId?: string }
 
 /**
- * Pharmacy marketplace (launch-locked `kiorex.pharmacy_orders`). New actions (search, cart, order) are flag-gated; reading
+ * Pharmacy marketplace (launch-locked `kiorly.pharmacy_orders`). New actions (search, cart, order) are flag-gated; reading
  * and cancelling existing orders is never blocked ("open orders completed or refunded").
  */
 @ApiTags('pharmacy')
@@ -44,24 +44,24 @@ export class CreateOrderBody { @IsOptional() @IsString() prescriptionRecordId?: 
 export class PharmacyController {
   constructor(private readonly svc: PharmacyService) {}
 
-  @Get('pharmacy/pharmacies') @RequiresFlag('kiorex.pharmacy_orders') @ApiOperation({ summary: 'Pharmacies that accept Kiorly marketplace orders (from Kiorly Pharmacy)' })
+  @Get('pharmacy/pharmacies') @RequiresFlag('kiorly.pharmacy_orders') @ApiOperation({ summary: 'Pharmacies that accept Kiorly marketplace orders (from Kiorly Pharmacy)' })
   @ApiOkResponse({ type: PharmacyDto, isArray: true })
   pharmacies(@Query('partnerId') partnerId?: string) { return this.svc.pharmacies(partnerId); }
 
-  @Get('pharmacy/search') @RequiresFlag('kiorex.pharmacy_orders') @ApiOperation({ summary: 'Medicine search with availability-to-promise (controlled medicines are never returned)' })
+  @Get('pharmacy/search') @RequiresFlag('kiorly.pharmacy_orders') @ApiOperation({ summary: 'Medicine search with availability-to-promise (controlled medicines are never returned)' })
   @ApiOkResponse({ type: CatalogueResultDto })
   search(@Query('q') q?: string, @Query('pharmacyId') pharmacyId?: string, @Query('partnerId') partnerId?: string) { return this.svc.search({ q, pharmacyId, partnerId }); }
 
-  @Get('pharmacy/cart') @RequiresFlag('kiorex.pharmacy_orders') @ApiOkResponse({ type: CartDto }) cart(@CurrentUser() u: AuthUser) { return this.svc.getCart(u.sub); }
-  @Put('pharmacy/cart') @RequiresFlag('kiorex.pharmacy_orders') @ApiOperation({ summary: 'Replace the cart (one pharmacy per cart); prices come from the pharmacy quote' })
+  @Get('pharmacy/cart') @RequiresFlag('kiorly.pharmacy_orders') @ApiOkResponse({ type: CartDto }) cart(@CurrentUser() u: AuthUser) { return this.svc.getCart(u.sub); }
+  @Put('pharmacy/cart') @RequiresFlag('kiorly.pharmacy_orders') @ApiOperation({ summary: 'Replace the cart (one pharmacy per cart); prices come from the pharmacy quote' })
   @ApiOkResponse({ type: CartDto })
   putCart(@CurrentUser() u: AuthUser, @Body() b: CartBody) { return this.svc.putCart(u.sub, b); }
-  @Put('pharmacy/cart/delivery') @RequiresFlag('kiorex.pharmacy_orders') @ApiOperation({ summary: 'Delivery choice: PICKUP or DELIVERY (with address)' })
+  @Put('pharmacy/cart/delivery') @RequiresFlag('kiorly.pharmacy_orders') @ApiOperation({ summary: 'Delivery choice: PICKUP or DELIVERY (with address)' })
   @ApiOkResponse({ type: CartDto })
   delivery(@CurrentUser() u: AuthUser, @Body() b: DeliveryBody) { return this.svc.setDelivery(u.sub, b); }
-  @Delete('pharmacy/cart') @RequiresFlag('kiorex.pharmacy_orders') @ApiOkResponse({ type: OkDto }) clear(@CurrentUser() u: AuthUser) { return this.svc.clearCart(u.sub); }
+  @Delete('pharmacy/cart') @RequiresFlag('kiorly.pharmacy_orders') @ApiOkResponse({ type: OkDto }) clear(@CurrentUser() u: AuthUser) { return this.svc.clearCart(u.sub); }
 
-  @Post('pharmacy/orders') @HttpCode(201) @RequiresFlag('kiorex.pharmacy_orders')
+  @Post('pharmacy/orders') @HttpCode(201) @RequiresFlag('kiorly.pharmacy_orders')
   @ApiOperation({ summary: 'Create the order intent from the cart + Kiorly Pay checkout. Rx items need prescriptionRecordId (vault). After payment the order is sent to Kiorly Pharmacy for Rx validation' })
   @ApiCreatedResponse({ type: PharmacyOrderDto })
   @ApiContinuityHeader()

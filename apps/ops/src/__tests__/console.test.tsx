@@ -76,7 +76,7 @@ describe("order monitors", () => {
     expect(await screen.findByText(/refunded/)).toBeInTheDocument();
   });
   it("launch-locked vertical shows awaiting-approval state, not an error", async () => {
-    server.use(http.get("/api/v1/admin/pharmacy/orders", () => HttpResponse.json({ code: "FEATURE_DISABLED", message: "off", key: "kiorex.pharmacy_orders", scope: "GATE" }, { status: 403 })));
+    server.use(http.get("/api/v1/admin/pharmacy/orders", () => HttpResponse.json({ code: "FEATURE_DISABLED", message: "off", key: "kiorly.pharmacy_orders", scope: "GATE" }, { status: 403 })));
     renderOps(<OrdersPage />);
     expect(await screen.findByTestId("feature-unavailable")).toBeInTheDocument();
   });

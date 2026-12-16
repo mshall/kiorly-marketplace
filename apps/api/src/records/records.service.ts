@@ -27,7 +27,7 @@ const UPLOAD_MIME: Record<string, (b: Buffer) => boolean> = {
   'image/png': (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
 };
 const FLAG_SHARING = 'clinic.record_share_patient_app';
-const FLAG_VAULT = 'kiorex.record_vault';
+const FLAG_VAULT = 'kiorly.record_vault';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 const num = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : undefined);
@@ -387,7 +387,7 @@ export class RecordsService implements OnModuleInit {
     let applied = false;
     for (const l of links) {
       const scope: ShareScope = env.type === 'PRESCRIPTION_SHARED' ? 'PRESCRIPTIONS' : 'VISIT_SUMMARY';
-      if (!(await this.intakeAllowed(l.sub))) continue; // kiorex.record_vault / clinic.record_share_patient_app OFF: no new shares
+      if (!(await this.intakeAllowed(l.sub))) continue; // kiorly.record_vault / clinic.record_share_patient_app OFF: no new shares
       if (await this.patientRevokedLocally(l.sub, scope)) continue;
       if (env.type === 'VISIT_SUMMARY_SHARED') await this.storeVisitSummary(l, d, env.eventId);
       else await this.storePrescription(l, d, env.eventId);

@@ -46,7 +46,7 @@ export default function IdentityResolutionPage() {
   return (
     <div className="space-y-6" data-testid="ops-identity">
       <PageHeader title={t("idr.title")} hint={t("idr.hint")} icon={<Fingerprint />} />
-      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorex.health_passport" /> : !d ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
+      {q.isLoading ? <CardSkeleton rows={4} /> : off ? <UnavailableState featureKey="kiorly.health_passport" /> : !d ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (<>
         <Section id="proposals" title={t("idr.proposals")} empty={!d.proposals.length}>
           {d.proposals.map((p) => <Row key={p.proposalId} label={`${p.kind} · ${p.proposalId}`} note={t("idr.age", { n: p.ageHours })}>
             <Button size="sm" disabled={busy} onClick={() => run(`proposals/${p.proposalId}/approve`)}>{t("idr.approve")}</Button>

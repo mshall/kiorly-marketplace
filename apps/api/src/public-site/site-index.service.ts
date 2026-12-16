@@ -72,8 +72,8 @@ export class SiteIndexService {
       const { raw, ...rest } = r;
       return { ...rest, video: declaresVideo(raw), nextSlotAt: r.nextSlotAt, lastModified: Number.isNaN(v.getTime()) ? r.syncedAt : v, listed: r.tenantId ? tenantListed.get(r.tenantId) ?? true : true };
     });
-    // pharmacies and labs: registry LIVE AND the feature flag effective (ARCH 4.1: kiorex.pharmacy_orders / kiorex.lab_bookings)
-    const [pharmacyOn, labOn] = await Promise.all([this.flags.isEnabled('kiorex.pharmacy_orders', { market }).catch(() => false), this.flags.isEnabled('kiorex.lab_bookings', { market }).catch(() => false)]);
+    // pharmacies and labs: registry LIVE AND the feature flag effective (ARCH 4.1: kiorly.pharmacy_orders / kiorly.lab_bookings)
+    const [pharmacyOn, labOn] = await Promise.all([this.flags.isEnabled('kiorly.pharmacy_orders', { market }).catch(() => false), this.flags.isEnabled('kiorly.lab_bookings', { market }).catch(() => false)]);
     const pcs = pharmacyOn || labOn ? await this.prisma.partnerConnection.findMany({ where: { market, status: 'LIVE', kind: { in: ['PHARMACY', 'LAB'] } }, orderBy: { id: 'asc' }, select: { id: true, kind: true, name: true, nameAr: true, updatedAt: true } }) : [];
     const partners: IndexedPartner[] = pcs.filter((x) => (x.kind === 'PHARMACY' ? pharmacyOn : labOn)).map((x) => ({ id: x.id, kind: x.kind as 'PHARMACY' | 'LAB', nameEn: x.name, nameAr: x.nameAr, lastModified: x.updatedAt }));
     return { builtAt: Date.now(), market, providers, partners };

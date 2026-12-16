@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
-/** Patient reliability record (kiorex.patient_reliability): disputes, conduct cases, appeals, rules and wording. Every decision needs a reason and is audited by the API. */
+/** Patient reliability record (kiorly.patient_reliability): disputes, conduct cases, appeals, rules and wording. Every decision needs a reason and is audited by the API. */
 export type Bi = { en: string; ar: string };
 export type WordingKey = "RELIABLE" | "NEW" | "NOTE_NO_SHOWS" | "NOTE_LATE_CANCELS" | "NOTE_OVERDUE" | "VALUED";
 export interface RelConfig { windowBookings: number; windowMonths: number; newPatientMinBookings: number; lateCancelHours: Record<string, number>; depositNoShowThreshold: number; depositAmountMinor: number; badgeMinAttended: number; shareAcrossProviders: boolean; wording: Record<WordingKey, Bi>; version: number; updatedAt: string | null; updatedBy: string | null }

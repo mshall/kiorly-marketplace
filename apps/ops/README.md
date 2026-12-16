@@ -10,7 +10,7 @@ npm run typecheck -w apps/ops && npm run lint -w apps/ops && npm test -w apps/op
 npm run e2e -w apps/ops            # real stack: Postgres :5433, dev IdP :4400 (ops admin +201000000099, OTP 000000), Kiorly API :4000
 E2E_MODE=mock npm run e2e -w apps/ops
 ```
-Real-stack E2E toggles `kiorex.reviews` OFF then restores it, so the registry is left clean.
+Real-stack E2E toggles `kiorly.reviews` OFF then restores it, so the registry is left clean.
 
 ## Console pages (Phase 2/3)
 Messaging log + mock delivery simulation, fee statements (VAT is plain config; CSV export), pharmacy/lab order monitors with resubmit, operations (waitlist scan), flags incl. gate-evidence form and propagation. MSW is test-only (`src/test/mocks`). E2E: `npm run e2e -w apps/ops` against the real stack.

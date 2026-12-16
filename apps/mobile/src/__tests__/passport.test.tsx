@@ -76,7 +76,7 @@ describe("Health Passport on the app", () => {
     expect(screen.queryByTestId("qr-code")).toBeNull(); expect(screen.getByTestId("pp-scanned")).toBeTruthy();
   });
   it("flag OFF: the unavailable state, not an error", async () => {
-    mockSharesError = new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorex.health_passport", scope: "GLOBAL" });
+    mockSharesError = new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorly.health_passport", scope: "GLOBAL" });
     await wrap(<Passport />);
     expect(screen.getByTestId("unavailable")).toBeTruthy(); expect(screen.queryByTestId("pp-show")).toBeNull();
   });

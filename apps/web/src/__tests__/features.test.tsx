@@ -121,7 +121,7 @@ describe("records vault (RC-01..03)", () => {
 
 describe("pharmacy", () => {
   it("launch-locked: 'coming soon' in Arabic, no purchase UI", async () => {
-    server.use(flagsAwaiting(["kiorex.pharmacy_orders"]));
+    server.use(flagsAwaiting(["kiorly.pharmacy_orders"]));
     renderApp(<PharmacyPage />, { lang: "ar" });
     const s = await screen.findByTestId("feature-unavailable");
     expect(s).toHaveAttribute("data-awaiting", "true");
@@ -213,7 +213,7 @@ describe("pharmacy", () => {
 
 describe("lab bookings", () => {
   it("launch-locked state in English", async () => {
-    server.use(flagsAwaiting(["kiorex.lab_bookings"]));
+    server.use(flagsAwaiting(["kiorly.lab_bookings"]));
     renderApp(<LabPage />, { lang: "en" });
     expect(await screen.findByTestId("feature-unavailable")).toHaveTextContent("Coming soon");
   });

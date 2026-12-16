@@ -36,9 +36,9 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
 
     it('default OFF; then complete coverage first, partial labs listed with what is missing, accreditation NOT VERIFIED without a record, rating stub honest', async () => {
       more();
-      await gate('kiorex.lab_bookings'); // lab_compare still locked
-      await c.http().get('/api/v1/lab/compare?tests=CBC,TSH').set(auth).expect(403).expect((r) => expect(r.body.key).toBe('kiorex.lab_compare'));
-      await gate('kiorex.lab_compare');
+      await gate('kiorly.lab_bookings'); // lab_compare still locked
+      await c.http().get('/api/v1/lab/compare?tests=CBC,TSH').set(auth).expect(403).expect((r) => expect(r.body.key).toBe('kiorly.lab_compare'));
+      await gate('kiorly.lab_compare');
       const r = (await c.http().get('/api/v1/lab/compare?tests=CBC,TSH').set(auth).expect(200)).body;
       expect(r.rankedByCommission).toBe(false);
       expect(r.ranked.map((x: any) => x.labId)).toEqual(['lab_2', 'lab_1']); // cheapest total first
@@ -50,14 +50,14 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     });
 
     it('home collection filters labs and adds the lab\'s own quoted fee to the total cost', async () => {
-      more(); await gate('kiorex.lab_bookings'); await gate('kiorex.lab_compare');
+      more(); await gate('kiorly.lab_bookings'); await gate('kiorly.lab_compare');
       const r = (await c.http().get('/api/v1/lab/compare?tests=CBC,TSH&home=1').set(auth).expect(200)).body;
       expect(r.ranked.map((x: any) => x.labId)).toEqual(['lab_1']);
       expect(r.ranked[0]).toMatchObject({ testsMinor: 35000, collectionFeeMinor: 5000, totalMinor: 40000 });
     });
 
     it('accreditation appears ONLY from a VERIFIED unexpired facility record fed by the Lab; expiry, revocation and a non-lab caller are refused', async () => {
-      more(); await gate('kiorex.lab_bookings'); await gate('kiorex.lab_compare');
+      more(); await gate('kiorly.lab_bookings'); await gate('kiorly.lab_compare');
       const fac = { labId: 'lab_1', name: 'Nile Lab', verification: 'VERIFIED', accreditationBody: 'Synthetic Accreditation Body', accreditationValidUntil: '2099-01-01T00:00:00Z', accreditationScope: ['CBC'], lat: 30.04, lng: 31.23, homeCollection: true, hours: { mon: ['00:00-23:59'] } };
       await post('/api/v1/lab/facility-records', fac, 'kiorex').expect(403);
       await c.http().post('/api/v1/lab/facility-records').send(fac).expect(401);
@@ -75,7 +75,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     });
 
     it('NEVER ranked by commission: the same request with a 0 % and a 90 % take rate and a per-lab override answers the same order', async () => {
-      more(); await gate('kiorex.lab_bookings'); await gate('kiorex.lab_compare');
+      more(); await gate('kiorly.lab_bookings'); await gate('kiorly.lab_compare');
       const orders: string[][] = [];
       for (const bps of ['0', '800', '9000']) { process.env.LAB_TAKE_RATE_BPS = bps; orders.push((await c.http().get('/api/v1/lab/compare?tests=CBC,TSH').set(auth).expect(200)).body.ranked.map((x: any) => x.labId)); }
       expect(orders[1]).toEqual(orders[0]); expect(orders[2]).toEqual(orders[0]);
@@ -101,10 +101,10 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       const prov = await c.prisma.provider.findUniqueOrThrow({ where: { id: pid } });
       (prescriber as any).clinician = prov.clinicianId;
     });
-    const enable = async () => { for (const k of ['kiorex.lab_bookings', 'kiorex.telemedicine', 'kiorex.lab_orders']) await gate(k); };
+    const enable = async () => { for (const k of ['kiorly.lab_bookings', 'kiorly.telemedicine', 'kiorly.lab_orders']) await gate(k); };
 
     it('default OFF; the issuer gate is fail closed: product, prescriber verification, booking, provider', async () => {
-      await clinicIssue({ tests, prescriber: prescriber() }).expect(403).expect((r) => expect(r.body.key).toBe('kiorex.lab_orders'));
+      await clinicIssue({ tests, prescriber: prescriber() }).expect(403).expect((r) => expect(r.body.key).toBe('kiorly.lab_orders'));
       await enable();
       const prov = await c.prisma.provider.findUniqueOrThrow({ where: { id: pid } });
       const p = prescriber({ id: prov.clinicianId });
@@ -149,7 +149,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     });
 
     it('the patient books EXACTLY the ordered tests once; the order is fulfilled when results are released, freed when the booking dies; compare can start from the order', async () => {
-      await enable(); await gate('kiorex.lab_compare');
+      await enable(); await gate('kiorly.lab_compare');
       const prov = await c.prisma.provider.findUniqueOrThrow({ where: { id: pid } });
       const o = (await clinicIssue({ tests: [tests[0]], prescriber: prescriber({ id: prov.clinicianId }) }).expect(201)).body;
       const cmp = (await c.http().get(`/api/v1/lab/compare?orderId=${o.id}`).set(auth).expect(200)).body;
@@ -194,8 +194,8 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       const send = (path: string, body: object, key = 'ext_doc_1', secret = '0123456789abcdef0123456789abcdef') => { const s = sign(key, secret, path, body); return c.http().post(path).set(s.headers).set('Content-Type', 'application/json').send(s.raw); };
       const code = claimCodeFor('sub_amira');
       const P = '/api/v1/lab-orders/intake';
-      await send(P, { patientRef: code, tests, prescriber: prescriber() }).expect(403).expect((r) => expect(r.body.key).toBe('kiorex.lab_order_intake'));
-      for (const k of ['kiorex.lab_bookings', 'kiorex.telemedicine', 'kiorex.lab_orders', 'kiorex.lab_order_intake']) await gate(k);
+      await send(P, { patientRef: code, tests, prescriber: prescriber() }).expect(403).expect((r) => expect(r.body.key).toBe('kiorly.lab_order_intake'));
+      for (const k of ['kiorly.lab_bookings', 'kiorly.telemedicine', 'kiorly.lab_orders', 'kiorly.lab_order_intake']) await gate(k);
       await c.http().post(P).send({}).expect(401);
       await send(P, { patientRef: code, tests, prescriber: prescriber() }, 'ext_doc_1', 'wrong-secret-wrong-secret-0000').expect(401);
       await send(P, { patientRef: code, tests, prescriber: prescriber() }, 'unknown', '0123456789abcdef0123456789abcdef').expect(401);
@@ -223,7 +223,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     const slot = () => futureSlot(30);
     const balance = async (account: string) => { const r = (await c.prisma.ledgerEntry.aggregate({ where: { account }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };
     const flush = () => c.get(OutboxService).processBatch();
-    const open = async () => { await gate('kiorex.lab_bookings'); process.env.LAB_TAKE_RATE_BPS = '800'; };
+    const open = async () => { await gate('kiorly.lab_bookings'); process.env.LAB_TAKE_RATE_BPS = '800'; };
     const bookVia = async (origin?: 'STOREFRONT' | 'STANDALONE' | 'MARKETPLACE') => { const s = slot(); lab.slots = [s]; return c.get(LabService).book('sub_amira', { labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot: s, address: { line1: '1 Nile St' } }, origin ? { origin } : {}); };
     const payIt = async (b: any) => { await c.http().post(`/api/v1/pay/fake-checkout/${b.payment!.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); await flush(); return (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!; };
     const release = (orderId: string, reportId = 'rep_p1', reportVersion = 1, eventId?: string) => { const e = lab.event('LabResultReleased', { reportId, orderId, labId: 'lab_1', patientRef: 'sub_amira', reportVersion, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIOREX_VAULT'] }, { aggregateId: reportId, eventId }); return c.http().post(e.path).set(e.headers).send(e.body); };

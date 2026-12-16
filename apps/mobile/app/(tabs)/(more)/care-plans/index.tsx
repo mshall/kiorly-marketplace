@@ -13,7 +13,7 @@ import { Badge, Banner, Button, Card, Field, Row, Screen, T } from "@/components
 import { classifyHomeError, districtLabel } from "@/lib/homecare";
 import { formatDay, formatTime, pick } from "@/lib/format";
 
-/** KXMHV08 (P3 draft): request a recurring home-nursing care plan. Behind kiorex.home_visits + nurse.care_plans (GKN1): the awaiting-gate state shows until both are effective. */
+/** KXMHV08 (P3 draft): request a recurring home-nursing care plan. Behind kiorly.home_visits + nurse.care_plans (GKN1): the awaiting-gate state shows until both are effective. */
 function Body() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -73,4 +73,4 @@ function Body() {
     </Screen>
   );
 }
-export default function CarePlans() { return <RequireAuth><FlagScreen flag="kiorex.home_visits"><FlagScreen flag="nurse.care_plans"><Body /></FlagScreen></FlagScreen></RequireAuth>; }
+export default function CarePlans() { return <RequireAuth><FlagScreen flag="kiorly.home_visits"><FlagScreen flag="nurse.care_plans"><Body /></FlagScreen></FlagScreen></RequireAuth>; }

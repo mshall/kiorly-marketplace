@@ -5,7 +5,7 @@ import type { Response } from 'express';
 import { AuthUser, CurrentUser, OpsOnly, Public, StepUp, SuperAdminOnly } from '../common/auth';
 import { flagConsoleOf, flagOwner, ownsFlagProduct } from '../auth/auth-public';
 import { badRequest, forbidden } from '../common/errors';
-import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
+import { FLAG_ALIASES, FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
 import { FlagGuard } from './flag.guard';
 import { FlagsService } from './flags.service';
 import { ProductKeyGuard } from './product-key.guard';
@@ -92,6 +92,8 @@ export class ControlPlaneController {
       const r = await this.flags.evaluate(f.key, { market });
       out[f.key] = { enabled: r.effective, reason: r.reason, scope: r.scope };
     }
+    // Rename compatibility (one release): web and mobile builds already installed still read kiorex.<name>; serve the same decision under the old name too.
+    if (process.env.FLAG_EFFECTIVE_LEGACY_KEYS !== 'off') for (const [old, now] of Object.entries(FLAG_ALIASES)) if (out[now]) out[old] = out[now];
     return { market: market.toUpperCase(), version: await this.flags.currentVersion(), flags: out };
   }
 
@@ -148,7 +150,7 @@ export class ControlPlaneController {
   @ApiOkResponse({ type: GateRecordedDto })
 
   @SuperAdminOnly() @StepUp() @Put('admin/gates/:gateId')
-  @ApiOperation({ summary: 'Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorex.home_visits). STOP action: only a human calls this; one audited evidence row per flag.' })
+  @ApiOperation({ summary: 'Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorly.home_visits). STOP action: only a human calls this; one audited evidence row per flag.' })
   gateAll(@CurrentUser() u: AuthUser, @Param('gateId') gateId: string, @Body() b: GateAllBody) {
     return this.flags.recordGateForAll(u.sub, gateId, { ...b, approvedOn: new Date(b.approvedOn) }, (product) => ownsFlagProduct(u.roles, product));
   }

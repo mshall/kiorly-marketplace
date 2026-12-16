@@ -20,7 +20,7 @@ class ActivationRevokeBody {
 
 /**
  * ADR-110 patient marketplace activation (public token = key for landing view only).
- * Gated by launch-locked `kiorex.patient_acquisition_activation` (OFF → 403 FEATURE_DISABLED).
+ * Gated by launch-locked `kiorly.patient_acquisition_activation` (OFF → 403 FEATURE_DISABLED).
  *
  * Final-closure W1: redeem-preview is authenticated and ignores client auth/consent claims.
  */

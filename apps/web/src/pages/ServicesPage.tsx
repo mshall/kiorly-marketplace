@@ -29,7 +29,7 @@ function Card({ to, icon: Icon, title, body, flag, testId }: { to: string; icon:
 /** WhatsApp booking entry point (KXM-BK-11): information only; the conversation itself runs on WhatsApp, server-to-server. */
 function WhatsAppCard() {
   const { t } = useTranslation();
-  const f = useFeature("kiorex.whatsapp_booking");
+  const f = useFeature("kiorly.whatsapp_booking");
   return (
     <section className={cn("kx-card space-y-3 p-5 sm:col-span-2")} aria-labelledby="wa-h" data-testid="whatsapp-card">
       <div className="flex items-center justify-between"><MessageCircle className="h-6 w-6 text-ocean" aria-hidden="true" />{f.enabled ? <Badge variant="success">{t("services.available")}</Badge> : <Badge variant="warning">{f.awaiting ? t("services.awaiting") : t("services.paused")}</Badge>}</div>
@@ -49,14 +49,14 @@ export default function ServicesPage() {
       <PageHeader title={t("services.title")} />
       <p className="max-w-2xl text-muted-foreground">{t("services.intro")}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card to="/pharmacy" icon={Pill} title={t("pharmacy.title")} body={t("services.pharmacy")} flag="kiorex.pharmacy_orders" testId="svc-pharmacy" />
-        <Card to="/lab" icon={FlaskConical} title={t("lab.title")} body={t("services.lab")} flag="kiorex.lab_bookings" testId="svc-lab" />
-        <Card to="/imaging" icon={ScanLine} title={t("imaging.title")} body={t("services.imaging")} flag="kiorex.radiology_bookings" testId="svc-imaging" />
+        <Card to="/pharmacy" icon={Pill} title={t("pharmacy.title")} body={t("services.pharmacy")} flag="kiorly.pharmacy_orders" testId="svc-pharmacy" />
+        <Card to="/lab" icon={FlaskConical} title={t("lab.title")} body={t("services.lab")} flag="kiorly.lab_bookings" testId="svc-lab" />
+        <Card to="/imaging" icon={ScanLine} title={t("imaging.title")} body={t("services.imaging")} flag="kiorly.radiology_bookings" testId="svc-imaging" />
         <Card to="/care" icon={Stethoscope} title={t("care.title")} body={t("care.hint")} testId="svc-care" />
-        <Card to="/surgical-care" icon={SurgicalIcon} title={t("surgical.title")} body={t("services.surgical")} flag="kiorex.surgical_care" testId="svc-surgical" />
+        <Card to="/surgical-care" icon={SurgicalIcon} title={t("surgical.title")} body={t("services.surgical")} flag="kiorly.surgical_care" testId="svc-surgical" />
         <Card to="/dental" icon={ToothIcon} title={t("dentalCare.title")} body={t("services.dental")} flag="dental.patient_app" testId="svc-dental" />
-        <Card to="/telemedicine" icon={Video} title={t("tele.title")} body={t("services.tele")} flag="kiorex.telemedicine" testId="svc-tele" />
-        <Card to="/records" icon={ShieldCheck} title={t("records.title")} body={t("services.records")} flag="kiorex.record_vault" testId="svc-records" />
+        <Card to="/telemedicine" icon={Video} title={t("tele.title")} body={t("services.tele")} flag="kiorly.telemedicine" testId="svc-tele" />
+        <Card to="/records" icon={ShieldCheck} title={t("records.title")} body={t("services.records")} flag="kiorly.record_vault" testId="svc-records" />
         <Card to="/waitlist" icon={BellRing} title={t("waitlist.title")} body={t("services.waitlist")} testId="svc-waitlist" />
         <WhatsAppCard />
       </div>

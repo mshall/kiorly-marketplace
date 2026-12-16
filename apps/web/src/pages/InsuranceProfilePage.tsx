@@ -25,7 +25,7 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
-/** Patient insurance profile (flag `kiorex.patient_insurance`). Coverage never implied from declaration alone. */
+/** Patient insurance profile (flag `kiorly.patient_insurance`). Coverage never implied from declaration alone. */
 export default function InsuranceProfilePage() {
   const { t } = useTranslation();
   const qc = useQueryClient();

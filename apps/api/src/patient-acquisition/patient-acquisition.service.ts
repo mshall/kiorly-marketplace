@@ -7,7 +7,7 @@ import { ApiError, conflict, forbidden, notFound } from '../common/errors';
 import { ConsentService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
 
-export const PATIENT_ACQUISITION_ACTIVATION_FLAG = 'kiorex.patient_acquisition_activation';
+export const PATIENT_ACQUISITION_ACTIVATION_FLAG = 'kiorly.patient_acquisition_activation';
 
 const gone = (code: string, message: string) => new ApiError(410, code, message);
 

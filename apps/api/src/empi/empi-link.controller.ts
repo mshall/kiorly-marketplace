@@ -29,7 +29,7 @@ class WithdrawBody {
  */
 @ApiTags('partner')
 @Controller('partner/empi')
-@RequiresFlag('kiorex.health_passport')
+@RequiresFlag('kiorly.health_passport')
 export class EmpiPartnerController {
   constructor(private readonly auth: PassportPartnerAuthService, private readonly svc: EmpiLinkService) {}
 
@@ -56,7 +56,7 @@ export class EmpiPartnerController {
 /** Patient side: own identity reference, link confirmations and consent withdrawal, for oneself or as current guardian. */
 @ApiTags('passport')
 @Controller('me/identity')
-@RequiresFlag('kiorex.health_passport')
+@RequiresFlag('kiorly.health_passport')
 export class EmpiMeController {
   constructor(private readonly svc: EmpiLinkService) {}
 

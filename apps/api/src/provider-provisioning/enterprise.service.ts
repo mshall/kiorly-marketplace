@@ -12,7 +12,7 @@ import { kindsOf, REUSE_POLICY_REVIEW, REUSE_POLICY_VERSION, reusePlan, type Reu
 import { ProvisioningService } from './provisioning.service';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
-export const ENTERPRISE_FLAG = 'kiorex.enterprise_onboarding';
+export const ENTERPRISE_FLAG = 'kiorly.enterprise_onboarding';
 const PARENT_TYPES = ['MULTI_BRANCH', 'MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE'];
 const UNIT_KINDS: UnitKind[] = ['BRANCH', 'PROFESSIONAL', 'ORGANISATION'];
 const VERTICALS = ['CLINIC', 'NURSE', 'PHYSIO', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'];
