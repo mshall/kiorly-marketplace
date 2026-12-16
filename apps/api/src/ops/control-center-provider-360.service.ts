@@ -387,7 +387,12 @@ export class ControlCenterProvider360Service {
     if (tabs.includes('commercial') && caps.commercial) {
       // Customer Revenue Intelligence slice 1: finance-scope gated, flag OFF by default; key omitted when not allowed.
       const revenue = await revenueBlockForProfile(
-        { partners: this.partners, audit: (action, metadata) => this.audit(u, action, f.orgRef, metadata) },
+        {
+          partners: this.partners,
+          audit: (action, metadata) => this.audit(u, action, f.orgRef, metadata),
+          // History is only this organisation's captured month-end rows (coverage markers are keyed `coverage:*` and carry no org id).
+          history: (o) => this.prisma.controlCenterRevenueSnapshot.findMany({ where: { canonicalOrgId: o.canonicalOrgId }, orderBy: { period: 'asc' }, take: 240 }),
+        },
         u,
         { orgRef: f.orgRef, market: f.market, canonicalOrgId: f.canonicalOrgId, product: f.product },
         now,

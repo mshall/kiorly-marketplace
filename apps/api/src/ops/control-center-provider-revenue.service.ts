@@ -8,6 +8,7 @@ import {
   PROV_REVENUE_ENV,
   authorizeRevenueView,
   buildProviderRevenueBlock,
+  historyFrom,
   providerRevenueEnabled,
   revenueDoorKind,
   unavailableRevenueSource,
@@ -39,7 +40,7 @@ export function toRevenueSource(o: Awaited<ReturnType<ProductPartnerReadClient['
  * (the key is then omitted from the profile; the denial is audited with a reason code, no figures).
  */
 export async function revenueBlockForProfile(
-  deps: { partners: Pick<ProductPartnerReadClient, 'billing'>; audit: RevenueAudit },
+  deps: { partners: Pick<ProductPartnerReadClient, 'billing'>; audit: RevenueAudit; history?: (org: RevenueOrgRef) => Promise<Array<NonNullable<Parameters<typeof historyFrom>[0]>[number] & { vertical?: string; market?: string | null }>> },
   user: Pick<AuthUser, 'roles' | 'assignments'>,
   org: RevenueOrgRef,
   now: Date,
@@ -53,7 +54,10 @@ export async function revenueBlockForProfile(
   }
   const door = revenueDoorKind(org.product);
   const source = door ? toRevenueSource(await deps.partners.billing(door, org.market)) : null;
-  const block = buildProviderRevenueBlock({ org, source, auth, now });
+  // Same assignment-preserving row check as the live rows: a seat that cannot see this country or vertical cannot see its history either.
+  const histRows = deps.history && org.canonicalOrgId ? await deps.history(org).catch(() => null) : null;
+  const history = historyFrom(histRows ? histRows.filter((h) => auth.rowAllowed({ country: h.market ?? null, vertical: (h.vertical ?? 'CLINIC') as never })) : null);
+  const block = buildProviderRevenueBlock({ org, source, auth, now, history });
   await deps.audit('provider_360.revenue_viewed', {
     status: block.status,
     reasons: block.statusReasons,
