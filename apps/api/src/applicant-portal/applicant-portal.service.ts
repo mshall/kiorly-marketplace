@@ -12,7 +12,7 @@ import { ProvidersService } from '../providers/providers-public';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
 import { MODE_LETTERS, operatingModeOf, planFor, progressOf, setupProblems, validateAnswers, type Answers, type Plan, type Setup } from './applicant-questions';
 
-const FLAG = 'kiorex.provider_applicant_portal';
+const FLAG = 'kiorly.provider_applicant_portal';
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, string[]> = { pdf: ['application/pdf'], jpeg: ['image/jpeg'], png: ['image/png'], heic: ['image/heic', 'image/heif'] };
 /** Assist codes: 8 characters without look-alikes, valid 30 minutes; an accepted grant lasts 24 hours unless revoked. */

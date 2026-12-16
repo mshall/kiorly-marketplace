@@ -21,7 +21,7 @@ export interface DecideOptions {
   /** Coverage is checked only for an at-home request; a clinic visit uses the district only to find the policy scope. */
   homeVisit?: boolean;
 }
-const CARE_FLAG: Record<string, string> = { PHYSIOTHERAPY: 'kiorex.category.physiotherapy', HOME_NURSING: 'kiorex.category.nursing' };
+const CARE_FLAG: Record<string, string> = { PHYSIOTHERAPY: 'kiorly.category.physiotherapy', HOME_NURSING: 'kiorly.category.nursing' };
 
 const rethrow = (e: unknown): never => {
   if (e instanceof PolicyError) throw badRequest(e.code, e.message);
@@ -52,7 +52,7 @@ export class AvailabilityService {
       this.history(cc).then((h) => inForce(h, at)),
       dKey && /^[A-Z0-9_-]{2,40}$/.test(dKey) ? this.history(`${cc}:${dKey}`).then((h) => inForce(h, at)) : Promise.resolve(null),
       this.markets.isLive(cc).catch(() => undefined),
-      this.flags.isEnabled('kiorex.marketplace', { market: cc }).catch(() => undefined),
+      this.flags.isEnabled('kiorly.marketplace', { market: cc }).catch(() => undefined),
     ]);
     // One district can be opened (or paused) on its own while the market stays in prelaunch: a district version of the policy (scope "EG:MAADI") overrides the market's for people in that district.
     // It can never open a market whose own switch is off (marketLive stays authoritative in the decision).
@@ -72,7 +72,7 @@ export class AvailabilityService {
       inventoryAvailable = (await this.prisma.provider.count({ where, take: 1 } as never).catch(() => 1)) > 0;
       if (o.homeVisit && o.district && districtCovered === undefined) districtCovered = (await this.prisma.provider.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
     }
-    const paymentsReady = o.depositRequired ? await this.flags.isEnabled('kiorex.pay_deposits', { market: cc }).catch(() => undefined) : undefined;
+    const paymentsReady = o.depositRequired ? await this.flags.isEnabled('kiorly.pay_deposits', { market: cc }).catch(() => undefined) : undefined;
     return { careTypeEnabled, inventoryAvailable, districtCovered, paymentsReady };
   }
 
@@ -82,7 +82,7 @@ export class AvailabilityService {
 
   /** The submission-time gate: the same decision, applied again when a patient tries to hold or confirm. Fails closed with a localisable code. */
   async assertBookingOpen(market: string, o: Omit<DecideOptions, 'forTransaction'> = {}): Promise<void> {
-    await this.flags.assertEnabled('kiorex.marketplace', { market: market.trim().toUpperCase() }); // a switched-off flag keeps its own contract (403 FEATURE_DISABLED {key, scope})
+    await this.flags.assertEnabled('kiorly.marketplace', { market: market.trim().toUpperCase() }); // a switched-off flag keeps its own contract (403 FEATURE_DISABLED {key, scope})
     const d = await this.decide(market, { ...o, forTransaction: false });
     if (!d.bookingOpen) throw forbidden(d.state === 'PAUSED' ? 'BOOKING_PAUSED' : 'BOOKING_NOT_OPEN', 'New bookings are not open for this market right now', { state: d.state, cta: d.cta });
   }
@@ -96,7 +96,7 @@ export class AvailabilityService {
     const now = new Date();
     const [scopeMarket, scopeDistrict] = cc.split(':');
     const decision = await this.decide(scopeMarket!, { at: now, ...(scopeDistrict ? { district: scopeDistrict } : {}) });
-    const paymentsOn = await this.flags.isEnabled('kiorex.pay_deposits', { market: scopeMarket! }).catch(() => undefined);
+    const paymentsOn = await this.flags.isEnabled('kiorly.pay_deposits', { market: scopeMarket! }).catch(() => undefined);
     // Three separate answers, so a blocked capability says which one is blocked and why. Independent software access (clinic tools) never depends on marketplace acquisition.
     const capabilities = [
       { key: 'product_access', ready: true, reasons: [] as string[], note: 'Independent software access for clinics does not depend on marketplace acquisition' },

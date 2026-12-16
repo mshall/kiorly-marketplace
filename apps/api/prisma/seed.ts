@@ -19,7 +19,7 @@ async function main() {
   await flags.seed({ devKeys: process.env.NODE_ENV !== 'production' });
   if (process.env.NODE_ENV !== 'production') {
     // ADR-101 brief A (dev only): the communications hub's per-product callback settings. Callback secret is the published dev value; no organisation is bound
-    // (ops binds orgIds), so nothing can be sent until a person does, and kiorex.comms_ingress stays launch-locked OFF.
+    // (ops binds orgIds), so nothing can be sent until a person does, and kiorly.comms_ingress stays launch-locked OFF.
     const { encryptField } = await import('../src/common/crypto');
     const cb: Record<string, string> = { 'kiorly-clinic': 'http://localhost:3010', 'kiorly-pharmacy': 'http://localhost:3100', 'kiorly-lab': 'http://localhost:3200' };
     for (const [product, base] of Object.entries(cb)) await prisma.commsProductConfig.upsert({ where: { product }, create: { product, callbackUrl: `${base}/api/v1/webhooks/kiorex/communications`, callbackSecretEnc: encryptField('comms_dev_secret_change_me') }, update: {} });
@@ -34,7 +34,7 @@ async function main() {
   if (process.env.NODE_ENV !== 'production' && process.env.SEED_DEV_GATES !== 'false') {
     // DEV ONLY — NOT A REAL GATE (Rev 2.3): lets local QA exercise home visits / physio / nursing. Labelled DEV-ONLY-NOT-A-REAL-GATE:<GATE>;
     // never accepted in production. GKN1 (care plans) and GKN2 (individual nurse listing) stay UNRECORDED so the P3 draft keeps its lock.
-    for (const [gate, keys] of [['GHV1', ['clinic.home_visits', 'kiorex.home_visits']], ['GHV2', ['clinic.home_visits', 'kiorex.home_visits']], ['GPR1', ['kiorex.category.physiotherapy']]] as const) {
+    for (const [gate, keys] of [['GHV1', ['clinic.home_visits', 'kiorly.home_visits']], ['GHV2', ['clinic.home_visits', 'kiorly.home_visits']], ['GPR1', ['kiorly.category.physiotherapy']]] as const) {
       for (const key of keys) await flags.recordGate('DEV_SEED', key, { gateId: `DEV-ONLY-NOT-A-REAL-GATE:${gate}`, approver: 'DEV SEED (not a human approval)', approvedOn: new Date(), documentUrl: `https://dev.invalid/dev-seed-not-evidence-${gate}` });
     }
   }
@@ -42,7 +42,7 @@ async function main() {
     // DEV ONLY — NOT A REAL GATE: lets local QA walk the patient Services tab end to end (pharmacy orders, lab bookings,
     // telemedicine). Labelled DEV-ONLY-NOT-A-REAL-GATE:<flag>; production never runs this seed with dev gates, and real
     // evidence (merchant-of-record memo Q5, counsel memo, clinical governance) is recorded by a human in the super admin.
-    for (const key of ['kiorex.pharmacy_orders', 'kiorex.lab_bookings', 'kiorex.telemedicine']) {
+    for (const key of ['kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine']) {
       const gateId = `DEV-ONLY-NOT-A-REAL-GATE:${key}`;
       if (await prisma.flagGateEvidence.findFirst({ where: { flagKey: key, gateId } })) continue;
       await flags.recordGate('DEV_SEED', key, { gateId, approver: 'DEV SEED (not a human approval)', approvedOn: new Date(), documentUrl: `https://dev.invalid/dev-seed-not-evidence-${key}` });

@@ -216,7 +216,7 @@ export class AssistantTools {
       try { b = await this.booking.confirm(tc.sub!, holdId, { marketplaceConsent: true }); } // idempotent: Idempotency-Key = booking id (BK-03/05)
       catch (e) { if (e instanceof ApiError) { const code = String((e.getResponse() as any).code); if (code === 'SLOT_TAKEN' || code === 'HOLD_EXPIRED') return { tool, ok: false, code, state: 'PICKING' }; if (code === 'CLINIC_SYSTEM_BUSY') return fail(tool, 'BUSY'); } throw e; }
       let link: string | undefined;
-      if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorex.pay_deposits', { market: tc.market }))) {
+      if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorly.pay_deposits', { market: tc.market }))) {
         const l = await this.links.create({ phoneHash: tc.phoneHash, intent: 'PAY', payload: { bookingId: b.id } });
         if (l) { link = l.url; tc.allowedUrls.add(l.url); }
       }

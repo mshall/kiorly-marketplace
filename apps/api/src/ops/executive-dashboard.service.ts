@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProductPlansClient, type ProductKind } from '../site-plans/site-plans-public';
@@ -793,7 +794,7 @@ export class ExecutiveDashboardService {
       metrics.push(metricUnavailable('ops.outboxDead', 'shared', 'OutboxEvent source unavailable'));
     }
     try {
-      flags = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } });
+      flags = await this.prisma.flagChangeRequest.count({ where: { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } } });
       metrics.push(metricOk('ops.flagRequestsPending', 'shared', flags, { note: 'FlagChangeRequest PENDING' }));
     } catch {
       metrics.push(metricUnavailable('ops.flagRequestsPending', 'shared', 'FlagChangeRequest source unavailable'));

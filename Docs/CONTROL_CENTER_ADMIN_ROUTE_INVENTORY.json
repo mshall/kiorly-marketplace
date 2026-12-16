@@ -3864,7 +3864,7 @@
       "tags": [
         "control-plane"
       ],
-      "summary": "Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorex.home_visits). STOP action: only a human calls this; one audited evidence row per flag.",
+      "summary": "Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorly.home_visits). STOP action: only a human calls this; one audited evidence row per flag.",
       "controllerHint": "control-plane",
       "class": "SHARED",
       "workspace": null,
@@ -15272,7 +15272,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorex.onboarding_kpis)",
+      "summary": "OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis)",
       "controllerHint": "ops",
       "class": "BUSINESS",
       "workspace": "business",
@@ -18860,7 +18860,7 @@
       "tags": [
         "ops"
       ],
-      "summary": "OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorex.provider_success)",
+      "summary": "OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success)",
       "controllerHint": "ops",
       "class": "BUSINESS",
       "workspace": "business",

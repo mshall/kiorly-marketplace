@@ -58,4 +58,4 @@ function Body() {
   );
 }
 
-export default function HelpCase() { return <RequireAuth><FlagScreen flag="kiorex.resolution_center"><Body /></FlagScreen></RequireAuth>; }
+export default function HelpCase() { return <RequireAuth><FlagScreen flag="kiorly.resolution_center"><Body /></FlagScreen></RequireAuth>; }

@@ -41,7 +41,7 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/navigation/symptoms` | Symptom → specialty navigation (emergency check first; AI only when kiorex.ai_navigation is effective, else keyword map) |
+| POST | `/api/v1/navigation/symptoms` | Symptom → specialty navigation (emergency check first; AI only when kiorly.ai_navigation is effective, else keyword map) |
 
 ## analytics
 
@@ -66,7 +66,7 @@
 | POST | `/api/v1/applicant/drafts/{id}/assist-codes` | Assisted onboarding: a one-time code (30 min) the applicant reads to Kiorly support |
 | DELETE | `/api/v1/applicant/drafts/{id}/assists/{assistId}` | Stop a support person helping |
 | POST | `/api/v1/applicant/assist/redeem` | Kiorly support: redeem an applicant's code (then help as yourself for 24 h) |
-| POST | `/api/v1/applicant/drafts/{id}/consultant` | OB-35: the next steps. With kiorex.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes |
+| POST | `/api/v1/applicant/drafts/{id}/consultant` | OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes |
 | POST | `/api/v1/applicant/drafts/{id}/consultant/proposals/{pid}/apply` | OB-35: the applicant confirms a suggested answer (applied through autosave) |
 | POST | `/api/v1/applicant/drafts/{id}/consultant/proposals/{pid}/discard` | OB-35: the applicant discards a suggestion |
 | GET | `/api/v1/applicant/assist` | Kiorly support: applications you are helping now |
@@ -99,7 +99,7 @@
 | POST | `/api/v1/bookings/{id}/release` |  |
 | POST | `/api/v1/bookings/{id}/cancel` | KXM-BK-07 cancel (policy enforced by Kiorly) |
 | POST | `/api/v1/bookings/{id}/reschedule` | KXM-BK-07 reschedule |
-| POST | `/api/v1/bookings/{id}/deposit-checkout` | KXM-PAY-01 start hosted deposit checkout (flag kiorex.pay_deposits) |
+| POST | `/api/v1/bookings/{id}/deposit-checkout` | KXM-PAY-01 start hosted deposit checkout (flag kiorly.pay_deposits) |
 | GET | `/api/v1/bookings/{id}/queue-estimate` | Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients. |
 | GET | `/api/v1/bookings/{id}` |  |
 | GET | `/api/v1/bookings/{id}/calendar.ics` | KXM-BK-09 add to calendar |
@@ -138,7 +138,7 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/care/loops` | Care steps still open on my records (kiorex.patient_care_hub); never sends a message |
+| GET | `/api/v1/me/care/loops` | Care steps still open on my records (kiorly.patient_care_hub); never sends a message |
 | GET | `/api/v1/me/care/calendar` |  |
 | GET | `/api/v1/me/care/expenses` | Payments and refunds made through Kiorly only |
 | GET | `/api/v1/me/care/medicine-reminders` |  |
@@ -146,7 +146,7 @@
 | DELETE | `/api/v1/me/care/medicine-reminders/{id}` |  |
 | POST | `/api/v1/me/care/navigator` | Fixed-rule guide to the right screen (no AI, no clinical advice; text not stored) |
 | GET | `/api/v1/me/resolution/cases` |  |
-| POST | `/api/v1/me/resolution/cases` | Open a case; the server decides lane, severity and deadlines (kiorex.resolution_center) |
+| POST | `/api/v1/me/resolution/cases` | Open a case; the server decides lane, severity and deadlines (kiorly.resolution_center) |
 | GET | `/api/v1/me/resolution/cases/{id}` |  |
 | POST | `/api/v1/me/resolution/cases/{id}/comment` |  |
 | POST | `/api/v1/me/resolution/cases/{id}/verify` | Confirm the outcome happened, or reopen |
@@ -160,10 +160,10 @@
 | GET | `/api/v1/specialties` | Specialty codes with AR/EN labels; with ?market=<cc> the subset that market chose in its onboarding wizard (the whole catalogue when it chose none) |
 | GET | `/api/v1/providers/{id}` | KXM-PR-01/02/04 provider profile |
 | GET | `/api/v1/providers/{id}/slots` | KXM-BK-01 slots from Kiorly (60 s cache) |
-| GET | `/api/v1/care-types` | KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorex.category.*) |
+| GET | `/api/v1/care-types` | KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorly.category.*) |
 | GET | `/api/v1/home/districts` | KXMHV02 districts with at least one home-enabled provider (district level only) |
 | POST | `/api/v1/providers/{id}/view` | KXM-DS-08 count a profile view (pushed daily to Kiorly) |
-| GET | `/api/v1/search/sponsored` | Sponsored listings (P3, flag kiorex.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled |
+| GET | `/api/v1/search/sponsored` | Sponsored listings (P3, flag kiorly.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled |
 
 ## channels
 
@@ -211,7 +211,7 @@
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |
 | GET | `/api/v1/admin/gates` | Launch-gate board: every gate id (GHV1, GHV2, GPR1, GKN1, GKN2 ...), the flags it unlocks and the human-recorded evidence per flag |
-| PUT | `/api/v1/admin/gates/{gateId}` | Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorex.home_visits). STOP action: only a human calls this; one audited evidence row per flag. |
+| PUT | `/api/v1/admin/gates/{gateId}` | Record ONE gate for every launch-locked flag that lists it (e.g. GHV1 -> clinic.home_visits + kiorly.home_visits). STOP action: only a human calls this; one audited evidence row per flag. |
 | POST | `/api/v1/admin/flags/{key}/gate/revoke` |  |
 | POST | `/api/v1/admin/flags/definitions` | Register a flag definition (e.g. market.<cc>.live). Safety controls are refused (ADR-025). |
 | GET | `/api/v1/admin/flags/requests` |  |
@@ -284,7 +284,7 @@
 | GET | `/api/v1/me/lab-orders` |  |
 | GET | `/api/v1/me/lab-orders/{id}` |  |
 | POST | `/api/v1/me/lab-orders/claim-code` | A 24-hour code to show an external doctor so they can send you a lab order |
-| POST | `/api/v1/telemedicine/clinician/bookings/{bookingId}/lab-orders` | Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorex.lab_orders) |
+| POST | `/api/v1/telemedicine/clinician/bookings/{bookingId}/lab-orders` | Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorly.lab_orders) |
 | POST | `/api/v1/telemedicine/clinician/lab-orders/{labOrderId}/cancel` |  |
 | POST | `/api/v1/lab-orders/intake` | External doctor intake (partner HMAC). Body maps to a FHIR R4 ServiceRequest (mapping only, not conformance tested; see Docs/DIAGNOSTICS_AND_WALLET.md) |
 | POST | `/api/v1/lab-orders/intake/{labOrderId}/cancel` |  |
@@ -780,7 +780,7 @@
 | POST | `/api/v1/public/visit-status/{token}/stop` | Family contact stops the updates (STOP) |
 | GET | `/api/v1/bookings/{id}/safety-card` | KXMHV09 safety card: provider photo, name and badge before arrival, emergency number, report-a-problem |
 | POST | `/api/v1/bookings/{id}/report-problem` | KXMHV09 report a problem during/after a home visit: routes to ops with a 1 h SLA (KXMOP05) |
-| POST | `/api/v1/care-plans` | KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorex.home_visits are effective |
+| POST | `/api/v1/care-plans` | KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorly.home_visits are effective |
 | GET | `/api/v1/care-plans` |  |
 | POST | `/api/v1/care-plans/availability` | Visit plans: the provider's free times for a plan (one visit, 1-3 weeks, monthly subscription, sessions) and a suggested selection |
 | GET | `/api/v1/care-plans/{id}` |  |
@@ -1567,9 +1567,9 @@
 | POST | `/api/v1/admin/safety/alerts/{id}/escalate` |  |
 | POST | `/api/v1/admin/safety/alerts/{id}/resolve` |  |
 | POST | `/api/v1/admin/safety/sweep` | Retry undelivered alerts and auto-escalate alerts unacknowledged for 10 minutes |
-| GET | `/api/v1/admin/onboarding-kpis` | OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorex.onboarding_kpis) |
+| GET | `/api/v1/admin/onboarding-kpis` | OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis) |
 | GET | `/api/v1/admin/onboarding-kpis/live` | OB-19 live gauges: open applications by status, stalled, manual-review queue and oldest age, failures and activations in 24 hours, open FIXTURE applications |
-| GET | `/api/v1/admin/provider-success` | OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorex.provider_success) |
+| GET | `/api/v1/admin/provider-success` | OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success) |
 | GET | `/api/v1/admin/provider-success/effectiveness` | OB-36 do nudges help? resolution rate of nudged signals vs the holdout, per signal, small cells suppressed |
 | POST | `/api/v1/admin/provider-success/evaluate` | OB-36 run the evaluation now (it also runs daily) |
 | POST | `/api/v1/admin/provider-success/templates/propose` | OB-36 propose the reminder templates (AR/EN, purpose MARKETING) to the hub; a different super admin approves them on the comms page (two-person rule) |
@@ -1687,7 +1687,7 @@
 | POST | `/api/v1/vertical/reliability/excuse` | Mark a no-show or late cancellation at your organisation as excused (patient illness, provider fault) |
 | POST | `/api/v1/vertical/reliability/badge` | Recognise a patient who attended at your organisation as a valued patient (positive only; shown only with the patient's consent) |
 | POST | `/api/v1/vertical/reliability/conduct-reports` | Privately report harassment or abuse to Kiorly Trust & Safety; never shown on any profile |
-| POST | `/api/v1/vertical/grants/verify` | Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorex.vertical_grant_verify) |
+| POST | `/api/v1/vertical/grants/verify` | Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify) |
 | POST | `/api/v1/vertical/provider-success/preferences` | OB-36 the calling organisation's choice about setup reminders (signed; the organisation is the authenticated one) |
 
 ## partner-connections
@@ -1728,7 +1728,7 @@
 | GET | `/api/v1/me/profile` | KXM-AC-02 profile (national ID masked) |
 | PUT | `/api/v1/me/profile` | KXM-AC-02 update profile; national ID encrypted at rest |
 | GET | `/api/v1/me/dependants` | KXM-AC-03 list family members |
-| POST | `/api/v1/me/dependants` | KXM-AC-03 add dependant (flag kiorex.family_accounts) |
+| POST | `/api/v1/me/dependants` | KXM-AC-03 add dependant (flag kiorly.family_accounts) |
 | PATCH | `/api/v1/me/dependants/{id}` |  |
 | DELETE | `/api/v1/me/dependants/{id}` |  |
 | GET | `/api/v1/me/consents` | KXM-AC-04 consent centre — current state |
@@ -1962,13 +1962,13 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/vault` | KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorex.record_vault is OFF) |
-| POST | `/api/v1/me/vault/uploads` | KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorex.record_vault; JSON base64, stored encrypted via the storage adapter) |
+| GET | `/api/v1/me/vault` | KXM-RC-01 patient vault: shared + uploaded records (always readable; readOnly=true when kiorly.record_vault is OFF) |
+| POST | `/api/v1/me/vault/uploads` | KXM-RC-01 upload a PDF/JPEG/PNG to the vault (flag kiorly.record_vault; JSON base64, stored encrypted via the storage adapter) |
 | GET | `/api/v1/me/vault/{id}` | KXM-RC-01 view a record (owner only; prescriptions include the verification QR payload) |
 | DELETE | `/api/v1/me/vault/{id}` | KXM-RC-01 revoke/delete a record from the vault (always allowed, even when the vault flag is OFF) |
 | GET | `/api/v1/me/vault/{id}/content` | Download an uploaded file (decrypted on the fly, owner only) |
 | GET | `/api/v1/me/record-sharing` | KXM-RC-01 record-share consent per scope (VISIT_SUMMARY, PRESCRIPTIONS, LAB_RESULTS, SHARE_WITH_OTHER_CLINICS) |
-| PUT | `/api/v1/me/record-sharing/{scope}` | Grant (needs flags kiorex.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly) |
+| PUT | `/api/v1/me/record-sharing/{scope}` | Grant (needs flags kiorly.record_vault + clinic.record_share_patient_app) or revoke (always allowed; deletes Kiorly marketplace copies and tells Kiorly) |
 | GET | `/api/v1/me/prescriptions` | KXM-RC-02 prescriptions with verification QR payloads |
 | GET | `/api/v1/rx/verify` | KXM-RC-02 pharmacist check of a prescription QR token: validity, issuing clinic id and signed date only (no patient data) |
 | POST | `/api/v1/me/vault/{id}/rx-token` | eRx P0-4 a fresh expiring Rx token, optionally bound to one pharmacy (the verifier then passes p=<pharmacyId>) |
@@ -1981,9 +1981,9 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/reliability` | My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorex.patient_reliability) |
+| GET | `/api/v1/me/reliability` | My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorly.patient_reliability) |
 | POST | `/api/v1/me/reliability/entries/{id}/dispute` | Dispute one entry; it is excluded while under review |
-| PUT | `/api/v1/me/reliability/badge` | Show or hide my valued-patient badge to providers I book with (kiorex.valued_patient_badge) |
+| PUT | `/api/v1/me/reliability/badge` | Show or hide my valued-patient badge to providers I book with (kiorly.valued_patient_badge) |
 | POST | `/api/v1/me/account-sanctions/{id}/appeal` | Appeal a warning or suspension |
 
 ## revenue-assurance
@@ -2190,7 +2190,7 @@
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/telemedicine/providers` | Matching: video-capable doctors for a specialty/keyword (emergency language returns 123 guidance, no results) |
-| POST | `/api/v1/telemedicine/sessions` | DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p) |
+| POST | `/api/v1/telemedicine/sessions` | DEV/mock only: create a Kiorex-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p) |
 | GET | `/api/v1/telemedicine/sessions` |  |
 | GET | `/api/v1/telemedicine/visits` | Your Clinic-owned video visits (VIDEO_MODE=clinic-p2p): session id, state, join window and the patient join URL |
 | GET | `/api/v1/telemedicine/sessions/{id}` |  |
@@ -2203,7 +2203,7 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/bookings/{id}/review` | KXM-RV-01 review a completed Kiorly visit (flag kiorex.reviews) |
+| POST | `/api/v1/bookings/{id}/review` | KXM-RV-01 review a completed Kiorly visit (flag kiorly.reviews) |
 | PUT | `/api/v1/reviews/{id}` | KXM-RV-01 edit within 7 days |
 | GET | `/api/v1/me/reviews` |  |
 | GET | `/api/v1/providers/{id}/reviews` | KXM-PR-03 latest 20 visible reviews with clinic replies |

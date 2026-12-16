@@ -13,8 +13,8 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const num = (v?: string) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v));
 
 /**
- * Diagnostics and Diagnostic Wallet (ADR-076..079). Every route is behind a launch-locked flag (default OFF): compare behind kiorex.lab_bookings + kiorex.lab_compare,
- * wallet behind kiorex.diagnostic_wallet, orders behind kiorex.lab_orders, external intake behind kiorex.lab_order_intake, OCR behind kiorex.wallet_ocr.
+ * Diagnostics and Diagnostic Wallet (ADR-076..079). Every route is behind a launch-locked flag (default OFF): compare behind kiorly.lab_bookings + kiorly.lab_compare,
+ * wallet behind kiorly.diagnostic_wallet, orders behind kiorly.lab_orders, external intake behind kiorly.lab_order_intake, OCR behind kiorly.wallet_ocr.
  */
 @ApiTags('diagnostics')
 @Controller()
@@ -22,7 +22,7 @@ export class DiagnosticsController {
   constructor(private readonly diag: DiagnosticsService, private readonly wallet: WalletService, private readonly orders: LabOrdersService, private readonly records: RecordsService) {}
 
   // ── search and comparison across labs ──
-  @Get('lab/compare') @RequiresFlag('kiorex.lab_bookings') @ApiOperation({ summary: 'Compare labs for a set of tests: complete coverage first, total transparent cost, TAT, distance, declared hours; accreditation ONLY from verified facility records. Never ranked by commission' }) @ApiOkResponse(OBJ)
+  @Get('lab/compare') @RequiresFlag('kiorly.lab_bookings') @ApiOperation({ summary: 'Compare labs for a set of tests: complete coverage first, total transparent cost, TAT, distance, declared hours; accreditation ONLY from verified facility records. Never ranked by commission' }) @ApiOkResponse(OBJ)
   compare(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) { return this.diag.compare(u.sub, { tests: q.tests, orderId: q.orderId, home: q.home === '1' || q.home === 'true', lat: num(q.lat), lng: num(q.lng), maxKm: num(q.maxKm), preferredLabId: q.preferredLabId }); }
 
   // ── wallet ──
@@ -40,23 +40,23 @@ export class DiagnosticsController {
   assign(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: Record<string, any>) { return this.wallet.assign(u.sub, id, typeof b?.dependantId === 'string' ? b.dependantId : null); }
 
   // ── external reports (UNVERIFIED; OCR is never proof) ──
-  @Post('me/wallet/external-reports') @HttpCode(201) @RequiresFlag('kiorex.diagnostic_wallet') @ApiOperation({ summary: 'Upload an outside report (PDF/JPEG/PNG). Always labelled UNVERIFIED' }) @ApiOkResponse(OBJ)
+  @Post('me/wallet/external-reports') @HttpCode(201) @RequiresFlag('kiorly.diagnostic_wallet') @ApiOperation({ summary: 'Upload an outside report (PDF/JPEG/PNG). Always labelled UNVERIFIED' }) @ApiOkResponse(OBJ)
   async uploadExternal(@CurrentUser() u: AuthUser, @Body() b: Record<string, any>) {
     const r = await this.records.upload(u.sub, { fileName: String(b?.fileName ?? ''), mimeType: String(b?.mimeType ?? ''), contentBase64: String(b?.contentBase64 ?? ''), title: typeof b?.title === 'string' ? b.title : undefined });
     return { ...r, verifyStatus: 'UNVERIFIED', ocr: { enabled: false, notProof: true } };
   }
-  @Post('me/wallet/external-reports/:id/ocr') @ApiParam({ name: 'id', type: String }) @HttpCode(200) @RequiresFlag('kiorex.wallet_ocr') @ApiOperation({ summary: 'OCR of an uploaded report (AI gateway, flag OFF). Output is a convenience, explicitly NOT proof' }) @ApiOkResponse(OBJ)
+  @Post('me/wallet/external-reports/:id/ocr') @ApiParam({ name: 'id', type: String }) @HttpCode(200) @RequiresFlag('kiorly.wallet_ocr') @ApiOperation({ summary: 'OCR of an uploaded report (AI gateway, flag OFF). Output is a convenience, explicitly NOT proof' }) @ApiOkResponse(OBJ)
   ocr() { throw unavailable('OCR_NOT_CONFIGURED', 'OCR is not configured in this environment. OCR text would be shown as unverified and never as proof.', { notProof: true }); }
 
   // ── caregivers ──
   @Get('me/wallet/caregivers') @ApiOkResponse(OBJ) caregivers(@CurrentUser() u: AuthUser) { return this.wallet.caregivers(u.sub); }
-  @Post('me/wallet/caregivers') @HttpCode(201) @RequiresFlag('kiorex.diagnostic_wallet') @ApiOperation({ summary: 'Give another Kiorly account read-only access to your wallet for N days (revocable)' }) @ApiOkResponse(OBJ)
+  @Post('me/wallet/caregivers') @HttpCode(201) @RequiresFlag('kiorly.diagnostic_wallet') @ApiOperation({ summary: 'Give another Kiorly account read-only access to your wallet for N days (revocable)' }) @ApiOkResponse(OBJ)
   grant(@CurrentUser() u: AuthUser, @Body() b: Record<string, any>) { return this.wallet.grantCaregiver(u.sub, { caregiverSub: String(b?.caregiverSub ?? ''), days: typeof b?.days === 'number' ? b.days : undefined }); }
   @Delete('me/wallet/caregivers/:id') @ApiOkResponse(OBJ) revoke(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.wallet.revokeCaregiver(u.sub, id); }
   @Get('me/wallet/shared-with-me') @ApiOkResponse(OBJ) sharedWithMe(@CurrentUser() u: AuthUser) { return this.wallet.caregiverFor(u.sub); }
 
   // ── secure share ──
-  @Post('me/wallet/shares') @HttpCode(201) @RequiresFlag('kiorex.diagnostic_wallet') @ApiOperation({ summary: 'Create an expiring share link for chosen records (1-168 hours). The token is returned once' }) @ApiOkResponse(OBJ)
+  @Post('me/wallet/shares') @HttpCode(201) @RequiresFlag('kiorly.diagnostic_wallet') @ApiOperation({ summary: 'Create an expiring share link for chosen records (1-168 hours). The token is returned once' }) @ApiOkResponse(OBJ)
   share(@CurrentUser() u: AuthUser, @Body() b: Record<string, any>) { if (!Array.isArray(b?.recordIds)) throw badRequest('INVALID_RECORDS', 'recordIds'); return this.wallet.createShare(u.sub, { recordIds: b.recordIds.map(String), hours: typeof b.hours === 'number' ? b.hours : undefined, label: typeof b.label === 'string' ? b.label : undefined, dependantId: typeof b.dependantId === 'string' ? b.dependantId : undefined }); }
   @Get('me/wallet/shares') @ApiOkResponse(OBJ) shares(@CurrentUser() u: AuthUser) { return this.wallet.shares(u.sub); }
   @Delete('me/wallet/shares/:id') @ApiOkResponse(OBJ) revokeShare(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.wallet.revokeShare(u.sub, id); }
@@ -64,21 +64,21 @@ export class DiagnosticsController {
   async open(@Param('token') token: string, @Req() req: { ip?: string }) { await this.wallet.admitShare(req.ip); return this.wallet.openShare(token); }
 
   // ── electronic lab orders (patient) ──
-  @Get('me/lab-orders') @RequiresFlag('kiorex.lab_orders') @ApiOkResponse(OBJ) listOrders(@CurrentUser() u: AuthUser) { return this.orders.list(u.sub); }
-  @Get('me/lab-orders/:id') @RequiresFlag('kiorex.lab_orders') @ApiOkResponse(OBJ) getOrder(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.orders.get(u.sub, id); }
-  @Post('me/lab-orders/claim-code') @HttpCode(200) @RequiresFlag('kiorex.lab_orders') @ApiOperation({ summary: 'A 24-hour code to show an external doctor so they can send you a lab order' }) @ApiOkResponse(OBJ)
+  @Get('me/lab-orders') @RequiresFlag('kiorly.lab_orders') @ApiOkResponse(OBJ) listOrders(@CurrentUser() u: AuthUser) { return this.orders.list(u.sub); }
+  @Get('me/lab-orders/:id') @RequiresFlag('kiorly.lab_orders') @ApiOkResponse(OBJ) getOrder(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.orders.get(u.sub, id); }
+  @Post('me/lab-orders/claim-code') @HttpCode(200) @RequiresFlag('kiorly.lab_orders') @ApiOperation({ summary: 'A 24-hour code to show an external doctor so they can send you a lab order' }) @ApiOkResponse(OBJ)
   claim(@CurrentUser() u: AuthUser) { return this.orders.claimCode(u.sub); }
 
   // ── Clinic (Kiorly telemedicine doctor) and external doctors ──
   @Public() @UseGuards(ProductKeyGuard) @Post('telemedicine/clinician/bookings/:bookingId/lab-orders') @HttpCode(201)
-  @ApiOperation({ summary: 'Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorex.lab_orders)' }) @ApiOkResponse(OBJ)
+  @ApiOperation({ summary: 'Kiorly Clinic (product-key HMAC): the video-visit doctor issues an electronic lab order (verified-licence gate, fail closed; flag kiorly.lab_orders)' }) @ApiOkResponse(OBJ)
   issue(@Req() req: { product?: string }, @Param('bookingId') bookingId: string, @Body() b: Record<string, any>) { if (req.product !== 'kiorly-clinic') throw forbidden('PRODUCT_NOT_ALLOWED', 'Only Kiorly Clinic may issue telemedicine lab orders'); return this.orders.issueFromTelemedicine(bookingId, b as never); }
   @Public() @UseGuards(ProductKeyGuard) @Post('telemedicine/clinician/lab-orders/:labOrderId/cancel') @HttpCode(200) @ApiOkResponse(OBJ)
   cancelTele(@Req() req: { product?: string }, @Param('labOrderId') id: string, @Body() b: Record<string, any>) { if (req.product !== 'kiorly-clinic') throw forbidden('PRODUCT_NOT_ALLOWED', 'Only Kiorly Clinic may cancel telemedicine lab orders'); return this.orders.cancelByIssuer({ kind: 'CLINIC', key: 'kiorly-clinic' }, id, b?.reasonCode); }
-  @Public() @UseGuards(ExternalOrderGuard) @Post('lab-orders/intake') @HttpCode(201) @RequiresFlag('kiorex.lab_order_intake')
+  @Public() @UseGuards(ExternalOrderGuard) @Post('lab-orders/intake') @HttpCode(201) @RequiresFlag('kiorly.lab_order_intake')
   @ApiOperation({ summary: 'External doctor intake (partner HMAC). Body maps to a FHIR R4 ServiceRequest (mapping only, not conformance tested; see Docs/DIAGNOSTICS_AND_WALLET.md)' }) @ApiOkResponse(OBJ)
   intake(@Req() req: { intakePartner?: string }, @Body() b: Record<string, any>) { return this.orders.intakeExternal(req.intakePartner!, b as never); }
-  @Public() @UseGuards(ExternalOrderGuard) @Post('lab-orders/intake/:labOrderId/cancel') @HttpCode(200) @RequiresFlag('kiorex.lab_order_intake') @ApiOkResponse(OBJ)
+  @Public() @UseGuards(ExternalOrderGuard) @Post('lab-orders/intake/:labOrderId/cancel') @HttpCode(200) @RequiresFlag('kiorly.lab_order_intake') @ApiOkResponse(OBJ)
   intakeCancel(@Req() req: { intakePartner?: string }, @Param('labOrderId') id: string, @Body() b: Record<string, any>) { return this.orders.cancelByIssuer({ kind: 'PARTNER', key: req.intakePartner! }, id, b?.reasonCode); }
 
   // ── facility records from the Lab verification state; ops read-only review queue ──

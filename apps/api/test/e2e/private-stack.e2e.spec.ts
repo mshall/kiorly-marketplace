@@ -75,7 +75,7 @@ describe('private-stack E2E: Passport sign-in, discovery and booking with deposi
     await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(',')} RESTART IDENTITY CASCADE`);
     await app.get(FlagsService).seed();
     await prisma.flagGateEvidence.create({ data: { flagKey: 'market.eg.live', gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/test-fixture', recordedBy: 'TEST_FIXTURE' } });
-    await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.pharmacy_orders', gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/test-fixture', recordedBy: 'TEST_FIXTURE' } });
+    await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.pharmacy_orders', gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/test-fixture', recordedBy: 'TEST_FIXTURE' } });
     app.get(FlagsService).invalidate();
     const p = FakeKiorly.provider({ depositAmount: 150 }); kiorly.providers.push(p); await app.get(CatalogService).syncOnce(); providerId = p.listingId;
     patient = await passportLogin(PASSPORT, '+201000000001'); H = { Authorization: `Bearer ${patient.accessToken}` };

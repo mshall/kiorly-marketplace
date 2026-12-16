@@ -132,7 +132,7 @@ export const LEGACY_PROVIDERS: readonly ProviderSpec[] = [
     webhook: { path: '/api/v1/messaging/webhooks/whatsapp', scheme: 'same webhook as whatsapp_messages (inbound `messages` events)', register: 'already registered for whatsapp_messages; the bot needs no second webhook' },
     vendorSteps: [
       { title: 'whatsapp_messages is in the same mode or higher (the bot shares its number, token and webhook)', owner: 'engineer', evidence: 'cross-channel check on the ops screen is green' },
-      { title: 'Flags kiorex.whatsapp_booking (and for the AI path kiorex.whatsapp_ai_assistant, growth.assistant_real_model) approved by a second super admin', owner: 'founder', evidence: 'flag control plane shows ON with an approval record' },
+      { title: 'Flags kiorly.whatsapp_booking (and for the AI path kiorly.whatsapp_ai_assistant, growth.assistant_real_model) approved by a second super admin', owner: 'founder', evidence: 'flag control plane shows ON with an approval record' },
       { title: 'Opt-in wording for WhatsApp approved by counsel (patients message first or opt in on the web)', owner: 'founder', evidence: 'consent text recorded in the consent registry' }],
     note: 'No credentials of its own: it rides on whatsapp_messages. The LLM fields are optional; empty = deterministic bot.' },
 

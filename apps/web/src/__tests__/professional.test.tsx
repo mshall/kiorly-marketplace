@@ -11,7 +11,7 @@ import ProLegalPage from "@/features/professional/ProLegalPage";
 import ProCalendarPage from "@/features/professional/ProCalendarPage";
 import ProfessionalsPage from "@/features/professional/ProfessionalsPage";
 
-const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorex.professional_workspace": { enabled: true }, "kiorex.professional_profiles": { enabled: true } } }));
+const flags = http.get("*/api/v1/flags/effective", () => HttpResponse.json({ flags: { "kiorly.professional_workspace": { enabled: true }, "kiorly.professional_profiles": { enabled: true } } }));
 const BASE = "*/api/v1/professional";
 
 describe("professional workspace", () => {

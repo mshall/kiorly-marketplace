@@ -43,7 +43,7 @@ export class TrustService implements OnModuleInit {
 
   /** KXM-RV-01: only the patient of a COMPLETED Kiorex visit; one per appointment; editable 7 days. */
   async submit(sub: string, bookingId: string, i: { rating: number; text?: string }) {
-    await this.flags.assertEnabled('kiorex.reviews', { market: 'EG' });
+    await this.flags.assertEnabled('kiorly.reviews', { market: 'EG' });
     if (!Number.isInteger(i.rating) || i.rating < 1 || i.rating > 5) throw badRequest('INVALID_RATING', 'rating must be 1..5');
     const b = await this.booking.completedForReview(sub, bookingId);
     if (b.status !== 'COMPLETED' || !b.kiorlyAppointmentId) throw forbidden('NOT_A_COMPLETED_VISIT', 'Only completed Kiorly visits can be reviewed');

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-const KEY = "kiorex.reviews"; // non-money-path flag: a single super admin can toggle it
+const KEY = "kiorly.reviews"; // non-money-path flag: a single super admin can toggle it
 
 test("super admin toggles a flag OFF with reason + ticket, sees it in audit, and restores it", async ({ page }) => {
   await signIn(page);

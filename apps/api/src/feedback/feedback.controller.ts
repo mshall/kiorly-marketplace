@@ -41,7 +41,7 @@ export class FeedbackReplyBody { @IsString() @MinLength(1) @MaxLength(1000) text
 
 const kindOf = (k: string): ServiceKind => { if (!(SERVICE_KINDS as readonly string[]).includes(k)) throw badRequest('SERVICE_KIND_INVALID', 'kind must be booking, pharmacy, lab, imaging, surgery or travel'); return k as ServiceKind; };
 
-/** Patient feedback engine (contracts 1.64.0, kiorex.patient_feedback): one review after any completed service, asked once, by Kiorly. */
+/** Patient feedback engine (contracts 1.64.0, kiorly.patient_feedback): one review after any completed service, asked once, by Kiorly. */
 @ApiTags('feedback')
 @Controller('feedback')
 export class FeedbackController {

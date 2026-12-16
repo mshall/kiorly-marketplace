@@ -79,17 +79,17 @@ function AccountInner() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const payOn = usePayEnabled();
-  const insuranceOn = useFeature("kiorex.patient_insurance").enabled;
+  const insuranceOn = useFeature("kiorly.patient_insurance").enabled;
   const insets = useSafeAreaInsets();
   const { status, user } = useAuth();
   const [signOutOpen, setSignOutOpen] = useState(false);
   const { pref, setPref } = useTheme();
   const me = useMe(status === "signedIn");
-  const reliabilityOn = useFeature("kiorex.patient_reliability").enabled; // private booking record: launch-locked, the entry exists only while the flag is effective
+  const reliabilityOn = useFeature("kiorly.patient_reliability").enabled; // private booking record: launch-locked, the entry exists only while the flag is effective
   const loyaltyOn = useLoyaltyEnabled(); // the loyalty entry exists only when the bootstrap says features.loyalty is true
   const referralOn = useReferralEnabled(); // GRW-P2-B3: the invite entry exists only when the bootstrap says features.referral is true
-  const careHubOn = useFeature("kiorex.patient_care_hub").enabled; // launch-locked: entries exist only while the flag is effective
-  const casesOn = useFeature("kiorex.resolution_center").enabled;
+  const careHubOn = useFeature("kiorly.patient_care_hub").enabled; // launch-locked: entries exist only while the flag is effective
+  const casesOn = useFeature("kiorly.resolution_center").enabled;
 
   const settings = (
     <Card style={{ gap: 12 }}>

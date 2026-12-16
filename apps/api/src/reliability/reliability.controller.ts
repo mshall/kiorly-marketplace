@@ -44,11 +44,11 @@ export class ReliabilityConfigBody {
 @Controller('me')
 export class ReliabilityPatientController {
   constructor(private readonly svc: ReliabilityService) {}
-  @Get('reliability') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorex.patient_reliability)' })
+  @Get('reliability') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'My reliability record: the facts, the indicator a provider would see, the valued-patient badge and any account decision (kiorly.patient_reliability)' })
   mine(@CurrentUser() u: AuthUser) { return this.svc.mine(u.sub); }
   @Post('reliability/entries/:id/dispute') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Dispute one entry; it is excluded while under review' })
   dispute(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ReliabilityDisputeBody) { return this.svc.dispute(u.sub, id, b); }
-  @Put('reliability/badge') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Show or hide my valued-patient badge to providers I book with (kiorex.valued_patient_badge)' })
+  @Put('reliability/badge') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Show or hide my valued-patient badge to providers I book with (kiorly.valued_patient_badge)' })
   badge(@CurrentUser() u: AuthUser, @Body() b: ReliabilityBadgeBody) { return this.svc.setBadgeConsent(u.sub, b.visible); }
   @Post('account-sanctions/:id/appeal') @HttpCode(200) @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Appeal a warning or suspension' })
   appeal(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ReliabilityAppealBody) { return this.svc.appeal(u.sub, id, b.note); }

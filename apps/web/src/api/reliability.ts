@@ -1,4 +1,4 @@
-// Patient reliability record (kiorex.patient_reliability): the patient's own, private view. Facts only; the patient can dispute any negative entry.
+// Patient reliability record (kiorly.patient_reliability): the patient's own, private view. Facts only; the patient can dispute any negative entry.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 

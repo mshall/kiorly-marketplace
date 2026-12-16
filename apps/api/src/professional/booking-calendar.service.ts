@@ -5,7 +5,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfessionalCalendarService } from './calendar.service';
 
-export const PROFESSIONAL_CALENDAR_FLAG = 'kiorex.professional_calendar';
+export const PROFESSIONAL_CALENDAR_FLAG = 'kiorly.professional_calendar';
 const SOURCE = 'KIOREX';
 const HELD = ['INTENT', 'HELD', 'PENDING_CLINIC'];
 const BOOKED = ['CONFIRMED', 'CHECKED_IN'];

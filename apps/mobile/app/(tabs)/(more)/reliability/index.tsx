@@ -41,7 +41,7 @@ function Entry({ e, onDispute }: { e: RelEntry; onDispute: (e: RelEntry) => void
   );
 }
 
-/** My booking record (kiorex.patient_reliability): private and fact-based, what a provider sees, every entry with a dispute, the valued-patient badge by choice, any account decision with an appeal. */
+/** My booking record (kiorly.patient_reliability): private and fact-based, what a provider sees, every entry with a dispute, the valued-patient badge by choice, any account decision with an appeal. */
 function Body() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -49,7 +49,7 @@ function Body() {
   const [open, setOpen] = useState<RelEntry | null>(null); const [reason, setReason] = useState<string>("DID_ATTEND"); const [note, setNote] = useState("");
   const [sx, setSx] = useState<RelSanction | null>(null); const [appealNote, setAppealNote] = useState("");
   if (q.isLoading) return <Screen testID="reliability"><LoadingState /></Screen>;
-  if (q.error instanceof ApiError && q.error.isFeatureDisabled) return <Screen testID="reliability"><UnavailableState featureKey="kiorex.patient_reliability" scope={q.error.details?.scope as string | undefined} /></Screen>;
+  if (q.error instanceof ApiError && q.error.isFeatureDisabled) return <Screen testID="reliability"><UnavailableState featureKey="kiorly.patient_reliability" scope={q.error.details?.scope as string | undefined} /></Screen>;
   if (!q.data) return <Screen testID="reliability"><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Screen>;
   const d = q.data; const s = d.summary;
   return (

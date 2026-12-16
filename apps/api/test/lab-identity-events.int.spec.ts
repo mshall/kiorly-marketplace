@@ -3,7 +3,7 @@ import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 
 /**
- * G-P1-07, Lab merges (contracts 1.42.0; flag kiorex.lab_identity_events, launch-locked, default OFF). Kiorly holds no Lab patient id, so the Clinic merge rules read:
+ * G-P1-07, Lab merges (contracts 1.42.0; flag kiorly.lab_identity_events, launch-locked, default OFF). Kiorly holds no Lab patient id, so the Clinic merge rules read:
  * a merged Lab id resolves to its survivor, and a lab result NEVER reaches an account other than the one that placed the order: it is held, an alert is raised,
  * the Lab is told (signed), and a super admin delivers it to the order's account or rejects it; every step audited. Synthetic data only.
  */
@@ -21,7 +21,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
       await c.http().put('/api/v1/me/profile').set(who).send({ nameEn: name }).expect(200);
       await c.http().put('/api/v1/me/record-sharing/LAB_RESULTS').set(who).send({ granted: true }).expect(200);
     }
-    await gate('kiorex.diagnostic_wallet');
+    await gate('kiorly.diagnostic_wallet');
     // amira placed this order on Kiorly (the Lab's order id is the booking's partnerOrderId)
     await c.prisma.labBooking.create({ data: { id: 'kx_lb_1', sub: 'sub_amira', labId: 'lab_1', tests: [], collectionType: 'WALK_IN', slotStartsAt: new Date(), slotEndsAt: new Date(), status: 'SUBMITTED', subtotalMinor: 0, totalMinor: 0, partnerOrderId: 'ord_1' } });
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
@@ -47,7 +47,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
   });
 
   it('flag ON: the order owner gets the result and nobody else; a result naming another account is held, placed nowhere, audited, alerted and the Lab is told (signed, ids only)', async () => {
-    await gate('kiorex.lab_identity_events');
+    await gate('kiorly.lab_identity_events');
     expect((await structured('sub_amira')).body.status).toBe('APPLIED');
     expect([await stored('sub_amira'), await stored('sub_bilal')]).toEqual([1, 0]);
     expect((await structured('sub_bilal', { reportId: 'rep_2' })).body.status).toBe('APPLIED');
@@ -67,7 +67,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
   });
 
   it('a Lab merge is recorded once; a result naming the merged Lab id resolves to the survivor, and the hold carries the Lab merge id', async () => {
-    await gate('kiorex.lab_identity_events');
+    await gate('kiorly.lab_identity_events');
     expect((await merge('lab_pat_new', 'lab_pat_old')).body.status).toBe('APPLIED');
     expect((await merge('lab_pat_new', 'lab_pat_old')).body.status).not.toBe('ERROR');
     expect(await c.prisma.labPatientMerge.count()).toBe(1);
@@ -77,7 +77,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
   });
 
   it('review: super admin only; DELIVER places it in the order owner\'s account (never the named one), REJECT places it nowhere; both need a note, are final, audited, and the Lab hears the outcome', async () => {
-    await gate('kiorex.lab_identity_events');
+    await gate('kiorly.lab_identity_events');
     await structured('sub_bilal', { reportId: 'rep_2' }); await structured('sub_bilal', { reportId: 'rep_3' });
     const [h3, h2] = (await c.http().get('/api/v1/admin/lab/result-holds?status=HELD').set(sa).expect(200)).body;
     expect(JSON.stringify([h2, h3])).not.toMatch(/sub_|ownerSub|payload/); // opaque ids only
@@ -100,7 +100,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
   });
 
   it('the Lab refusing the notice is recorded as FAILED and can be sent again (audited); the hold itself stands', async () => {
-    await gate('kiorex.lab_identity_events');
+    await gate('kiorly.lab_identity_events');
     lab.resultDeliveryMode = 'reject';
     await structured('sub_bilal', { reportId: 'rep_2' });
     const h = await c.prisma.labResultHold.findFirstOrThrow();
@@ -111,7 +111,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
   });
 
   it('a result for an order Kiorly did not book follows its reference as before (nothing to compare with)', async () => {
-    await gate('kiorex.lab_identity_events');
+    await gate('kiorly.lab_identity_events');
     expect((await structured('sub_bilal', { orderId: 'ord_not_kiorex', reportId: 'rep_9' })).body.status).toBe('APPLIED');
     expect(await stored('sub_bilal')).toBe(1);
     expect(await c.prisma.labResultHold.count()).toBe(0);

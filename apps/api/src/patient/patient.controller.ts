@@ -62,7 +62,7 @@ export class PatientController {
   @Get('dependants') @ApiOperation({ summary: 'KXM-AC-03 list family members' })
   deps(@CurrentUser() u: AuthUser) { return this.svc.listDependants(u.sub); }
   @ApiCreatedResponse({ type: DependantDto })
-  @Post('dependants') @RequiresFlag('kiorex.family_accounts') @ApiOperation({ summary: 'KXM-AC-03 add dependant (flag kiorex.family_accounts)' })
+  @Post('dependants') @RequiresFlag('kiorly.family_accounts') @ApiOperation({ summary: 'KXM-AC-03 add dependant (flag kiorly.family_accounts)' })
   addDep(@CurrentUser() u: AuthUser, @Body() b: DependantBody) { return this.svc.addDependant(u, b); }
   @ApiOkResponse({ type: DependantDto })
   @Patch('dependants/:id') patchDep(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: DependantPatch) { return this.svc.updateDependant(u.sub, id, b); }

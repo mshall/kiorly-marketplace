@@ -10,7 +10,7 @@ describe('workflow automation (real database)', () => {
     await c.reset();
     a1 = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] }); a2 = await c.as('adm2', { roles: ['super_admin', 'ops_admin'] }); a3 = await c.as('adm3', { roles: ['super_admin', 'ops_admin'] });
   });
-  const gateOn = async () => { await c.http().put('/api/v1/admin/flags/kiorex.workflow_automation/gate').set(a1).send({ gateId: 'TEST-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200); };
+  const gateOn = async () => { await c.http().put('/api/v1/admin/flags/kiorly.workflow_automation/gate').set(a1).send({ gateId: 'TEST-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200); };
   const move = (h: { Authorization: string }, to: string) => c.http().post(`${BASE}/templates/${encodeURIComponent(KEY)}/move`).set(h).send({ to });
   const review = (h: { Authorization: string }, role: string) => c.http().post(`${BASE}/templates/${encodeURIComponent(KEY)}/review`).set(h).send({ role });
 

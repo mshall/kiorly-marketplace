@@ -14,7 +14,7 @@ describe("classifyBookingError (KXMBK04-07)", () => {
     expect(classifyBookingError(new ApiError(422, "HOLD_EXPIRED", "x")).kind).toBe("hold_expired");
     expect(classifyBookingError(new ApiError(409, "DEPOSIT_REQUIRED", "x")).kind).toBe("deposit_required");
   });
-  it("FEATURE_DISABLED → unavailable", () => expect(classifyBookingError(new ApiError(403, "FEATURE_DISABLED", "x", { key: "kiorex.marketplace" })).kind).toBe("unavailable"));
+  it("FEATURE_DISABLED → unavailable", () => expect(classifyBookingError(new ApiError(403, "FEATURE_DISABLED", "x", { key: "kiorly.marketplace" })).kind).toBe("unavailable"));
   it("CANCELLATION_WINDOW_CLOSED is surfaced distinctly", () => expect(classifyBookingError(new ApiError(422, "CANCELLATION_WINDOW_CLOSED", "x")).kind).toBe("window_closed"));
   it("network error or CLINIC_SYSTEM_BUSY → look up the booking first, never retry blindly (KXMBK05)", () => {
     expect(classifyBookingError(new TypeError("Network request failed")).kind).toBe("lookup_first");

@@ -9,13 +9,13 @@ import { LabClient } from '../lab/lab-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { WalletService } from './wallet.service';
 
-export const LAB_IDENTITY_FLAG = 'kiorex.lab_identity_events';
+export const LAB_IDENTITY_FLAG = 'kiorly.lab_identity_events';
 type Outcome = 'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT' | 'UNKNOWN_BOOKING';
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const regKey = (r: string | null | undefined) => r ?? '';
 
 /**
- * G-P1-07, Lab merges (founder decision 3 Dec 2026; contracts 1.42.0; flag kiorex.lab_identity_events, launch-locked, OFF).
+ * G-P1-07, Lab merges (founder decision 3 Dec 2026; contracts 1.42.0; flag kiorly.lab_identity_events, launch-locked, OFF).
  * The Clinic merge handling (ADR-102) re-points links. Kiorly holds no Lab patient id to re-point, so for a Lab merge the same two rules read:
  *  - links follow the survivor: a recorded merge resolves a result that names the merged Lab id to the survivor's id;
  *  - never across two accounts: a result for an order a Kiorly account placed goes to that account and to no other. A result whose reference names a different

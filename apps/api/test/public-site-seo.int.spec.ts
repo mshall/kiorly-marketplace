@@ -296,7 +296,7 @@ describe('SEO templates, slugs and structured data (GRW-P1-F)', () => {
       await c.get(SlugBootstrapService).runOnce(); purge();
       await get('/en/eg/pharmacy/nile-pharmacy').expect(404);
       await get('/en/eg/lab/delta-lab').expect(404);
-      await unlock('kiorex.pharmacy_orders'); await unlock('kiorex.lab_bookings'); purge();
+      await unlock('kiorly.pharmacy_orders'); await unlock('kiorly.lab_bookings'); purge();
       const ph = await get('/ar/eg/pharmacy/nile-pharmacy').expect(200);
       expect(meta(ph.text).h1).toEqual(['صيدلية النيل']);
       expect(meta(ph.text).jsonLd.map((x) => (x.value as { '@type': string })['@type'])).toEqual(['Pharmacy', 'BreadcrumbList']);
@@ -401,7 +401,7 @@ describe('SEO templates, slugs and structured data (GRW-P1-F)', () => {
     };
     beforeEach(async () => {
       await partner('pc_ph1', 'PHARMACY', 'Nile Pharmacy', 'صيدلية النيل'); await partner('pc_lab1', 'LAB', 'Delta Lab', 'معمل الدلتا');
-      await unlock('kiorex.pharmacy_orders'); await unlock('kiorex.lab_bookings');
+      await unlock('kiorly.pharmacy_orders'); await unlock('kiorly.lab_bookings');
       const row = await c.prisma.provider.findUniqueOrThrow({ where: { id: 'lst_a' } });
       await c.prisma.provider.update({ where: { id: 'lst_a' }, data: { raw: { ...(row.raw as object), provider: { ...((row.raw as { provider: object }).provider), photoUrl: 'https://img.kiorly.test/a.jpg' } } as never } });
       await c.get(SlugBootstrapService).runOnce(); purge();

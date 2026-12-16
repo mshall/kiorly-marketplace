@@ -35,7 +35,7 @@ describe('revenue assurance', () => {
     hp_a = await mfa('sub_hp_a', ['hospital_partner']); hp_b = await mfa('sub_hp_b', ['hospital_partner']);
     ag_x = await mfa('sub_ag_x', ['agency_partner']); ag_y = await mfa('sub_ag_y', ['agency_partner']);
     for (const sub of ['sub_p1', 'sub_p2']) await c.http().put('/api/v1/me/profile').set(await c.as(sub)).send({ nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    await gate('kiorex.surgical_care'); await gate('kiorex.revenue_assurance');
+    await gate('kiorly.surgical_care'); await gate('kiorly.revenue_assurance');
     await seedEligibility(c, ['sub_cl1'], ['fac_a', 'fac_b'], ['proc_knee']);
     await sc(ops, '/ops/scopes', { sub: 'sub_hp_a', kind: 'FACILITY', ref: 'fac_a' }).expect(201);
     await sc(ops, '/ops/scopes', { sub: 'sub_hp_b', kind: 'FACILITY', ref: 'fac_b' }).expect(201);
@@ -90,9 +90,9 @@ describe('revenue assurance', () => {
   };
 
   it('is OFF until the launch gate is recorded, and gives no role access it should not have', async () => {
-    await c.flags.revokeGate('t', 'kiorex.revenue_assurance', 'test');
+    await c.flags.revokeGate('t', 'kiorly.revenue_assurance', 'test');
     expect((await get(fin, '/agreements').expect(403)).body.code).toBe('FEATURE_DISABLED');
-    await gate('kiorex.revenue_assurance');
+    await gate('kiorly.revenue_assurance');
     for (const h of [p1, cl1, co1, hp_a, ag_x]) await get(h, '/workspace').expect(403);
     const noStepUp = await c.as('fin3', { roles: ['finance'] });
     expect((await post(noStepUp, '/agreements/x/approve').expect(401)).body.code).toBe('STEP_UP_REQUIRED');

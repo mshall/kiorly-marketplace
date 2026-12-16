@@ -1321,10 +1321,10 @@
         "deps": [
           "GRW-P2-5 ومراجعة السلامة KX-11",
           "قوالب رسائل Meta المعتمدة (يحتاج قرارًا بشريًا)",
-          "علَم kiorex.whatsapp_ai_assistant مقفل حتى الإطلاق"
+          "علَم kiorly.whatsapp_ai_assistant مقفل حتى الإطلاق"
         ],
         "today": "مسار الحجز عبر واتساب الحتمي موجود (انظر المراسلات). لا يوجد مساعد ذكاء اصطناعي ولا شيء للإعداد هنا.",
-        "flag": "kiorex.whatsapp_ai_assistant"
+        "flag": "kiorly.whatsapp_ai_assistant"
       },
       "lifecycle": {
         "nav": "إدارة دورة حياة المريض",

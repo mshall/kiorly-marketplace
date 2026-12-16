@@ -13,7 +13,7 @@ import { ProductAuthorizeDto } from './relationships.dto';
  */
 @ApiTags('identity')
 @Controller('identity/authorize')
-@RequiresFlag('kiorex.identity_relationships')
+@RequiresFlag('kiorly.identity_relationships')
 export class ProductAuthorizeController {
   constructor(private readonly support: IdentitySupport, private readonly registry: OrganizationRegistryService, private readonly prisma: PrismaService) {}
 

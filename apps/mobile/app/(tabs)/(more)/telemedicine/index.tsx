@@ -58,4 +58,4 @@ function Body() {
     </Screen>
   );
 }
-export default function TelemedicineHome() { return <FlagScreen flag="kiorex.telemedicine"><Body /></FlagScreen>; }
+export default function TelemedicineHome() { return <FlagScreen flag="kiorly.telemedicine"><Body /></FlagScreen>; }

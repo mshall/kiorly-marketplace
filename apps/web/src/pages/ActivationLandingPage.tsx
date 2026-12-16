@@ -10,11 +10,11 @@ import ActivationRedeem from "@/components/ActivationRedeem";
 import { ApiError } from "@/api/errors";
 import { activationErrorKey, useActivationLanding } from "@/api/patientAcquisition";
 
-const FLAG = "kiorex.patient_acquisition_activation";
+const FLAG = "kiorly.patient_acquisition_activation";
 
 /**
  * `/activate/:token` — ADR-110 patient marketplace activation landing (PHI-free).
- * Gated by launch-locked `kiorex.patient_acquisition_activation` (OFF until counsel + pilot).
+ * Gated by launch-locked `kiorly.patient_acquisition_activation` (OFF until counsel + pilot).
  * Never auto-creates accounts; CTAs only open Passport sign-in / join with return path.
  */
 export default function ActivationLandingPage() {

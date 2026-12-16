@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
 import { lanesFor, RESOLUTION_FLAG } from '../care-hub/care-hub-public';
@@ -89,7 +90,7 @@ export class OpsQueueBoardService {
     const market = f.market && q.market ? { market: f.market } : {};
     switch (q.id) {
       case 'partners': return this.simple(this.prisma.partnerConnection, { status: 'AWAITING_APPROVAL', ...market }, 'createdAt');
-      case 'flags': return this.simple(this.prisma.flagChangeRequest, { status: 'PENDING' }, 'createdAt');
+      case 'flags': return this.simple(this.prisma.flagChangeRequest, { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } }, 'createdAt');
       case 'outbox': return this.simple(this.prisma.outboxEvent, { status: 'DEAD' }, 'createdAt');
       case 'labHolds': return this.simple(this.prisma.labResultHold, { status: 'HELD' }, 'createdAt');
       case 'leads': return this.leads(u, f, market);

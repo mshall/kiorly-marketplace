@@ -18,7 +18,7 @@ function FamilyBody() {
   const family = useFamily();
   const add = useAddFamily();
   const remove = useRemoveFamily();
-  const flag = useFeature("kiorex.family_accounts");
+  const flag = useFeature("kiorly.family_accounts");
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
@@ -45,7 +45,7 @@ function FamilyBody() {
               <Button small variant="ghost" title={t("common.close") && t("family.remove", { name: pick(m, "name", i18n.language) })} onPress={() => remove.mutate(m.id)} /></Row>
           </Card>
         ))}
-        {flag.enabled ? <Button testID="add-family" title={t("family.add")} icon="userPlus" onPress={() => setOpen(true)} /> : <UnavailableState featureKey="kiorex.family_accounts" />}
+        {flag.enabled ? <Button testID="add-family" title={t("family.add")} icon="userPlus" onPress={() => setOpen(true)} /> : <UnavailableState featureKey="kiorly.family_accounts" />}
       </Screen>
       <Sheet visible={open} onClose={() => setOpen(false)} title={t("family.add")} footer={<Button testID="save-family" disabled={!valid} loading={add.isPending} title={t("common.save")} onPress={save} />}>
         {error ? <Banner tone="danger" body={error} /> : null}

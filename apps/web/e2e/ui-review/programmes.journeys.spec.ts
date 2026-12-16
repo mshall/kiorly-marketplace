@@ -9,7 +9,7 @@ import { signInAs, stack } from "./session";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const AXE = path.resolve(here, "../../../../node_modules/axe-core/axe.min.js");
-const FLAGS = ["kiorex.surgical_care", "kiorex.surgical_travel", "kiorex.revenue_assurance", "kiorex.identity_relationships", "kiorex.professional_calendar", "kiorex.professional_profiles", "kiorex.professional_workspace"];
+const FLAGS = ["kiorly.surgical_care", "kiorly.surgical_travel", "kiorly.revenue_assurance", "kiorly.identity_relationships", "kiorly.professional_calendar", "kiorly.professional_profiles", "kiorly.professional_workspace"];
 const OPS = ["super_admin", "ops_admin"];
 const SCREENS: [string, string, string[]][] = [
   ["mt_patient", "/surgery", ["patient"]], ["mt_patient", "/surgical-care", ["patient"]], ["mt_patient", "/surgical-care/discover", ["patient"]], ["mt_patient", "/medical-travel", ["patient"]],

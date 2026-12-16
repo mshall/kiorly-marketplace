@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/kit";
 import { CardSkeleton } from "@/components/states";
 import { useTravelPartnerReservations } from "@/api/surgicalCare";
 
-const FLAG = "kiorex.surgical_travel";
+const FLAG = "kiorly.surgical_travel";
 
 function TravelBody() {
   const { t } = useTranslation();

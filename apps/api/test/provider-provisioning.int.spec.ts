@@ -30,14 +30,14 @@ describe('provisioning orchestration and enterprise onboarding (OB-21)', () => {
     await c.reset(); delete process.env.KIOREX_ENV;
     ops = await c.as('ops_prv_a', { roles: ['ops_admin'] }); opsB = await c.as('ops_prv_b', { roles: ['ops_admin'] });
     sa = await c.as('sa_prv_1', { roles: ['super_admin'] }); sa2 = await c.as('sa_prv_2', { roles: ['super_admin'] });
-    for (const f of ['kiorex.provider_provisioning', 'kiorex.enterprise_onboarding', 'kiorex.provider_ops_center']) await gate(f);
+    for (const f of ['kiorly.provider_provisioning', 'kiorly.enterprise_onboarding', 'kiorly.provider_ops_center']) await gate(f);
   });
 
   it('flags OFF: start and enterprise changes answer 403; templates and runs stay readable', async () => {
     await c.prisma.flagGateEvidence.deleteMany({}); c.flags.invalidate();
     const id = await create();
-    expect((await c.http().post(`${PRV}/applications/${id}/start`).set(ops).send({}).expect(403)).body.key).toBe('kiorex.provider_provisioning');
-    expect((await c.http().post(ENT).set(ops).send({ parentApplicationId: id }).expect(403)).body.key).toBe('kiorex.enterprise_onboarding');
+    expect((await c.http().post(`${PRV}/applications/${id}/start`).set(ops).send({}).expect(403)).body.key).toBe('kiorly.provider_provisioning');
+    expect((await c.http().post(ENT).set(ops).send({ parentApplicationId: id }).expect(403)).body.key).toBe('kiorly.enterprise_onboarding');
     const t = (await c.http().get(`${PRV}/templates`).set(ops).expect(200)).body;
     expect(t.find((x: any) => x.vertical === 'LAB')).toMatchObject({ version: 1, hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
   });

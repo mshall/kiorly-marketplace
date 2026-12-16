@@ -1,4 +1,4 @@
-// My care follow-up and the Customer Resolution Center (kiorex.patient_care_hub, kiorex.resolution_center): the SAME server APIs as the web.
+// My care follow-up and the Customer Resolution Center (kiorly.patient_care_hub, kiorly.resolution_center): the SAME server APIs as the web.
 // The routes are not in the generated client yet, so they go through the typed client with a path cast (as passport.ts does).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send } from "@/api/client";

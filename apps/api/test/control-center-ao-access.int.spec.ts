@@ -255,7 +255,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       const body = { scope: 'GLOBAL', value: 'OFF', reason: 'scenario L', ticket: 'T-L', emergency: true };
       const put = (key: string, h: Auth) => c.http().put(`${V1}/admin/flags/${key}/values`).set(h).send(body);
       expect((await put('clinic.kiorex_listing', mx)).status).toBe(403);
-      expect((await put('kiorex.record_vault', biz)).status).toBe(403);
+      expect((await put('kiorly.record_vault', biz)).status).toBe(403);
       expect(await c.prisma.auditLog.count({ where: { actor: { in: ['mx_super', 'biz_super'] }, action: { startsWith: 'flag' } } })).toBe(0);
     });
   });

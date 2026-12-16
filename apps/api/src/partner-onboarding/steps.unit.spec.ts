@@ -17,7 +17,7 @@ describe('partner onboarding steps', () => {
     expect(computeSteps(base({ checks: ok() })).find((x) => x.key === 'review_documents')?.state).toBe('ACTION');
   });
   it('a launch-locked flag awaiting its gate adds a super-admin HUMAN gate step that is never auto-satisfied', () => {
-    const c = ok(); c.items!.flags = { status: 'WARN', code: 'AWAITING_GATE', detail: { gates: [{ flag: 'kiorex.pharmacy_orders', gateIds: [], satisfied: false }] } };
+    const c = ok(); c.items!.flags = { status: 'WARN', code: 'AWAITING_GATE', detail: { gates: [{ flag: 'kiorly.pharmacy_orders', gateIds: [], satisfied: false }] } };
     const s = computeSteps(base({ kind: 'PHARMACY', checks: c, human }));
     const g = s.find((x) => x.key === 'launch_gate')!;
     expect(g).toMatchObject({ type: 'HUMAN', state: 'ACTION', actor: 'super_admin' });

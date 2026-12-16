@@ -25,7 +25,7 @@ describe('applicant portal (OB-14)', () => {
     support = await c.as('sup_1', { roles: ['support'] });
     // the portal is launch-locked OFF until the founder's review (contracts 1.77.0): a labelled test fixture opens it here only
     const admin = await c.as('adm_gate', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.provider_applicant_portal/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   });
 
   const start = async (who = mona) => (await c.http().post(`${B}/drafts`).set(who).send({ locale: 'ar' }).expect(200)).body;
@@ -164,9 +164,9 @@ describe('applicant portal (OB-14)', () => {
     expect((await c.http().get(`${B}/me`).set(mona).expect(200)).body.draft).toBeNull();
     expect((await start()).draftId).not.toBe(id);
     const admin = await c.as('adm_ob', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
     const off = await c.http().post(`${B}/drafts`).set(other).send({}).expect(403);
-    expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.provider_applicant_portal' });
+    expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.provider_applicant_portal' });
   });
 
   it('OB-35 consultant: flag OFF answers the deterministic checklist; ON (gate fixture) runs the tool loop, proposes only, applies on confirmation; injection, PHI and budget fall back; assistants get the checklist', async () => {
@@ -177,7 +177,7 @@ describe('applicant portal (OB-14)', () => {
     expect(off.checklist.map((x: any) => x.kind)).toEqual(['UPLOAD', 'UPLOAD', 'UPLOAD', 'UPLOAD']);
     // turn the launch-locked flag ON for this test only (fixture gate evidence, never a real approval)
     const admin = await c.as('adm_ob', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.onboarding_ai_consultant/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.onboarding_ai_consultant/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     const on = (await ask('city: Giza').expect(200)).body;
     expect(on).toMatchObject({ source: 'AI', model: 'fixture-consultant-v1', reply: { key: 'consultant.reply.proposed' }, decisionsStayWithPeople: true });
     expect(on.proposals).toEqual([expect.objectContaining({ kind: 'ANSWER', key: 'city', value: 'Giza' })]);

@@ -131,7 +131,7 @@ function FlagsTab({ canAct }: { canAct: boolean }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1"><Label htmlFor="f-q">{t("common.search")}</Label><Input id="f-q" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" placeholder="kiorex.marketplace" dir="ltr" /></div>
+        <div className="space-y-1"><Label htmlFor="f-q">{t("common.search")}</Label><Input id="f-q" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" placeholder="kiorly.marketplace" dir="ltr" /></div>
         <div className="space-y-1"><Label htmlFor="f-p">{t("flags.product")}</Label><select id="f-p" className={sel} value={product} onChange={(e) => setProduct(e.target.value)}><option value="">{t("common.all")}</option>{PRODUCTS.map((p) => <option key={p}>{p}</option>)}</select></div>
         <div className="space-y-1"><Label htmlFor="f-c">{t("flags.class")}</Label><select id="f-c" className={sel} value={cls} onChange={(e) => setCls(e.target.value)}><option value="">{t("common.all")}</option>{CLASSES.map((p) => <option key={p}>{p}</option>)}</select></div>
         <div className="space-y-1"><Label htmlFor="f-s">{t("flags.state")}</Label><select id="f-s" className={sel} value={state} onChange={(e) => setState(e.target.value)}><option value="">{t("common.all")}</option><option>ON</option><option>OFF</option><option value="ON_AWAITING_GATE">{t("flags.onAwaitingGate")}</option></select></div>

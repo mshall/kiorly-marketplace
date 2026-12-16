@@ -35,9 +35,9 @@ export default function DoctorProfile() {
   const { status } = useAuth();
   const doctor = useDoctor(id);
   const reviews = useDoctorReviews(id);
-  const fbOn = useFeature("kiorex.patient_feedback").enabled; // contracts 1.64.0: the engine's profile reviews
-  const marketplace = useFeature("kiorex.marketplace");
-  const homeFlag = useFeature("kiorex.home_visits");
+  const fbOn = useFeature("kiorly.patient_feedback").enabled; // contracts 1.64.0: the engine's profile reviews
+  const marketplace = useFeature("kiorly.marketplace");
+  const homeFlag = useFeature("kiorly.home_visits");
   const [loc, setLoc] = useState<ServiceLocation | undefined>(locParam === "HOME" ? "HOME" : undefined);
   const [address, setAddress] = useState<Address | undefined>();
   const addresses = useAddresses(status === "signedIn");
@@ -99,9 +99,9 @@ export default function DoctorProfile() {
           {s.ratingAvg ? <Row gap={8}><Stars value={s.ratingAvg} size={18} /><T variant="small" accessibilityLabel={t("doctor.ratingLabel", { avg: s.ratingAvg, count: s.ratingCount })}>{formatNumber(s.ratingAvg, lang)} · {t("doctor.reviewsCount", { count: s.ratingCount })}</T></Row> : <T variant="small" muted>{t("doctor.noReviews")}</T>}
         </Card>
 
-        {!marketplace.enabled ? <UnavailableState featureKey="kiorex.marketplace" /> : null}
-        {marketplace.enabled && categoryOff ? <UnavailableState featureKey="kiorex.category" scope="GATE" /> : null}
-        {marketplace.enabled && !categoryOff && homeOff ? <UnavailableState featureKey="kiorex.home_visits" scope={homeFlag.scope ?? "GATE"} /> : null}
+        {!marketplace.enabled ? <UnavailableState featureKey="kiorly.marketplace" /> : null}
+        {marketplace.enabled && categoryOff ? <UnavailableState featureKey="kiorly.category" scope="GATE" /> : null}
+        {marketplace.enabled && !categoryOff && homeOff ? <UnavailableState featureKey="kiorly.home_visits" scope={homeFlag.scope ?? "GATE"} /> : null}
         {d.assignsClinician && isHomeVisit ? <Banner tone="ink" testID="agency-note" body={t("hv.agencyAssigns")} /> : null}
 
         {bookable ? (

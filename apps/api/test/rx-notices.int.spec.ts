@@ -40,7 +40,7 @@ describe('eRx notices (patient and doctor) and relay metrics', () => {
     regA = (await reg.upsert('pharmacy', undefined, { name: 'Zeta', baseUrl: a.url, clientKey: a.clientKey, clientSecret: 'cs_a_aaaaaaaaaa', webhookSecret: 'secret_a_aaaaaaaa' })).id;
     regB = (await reg.upsert('pharmacy', undefined, { name: 'Alpha', baseUrl: b.url, clientKey: b.clientKey, clientSecret: 'cs_b_bbbbbbbbbb', webhookSecret: 'secret_b_bbbbbbbb' })).id;
     const sa = await c.as('sa1', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.pharmacy_orders/gate').set(sa).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.pharmacy_orders/gate').set(sa).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     amira = await c.as('sub_amira');
     await c.prisma.kiorlyPatientLink.create({ data: { sub: 'sub_amira', clinicId: 'cl_1', kiorlyPatientId: 'pat_1', evidence: 'PHONE' } });
     await c.prisma.sharedRecord.create({ data: { id: 'kx_rec_rx1', sub: 'sub_amira', kind: 'PRESCRIPTION', clinicId: 'cl_1', sourceRef: 'enc_1', status: 'ACTIVE', signedAt: new Date('2026-11-30T09:00:00Z') } });

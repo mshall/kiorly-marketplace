@@ -11,7 +11,7 @@ import { MockProvisioningPort, PROVISIONING_PORT, StepError, type Fault, type Pr
 import { stepsFor, templateFor, templateHash, TEMPLATES, type Mode, type Port } from './templates';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
-export const PROVISIONING_FLAG = 'kiorex.provider_provisioning';
+export const PROVISIONING_FLAG = 'kiorly.provider_provisioning';
 const MAX_STEP_ATTEMPTS = 3;
 const ACTIVE = ['PENDING', 'RUNNING', 'FAILED_RETRYABLE', 'COMPENSATING'];
 

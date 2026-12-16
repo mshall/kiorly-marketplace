@@ -1,4 +1,4 @@
-// V4.2 My care and the Customer Resolution Center (kiorex.patient_care_hub, kiorex.resolution_center). The API is the authority; these are thin hooks.
+// V4.2 My care and the Customer Resolution Center (kiorly.patient_care_hub, kiorly.resolution_center). The API is the authority; these are thin hooks.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 

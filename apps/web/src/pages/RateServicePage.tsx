@@ -40,7 +40,7 @@ export default function RateServicePage() {
   const source: FormSource = token ? { token } : { kind: (kind ?? "booking") as "booking", id: id ?? "" };
   return (
     <div className="mx-auto max-w-2xl pb-6" data-testid="rate-page">
-      <FeatureGate flag="kiorex.patient_feedback"><Rate source={source} /></FeatureGate>
+      <FeatureGate flag="kiorly.patient_feedback"><Rate source={source} /></FeatureGate>
     </div>
   );
 }

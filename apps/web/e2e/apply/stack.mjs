@@ -29,7 +29,7 @@ if (cmd === "up") {
   if (!(await sql("postgres", `SELECT 1 FROM pg_database WHERE datname='${DB}'`)).rowCount) await sql("postgres", `CREATE DATABASE ${DB}`);
   execFileSync("npx", ["prisma", "migrate", "deploy"], { cwd: apiDir, env: { ...process.env, DATABASE_URL: URL_DB }, stdio: "inherit" });
   execFileSync("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { cwd: apiDir, env: { ...process.env, DATABASE_URL: URL_DB }, stdio: "inherit" });
-  for (const [key, ids] of [["dental.marketplace", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["dental.patient_app", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["kiorex.radiology_bookings", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["clinic.home_visits", ["GHV1", "GHV2"]], ["kiorex.home_visits", ["GHV1", "GHV2"]], ["kiorex.provider_applicant_portal", ["E2E-FIXTURE-NOT-A-REAL-GATE"]]]) {
+  for (const [key, ids] of [["dental.marketplace", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["dental.patient_app", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["kiorly.radiology_bookings", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["clinic.home_visits", ["GHV1", "GHV2"]], ["kiorly.home_visits", ["GHV1", "GHV2"]], ["kiorly.provider_applicant_portal", ["E2E-FIXTURE-NOT-A-REAL-GATE"]]]) {
     for (const g of ids) await sql(DB, `INSERT INTO "FlagGateEvidence" ("flagKey","gateId","approver","approvedOn","documentUrl","recordedBy") VALUES ('${key}','${g}','e2e fixture (not a human approval)',now(),'https://dev.invalid/e2e-fixture','E2E_FIXTURE') ON CONFLICT ("flagKey","gateId") DO NOTHING`);
   }
   start("kiorly", "npx", ["ts-node", "--transpile-only", path.join(here, "../feedback/fake-kiorly.ts"), String(PORTS.kiorly)], apiDir);

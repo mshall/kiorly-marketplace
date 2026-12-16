@@ -10,7 +10,7 @@ import { useCreateSurgicalInquiry, useSurgicalCases, useSurgicalProcedures } fro
 import { ApiError } from "@/api/errors";
 import { useMarket } from "@/components/MarketSelector";
 
-const FLAG = "kiorex.surgical_care";
+const FLAG = "kiorly.surgical_care";
 
 /**
  * Assessment-first Surgical Care marketplace section.

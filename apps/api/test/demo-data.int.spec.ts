@@ -15,13 +15,13 @@ async function seedRows() {
   await prisma.consentRecord.create({ data: { id: 'demo_cr_1001_1', sub: DEMO_SUB, purpose: 'REMINDERS', granted: true } });
   await prisma.dependant.create({ data: { id: 'demo_dep_1', guardianSub: DEMO_SUB, nameEn: 'Demo Child', dateOfBirth: new Date('2018-01-01'), relationship: 'son' } });
   await prisma.ledgerTx.create({ data: { id: 'demo_tx_1', idempotencyKey: 'demo:cap:1', kind: 'CAPTURE', entries: { create: [{ id: 'demo_le_1', account: 'a', debitMinor: 5 }, { id: 'demo_le_2', account: 'b', creditMinor: 5 }] } } });
-  await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.telemedicine', gateId: 'DEV-ONLY-NOT-A-REAL-GATE', approver: 'DEMO SEED', approvedOn: new Date(), documentUrl: 'x', recordedBy: 'DEMO_SEED' } });
+  await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.telemedicine', gateId: 'DEV-ONLY-NOT-A-REAL-GATE', approver: 'DEMO SEED', approvedOn: new Date(), documentUrl: 'x', recordedBy: 'DEMO_SEED' } });
   // REAL rows, including ones that LOOK like demo rows by id or content
   await prisma.patientProfile.create({ data: { sub: REAL_SUB, phone: '+201199999999', nameEn: 'Real Patient' } });
   await prisma.consentRecord.create({ data: { id: 'real_cr_1', sub: REAL_SUB, purpose: 'REMINDERS', granted: true } });
   await prisma.dependant.create({ data: { id: 'real_dep_1', guardianSub: REAL_SUB, nameEn: 'Real Child', dateOfBirth: new Date('2019-01-01'), relationship: 'daughter' } });
   await prisma.ledgerTx.create({ data: { id: 'real_tx_1', idempotencyKey: 'real:cap:1', kind: 'CAPTURE', entries: { create: [{ id: 'real_le_1', account: 'a', debitMinor: 9 }, { id: 'real_le_2', account: 'b', creditMinor: 9 }] } } });
-  await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.telemedicine', gateId: 'GOV-2027-01', approver: 'A Human', approvedOn: new Date(), documentUrl: 'y', recordedBy: 'human' } });
+  await prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.telemedicine', gateId: 'GOV-2027-01', approver: 'A Human', approvedOn: new Date(), documentUrl: 'y', recordedBy: 'human' } });
 }
 const counts = async () => ({
   profiles: await prisma.patientProfile.count(), consents: await prisma.consentRecord.count(), deps: await prisma.dependant.count(),

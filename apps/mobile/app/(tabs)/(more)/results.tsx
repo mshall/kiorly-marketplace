@@ -32,7 +32,7 @@ export default function Results() {
   const { status } = useAuth();
   const [params0, setParams] = useState<SearchParams>({ q: params.q, specialty: params.specialty, careType: params.careType as CareType | undefined, serviceLocation: params.loc === "HOME" ? "HOME" : undefined });
   const careTypes = useCareTypes();
-  const homeFlag = useFeature("kiorex.home_visits");
+  const homeFlag = useFeature("kiorly.home_visits");
   const home = params0.serviceLocation === "HOME";
   const districts = useHomeDistricts(home);
   const addresses = useAddresses(home && status === "signedIn");
@@ -73,11 +73,11 @@ export default function Results() {
             {districts.isLoading ? <LoadingState /> : (districts.data ?? []).length === 0 ? <T variant="small" muted>{t("hv.noDistricts")}</T> : (
               <Row style={{ flexWrap: "wrap" }}>{(districts.data ?? []).map((d) => <Chip key={d.district} testID={`search-district-${d.district}`} label={`${districtLabel(d.district, i18n.language)} (${d.homeEnabledProviders})`} selected={params0.district === d.district} onPress={() => setParams((p) => ({ ...p, district: d.district }))} />)}</Row>
             )}
-            {!homeFlag.enabled ? <UnavailableState featureKey="kiorex.home_visits" scope={homeFlag.scope ?? "GATE"} /> : null}
+            {!homeFlag.enabled ? <UnavailableState featureKey="kiorly.home_visits" scope={homeFlag.scope ?? "GATE"} /> : null}
           </View>
         ) : null}
         <FamilySwitcher />
-        {emergency || isEmergencyQuery(text) ? <EmergencyBanner /> : careOff ? <View testID="care-awaiting"><UnavailableState featureKey={selectedCare?.flag ?? "kiorex.category"} scope="GATE" /></View> : home && !params0.district ? <T variant="small" muted testID="pick-district-hint">{t("hv.pickDistrictFirst")}</T> : search.isLoading ? <LoadingState /> : search.error ? (
+        {emergency || isEmergencyQuery(text) ? <EmergencyBanner /> : careOff ? <View testID="care-awaiting"><UnavailableState featureKey={selectedCare?.flag ?? "kiorly.category"} scope="GATE" /></View> : home && !params0.district ? <T variant="small" muted testID="pick-district-hint">{t("hv.pickDistrictFirst")}</T> : search.isLoading ? <LoadingState /> : search.error ? (
           search.error instanceof ApiError && search.error.isFeatureDisabled ? <UnavailableState featureKey={search.error.featureKey} /> : <ErrorState error={search.error} onRetry={() => void search.refetch()} />
         ) : (
           <View style={{ gap: 12 }}>

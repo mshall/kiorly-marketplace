@@ -58,7 +58,7 @@ describe("StatusTimeline (KX-03 §05)", () => {
 describe("feature flag OFF ⇒ temporarily unavailable (AR/EN)", () => {
   it("English", async () => {
     await setLang("en");
-    await wrap(<UnavailableState featureKey="kiorex.marketplace" />);
+    await wrap(<UnavailableState featureKey="kiorly.marketplace" />);
     expect(screen.getByText("Temporarily unavailable")).toBeTruthy();
   });
   it("Arabic", async () => {
@@ -69,7 +69,7 @@ describe("feature flag OFF ⇒ temporarily unavailable (AR/EN)", () => {
   });
   it("403 FEATURE_DISABLED from the API renders as unavailable, other errors as retryable", async () => {
     await setLang("en");
-    const r = await wrap(<ErrorState error={new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorex.pay_deposits" })} />);
+    const r = await wrap(<ErrorState error={new ApiError(403, "FEATURE_DISABLED", "off", { key: "kiorly.pay_deposits" })} />);
     expect(screen.getByTestId("unavailable")).toBeTruthy();
     r.unmount();
     const retry = jest.fn();

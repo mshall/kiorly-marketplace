@@ -49,7 +49,7 @@ export async function seedHome(prisma: PrismaClient, o: { at: (off: number, hour
   const many = async (model: string, rows: any[]) => { if (rows.length) await (prisma as any)[model].createMany({ data: rows, skipDuplicates: true }); };
 
   // ── dev gate evidence for the remaining Rev 2.3 launch-locked flags (GHV1/GHV2/GPR1 come from the base seed). DEV-ONLY-NOT-A-REAL-GATE:<gate> ──
-  for (const [gate, keys] of [['GKN1', ['nurse.care_plans', 'nurse.mar']], ['GKN2', ['nurse.individual_kiorex_listing']], ['GPR2', ['clinic.specialty_templates.physio']], ['GHV1', ['clinic.home_visits', 'kiorex.home_visits']], ['GHV2', ['clinic.home_visits', 'kiorex.home_visits']], ['GPR1', ['kiorex.category.physiotherapy']]] as const) {
+  for (const [gate, keys] of [['GKN1', ['nurse.care_plans', 'nurse.mar']], ['GKN2', ['nurse.individual_kiorex_listing']], ['GPR2', ['clinic.specialty_templates.physio']], ['GHV1', ['clinic.home_visits', 'kiorly.home_visits']], ['GHV2', ['clinic.home_visits', 'kiorly.home_visits']], ['GPR1', ['kiorly.category.physiotherapy']]] as const) {
     for (const key of keys) {
       const gateId = `DEV-ONLY-NOT-A-REAL-GATE:${gate}`;
       if (await prisma.flagGateEvidence.findFirst({ where: { flagKey: key, gateId } })) continue;

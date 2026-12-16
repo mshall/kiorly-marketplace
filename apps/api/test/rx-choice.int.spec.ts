@@ -46,7 +46,7 @@ describe('eRx P2-5: the patient chooses (and may change) the pharmacy', () => {
     regA = (await reg.upsert('pharmacy', undefined, { name: 'Zeta', baseUrl: a.url, clientKey: a.clientKey, clientSecret: 'cs_a_aaaaaaaaaa', webhookSecret: a.secret })).id;
     regB = (await reg.upsert('pharmacy', undefined, { name: 'Alpha', baseUrl: b.url, clientKey: b.clientKey, clientSecret: 'cs_b_bbbbbbbbbb', webhookSecret: b.secret })).id;
     const sa = await c.as('sa1', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorex.pharmacy_orders/gate').set(sa).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.pharmacy_orders/gate').set(sa).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     amira = await c.as('sub_amira'); other = await c.as('sub_other');
     await c.prisma.sharedRecord.create({ data: { id: 'kx_rec_rx1', sub: 'sub_amira', kind: 'PRESCRIPTION', clinicId: 'cl_1', sourceRef: 'enc_1', status: 'ACTIVE', signedAt: new Date() } });
   });

@@ -20,7 +20,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
-    this.timer = setInterval(() => void this.flags.isEnabled('kiorex.identity_relationships').then((on) => (on ? this.sweep() : null)).catch((e) => this.log.warn(`sweep failed: ${(e as Error).message}`)), 6 * 3600_000);
+    this.timer = setInterval(() => void this.flags.isEnabled('kiorly.identity_relationships').then((on) => (on ? this.sweep() : null)).catch((e) => this.log.warn(`sweep failed: ${(e as Error).message}`)), 6 * 3600_000);
     this.timer.unref();
   }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }

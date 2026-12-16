@@ -63,7 +63,7 @@ export function build(envId) {
   if (!env) fail(`environment ${envId} not in the registry`);
   const m = envMap(envId);
   const api = m['kiorex.api'] ?? fail(`kiorex.api has no env block in ${envId}`);
-  const mkt = m['kiorex.marketplace'] ?? {};
+  const mkt = m['kiorly.marketplace'] ?? {};
   const admin = m['kiorex.admin'] ?? {};
   const kiorlyAdmin = m['kiorly.admin'] ?? {};
   const clinics = m['kiorly.clinics'] ?? {};

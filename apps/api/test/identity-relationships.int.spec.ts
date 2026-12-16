@@ -22,7 +22,7 @@ describe('identity relationships, credentials and claims', () => {
     ops = await mfa('adm1', ['super_admin', 'ops_admin']); ops2 = await mfa('adm2', ['ops_admin']);
     ownerA = await c.as('sub_owner_a'); ownerB = await c.as('sub_owner_b');
     doctor = await c.as('sub_doc', { roles: ['clinician'] }); stranger = await c.as('sub_stranger');
-    await gate('kiorex.identity_relationships');
+    await gate('kiorly.identity_relationships');
     for (const id of ['orgA', 'orgB', 'orgZ']) await organization(id);
   });
   const organization = (id: string) => c.prisma.masterOrganization.create({ data: { id, legalName: id, legalNameAr: id, registrationAuthority: 'TEST', registrationNumber: id, status: 'VERIFIED', createdBy: 'fixture' } });
@@ -139,7 +139,7 @@ describe('identity relationships, credentials and claims', () => {
   it('refuses to publish a package, assign or reassign when the provider side is not eligible', async () => {
     const SC = '/api/v1/surgical-care';
     const sc = (h: H, path: string, body: unknown = {}) => c.http().post(`${SC}${path}`).set(h).send(body as object);
-    await gate('kiorex.surgical_care');
+    await gate('kiorly.surgical_care');
     const cl = await c.as('sub_cl9', { roles: ['clinician'] });
     await sc(ops, '/procedures/draft', { procedureId: 'proc_knee', specialty: 'ORTHOPAEDICS', nameEn: 'Knee arthroscopy', nameAr: 'منظار ركبة' }).expect(201);
     const pkg = (await sc(ops, '/packages', { templateId: 'pkg_knee', operatingModel: 'MEDICAL_ONLY', market: 'EG', procedureId: 'proc_knee', currency: 'EGP', components: [{ componentId: 'surg', kind: 'MEDICAL', description: 'Surgeon fee', responsibleProviderRef: 'h1', quantity: 1, unitPriceMinor: 50_000, currency: 'EGP', inclusion: 'INCLUDED', clinicallyNecessary: true, mandatory: true, settlementRecipientRef: 'h1', availability: 'AVAILABLE' }] }).expect(201)).body;

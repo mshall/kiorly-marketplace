@@ -10,13 +10,13 @@ import { useFeature } from "@/hooks/useFeature";
 import { formatDay } from "@/lib/format";
 import { useTheme } from "@/theme";
 
-/** Per-scope record-sharing consent (KXM-RC-01). Grant needs kiorex.record_vault AND clinic.record_share_patient_app; revoke is ALWAYS allowed. */
+/** Per-scope record-sharing consent (KXM-RC-01). Grant needs kiorly.record_vault AND clinic.record_share_patient_app; revoke is ALWAYS allowed. */
 function Body() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const q = useRecordSharing();
   const set = useSetRecordSharing();
-  const vault = useFeature("kiorex.record_vault");
+  const vault = useFeature("kiorly.record_vault");
   const [msg, setMsg] = useState<string | null>(null);
   const canGrant = !!q.data?.canGrant && vault.enabled;
   return (

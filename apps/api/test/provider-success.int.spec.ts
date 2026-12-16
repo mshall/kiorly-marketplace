@@ -56,7 +56,7 @@ describe('OB-36 provider success', () => {
   });
 
   it('nudges: consent first, then ACTIVE templates (two-person rule), then SENT through the hub as MARKETING/OPTED_IN; caps; opt-out by the organisation itself', async () => {
-    await gate('kiorex.comms_ingress', ['TEST-GATE']); await gate('kiorex.provider_success_nudges', ['GPS1']);
+    await gate('kiorly.comms_ingress', ['TEST-GATE']); await gate('kiorly.provider_success_nudges', ['GPS1']);
     await conn();
     await evaluate();
     expect((await c.prisma.providerSuccessNudge.findMany()).map((n) => n.status)).toEqual(['SKIPPED_NO_CONSENT', 'SKIPPED_NO_CONSENT']);
@@ -88,7 +88,7 @@ describe('OB-36 provider success', () => {
   });
 
   it('the monthly cap per organisation; no contact address; the holdout is never nudged', async () => {
-    await gate('kiorex.comms_ingress', ['TEST-GATE']); await gate('kiorex.provider_success_nudges', ['GPS1']);
+    await gate('kiorly.comms_ingress', ['TEST-GATE']); await gate('kiorly.provider_success_nudges', ['GPS1']);
     await approveTemplates();
     await conn({ readiness: { steps: [{ key: 'fees', status: 'todo' }, { key: 'doctor_availability', status: 'todo' }, { key: 'invite_receptionist', status: 'todo' }, { key: 'entitlement', status: 'todo' }] } });
     await conn({ id: 'pc_ps_2', orgRef: 'tn_ps_2', optIn: false });
@@ -119,8 +119,8 @@ describe('OB-36 provider success', () => {
     expect(e.bySignal).toHaveLength(7);
     await c.http().get('/api/v1/admin/provider-success').set(await c.as('sub_patient')).expect(403);
     await c.http().post('/api/v1/admin/provider-success/templates/propose').set(ops).expect(403); // super admin only (maker)
-    await c.http().put('/api/v1/admin/flags/kiorex.provider_success/values').set(sa1).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
-    expect((await c.http().get('/api/v1/admin/provider-success').set(ops).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.provider_success' });
+    await c.http().put('/api/v1/admin/flags/kiorly.provider_success/values').set(sa1).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
+    expect((await c.http().get('/api/v1/admin/provider-success').set(ops).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.provider_success' });
     expect(await evaluate()).toEqual({ skipped: 'FLAG_OFF' });
   });
 });

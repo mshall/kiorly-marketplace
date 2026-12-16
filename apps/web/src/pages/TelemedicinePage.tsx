@@ -25,7 +25,7 @@ export const sessionVariant = (s: TeleSession["status"]) => (s === "IN_PROGRESS"
 export default function TelemedicinePage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const feat = useFeature("kiorex.telemedicine");
+  const feat = useFeature("kiorly.telemedicine");
   const [specialty, setSpecialty] = useState("");
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
@@ -82,7 +82,7 @@ export default function TelemedicinePage() {
 
       <section className="space-y-3" aria-labelledby="prov-h">
         <h2 id="prov-h" className="text-xl">{t("tele.providers")}</h2>
-        {!feat.enabled ? <UnavailableState featureKey="kiorex.telemedicine" awaiting={feat.awaiting} /> : (
+        {!feat.enabled ? <UnavailableState featureKey="kiorly.telemedicine" awaiting={feat.awaiting} /> : (
           <>
             <form role="search" className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); setTerm(q.trim()); }}>
               <div><Label htmlFor="tele-spec" className="sr-only">{t("search.specialties")}</Label>

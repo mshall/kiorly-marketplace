@@ -14,7 +14,7 @@ export class ProviderSuccessPreferenceBody { @IsOptional() @IsBoolean() consent?
 @Controller('admin/provider-success')
 export class ProviderSuccessOpsController {
   constructor(private readonly svc: ProviderSuccessService) {}
-  @Get() @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorex.provider_success)' })
+  @Get() @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success)' })
   overview() { return this.svc.overview(); }
   @Get('effectiveness') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'OB-36 do nudges help? resolution rate of nudged signals vs the holdout, per signal, small cells suppressed' })
   effectiveness() { return this.svc.effectiveness(); }

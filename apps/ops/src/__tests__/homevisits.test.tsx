@@ -110,7 +110,7 @@ describe("flag catalogue shows launch gates (ADR-024)", () => {
     let put: unknown;
     server.use(
       http.get("/api/v1/admin/gates", () => HttpResponse.json({ gates: [
-        { gateId: "GHV1", flags: [{ key: "clinic.home_visits", requiredGates: ["GHV1", "GHV2"], evidence: null }, { key: "kiorex.home_visits", requiredGates: ["GHV1", "GHV2"], evidence: { approver: "Counsel", approvedOn: iso(-86400) } }] },
+        { gateId: "GHV1", flags: [{ key: "clinic.home_visits", requiredGates: ["GHV1", "GHV2"], evidence: null }, { key: "kiorly.home_visits", requiredGates: ["GHV1", "GHV2"], evidence: { approver: "Counsel", approvedOn: iso(-86400) } }] },
         { gateId: "GKN1", flags: [{ key: "nurse.care_plans", requiredGates: ["GKN1"], evidence: null }] },
       ] })),
       http.put("/api/v1/admin/gates/:id", async ({ request }) => { put = await request.json(); return HttpResponse.json({ gateId: "GKN1", flags: ["nurse.care_plans"], version: 2 }); }),

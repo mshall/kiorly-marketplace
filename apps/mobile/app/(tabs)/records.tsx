@@ -22,7 +22,7 @@ function Vault() {
   const { t } = useTranslation();
   const router = useRouter();
   const [filter, setFilter] = useState<VaultKind | "ALL">("ALL");
-  const vaultFlag = useFeature("kiorex.record_vault");
+  const vaultFlag = useFeature("kiorly.record_vault");
   const vault = useVault(filter === "ALL" || filter === "PRESCRIPTION" ? undefined : filter);
   const rx = usePrescriptions(filter === "PRESCRIPTION");
   const upload = useUploadRecord();
@@ -33,7 +33,7 @@ function Vault() {
 
   const q = filter === "PRESCRIPTION" ? rx : vault;
   const items = filter === "PRESCRIPTION" ? rx.data : vault.data?.items;
-  // readOnly: kiorex.record_vault is OFF — records stay readable/deletable, no new uploads or shares.
+  // readOnly: kiorly.record_vault is OFF — records stay readable/deletable, no new uploads or shares.
   const readOnly = !!vault.data?.readOnly || !vaultFlag.enabled;
 
   const doUpload = async (picker: () => Promise<PickedFile | string | null>) => {

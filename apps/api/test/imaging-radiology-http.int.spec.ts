@@ -83,7 +83,7 @@ class FakeRadiology {
 describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAGING_HTTP_ENABLED)', () => {
   let c: TestCtx; let pp: FakePassport; let rad: FakeRadiology; let regId: string;
   let ops1: Record<string, string>; let sa1: Record<string, string>; let sa2: Record<string, string>; let amira: Record<string, string>;
-  const FLAG = 'kiorex.radiology_bookings';
+  const FLAG = 'kiorly.radiology_bookings';
   beforeAll(async () => { c = await createCtx(); pp = await new FakePassport().start(); rad = await new FakeRadiology().start(); });
   afterAll(async () => { await c.close(); await pp.stop(); await rad.stop(); });
   beforeEach(async () => {

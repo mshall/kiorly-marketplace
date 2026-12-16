@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { nameOf, useArabic } from "@/pages/medical-travel/shared";
 
 export const ID = "/api/v1/identity";
-export const IDENTITY_FLAG = "kiorex.identity_relationships";
+export const IDENTITY_FLAG = "kiorly.identity_relationships";
 export const KINDS = ["ACCOUNT", "PRACTITIONER", "ORGANIZATION", "FACILITY", "BRANCH", "PRODUCT"] as const;
 export const CREDENTIAL_TYPES = ["PROFESSIONAL_LICENCE", "SPECIALTY_CERTIFICATE", "FACILITY_LICENCE", "ORGANIZATION_REGISTRATION", "INSURANCE"] as const;
 

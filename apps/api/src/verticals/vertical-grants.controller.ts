@@ -25,7 +25,7 @@ export class GrantVerifyBody {
 export class VerticalGrantsController {
   constructor(private readonly auth: PassportPartnerAuthService, private readonly events: VerticalEventsService) {}
   @Public() @SIGNED() @Post('verify') @HttpCode(200)
-  @ApiOperation({ summary: 'Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorex.vertical_grant_verify)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true } })
+  @ApiOperation({ summary: 'Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify)' }) @ApiOkResponse({ schema: { type: 'object', additionalProperties: true } })
   async verify(@Req() req: PassportPartnerReq, @Body() b: GrantVerifyBody) {
     const a = await this.auth.authenticate(req);
     return this.events.verifyGrant({ product: a.product, orgRef: a.orgRef }, b);

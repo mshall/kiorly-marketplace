@@ -46,9 +46,9 @@ describe("API error envelope + adapters (real wire shapes)", () => {
     const e = toApiError(409, { code: "SLOT_TAKEN", message: "Slot taken", bookingId: "b", alternatives: [{ startsAt: "a", endsAt: "b" }] });
     expect(e.code).toBe("SLOT_TAKEN");
     expect(e.details?.alternatives).toHaveLength(1);
-    const f = toApiError(403, { code: "FEATURE_DISABLED", message: "off", key: "kiorex.pay_deposits", scope: "GLOBAL" });
+    const f = toApiError(403, { code: "FEATURE_DISABLED", message: "off", key: "kiorly.pay_deposits", scope: "GLOBAL" });
     expect(f.isFeatureDisabled).toBe(true);
-    expect(f.featureKey).toBe("kiorex.pay_deposits");
+    expect(f.featureKey).toBe("kiorly.pay_deposits");
   });
   it("maps a search item (minor units → EGP, slots keyed by start time)", () => {
     const d = mapSearchItem({ id: "d1", nameEn: "Dr A", nameAr: "د. أ", specialty: "cardiology", minFeeMinor: 35000, rating: { average: 4.5, count: 3 }, acceptsDeposit: true, gender: "FEMALE", area: "Nasr City", defaultTypeId: "t1", nextSlots: [{ startsAt: "2030-01-01T10:00:00Z", endsAt: "2030-01-01T10:20:00Z" }], verified: true, bookable: true });

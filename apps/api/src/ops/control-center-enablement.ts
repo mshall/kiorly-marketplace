@@ -123,7 +123,7 @@ export function controlCenterEnablement(env: NodeJS.ProcessEnv = process.env): C
       'live Pay / Gate D',
       'AI catalogue flags',
       'launch-locked money/messaging flags',
-      'kiorex.insurance_control_center',
+      'kiorly.insurance_control_center',
       'patient bookings',
       'standalone Business clinical ops',
     ],

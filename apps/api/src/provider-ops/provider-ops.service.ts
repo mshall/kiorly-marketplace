@@ -16,7 +16,7 @@ import {
 } from './queues';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
-export const OPS_CENTER_FLAG = 'kiorex.provider_ops_center';
+export const OPS_CENTER_FLAG = 'kiorly.provider_ops_center';
 const WAIT_LIMIT_MS = 7 * 86_400_000; // a provider who does not answer within 7 days brings the case back to ops
 const TERMINAL_APP = ['REJECTED', 'WITHDRAWN', 'EXPIRED'];
 const MAX_RESUME_STEPS = 6;

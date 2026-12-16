@@ -110,7 +110,7 @@ function EntryRow({ e, onDispute }: { e: RelEntry; onDispute: (e: RelEntry) => v
   );
 }
 
-/** `/account/reliability`: the patient's own, private booking record (kiorex.patient_reliability). Facts only; disputable; never public. */
+/** `/account/reliability`: the patient's own, private booking record (kiorly.patient_reliability). Facts only; disputable; never public. */
 export default function ReliabilityPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -125,7 +125,7 @@ export default function ReliabilityPage() {
     </>
   );
   if (q.isLoading) return <div className="mx-auto max-w-3xl space-y-6">{header}<CardSkeleton rows={4} /></div>;
-  if (q.error) return <div className="mx-auto max-w-3xl space-y-6">{header}{q.error instanceof ApiError && q.error.isFeatureDisabled ? <UnavailableState featureKey="kiorex.patient_reliability" awaiting /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />}</div>;
+  if (q.error) return <div className="mx-auto max-w-3xl space-y-6">{header}{q.error instanceof ApiError && q.error.isFeatureDisabled ? <UnavailableState featureKey="kiorly.patient_reliability" awaiting /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />}</div>;
   const d = q.data!;
   const s = d.summary;
   return (

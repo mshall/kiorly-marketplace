@@ -21,7 +21,7 @@ async function call(method, p, body, who = SA, roles = ["super_admin", "ops_admi
 }
 const db = new pg.Client({ connectionString: s.db.replace("?schema=public", "") }); await db.connect();
 
-for (const k of ["kiorex.provider_ops_center", "kiorex.provider_provisioning", "kiorex.enterprise_onboarding"]) await call("PUT", `/admin/flags/${k}/gate`, { gateId: "DEV-TEST-FIXTURE-NOT-A-REAL-GATE", approver: "test fixture", approvedOn: new Date().toISOString(), documentUrl: "https://dev.invalid/test-fixture" });
+for (const k of ["kiorly.provider_ops_center", "kiorly.provider_provisioning", "kiorly.enterprise_onboarding"]) await call("PUT", `/admin/flags/${k}/gate`, { gateId: "DEV-TEST-FIXTURE-NOT-A-REAL-GATE", approver: "test fixture", approvedOn: new Date().toISOString(), documentUrl: "https://dev.invalid/test-fixture" });
 const AGENTS = { pops_ui_doc_a: ["DOCUMENTS"], pops_ui_doc_b: ["DOCUMENTS"], pops_ui_risk_a: ["RISK_COMPLIANCE", "IDENTITY"], pops_ui_risk_b: ["RISK_COMPLIANCE", "IDENTITY"], pops_ui_tech: ["TECHNICAL"], pops_ui_comm: ["COMMERCIAL"] };
 for (const [sub, skills] of Object.entries(AGENTS)) await call("PUT", `/admin/provider-ops/agents/${sub}`, { skills, maxOpen: 25 });
 

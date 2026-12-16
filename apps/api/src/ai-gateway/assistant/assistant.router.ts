@@ -21,7 +21,7 @@ import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './
 /**
  * The front stage `WhatsAppBookingService.handle` asks before its state machine (the ONLY edit to that file). `DETERMINISTIC` means "fall through unchanged": the machine answers exactly as it did
  * before this package existed. The assistant answers (`HANDLED`) only when ALL of these hold; any miss, any model failure, any unexpected error is `DETERMINISTIC`, so a booking is never blocked by the assistant:
- *  1 the locked flag `kiorex.whatsapp_ai_assistant` is effective in the market (gate evidence);  2 no deterministic flow is in progress for this conversation;
+ *  1 the locked flag `kiorly.whatsapp_ai_assistant` is effective in the market (gate evidence);  2 no deterministic flow is in progress for this conversation;
  *  3 the verified patient has the `AI_PROCESSING` consent (an unverified number is allowed only while the model runs inside the platform: mock or fixture);
  *  4 the budgets and the cost breaker allow it;  5 global concurrency has room;  6 the number is inside its hourly message rate.
  * Emergency language never reaches this point (the machine's safety step runs first) and is checked again inside the orchestrator.

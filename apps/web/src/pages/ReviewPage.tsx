@@ -74,8 +74,8 @@ function ReviewForm() {
 }
 
 export default function ReviewPage() {
-  const fb = useFeature("kiorex.patient_feedback"); // contracts 1.64.0: the one review form with the doctor's dimensions
+  const fb = useFeature("kiorly.patient_feedback"); // contracts 1.64.0: the one review form with the doctor's dimensions
   if (fb.isLoading) return <LoadingState />;
   if (fb.enabled) return <RateServicePage />;
-  return <FeatureGate flag="kiorex.reviews"><ReviewForm /></FeatureGate>;
+  return <FeatureGate flag="kiorly.reviews"><ReviewForm /></FeatureGate>;
 }

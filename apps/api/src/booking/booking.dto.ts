@@ -66,7 +66,7 @@ export class HomeBookingDto {
   @ApiProperty({ nullable: true, type: String }) district!: string | null;
   @ApiProperty({ nullable: true, type: String, enum: ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'ABORTED_UNSAFE'], description: 'Home sub-state (main status stays in the KX-03 §05 machine)' }) subState!: string | null;
   @ApiProperty({ type: [HomeStepDto], description: 'Confirmed → On the way → Arrived → Finished (KXMHV06)' }) steps!: HomeStepDto[];
-  @ApiProperty({ description: 'kiorex.visit_tracking effective: on-the-way updates and the estimate are shown' }) trackingEnabled!: boolean;
+  @ApiProperty({ description: 'kiorly.visit_tracking effective: on-the-way updates and the estimate are shown' }) trackingEnabled!: boolean;
   @ApiProperty({ type: HomeEtaDto }) eta!: HomeEtaDto;
   @ApiProperty({ type: HomeAssigneeDto, nullable: true, description: 'Agency bookings: assigned nurse name, photo, badge once HOME_VISIT_ASSIGNED arrives (KXMHV05). Never a phone number' }) assignee!: HomeAssigneeDto | null;
   @ApiProperty({ description: 'Agency listing: waiting for the agency to assign a clinician' }) assignmentPending!: boolean;
@@ -114,7 +114,7 @@ export class BookingDto {
   @ApiProperty({ nullable: true, type: String, description: 'District code only (KXMHV03: the address itself is under the patient)' }) visitDistrict!: string | null;
   @ApiProperty({ nullable: true, type: Number, description: 'Visit fee (home surcharge is separate, see home.fee)' }) feeMinor!: number | null;
   @ApiProperty({ type: HomeBookingDto, nullable: true, description: 'Present for HOME bookings' }) home!: HomeBookingDto | null;
-  @ApiProperty({ type: BookingTelehealthDto, nullable: true, description: 'Present for Clinic-owned video visits (kiorex.telemedicine)' }) telehealth!: BookingTelehealthDto | null;
+  @ApiProperty({ type: BookingTelehealthDto, nullable: true, description: 'Present for Clinic-owned video visits (kiorly.telemedicine)' }) telehealth!: BookingTelehealthDto | null;
 }
 export class DepositCheckoutDto {
   paymentId!: string;

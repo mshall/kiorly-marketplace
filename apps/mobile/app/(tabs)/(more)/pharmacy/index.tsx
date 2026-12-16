@@ -59,4 +59,4 @@ function Body() {
     </Screen>
   );
 }
-export default function PharmacyHome() { return <RequireAuth><FlagScreen flag="kiorex.pharmacy_orders"><Body /></FlagScreen></RequireAuth>; }
+export default function PharmacyHome() { return <RequireAuth><FlagScreen flag="kiorly.pharmacy_orders"><Body /></FlagScreen></RequireAuth>; }

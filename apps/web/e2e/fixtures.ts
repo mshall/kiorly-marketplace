@@ -40,7 +40,7 @@ export async function mockServiceStates(page: Page) {
 }
 
 /** Awaiting-gate (launch-locked) state without depending on seed data: the effective-flags endpoint reports these verticals as AWAITING_GATE. */
-export async function mockAwaitingGate(page: Page, keys = ["kiorex.pharmacy_orders", "kiorex.lab_bookings", "kiorex.telemedicine"]) {
+export async function mockAwaitingGate(page: Page, keys = ["kiorly.pharmacy_orders", "kiorly.lab_bookings", "kiorly.telemedicine"]) {
   await page.route(/\/api\/v1\/flags\/effective/, async (r) => {
     const res = await r.fetch(); const b = (await res.json()) as { flags?: Record<string, unknown> };
     const flags = { ...(b.flags ?? {}) }; for (const k of keys) flags[k] = { enabled: false, scope: "GATE", reason: "AWAITING_GATE" };
@@ -51,7 +51,7 @@ export async function mockAwaitingGate(page: Page, keys = ["kiorex.pharmacy_orde
 /** A pharmacy, two medicines and a filled cart (also answers the cart writes with the same cart) so the cart panel / mobile sheet can be exercised without seed data. */
 export async function mockPharmacy(page: Page) {
   const cart = { pharmacyId: "ph1", items: [item("a", "Paracetamol 500mg", 2, 2500), item("b", "Pharmoenox 40mg", 1, 38000, true)], deliveryMethod: "DELIVERY", prescriptionRecordId: null, subtotalMinor: 43000, deliveryFeeMinor: 3000, totalMinor: 46000, currency: "EGP", rxRequired: true };
-  await page.route(/\/api\/v1\/flags\/effective/, async (r) => { const res = await r.fetch(); const b = (await res.json()) as { flags?: Record<string, unknown> }; return json(r, { ...b, flags: { ...(b.flags ?? {}), "kiorex.pharmacy_orders": { enabled: true }, "kiorex.lab_bookings": { enabled: true }, "kiorex.telemedicine": { enabled: true } } }, res.status()); });
+  await page.route(/\/api\/v1\/flags\/effective/, async (r) => { const res = await r.fetch(); const b = (await res.json()) as { flags?: Record<string, unknown> }; return json(r, { ...b, flags: { ...(b.flags ?? {}), "kiorly.pharmacy_orders": { enabled: true }, "kiorly.lab_bookings": { enabled: true }, "kiorly.telemedicine": { enabled: true } } }, res.status()); });
   await page.route(/\/api\/v1\/pharmacy\/pharmacies$/, (r) => json(r, [{ id: "ph1", name: "Nile Pharmacy - Maadi", pickup: true, deliveryEnabled: true, deliveryFeeMinor: 3000, prepMinutes: 25 }, { id: "ph2", name: "Delta Pharmacy", pickup: true, deliveryEnabled: false, deliveryFeeMinor: 0, prepMinutes: 15 }]));
   await page.route(/\/api\/v1\/pharmacy\/search/, (r) => json(r, { items: [{ pharmacyId: "ph1", sku: "a", name: "Paracetamol 500mg", strength: "500 mg", form: "tablet", priceMinor: 2500, rxRequired: false, available: true }, { pharmacyId: "ph1", sku: "b", name: "Pharmoenox 40mg", strength: "40 mg", form: "injection", priceMinor: 38000, rxRequired: true, available: true }] }));
   await page.route(/\/api\/v1\/pharmacy\/cart(\/delivery)?$/, (r) => r.request().method() === "DELETE" ? json(r, { ...cart, items: [], pharmacyId: null }) : json(r, cart));

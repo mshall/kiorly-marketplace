@@ -1,7 +1,7 @@
 import { TelemedicineService } from '../src/telemedicine/telemedicine-public';
 import { createCtx, productHeaders, seedProvider, TestCtx } from './harness';
 
-describe('telemedicine orchestration (launch-locked kiorex.telemedicine; MOCK video provider)', () => {
+describe('telemedicine orchestration (launch-locked kiorly.telemedicine; MOCK video provider)', () => {
   let c: TestCtx; let auth: { Authorization: string }; let admin: { Authorization: string }; let pid: string; let bk: string; let slot: { startsAt: string; endsAt: string };
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
@@ -14,7 +14,7 @@ describe('telemedicine orchestration (launch-locked kiorex.telemedicine; MOCK vi
     const h = await c.http().post('/api/v1/bookings').set(auth).send({ providerId: pid, typeId: 'typ_1', ...slot }).expect(201);
     await c.http().post(`/api/v1/bookings/${h.body.id}/confirm`).set(auth).send({ marketplaceConsent: true }).expect(200);
     bk = h.body.id;
-    await c.http().put('/api/v1/admin/flags/kiorex.telemedicine/gate').set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.telemedicine/gate').set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
   });
   afterEach(() => { delete process.env.TELE_CONSULT_FEE_MINOR; });
@@ -25,7 +25,7 @@ describe('telemedicine orchestration (launch-locked kiorex.telemedicine; MOCK vi
     const m = await c.http().get('/api/v1/telemedicine/providers?specialty=dermatology').set(auth).expect(200);
     expect(m.body.items[0]).toMatchObject({ id: pid });
     expect((await c.http().get('/api/v1/telemedicine/providers?q=chest%20pain').set(auth)).body).toMatchObject({ items: [], emergency: { bookingBlocked: true } });
-    await c.flags.revokeGate('t', 'kiorex.telemedicine', 'test');
+    await c.flags.revokeGate('t', 'kiorly.telemedicine', 'test');
     await c.http().post('/api/v1/telemedicine/sessions').set(auth).send({ bookingId: bk }).expect(403).expect((r) => expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', scope: 'GATE' }));
   });
 
@@ -89,7 +89,7 @@ describe('telemedicine orchestration (launch-locked kiorex.telemedicine; MOCK vi
 
   it('flag OFF: no new sessions, existing visit can still be joined/ended', async () => {
     const s = (await c.http().post('/api/v1/telemedicine/sessions').set(auth).send({ bookingId: bk }).expect(201)).body;
-    await c.http().put('/api/v1/admin/flags/kiorex.telemedicine/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
+    await c.http().put('/api/v1/admin/flags/kiorly.telemedicine/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
     await c.http().get('/api/v1/telemedicine/providers').set(auth).expect(403);
     await c.http().post(`/api/v1/telemedicine/sessions/${s.id}/join`).set(auth).expect(200);
     await c.http().post(`/api/v1/telemedicine/sessions/${s.id}/end`).set(auth).expect(200);

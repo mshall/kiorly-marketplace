@@ -37,7 +37,7 @@ export default function CheckoutPage() {
   const intent = useDepositCheckout();
   const { nameOf } = usePatient();
   const restart = useStartBooking();
-  const deposits = useFeature("kiorex.pay_deposits");
+  const deposits = useFeature("kiorly.pay_deposits");
   const [consentData, setConsentData] = useState(false);
   const [consentReminders, setConsentReminders] = useState(true);
   const [alternatives, setAlternatives] = useState<Slot[] | null>(null);

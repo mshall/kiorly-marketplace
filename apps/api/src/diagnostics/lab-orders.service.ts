@@ -8,8 +8,8 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService } from '../engagement/engagement-public';
 import { PrismaService } from '../prisma/prisma.service';
 
-export const FLAG_ORDERS = 'kiorex.lab_orders';
-export const FLAG_INTAKE = 'kiorex.lab_order_intake';
+export const FLAG_ORDERS = 'kiorly.lab_orders';
+export const FLAG_INTAKE = 'kiorly.lab_order_intake';
 const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
 const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined);
 

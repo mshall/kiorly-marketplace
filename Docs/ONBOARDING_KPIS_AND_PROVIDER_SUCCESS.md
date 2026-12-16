@@ -42,7 +42,7 @@ The scrape is 404 while the token is unset and 401 on a wrong token, and it is r
 
 **Alarms:** `ONBOARDING_ALARMS` is written to `cloudwatch-alarms.json`, which a test keeps equal to the code. The workspace reads it in `infra/tofu/modules/onboarding_alarms` and the host timer `infra/tofu/deploy/onboarding-metrics`.
 
-**Flag:** `kiorex.onboarding_kpis` (Module, ON). When it is OFF, the dashboard answers 403 and the alarm scrape keeps working.
+**Flag:** `kiorly.onboarding_kpis` (Module, ON). When it is OFF, the dashboard answers 403 and the alarm scrape keeps working.
 
 **Ops page:** `/onboarding-kpis`, in Arabic and English.
 
@@ -82,7 +82,7 @@ The evaluation runs daily, and ops can also start it from the page or with `POST
 - **Address:** the WhatsApp opt-in recorded on the partner connection (OB-13: number, evidence, who recorded it). Nothing is sent to an address without a recorded opt-in.
 - **Order of checks:** holdout (never reminded), then opt-out, then consent (recorded, with its source), then contact, then one reminder per signal every 7 days, then at most 3 per organisation in 30 days. Every decision is logged in `ProviderSuccessNudge`; skips are logged once per signal and reason.
 - **Templates:** `kiorex.provider_success_<signal>`, in Arabic and English. They are hub templates registered by ops: `POST /admin/provider-success/templates/propose` (super admin), and a **different** super admin approves them on the comms page. Until they are approved, the hub answers TEMPLATE_UNKNOWN and nothing is sent.
-- **Flags:** `kiorex.provider_success` (Module, ON) covers detection and the dashboard. `kiorex.provider_success_nudges` (launch-locked, gate GPS1, depends on `kiorex.comms_ingress`) covers sending.
+- **Flags:** `kiorly.provider_success` (Module, ON) covers detection and the dashboard. `kiorly.provider_success_nudges` (launch-locked, gate GPS1, depends on `kiorly.comms_ingress`) covers sending.
 - **Consent:** ops record it with its source (`PUT /admin/provider-success/preferences/:orgRef`). The organisation can also opt in or out itself through a signed product call (`POST /vertical/provider-success/preferences`).
 
 ### Do reminders help?

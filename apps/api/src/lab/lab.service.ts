@@ -18,13 +18,13 @@ import { LabOrderRelayService } from './lab-order-relay.service';
 import { consentTokenFor } from '../common/lab-order-token';
 import { isLabOrigin, labFeeMinor, type LabOrigin } from './lab-fee';
 
-/** Per-partner (ORG scope) capability flag (see pharmacy.service): the global launch-locked kiorex.lab_bookings stays the route guard. */
+/** Per-partner (ORG scope) capability flag (see pharmacy.service): the global launch-locked kiorly.lab_bookings stays the route guard. */
 const FLAG = 'lab.kiorex_bookings';
 export interface LabBookInput { labId: string; partnerId?: string; testCodes: string[]; collectionType: 'HOME' | 'WALK_IN'; /** Electronic lab order this booking fulfils (diagnostics, ADR-079). The tests must be exactly the ordered ones. */ labOrderId?: string; slot: { startsAt: string; endsAt: string }; address?: { line1: string; area?: string; governorate?: string; notes?: string; phone?: string } }
 const FINAL = new Set(['RESULT_RELEASED', 'REJECTED', 'CANCELLED']);
 
 /**
- * Lab bookings (KX-03 §08, launch-locked kiorex.lab_bookings). Kiorex owns catalogue search, booking, home-collection slot and
+ * Lab bookings (KX-03 §08, launch-locked kiorly.lab_bookings). Kiorex owns catalogue search, booking, home-collection slot and
  * payment; Kiorly Lab owns accession, collection, QC and result release. Results arrive as LabResultReleased and land in the
  * patient vault as a signed secure link only (KLCRIT03). Take rate: NEEDS_HUMAN config LAB_TAKE_RATE_BPS (0 while unset).
  */

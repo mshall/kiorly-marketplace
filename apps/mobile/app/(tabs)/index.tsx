@@ -59,11 +59,11 @@ function Services() {
         <Pressable testID="link-all-services" accessibilityRole="link" accessibilityLabel={t("services.all")} hitSlop={8} onPress={() => router.push("/services" as never)} style={{ minHeight: 44, justifyContent: "center" }}><T weight="semibold" color={colors.ink2}>{t("services.all")}</T></Pressable>
       </Row>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        <Tile testID="tile-pharmacy" icon="pill" label={t("services.pharmacy")} flag="kiorex.pharmacy_orders" href="/pharmacy" />
-        <Tile testID="tile-lab" icon="flask" label={t("services.lab")} flag="kiorex.lab_bookings" href="/lab" />
-        <Tile testID="tile-tele" icon="video" label={t("services.telemedicine")} flag="kiorex.telemedicine" href="/telemedicine" />
-        <Tile testID="tile-waitlist" icon="clock" label={t("services.waitlist")} flag="kiorex.marketplace" href="/waitlist" />
-        <Tile testID="tile-addresses" icon="pin" label={t("address.title")} flag="kiorex.home_visits" href="/settings/addresses" />
+        <Tile testID="tile-pharmacy" icon="pill" label={t("services.pharmacy")} flag="kiorly.pharmacy_orders" href="/pharmacy" />
+        <Tile testID="tile-lab" icon="flask" label={t("services.lab")} flag="kiorly.lab_bookings" href="/lab" />
+        <Tile testID="tile-tele" icon="video" label={t("services.telemedicine")} flag="kiorly.telemedicine" href="/telemedicine" />
+        <Tile testID="tile-waitlist" icon="clock" label={t("services.waitlist")} flag="kiorly.marketplace" href="/waitlist" />
+        <Tile testID="tile-addresses" icon="pin" label={t("address.title")} flag="kiorly.home_visits" href="/settings/addresses" />
         <Tile testID="tile-care-plans" icon="calendarPlus" label={t("carePlan.title")} flag="nurse.care_plans" href="/care-plans" />
       </View>
     </View>

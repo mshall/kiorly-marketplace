@@ -41,7 +41,7 @@ const toB64 = (f: File) => new Promise<string>((res, rej) => { const r = new Fil
 /** `/wallet`: Diagnostic Wallet (ADR-100). Reports, trends (only comparable results are joined), family and caregivers, secure shares. */
 export default function WalletPage() {
   const { t, i18n } = useTranslation(); const lang = i18n.language;
-  const feat = useFeature("kiorex.diagnostic_wallet");
+  const feat = useFeature("kiorly.diagnostic_wallet");
   const [tab, setTab] = useState<Tab>("reports");
   const [profile, setProfile] = useState<Profile>({});
   const reports = useWalletReports(profile); const trends = useWalletTrends(profile);
@@ -58,7 +58,7 @@ export default function WalletPage() {
     <div className="container max-w-4xl space-y-6 py-8" data-testid="wallet-page">
       <meta name="robots" content="noindex" />
       <PageHeader title={t("dx.wallet.title")} hint={t("dx.wallet.hint")} icon={<FlaskConical />} />
-      {off ? <UnavailableState featureKey="kiorex.diagnostic_wallet" awaiting={feat.awaiting} /> : (
+      {off ? <UnavailableState featureKey="kiorly.diagnostic_wallet" awaiting={feat.awaiting} /> : (
         <>
           {(withMe.data ?? []).length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-sm"><Label>{t("dx.wallet.profile")}</Label>

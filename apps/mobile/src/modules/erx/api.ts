@@ -1,5 +1,5 @@
 // eRx patient side: the state of an issued prescription (cancelled / replaced by the prescriber, validity) and the pharmacy choice.
-// Routes: GET/PUT /api/v1/me/prescriptions/:id/pharmacy (flag kiorex.pharmacy_orders; owner only; excluded from the shared OpenAPI file, so untyped here).
+// Routes: GET/PUT /api/v1/me/prescriptions/:id/pharmacy (flag kiorly.pharmacy_orders; owner only; excluded from the shared OpenAPI file, so untyped here).
 // The choice is the PATIENT's: nothing is sent until they confirm what is shared (acknowledgedShare). No commission, rate or ranking field ever reaches this screen.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send } from "@/api/client";

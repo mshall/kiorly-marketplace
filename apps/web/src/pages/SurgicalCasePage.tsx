@@ -8,7 +8,7 @@ import { useSurgicalCaseWorkspace, useSurgicalPatientActions } from "@/api/surgi
 import { Button } from "@/components/ui/button";
 import { CaseValuePanel } from "./CaseValuePanel";
 
-const FLAG = "kiorex.surgical_care";
+const FLAG = "kiorly.surgical_care";
 
 function CaseBody() {
   const { t, i18n } = useTranslation();

@@ -28,7 +28,7 @@ describe('qualification: universal identity gaps', () => {
     ownerA = await c.as('sub_owner_a'); ownerB = await c.as('sub_owner_b');
     doctor = await c.as('sub_doc', { roles: ['clinician'] }); stranger = await c.as('sub_stranger'); patient = await c.as('sub_pat');
     hpA = await c.as('sub_hp_a', { roles: ['hospital_partner'] }); hpB = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
-    for (const k of ['kiorex.identity_relationships', 'kiorex.professional_workspace', 'kiorex.surgical_care']) await gate(k);
+    for (const k of ['kiorly.identity_relationships', 'kiorly.professional_workspace', 'kiorly.surgical_care']) await gate(k);
   });
 
   const practitioner = (over: Record<string, unknown> = {}) => ({ market: 'EG', nameEn: 'Synthetic Doctor', nameAr: 'طبيب تجريبي', specialty: 'ORTHOPAEDICS', licenceAuthority: 'SYN', licenceNumber: 'DOC-1', accountSub: 'sub_doc', ...over });

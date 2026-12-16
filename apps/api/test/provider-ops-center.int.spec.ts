@@ -34,13 +34,13 @@ describe('provider operations center (OB-15)', () => {
     await c.reset();
     [docA, docB, riskA, riskB, tech] = await Promise.all(['ops_doc_a', 'ops_doc_b', 'ops_risk_a', 'ops_risk_b', 'ops_tech'].map((s) => c.as(s, { roles: ['ops_admin'] })));
     sa = await c.as('sa_poc', { roles: ['super_admin'] });
-    await gate('kiorex.provider_ops_center');
+    await gate('kiorly.provider_ops_center');
     await agent('ops_doc_a', ['DOCUMENTS']); await agent('ops_doc_b', ['DOCUMENTS']); await agent('ops_risk_a', ['RISK_COMPLIANCE', 'IDENTITY']); await agent('ops_risk_b', ['RISK_COMPLIANCE', 'IDENTITY']); await agent('ops_tech', ['TECHNICAL']);
   });
 
   it('flag OFF: every change answers 403 FEATURE_DISABLED, reads stay available', async () => {
-    await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'kiorex.provider_ops_center' } }); c.flags.invalidate();
-    expect((await c.http().post(`${OPS}/sync`).set(docA).send({}).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.provider_ops_center' });
+    await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'kiorly.provider_ops_center' } }); c.flags.invalidate();
+    expect((await c.http().post(`${OPS}/sync`).set(docA).send({}).expect(403)).body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.provider_ops_center' });
     expect((await c.http().get(`${OPS}/summary`).set(docA).expect(200)).body).toMatchObject({ enabled: false });
     await c.http().get(`${OPS}/catalogue`).set(docA).expect(200);
     await c.http().get(`${OPS}/cases`).set(await c.as('pat', { roles: ['patient'] })).expect(403);

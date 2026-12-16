@@ -5,7 +5,7 @@ import { PayService } from '../src/pay/pay-public';
 
 const NOW = () => new Date().toISOString();
 
-describe('pharmacy orders (launch-locked kiorex.pharmacy_orders; fake Kiorly Pharmacy contract server)', () => {
+describe('pharmacy orders (launch-locked kiorly.pharmacy_orders; fake Kiorly Pharmacy contract server)', () => {
   let c: TestCtx; let ph: FakePartner; let auth: { Authorization: string }; let admin: { Authorization: string };
   beforeAll(async () => { c = await createCtx(); ph = await new FakePartner('pharmacy').start(); });
   afterAll(async () => { await c.close(); await ph.stop(); });
@@ -18,7 +18,7 @@ describe('pharmacy orders (launch-locked kiorex.pharmacy_orders; fake Kiorly Pha
   });
   afterEach(() => { delete process.env.PHARMACY_TAKE_RATE_BPS; });
   const flush = () => c.get(OutboxService).processBatch();
-  const gate = (key = 'kiorex.pharmacy_orders') => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+  const gate = (key = 'kiorly.pharmacy_orders') => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const cart = (items: any[], rx?: string) => c.http().put('/api/v1/pharmacy/cart').set(auth).send({ pharmacyId: 'ph_1', items, ...(rx ? { prescriptionRecordId: rx } : {}) });
   const pay = async (o: any) => { await c.http().post(`/api/v1/pay/fake-checkout/${o.payment.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); await flush(); };
   const balance = async (account: string) => { const r = (await c.prisma.ledgerEntry.aggregate({ where: { account }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };
@@ -31,10 +31,10 @@ describe('pharmacy orders (launch-locked kiorex.pharmacy_orders; fake Kiorly Pha
 
   it('launch-locked: AWAITING_GATE => 403 FEATURE_DISABLED until a human records gate evidence (never recorded by code)', async () => {
     const r = await c.http().get('/api/v1/pharmacy/search?q=para').set(auth).expect(403);
-    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorex.pharmacy_orders', scope: 'GATE' });
+    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.pharmacy_orders', scope: 'GATE' });
     await c.http().post('/api/v1/pharmacy/orders').set(auth).send({}).expect(403);
     await c.http().get('/api/v1/pharmacy/orders').set(auth).expect(200); // own history stays readable
-    expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: 'kiorex.pharmacy_orders' } })).toBe(0);
+    expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: 'kiorly.pharmacy_orders' } })).toBe(0);
   });
 
   describe('with gate evidence (test fixture)', () => {
@@ -359,7 +359,7 @@ describe('pharmacy orders (launch-locked kiorex.pharmacy_orders; fake Kiorly Pha
     it('flag OFF at global scope: new actions 403 FEATURE_DISABLED; existing orders remain readable and cancellable', async () => {
       await cart([{ sku: 'PARA500', qty: 1 }]); await c.http().put('/api/v1/pharmacy/cart/delivery').set(auth).send({ method: 'PICKUP' });
       const o = (await c.http().post('/api/v1/pharmacy/orders').set(auth).send({}).expect(201)).body;
-      await c.http().put('/api/v1/admin/flags/kiorex.pharmacy_orders/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
+      await c.http().put('/api/v1/admin/flags/kiorly.pharmacy_orders/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: true }).expect(200);
       await c.http().get('/api/v1/pharmacy/search?q=a').set(auth).expect(403);
       await c.http().put('/api/v1/pharmacy/cart').set(auth).send({ pharmacyId: 'ph_1', items: [{ sku: 'PARA500', qty: 1 }] }).expect(403);
       await c.http().get(`/api/v1/pharmacy/orders/${o.id}`).set(auth).expect(200);

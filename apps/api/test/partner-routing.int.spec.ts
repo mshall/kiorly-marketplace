@@ -30,7 +30,7 @@ describe('partner routing: several live partners of one kind', () => {
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
     await c.http().put('/api/v1/me/consents/MARKETPLACE_PROCESSING').set(auth).send({ granted: true });
-    for (const k of ['kiorex.pharmacy_orders', 'kiorex.lab_bookings']) await c.http().put(`/api/v1/admin/flags/${k}/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://dev.invalid/x' });
+    for (const k of ['kiorly.pharmacy_orders', 'kiorly.lab_bookings']) await c.http().put(`/api/v1/admin/flags/${k}/gate`).set(admin).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://dev.invalid/x' });
     const reg = c.get(PartnerRegistry); const d = PARTNER_DEV_DEFAULTS;
     regPhA = (await reg.upsert('pharmacy', undefined, { name: 'Pharmacy A', baseUrl: phA.url, clientKey: d.pharmacy.clientKey, clientSecret: d.pharmacy.clientSecret, webhookSecret: d.pharmacy.webhookSecret })).id;
     regPhB = (await reg.upsert('pharmacy', undefined, { name: 'Pharmacy B', baseUrl: phB.url, clientKey: 'kp_tenant_b', clientSecret: 'secret_b', webhookSecret: 'wh_b' })).id;

@@ -18,7 +18,7 @@ export default function LabOrdersPage() {
     <div className="container max-w-3xl space-y-6 py-8" data-testid="lab-orders-page">
       <meta name="robots" content="noindex" />
       <PageHeader title={t("dx.orders.title")} hint={t("dx.orders.hint")} icon={<ClipboardList />} />
-      {q.isLoading ? <CardSkeleton rows={2} /> : off ? <UnavailableState featureKey="kiorex.lab_orders" awaiting={(q.error as ApiError).isAwaitingApproval} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
+      {q.isLoading ? <CardSkeleton rows={2} /> : off ? <UnavailableState featureKey="kiorly.lab_orders" awaiting={(q.error as ApiError).isAwaitingApproval} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
         <>
           {(q.data ?? []).length === 0 ? <EmptyState title={t("dx.orders.none")} icon={<ClipboardList />} /> : (
             <ul className="space-y-4">{q.data!.map((o) => (

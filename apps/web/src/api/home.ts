@@ -21,7 +21,7 @@ export const hk = {
   shares: (id: string) => ["family-shares", id] as const, card: (id: string) => ["safety-card", id] as const, plans: ["care-plans"] as const, status: (t: string) => ["visit-status", t] as const,
 };
 
-// KXMDS01: Doctors · Physiotherapy · Home nursing, each with its enabled state (flags kiorex.category.*).
+// KXMDS01: Doctors · Physiotherapy · Home nursing, each with its enabled state (flags kiorly.category.*).
 export const useCareTypes = () => useQuery({ queryKey: hk.careTypes, staleTime: 60_000, retry: 0, queryFn: () => unwrap(api.GET("/api/v1/care-types")) });
 // KXMHV02: districts with at least one home-enabled provider (district level only).
 export const useHomeDistricts = (enabled = true) => useQuery({ queryKey: hk.districts, enabled, staleTime: 60_000, retry: 0, queryFn: () => unwrap(api.GET("/api/v1/home/districts")) });
@@ -47,7 +47,7 @@ export const useRevokeFamilyShare = (bookingId: string) => {
 export const useSafetyCard = (bookingId: string, enabled = true) => useQuery({ queryKey: hk.card(bookingId), enabled, retry: 0, queryFn: () => unwrap(api.GET("/api/v1/bookings/{id}/safety-card", { params: { path: { id: bookingId } } })) });
 export const useReportProblem = (bookingId: string) => useMutation({ mutationFn: (body: S["ProblemBody"]) => unwrap(api.POST("/api/v1/bookings/{id}/report-problem", { params: { path: { id: bookingId } }, body })) });
 
-// ───── care plans (KXMHV08, P3 draft: 403 FEATURE_DISABLED until GKN1 + kiorex.home_visits) ─────
+// ───── care plans (KXMHV08, P3 draft: 403 FEATURE_DISABLED until GKN1 + kiorly.home_visits) ─────
 export const useCarePlans = () => useQuery({ queryKey: hk.plans, retry: 0, queryFn: () => unwrap(api.GET("/api/v1/care-plans")) });
 /** Visit plans: the provider's free times for a plan and a suggested selection (from the clinic's calendar). */
 export const usePlanAvailability = () => useMutation({ mutationFn: (body: S["CarePlanAvailabilityBody"]) => unwrap(api.POST("/api/v1/care-plans/availability", { body })) });

@@ -9,7 +9,7 @@ describe('care hub: resolution center, care loops, calendar, reminders, expenses
   const http = () => c.http();
   const gate = async () => {
     const admin = await tok('root_1', ['super_admin'], true);
-    for (const key of ['kiorex.resolution_center', 'kiorex.patient_care_hub']) await http().put(`/api/v1/admin/flags/${key}/gate`).set(admin).send({ gateId: 'GCARE1', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    for (const key of ['kiorly.resolution_center', 'kiorly.patient_care_hub']) await http().put(`/api/v1/admin/flags/${key}/gate`).set(admin).send({ gateId: 'GCARE1', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   };
   beforeAll(async () => { c = await createCtx(); }, 120_000);
   beforeEach(async () => { await c.reset(); await gate(); });

@@ -8,7 +8,7 @@ import { encryptField } from '../src/common/crypto';
 import { maskedHost } from '../src/comms/web-push.sender';
 
 /**
- * ADR-101, contracts 1.40.0: browser Web Push through the hub, SIMULATED ONLY, behind the launch-locked kiorex.comms_web_push.
+ * ADR-101, contracts 1.40.0: browser Web Push through the hub, SIMULATED ONLY, behind the launch-locked kiorly.comms_web_push.
  * Endpoints and keys never reach a MessageLog row, an event or a callback; only the opaque subscriptionRef does.
  */
 describe('ADR-101 WEB_PUSH channel (simulated)', () => {
@@ -24,7 +24,7 @@ describe('ADR-101 WEB_PUSH channel (simulated)', () => {
   beforeEach(async () => {
     await c.reset(); received.length = 0; delete process.env.WEB_PUSH_MODE;
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications`, callbackSecretEnc: encryptField('comms_dev_callback_secret_change_me') } });
-    await gate('kiorex.comms_ingress');
+    await gate('kiorly.comms_ingress');
   });
   const gate = (flagKey: string) => c.prisma.flagGateEvidence.create({ data: { flagKey, gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());
   const call = (body: Record<string, unknown>) => {
@@ -45,8 +45,8 @@ describe('ADR-101 WEB_PUSH channel (simulated)', () => {
     expect(await c.prisma.messageLog.count({ where: { channel: 'EMAIL' } })).toBe(1);
   });
 
-  describe('kiorex.comms_web_push ON (test fixture gate)', () => {
-    beforeEach(() => gate('kiorex.comms_web_push'));
+  describe('kiorly.comms_web_push ON (test fixture gate)', () => {
+    beforeEach(() => gate('kiorly.comms_web_push'));
 
     it('routes WEB_PUSH right after PUSH, writes one simulated row per subscription with the host only, and the delivery receipt becomes CommunicationDelivered on WEB_PUSH', async () => {
       const r = await call(staff([sub('psub_1')])).expect(202);

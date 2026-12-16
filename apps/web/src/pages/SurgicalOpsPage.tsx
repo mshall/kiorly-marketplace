@@ -6,7 +6,7 @@ import { CardSkeleton } from "@/components/states";
 import { useSurgicalOpsCenter } from "@/api/surgicalCare";
 import { useMarket } from "@/components/MarketSelector";
 
-const FLAG = "kiorex.surgical_care";
+const FLAG = "kiorly.surgical_care";
 
 function OpsBody() {
   const { t } = useTranslation();

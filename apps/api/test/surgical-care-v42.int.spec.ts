@@ -36,7 +36,7 @@ describe('surgical-care V4.2 closure', () => {
     hp_a = await c.as('sub_hp_a', { roles: ['hospital_partner'] }); hp_b = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
     tp_a = await c.as('sub_tp_a', { roles: ['travel_partner'] });
     for (const sub of ['sub_p1', 'sub_p2', 'sub_guardian']) await c.http().put('/api/v1/me/profile').set(await c.as(sub)).send({ nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);
-    await gate('kiorex.surgical_care'); await gate('kiorex.surgical_travel');
+    await gate('kiorly.surgical_care'); await gate('kiorly.surgical_travel');
     await seedEligibility(c, ['sub_cl1', 'sub_cl2'], ['fac_a', 'fac_b'], ['proc_knee', 'proc_hip']);
     // scopes (ops only)
     await post(ops, '/ops/scopes', { sub: 'sub_hp_a', kind: 'FACILITY', ref: 'fac_a' }).expect(201);
@@ -201,7 +201,7 @@ describe('surgical-care V4.2 closure', () => {
     const other = async (startsAt: string, endsAt: string) => c.prisma.professionalCalendarEntry.create({ data: { practitionerId: (await surgeon()).id, source: 'CLINIC', sourceRef: 'busy', category: 'APPOINTMENT', startsAt, endsAt, blockedFrom: startsAt, blockedTo: endsAt, state: 'CONFIRMED', createdBy: 'seed' } });
 
     it('a hold takes the surgeon\u2019s time, confirm keeps it, cancel frees it', async () => {
-      await gate('kiorex.professional_workspace'); await gate('kiorex.professional_calendar');
+      await gate('kiorly.professional_workspace'); await gate('kiorly.professional_calendar');
       await assignAll(); await assess();
       await post(co1, `/cases/${caseId}/facility-hold`, slot).expect(201);
       expect((await entries()).map((e) => e.state)).toEqual(['HELD']);
@@ -212,7 +212,7 @@ describe('surgical-care V4.2 closure', () => {
     });
 
     it('a surgeon busy elsewhere refuses the reservation and leaves no facility hold', async () => {
-      await gate('kiorex.professional_workspace'); await gate('kiorex.professional_calendar');
+      await gate('kiorly.professional_workspace'); await gate('kiorly.professional_calendar');
       await assignAll(); await assess();
       await other(at(25), at(27));
       expect((await post(co1, `/cases/${caseId}/facility-hold`, slot)).body.code).toBe('PRACTITIONER_NOT_AVAILABLE');

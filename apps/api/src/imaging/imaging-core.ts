@@ -7,7 +7,7 @@
  * Work already in progress is never cancelled by a switch (the fixed in-flight policy).
  */
 
-export const IMAGING_FLAG = 'kiorex.radiology_bookings'; // launch-locked (FD-R05); TODO(contracts): becomes a FLAG_KEYS constant once the radiology flags are vendored (vendor/ holds 1.18.0)
+export const IMAGING_FLAG = 'kiorly.radiology_bookings'; // launch-locked (FD-R05); TODO(contracts): becomes a FLAG_KEYS constant once the radiology flags are vendored (vendor/ holds 1.18.0)
 
 /** Closed list, same codes as the 1.19.0 `RadiologyReferralIssued.modality` enum. */
 export const MODALITIES = ['XR', 'US', 'CT', 'MR', 'MG', 'DX', 'NM', 'PT', 'FL', 'BMD', 'OPG', 'CBCT', 'CEPH', 'OTHER'] as const;

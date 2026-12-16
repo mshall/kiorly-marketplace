@@ -16,7 +16,7 @@ describe('ADR-101 hub extras', () => {
     await c.reset(); setCommsSettings(null); c.get(MessagingHub).clearAdapters();
     ops = await c.as('ops_1', { roles: ['ops_admin'] }); sa = await c.as('sa_1', { roles: ['super_admin'] });
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'] } });
-    await c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorex.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } });
+    await c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } });
     await c.flags.invalidate();
   });
   const call = (body: Record<string, unknown>) => {

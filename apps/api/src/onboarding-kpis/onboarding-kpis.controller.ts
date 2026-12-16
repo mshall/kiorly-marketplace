@@ -20,7 +20,7 @@ export function onboardingMetricsToken(env: NodeJS.ProcessEnv = process.env): st
 export class OnboardingKpisController {
   constructor(private readonly svc: OnboardingKpisService) {}
   @Get() @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorex.onboarding_kpis)' })
+  @ApiOperation({ summary: 'OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis)' })
   report(@Query('from') from?: string, @Query('to') to?: string, @Query('country') country?: string, @Query('vertical') vertical?: string, @Query('organizationType') organizationType?: string, @Query('mode') mode?: string, @Query('channel') channel?: string, @Query('workflowVersion') workflowVersion?: string, @Query('verificationMode') verificationMode?: string) {
     return this.svc.report({ from, to, country, vertical, organizationType, mode, channel, workflowVersion, verificationMode });
   }

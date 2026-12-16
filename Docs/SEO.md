@@ -59,7 +59,7 @@ SEO parameters come from the `SEO` growth config (`GrowthConfigVersion`, ACTIVE 
 | clinic | `/clinic/{slug}` | at least 1 LIVE doctor |
 | city-hub, district-hub | `/locations/{city}`, `/locations/{city}/{district}` | guard passes (counts, blocks, sibling overlap, **not a copy of the parent**) |
 | same-day, telemedicine | `/same-day/{specialty}`, `/telemedicine/{specialty}` | guard passes with its own availability minimum (`minAvailableProviders`) |
-| pharmacy, lab | `/pharmacy/{slug}`, `/lab/{slug}` | partner registry LIVE **and** the launch-locked flag `kiorex.pharmacy_orders` / `kiorex.lab_bookings` effective, else 404 (F) |
+| pharmacy, lab | `/pharmacy/{slug}`, `/lab/{slug}` | partner registry LIVE **and** the launch-locked flag `kiorly.pharmacy_orders` / `kiorly.lab_bookings` effective, else 404 (F) |
 
 - Canonical keeps only `page` > 1 (self-referencing); `sort`, `utm_*`, `gclid`, `fbclid`, `s`, `ref`, `lt` never change content, canonical or cache key. Page 2+ is `noindex,follow`.
 - hreflang on every page and sitemap URL: `ar`, `en` (self-referencing, reciprocal, absolute) plus `x-default` (the default-locale version while one market is live; the host root once a selector exists, `rootSelector`).
