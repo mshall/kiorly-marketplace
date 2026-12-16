@@ -3,6 +3,8 @@
  * Pure: the input is the already masked report (every cell below k is `null`), the output is bytes. Nothing here can add detail: it prints what the report holds and nothing else
  * (no member, no booking, no provider, no specialty, no date of a single visit). A masked cell prints `<k`.
  */
+import { isInvisibleFormatControl, winAnsiByteOrNull, winAnsiPdfLiteral } from '../../common/pdf-latin';
+
 export interface ExportReport {
   accountId: string; k: number; currency: string;
   enrolment: { enrolled: number | null; active: number | null; byVerification: Record<string, number | null> };
@@ -36,19 +38,23 @@ export function reportToCsv(r: ExportReport, m: ExportMeta): string {
 }
 
 const esc = (s: string) => s.replace(/[^\x20-\x7e]/g, '?').replace(/([\\()])/g, '\\$1');
+/** French and Spanish text (accents, enye, oe ligature): encode as WinAnsi octal escapes. ASCII-only and Arabic-only text keeps the legacy bytes. */
+const hasWinAnsiText = (texts: string[]): boolean => texts.some((t) => Array.from(t).some((c) => { const cp = c.codePointAt(0)!; return cp > 126 && winAnsiByteOrNull(cp) != null && !isInvisibleFormatControl(cp); }));
 
-/** A one-page A4 PDF (Helvetica, Latin text; a company name with other scripts prints `?` for those characters until a font is embedded). */
+/** A one-page A4 PDF (Helvetica, Latin text incl. French and Spanish via WinAnsi; a company name with other scripts prints `?` for those characters until a font is embedded). */
 export function reportToPdf(r: ExportReport, m: ExportMeta): Buffer {
   const lines = rowsOf(r, m).map((row) => row.filter((c) => c !== '').join('   '));
+  const winAnsi = hasWinAnsiText(lines);
+  const lit = (t: string): string => (winAnsi ? winAnsiPdfLiteral(Array.from(t, (c) => c.codePointAt(0)!)) : `(${esc(t)})`);
   const out: string[] = ['BT', '/F1 15 Tf', '50 790 Td', '18 TL'];
-  lines.forEach((l, i) => { if (i === 1) out.push('/F1 10 Tf', '14 TL'); out.push(`(${esc(l.slice(0, 120))}) Tj`, 'T*'); });
+  lines.forEach((l, i) => { if (i === 1) out.push('/F1 10 Tf', '14 TL'); out.push(`${lit(l.slice(0, 120))} Tj`, 'T*'); });
   out.push('ET');
   const content = out.join('\n');
   const objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica${winAnsi ? ' /Encoding /WinAnsiEncoding' : ''} >>`,
     `<< /Length ${Buffer.byteLength(content, 'latin1')} >>\nstream\n${content}\nendstream`,
   ];
   let pdf = '%PDF-1.4\n'; const offsets: number[] = [];
