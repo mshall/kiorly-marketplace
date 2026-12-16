@@ -63,6 +63,17 @@ const nullableMinor = (v: unknown): v is number | null =>
   v === null || (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_MINOR);
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[]): v is T => typeof v === 'string' && (allowed as readonly string[]).includes(v);
 
+/** Optional discount / add-on lines: a malformed list is treated as not reported (null), never as an empty list. */
+function validateLines(raw: unknown): { code: string; amountMinor: number | null; note: string }[] | null {
+  if (!Array.isArray(raw) || raw.length > 20) return null;
+  const out: { code: string; amountMinor: number | null; note: string }[] = [];
+  for (const l of raw) {
+    if (!isObj(l) || typeof l.code !== 'string' || l.code.length > 80 || !nullableMinor(l.amountMinor ?? null)) return null;
+    out.push({ code: l.code, amountMinor: (l.amountMinor as number | null | undefined) ?? null, note: typeof l.note === 'string' ? l.note.slice(0, 200) : '' });
+  }
+  return out;
+}
+
 /** Validate one projection row; returns null when any field breaks the v1 contract. */
 export function validateSubscriptionRow(
   raw: unknown,
@@ -103,8 +114,8 @@ export function validateSubscriptionRow(
     effectiveAt: r.effectiveAt,
     trialEndsAt: r.trialEndsAt,
     renewalAt: r.renewalAt,
-    discounts: null,
-    addOns: null,
+    discounts: validateLines(r.discounts),
+    addOns: validateLines(r.addOns),
     invoiceRefs,
     cancelExpandContract: ce
       ? {
