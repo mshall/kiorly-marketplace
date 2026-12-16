@@ -68,6 +68,8 @@ export const PAY_CONTROL: readonly string[] = [...SUPERS, "ops_admin", "finance"
 /** Longest matching prefix wins. A path nobody lists is refused for every role (deny by default, like the API). */
 const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/home", ALL],
+  // Workspace entry routes of the single admin origin: every console role may ask, OpsLayout then applies canAccessWorkspace (the API still authorizes each call)
+  ["/global", ALL], ["/marketplace", ALL], ["/business", ALL],
   ["/executive", ALL],
   ["/queues", ALL],
   ["/control-center/migration", SUPERS],

@@ -125,4 +125,13 @@ describe('Control Center workspace catalogue', () => {
     // /flags intentionally untagged (flagOwner console, not workspace)
     expect(paths).not.toContain('/flags');
   });
+
+  // D-admin-single-origin: the stable entry routes only select a view; they are never an API route and grant nothing.
+  it('tags the three stable workspace entry routes and none of them as an API route', () => {
+    expect(workspaceForOpsPath('/global')).toBe('global');
+    expect(workspaceForOpsPath('/marketplace')).toBe('marketplace');
+    expect(workspaceForOpsPath('/business')).toBe('business');
+    expect(workspaceForOpsPath('/business/anything')).toBe('business');
+    for (const route of ['global', 'marketplace', 'business']) expect(workspaceForApiRoute(route)).toBeUndefined();
+  });
 });

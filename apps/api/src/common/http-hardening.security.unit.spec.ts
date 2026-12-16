@@ -27,6 +27,11 @@ describe('http hardening (security)', () => {
     expect(securityHeaderMap('/api/v1/bookings', { NODE_ENV: 'development' })['Strict-Transport-Security']).toBeUndefined();
     expect(securityHeaderMap('/v1/embed/acme', prod)['X-Frame-Options']).toBeUndefined(); // the widget host sets its own framing rules
   });
+  it('admin API responses are private and never stored by a shared cache; other paths are untouched', () => {
+    expect(securityHeaderMap('/api/v1/admin/internal/me', prod)['Cache-Control']).toBe('private, no-store');
+    expect(securityHeaderMap('/api/v1/bookings', prod)['Cache-Control']).toBeUndefined();
+    expect(securityHeaderMap('/v1/embed/acme', prod)['Cache-Control']).toBeUndefined();
+  });
   it('middleware sets headers and strips X-Powered-By', () => {
     const set: Record<string, string> = {}; const removed: string[] = []; let called = false;
     securityHeaders(prod)({ path: '/api/v1/x' }, { setHeader: (k, v) => { set[k] = v; }, removeHeader: (k) => removed.push(k) }, () => { called = true; });

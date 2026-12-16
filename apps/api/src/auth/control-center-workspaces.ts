@@ -214,6 +214,10 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ['/lab-result-holds', 'business'],
   ['/messaging', 'business'],
   ['/policy', 'marketplace'],
+  // Stable workspace entry routes of the single admin origin (D-admin-single-origin); the path selects the view, authority stays with the API guard.
+  ['/global', 'global'],
+  ['/marketplace', 'marketplace'],
+  ['/business', 'business'],
 ];
 
 function longestPrefix(path: string, table: ReadonlyArray<readonly [string, ControlWorkspace]>): ControlWorkspace | undefined {

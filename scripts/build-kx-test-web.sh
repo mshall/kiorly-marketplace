@@ -7,6 +7,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# kx-test serves one canonical admin origin (admin.test.kiorly.com, D-admin-single-origin): the ops build lifts the host-edition refusal of Business roles.
+# Test only: this script is not used for pilot or production builds. Set VITE_ADMIN_SINGLE_ORIGIN=0 to build the previous behaviour.
+export VITE_ADMIN_SINGLE_ORIGIN="${VITE_ADMIN_SINGLE_ORIGIN:-1}"
+
 VERSION="0.4.2"
 SHA256="3d57ddd29a79bbeb5f7934fe319bc7b52d7d536e6b130c41acfbb1c2569ff8cf"
 BUCKET="${HEALTH_TWIN_BUCKET:-kx-private-packages-990597228737}"
