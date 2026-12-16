@@ -149,11 +149,11 @@ describe("coverage matrix", () => {
 describe("native declarations", () => {
   it("default (production) build declares Arabic and English only", () => {
     expect(nativeLanguages({})).toEqual(["ar", "en"]);
-    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "0", EXPO_PUBLIC_I18N_ES: "false" } as NodeJS.ProcessEnv)).toEqual(["ar", "en"]);
+    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "0", EXPO_PUBLIC_I18N_ES: "false" })).toEqual(["ar", "en"]);
   });
   it("internal builds add fr and es only when the build flag is set", () => {
-    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "1" } as NodeJS.ProcessEnv)).toEqual(["ar", "en", "fr"]);
-    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "true", EXPO_PUBLIC_I18N_ES: "1" } as NodeJS.ProcessEnv)).toEqual(["ar", "en", "fr", "es"]);
+    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "1" })).toEqual(["ar", "en", "fr"]);
+    expect(nativeLanguages({ EXPO_PUBLIC_I18N_FR: "true", EXPO_PUBLIC_I18N_ES: "1" })).toEqual(["ar", "en", "fr", "es"]);
   });
   it("Info.plist strings exist for all four languages with the same keys, brand untranslated", () => {
     const dir = path.resolve(__dirname, "../i18n/infoplist");

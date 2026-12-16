@@ -45,7 +45,7 @@ export const androidIntentFilters = (host = appLinkHost()) => [
 
 /** Languages declared to iOS (CFBundleLocalizations) and Android (locales_config.xml, the per-app language list). Inline on purpose: Expo's config loader cannot resolve sibling TS modules. */
 const flagOn = (v: string | undefined) => v === "1" || v === "true";
-export const nativeLanguages = (env: NodeJS.ProcessEnv = process.env): ("ar" | "en" | "fr" | "es")[] => ["ar", "en", ...(flagOn(env.EXPO_PUBLIC_I18N_FR) ? (["fr"] as const) : []), ...(flagOn(env.EXPO_PUBLIC_I18N_ES) ? (["es"] as const) : [])];
+export const nativeLanguages = (env: Record<string, string | undefined> = process.env): ("ar" | "en" | "fr" | "es")[] => ["ar", "en", ...(flagOn(env.EXPO_PUBLIC_I18N_FR) ? (["fr"] as const) : []), ...(flagOn(env.EXPO_PUBLIC_I18N_ES) ? (["es"] as const) : [])];
 
 const exists = (p: string) => { try { return fs.existsSync(p); } catch { return false; } };
 const pick = (envName: string, local: string): string | undefined => process.env[envName] || (exists(local) ? local : undefined);
