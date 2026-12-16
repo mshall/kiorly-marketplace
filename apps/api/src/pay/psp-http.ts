@@ -1,3 +1,4 @@
+import { outboundReturnUrl, outboundWebhookUrl } from './pay-url-registry';
 import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
 import { providerEnv, type ProviderEnv } from '../common/providers/env';
@@ -21,7 +22,7 @@ export class HttpPspAdapter implements PspAdapter {
     return providerRequest(this.env, { path, ...(method === 'GET' ? { method } : { body }), idempotencyKey: key }, { fetchImpl: this.fetchImpl }, this.mapping.authHeaders(this.env.apiKey));
   }
   async createCheckout(i: PspCheckoutInput) {
-    const w = this.mapping.buildCheckout({ paymentId: i.paymentId, amountMinor: i.amountMinor, currency: i.currency, capture: (i.captureMode ?? 'AUTO') === 'AUTO', threeDs: i.threeDsMode === 'REQUIRED' ? 'required' : i.threeDsMode === 'OFF' ? 'off' : 'preferred', returnUrl: `${cfg().webBaseUrl}/pay/return?payment=${encodeURIComponent(i.paymentId)}`, webhookUrl: `${cfg().publicBaseUrl}/api/v1/pay/webhooks/${this.name}` });
+    const w = this.mapping.buildCheckout({ paymentId: i.paymentId, amountMinor: i.amountMinor, currency: i.currency, capture: (i.captureMode ?? 'AUTO') === 'AUTO', threeDs: i.threeDsMode === 'REQUIRED' ? 'required' : i.threeDsMode === 'OFF' ? 'off' : 'preferred', returnUrl: outboundReturnUrl(i.paymentId), webhookUrl: outboundWebhookUrl(this.name) });
     const r = await this.call(w.path, w.body, `checkout:${i.paymentId}`);
     return this.mapping.parseCheckout(r.json);
   }

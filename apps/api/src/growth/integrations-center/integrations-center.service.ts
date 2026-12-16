@@ -1,3 +1,4 @@
+import { apiOrigins } from '../../pay/pay-public';
 import { Injectable, Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { COUNSEL_GATE_PORT, type CounselGatePort } from '../../common/counsel-gate-port';
@@ -60,7 +61,7 @@ export class IntegrationsCenterService {
     const secretRefSet = g && !d.testSend ? !!g.secretRefSet : secretNames.every((p) => p.set);
     const approvedMode = approved[d.key] ?? 'mock';
     const drift: Drift = mode === null ? 'NONE' : mode === 'real' && approvedMode !== 'real' ? 'REAL_NOT_APPROVED' : mode !== 'real' && approvedMode === 'real' ? 'APPROVED_NOT_DEPLOYED' : 'NONE';
-    const base = (env.PUBLIC_BASE_URL ?? '').replace(/\/+$/, '');
+    const base = (env.PUBLIC_BASE_URL ?? '').trim() ? apiOrigins(env).display : '';
     return {
       key: d.key, group: d.group, label: d.label, owner: d.owner, observable: d.observable, mode, approvedMode, drift,
       secretRefSet, ready: mode !== 'real' ? true : problems.length === 0 && (g && !d.testSend ? !!g.secretRefSet : presence.filter((p) => p.required).every((p) => p.set)),

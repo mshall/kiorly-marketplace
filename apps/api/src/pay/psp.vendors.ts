@@ -1,3 +1,4 @@
+import { outboundReturnUrl, outboundWebhookUrl } from './pay-url-registry';
 import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
 import { providerEnv, type ProviderEnv } from '../common/providers/env';
@@ -28,8 +29,8 @@ function transport(name: PspName, apiKey: string, env: Env, s: PspSettings, retr
   return { kind: 'PAYMENT', mode: 'real', provider: name, publicWebhookUrl: '', apiUrl: ((env[`${P}_API_URL`] ?? '').trim() || DEFAULTS[name][s.mode]).replace(/\/+$/, ''), apiKey, senderId: '', webhookSecret: '', timeoutMs: s.timeoutMs, maxRetries: retries };
 }
 
-const returnUrl = (paymentId: string) => `${cfg().webBaseUrl}/pay/return?payment=${encodeURIComponent(paymentId)}`;
-const notifyUrl = (psp: PspName) => `${cfg().publicBaseUrl}/api/v1/pay/webhooks/${psp}`;
+const returnUrl = (paymentId: string) => outboundReturnUrl(paymentId); // central registry: never a client or request value
+const notifyUrl = (psp: PspName) => outboundWebhookUrl(psp);
 const ids = (v: string | undefined) => (v ?? '').split(',').map((x) => Number(x.trim())).filter((n) => Number.isInteger(n));
 
 export class PaymobPspAdapter implements PspAdapter {

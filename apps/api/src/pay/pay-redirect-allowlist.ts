@@ -5,6 +5,7 @@
  * Production: anything else is refused (the caller shows no link and logs the host, never the query). Outside production with no list set, any https host and
  * localhost pass, so local and mock gateways keep working. Pure; the same rule is in every product (Clinic, Pharmacy, Lab, Radiology, Dental; here for Kiorly).
  */
+import { apiOrigins, webOrigins } from "./pay-url-registry";
 export const PAY_REDIRECT_ENV_KEYS = ["PUBLIC_BASE_URL"] as const;
 
 const hostOf = (u: string | undefined) => { try { return u ? new URL(u).hostname.toLowerCase() : null; } catch { return null; } };
@@ -12,7 +13,8 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/;
 
 export function payRedirectHosts(env: NodeJS.ProcessEnv = process.env): string[] {
   const listed = (env.PAY_REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
-  return [...new Set([...listed, ...PAY_REDIRECT_ENV_KEYS.map((k) => hostOf(env[k])).filter((h): h is string => !!h)])];
+  const registered = [apiOrigins(env).canonical, webOrigins(env).canonical].map(hostOf).filter((h): h is string => !!h); // central registry of this environment
+  return [...new Set([...listed, ...PAY_REDIRECT_ENV_KEYS.map((k) => hostOf(env[k])).filter((h): h is string => !!h), ...registered])];
 }
 
 export function payRedirectAllowed(url: string | null | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
