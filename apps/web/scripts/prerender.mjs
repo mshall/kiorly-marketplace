@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { withCsp } from "./csp.mjs";
+import { FAMILIES, familyShell } from "./share-families.mjs";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,7 @@ let chromium;
 try { ({ chromium } = await import("@playwright/test")); } catch { bail("@playwright/test is not installed"); }
 const shell = readFileSync(path.join(dist, "index.html"), "utf8");
 if (!shell.includes('<div id="root"></div>')) bail("dist/index.html has no empty #root");
+const origin = shell.match(/property="og:url"\s+content="(https?:\/\/[^"/]+)/)?.[1] ?? "";
 
 // preview WITHOUT the prerender middleware (KX_PRERENDER_OFF), so each route renders from the plain shell
 const viteBin = path.join(path.dirname(createRequire(import.meta.url).resolve("vite/package.json")), "bin/vite.js"); // hoisted in the workspace
@@ -68,8 +70,10 @@ try {
 try{for(var i=0;i<sessionStorage.length;i++){if(/^oidc\\.user:/.test(sessionStorage.key(i)||"")){t.remove();p.remove();return;}}}catch(e){}
 d.classList.add("kx-from-prerender","kx-fonts-wait");var shown=false;var show=function(){if(shown)return;shown=true;if(p.isConnected)p.appendChild(t.content);t.remove();d.classList.remove("kx-fonts-wait");};
 setTimeout(show,1200);if(!document.fonts){show();return;}Promise.all(${JSON.stringify(fontLoads)}.map(function(x){var q=x.split("|");return document.fonts.load(q[0],q[1]);})).then(show,show);})();</script>`;
-    const out = shell
-      .replace(/<title>[^<]*<\/title>/, `<title>${title.replace(/[<&]/g, (c) => (c === "<" ? "&lt;" : "&amp;"))}</title>`)
+    // the head is the route's own language (scripts/share-families.mjs): crawlers never run the app, so /en/signin must not carry the Arabic tags
+    const family = FAMILIES.find((f) => f.key === route.split("/")[2]);
+    const langShell = origin && family ? familyShell(shell, { lang, family, origin }) : shell;
+    const out = langShell
       .replace("</head>", `${preload}</head>`)
       .replace('<div id="root"></div>', `<template id="kx-prerender-tpl">${html}</template><div id="kx-prerender" aria-busy="true"></div>${boot}<div id="root"></div>`);
     mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
