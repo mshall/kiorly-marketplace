@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import * as QRCode from "qrcode";
+import { helveticaAdvance, isInvisibleFormatControl, winAnsiPdfLiteral } from "../common/pdf-latin";
+
+export { isolateLtr, isolateRtl, unsupportedLatinCodePoints } from "../common/pdf-latin";
 
 /**
  * Dependency-free bilingual (EN + AR) PDF builder.
@@ -224,7 +227,11 @@ function isStrongLtr(cp: number): boolean {
   return (cp >= 0x30 && cp <= 0x39) || (cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a) || (cp >= 0xc0 && cp <= 0x24f);
 }
 
-const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "<": ">", ">": "<" };
+const MIRROR: Record<string, string> = {
+  "(": ")", ")": "(", "[": "]", "]": "[", "<": ">", ">": "<",
+  // French/Spanish guillemets are Bidi_Mirrored: inside a right-to-left run they swap.
+  "\u00ab": "\u00bb", "\u00bb": "\u00ab", "\u2039": "\u203a", "\u203a": "\u2039",
+};
 
 /** Logical → visual order for one line. */
 export function toVisualOrder(text: string, direction: PdfDirection): string {
@@ -236,6 +243,29 @@ export function toVisualOrder(text: string, direction: PdfDirection): string {
     if (isStrongLtr(cp)) return "L";
     return null;
   });
+  // Explicit direction controls: LRM/RLM/ALM are zero-width strong characters; LRI/RLI/FSI ... PDI isolate their
+  // content so identifiers and names keep their internal order (the controls themselves are never drawn).
+  const isolateStack: ("L" | "R")[] = [];
+  for (let i = 0; i < n; i++) {
+    const cp = chars[i]!.codePointAt(0)!;
+    if (cp === 0x200e) strong[i] = "L";
+    else if (cp === 0x200f || cp === 0x061c) strong[i] = "R";
+    else if (cp === 0x2066 || cp === 0x2067 || cp === 0x2068) {
+      let dir: "L" | "R" = cp === 0x2067 ? "R" : "L";
+      if (cp === 0x2068) {
+        dir = "L";
+        for (let j = i + 1; j < n && chars[j]!.codePointAt(0) !== 0x2069; j++) {
+          if (strong[j]) { dir = strong[j]!; break; }
+        }
+      }
+      isolateStack.push(dir);
+      strong[i] = dir;
+    } else if (cp === 0x2069) {
+      isolateStack.pop();
+    } else if (isolateStack.length > 0 && !strong[i]) {
+      strong[i] = isolateStack[isolateStack.length - 1]!;
+    }
+  }
   const isDigit = (i: number) => i >= 0 && i < n && /[0-9]/.test(chars[i]!);
   for (let i = 0; i < n; i++) {
     const ch = chars[i]!;
@@ -273,39 +303,19 @@ export function toVisualOrder(text: string, direction: PdfDirection): string {
 
 // --- Text measurement + encoding ------------------------------------------------------------
 
-/* Helvetica advance widths (1/1000 em) for ASCII 32..126. */
-const HELVETICA_WIDTHS = [
-  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556,
-  556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833,
-  722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556,
-  556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334,
-  260, 334, 584,
-];
-
 function helveticaWidth(cp: number, bold: boolean): number {
-  const w = cp >= 32 && cp <= 126 ? HELVETICA_WIDTHS[cp - 32]! : 556;
+  const w = helveticaAdvance(cp);
   return bold ? Math.round(w * 1.06) : w;
 }
 
-const WIN_ANSI_EXTRA: Record<number, number> = {
-  0x20ac: 0x80, 0x2026: 0x85, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96,
-  0x2014: 0x97,
-};
-
-function winAnsiByte(cp: number): number {
-  if ((cp >= 32 && cp <= 126) || (cp >= 0xa0 && cp <= 0xff)) return cp;
-  return WIN_ANSI_EXTRA[cp] ?? 0x3f;
-}
-
-function pdfLiteral(cps: number[]): string {
-  let s = "(";
-  for (const cp of cps) {
-    const b = winAnsiByte(cp);
-    if (b === 0x28 || b === 0x29 || b === 0x5c) s += `\\${String.fromCharCode(b)}`;
-    else if (b < 32 || b > 126) s += `\\${b.toString(8).padStart(3, "0")}`;
-    else s += String.fromCharCode(b);
+/** Width in points of Latin text drawn in Helvetica (exported for width and overflow checks). */
+export function measureLatinText(text: string, size: number, bold = false): number {
+  let w = 0;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!;
+    if (!isInvisibleFormatControl(cp)) w += helveticaWidth(cp, bold);
   }
-  return `${s})`;
+  return (w * size) / 1000;
 }
 
 type Segment = { font: "latin" | "arabic"; cps: number[]; width: number };
@@ -324,6 +334,7 @@ class TextShaper {
     const visual = Array.from(toVisualOrder(text, direction), (c) => c.codePointAt(0)!);
     const segs: Segment[] = [];
     for (const cp of visual) {
+      if (isInvisibleFormatControl(cp)) continue;
       const kind: Segment["font"] = this.usesArabicFont(cp) ? "arabic" : "latin";
       if (kind === "latin" && isArabicScript(cp)) continue;
       const w =
@@ -358,7 +369,7 @@ class TextShaper {
           .join("");
         ops.push(`BT /F2 ${size} Tf ${cursor.toFixed(2)} ${y.toFixed(2)} Td <${hex}> Tj ET`);
       } else {
-        ops.push(`BT /${bold ? "F3" : "F1"} ${size} Tf ${cursor.toFixed(2)} ${y.toFixed(2)} Td ${pdfLiteral(seg.cps)} Tj ET`);
+        ops.push(`BT /${bold ? "F3" : "F1"} ${size} Tf ${cursor.toFixed(2)} ${y.toFixed(2)} Td ${winAnsiPdfLiteral(seg.cps)} Tj ET`);
       }
       cursor += seg.width;
     }
@@ -366,16 +377,34 @@ class TextShaper {
   }
 
   wrap(text: string, maxWidth: number, size: number, bold: boolean): string[] {
-    const words = text.split(/\s+/).filter(Boolean);
+    // Break only at ordinary spaces: NBSP and the French narrow NBSP (U+202F) keep "word :" and "« x »" together.
+    const words = text.split(/[ \t\r\n\f\v]+/).filter(Boolean);
     const lines: string[] = [];
     let current = "";
-    for (const word of words) {
+    const push = (word: string) => {
       const candidate = current ? `${current} ${word}` : word;
       if (current && this.measure(candidate, size, bold) > maxWidth) {
         lines.push(current);
         current = word;
       } else {
         current = candidate;
+      }
+    };
+    for (const word of words) {
+      if (this.measure(word, size, bold) <= maxWidth) {
+        push(word);
+        continue;
+      }
+      // A single token wider than the line (long identifier, long compound word): hard-split it.
+      if (current) lines.push(current);
+      current = "";
+      for (const ch of Array.from(word)) {
+        if (current && this.measure(current + ch, size, bold) > maxWidth) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current += ch;
+        }
       }
     }
     if (current) lines.push(current);
@@ -447,12 +476,12 @@ function layoutSection(section: PdfSection, g: PageGeometry, shaper: TextShaper)
   const ensure = (h: number) => {
     if (y - h < MARGIN) newPage();
   };
-  const drawAt = (text: string, xStart: number, width: number, align: "start" | "end", size: number, bold: boolean) => {
+  const drawAt = (text: string, xStart: number, width: number, align: "start" | "end", size: number, bold: boolean, dy = 0) => {
     const segs = shaper.segments(text, section.direction, size, bold);
     const w = segs.reduce((s, seg) => s + seg.width, 0);
     const alignRight = rtl ? align === "start" : align === "end";
     const x = alignRight ? xStart + width - w : xStart;
-    ops.push(shaper.draw(segs, x, y, size, bold));
+    ops.push(shaper.draw(segs, x, y - dy, size, bold));
   };
 
   for (const row of section.rows) {
@@ -479,21 +508,42 @@ function layoutSection(section: PdfSection, g: PageGeometry, shaper: TextShaper)
           y -= lineH;
         }
       } else if (row.kind === "pair") {
-        ensure(lineH);
-        drawAt(row.label, MARGIN, CONTENT_W, "start", size, bold);
-        drawAt(row.value, MARGIN, CONTENT_W, "end", size, bold);
-        y -= lineH;
+        const valueW = shaper.measure(row.value, size, bold);
+        const labelW = shaper.measure(row.label, size, bold);
+        if (labelW + valueW + 6 <= CONTENT_W) {
+          ensure(lineH);
+          drawAt(row.label, MARGIN, CONTENT_W, "start", size, bold);
+          drawAt(row.value, MARGIN, CONTENT_W, "end", size, bold);
+          y -= lineH;
+        } else {
+          // Long FR/ES labels on a narrow strip: wrap the label beside the value instead of overprinting it.
+          const labelMax = Math.max(CONTENT_W * 0.35, CONTENT_W - valueW - 6);
+          const labelLines = shaper.wrap(row.label, labelMax, size, bold);
+          labelLines.forEach((line, idx) => {
+            ensure(lineH);
+            drawAt(line, MARGIN, labelMax, "start", size, bold);
+            if (idx === 0) drawAt(row.value, MARGIN, CONTENT_W, "end", size, bold);
+            y -= lineH;
+          });
+        }
       } else {
-        ensure(lineH);
         const total = row.widths.reduce((s, w) => s + w, 0);
+        const cellW = (idx: number) => (row.widths[idx]! / total) * CONTENT_W;
+        const cellLines = row.cells.map((cell, idx) =>
+          shaper.measure(cell, size, bold) > cellW(idx) - 4 ? shaper.wrap(cell, cellW(idx) - 4, size, bold) : [cell],
+        );
+        const rowLines = Math.max(1, ...cellLines.map((l) => l.length));
+        ensure(lineH * rowLines);
         let offset = 0;
-        row.cells.forEach((cell, idx) => {
-          const w = (row.widths[idx]! / total) * CONTENT_W;
+        row.cells.forEach((_cell, idx) => {
+          const w = cellW(idx);
           const colStart = rtl ? PAGE_W - MARGIN - offset - w : MARGIN + offset;
-          drawAt(cell, colStart, w - 4, idx === row.cells.length - 1 ? "end" : "start", size, bold);
+          cellLines[idx]!.forEach((line, k) => {
+            drawAt(line, colStart, w - 4, idx === row.cells.length - 1 ? "end" : "start", size, bold, k * lineH);
+          });
           offset += w;
         });
-        y -= lineH;
+        y -= lineH * rowLines;
       }
     }
     lowestY = Math.min(lowestY, y);
