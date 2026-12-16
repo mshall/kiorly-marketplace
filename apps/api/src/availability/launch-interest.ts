@@ -1,4 +1,5 @@
 import { normalizeDistrict } from '../common/district';
+import { legacyLocale } from '../common/locales';
 
 /** Closed vocabulary: no free text is ever stored from this form. */
 export const INTEREST_SERVICES = ['any', 'doctors', 'physiotherapy', 'home_nursing', 'dental', 'lab', 'imaging', 'pharmacy'] as const;
@@ -40,5 +41,5 @@ export function cleanInterest(i: InterestInput): InterestClean {
   if (i.district && !district) throw new InterestError('INVALID_DISTRICT', 'district must be a district code, never an address');
   const c = typeof i.contact === 'string' ? normalizeContact(i.contact) : null;
   if (!c) throw new InterestError('INVALID_CONTACT', 'A valid Egyptian mobile number or e-mail address is required');
-  return { market, service: service as InterestService, district, kind, contactKind: c.kind, contact: c.value, locale: i.locale === 'en' ? 'en' : 'ar', marketing: i.marketingConsent === true };
+  return { market, service: service as InterestService, district, kind, contactKind: c.kind, contact: c.value, locale: legacyLocale(i.locale), marketing: i.marketingConsent === true };
 }

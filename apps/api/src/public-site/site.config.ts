@@ -1,6 +1,7 @@
 import { siteCanonicalHost } from '../common/hosts';
 import { DEFAULT_MARKET } from '../market/market-core-public';
 import { resolve } from 'node:path';
+import { BASE_LOCALES, LOCALES, type Locale } from './url-policy';
 
 /**
  * Public site (GRW-P1-E) runtime configuration. Read lazily so tests can override process.env. No secret lives here.
@@ -18,6 +19,16 @@ const num = (k: string, d: number): number => {
 };
 const bool = (k: string, d: boolean): boolean => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k] === 'true');
 
+/**
+ * A comma list of languages from the environment, allowlisted against the contract registry (unknown, empty or hostile values are ignored, never fatal).
+ * ar and en are always included: no setting can switch the languages that were live before the fr/es widening off.
+ */
+export function parseLocaleList(raw: string | undefined, within: readonly Locale[] = LOCALES): readonly Locale[] {
+  const want = new Set<string>(BASE_LOCALES);
+  for (const t of (raw ?? '').split(',')) { const v = t.trim().toLowerCase(); if ((within as readonly string[]).includes(v)) want.add(v); }
+  return LOCALES.filter((l) => want.has(l));
+}
+
 export type SiteRole = 'all' | 'api' | 'site';
 export type SiteEnvironment = 'production' | 'staging' | 'development';
 
@@ -31,6 +42,16 @@ export const siteCfg = () => {
     /** Site routes are mounted for `all` and `site`. SITE_ENABLED=false is a hard off-switch that serves nothing (the flag growth.ssr_public_pages is the soft one). */
     mounted: role !== 'api' && bool('SITE_ENABLED', true),
     environment,
+    /**
+     * Languages the public site SERVES (a `/fr/...` page answers 200 only when `fr` is listed; otherwise it answers 404 with noindex and the page cache never holds it).
+     * SITE_SERVED_LOCALES, default `ar,en`: the deployed behaviour is unchanged until an environment lists `fr` and/or `es` (a TEST environment first).
+     */
+    servedLocales: parseLocaleList(env('SITE_SERVED_LOCALES')),
+    /**
+     * Languages offered as hreflang alternates and listed in sitemaps (within the served set). SITE_INDEXABLE_LOCALES, default `ar,en`. fr and es stay out
+     * until a native reader has signed the public pages (contract domain `seo` needs HUMAN_REVIEWED); a served but not indexable page sends noindex.
+     */
+    indexableLocales: parseLocaleList(env('SITE_INDEXABLE_LOCALES'), parseLocaleList(env('SITE_SERVED_LOCALES'))),
     /** Only an explicit `production` is indexable (robots allow, sitemaps referenced, no X-Robots-Tag noindex). */
     indexable: environment === 'production',
     /** Canonical host is configuration, never the request Host header (cache poisoning guard, ARCH section 5). */

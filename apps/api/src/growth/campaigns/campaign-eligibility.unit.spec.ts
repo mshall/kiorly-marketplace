@@ -16,7 +16,7 @@ describe('campaign eligibility (GRW-P2-A, ARCH section 9 allowlist)', () => {
     expect([...ELIGIBILITY_KEYS].join(' ')).not.toMatch(/specialty|provider|doctor|diagnos|medic|drug|lab|symptom|reason|phone|email|health/i);
   });
   it('rejects malformed values, oversize lists, unknown enums and inverted ages', () => {
-    for (const bad of [{ markets: ['egypt'] }, { markets: 'EG' }, { cities: ['<script>'] }, { platforms: ['windows'] }, { careTypes: ['SURGERY'] }, { languages: ['fr'] }, { patientType: 'VIP' }, { registrationAgeDaysMax: -1 }, { registrationAgeDaysMax: 99999 }, { registrationAgeDaysMax: 1.5 }, { registrationAgeDaysMin: 40, registrationAgeDaysMax: 10 }, { lifecycleStages: ['lower'] }, { districts: new Array(101).fill('Maadi') }, 'string', [], 5])
+    for (const bad of [{ markets: ['egypt'] }, { markets: 'EG' }, { cities: ['<script>'] }, { platforms: ['windows'] }, { careTypes: ['SURGERY'] }, { languages: ['de'] }, { patientType: 'VIP' }, { registrationAgeDaysMax: -1 }, { registrationAgeDaysMax: 99999 }, { registrationAgeDaysMax: 1.5 }, { registrationAgeDaysMin: 40, registrationAgeDaysMax: 10 }, { lifecycleStages: ['lower'] }, { districts: new Array(101).fill('Maadi') }, 'string', [], 5])
       expect(validateEligibility(bad as never).valid).toBe(false);
   });
   it('isEligible: an empty rule admits everyone; each restriction needs its fact (unknown facts fail, never guessed)', () => {

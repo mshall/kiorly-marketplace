@@ -10,6 +10,7 @@ import { RewardLedgerService } from '../rewards/reward-ledger.service';
 import { RewardPolicyService } from '../rewards/reward-policy.service';
 import { generateReferralCode, inviteDeepLink, inviteUrl, shareText } from './referral-code';
 import { ReferralIdentityService } from './referral-identity.service';
+import { legacyLocale } from '../../common/locales';
 
 const CHANNELS = ['LINK', 'WHATSAPP_SHARE', 'SMS', 'COPY'] as const;
 export type InviteChannel = (typeof CHANNELS)[number];
@@ -52,7 +53,7 @@ export class ReferralService {
       this.prisma.referralRelationship.count({ where: { referrerSub: u.sub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(Date.now() - 30 * 86_400_000) } } }),
       this.prisma.referralRelationship.count({ where: { referrerSub: u.sub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(Date.now() - 365 * 86_400_000) } } }),
     ]);
-    const locale = u.locale === 'en' ? 'en' : 'ar';
+    const locale = legacyLocale(u.locale); // the invite page exists in ar and en: fr and es share the English link until their pages are served
     const open = await this.ledger.openLots(this.prisma, { owners: [u.sub], now: new Date() }); // existing balances stay visible whatever the switches say
     return {
       code: code.code, status: code.status, inviteUrl: inviteUrl(code.code, { locale }), deepLink: inviteDeepLink(code.code),
@@ -69,7 +70,7 @@ export class ReferralService {
     const code = await this.ensureCode(u.sub);
     if (code.status !== 'ACTIVE') throw new ApiError(403, 'REFERRAL_CODE_SUSPENDED', 'Your invite link is not available');
     await this.prisma.referralShare.create({ data: { codeId: code.id, channel: i.channel ?? 'LINK' } });
-    const locale = i.locale === 'en' || i.locale === 'ar' ? i.locale : u.locale === 'en' ? 'en' : 'ar';
+    const locale = legacyLocale(i.locale ?? u.locale);
     return { inviteUrl: inviteUrl(code.code, { locale }), code: code.code, shareText: shareText(code.code, { locale }) };
   }
 

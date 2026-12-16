@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { newId } from '../common/ids';
 import { isRetryableError, reportDeliveryFailure, reportDeliverySuccess } from '../channel-config/channel-config-public';
 import { NotifyKind, render, TEMPLATES } from './templates';
+import { legacyLocale } from '../common/locales';
 import { createPlatformNotifier, outcomeOf, PlatformPreferenceStore, withNotifyOverlay, type NotifyOverlay } from './notification.layer';
 import { createHash } from 'node:crypto';
 import { localeDef, DEFAULT_SUPPORT } from '@kiorly/contracts/i18n';
@@ -126,7 +127,8 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
   async notify(sub: string, o: { kind: NotifyKind; bookingId?: string; params?: Record<string, unknown>; scheduledFor?: Date; dedupeKey: string; channels?: string[]; /** GRW-P2-E: send on exactly `channels`, no implicit in-app copy. */ exact?: boolean }) {
     const channels = o.exact ? [...(o.channels ?? [])] : ['INAPP', ...(o.channels ?? ['WHATSAPP', 'PUSH'])];
     const profile = await this.patients.profileBySub(sub);
-    const locale = profile?.preferredLocale ?? 'ar';
+    // outbound messages: fr and es stay on the approved English source until their templates are human reviewed (contract: messaging switch off by default)
+    const locale = legacyLocale(profile?.preferredLocale);
     const t = TEMPLATES[o.kind];
     const created: string[] = [];
     for (const channel of channels) {
@@ -162,10 +164,10 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
     await this.hub.config(profile?.market ?? DEFAULT_MARKET); // warms the MESSAGING_CHANNELS cache (quiet hours, sender ids) for this market before the layer decides
     const allowed = this.notifier.registry.get(params.kind as string)?.allowedParams ?? [];
     const raw = (params.__raw ?? {}) as Record<string, unknown>;
-    const stale = requested !== m.locale && Object.keys(raw).length > 0; // queued in another language: dates are re-humanised in the language it is sent in
-    const humane = stale ? { ...params, ...humanizeTimes(raw, requested, marketTimezone(market)) } : params;
     const overlay = await this.notifyOverlay(params.kind as NotifyKind, channel);
     const planned = resolveTemplateLocale({ ...(overlay.fr ? { fr: overlay.fr.review } : {}), ...(overlay.es ? { es: overlay.es.review } : {}) }, requested, support);
+    const stale = planned.locale !== m.locale && Object.keys(raw).length > 0; // queued in another language than the one it is sent in: dates are re-humanised for the rendered language
+    const humane = stale ? { ...params, ...humanizeTimes(raw, planned.locale, marketTimezone(market)) } : params;
     const tr = planned.locale === 'fr' || planned.locale === 'es' ? overlay[planned.locale] : undefined;
     const intentParams = Object.fromEntries(Object.entries(humane).filter(([k, v]) => allowed.includes(k) && (typeof v === 'string' || typeof v === 'number'))) as Record<string, string | number>; // PHI-free guard: only declared params reach a template
     try {

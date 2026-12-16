@@ -7,6 +7,7 @@ import { AvailabilityService } from './availability.service';
 import { INTEREST_SERVICES } from './launch-interest';
 import { InterestPreferencesService } from './interest-preferences.service';
 import { CHANNELS, REGIONS } from './interest-preferences';
+import { IsApiLocale } from '../common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
@@ -22,7 +23,7 @@ class InterestBody {
   @IsString() @MaxLength(254) contact!: string;
   @IsBoolean() consent!: boolean;
   @IsOptional() @IsBoolean() marketingConsent?: boolean; // separate, optional tick; never required, never bundled
-  @IsOptional() @IsIn(['ar', 'en']) locale?: string;
+  @IsOptional() @IsApiLocale() locale?: string;
 }
 class LaunchNoticeBody { @IsOptional() @IsIn([...INTEREST_SERVICES]) service?: string; @IsOptional() @IsBoolean() dryRun?: boolean; @IsOptional() @IsIn(['TRANSACTIONAL', 'MARKETING']) messageClass?: 'TRANSACTIONAL' | 'MARKETING' }
 class AvailabilityWithdrawBody { @IsString() @MinLength(16) @MaxLength(128) token!: string }

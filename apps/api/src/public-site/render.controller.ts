@@ -9,7 +9,7 @@ import { SsrVariantService, type SsrVariant } from '../growth/experiments/experi
 import { pageKeyOf, SEO_EDITS, SEO_QUALITY, type ComputedLinkGroup, type LandingEditPort, type SeoQualityPort } from '../growth/seo-automation/seo-automation-public';
 import { PublicSiteCache } from './cache-tags';
 import { composeDocument, escapeHtml } from './head';
-import { looseRedirectTarget } from './loose-path';
+import { aliasRedirectTarget, looseRedirectTarget } from './loose-path';
 import { verificationCfg } from './search-engines';
 import { errorCacheControl, etagMatches, etagOf, noStore, publicCacheControl, securityHeaders } from './headers';
 import { RedirectsService } from './redirects.service';
@@ -19,7 +19,7 @@ import { SiteIndexService } from './site-index.service';
 import type { LoadResult } from './site-data.types';
 import { SiteRenderer } from './ssr-renderer';
 import { siteCfg } from './site.config';
-import { buildPath, cacheKey, canonicalUrl, hreflangAlternates, negotiateLocale, parsePublicPath, readPageQuery, isPublicNamespace, type Locale } from './url-policy';
+import { buildPath, canonicalUrl, isBaseLocale, hreflangAlternates, isLocale, negotiateLocale, pageCacheKey, parsePublicPath, PUBLIC_PREFIX, readPageQuery, isPublicNamespace, type Locale } from './url-policy';
 import type { CachedResponse } from './page-cache';
 import { canonicalOverride, entityMeta, filterJsonLd, ogImageFor, pathNoindexed, redirectFor, routeIndexable, SeoSettingsService, templatesOf, type SeoSettings } from '../seo-settings/seo-settings-public';
 
@@ -52,6 +52,9 @@ export class RenderController {
     if (req.method !== 'GET' && req.method !== 'HEAD') { next(); return; }
     const started = performance.now();
     try {
+      // a language this deployment does not serve (fr or es before they are switched on) answers 404 and noindex, whatever follows the prefix: no redirect, no cache entry, no SPA shell
+      const pathLang = PUBLIC_PREFIX.exec(req.path)?.[1]?.toLowerCase();
+      if (pathLang && isLocale(pathLang) && !siteCfg().servedLocales.includes(pathLang)) { await this.notFound(req, res, req.path, 'LOCALE_NOT_SERVED', 404); return; }
       // percent-encoded, non-ASCII or underscore variants (Arabic names): resolve BEFORE the case normaliser, which would lower-case the escapes
       const loose = /%|_|[^\x00-\x7f]/.test(req.path) ? looseRedirectTarget(req.path) : null;
       const parsed = loose ? ({ kind: 'redirect', to: loose, reason: 'case' } as const) : parsePublicPath(req.path);
@@ -71,14 +74,20 @@ export class RenderController {
         if (loose) { this.redirect(res, loose + search, 301, await this.edgeSeconds()); this.cache.metrics.inc('redirects_loose'); return; }
         await this.notFound(req, res, req.path, 'ROUTE_NOT_FOUND', 404); return;
       }
+      // a French or Spanish spelling of a specialty or a place inside a well-formed listing URL: ONE 301 to the canonical segments (same language prefix)
+      const aliased = aliasRedirectTarget(req.path);
+      if (aliased) { this.redirect(res, aliased + search, 301, await this.edgeSeconds()); this.cache.metrics.inc('redirects_alias'); return; }
       const route = parsed.value;
       const market = route.cc.toUpperCase();
       if (!(await this.index.marketLive(market))) { await this.notFound(req, res, req.path, 'MARKET_NOT_LIVE', 404); return; }
       if (!(await this.flags.isEnabled(GROWTH_FLAG.SSR_PUBLIC_PAGES, { market }))) { this.cache.metrics.inc('flag_off'); await this.spaShell(req, res, 'FLAG_OFF'); return; }
       const q = readPageQuery(req.query as Record<string, unknown>);
       // GRW-P3-A SSR slot: a variant only for a consented visitor holding the `kxe` cookie on a page type with a copy slot; otherwise null and the shared cache key below is unchanged
-      const sv = await this.variants?.resolve({ cookieHeader: req.headers.cookie, pageType: route.type, market, locale: route.locale }).catch(() => null) ?? null;
-      const key = cacheKey(req.path, q) + (sv ? `|x:${sv.experiment}:${sv.variant}` : '');
+      const sv = !isBaseLocale(route.locale) ? null : await this.variants?.resolve({ cookieHeader: req.headers.cookie, pageType: route.type, market, locale: route.locale as 'ar' | 'en' }).catch(() => null) ?? null;
+      // a language the SSR bundle cannot render is never answered with another language's text under a fr or es URL
+      if (!this.renderer.locales().includes(route.locale)) { await this.notFound(req, res, req.path, 'LOCALE_NOT_RENDERABLE', 404); return; }
+      // the key names the language and the i18n cache version besides the path, so no entry can ever be served to another language (and a version bump drops them all)
+      const key = pageCacheKey(route.locale, req.path, q) + (sv ? `|x:${sv.experiment}:${sv.variant}` : '');
       const hit = this.cache.pages.get(key);
       if (hit) { this.cache.metrics.inc('cache_hit'); this.send(req, res, hit, 'HIT'); return; }
       const seo = await this.seo.get(market);
@@ -106,26 +115,29 @@ export class RenderController {
     const cfg = siteCfg();
     // GRW-P3-F: stored quality decisions and the computed internal links (read from the database tables, cached; with SEO_AUTOMATION.autoNoindex off nothing here changes a page's indexing)
     const market = route.cc.toUpperCase(); const pageKey = pageKeyOf(route.type, route.params);
-    const blockedByGate = (await this.quality?.blocked(market, pageKey, route.locale).catch(() => false)) ?? false;
-    const omitted = (await this.quality?.omittedAlternates(market, pageKey, route.locale).catch(() => [])) ?? [];
-    const computed = loaded.data.kind === 'not-found' ? [] : await this.computedLinks(market, pageKey, route.locale, loaded.data);
+    // the stored quality decisions, landing edits, SEO-settings overrides and computed links exist for ar and en only: a fr or es page never borrows an Arabic or English override
+    const bl = isBaseLocale(route.locale) ? route.locale : null;
+    const blockedByGate = (bl && (await this.quality?.blocked(market, pageKey, bl).catch(() => false))) ?? false;
+    const omitted = (bl && (await this.quality?.omittedAlternates(market, pageKey, bl).catch(() => []))) || [];
+    const computed = loaded.data.kind === 'not-found' || !bl ? [] : await this.computedLinks(market, pageKey, bl, loaded.data);
     const pageData = computed.length ? ({ ...loaded.data, computedLinks: computed } as typeof loaded.data) : loaded.data;
     const experiments = sv ? { [sv.surface]: { experiment: sv.experiment, variant: sv.variant } } : undefined;
     const out = await this.renderer.render({ locale: route.locale, cc: route.cc, type: route.type, path: this.pathOf(route), query: q, data: pageData, site: { canonicalHost: cfg.canonicalHost, reviewMarkup, templates, imageCdn: process.env.SITE_IMAGE_CDN?.startsWith('https://') ? process.env.SITE_IMAGE_CDN.replace(/\/+$/, '') : null }, ...(experiments ? { experiments } : {}) });
     // G-18: an approved editorial title and description of a listing page replaces the generated meta text (never the body, the canonical, the indexing or the structured data)
-    const edit = (await this.edits?.activeFor(market, pageKey, route.locale).catch(() => null)) ?? null;
+    const edit = (bl && (await this.edits?.activeFor(market, pageKey, bl).catch(() => null))) || null;
     const path = this.pathOf(route);
     // Marketing settings only narrow: a route type switched off or a noindex path; never forces a page the guard or the environment keeps out
-    const indexable = cfg.indexable && loaded.indexable && !blockedByGate && (!st || (routeIndexable(st, route.type) && !pathNoindexed(st, path)));
+    // a language that is served but not yet indexable (fr and es until a native reader signs the pages) is always noindex and absent from every hreflang set
+    const indexable = cfg.indexable && cfg.indexableLocales.includes(route.locale) && loaded.indexable && !blockedByGate && (!st || (routeIndexable(st, route.type) && !pathNoindexed(st, path)));
     const entity = route.params.slug ? `${route.type}:${route.params.slug}` : undefined;
-    const em = st && entity ? entityMeta(st, entity, route.locale) : {};
+    const em = st && entity && bl ? entityMeta(st, entity, bl) : {};
     const og = st ? ogImageFor(st, route.type, entity) : null;
     const ogAbs = og ? (og.startsWith('/') ? `${cfg.canonicalHost.replace(/\/+$/, '')}${og}` : og) : null;
     const canonical = (st && canonicalOverride(st, path, cfg.canonicalHost)) || canonicalUrl(cfg.canonicalHost, path, q);
     const analytics = st && cfg.indexable && (st.analytics.ga4 || st.analytics.gtm) ? st.analytics : null;
     // an incomplete locale is not offered as an alternate, and x-default then points at the locale that is complete
-    const all = hreflangAlternates(cfg.canonicalHost, route.cc, route.rest);
-    const keep = all.filter((a) => !omitted.includes(a.hreflang as Locale));
+    const all = hreflangAlternates(cfg.canonicalHost, route.cc, route.rest, { locales: cfg.indexableLocales, self: route.locale });
+    const keep = all.filter((a) => !(omitted as readonly string[]).includes(a.hreflang));
     const alternates = omitted.length ? keep.map((a) => (a.hreflang === 'x-default' ? { ...a, href: keep.find((k) => k.hreflang !== 'x-default')?.href ?? a.href } : a)) : all;
     const assets = this.renderer.assets();
     const { html, styleHash } = composeDocument({
@@ -144,7 +156,7 @@ export class RenderController {
   }
 
   /** Computed links not already on the page (the P1 link blocks stay as they are; a computed link only adds what is missing). */
-  private async computedLinks(market: string, pageKey: string, locale: Locale, data: unknown): Promise<ComputedLinkGroup[]> {
+  private async computedLinks(market: string, pageKey: string, locale: 'ar' | 'en', data: unknown): Promise<ComputedLinkGroup[]> {
     if (!this.quality) return [];
     try {
       const groups = await this.quality.computedLinks(market, pageKey, locale);
@@ -178,8 +190,10 @@ export class RenderController {
 
   private async notFound(req: Request, res: Response, path: string, reason: string, status: 404 | 410): Promise<void> {
     this.cache.metrics.inc(`status_${status}`);
-    const cc = /^\/(?:ar|en)\/([a-z]{2})/i.exec(path)?.[1]?.toLowerCase() ?? DEFAULT_MARKET.toLowerCase();
-    const locale = (/^\/(ar|en)\//i.exec(path)?.[1]?.toLowerCase() ?? 'ar') as Locale;
+    const cc = PUBLIC_PREFIX.exec(path)?.[2]?.toLowerCase() ?? DEFAULT_MARKET.toLowerCase();
+    const lang = PUBLIC_PREFIX.exec(path)?.[1]?.toLowerCase();
+    // an unserved language never gets a localized 404 page (its renderer may not exist): the Arabic default answers, noindex
+    const locale: Locale = lang && isLocale(lang) && siteCfg().servedLocales.includes(lang) && this.renderer.locales().includes(lang) ? lang : 'ar';
     this.send(req, res, await this.notFoundResponse(path, reason, status, locale, cc), 'MISS');
   }
 
@@ -219,7 +233,7 @@ export class RenderController {
       const id = String(req.params.id ?? '');
       if (!siteCfg().legacyRedirects || req.query.book !== undefined) { await this.spaShell(req, res, 'LEGACY_APP'); return; }
       if (!(await this.flags.isEnabled(GROWTH_FLAG.SSR_PUBLIC_PAGES, { market: siteCfg().defaultMarket.toUpperCase() }))) { await this.spaShell(req, res, 'FLAG_OFF'); return; }
-      const locale = negotiateLocale({ cookie: req.headers.cookie, acceptLanguage: req.headers['accept-language'] });
+      const locale = negotiateLocale({ cookie: req.headers.cookie, acceptLanguage: req.headers['accept-language'], served: siteCfg().servedLocales });
       const to = await this.redirects.legacyDoctorTarget(id, locale);
       if (!to) { await this.spaShell(req, res, 'LEGACY_NO_SLUG'); return; }
       this.cache.metrics.inc('legacy_redirects');
@@ -233,7 +247,7 @@ export class RenderController {
     if (!siteCfg().rootRedirect || (req.method !== 'GET' && req.method !== 'HEAD')) { next(); return; }
     const live = await this.index.liveMarkets();
     if (live.length !== 1) { next(); return; }
-    const locale = negotiateLocale({ cookie: req.headers.cookie, acceptLanguage: req.headers['accept-language'] });
+    const locale = negotiateLocale({ cookie: req.headers.cookie, acceptLanguage: req.headers['accept-language'], served: siteCfg().servedLocales });
     this.redirect(res, buildPath(locale, live[0]!, 'home'), 301, 0, { 'Cache-Control': 'private, no-cache', Vary: 'Accept-Language, Cookie' });
   };
 

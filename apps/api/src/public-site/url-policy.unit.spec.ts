@@ -21,7 +21,7 @@ describe('public site URL policy (canonical convention kiorex.com/{ar|en}/{cc}/{
 
   it('private, unknown and malformed paths do not match a public route', () => {
     expect(parsePublicPath('/ar/eg/preferences')).toEqual({ kind: 'spa', page: 'preferences' }); // client-rendered SPA page inside the namespace (GRW-P1-I)
-    for (const p of ['/ar/eg/account', '/en/eg/appointments/1', '/ar/eg/doctor', '/ar/eg/doctors', '/ar/eg/doctor/a', '/ar/eg/doctor/ab_cd', '/ar/eg/doctors/x/y/z/w', '/fr/eg', '/search']) expect(parsePublicPath(p).kind).toBe('none');
+    for (const p of ['/ar/eg/account', '/en/eg/appointments/1', '/ar/eg/doctor', '/ar/eg/doctors', '/ar/eg/doctor/a', '/ar/eg/doctor/ab_cd', '/ar/eg/doctors/x/y/z/w', '/de/eg', '/pt/eg', '/search']) expect(parsePublicPath(p).kind).toBe('none');
   });
 
   it('normalises case, trailing and duplicate slashes by redirect, never by rendering a second URL', () => {

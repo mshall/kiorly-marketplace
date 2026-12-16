@@ -65158,6 +65158,7 @@
               "kiorly-lab",
               "kiorly-dental",
               "kiorly-radiology",
+              "kiorly-migration-hub",
               "all"
             ]
           },
@@ -65658,7 +65659,9 @@
             "type": "string",
             "enum": [
               "ar",
-              "en"
+              "en",
+              "fr",
+              "es"
             ]
           },
           "market": {
@@ -65741,11 +65744,7 @@
             "nullable": true
           },
           "preferredLocale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           },
           "email": {
             "type": "string",
@@ -74247,11 +74246,7 @@
             "maxLength": 40
           },
           "locale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -74959,6 +74954,14 @@
           },
           "messageAr": {
             "type": "string"
+          },
+          "messageFr": {
+            "type": "string",
+            "description": "French wording (NEEDS_HUMAN_APPROVAL until the CMO and a native clinical reviewer sign it; tier T3). Older clients ignore it."
+          },
+          "messageEs": {
+            "type": "string",
+            "description": "Spanish wording (NEEDS_HUMAN_APPROVAL until the CMO and a native clinical reviewer sign it; tier T3). Older clients ignore it."
           },
           "bookingBlocked": {
             "type": "boolean"
@@ -76919,10 +76922,6 @@
             "maximum": 10
           },
           "locale": {
-            "enum": [
-              "ar",
-              "en"
-            ],
             "type": "string"
           }
         },
@@ -81921,11 +81920,7 @@
             "type": "boolean"
           },
           "locale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -82173,11 +82168,7 @@
             "maxLength": 254
           },
           "locale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           },
           "consent": {
             "type": "boolean"
@@ -84059,11 +84050,7 @@
             "maxLength": 20
           },
           "locale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           },
           "consentAttested": {
             "type": "boolean"
@@ -85401,11 +85388,7 @@
             ]
           },
           "locale": {
-            "type": "string",
-            "enum": [
-              "ar",
-              "en"
-            ]
+            "type": "string"
           }
         }
       },

@@ -43,7 +43,7 @@ export class PageSnapshotService {
     const cfg = siteCfg(); const seo = await this.seo.get(market);
     const out = await this.renderer.render({ locale, cc, type: route.type, path, query: q, data: loaded.data, site: { canonicalHost: cfg.canonicalHost, reviewMarkup: seo.reviewMarkupEnabled, templates: seo.templates } });
     const doc = composeDocument({
-      locale, cc, canonical: canonicalUrl(cfg.canonicalHost, path, q), alternates: hreflangAlternates(cfg.canonicalHost, route.cc, route.rest), indexable: loaded.indexable, title: out.meta.title, description: out.meta.description,
+      locale, cc, canonical: canonicalUrl(cfg.canonicalHost, path, q), alternates: hreflangAlternates(cfg.canonicalHost, route.cc, route.rest, { locales: cfg.indexableLocales, self: locale }), indexable: loaded.indexable && cfg.indexableLocales.includes(locale), title: out.meta.title, description: out.meta.description,
       ogImage: out.meta.ogImage ?? `${cfg.canonicalHost}/og-image.png`, siteName: 'Kiorly', jsonLd: out.jsonLd, bodyHtml: out.html,
       state: { locale, cc, type: route.type, path, query: q, data: loaded.data }, assets: { css: '', script: null, modulePreloads: [], fontPreloads: [] },
     });

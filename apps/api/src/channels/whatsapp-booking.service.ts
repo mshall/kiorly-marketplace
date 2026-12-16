@@ -14,6 +14,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '../safety/safety-public';
 import { WaitlistService } from '../waitlist/waitlist-public';
 import { copy, Lang, T } from './whatsapp-copy';
+import { legacyLocale } from '../common/locales';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -60,7 +61,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     let conv = await this.prisma.channelConversation.upsert({ where: { channel_phone: { channel: 'WHATSAPP', phone } }, create: { phone, lastInboundAt: now, locale: /[؀-ۿ]/.test(m.text ?? '') ? 'ar' : 'en' }, update: {} });
     if (!known) await this.growthFacts?.recordFact({ name: 'WhatsAppConversationStarted', naturalKey: conv.id, props: { platform: 'whatsapp' } }).catch(() => undefined); // GRW-P1-J: one per new conversation, no phone
     const profile = await this.prisma.patientProfile.findFirst({ where: { phone, deletedAt: null } });
-    const lang: Lang = profile ? (profile.preferredLocale === 'en' ? 'en' : 'ar') : /[؀-ۿ]/.test(m.text ?? '') ? 'ar' : (conv.locale as Lang);
+    const lang: Lang = profile ? legacyLocale(profile.preferredLocale) : /[؀-ۿ]/.test(m.text ?? '') ? 'ar' : (conv.locale as Lang);
     conv = await this.prisma.channelConversation.update({ where: { id: conv.id }, data: { lastInboundAt: now, locale: lang, sub: profile?.sub ?? null } });
     // a stale session never resumes mid-flow: free the hold and start over
     let state = conv.state as State; let ctx = (conv.context ?? {}) as Ctx;
