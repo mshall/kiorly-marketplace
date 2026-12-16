@@ -94,7 +94,8 @@ export function notifyDomainOf(kind: string): NotifyDomain {
 
 /** Every translatable field of every notification template, for the content layer (backfill, stale detection, preview, authoring). */
 export function notifySourceItems(): SourceItem[] {
-  return (Object.keys(TEMPLATES) as NotifyKind[]).map((kind) => {
+  // a kind registered at runtime (a growth or test template) has no fr/es copy yet: it is simply not translatable, never an error
+  return (Object.keys(TEMPLATES) as NotifyKind[]).filter((kind) => NOTIFY_COPY[kind]).map((kind) => {
     const t = TEMPLATES[kind];
     const domain = notifyDomainOf(kind);
     const critical = domain !== 'messaging';
