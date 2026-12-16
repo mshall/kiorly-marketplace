@@ -11,6 +11,8 @@ export interface OutboundMessage {
   to: string;
   templateId: string;
   locale: string;
+  /** W2-MP-CONTENT (additive): the language the recipient asked for when `locale` is a fallback, the template version, and the version and review status of the fr or es translation that was sent. Stored on the MessageLog row. */
+  requestedLocale?: string; templateVersion?: number; translationVersion?: number; translationReview?: string;
   body: string;
   /** EMAIL subject / PUSH title (optional; vendors fall back to the brand string). */
   subject?: string;

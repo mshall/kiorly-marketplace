@@ -2,6 +2,8 @@
  * Full feature-flag catalogue — KX-08 §09 (all products). Every flag defaults ON; launch-locked flags are
  * effective only with gate evidence (ADR-024). Safety controls are NEVER flags (ADR-025, see safety-controls.ts).
  */
+import { FLAG_CATALOGUE as CONTRACT_FLAGS } from '@kiorly/contracts';
+
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
 export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
 /** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorly-contracts 1.5.0 CHANGELOG, Assumptions). */
@@ -488,3 +490,21 @@ export const flagKeyNames = (key: string): string[] => {
   const legacy = Object.keys(FLAG_ALIASES).find((k) => FLAG_ALIASES[k] === canon);
   return legacy ? [canon, legacy] : [canon];
 };
+
+/**
+ * Contracts-owned flags (1.89.0 to 1.91.0: free-forever, migration hub, platform.i18n_fr / platform.i18n_es): every key the contracts package publishes that this catalogue
+ * does not define itself is derived from the contracts definition (single source of class, scopes, dependencies, whenOff and gate text), so the two can not drift. The i18n
+ * rollout flags are Launch-locked and default OFF. Keys with a pattern (`<code>`) are expanded above and skipped here.
+ */
+{
+  const have = new Set(FLAG_CATALOGUE.map((f) => f.key));
+  const cls = (c: string): FlagClass => (c === 'Launch-locked' || c === 'LAUNCH_LOCKED' ? 'LAUNCH_LOCKED' : (c.toUpperCase() as FlagClass));
+  for (const c of CONTRACT_FLAGS as readonly any[]) {
+    if (String(c.key).includes('<') || have.has(canonicalFlagKey(c.key))) continue;
+    FLAG_CATALOGUE.push({
+      key: canonicalFlagKey(c.key), product: c.product, class: cls(String(c.class)), scopes: (c.scopes as string[]).map((x) => x.toUpperCase()) as FlagScope[], dependsOn: [...(c.dependsOn ?? [])].map(canonicalFlagKey),
+      description: c.key, whenOff: c.whenOff, ...(c.launchLocked ? { launchLocked: true } : {}), ...(c.gate ? { gateHint: c.gate } : {}), ...(c.moneyPath ? { moneyPath: true } : {}), ...(c.gateIds?.length ? { gateIds: [...c.gateIds] } : {}),
+    });
+    have.add(canonicalFlagKey(c.key));
+  }
+}

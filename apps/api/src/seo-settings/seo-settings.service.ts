@@ -1,8 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { cmsTranslationsEnabled, ContentI18nService } from '../content-i18n/content-i18n-public';
 import { canRead, canWrite } from './seo-access';
 import {
   isSection, isSurface, MAKER_CHECKER_SECTIONS, normalizeSection, SECTION_DEFAULTS, SECTION_KEY, SEO_SECTIONS, stableJson, validateSection,
@@ -30,7 +31,7 @@ export const seoSigningKey = (): string | null => { const k = process.env.SEO_SE
 export class SeoSettingsService {
   private readonly log = new Logger('SeoSettings');
   private cache = new Map<SeoSurface, { at: number; value: EffectiveSeoSettings }>();
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly content?: ContentI18nService) {}
 
   invalidate(surface?: SeoSurface): void { if (surface) this.cache.delete(surface); else this.cache.clear(); }
 
@@ -53,7 +54,9 @@ export class SeoSettingsService {
         const at = r.decidedAt ?? r.createdAt; if (!updatedAt || at > updatedAt) updatedAt = at;
       }
     } catch (e) { this.log.warn(`settings read failed, serving defaults: ${(e as Error).message}`); }
-    const value: EffectiveSeoSettings = { contract: 'kiorex.seo-settings.v1', surface, versions, updatedAt: updatedAt?.toISOString() ?? null, ...s };
+    // W2-CMS-1: reviewed fr and es meta text, only while the CMS translation switch is on (default OFF: the body is byte-identical to before)
+    const translations = cmsTranslationsEnabled() && this.content ? await this.content.seoTranslations(surface).catch(() => undefined) : undefined;
+    const value: EffectiveSeoSettings = { contract: 'kiorex.seo-settings.v1', surface, versions, updatedAt: updatedAt?.toISOString() ?? null, ...s, ...(translations && Object.keys(translations).length ? { translations } : {}) };
     this.cache.set(surface, { at: Date.now(), value });
     return value;
   }

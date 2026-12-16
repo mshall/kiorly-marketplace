@@ -1,7 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { COMMS_PURPOSES, signControlPlaneRequest, validateCommunicationRequest, validateOptOutRequest, purposeOf, type CommsChannel } from '@kiorly/contracts';
-import { PhiGuard } from '@kiorly/contracts/notify';
+import { PhiGuard, resolveTemplateLocale } from '@kiorly/contracts/notify';
+import { DEFAULT_SUPPORT, isLocaleId, REVIEW_RANK, type ReviewStatus } from '@kiorly/contracts/i18n';
+import { ContentI18nService } from '../content-i18n/content-i18n-public';
+import './comms-templates.i18n';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
 import { ApiError } from '../common/errors';
@@ -13,7 +16,7 @@ import { MessagingHub } from '../messaging/messaging-public';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { PgRateLimiter } from '../common/rate-limit';
-import { checkVariables, render, TEMPLATE_PREFIX, withLinks } from './comms-templates';
+import { checkVariables, render, TEMPLATE_PREFIX, withLinks, type CommsTemplate } from './comms-templates';
 import { CommsAdminService } from './comms-admin.service';
 import { parseSecretRef } from '../channel-config/channel-config-public';
 import { purposeClass, route, type Suppression } from './comms-routing';
@@ -25,6 +28,21 @@ const CALLBACK = 'comms.status_callback';
 const PRE_HANDOFF = new Set(['ACCEPTED', 'SCHEDULED']);
 const phi = new PhiGuard();
 const err = (http: number, code: string, message: string, extra: Record<string, unknown> = {}) => new ApiError(http, code, message, extra);
+
+/**
+ * Rendering pinned on the Communication at accept time (W2-MP-CONTENT): the language the recipient's product asked for, the language it is rendered in, the template version and the
+ * version and review status of the fr or es translation used. Language policy for the ingress: the recipient language is part of the request (the owning product knows the recipient,
+ * the staff member who triggered it is never consulted) and is PINNED when the communication is accepted, so a queued or scheduled send and every retry keep the same wording. The
+ * pin fixes the wording only: the rollout flags and the review rules are evaluated again at every attempt, so switching a language OFF (or withdrawing a translation) stops fr and es
+ * text for messages already queued, which then go out in the approved source language and say so. A pinned translation version that was superseded in the meantime is still used
+ * while it is not withdrawn and not stale, so one communication never changes wording between its attempts.
+ */
+export interface CommsPin {
+  v: 1; requested: string; rendered: string; degraded: boolean; templateVersion: number;
+  translation: { text: { version: number; review: string; origin: string }; subject: { version: number; review: string; origin: string } } | null;
+  notice: { code: 'SOURCE_LANGUAGE_FALLBACK'; reason: string; shownIn: string } | null;
+}
+const normLocale = (v: unknown): 'ar' | 'en' | 'fr' | 'es' => (typeof v === 'string' && isLocaleId(v) ? (v as 'ar' | 'en' | 'fr' | 'es') : 'ar');
 
 interface Contact { phone?: string; email?: string; push?: Array<{ deviceRef: string; token: string }>; webPush?: WebPushSubscription[] }
 /** Launch-locked (contracts 1.40.0): off = WEB_PUSH counts as unavailable and the chain moves on. */
@@ -43,7 +61,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('comms');
   private timer?: NodeJS.Timeout;
   private readonly limiter: PgRateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly outbox: OutboxService, private readonly admin: CommsAdminService) { this.limiter = new PgRateLimiter(prisma as never); }
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly outbox: OutboxService, private readonly admin: CommsAdminService, private readonly content: ContentI18nService) { this.limiter = new PgRateLimiter(prisma as never); }
 
   private webPushSender?: WebPushSender;
   /** Simulated-only Web Push sender (ADR-101, contracts 1.40.0); see web-push.sender.ts. */
@@ -57,6 +75,44 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     if (cfg().jobsEnabled) { this.timer = setInterval(() => void this.tick().catch((e) => this.log.warn((e as Error).message)), 30_000); this.timer.unref(); }
   }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+
+  /**
+   * The language decision of one communication (see CommsPin). Order: what the recipient's product asked for, reduced by the rollout (flags plus the messaging switch) and by the review
+   * rules of the content layer (published, current, reviewed enough for the domain of the text; the subject must qualify as well as the text), falling back along the contract chain
+   * fr, es to en to ar. Returns the template to render (with the fr or es text attached when one may be shown) and the pin to store.
+   */
+  async langFor(tpl: CommsTemplate, requestedRaw: string, ctx: { market: string; orgId: string }, pin?: CommsPin | null): Promise<{ rendered: 'ar' | 'en' | 'fr' | 'es'; tpl: CommsTemplate; pin: CommsPin }> {
+    const requested = normLocale(requestedRaw);
+    const support = await this.content.messagingSupport(ctx).catch(() => DEFAULT_SUPPORT);
+    const ov = await this.content.overlayFor('COMMS_TEMPLATE', tpl.key, ['text', 'subject']);
+    const review: Partial<Record<'fr' | 'es', ReviewStatus>> = {};
+    for (const l of ['fr', 'es'] as const) {
+      const t = ov[l]?.text, sj = ov[l]?.subject;
+      if (t && sj) review[l] = REVIEW_RANK[t.effectiveReview] <= REVIEW_RANK[sj.effectiveReview] ? t.effectiveReview : sj.effectiveReview;
+    }
+    const r = resolveTemplateLocale(review, requested, support);
+    const rendered = r.locale;
+    let i18n: CommsTemplate['i18n']; let translation: CommsPin['translation'] = null; let reason: string | undefined;
+    if (rendered === 'fr' || rendered === 'es') {
+      let t = ov[rendered]!.text!, sj = ov[rendered]!.subject!;
+      let text = t.text, subject = sj.text;
+      const pinned = pin?.rendered === rendered ? pin.translation : null;
+      if (pinned && (pinned.text.version !== t.version || pinned.subject.version !== sj.version)) {
+        // the published version moved on since this communication was accepted: keep the pinned wording while it is neither withdrawn nor stale
+        const [pt, ps] = await Promise.all([this.content.pinnedText('COMMS_TEMPLATE', tpl.key, 'text', rendered, pinned.text.version), this.content.pinnedText('COMMS_TEMPLATE', tpl.key, 'subject', rendered, pinned.subject.version)]);
+        if (pt && ps) { text = pt.text; subject = ps.text; t = { ...t, version: pinned.text.version, storedReview: pt.storedReview as never, origin: 'DB' }; sj = { ...sj, version: pinned.subject.version, storedReview: ps.storedReview as never, origin: 'DB' }; }
+      }
+      i18n = { [rendered]: { text, subject } };
+      translation = { text: { version: t.version, review: t.storedReview, origin: t.origin }, subject: { version: sj.version, review: sj.storedReview, origin: sj.origin } };
+    } else if (requested === 'fr' || requested === 'es') {
+      const t = ov[requested]?.text, sj = ov[requested]?.subject;
+      reason = !support[requested]?.messaging ? 'LANGUAGE_NOT_ENABLED_FOR_MESSAGING' : !t || !sj ? 'NO_TRANSLATION' : (!t.renderable ? t.reason : sj.reason) ?? 'UNREVIEWED';
+    }
+    return {
+      rendered, tpl: i18n ? { ...tpl, i18n } : tpl,
+      pin: { v: 1, requested, rendered, degraded: rendered !== requested, templateVersion: tpl.version, translation, notice: reason ? { code: 'SOURCE_LANGUAGE_FALLBACK', reason, shownIn: rendered } : null },
+    };
+  }
 
   /** Scheduled sends that are due, MessageLog status sync, nonce and retention purge. */
   async tick(now = new Date()) {
@@ -99,8 +155,9 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     if (dl?.kind === 'SURVEY' && typeof dl.ref === 'string' && dl.ref && vars.link === undefined && 'link' in tpl.variables) vars.link = dl.ref;
     const vc = checkVariables(tpl, vars);
     if (vc.code) throw err(422, vc.code, 'Template variables refused', { details: vc.paths });
-    const locale = body.locale === 'en' ? 'en' : 'ar';
-    const rendered = render(tpl, locale, withLinks(tpl.key, vars));
+    const lang = await this.langFor(tpl, normLocale(body.locale), { market, orgId: body.orgId });
+    const locale = lang.rendered;
+    const rendered = render(lang.tpl, locale, withLinks(tpl.key, vars));
     const hits = [...phi.scan('SMS', { text: rendered.text } as any), ...phi.scan('SMS', { text: Object.values(vars).join(' ') } as any)];
     if (hits.length) throw err(422, 'PHI_NOT_ALLOWED', 'Clinical content or identifiers are not allowed in variables', { details: [...new Set(hits)] });
 
@@ -129,7 +186,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     const expiresAt = body.expiresAt ? new Date(body.expiresAt) : new Date(Date.now() + p.ttlSeconds * 1000);
     try {
       await this.prisma.communication.create({ data: {
-        id, product, orgId: body.orgId, branchId: body.branchId, market, purpose: body.purpose, templateKey: tpl.key, templateVersion: tpl.version, locale, recipientRef: body.recipient.ref, recipientKind: body.recipient.kind, subjectRef: body.recipient.subjectRef,
+        id, product, orgId: body.orgId, branchId: body.branchId, market, purpose: body.purpose, templateKey: tpl.key, templateVersion: tpl.version, locale, renderInfo: lang.pin as never, recipientRef: body.recipient.ref, recipientKind: body.recipient.kind, subjectRef: body.recipient.subjectRef,
         contactEnc: encryptField(JSON.stringify(contact)), contactHashes: [contact.phone, contact.email].filter(Boolean).map((a) => addressHash(a!)), variablesEnc: encryptField(JSON.stringify(vars)), consentBasis: body.consent.basis, consentRef: body.consent.consentRef, idempotencyKey: body.idempotencyKey, bodyHash,
         state: decision.kind === 'SCHEDULED' ? 'SCHEDULED' : 'ACCEPTED', plannedChannels: decision.chain, notBefore: decision.kind === 'SCHEDULED' ? new Date(decision.at) : null, expiresAt, dryRun: !!body.dryRun, correlationId: body.correlationId,
       } });
@@ -159,7 +216,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
 
   private async recordSuppressed(product: string, body: Body, bodyHash: string, reason: string) {
     const id = newId('kx_cm');
-    await this.prisma.communication.create({ data: { id, product, orgId: body.orgId, market: body.market ?? 'EG', purpose: body.purpose, templateKey: body.templateKey, locale: body.locale === 'en' ? 'en' : 'ar', recipientRef: body.recipient.ref, recipientKind: body.recipient.kind, consentBasis: body.consent.basis, idempotencyKey: body.idempotencyKey, bodyHash, state: 'SUPPRESSED', failureCode: reason === 'DEDUPED' ? null : reason, dryRun: !!body.dryRun, finalAt: new Date() } }).catch(() => undefined);
+    await this.prisma.communication.create({ data: { id, product, orgId: body.orgId, market: body.market ?? 'EG', purpose: body.purpose, templateKey: body.templateKey, locale: normLocale(body.locale), recipientRef: body.recipient.ref, recipientKind: body.recipient.kind, consentBasis: body.consent.basis, idempotencyKey: body.idempotencyKey, bodyHash, state: 'SUPPRESSED', failureCode: reason === 'DEDUPED' ? null : reason, dryRun: !!body.dryRun, finalAt: new Date() } }).catch(() => undefined);
     await this.audit(product, 'suppressed', id, { purpose: body.purpose, reason });
     return { status: 202, body: { communicationId: id, idempotencyKey: body.idempotencyKey, status: 'SUPPRESSED', suppressedReason: reason, dryRun: !!body.dryRun, contractVersion: '1.28.0' } };
   }
@@ -181,7 +238,13 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     const contact = JSON.parse(decryptField(c.contactEnc!)) as Contact;
     const vars = JSON.parse(decryptField(c.variablesEnc!)) as Record<string, string | number>;
     const tpl = (await this.admin.resolve(c.templateKey))!;
-    const r = render(tpl, c.locale === 'en' ? 'en' : 'ar', withLinks(c.templateKey, vars)); // a link token becomes a URL on the product's public host, or is left out
+    // the pinned wording (see CommsPin): the same language and translation version at every attempt, unless the rollout or the review rules no longer allow it
+    const pin = (c.renderInfo ?? null) as CommsPin | null;
+    const lang = await this.langFor(tpl, pin?.requested ?? c.locale, { market: c.market, orgId: c.orgId }, pin);
+    const r = render(lang.tpl, lang.rendered, withLinks(c.templateKey, vars)); // a link token becomes a URL on the product's public host, or is left out
+    // WhatsApp has no approved fr or es template (nothing is submitted for them): that channel carries the approved source language
+    const rWa = lang.rendered === 'fr' || lang.rendered === 'es' ? render(tpl, 'en', withLinks(c.templateKey, vars)) : r;
+    if (!pin || pin.rendered !== lang.pin.rendered || JSON.stringify(pin.translation) !== JSON.stringify(lang.pin.translation)) await this.prisma.communication.update({ where: { id: c.id }, data: { renderInfo: lang.pin as never, locale: lang.rendered } });
     const cls = purposeClass(c.purpose);
     const prof = await this.admin.activeSender(c.orgId, c.market); // ADR-101 step 7: the approved sender identity of the organisation
     const sender = prof ? { emailFromName: prof.emailFromName, replyTo: prof.replyTo, smsSenderId: prof.smsSenderId } : undefined;
@@ -190,7 +253,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
       if (channel === 'WEB_PUSH') {
         for (const sub of contact.webPush ?? []) {
           n++;
-          const res = await this.webPush.send({ messageId: `${c.id}:${n}`, sub, templateId: c.templateKey, locale: c.locale, title: r.subject, body: r.text, urgency: cls === 'SAFETY' || cls === 'SECURITY' ? 'high' : 'normal', ttlSeconds: c.expiresAt ? Math.max(0, Math.floor((c.expiresAt.getTime() - Date.now()) / 1000)) : undefined });
+          const res = await this.webPush.send({ messageId: `${c.id}:${n}`, sub, templateId: c.templateKey, locale: lang.rendered, title: r.subject, body: r.text, urgency: cls === 'SAFETY' || cls === 'SECURITY' ? 'high' : 'normal', ttlSeconds: c.expiresAt ? Math.max(0, Math.floor((c.expiresAt.getTime() - Date.now()) / 1000)) : undefined });
           await this.prisma.communicationAttempt.create({ data: { communicationId: c.id, attemptNo: n, channel, provider: res.provider, messageLogId: res.id, status: res.ok ? 'SENT' : 'FAILED', failureCode: res.ok ? null : mapFailure(res.error), ...(res.ok ? attemptCost(channel, r.text, rateFor(channel, res.provider)) : {}) } });
           await this.audit('system:comms', 'attempt', c.id, { channel, attemptNo: n, ok: res.ok });
           if (res.ok) { await this.prisma.communication.update({ where: { id: c.id }, data: { state: 'SENT' } }); return; }
@@ -201,7 +264,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
       const targets = channel === 'PUSH' ? (contact.push ?? []).map((p) => p.token) : [channel === 'EMAIL' ? contact.email : contact.phone].filter(Boolean) as string[];
       for (const to of targets) {
         n++;
-        const res = await this.hub.send({ messageId: `${c.id}:${n}`, providerOrder: providerOrderFor(channel, c.purpose), channel: channel as never, to, templateId: c.templateKey, locale: c.locale, body: r.text, subject: r.subject, market: c.market, variables: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v)])), messageClass: cls === 'SAFETY' ? 'SECURITY' : (cls as never), ...(sender ? { sender } : {}) });
+        const res = await this.hub.send({ messageId: `${c.id}:${n}`, providerOrder: providerOrderFor(channel, c.purpose), channel: channel as never, to, templateId: c.templateKey, locale: channel === 'WHATSAPP' && (lang.rendered === 'fr' || lang.rendered === 'es') ? 'en' : lang.rendered, body: (channel === 'WHATSAPP' ? rWa : r).text, subject: (channel === 'WHATSAPP' ? rWa : r).subject, requestedLocale: lang.pin.requested, templateVersion: lang.pin.templateVersion, ...(lang.pin.translation && channel !== 'WHATSAPP' ? { translationVersion: lang.pin.translation.text.version, translationReview: lang.pin.translation.text.review } : {}), market: c.market, variables: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, String(v)])), messageClass: cls === 'SAFETY' ? 'SECURITY' : (cls as never), ...(sender ? { sender } : {}) });
         await this.prisma.communicationAttempt.create({ data: { communicationId: c.id, attemptNo: n, channel, provider: (res as { provider?: string }).provider ?? null, messageLogId: (res as { id?: string }).id, status: res.ok ? 'SENT' : 'FAILED', failureCode: res.ok ? null : mapFailure((res as { error?: string }).error), ...(res.ok ? attemptCost(channel, r.text, rateFor(channel, (res as { provider?: string }).provider)) : {}) } });
         await this.audit('system:comms', 'attempt', c.id, { channel, attemptNo: n, ok: res.ok });
         if (res.ok) { await this.prisma.communication.update({ where: { id: c.id }, data: { state: 'SENT' } }); return; }
@@ -366,7 +429,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     const id = newId('kx_cm');
     const bodyHash = createHash('sha256').update(stable(body)).digest('hex');
     try {
-      await this.prisma.communication.create({ data: { id, product, orgId: String(body.orgId), market: body.market ?? 'EG', purpose: String(body.purpose), templateKey: String(body.templateKey), locale: body.locale === 'en' ? 'en' : 'ar', recipientRef: String(body.recipient?.ref ?? ''), recipientKind: String(body.recipient?.kind ?? 'PATIENT'), consentBasis: String(body.consent?.basis ?? 'TRANSACTIONAL'), idempotencyKey: String(body.idempotencyKey), bodyHash, state: 'IN_PROGRESS', dryRun: !!body.dryRun } });
+      await this.prisma.communication.create({ data: { id, product, orgId: String(body.orgId), market: body.market ?? 'EG', purpose: String(body.purpose), templateKey: String(body.templateKey), locale: normLocale(body.locale), recipientRef: String(body.recipient?.ref ?? ''), recipientKind: String(body.recipient?.kind ?? 'PATIENT'), consentBasis: String(body.consent?.basis ?? 'TRANSACTIONAL'), idempotencyKey: String(body.idempotencyKey), bodyHash, state: 'IN_PROGRESS', dryRun: !!body.dryRun } });
     } catch (e) { if ((e as { code?: string }).code === 'P2002') return; throw e; } // already decided for this key
     await this.audit(product, 'refused_async', id, { failureCode });
     await this.finish(id, 'FAILED', failureCode);

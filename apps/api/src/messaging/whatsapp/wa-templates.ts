@@ -71,6 +71,8 @@ export class WaTemplateRegistry {
   }
   /** By Kiorly template id (`TODO_NEEDS_HUMAN_booking_confirmed`) or notification kind (`BOOKING_CONFIRMED`) and language. */
   resolve(idOrKey: string, language: string): WaTemplateDef | null {
+    // fr and es have NO Meta definition (nothing is submitted for them): a French or Spanish send must find no template rather than silently use the Arabic one
+    if (language === 'fr' || language === 'es') return null;
     const l = language === 'en' ? 'en' : 'ar';
     const d = this.defs.find((x) => x.language === l && (x.templateId === idOrKey || x.key === idOrKey));
     return d ? this.effective(d) : null;
