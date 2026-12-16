@@ -33,7 +33,7 @@ function mount(el: HTMLElement, o: Opts) {
   const onMsg = (e: MessageEvent) => {
     const m = parseToParent(acceptFrom(e, base, f.contentWindow));
     if (!m) return;
-    if (m.type === 'kx:ready') { const init: ToWidget = { kx: 1, type: 'kx:init' }; if (o.lt) init.lt = o.lt; if (o.ref) init.ref = o.ref; if (o.locale === 'ar' || o.locale === 'en') init.locale = o.locale; send(init); }
+    if (m.type === 'kx:ready') { const init: ToWidget = { kx: 1, type: 'kx:init' }; if (o.lt) init.lt = o.lt; if (o.ref) init.ref = o.ref; if (o.locale === 'ar' || o.locale === 'en' || o.locale === 'fr' || o.locale === 'es') init.locale = o.locale; send(init); }
     else if (m.type === 'kx:resize') s.height = Math.max(320, Math.min(m.height, 4000)) + 'px';
     else if (m.type === 'kx:booked') { const d = { status: m.status, bookingRef: m.bookingRef }; el.dispatchEvent(new CustomEvent('kx:booked', { detail: d, bubbles: true })); if (o.onBooked) try { o.onBooked(d); } catch { /* host callback errors never break the widget */ } }
     else if (m.type === 'kx:error') el.dispatchEvent(new CustomEvent('kx:error', { detail: { code: m.code }, bubbles: true }));

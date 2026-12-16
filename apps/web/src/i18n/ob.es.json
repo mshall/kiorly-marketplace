@@ -1,0 +1,102 @@
+{
+  "entry": {
+    "signinTab": "Iniciar sesión",
+    "joinTab": "Únase a nosotros",
+    "signinTitle": "Le damos la bienvenida de nuevo",
+    "signinLead": "Inicie sesión con su número de teléfono y un código de verificación que se le enviará.",
+    "joinTitle": "Cree su cuenta de Kiorly",
+    "joinLead": "Únase con su número de teléfono. Toma aproximadamente un minuto y no pedimos información médica.",
+    "continue": "Continuar con su teléfono",
+    "continueJoin": "Crear una cuenta con su teléfono",
+    "how": "Qué sucede después",
+    "s1": "Kiorly verifica su número de teléfono con un código de un solo uso.",
+    "s2": "Usted vuelve aquí y nos cuenta un poco sobre usted. Cada paso es opcional.",
+    "s3": "Llega a su inicio, listo para encontrar atención.",
+    "passportNote": "Inicie sesión con su número de teléfono y un código de verificación que le enviamos. Su Pasaporte de salud es independiente del inicio de sesión.",
+    "browse": "Explorar sin una cuenta",
+    "providersQ": "¿Es un consultorio, una farmacia o un laboratorio?",
+    "providers": "Únase a Kiorly for Business",
+    "cancelled": "Se canceló el inicio de sesión y no se cambió nada. Puede intentarlo de nuevo cuando quiera.",
+    "expired": "Su sesión terminó. Inicie sesión de nuevo y lo llevaremos de vuelta adonde estaba.",
+    "required": "Inicie sesión para continuar. Lo llevaremos de vuelta adonde estaba.",
+    "error": "Ocurrió un error al iniciar su sesión. Inténtelo de nuevo.",
+    "unavailable": "El inicio de sesión no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
+    "marketSoon": "Todavía no se han iniciado las reservas en {{country}}. Puede crear su cuenta y explorar desde ahora.",
+    "alreadyIn": "Su sesión ya está iniciada."
+  },
+  "welcome": {
+    "title": "Configurar Kiorly",
+    "step": "Paso {{n}} de {{total}}",
+    "back": "Atrás",
+    "next": "Continuar",
+    "skip": "Omitir",
+    "skipAll": "Omitir la configuración",
+    "saving": "Guardando…",
+    "finish": "Finalizar",
+    "saveError": "No pudimos guardar este paso. Revise su conexión e inténtelo de nuevo.",
+    "loadError": "No pudimos cargar su cuenta. Inténtelo de nuevo.",
+    "retry": "Intentar de nuevo",
+    "deviceNote": "Guardado solo en este dispositivo.",
+    "welcome": {
+      "title": "Le damos la bienvenida a Kiorly",
+      "body": "Unas pocas decisiones rápidas hacen que Kiorly sea suyo. Todo es opcional, no se pide información médica y puede cambiar cualquier opción más tarde en su cuenta.",
+      "start": "Comencemos"
+    },
+    "name": {
+      "title": "¿Cómo debemos llamarlo?",
+      "body": "Los médicos y los consultorios ven este nombre en sus citas.",
+      "label": "Su nombre",
+      "hint": "Tal como desea que aparezca en sus citas",
+      "tooLong": "Utilice 80 caracteres o menos."
+    },
+    "language": {
+      "title": "Idioma y lugar",
+      "body": "Elija su idioma y el lugar donde busca atención.",
+      "lang": "Idioma",
+      "market": "País",
+      "live": "Disponible",
+      "soon": "Próximamente",
+      "soonNote": "Las reservas en este país se abrirán cuando se lance. Mientras tanto, puede explorar y conservar su cuenta."
+    },
+    "interests": {
+      "title": "¿Qué tipo de atención le interesa?",
+      "body": "Elija todo lo que corresponda. Lo usamos para organizar su pantalla de inicio. Sin datos de salud.",
+      "items": {
+        "doctors": "Médicos y consultorios",
+        "labs": "Análisis de laboratorio",
+        "pharmacy": "Farmacia",
+        "tele": "Videoconsultas",
+        "physio": "Fisioterapia",
+        "homeNursing": "Enfermería a domicilio"
+      }
+    },
+    "privacy": {
+      "title": "Sus opciones de privacidad",
+      "body": "Kiorly nunca usa datos de salud para la medición. Decida si podemos medir cómo se usa la aplicación para mejorarla.",
+      "analytics": "Ayudar a mejorar Kiorly midiendo cómo la uso",
+      "service": "Las confirmaciones de cita, los recibos y los códigos de inicio de sesión siempre le llegan; no son opcionales.",
+      "link": "Leer la lista completa de opciones"
+    },
+    "notify": {
+      "title": "¿Cómo podemos comunicarnos con usted?",
+      "body": "Los recordatorios de cita son útiles. Las ofertas son opcionales y no se marca nada por usted.",
+      "reminders": "Recordarme antes de mis citas",
+      "offers": "Ofertas y novedades, por canal",
+      "notAvailable": "Todavía no se envían ofertas. Su elección queda guardada para cuando comiencen."
+    },
+    "done": {
+      "title": "Todo listo",
+      "body": "Su inicio está listo. Puede cambiar cualquier opción en su cuenta en cualquier momento.",
+      "go": "Ir a mi inicio",
+      "skippedTitle": "Configuración omitida",
+      "skippedBody": "No hay problema. Puede terminarla desde su inicio cuando quiera."
+    }
+  },
+  "home": {
+    "finishSetup": "Termine de configurar Kiorly",
+    "finishSetupBody": "Agregue su nombre y elija cómo podemos comunicarnos con usted. Toma un minuto.",
+    "finishSetupGo": "Continuar la configuración",
+    "forYou": "Para usted",
+    "forYouEdit": "Cambiar sus intereses"
+  }
+}

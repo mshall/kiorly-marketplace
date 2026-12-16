@@ -1,0 +1,139 @@
+{
+  "nav": "Suivi des soins",
+  "navHint": "Étapes en cours, calendrier, rappels de médicaments et paiements effectués",
+  "casesNav": "Aide et signalement de problèmes",
+  "casesHint": "Signalez un problème et suivez-le jusqu’à sa résolution",
+  "title": "Suivi des soins",
+  "hint": "Ce qui reste à faire, ce qui est à venir et ce que vous avez payé via Kiorly.",
+  "emergency": "Il peut s’agir d’une urgence. Appelez le {{number}} (ambulance) maintenant.",
+  "guide": {
+    "title": "Où dois-je aller ?",
+    "label": "Dites ce que vous souhaitez faire",
+    "send": "Me montrer",
+    "note": "Un simple guide des écrans de Kiorly. Ce n’est pas une IA et il ne donne aucun conseil médical. Ce que vous saisissez n’est pas enregistré.",
+    "go": "Ouvrir",
+    "questionsTitle": "Questions à poser à votre médecin ou à votre pharmacien",
+    "q1": "Que pensez-vous qu’il se passe, et de quoi d’autre pourrait-il s’agir ?",
+    "q2": "Quelles sont mes options, et que se passe-t-il si j’attends ?",
+    "q3": "Sur quoi dois-je être attentif, et quand dois-je revenir ou me rendre aux urgences ?",
+    "q4": "Voici tout ce que je prends. Y a-t-il quelque chose à savoir sur l’association de ces médicaments ?",
+    "q5": "Quels examens ou résultats dois-je apporter, et quand en aurai-je des nouvelles ?",
+    "intent": {
+      "CLINICAL_QUESTION": "Kiorly ne peut pas répondre à des questions médicales. Posez-les à votre médecin ou à votre pharmacien ; vous pouvez prendre rendez-vous avec un médecin ici.",
+      "REPORT_PROBLEM": "Signalez un problème et nous en assurerons le suivi.",
+      "PAYMENTS": "Vos paiements et remboursements.",
+      "INSURANCE": "Vos informations d’assurance.",
+      "PRESCRIPTIONS": "Les ordonnances se trouvent dans votre dossier médical.",
+      "RESULTS": "Les résultats se trouvent dans votre portefeuille.",
+      "APPOINTMENTS": "Vos rendez-vous.",
+      "FAMILY": "Les membres de votre famille.",
+      "FIND_CARE": "Rechercher un médecin ou un service.",
+      "UNKNOWN": "Je n’ai pas compris. Essayez des mots comme résultats, remboursement ou rendez-vous."
+    }
+  },
+  "loops": {
+    "title": "Encore à faire",
+    "empty": "Rien n’attend de votre part.",
+    "overdue": "En retard",
+    "due": "À faire avant le {{date}}",
+    "case": "Nous avons ouvert un dossier",
+    "open": "Ouvrir",
+    "kind": {
+      "IMAGING_REPORT_DELAYED": "Un compte rendu d’imagerie est en retard",
+      "APPOINTMENT_CANCELLED": "Un rendez-vous a été annulé et n’a pas été reprogrammé",
+      "LAB_ORDER_UNSCHEDULED": "Une analyse prescrite par votre médecin n’est pas encore programmée",
+      "IMAGING_REFERRAL_UNSCHEDULED": "Une demande d’imagerie n’est pas encore programmée",
+      "RESULT_DELAYED": "Un résultat d’analyse est en retard",
+      "RESULT_HELD": "Un résultat d’analyse est suspendu pendant la vérification du compte",
+      "HANDOFF_FAILED": "Une commande payée n’est pas parvenue au prestataire",
+      "PRESCRIPTION_NOT_ORDERED": "Une ordonnance n’a pas été commandée via Kiorly (ignorez ceci si vous l’avez obtenue ailleurs)",
+      "FOLLOWUP_MISSED": "La date d’un suivi est dépassée",
+      "APPROVAL_PENDING": "Un prestataire attend votre approbation",
+      "CARE_PLAN_UNCONFIRMED": "Une demande de soins à domicile n’est pas encore confirmée"
+    }
+  },
+  "cal": {
+    "title": "14 prochains jours",
+    "empty": "Rien de prévu.",
+    "kind": {
+      "APPOINTMENT": "Rendez-vous",
+      "CARE_VISIT": "Visite de soins",
+      "LAB_VISIT": "Visite au laboratoire",
+      "FOLLOW_UP": "Suivi",
+      "MEDICINE": "Médicament"
+    }
+  },
+  "med": {
+    "title": "Rappels de médicaments",
+    "hint": "Vous les rédigez vous-même. Kiorly ne donne aucun conseil de dosage et n’envoie aucun message : enregistrez un rappel dans le calendrier de votre téléphone pour être alerté.",
+    "name": "Nom du médicament",
+    "times": "Horaires (HH :MM, séparés par des virgules)",
+    "start": "Du",
+    "end": "Jusqu’au (facultatif)",
+    "add": "Ajouter un rappel",
+    "stop": "Arrêter",
+    "stopLabel": "Arrêter le rappel pour {{name}}",
+    "ics": "Ajouter au calendrier du téléphone",
+    "empty": "Aucun rappel pour le moment.",
+    "invalid": "Vérifiez le nom, les horaires et les dates."
+  },
+  "money": {
+    "title": "Payé via Kiorly",
+    "note": "Les paiements en espèces ou par carte effectués directement auprès d’un prestataire ne sont pas inclus.",
+    "paid": "Payé",
+    "refunded": "Remboursé",
+    "pending": "Remboursement en attente",
+    "empty": "Aucun paiement via Kiorly pour le moment."
+  },
+  "cases": {
+    "title": "Aide et signalement de problèmes",
+    "hint": "Chaque signalement a une échéance. Les signalements relatifs à la sécurité, à la confidentialité, à la sécurité du compte, à l’identité et aux paiements sont traités séparément et nécessitent l’approbation d’une seconde personne.",
+    "new": "Signaler un problème",
+    "category": "De quoi s’agit-il ?",
+    "summary": "Que s’est-il passé ?",
+    "summaryHint": "Au moins 10 caractères. N’indiquez pas de numéros de carte.",
+    "send": "Envoyer le signalement",
+    "empty": "Aucun signalement pour le moment.",
+    "due": "À résoudre avant le {{date}}",
+    "overdue": "En retard",
+    "outcome": "Résultat",
+    "confirm": "Oui, c’est résolu",
+    "reopen": "Non, rouvrir",
+    "ask": "Cela s’est-il vraiment produit ?",
+    "comment": "Ajouter des informations",
+    "commentSend": "Ajouter",
+    "history": "Historique",
+    "reference": "Référence {{id}}",
+    "back": "Tous les signalements",
+    "tooShort": "Veuillez saisir au moins 10 caractères.",
+    "failed": "Une erreur s’est produite. Réessayez.",
+    "cat": {
+      "BOOKING_PROBLEM": "Un rendez-vous",
+      "PROVIDER_SERVICE": "Le service d’un prestataire",
+      "ORDER_OR_DELIVERY": "Une commande ou une livraison",
+      "CARE_SAFETY": "Ma sécurité ou mes soins",
+      "WRONG_OR_MISSING_RESULT": "Un résultat erroné ou manquant",
+      "PRIVACY": "Ma confidentialité",
+      "ACCOUNT_SECURITY": "La sécurité de mon compte",
+      "WRONG_IDENTITY": "Mauvaise personne ou identité",
+      "PAYMENT_OR_REFUND": "Un paiement ou un remboursement",
+      "OTHER": "Autre chose"
+    },
+    "status": {
+      "OPEN": "Reçu",
+      "IN_PROGRESS": "En cours de traitement",
+      "AWAITING_APPROVAL": "En attente d’approbation",
+      "RESOLVED": "Résolu, merci de confirmer",
+      "VERIFIED": "Clôturé"
+    },
+    "event": {
+      "OPENED": "Signalement reçu",
+      "TAKEN": "Un membre de l’équipe a pris en charge votre signalement",
+      "REPLY": "Réponse de Kiorly",
+      "PATIENT_COMMENT": "Vous avez ajouté des informations",
+      "RESOLVED": "Marqué comme résolu",
+      "OUTCOME_CONFIRMED": "Vous avez confirmé le résultat",
+      "REOPENED": "Rouvert"
+    }
+  }
+}

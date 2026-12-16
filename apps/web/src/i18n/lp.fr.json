@@ -1,0 +1,418 @@
+{
+  "skip": "Aller au contenu",
+  "business": {
+    "ask": "Vous gérez un cabinet, une pharmacie ou un laboratoire ?",
+    "link": "Kiorly for Business"
+  },
+  "nav": {
+    "providers": "Pour les professionnels",
+    "joinUs": "Nous rejoindre",
+    "findCare": "Trouver des soins",
+    "how": "Comment ça marche",
+    "faq": "FAQ",
+    "page": "Sur cette page",
+    "promises": "Pourquoi Kiorly",
+    "care": "Types de soins",
+    "trust": "Confiance",
+    "surgical": "Chirurgie",
+    "twin": "Health Twin",
+    "assistant": "Assistant",
+    "connected": "Soins connectés"
+  },
+  "hero": {
+    "badgeLive": "La prise de rendez-vous est ouverte en Égypte",
+    "badgeSoon": "Phase pilote : la prise de rendez-vous ouvrira au lancement en Égypte. La consultation du site est ouverte dès maintenant.",
+    "eyebrow": "Kiorly pour les patients",
+    "title": "Tout votre parcours de santé. Connecté.",
+    "subtitle": "Trouvez des médecins vérifiés, consultez les vrais horaires des cabinets et le tarif avant de réserver, et gardez vos informations de santé au même endroit.",
+    "findCare": "Trouver des soins",
+    "joinUs": "S’inscrire avec votre téléphone",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "signIn": "Se connecter",
+    "illustration": "Illustration de l’écran de réservation de Kiorly",
+    "proofVerified": "Uniquement des prestataires vérifiés",
+    "proofSlots": "Agendas des cabinets en temps réel",
+    "proofFees": "Tarif affiché avant la réservation",
+    "searchPlaceholder": "Médecin, spécialité ou service",
+    "anyArea": "Toutes les zones",
+    "figureNote": "Illustration d’une personne, pas une représentation anatomique ni vos données.",
+    "cellNote": "Structure cellulaire en mouvement. Maintenez appuyé pour ajouter de la couleur.",
+    "journey": {
+      "example": "Exemple de parcours de soins",
+      "book": {
+        "title": "Prenez rendez-vous",
+        "body": "Choisissez le médecin et l’horaire, et consultez le tarif avant de confirmer."
+      },
+      "rx": {
+        "title": "Votre ordonnance dans votre compte",
+        "body": "Ce que le médecin prescrit apparaît dans votre compte, et vous choisissez la pharmacie."
+      },
+      "result": {
+        "title": "Suivez le résultat de votre analyse",
+        "body": "Le résultat apparaît dès que le laboratoire le publie."
+      },
+      "follow": {
+        "title": "Consultation de suivi",
+        "body": "Un rappel pour le suivi fixé par votre médecin. La décision vous appartient."
+      }
+    },
+    "nearby": {
+      "title": "Prochains rendez-vous disponibles"
+    }
+  },
+  "claims": {
+    "kicker": "Conçu pour la confiance",
+    "title": "Ce que Kiorly promet à chaque patient",
+    "lead": "Prenez rendez-vous facilement et connaissez les détails à l’avance. Kiorly indique qui est vérifié, quand il est disponible et combien coûte la consultation, avant tout engagement.",
+    "verified": {
+      "title": "Vérifiés, pas seulement répertoriés",
+      "body": "Seuls les prestataires ayant terminé la vérification Kiorly peuvent être réservés : vous ne choisissez donc pas au hasard dans un annuaire quelconque."
+    },
+    "slots": {
+      "title": "De vrais créneaux, issus du cabinet",
+      "body": "Les horaires proviennent de l’agenda du cabinet lui-même. Ce que vous voyez de libre est ce que vous pouvez réserver."
+    },
+    "fees": {
+      "title": "Connaître le tarif à l’avance",
+      "body": "Le tarif de la consultation et l’éventuel acompte s’affichent avant la confirmation, sans mauvaise surprise à l’accueil."
+    }
+  },
+  "care": {
+    "eyebrow": "Découvrir les soins",
+    "title": "Trouvez les soins dont vous avez besoin",
+    "lead": "Ce que vous pouvez utiliser dès aujourd’hui est ouvert. Ce qui est encore en préparation est signalé comme tel.",
+    "doctors": {
+      "title": "Médecins et cabinets",
+      "body": "Recherchez par spécialité, zone, tarif et horaires libres, puis choisissez un créneau."
+    },
+    "labs": {
+      "title": "Analyses de laboratoire",
+      "body": "Prenez rendez-vous pour vos analyses avec un créneau de prélèvement et suivez les résultats que votre laboratoire partage."
+    },
+    "pharmacies": {
+      "title": "Pharmacie",
+      "body": "Commandez auprès d’une pharmacie de votre choix, pour un retrait ou une livraison lorsqu’elle est proposée."
+    },
+    "tele": {
+      "title": "Téléconsultations",
+      "body": "Consultez un médecin depuis chez vous lorsque le prestataire propose des soins par vidéo."
+    },
+    "open": "Explorer",
+    "soon": "Bientôt disponible",
+    "status": "Voir la disponibilité",
+    "imaging": {
+      "title": "Imagerie",
+      "body": "Prenez rendez-vous pour un examen d’imagerie sur la base d’une demande, lorsqu’un centre le propose."
+    },
+    "dental": {
+      "title": "Soins dentaires",
+      "body": "Suivez vos consultations et vos plans de soins dentaires lorsque votre cabinet les partage."
+    },
+    "nursing": {
+      "title": "Soins infirmiers à domicile",
+      "body": "Visites d’infirmiers à domicile, proposées par les prestataires concernés."
+    },
+    "physio": {
+      "title": "Kinésithérapie",
+      "body": "Séances de kinésithérapie et suivi des exercices à domicile lorsqu’ils sont proposés."
+    },
+    "surgical": {
+      "title": "Chirurgie",
+      "body": "L’évaluation d’abord : posez votre question, faites-vous évaluer par un prestataire, puis recevez un devis."
+    },
+    "records": {
+      "title": "Dossier médical",
+      "body": "Conservez les documents qui vous sont remis dans votre espace personnel et décidez qui peut les voir."
+    },
+    "passport": {
+      "title": "Passeport santé",
+      "body": "Une synthèse de vos informations de santé que vous contrôlez."
+    },
+    "explore": "Explorer par zone du corps"
+  },
+  "how": {
+    "eyebrow": "Simple par conception",
+    "title": "Trois étapes pour un rendez-vous confirmé",
+    "lead": "Conçu pour les patients très occupés : des choix clairs, des réservations courtes, des rappels avant votre venue. Pas de chasse au trésor dans les menus.",
+    "find": {
+      "title": "Trouvez les soins adaptés",
+      "body": "Recherchez par spécialité, médecin ou cabinet. Filtrez par zone, tarif et prochains horaires libres."
+    },
+    "pick": {
+      "title": "Choisissez un vrai créneau",
+      "body": "Consultez les horaires disponibles d’un coup d’œil. Nous réservons le vôtre pendant {{duration}} le temps du paiement."
+    },
+    "confirm": {
+      "title": "Confirmez en toute clarté",
+      "body": "Vérifiez le tarif et la politique d’annulation, puis confirmez. Des rappels vous parviennent avant votre rendez-vous."
+    }
+  },
+  "trust": {
+    "eyebrow": "La confiance, dès la conception",
+    "title": "Prestataires vérifiés. Vos données, votre choix.",
+    "lead": "Prenez rendez-vous en toute confiance, de la première recherche au jour de la consultation. La confidentialité et la vérification font partie de Kiorly dès l’origine, ce ne sont pas des options.",
+    "verified": {
+      "title": "Prestataires vérifiés",
+      "body": "Un prestataire ne peut être réservé qu’après avoir été vérifié par Kiorly."
+    },
+    "reviews": {
+      "title": "Des avis issus de vraies consultations",
+      "body": "Seuls les patients ayant terminé une consultation peuvent donner un avis. Aucune note anonyme."
+    },
+    "privacy": {
+      "title": "Confidentialité par défaut",
+      "body": "Vous choisissez ce que Kiorly peut mesurer et les messages que vous recevez. Les informations de santé ne sont jamais utilisées pour la mesure d’audience."
+    },
+    "nomedical": {
+      "title": "Aucune donnée médicale pour s’inscrire",
+      "body": "Votre numéro de téléphone suffit pour créer un compte. Nous ne demandons aucune information médicale à l’inscription."
+    },
+    "prefs": "Choix de confidentialité et de messages"
+  },
+  "kiorly": {
+    "eyebrow": "Kiorly et Kiorly for Business",
+    "title": "Kiorly pour les patients. Kiorly for Business pour les prestataires.",
+    "body": "Kiorly est l’endroit où les patients trouvent et réservent des soins. Kiorly for Business est le logiciel que les cabinets, les pharmacies et les laboratoires utilisent pour organiser leur journée et partager leurs disponibilités réelles avec vous.",
+    "patient": "Pour les patients",
+    "provider": "Pour les prestataires",
+    "cta": "Pour les prestataires : rejoindre Kiorly for Business",
+    "external": "Ouvre le site web de Kiorly for Business"
+  },
+  "faq": {
+    "title": "Vos questions, nos réponses",
+    "lead": "Des réponses directes avant de créer un compte, pour que rien d’important ne soit caché derrière un chatbot.",
+    "items": {
+      "f1": {
+        "q": "Ai-je besoin d’un compte pour chercher un médecin ?",
+        "a": "Non. Vous pouvez parcourir le site sans compte. Vous vous connectez avec votre numéro de téléphone lorsque vous souhaitez prendre rendez-vous."
+      },
+      "f2": {
+        "q": "Comment me connecter ?",
+        "a": "Avec votre numéro de téléphone. Kiorly Passport vous envoie un code à usage unique ; il n’y a donc aucun mot de passe à retenir."
+      },
+      "f3": {
+        "q": "La prise de rendez-vous est-elle ouverte en Égypte ?",
+        "a": "Kiorly est en phase pilote. La prise de rendez-vous ouvrira en Égypte lorsque le lancement sera approuvé. D’ici là, vous pouvez créer un compte et parcourir le site ; cette page indique l’état actuel."
+      },
+      "f4": {
+        "q": "Faut-il fournir des informations médicales pour s’inscrire ?",
+        "a": "Non. Un numéro de téléphone vérifié suffit pour créer un compte. Vous pouvez ensuite ajouter un nom et choisir vos préférences, le tout étant facultatif."
+      },
+      "f5": {
+        "q": "Qui peut voir mes informations ?",
+        "a": "Un prestataire voit ce dont il a besoin pour la consultation que vous réservez. Vous contrôlez ce que Kiorly mesure et les messages que vous recevez dans vos choix de confidentialité et de messages."
+      },
+      "f6": {
+        "q": "Je gère un cabinet, une pharmacie ou un laboratoire. Comment nous rejoindre ?",
+        "a": "Les prestataires rejoignent Kiorly via Kiorly for Business. Utilisez le lien pour les prestataires sur cette page pour accéder au site de Kiorly for Business et à son formulaire d’inscription."
+      },
+      "f7": {
+        "q": "Puis-je réserver une intervention chirurgicale sur Kiorly ?",
+        "a": "Aucune intervention n’est réservée directement. Les soins chirurgicaux commencent par une demande et une évaluation par un prestataire, suivies d’un devis. Ce service n’est pas encore ouvert et le voyage médical n’est pas proposé actuellement."
+      }
+    }
+  },
+  "cta": {
+    "title": "Votre prochain rendez-vous peut commencer ici",
+    "body": "Créez un compte avec votre numéro de téléphone ou parcourez d’abord les soins vérifiés, sur n’importe quel appareil. Des étapes claires. De vrais agendas. Des tarifs visibles avant de confirmer.",
+    "browse": "Parcourir les soins"
+  },
+  "footer": {
+    "legal": "Mentions légales",
+    "prefs": "Choix de confidentialité et de messages",
+    "providers": "Pour les professionnels",
+    "product": "Kiorly",
+    "emergency": "En cas d’urgence, appelez le 123.",
+    "explore": "Explorer",
+    "pages": {
+      "discover": "Découvrir les soins",
+      "trust": "Centre de confiance",
+      "doctors": "Médecins",
+      "pharmacy": "Pharmacie",
+      "laboratory": "Laboratoire",
+      "radiology": "Radiologie",
+      "dental": "Dentaire",
+      "nursing": "Soins infirmiers à domicile",
+      "surgery": "Chirurgie",
+      "medical-tourism": "Tourisme médical",
+      "health-passport": "Passeport santé",
+      "family": "Soins en famille",
+      "help": "Aide",
+      "about": "À propos de Kiorly",
+      "contact": "Contact",
+      "privacy": "Confidentialité",
+      "terms": "Conditions d’utilisation",
+      "support": "Assistance",
+      "complaints": "Réclamations",
+      "refunds": "Remboursements",
+      "data-access": "Consulter vos données",
+      "status": "État du service"
+    }
+  },
+  "scene": {
+    "label": "Commandes de l’animation",
+    "shape": "Changer de forme",
+    "burst": "Éclat de couleur",
+    "pause": "Pause",
+    "play": "Lecture",
+    "replay": "Rejouer",
+    "skip": "Tout afficher"
+  },
+  "surgical": {
+    "eyebrow": "Chirurgie",
+    "title": "Votre parcours chirurgical. Intelligemment connecté.",
+    "lead": "Un parcours clair, de votre première question jusqu’au suivi, avec le prestataire responsable de chaque décision clinique.",
+    "preview": "Aperçu : pas encore ouvert",
+    "owner": {
+      "you": "Vous",
+      "kiorex": "Kiorly",
+      "provider": "Votre prestataire"
+    },
+    "steps": {
+      "discover": {
+        "title": "Explorer",
+        "body": "Consultez les catégories d’interventions et les prestataires qui y participent."
+      },
+      "inquiry": {
+        "title": "Envoyer une demande",
+        "body": "Demandez une consultation après vous être connecté. Aucune donnée médicale sur les pages publiques."
+      },
+      "assessment": {
+        "title": "Évaluation",
+        "body": "Le prestataire examine votre dossier, vos documents et vos examens."
+      },
+      "quote": {
+        "title": "Devis",
+        "body": "Un devis ou un forfait écrit du prestataire : ce qui est inclus, ce qui ne l’est pas et sa durée de validité."
+      },
+      "consent": {
+        "title": "Consentement et planification",
+        "body": "Le prestataire confirme l’aptitude, recueille votre consentement et planifie l’intervention."
+      },
+      "travel": {
+        "title": "Organisation du voyage",
+        "body": "Uniquement lorsque le voyage médical est proposé."
+      },
+      "procedure": {
+        "title": "Intervention",
+        "body": "Réalisée par le prestataire dans son établissement."
+      },
+      "followup": {
+        "title": "Suivi",
+        "body": "Contrôles, soins infirmiers ou rééducation lorsqu’ils sont disponibles."
+      }
+    },
+    "note": "Les étapes varient selon les cas. Un devis est une estimation tant qu’un professionnel de santé ne l’a pas confirmé. Kiorly ne décide pas si une intervention vous convient et ne promet ni prix, ni date, ni résultat. En cas d’urgence, appelez le 123.",
+    "cta": "Demander une consultation",
+    "unavailable": "Les demandes de soins chirurgicaux ne sont pas encore ouvertes. En attendant, recherchez un médecin pour demander un avis."
+  },
+  "twin": {
+    "eyebrow": "Health Twin",
+    "title": "Voir la santé plus clairement",
+    "lead": "Nous développons une vue anatomique 3D à visée pédagogique pour vous aider à comprendre les explications de votre prestataire.",
+    "preview": "Aperçu : pas encore disponible",
+    "disclaimer": "La figure est une illustration générique. Il ne s’agit ni de votre corps, ni de vos données, ni d’un diagnostic."
+  },
+  "iris": {
+    "title": "Regarder de plus près",
+    "body": "Un concept visuel montrant comment les détails peuvent se préciser. Il est dessiné par votre navigateur : il ne s’agit pas d’une image médicale et rien n’est analysé ni mesuré.",
+    "closer": "Se rapprocher"
+  },
+  "assistant": {
+    "eyebrow": "Assistant de santé IA",
+    "title": "Une aide pour vous préparer, pas un diagnostic",
+    "lead": "Un assistant pour les questions liées à vos soins. Il est en préparation et n’est pas encore disponible pour tous.",
+    "demo": "Exemple scénarisé",
+    "you": "Aidez-moi à préparer ma consultation de la semaine prochaine.",
+    "working": "Préparation d’une liste de questions…",
+    "reply": "Vous pourriez demander : que pensez-vous qu’il se passe ? Quelles sont mes options ? De quels examens ai-je besoin, et pourquoi ? Sur quoi dois-je être attentif avant le suivi ?",
+    "disclaimer": "Cet exemple est rédigé à l’avance. Il n’enregistre rien, n’écoute rien et ne donne aucun conseil médical."
+  },
+  "eco": {
+    "eyebrow": "Soins connectés",
+    "title": "Vous, au centre des soins",
+    "lead": "La prise de rendez-vous, les résultats, les ordonnances et le suivi peuvent être reliés lorsque vous l’autorisez et que votre prestataire y participe.",
+    "list": "Partenaires de soins",
+    "open": "Voir les services",
+    "providers": "Les prestataires organisent leur journée avec",
+    "nodes": {
+      "clinics": {
+        "name": "Cabinets",
+        "body": "Rendez-vous réservés à partir de l’agenda du cabinet lui-même, avec le tarif affiché d’abord."
+      },
+      "dental": {
+        "name": "Dentaire",
+        "body": "Les cabinets dentaires peuvent partager avec vous leurs consultations et leurs plans de traitement."
+      },
+      "labs": {
+        "name": "Laboratoires",
+        "body": "Réservation d’analyses et résultats lorsque le laboratoire les partage avec vous."
+      },
+      "radiology": {
+        "name": "Radiologie",
+        "body": "Réservation d’examens d’imagerie sur demande lorsqu’un centre les propose."
+      },
+      "pharmacy": {
+        "name": "Pharmacie",
+        "body": "Une ordonnance n’est transmise qu’à la pharmacie que vous choisissez."
+      },
+      "nursing": {
+        "name": "Soins infirmiers à domicile",
+        "body": "Visites à domicile de prestataires de soins infirmiers, lorsqu’elles sont proposées."
+      },
+      "surgical": {
+        "name": "Partenaires chirurgicaux",
+        "body": "Les chirurgiens, centres et hôpitaux participent aux soins chirurgicaux une fois vérifiés. Pas encore ouvert."
+      }
+    }
+  },
+  "overview": {
+    "eyebrow": "Votre vue d’ensemble",
+    "title": "Vos soins en un coup d’œil",
+    "lead": "Voici comment les rendez-vous, les comptes rendus et les suivis peuvent être réunis.",
+    "demo": "Démonstration avec des données fictives",
+    "cards": {
+      "visit": {
+        "label": "Prochain rendez-vous",
+        "value": "Mardi, 10:30",
+        "sub": "Cabinet d’exemple"
+      },
+      "report": {
+        "label": "Compte rendu d’analyse",
+        "value": "Prêt à être consulté",
+        "sub": "Partagé par le Laboratoire d’exemple"
+      },
+      "medicine": {
+        "label": "Rappel de médicament",
+        "value": "Prise du soir",
+        "sub": "Selon les indications de votre médecin"
+      },
+      "surgical": {
+        "label": "Dossier chirurgical (aperçu)",
+        "value": "En attente d’évaluation",
+        "sub": "Auprès du prestataire"
+      }
+    }
+  },
+  "glance": {
+    "eyebrow": "Votre santé en un coup d’œil",
+    "title": "Tout ce que vous suivez, dans une vue apaisante",
+    "lead": "Activité, sommeil, fréquence cardiaque, rappels et nouvelles de votre équipe soignante, réunis au même endroit.",
+    "demo": "Chiffres d’exemple uniquement",
+    "disclaimer": "Données d’exemple pour montrer le fonctionnement. Il ne s’agit ni de vos données, ni d’une mesure, ni d’un conseil médical.",
+    "fallback": {
+      "steps": {
+        "label": "Nombre de pas aujourd’hui (exemple)",
+        "value": "5 240"
+      },
+      "heart": {
+        "label": "Fréquence cardiaque au repos (exemple)",
+        "value": "68 bpm"
+      },
+      "sleep": {
+        "label": "Sommeil la nuit dernière (exemple)",
+        "value": "7 h 30 min"
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "nav": "Mon historique de rendez-vous",
+  "navHint": "Privé. Uniquement des faits, et vous pouvez contester chaque entrée",
+  "title": "Mon historique de rendez-vous",
+  "hint": "Un historique privé de ce qui s’est passé lors de vos rendez-vous. Il n’est jamais public, jamais dans les résultats de recherche et jamais montré aux autres patients.",
+  "back": "Compte",
+  "providerSees": "Ce que voit un prestataire chez qui vous prenez rendez-vous",
+  "providerSeesHint": "Seul un prestataire chez qui vous prenez ou avez pris rendez-vous voit ce bref résumé, et chaque consultation est consignée. Il ne voit jamais où vous êtes allé ailleurs ni pourquoi.",
+  "basedOn": "Basé sur vos {{bookings}} derniers rendez-vous au cours des {{months}} derniers mois",
+  "stat": {
+    "attended": "Présences",
+    "noShows": "Absences",
+    "late": "Annulations tardives",
+    "overdue": "Paiements en retard"
+  },
+  "indicator": {
+    "RELIABLE": "Fiable",
+    "NEW": "Nouveau",
+    "NOTE": "À examiner"
+  },
+  "deposit": "En raison d’absences récentes, un prestataire peut demander un petit acompte pour les rendez-vous courants. Vous pouvez toujours prendre rendez-vous, et les consultations urgentes ou d’urgence ne sont jamais concernées.",
+  "badge": {
+    "title": "Badge de patient apprécié",
+    "earned": "Vous l’avez mérité : consultations honorées et aucune absence sur cette période.",
+    "granted": "Un prestataire vous a reconnu comme patient apprécié.",
+    "notYet": "Obtenez-le avec {{n}} consultations honorées et aucune absence. Les prestataires peuvent aussi vous le décerner.",
+    "toggle": "Afficher mon badge aux prestataires chez qui je prends rendez-vous",
+    "toggleHint": "Désactivé par défaut. Seuls les prestataires chez qui vous prenez rendez-vous peuvent le voir, et vous pouvez le masquer à tout moment.",
+    "shown": "Affiché",
+    "hidden": "Masqué"
+  },
+  "entries": "Entrées",
+  "entriesHint": "Chaque entrée disparaît d’elle-même lorsqu’elle dépasse la période de conservation.",
+  "empty": "Rien pour le moment",
+  "emptyHint": "Des entrées apparaissent après vos rendez-vous sur Kiorly.",
+  "kind": {
+    "ATTENDED": "Présence",
+    "NO_SHOW": "Absence",
+    "LATE_CANCEL": "Annulation tardive",
+    "PAYMENT_SETTLED": "Paiement réglé",
+    "PAYMENT_OVERDUE": "Paiement en retard"
+  },
+  "type": {
+    "CLINIC": "Cabinet",
+    "NURSE": "Soins infirmiers",
+    "PHYSIO": "Kinésithérapie",
+    "DENTAL": "Dentaire",
+    "RADIOLOGY": "Imagerie",
+    "PHARMACY": "Pharmacie",
+    "LAB": "Laboratoire"
+  },
+  "status": {
+    "ACTIVE": "Comptabilisée",
+    "DISPUTED": "En cours d’examen : non comptabilisée",
+    "EXCUSED": "Excusée : non comptabilisée",
+    "REMOVED": "Supprimée",
+    "URGENT": "Consultation urgente : non comptabilisée"
+  },
+  "until": "Jusqu’au {{date}}",
+  "dispute": {
+    "open": "Contester",
+    "title": "Contester cette entrée",
+    "body": "Pendant l’examen, cette entrée n’est pas comptabilisée. Un membre de l’équipe Kiorly prend la décision et vous en explique les raisons.",
+    "reason": "Que s’est-il passé ?",
+    "note": "Autre chose à ajouter (facultatif)",
+    "noteHint": "Veuillez ne pas indiquer d’informations de santé, d’identité ou de contact.",
+    "send": "Envoyer la contestation",
+    "cancel": "Annuler",
+    "sent": "Contestation envoyée. Cette entrée n’est pas comptabilisée pendant l’examen.",
+    "state": {
+      "OPEN": "Contestation en cours d’examen",
+      "UPHELD": "Contestation acceptée",
+      "REJECTED": "Contestation non acceptée"
+    },
+    "reasons": {
+      "DID_ATTEND": "J’étais présent",
+      "PROVIDER_CANCELLED": "Le prestataire a annulé ou modifié le rendez-vous",
+      "WRONG_PERSON": "Ce n’était pas moi",
+      "EMERGENCY": "J’ai eu une urgence",
+      "PAID_ALREADY": "J’ai déjà payé",
+      "OTHER": "Autre motif"
+    }
+  },
+  "excuse": {
+    "PATIENT_ILLNESS": "Excusée : maladie",
+    "PROVIDER_FAULT": "Excusée : côté prestataire",
+    "OTHER_AGREED": "Excusée par le prestataire"
+  },
+  "sanctions": "Décisions concernant le compte",
+  "sanctionKind": {
+    "WARNING": "Avertissement",
+    "SUSPENSION": "Rendez-vous courants suspendus"
+  },
+  "sanctionStatus": {
+    "ACTIVE": "En vigueur",
+    "APPEALED": "Recours en cours d’examen",
+    "LIFTED": "Levée",
+    "UPHELD": "Maintenue après recours"
+  },
+  "sanctionNote": "Les rendez-vous urgents et d’urgence ne sont jamais suspendus.",
+  "endsOn": "Se termine le {{date}}",
+  "appeal": {
+    "open": "Faire appel",
+    "title": "Faire appel de cette décision",
+    "note": "Dites-nous pourquoi",
+    "send": "Envoyer le recours",
+    "sent": "Recours envoyé."
+  },
+  "privacy": {
+    "title": "Pourquoi nous conservons ces informations",
+    "body": "Uniquement pour protéger le temps des prestataires et garder la prise de rendez-vous ouverte à tous (finalité : protection des rendez-vous). Nous enregistrons des faits issus de vos rendez-vous, jamais une note, un avis ni aucune information sur votre santé. Ces informations ne servent jamais à refuser des soins.",
+    "rights": "Vous pouvez contester toute entrée, la télécharger avec les données de votre compte ou la supprimer en supprimant votre compte."
+  },
+  "errors": {
+    "generic": "Une erreur s’est produite. Veuillez réessayer.",
+    "NOTE_LOOKS_SENSITIVE": "Veuillez retirer de votre note les informations de santé, d’identité ou de contact.",
+    "ALREADY_HANDLED": "Cette entrée est déjà en cours d’examen.",
+    "APPEAL_TOO_SHORT": "Veuillez saisir au moins 10 caractères."
+  }
+}

@@ -47,7 +47,7 @@ export function MarketNotLiveBanner() {
   const { pathname } = useLocation();
   const { data, isError } = useMarkets();
   const live = !!data?.find((x) => x.code === market)?.live;
-  const homeOwnsNotice = pathname === "/" || /^\/(ar|en)\/?$/.test(pathname);
+  const homeOwnsNotice = pathname === "/" || /^\/(ar|en|fr|es)\/?$/.test(pathname);
   useEffect(() => {
     if (!data) return;
     try { if (live) localStorage.setItem(LIVE_KEY, market); else localStorage.removeItem(LIVE_KEY); } catch { /* storage blocked: the space is held next time */ }

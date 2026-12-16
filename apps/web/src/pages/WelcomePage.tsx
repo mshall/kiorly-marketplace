@@ -18,6 +18,8 @@ import { usePreferences, useUpdatePreferences, type MarketingChannel } from "@/a
 import { useMarkets } from "@/api/services";
 import { setMarket } from "@/lib/market";
 import { cn } from "@/lib/utils";
+import { chooseLanguage } from "@/i18n/LangRouter";
+import { AUTONYMS, selectableLangs, toRouteLang } from "@/i18n/langRoute";
 import { INTERESTS, TOTAL_STEPS, cleanName, getInterests, getStep, isDeviceDone, isOnboarded, markDeviceDone, nameField, safeNext, setInterests, setStep, validName, type Interest } from "@/lib/onboarding";
 
 const CHANNELS: MarketingChannel[] = ["WHATSAPP", "SMS", "EMAIL", "PUSH"];
@@ -71,8 +73,9 @@ function WelcomeFlow({ me, prefs, sub, next, onStart }: { me: Patient; prefs: Pr
     saveProfile.mutate(nameField(n), { onSuccess: () => goto(step + 1), onError: fail });
   };
   const saveLang = () => {
-    const lang = i18n.language.startsWith("ar") ? "ar" : "en";
-    const body = { preferredLocale: lang as "ar" | "en", ...(me.market !== market ? { market } : {}) };
+    const cur = toRouteLang(i18n.language);
+    // the account stores ar or en only: a French or Spanish choice stays on this device and the saved account language is left as it is
+    const body = { ...(cur === "ar" || cur === "en" ? { preferredLocale: cur } : {}), ...(me.market !== market ? { market } : {}) };
     saveProfile.mutate(body, { onSuccess: () => goto(step + 1), onError: fail });
   };
   const saveInterests = () => { setInterests(picked); goto(step + 1); };
@@ -141,9 +144,9 @@ function WelcomeFlow({ me, prefs, sub, next, onStart }: { me: Patient; prefs: Pr
           <div className="space-y-5">
             <fieldset className="space-y-2"><legend className="flex items-center gap-2 text-sm font-medium"><Languages className="h-4 w-4 text-ocean" aria-hidden="true" />{t("welcome.language.lang")}</legend>
               <div className="grid grid-cols-2 gap-2">
-                {([["en", "English"], ["ar", "العربية"]] as const).map(([c, label]) => {
-                  const on = i18n.language.startsWith(c);
-                  return <button key={c} type="button" lang={c} aria-pressed={on} onClick={() => void i18n.changeLanguage(c)} data-testid={`welcome-lang-${c}`} className={cn("min-h-12 rounded-xl border px-4 text-base font-semibold transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>{label}</button>;
+                {selectableLangs().sort((a, b) => (a === "en" ? -1 : b === "en" ? 1 : 0)).map((c) => [c, AUTONYMS[c]] as const).map(([c, label]) => {
+                  const on = toRouteLang(i18n.language) === c;
+                  return <button key={c} type="button" lang={c} aria-pressed={on} onClick={() => void chooseLanguage(c)} data-testid={`welcome-lang-${c}`} className={cn("min-h-12 rounded-xl border px-4 text-base font-semibold transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>{label}</button>;
                 })}
               </div>
             </fieldset>

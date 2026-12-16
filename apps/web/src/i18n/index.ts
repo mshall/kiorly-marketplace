@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import "./rtl.css";
 import ar from "./locales/ar.json";
@@ -45,32 +45,83 @@ import idnAr from "./identity.ar.json";
 import idnEn from "./identity.en.json";
 import srAr from "./searchDepth.ar.json";
 import srEn from "./searchDepth.en.json";
-import { initialLang, storeLang, toRouteLang } from "./langRoute";
+import langAr from "./lang.ar.json";
+import langEn from "./lang.en.json";
+import { assemble } from "./catalog";
+import { isCriticalKey } from "./critical";
+import { initialLang, LANGS, toRouteLang, type RouteLang } from "./langRoute";
+import { markHeldUsed } from "./held";
 
-export const SUPPORTED = ["ar", "en"] as const;
-export type Lang = (typeof SUPPORTED)[number];
+/** The four contract languages (`@kiorly/contracts/i18n`). Whether fr and es are SELECTABLE is the flags' decision (support.ts), not this list's. */
+export const SUPPORTED = LANGS;
+export type Lang = RouteLang;
 
-export const isRTL = (language: string) => language.startsWith("ar");
+export const isRTL = (language: string) => toRouteLang(language) === "ar";
 
+/** html lang + dir for a language. Runs before the first render (module bottom) and on every change, so there is no direction flip after paint. */
 export const setDocumentDirection = (language: string) => {
   if (typeof document === "undefined") return;
-  document.documentElement.dir = isRTL(language) ? "rtl" : "ltr";
-  document.documentElement.lang = language.startsWith("ar") ? "ar" : "en";
+  const l = toRouteLang(language);
+  document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = l;
 };
 
-// Arabic is the default (KX-19, founder 29 Nov 2026): the language comes from the URL prefix (/ar, /en), else the stored choice, else Arabic. Accept-Language is never consulted.
+const AR = { main: ar, sr: srAr, referral: referralAr, sponsored: sponsoredAr, continuity: continuityAr, care: careAr, corporate: corporateAr, loyalty: loyaltyAr, dx: dxAr, rxc: rxcAr, rxw: rxwAr, passport: passportAr, lp: lpAr, fb: fbAr, apply: applyAr, rel: relAr, careHub: careHubAr, pro: proAr, idn: idnAr, mt: mtAr, ra: raAr, ob: obAr, lang: langAr };
+const EN = { main: en, sr: srEn, referral: referralEn, sponsored: sponsoredEn, continuity: continuityEn, care: careEn, corporate: corporateEn, loyalty: loyaltyEn, dx: dxEn, rxc: rxcEn, rxw: rxwEn, passport: passportEn, lp: lpEn, fb: fbEn, apply: applyEn, rel: relEn, careHub: careHubEn, pro: proEn, idn: idnEn, mt: mtEn, ra: raEn, ob: obEn, lang: langEn };
+
+type LazyModule = { served: Record<string, unknown>; held: string[] };
+/** French and Spanish are NOT in the main bundle: each is one lazy chunk, fetched by this backend when the language is first used (ar and en are bundled, so their path is unchanged). */
+export const LAZY_CATALOGS: Readonly<Record<"fr" | "es", () => Promise<LazyModule>>> = {
+  fr: () => import("./catalog.fr"),
+  es: () => import("./catalog.es"),
+};
+const lazyBackend: BackendModule = {
+  type: "backend",
+  init() { /* nothing to configure */ },
+  read(language, _namespace, callback) {
+    const load = (LAZY_CATALOGS as Record<string, (() => Promise<LazyModule>) | undefined>)[language];
+    if (!load) { callback(null, {}); return; }
+    load().then((m) => callback(null, m.served), (e: unknown) => callback(e instanceof Error ? e : new Error(String(e)), null));
+  },
+};
+
+/**
+ * A held (T3) key in fr or es is not in the served tree, so i18next walks the fallback chain (fr, es -> en -> ar) and the person reads the approved
+ * source. This post-processor notes that it happened, per page, so the layout can show the localized "some content is shown in English" notice
+ * and the actions that need comprehension can be held (held.ts).
+ */
+const heldPostProcessor = {
+  type: "postProcessor" as const,
+  name: "kxHeld",
+  process(value: string, key: string | string[], options: { lng?: string } | undefined, translator: { language?: string }) {
+    const lang = options?.lng ?? translator.language ?? i18n.language ?? "";
+    const k = (Array.isArray(key) ? key[0] : key) ?? "";
+    if ((lang === "fr" || lang === "es") && isCriticalKey(k.replace(/^translation:/, ""))) markHeldUsed();
+    return value;
+  },
+};
+
+// The language comes from the URL prefix (/ar, /en, /fr, /es), else the saved account choice, else the device choice, else the browser, else Arabic (langRoute.ts). Nothing here writes a preference.
 void i18n
+  .use(lazyBackend)
+  .use(heldPostProcessor)
   .use(initReactI18next)
   .init({
-    resources: { ar: { translation: { ...ar, sr: srAr, referral: referralAr, sponsored: sponsoredAr, continuity: continuityAr, care: careAr, corporate: corporateAr, loyalty: loyaltyAr, dx: dxAr, rxc: rxcAr, rxw: rxwAr, passport: passportAr, lp: lpAr, fb: fbAr, apply: applyAr, rel: relAr, careHub: careHubAr, pro: proAr, idn: idnAr, mt: { ...mtAr, error: { ...mtAr.error, ...idnAr.errors } }, ra: raAr, entry: obAr.entry, welcome: obAr.welcome, home: { ...ar.home, ...obAr.home } } }, en: { translation: { ...en, sr: srEn, referral: referralEn, sponsored: sponsoredEn, continuity: continuityEn, care: careEn, corporate: corporateEn, loyalty: loyaltyEn, dx: dxEn, rxc: rxcEn, rxw: rxwEn, passport: passportEn, lp: lpEn, fb: fbEn, apply: applyEn, rel: relEn, careHub: careHubEn, pro: proEn, idn: idnEn, mt: { ...mtEn, error: { ...mtEn.error, ...idnEn.errors } }, ra: raEn, entry: obEn.entry, welcome: obEn.welcome, home: { ...en.home, ...obEn.home } } } }, // GRW-P2-B3: namespace referral.* in its own files
+    resources: { ar: { translation: assemble(AR as never) }, en: { translation: assemble(EN as never) } },
+    partialBundledLanguages: true,
+    ns: ["translation"],
+    defaultNS: "translation",
     lng: initialLang(),
-    fallbackLng: "ar",
-    supportedLngs: SUPPORTED as unknown as string[],
+    // fr and es fall back to the approved source languages first (contract fallbackChain: fr -> en -> ar), never to a machine draft of another language.
+    fallbackLng: { fr: ["en", "ar"], es: ["en", "ar"], en: ["ar"], default: ["ar"] },
+    supportedLngs: [...LANGS],
+    load: "languageOnly",
+    postProcess: ["kxHeld"],
     interpolation: { escapeValue: false },
     returnNull: false,
   });
 
-i18n.on("languageChanged", (l) => { setDocumentDirection(l); storeLang(toRouteLang(l)); }); // the choice persists (localStorage + cookie, both guarded)
+i18n.on("languageChanged", (l) => setDocumentDirection(l));
 setDocumentDirection(i18n.language ?? "ar");
 
 export default i18n;

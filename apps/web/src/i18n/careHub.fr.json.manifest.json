@@ -1,0 +1,19 @@
+{
+  "schema": "kiorly.i18n.bundle/1",
+  "surface": "marketplace-web",
+  "namespace": "careHub",
+  "locale": "fr",
+  "version": "0.1.0",
+  "sourceLocale": "en",
+  "sourceFingerprint": "c1fccb610adc9f48",
+  "fingerprint": "2f90e3a7a6b1ee8e",
+  "keyCount": 113,
+  "review": "MACHINE_DRAFT",
+  "reviewedAt": "2026-12-17",
+  "clearedDomains": [
+    "ui",
+    "error",
+    "marketing"
+  ],
+  "minClientContract": 1
+}

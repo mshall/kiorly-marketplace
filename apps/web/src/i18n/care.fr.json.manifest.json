@@ -1,0 +1,19 @@
+{
+  "schema": "kiorly.i18n.bundle/1",
+  "surface": "marketplace-web",
+  "namespace": "care",
+  "locale": "fr",
+  "version": "0.1.0",
+  "sourceLocale": "en",
+  "sourceFingerprint": "d6395c945d7be2b7",
+  "fingerprint": "6c6e07d93cfc3a7c",
+  "keyCount": 161,
+  "review": "MACHINE_DRAFT",
+  "reviewedAt": "2026-12-17",
+  "clearedDomains": [
+    "ui",
+    "error",
+    "marketing"
+  ],
+  "minClientContract": 1
+}

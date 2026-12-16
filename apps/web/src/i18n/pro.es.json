@@ -1,0 +1,261 @@
+{
+  "title": "Espacio profesional",
+  "hint": "Sus compromisos, tareas y organizaciones en un solo lugar. Sus registros de salud personales nunca se muestran aquí.",
+  "nav": {
+    "home": "Inicio",
+    "calendar": "Calendario",
+    "surgeon": "Cirugía",
+    "finance": "Ingresos",
+    "profile": "Perfil público"
+  },
+  "nothing": "Todavía no hay nada.",
+  "save": "Guardar",
+  "saved": "Guardado.",
+  "notPractitioner": "Todavía no hay identidad profesional",
+  "notPractitionerHint": "Esta cuenta no está vinculada a un profesional de la salud registrado. Comuníquese con el soporte de Kiorly.",
+  "licenceUntil": "Licencia válida hasta el {{date}}",
+  "upcoming": "Próximos compromisos",
+  "affiliations": "Establecimientos",
+  "organizations": "Organizaciones que administra",
+  "status": {
+    "VERIFIED": "Verificado",
+    "DRAFT": "En espera de verificación",
+    "SUSPENDED": "Suspendido",
+    "ACTIVE": "Activo",
+    "REQUESTED": "En espera de aprobación",
+    "REVOKED": "Finalizado",
+    "PENDING_COUNTERPARTY": "En espera de respuesta",
+    "UNDER_VERIFICATION": "En verificación",
+    "TERMINATED": "Finalizado",
+    "EXPIRED": "Caducado",
+    "SUBMITTED": "Enviado",
+    "CLOSED": "Cerrado"
+  },
+  "severity": {
+    "URGENT": "Urgente",
+    "WARNING": "Pronto",
+    "INFO": "Información"
+  },
+  "tasks": {
+    "title": "Bandeja de tareas",
+    "LICENCE_EXPIRY": "Licencia profesional próxima a vencer",
+    "AFFILIATION_PENDING": "Aprobación del establecimiento pendiente",
+    "AFFILIATION_EXPIRY": "Afiliación al establecimiento próxima a vencer",
+    "PRIVILEGE_EXPIRY": "Autorización para un procedimiento próxima a vencer",
+    "CASE_AWAITING_CLINICIAN": "Caso quirúrgico a la espera de su evaluación",
+    "CALENDAR_CONFLICT": "Dos compromisos se superponen",
+    "FACILITY_LICENCE_EXPIRY": "Licencia del establecimiento próxima a vencer",
+    "PRACTITIONER_NOT_VERIFIED": "Profesional sin verificar",
+    "PRACTITIONER_LICENCE_EXPIRY": "Licencia del profesional próxima a vencer",
+    "INVITATION_PENDING": "Una invitación espera su respuesta",
+    "CONTRACT_RENEWAL": "Acuerdo próximo a terminar",
+    "CREDENTIAL_EXPIRY": "Credencial próxima a vencer",
+    "PAYMENTS_OUTSTANDING": "Pagos pendientes desde hace más de 30 días",
+    "NOTICE": "Notificación"
+  },
+  "category": {
+    "APPOINTMENT": "Cita",
+    "SURGERY": "Cirugía",
+    "TELEMEDICINE": "Consulta en línea",
+    "TRAVEL_CASE": "Caso de viaje médico",
+    "NURSING": "Visita de enfermería",
+    "ON_CALL": "Guardia",
+    "EXTERNAL": "Compromiso externo",
+    "PERSONAL_BLOCK": "Tiempo personal"
+  },
+  "cal": {
+    "hint": "Otras organizaciones solo ven «libre» u «ocupado», nunca lo que hay en su calendario.",
+    "commitments": "Compromisos",
+    "block": "Bloquear tiempo",
+    "blockSave": "Bloquear este horario",
+    "from": "Desde",
+    "to": "Hasta",
+    "note": "Nota",
+    "noteHint": "Solo usted la ve.",
+    "remove": "Quitar",
+    "taken": "Ya tiene un compromiso en ese horario.",
+    "failed": "No se pudo guardar. Revise los horarios e inténtelo de nuevo.",
+    "hours": "Horario de trabajo",
+    "hoursHint": "Hora de El Cairo. Fuera de este horario aparece como no disponible.",
+    "week": "Semana del {{date}}",
+    "previous": "Semana anterior",
+    "next": "Semana siguiente",
+    "conflicts": "Hay compromisos que se superponen. Comuníquese con las organizaciones implicadas.",
+    "status": {
+      "AVAILABLE": "Disponible",
+      "BUSY": "Ocupado",
+      "TENTATIVELY_HELD": "Reservado provisionalmente",
+      "UNKNOWN": "Desconocido",
+      "UNAVAILABLE": "No disponible"
+    },
+    "external": "Otros calendarios",
+    "externalHint": "Solo conexiones de prueba: todavía no hay ningún proveedor de calendario externo conectado. Solo se importa el tiempo ocupado.",
+    "externalName": "Nombre",
+    "connect": "Agregar conexión de prueba",
+    "sync": "Actualizar",
+    "connection": {
+      "CONNECTED": "Conectado",
+      "ERROR": "No responde"
+    }
+  },
+  "surgeon": {
+    "hint": "Solo los casos que se le asignan.",
+    "cases": "Casos asignados",
+    "schedule": "Agenda quirúrgica",
+    "sites": "Dónde puede operar",
+    "usable": "Apto",
+    "notUsable": "No apto actualmente",
+    "noPrivileges": "No hay autorizaciones para procedimientos en este establecimiento.",
+    "readiness": {
+      "NOT_STARTED": "Sin evaluar",
+      "APPROVED": "Médicamente listo",
+      "PENDING": "Evaluación pendiente"
+    },
+    "tasks": "Por hacer",
+    "quotations": "Cotizaciones de sus casos",
+    "disputes": "Disputas de sus casos",
+    "open": "Abierta",
+    "approvedByMe": "Su aprobación médica",
+    "next": {
+      "ASSESS": "Consulta: evaluar al paciente",
+      "CONSENT": "Registrar el consentimiento clínico",
+      "READINESS": "Aprobar la aptitud médica",
+      "FOLLOW_UP": "Seguimiento después de la cirugía"
+    },
+    "quote": {
+      "DRAFT": "Borrador",
+      "ISSUED": "Emitida",
+      "ACCEPTED": "Aceptada",
+      "EXPIRED": "Caducada",
+      "SUPERSEDED": "Reemplazada"
+    },
+    "disputeState": {
+      "OPEN": "Abierta",
+      "UNDER_REVIEW": "En revisión",
+      "ESCALATED": "Escalada",
+      "UPHELD": "Aceptada",
+      "REJECTED": "Rechazada"
+    },
+    "dispute": {
+      "ATTRIBUTION": "Quién trajo al paciente",
+      "EXISTING_PATIENT": "Paciente existente",
+      "SERVICE_COMPLETION": "Si el servicio se completó",
+      "QUOTATION": "Cotización",
+      "FEE_CALCULATION": "Cálculo de honorarios",
+      "REFUND": "Reembolso",
+      "SETTLEMENT": "Liquidación",
+      "CONTRACT_INTERPRETATION": "Condiciones del contrato"
+    }
+  },
+  "finance": {
+    "hint": "Sus propios ingresos profesionales. Los ingresos de la organización nunca se muestran.",
+    "mine": "Mis ingresos",
+    "org": "Pagos profesionales de esta organización",
+    "none": "Todavía no se han informado ingresos.",
+    "outstanding": "Pendiente",
+    "settled": "Pagado",
+    "kind": {
+      "CONSULTATION": "Consulta",
+      "PROFESSIONAL_SERVICE": "Servicio profesional",
+      "SURGEON_FEE": "Honorarios del cirujano",
+      "HOSPITAL_PAYMENT": "Pago del hospital",
+      "AGENCY_PAYMENT": "Pago de la agencia",
+      "TELEMEDICINE": "Consulta en línea",
+      "ADJUSTMENT": "Ajuste",
+      "REFUND": "Reembolso"
+    }
+  },
+  "profile": {
+    "hint": "Usted decide lo que ven los pacientes.",
+    "title": "Perfil público",
+    "unverified": "Podrá publicar cuando se verifique su identidad profesional.",
+    "bioAr": "Acerca de usted (árabe)",
+    "bioEn": "Acerca de usted (inglés)",
+    "languages": "Idiomas",
+    "languagesHint": "Sepárelos con comas.",
+    "showAffiliations": "Mostrar los establecimientos con los que trabajo",
+    "publish": "Publicar mi perfil",
+    "view": "Ver mi perfil público"
+  },
+  "org": {
+    "title": "Espacio de la organización",
+    "hint": "Solo la información de esta organización.",
+    "branches": "Sucursales",
+    "exceptions": "Requiere atención",
+    "people": "Profesionales",
+    "legalHint": "Solo lo que concierne a esta organización.",
+    "registrations": "Registros legales",
+    "facilities": "Establecimientos y sucursales",
+    "products": "Productos y suscripciones",
+    "integrations": "Integraciones",
+    "members": "Personas y funciones",
+    "partners": "Socios",
+    "contracts": "Contratos",
+    "credentials": "Credenciales",
+    "money": "Pagos profesionales",
+    "hidden": "Su función no incluye esto.",
+    "consolidated": "La organización con sus establecimientos y sucursales. Sin conversión de moneda ni eliminación intragrupo.",
+    "sources": "Solo lo que han informado estas fuentes: {{list}}. Otros importes no figuran en estas cifras.",
+    "noSources": "Ninguna fuente ha informado todavía de un pago.",
+    "source": {
+      "CLINIC": "Consultorio",
+      "DENTAL": "Dental",
+      "NURSE": "Enfermería",
+      "TELEMEDICINE": "Telemedicina",
+      "HOSPITAL": "Hospital"
+    }
+  },
+  "public": {
+    "title": "Profesionales de la salud",
+    "search": "Buscar por nombre",
+    "offers": "Reservar una consulta",
+    "locations": "Ejerce en",
+    "reviews": "Opiniones de pacientes",
+    "rating": "{{average}} de 5 según {{count}} opiniones",
+    "verifiedPatient": "Paciente verificado",
+    "disclaimer": "Las opiniones describen la experiencia de los pacientes. No miden la competencia clínica ni prometen resultados."
+  },
+  "navHint": "Para profesionales de la salud: calendario, tareas y casos",
+  "contracts": "Contratos y membresías",
+  "unread": "{{count}} nuevos",
+  "markRead": "Marcar todo como visto",
+  "roles": {
+    "title": "Cambiar de función",
+    "PATIENT": "Mi propia atención",
+    "PRACTITIONER": "Profesional de la salud",
+    "OWNER": "Propietario",
+    "ORG_ADMIN": "Administrador de la organización",
+    "ORG_MEMBER": "Miembro de la organización",
+    "FACILITY": "Establecimiento",
+    "AGENCY": "Empresa de viajes médicos"
+  },
+  "relationship": {
+    "OWNS": "Propietario",
+    "REPRESENTS": "Representante",
+    "MEMBER_OF": "Miembro",
+    "EMPLOYED_BY": "Empleo",
+    "WORKS_AT": "Trabaja en",
+    "CONTRACTS_WITH": "Contrato",
+    "COORDINATES_WITH": "Coordinación",
+    "SUBSCRIBES_TO": "Suscripción",
+    "DELEGATED_ACCESS": "Acceso delegado",
+    "MEDICAL_TRAVEL_AGREEMENT": "Acuerdo de viaje médico"
+  },
+  "rules": {
+    "title": "Reglas de programación",
+    "hoursHint": "Horario de atención, hora de El Cairo. Deje todos los días sin marcar para no fijar ningún límite.",
+    "resources": "Salas y equipos",
+    "resource": "Identificador",
+    "capacity": "Cuántos a la vez",
+    "add": "Agregar",
+    "onCall": "Límite de guardias",
+    "maxHours": "Máximo de horas en 7 días",
+    "rest": "Descanso después de un turno (horas)"
+  },
+  "reviews": {
+    "title": "Opiniones recibidas",
+    "reply": "Su respuesta pública",
+    "send": "Publicar respuesta",
+    "failed": "No se publicó la respuesta. Reformúlela e inténtelo de nuevo."
+  }
+}

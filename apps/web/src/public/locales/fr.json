@@ -1,0 +1,316 @@
+{
+  "brand": "Kiorly",
+  "skip": "Aller au contenu",
+  "nav": {
+    "home": "Accueil",
+    "search": "Rechercher des médecins",
+    "app": "Ouvrir l’application"
+  },
+  "lang": {
+    "other": "العربية",
+    "otherCode": "ar"
+  },
+  "search": {
+    "label": "Rechercher par nom, spécialité ou symptôme",
+    "placeholder": "Rechercher des médecins, des spécialités ou des symptômes",
+    "submit": "Rechercher"
+  },
+  "home": {
+    "h1": "Trouvez un médecin et réservez un vrai créneau",
+    "lead": "Médecins vérifiés, cabinets et soins à domicile dans toute l’Égypte. Disponibilités en temps réel, avis sincères et rendez-vous confirmé.",
+    "live": "{{count}} prestataires vérifiés",
+    "specialties": "Parcourir par spécialité",
+    "cities": "Parcourir par ville",
+    "empty": "Les annonces sont en cours de préparation pour ce marché.",
+    "cityHubs": "Parcourir par ville",
+    "availability": "Disponible aujourd’hui et en vidéo",
+    "care": "Soins à domicile",
+    "partners": "Pharmacies partenaires : {{pharmacies}}. Laboratoires partenaires : {{labs}}."
+  },
+  "list": {
+    "count": "{{count}} prestataires",
+    "fees": "Tarifs de {{min}} à {{max}}",
+    "languages": "Langues : {{list}}",
+    "rating": "Note moyenne : {{avg}} d’après {{count}} avis",
+    "next": "Prochaine disponibilité",
+    "related": "Explorer à proximité et sujets liés",
+    "page": "Page {{n}}",
+    "prev": "Page précédente",
+    "nextPage": "Page suivante",
+    "noSlot": "Disponibilité affichée lors de la réservation",
+    "pages": "Pages",
+    "pageOf": "Page {{n}} sur {{total}}",
+    "distribution": "Comment les patients ont noté ces prestataires",
+    "stars": "{{n}} étoiles",
+    "sameDayCount": "{{count}} avec un créneau dans les prochaines 24 heures",
+    "specialtyMix": "Spécialités disponibles ici",
+    "availability": "Disponible aujourd’hui et en vidéo",
+    "nearbyDistricts": "Quartiers voisins",
+    "districts": "Quartiers",
+    "otherCities": "Autres villes",
+    "relatedSpecialties": "Spécialités liées",
+    "parents": "Retour à la liste plus large",
+    "intro": {
+      "hub": "Comparez {{count}} médecins vérifiés en {{specialty}} sur Kiorly. Chaque profil indique les vraies disponibilités, les langues parlées et les avis de patients ayant réservé via Kiorly.",
+      "city": "{{count}} médecins vérifiés en {{specialty}} acceptent des rendez-vous à {{city}}. Comparez-les selon le tarif, la langue et le prochain créneau libre, puis réservez sans téléphoner.",
+      "district": "{{count}} médecins vérifiés en {{specialty}} acceptent des rendez-vous à {{district}}, {{city}}. La liste n’affiche que les médecins dont le cabinet se trouve dans cette zone.",
+      "care": "{{count}} prestataires vérifiés de {{care}} couvrent {{district}}, {{city}}. Les visites sont réservées à l’horaire de votre choix et confirmées dans l’application.",
+      "cityHub": "{{count}} prestataires vérifiés acceptent des rendez-vous à {{city}}, dans de nombreuses spécialités. Partez d’une spécialité ci-dessous ou parcourez la liste.",
+      "districtHub": "{{count}} prestataires vérifiés acceptent des rendez-vous à {{district}}, {{city}}. Parcourez-les ici ou ouvrez une spécialité ci-dessous.",
+      "sameDay": "{{sameDay}} de ces {{count}} médecins vérifiés en {{specialty}} ont un créneau libre dans les prochaines 24 heures. Les disponibilités évoluent au fil des réservations ; elles sont donc confirmées lorsque vous choisissez un créneau.",
+      "tele": "{{count}} médecins vérifiés en {{specialty}} indiquent proposer des téléconsultations. Les consultations vidéo conviennent aux suivis et aux questions qui ne nécessitent pas d’examen ; le médecin décide de ce qui peut être traité à distance."
+    },
+    "providers": "Prestataires vérifiés"
+  },
+  "card": {
+    "view": "Voir le profil",
+    "reviews": "({{count}})",
+    "noRating": "Aucun avis pour le moment"
+  },
+  "doctor": {
+    "book": "Prendre rendez-vous",
+    "paused": "Ce prestataire n’accepte pas de rendez-vous pour le moment.",
+    "about": "À propos",
+    "specialty": "Spécialité",
+    "clinic": "Cabinet",
+    "location": "Zone",
+    "fees": "Tarif de consultation",
+    "languages": "Langues",
+    "rating": "Note des patients",
+    "reviews": "Avis de patients vérifiés",
+    "noReviews": "Aucun avis publié pour le moment.",
+    "next": "Prochaine disponibilité (indicative)",
+    "nextNote": "Les créneaux et les prix en temps réel sont confirmés lors de la réservation.",
+    "home": "Visites à domicile",
+    "homeCoverage": "Zones couvertes : {{list}}",
+    "deposit": "Un acompte remboursable peut être demandé.",
+    "homeYes": "Propose des visites à domicile.",
+    "depositLabel": "Acompte",
+    "similar": "Autres médecins à proximité de la même spécialité"
+  },
+  "clinic": {
+    "doctors": "Médecins de ce cabinet",
+    "none": "Aucun médecin n’accepte de rendez-vous ici pour le moment.",
+    "intro": "{{count}} médecins auprès desquels vous pouvez prendre rendez-vous en ligne dans ce cabinet : {{specialties}}."
+  },
+  "notFound": {
+    "title": "Nous n’avons pas trouvé cette page",
+    "body": "La page a peut-être été déplacée ou n’est plus répertoriée. Vous pouvez rechercher un médecin ou revenir à la page d’accueil.",
+    "home": "Aller à la page d’accueil"
+  },
+  "footer": {
+    "line": "Kiorly : de vrais médecins, de vrais créneaux, de vrais avis.",
+    "emergency": "En cas d’urgence, appelez le 123."
+  },
+  "meta": {
+    "notFound": {
+      "title": "Page introuvable"
+    }
+  },
+  "care": {
+    "physiotherapy": "kinésithérapie",
+    "homeNursing": "soins infirmiers à domicile"
+  },
+  "pharmacy": {
+    "lead": "{{name}} est une pharmacie partenaire de Kiorly. Lorsque votre médecin établit une ordonnance électronique, vous pouvez choisir une pharmacie et suivre la commande dans l’application.",
+    "stepsTitle": "Comment fonctionne la commande",
+    "step1": "Consultez votre ordonnance électronique dans l’application Kiorly après votre consultation.",
+    "step2": "Envoyez-la à une pharmacie partenaire et choisissez le retrait ou la livraison lorsque la pharmacie les propose.",
+    "step3": "Suivez l’état de la commande depuis votre téléphone.",
+    "cta": "Ouvrir mes ordonnances",
+    "others": "Autres pharmacies partenaires"
+  },
+  "lab": {
+    "lead": "{{name}} est un laboratoire partenaire de Kiorly. Vous pouvez prendre rendez-vous pour les analyses demandées par votre médecin et consulter les résultats dans l’application dès que le laboratoire les publie.",
+    "stepsTitle": "Comment fonctionne la prise de rendez-vous",
+    "step1": "Ouvrez dans l’application Kiorly les analyses demandées par votre médecin.",
+    "step2": "Choisissez un laboratoire partenaire et un horaire qui vous convient.",
+    "step3": "Consultez le résultat dans l’application dès que le laboratoire le publie.",
+    "cta": "Ouvrir mes demandes d’analyses",
+    "others": "Autres laboratoires partenaires"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "home": {
+      "1": {
+        "q": "Comment prendre rendez-vous avec un médecin sur Kiorly ?",
+        "a": "Recherchez ou choisissez une spécialité, ouvrez un profil, sélectionnez l’un des créneaux en temps réel et confirmez. Vous voyez le créneau avant de réserver, et la réservation est confirmée par le système du cabinet."
+      },
+      "2": {
+        "q": "Les médecins sont-ils vérifiés ?",
+        "a": "Les médecins n’apparaissent sur Kiorly qu’après la connexion de leur cabinet à Kiorly et l’activation de leur fiche. Les avis proviennent de patients ayant réservé via Kiorly."
+      },
+      "3": {
+        "q": "Que faire en cas d’urgence ?",
+        "a": "Appelez le 123 (ambulance). Kiorly sert à prendre des rendez-vous planifiés et n’est pas un service d’urgence."
+      }
+    },
+    "list": {
+      "1": {
+        "q": "Comment choisir parmi ces médecins ?",
+        "a": "Comparez les tarifs, les langues, les notes et le prochain créneau libre indiqués sur chaque carte, puis ouvrez un profil pour voir tous les détails."
+      },
+      "2": {
+        "q": "Les prix sont-ils définitifs ?",
+        "a": "Les tarifs affichés sont indicatifs et proviennent du cabinet. Le prix et le créneau sont confirmés lors de la réservation."
+      },
+      "3": {
+        "q": "Puis-je réserver en arabe ou en anglais ?",
+        "a": "Oui. Les pages sont disponibles en arabe et en anglais, et chaque profil indique les langues parlées par le médecin."
+      }
+    },
+    "care": {
+      "1": {
+        "q": "Comment réserver une visite à domicile ?",
+        "a": "Choisissez un prestataire qui couvre votre quartier, sélectionnez un horaire et ajoutez votre adresse dans l’application. L’adresse n’est partagée qu’avec le prestataire désigné."
+      },
+      "2": {
+        "q": "Quelles zones sont couvertes ?",
+        "a": "Chaque prestataire indique les quartiers qu’il couvre. Les pages de quartier n’affichent que les prestataires qui couvrent ce quartier."
+      },
+      "3": {
+        "q": "Que faire si la situation est urgente ?",
+        "a": "Appelez le 123 (ambulance). Les visites à domicile sont des rendez-vous planifiés et ne constituent pas un service d’urgence."
+      }
+    },
+    "location": {
+      "1": {
+        "q": "Comment trouver le bon médecin ici ?",
+        "a": "Partez d’une spécialité dans la liste ci-dessus, ou parcourez tous les prestataires de cette page et comparez leurs tarifs, leurs langues et leur prochain créneau libre."
+      },
+      "2": {
+        "q": "Ces prestataires acceptent-ils les rendez-vous en ligne ?",
+        "a": "Oui. Chaque prestataire listé ici dispose d’un agenda en temps réel connecté à Kiorly ; vous pouvez donc réserver un créneau confirmé sans téléphoner."
+      },
+      "3": {
+        "q": "Que faire si j’ai besoin de soins urgents ?",
+        "a": "Appelez le 123 (ambulance). Kiorly sert à prendre des rendez-vous planifiés et n’est pas un service d’urgence."
+      }
+    },
+    "sameDay": {
+      "1": {
+        "q": "Comment la mention « disponible aujourd’hui » est-elle déterminée ?",
+        "a": "Un médecin apparaît ici lorsque son agenda indique un créneau libre dans les prochaines 24 heures. Les créneaux se remplissent au fil des réservations ; confirmez donc l’horaire au moment où vous le choisissez."
+      },
+      "2": {
+        "q": "Que faire si aucun créneau ne me convient ?",
+        "a": "Ouvrez la page de spécialité plus large pour voir tous les médecins et leur prochain créneau libre, ou rejoignez une liste d’attente depuis un profil lorsqu’elle est proposée."
+      },
+      "3": {
+        "q": "La réservation le jour même convient-elle aux urgences ?",
+        "a": "Non. En cas d’urgence, appelez le 123 (ambulance). La réservation le jour même est destinée aux soins planifiés qui ne peuvent pas attendre la semaine prochaine."
+      }
+    },
+    "tele": {
+      "1": {
+        "q": "Qu’est-ce qu’une téléconsultation ?",
+        "a": "Une consultation programmée avec le médecin par vidéo, réservée et payée comme n’importe quel autre rendez-vous sur Kiorly. Seuls les médecins qui proposent la vidéo figurent sur cette page."
+      },
+      "2": {
+        "q": "De quoi ai-je besoin pour participer ?",
+        "a": "D’un téléphone ou d’un ordinateur équipé d’une caméra, d’un micro et d’une connexion internet. Vous rejoignez la consultation depuis votre rendez-vous dans l’application, à l’heure prévue."
+      },
+      "3": {
+        "q": "Tous les problèmes peuvent-ils être traités par vidéo ?",
+        "a": "Non. Le médecin décide pendant la consultation et peut vous demander de venir en personne. En cas d’urgence, appelez le 123 (ambulance)."
+      }
+    },
+    "doctor": {
+      "1": {
+        "q": "Comment prendre rendez-vous ?",
+        "a": "Utilisez le bouton de réservation de cette page, choisissez l’un des créneaux en temps réel et confirmez. Vous recevez une confirmation dans l’application."
+      },
+      "2": {
+        "q": "Le tarif affiché est-il définitif ?",
+        "a": "Le tarif affiché est indicatif et provient du cabinet. Le prix définitif et le créneau sont confirmés lors de la réservation."
+      },
+      "3": {
+        "q": "Que faire si j’ai besoin de soins urgents ?",
+        "a": "Appelez le 123 (ambulance). Kiorly sert à prendre des rendez-vous planifiés et n’est pas un service d’urgence."
+      }
+    },
+    "nurse": {
+      "1": {
+        "q": "Comment réserver une visite à domicile ?",
+        "a": "Utilisez le bouton de réservation, choisissez un horaire et ajoutez votre adresse dans l’application. L’adresse n’est partagée qu’avec l’infirmier désigné."
+      },
+      "2": {
+        "q": "Quelles zones sont couvertes ?",
+        "a": "Les quartiers couverts par ce prestataire sont indiqués sur cette page. Si le vôtre n’y figure pas, consultez les pages de quartier pour d’autres prestataires."
+      },
+      "3": {
+        "q": "Que faire si la situation est urgente ?",
+        "a": "Appelez le 123 (ambulance). Les visites à domicile sont des rendez-vous planifiés et ne constituent pas un service d’urgence."
+      }
+    },
+    "clinic": {
+      "1": {
+        "q": "Puis-je prendre rendez-vous en ligne avec n’importe quel médecin de ce cabinet ?",
+        "a": "Oui. Chaque médecin listé ici dispose d’un agenda en temps réel connecté à Kiorly ; vous pouvez donc réserver un créneau confirmé sans téléphoner."
+      },
+      "2": {
+        "q": "D’où proviennent les avis ?",
+        "a": "Les avis proviennent de patients ayant réservé via Kiorly et sont affichés après modération."
+      }
+    },
+    "pharmacy": {
+      "1": {
+        "q": "Puis-je commander n’importe quelle ordonnance ?",
+        "a": "Vous pouvez envoyer les ordonnances électroniques établies via Kiorly. La pharmacie confirme ce qu’elle peut fournir à la réception de la commande."
+      },
+      "2": {
+        "q": "Qui voit mon ordonnance ?",
+        "a": "Seule la pharmacie que vous choisissez reçoit la commande, et uniquement le temps nécessaire à sa préparation."
+      }
+    },
+    "lab": {
+      "1": {
+        "q": "Ai-je besoin d’une demande de mon médecin ?",
+        "a": "Prenez rendez-vous pour les analyses demandées par votre médecin via Kiorly. Le laboratoire vous indique si une analyse nécessite une préparation, comme le jeûne."
+      },
+      "2": {
+        "q": "Où puis-je voir le résultat ?",
+        "a": "Dans l’application Kiorly, dès que le laboratoire le publie."
+      }
+    }
+  },
+  "links": {
+    "computed": "Plus sur Kiorly",
+    "kind": {
+      "PARENT": "Retour à",
+      "CLINIC": "Le cabinet",
+      "DOCTOR": "Médecins",
+      "HUB": "Médecins de la même spécialité à proximité",
+      "NEIGHBOUR": "Quartiers voisins",
+      "RELATED": "Spécialités liées",
+      "CHILD": "Parcourir par zone",
+      "ORPHAN_FIX": "Aussi sur Kiorly"
+    }
+  },
+  "consent": {
+    "region": "Choix relatifs aux cookies",
+    "title": "Vos choix relatifs aux cookies",
+    "draft": "Texte provisoire",
+    "body": "Nous utilisons un cookie facultatif pour savoir quelles pages aident les personnes à trouver un médecin. Il est désactivé tant que vous ne l’acceptez pas. Vous pouvez changer d’avis à tout moment.",
+    "more": "Choisir ce que j’autorise",
+    "accept": "Accepter",
+    "reject": "Refuser"
+  },
+  "acquisition": {
+    "title": "Continuer avec Kiorly",
+    "body": "{{provider}} vous invite à activer votre compte Kiorly. Vos soins au cabinet restent locaux tant que vous ne choisissez pas de continuer.",
+    "bodyBranch": "{{provider}} ({{branch}}) vous invite à activer votre compte Kiorly. Vos soins au cabinet restent locaux tant que vous ne choisissez pas de continuer.",
+    "signup": "Créer un compte Kiorly",
+    "signin": "J’ai déjà Kiorly : me connecter",
+    "privacy": "Nous ne voyons jamais votre dossier du cabinet depuis ce lien. Aucune donnée médicale n’est incluse.",
+    "checking": "Vérification de votre invitation…",
+    "invalidTitle": "Cette invitation ne peut pas être utilisée",
+    "invalidBody": "Le lien est peut-être incomplet ou déjà utilisé. Demandez une nouvelle invitation à votre cabinet ou parcourez Kiorly.",
+    "expiredTitle": "Cette invitation a expiré",
+    "expiredBody": "Demandez une nouvelle invitation à votre cabinet ou parcourez Kiorly.",
+    "browse": "Parcourir Kiorly",
+    "consentHint": "En continuant, vous acceptez que Kiorly puisse associer cette invitation à votre compte une fois connecté.",
+    "offTitle": "L’activation n’est pas encore disponible",
+    "offBody": "Cette fonctionnalité d’invitation est développée mais n’est pas encore autorisée au lancement. Vos soins au cabinet restent inchangés."
+  }
+}

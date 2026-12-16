@@ -1,0 +1,7 @@
+{
+  "title": "Remise offerte par un partenaire",
+  "line": "Remise offerte par {{sponsor}} jusqu’au {{date}}",
+  "amount": "Remise offerte par un partenaire, moins {{amount}}",
+  "note": "{{sponsor}} prend en charge cette remise. Il ne s’agit pas d’une remise Kiorly. En cas d’annulation, elle ne vous est pas remboursée en espèces ni en crédit.",
+  "youPay": "Acompte après la remise"
+}

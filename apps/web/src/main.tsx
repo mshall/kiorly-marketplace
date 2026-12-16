@@ -2,14 +2,18 @@ import "@/lib/western-digits"; // Western digits 0-9 by default in Arabic (found
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@/i18n";
+import i18n from "@/i18n";
 import { bootstrapLangUrl } from "@/i18n/LangRouter";
+import { initialLang, visitWantsFrEs } from "@/i18n/langRoute";
+import { primeLangSupport } from "@/i18n/support";
 import "@/styles/index.css";
 import App from "./App";
 import { flushAnalytics, setAnalyticsSink } from "@/lib/analytics";
 import { postAnalytics } from "@/api/services";
 import { getMarket } from "@/lib/market";
 
-bootstrapLangUrl(); // language in the URL: stores an explicit /ar|/en, replaces an unprefixed URL by the stored language (else Arabic), before the router mounts
+// Language in the URL is view-only (never stored). fr/es are used only when their flags are ON: a visit that asks for them learns the flags first (cached, else one short request); ar/en visits skip this.
+const langReady = primeLangSupport(visitWantsFrEs()).then(async () => { bootstrapLangUrl(); await i18n.changeLanguage(initialLang()); });
 
 // Client analytics: whitelisted, PHI-free batches to POST /analytics/events (KX-03 §07). Failures are swallowed on purpose.
 setAnalyticsSink((batch) => { void postAnalytics(batch.map((e) => ({ name: e.name, props: { ...e.props, market: getMarket() } }))).catch(() => {}); });
@@ -54,4 +58,5 @@ if (pre) {
   const timer = window.setTimeout(swap, 5000);
 }
 
-createRoot(rootEl).render(<StrictMode><App /></StrictMode>);
+// the language (and its lazy chunk) is ready before the first render, so html lang/dir and the text never flip after paint
+void langReady.then(() => createRoot(rootEl).render(<StrictMode><App /></StrictMode>));

@@ -1,0 +1,56 @@
+{
+  "title": "Envoyer à une pharmacie",
+  "listNote": "Les pharmacies sont classées par ordre alphabétique. Cet ordre ne dépend jamais d’un paiement ni d’un accord commercial.",
+  "none": "Aucune pharmacie connectée ne peut encore recevoir d’ordonnances.",
+  "unavailable": "Impossible de joindre les pharmacies pour le moment. Réessayez dans un instant.",
+  "pickup": "Retrait en pharmacie",
+  "delivery": "Livraison",
+  "chosenTag": "votre choix",
+  "withdrawnTag": "déjà retirée de cette pharmacie",
+  "sameCompanyTag": "même entreprise : demandez à la pharmacie de la transférer",
+  "unknownName": "votre pharmacie",
+  "current": "Votre ordonnance se trouve chez {{name}}.",
+  "handoff": {
+    "NOT_SENT_BY_CLINIC": "Votre cabinet ne l’a pas encore envoyée. Elle sera transmise à cette pharmacie dès qu’il l’aura fait.",
+    "WAITING": "En cours d’acheminement vers la pharmacie.",
+    "DELIVERED": "Remise à la pharmacie.",
+    "PROBLEM": "Nous n’avons pas pu la remettre. Notre équipe examine la situation."
+  },
+  "choose": "Envoyer mon ordonnance à cette pharmacie",
+  "change": "Changer de pharmacie",
+  "cancel": "Annuler",
+  "confirm": "Partager et envoyer",
+  "confirmTitle": "Envoyer cette ordonnance à {{name}} ?",
+  "confirmBody": "La pharmacie recevra les informations suivantes sur cette ordonnance afin de la préparer :",
+  "sharedLabel": "Ce qui est partagé",
+  "shared": {
+    "MEDICINES_AND_DOSES": "Les médicaments, les doses, les quantités et les instructions",
+    "PRESCRIBER_AND_CLINIC": "Le médecin et le cabinet qui l’ont établie",
+    "PATIENT_REFERENCE": "Un numéro de référence vous concernant (ni votre nom, ni votre téléphone, ni votre adresse)",
+    "CONSENT_PROOF": "La preuve que vous avez accepté de la partager"
+  },
+  "notShared": "Rien d’autre n’est partagé : ni informations de paiement, ni autres dossiers.",
+  "changeNote": "{{name}} sera informée que cette ordonnance y est annulée. Vous ne pouvez changer de pharmacie que tant que rien n’a été délivré.",
+  "state": {
+    "CANCELLED": "Cette ordonnance a été annulée ; elle ne peut donc pas être envoyée à une pharmacie.",
+    "SUPERSEDED": "Cette ordonnance a été remplacée par une ordonnance plus récente."
+  },
+  "blocked": {
+    "RX_ALREADY_DISPENSED": "Une partie de cette ordonnance a déjà été délivrée ; la pharmacie ne peut donc plus être changée.",
+    "PHARMACY_STATE_UNKNOWN": "Nous n’avons pas pu confirmer auprès de la pharmacie que rien n’a été délivré ; la pharmacie ne peut donc pas être changée pour le moment. Réessayez dans un instant.",
+    "RX_HANDOFF_PAYLOAD_GONE": "Cette ordonnance ne peut plus être déplacée. Demandez à votre cabinet de l’envoyer de nouveau.",
+    "RX_NOT_ACTIVE": "Cette ordonnance ne peut pas être envoyée à une pharmacie."
+  },
+  "err": {
+    "generic": "Une erreur s’est produite. Rien n’a été envoyé. Réessayez.",
+    "RX_ALREADY_DISPENSED": "Une partie de cette ordonnance a déjà été délivrée ; la pharmacie ne peut donc plus être changée.",
+    "PHARMACY_STATE_UNKNOWN": "Nous n’avons pas pu confirmer auprès de la pharmacie actuelle que rien n’a été délivré. Rien n’a été modifié. Réessayez dans un instant.",
+    "RX_PHARMACY_WITHDRAWN": "Cette ordonnance a déjà été retirée de cette pharmacie. Demandez à votre cabinet de l’établir de nouveau pour la choisir.",
+    "PHARMACY_NOT_ELIGIBLE": "Cette pharmacie ne peut pas recevoir d’ordonnances pour le moment.",
+    "RX_CHANGE_WITHIN_SAME_PARTNER": "L’ordonnance se trouve déjà chez cette entreprise de pharmacies. Demandez à la pharmacie de la transférer.",
+    "RX_HANDOFF_PAYLOAD_GONE": "Cette ordonnance ne peut plus être déplacée. Demandez à votre cabinet de l’envoyer de nouveau.",
+    "RX_CANCELLED": "Cette ordonnance a été annulée.",
+    "RX_SUPERSEDED": "Cette ordonnance a été remplacée par une ordonnance plus récente.",
+    "PHARMACY_SYSTEM_BUSY": "Le système de la pharmacie est occupé. Réessayez dans un instant."
+  }
+}

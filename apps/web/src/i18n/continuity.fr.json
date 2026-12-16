@@ -1,0 +1,30 @@
+{
+  "title": "Poursuivre vos soins",
+  "intro": "Raccourcis facultatifs après une consultation. Kiorly n’envoie rien : ces cartes n’existent que dans votre compte.",
+  "rx": {
+    "title": "Envoyer votre ordonnance à une pharmacie",
+    "body": "Votre ordonnance figure dans votre dossier médical. Choisissez une pharmacie et passez la commande quand vous le souhaitez.",
+    "cta": "Choisir une pharmacie"
+  },
+  "lab": {
+    "title": "Prendre rendez-vous pour votre analyse",
+    "body": "Une analyse de laboratoire a été prescrite pour vous. Choisissez un laboratoire et un horaire de prélèvement.",
+    "cta": "Réserver l’analyse"
+  },
+  "home": {
+    "title": "Prendre rendez-vous pour une visite à domicile",
+    "body": "Besoin d’un infirmier ou d’une visite à domicile après votre rendez-vous ? Vous pouvez en faire la demande ici.",
+    "cta": "Prendre rendez-vous pour une visite à domicile"
+  },
+  "consent": {
+    "label": "Garder ma consultation et cette commande liées",
+    "help": "Permet à Kiorly de mesurer comment les soins se poursuivent entre une consultation et une pharmacie, un laboratoire ou une visite à domicile. Le contenu de votre ordonnance ou de vos analyses n’est jamais partagé, aucune récompense n’est attribuée et aucun prix n’est modifié. Vous pouvez désactiver cette option à tout moment.",
+    "draft": "Texte provisoire, en attente de validation juridique.",
+    "on": "Lié",
+    "off": "Non lié"
+  },
+  "dismiss": "Pas maintenant",
+  "dismissLabel": "Masquer cette carte : {{title}}",
+  "listLabel": "Poursuivre vos soins",
+  "privacy": "Les cartes n’apparaissent que pour votre propre compte et uniquement lorsque le service est disponible."
+}

@@ -27,6 +27,28 @@ export const SHARE_META: Record<
     keywords:
       "Kiorly, book a doctor, clinic appointment, verified doctor, real availability, online booking, Egypt clinics, labs, pharmacies, video visit, healthcare MENA",
   },
+  fr: {
+    title: "Kiorly | Réservez un médecin vérifié avec de vrais créneaux",
+    description:
+      "Kiorly : trouvez des médecins et des cabinets vérifiés, consultez les disponibilités réelles de l’agenda du cabinet et connaissez le tarif avant de réserver. Médecins, laboratoires, pharmacies et consultations vidéo au même endroit : Égypte et Moyen-Orient.",
+    ogTitle: "Kiorly | Médecins vérifiés · De vrais créneaux · Tarif affiché à l’avance",
+    ogDescription:
+      "Trouvez des médecins vérifiés, consultez les créneaux libres de l’agenda du cabinet et connaissez le tarif avant de réserver. Une prise de rendez-vous plus claire pour les patients en Égypte.",
+    imageAlt: "Kiorly : médecins vérifiés, de vrais créneaux, tarif affiché à l’avance",
+    keywords:
+      "Kiorly, prendre rendez-vous avec un médecin, rendez-vous au cabinet, médecin vérifié, disponibilités réelles, réservation en ligne, cabinets en Égypte, laboratoires, pharmacies, consultation vidéo, santé MENA",
+  },
+  es: {
+    title: "Kiorly | Reserve un médico verificado con horarios reales",
+    description:
+      "Kiorly: encuentre médicos y consultorios verificados, vea la disponibilidad real de la agenda del consultorio y conozca la tarifa antes de reservar. Médicos, laboratorios, farmacias y consultas por video en un solo lugar: Egipto y Oriente Medio.",
+    ogTitle: "Kiorly | Médicos verificados · Horarios reales · Tarifa por adelantado",
+    ogDescription:
+      "Encuentre médicos verificados, vea los horarios libres de la agenda del consultorio y conozca la tarifa antes de reservar. Una reserva más clara para los pacientes en Egipto.",
+    imageAlt: "Kiorly: médicos verificados, horarios reales y la tarifa a la vista por adelantado",
+    keywords:
+      "Kiorly, reservar un médico, cita en consultorio, médico verificado, disponibilidad real, reserva en línea, consultorios en Egipto, laboratorios, farmacias, consulta por video, salud MENA",
+  },
 };
 
 export function shareMetaFor(lang: RouteLang) {

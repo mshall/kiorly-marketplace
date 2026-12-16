@@ -1,7 +1,9 @@
+import type { LocaleSupport } from "@kiorly/contracts/i18n";
 import { LANGS, splitLangPath, type RouteLang } from "./langRoute";
+import { getLangSupport } from "./support";
 import { shareMetaFor } from "./shareMeta";
 
-const OG_LOCALE: Record<RouteLang, string> = { ar: "ar_AR", en: "en_US" };
+const OG_LOCALE: Record<RouteLang, string> = { ar: "ar_AR", en: "en_US", fr: "fr_FR", es: "es_ES" };
 
 function meta(doc: Document, attr: "property" | "name", key: string, content: string, multi = false): void {
   const sel = `meta[${attr}="${key}"]${multi ? `[data-kx-alt="${content}"]` : ""}`;
@@ -27,7 +29,7 @@ export function siteOrigin(doc: Document): string {
 }
 
 /** html lang/dir, canonical, og/twitter share tags and hreflang for the CURRENT language and page. The SPA shell is noindex; these keep shares and tools honest. */
-export function applyLangHead(lang: RouteLang, loc: { pathname: string }, doc: Document = document): void {
+export function applyLangHead(lang: RouteLang, loc: { pathname: string }, doc: Document = document, support: LocaleSupport = getLangSupport()): void {
   const origin = siteOrigin(doc);
   const rest = splitLangPath(loc.pathname).rest;
   const url = (l: RouteLang) => `${origin}/${l}${rest === "/" ? "" : rest}`;
@@ -53,15 +55,12 @@ export function applyLangHead(lang: RouteLang, loc: { pathname: string }, doc: D
     meta(doc, "name", "twitter:title", share.ogTitle);
     meta(doc, "name", "twitter:description", share.ogDescription);
   }
-  const other = LANGS.find((l) => l !== lang)!;
+  // every language that is on (ar and en always; fr and es only while their flags are ON): og:locale:alternate and hreflang, so a tool never points at a page that is not offered
+  const on = LANGS.filter((l) => l === "ar" || l === "en" || support[l]?.selectable === true);
   doc.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((n) => n.remove());
-  meta(doc, "property", "og:locale:alternate", OG_LOCALE[other], true);
+  for (const l of on) if (l !== lang) meta(doc, "property", "og:locale:alternate", OG_LOCALE[l], true);
   doc.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((n) => n.remove());
-  for (const [hl, l] of [
-    ["ar", "ar"],
-    ["en", "en"],
-    ["x-default", "ar"],
-  ] as const) {
+  for (const [hl, l] of [...on.map((l) => [l, l] as const), ["x-default", "ar"] as const]) {
     const a = doc.createElement("link");
     a.rel = "alternate";
     a.hreflang = hl;

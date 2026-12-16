@@ -1,5 +1,5 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Bell, CalendarCheck, FolderHeart, Grid2x2, Home, Languages, LogIn, LogOut, Moon, Sun, User, UserPlus, WifiOff } from "lucide-react";
@@ -13,15 +13,51 @@ import { useNotifications } from "@/api/engagement";
 import { useTheme } from "@/hooks/useTheme";
 import { kiorlyBusinessUrl, kiorlyJoinUrl } from "@/lib/hosts";
 import { cn } from "@/lib/utils";
+import { chooseLanguage } from "@/i18n/LangRouter";
+import { AUTONYMS, selectableLangs, toRouteLang } from "@/i18n/langRoute";
+import { getLangSupport, subscribeLangSupport } from "@/i18n/support";
+import { useHeldContent } from "@/i18n/held";
 
+/**
+ * Language switcher. With two languages on (today) it is the single toggle it always was; once fr and/or es are ON (flags) it lists every selectable language by
+ * its own name, no flags. A pick is a deliberate choice: it is stored as the device preference and the URL follows (chooseLanguage). Nothing else writes it.
+ */
 export function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
-  const next = i18n.language.startsWith("ar") ? "en" : "ar";
+  const support = useSyncExternalStore(subscribeLangSupport, getLangSupport, getLangSupport);
+  const langs = selectableLangs(support);
+  const current = toRouteLang(i18n.language);
+  if (langs.length <= 2) {
+    const next = current === "ar" ? "en" : "ar";
+    return (
+      <Button variant="ghost" size="sm" onClick={() => void chooseLanguage(next)} aria-label={`${t("nav.switchLanguage")}: ${AUTONYMS[next]}`} data-testid="lang-toggle">
+        <Languages aria-hidden="true" />
+        <span lang={next} className="hidden sm:inline">{AUTONYMS[next]}</span>
+      </Button>
+    );
+  }
   return (
-    <Button variant="ghost" size="sm" onClick={() => void i18n.changeLanguage(next)} aria-label={`${t("nav.switchLanguage")}: ${next === "ar" ? "العربية" : "English"}`} data-testid="lang-toggle">
-      <Languages aria-hidden="true" />
-      <span lang={next} className="hidden sm:inline">{next === "ar" ? "العربية" : "English"}</span>
-    </Button>
+    <label className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm hover:bg-accent">
+      <Languages className="h-4 w-4" aria-hidden="true" />
+      <span className="sr-only">{t("nav.switchLanguage")}</span>
+      <select value={current} onChange={(e) => void chooseLanguage(e.target.value)} className="min-h-11 bg-transparent text-sm font-medium" data-testid="lang-select" aria-label={t("nav.switchLanguage")}>
+        {langs.map((l) => <option key={l} value={l} lang={l}>{AUTONYMS[l]}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** French and Spanish never show a machine draft of consent, price, result or emergency wording: the approved source is shown instead, and this says so in the reader's language. */
+function HeldNotice() {
+  const { t, i18n } = useTranslation();
+  const used = useHeldContent();
+  const l = toRouteLang(i18n.language);
+  if (!used || (l !== "fr" && l !== "es")) return null;
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b bg-warning-soft px-4 py-2 text-center text-sm text-warning" data-testid="held-notice">
+      <span>{t("lang.heldNotice")}</span>
+      <button type="button" className="min-h-11 font-medium underline" onClick={() => void chooseLanguage("en")} data-testid="held-use-english">{t("lang.useEnglish")}</button>
+    </div>
   );
 }
 
@@ -74,6 +110,7 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-60 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">{t("nav.skip")}</a>
       {!ownNotice && <MarketNotLiveBanner />}
       <OfflineBanner />
+      <HeldNotice />
       {/* The six-link nav plus sign out only fit from 1024 px in English (they overflowed 768 to 907 px signed in); below that the bottom tab bar carries the same destinations and Account carries sign out. */}
       <header className="sticky top-0 z-40 border-b bg-card/85 backdrop-blur-md kx-hairline">
         <div className="container flex min-h-16 items-center justify-between gap-2 sm:gap-3">

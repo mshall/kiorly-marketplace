@@ -1,0 +1,7 @@
+{
+  "title": "Descuento patrocinado",
+  "line": "Descuento patrocinado por {{sponsor}} hasta el {{date}}",
+  "amount": "Descuento patrocinado, menos {{amount}}",
+  "note": "{{sponsor}} cubre este descuento. No es un descuento de Kiorly. Si cancela, no se le reembolsa en efectivo ni como crédito.",
+  "youPay": "Anticipo después del descuento"
+}

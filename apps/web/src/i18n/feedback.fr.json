@@ -1,0 +1,123 @@
+{
+  "type": {
+    "CLINIC_DOCTOR": "Consultation avec un médecin",
+    "NURSE": "Visite d’infirmier",
+    "PHYSIO": "Séance de kinésithérapie",
+    "PHARMACY": "Commande en pharmacie",
+    "LAB": "Analyse de laboratoire",
+    "RADIOLOGY": "Examen d’imagerie",
+    "DENTAL": "Consultation dentaire",
+    "HOSPITAL": "Séjour à l’hôpital",
+    "TRAVEL_AGENCY": "Agence de voyage médical"
+  },
+  "form": {
+    "title": "Comment s’est passée votre expérience ?",
+    "subtitle": "{{type}} · {{name}}",
+    "overallQ": "Dans l’ensemble, quel est votre niveau de satisfaction ?",
+    "stars": {
+      "1": "Très mauvais",
+      "2": "Mauvais",
+      "3": "Correct",
+      "4": "Bon",
+      "5": "Excellent"
+    },
+    "starAria": "{{n}} étoiles sur 5 : {{word}}",
+    "detailsTitle": "Évaluer les détails",
+    "detailsHint": "Facultatif : touchez uniquement ce que vous souhaitez évaluer.",
+    "tagsTitle": "Qu’est-ce qui a retenu votre attention ?",
+    "tagsHint": "Choisissez-en jusqu’à {{max}}.",
+    "commentLabel": "Votre avis",
+    "commentOptional": "facultatif",
+    "commentPlaceholder": "Qu’est-ce qui s’est bien passé ? Qu’est-ce qui pourrait être amélioré ?",
+    "commentHint": "Merci de ne pas indiquer de noms, de numéros de téléphone ni d’informations de santé. Nous supprimons les informations personnelles avant la publication.",
+    "counter": "{{n}} / {{max}}",
+    "recommendQ": "Dans quelle mesure recommanderiez-vous {{name}} à un ami ou à un membre de votre famille ?",
+    "recommendLow": "Peu probable",
+    "recommendHigh": "Très probable",
+    "rephrase": "Quelques mots de votre commentaire ne peuvent pas être publiés. Pouvez-vous le reformuler ? Vos étoiles sont comptabilisées dans tous les cas.",
+    "rephraseHealth": "Votre commentaire semble mentionner un problème de santé. Pour protéger votre vie privée, veuillez ne pas le mentionner.",
+    "strippedNote": "Nous masquerons le numéro de téléphone, l’adresse e-mail ou l’identifiant que vous avez saisi avant la publication de votre avis.",
+    "submit": "Publier l’avis",
+    "update": "Mettre à jour l’avis",
+    "sending": "Envoi en cours…",
+    "editWindow": "Vous pouvez modifier votre avis jusqu’au {{date}}.",
+    "privacy": "Seuls votre prénom et l’initiale de votre nom sont affichés, avec le badge « Consultation vérifiée ». Les détails de votre consultation restent privés.",
+    "privacyInvite": "Votre avis est affiché sous la mention « Patient vérifié ». Les détails de votre consultation restent privés.",
+    "needOverall": "Choisissez une note globale pour continuer.",
+    "notCompleted": "Vous pourrez évaluer ceci une fois la consultation ou la commande terminée.",
+    "closed": "Le délai de modification de cet avis est terminé.",
+    "yours": "Votre avis",
+    "reply": "Réponse de {{name}}",
+    "err": {
+      "invalid": "Ce lien d’avis n’est pas valide.",
+      "expired": "Ce lien d’avis a expiré.",
+      "off": "Les avis ne sont pas disponibles pour le moment.",
+      "notfound": "Nous n’avons pas trouvé cette consultation.",
+      "generic": "Une erreur s’est produite. Veuillez réessayer."
+    }
+  },
+  "thanks": {
+    "title": "Merci pour votre avis",
+    "published": "Votre avis est maintenant visible sur le profil et aide d’autres personnes à choisir en toute confiance.",
+    "pending": "Vos étoiles sont comptabilisées. Votre commentaire apparaîtra après une rapide vérification par notre équipe.",
+    "noComment": "Votre note est désormais comptabilisée sur le profil.",
+    "stripped": "Nous avons supprimé les informations personnelles avant la publication.",
+    "edit": "Modifier mon avis"
+  },
+  "summary": {
+    "title": "Avis des patients",
+    "outOf": "sur 5",
+    "count_one": "{{count}} note vérifiée",
+    "count_many": "{{count}} de notes vérifiées",
+    "count_other": "{{count}} notes vérifiées",
+    "new": "Nouveau",
+    "newHint": "Pas encore assez d’avis pour afficher une note",
+    "distribution": "Répartition des notes",
+    "starsRow": "{{n}} étoiles : {{count}} avis",
+    "byAspect": "Ce que les patients évaluent",
+    "ratingAria": "Note de {{avg}} sur 5 d’après {{count}} avis",
+    "empty": "Aucun avis pour le moment",
+    "emptyHint": "Les avis proviennent uniquement de patients ayant terminé une consultation ou une commande."
+  },
+  "list": {
+    "sort": "Trier les avis",
+    "recent": "Les plus récents",
+    "highest": "Les mieux notés",
+    "lowest": "Les moins bien notés",
+    "filter": "Filtrer",
+    "all": "Tous",
+    "withComment": "Avec commentaire",
+    "starsN": "{{n}} ★",
+    "verified": "Consultation vérifiée",
+    "anonymous": "Patient vérifié",
+    "edited": "Modifié",
+    "reply": "Réponse du prestataire",
+    "more": "Afficher plus d’avis",
+    "noMatch": "Aucun avis ne correspond à ce filtre.",
+    "showing": "{{shown}} avis rédigés sur {{total}}"
+  },
+  "report": {
+    "button": "Signaler",
+    "title": "Signaler cet avis",
+    "hint": "Notre équipe examine chaque signalement. L’avis reste affiché jusqu’à sa vérification.",
+    "reasons": {
+      "OFFENSIVE": "Offensant ou injurieux",
+      "PERSONAL_DATA": "Divulgue des informations personnelles",
+      "FAKE": "Semble faux ou rémunéré",
+      "NOT_A_PATIENT": "Ne provient pas d’un vrai patient",
+      "OTHER": "Autre"
+    },
+    "send": "Envoyer le signalement",
+    "sent": "Merci, nous allons l’examiner.",
+    "already": "Vous avez déjà signalé cet avis."
+  },
+  "cta": {
+    "rate": "Évaluer votre expérience",
+    "rated": "Voir votre avis"
+  },
+  "profile": {
+    "title": "Avis",
+    "verifiedOnly": "Seuls les patients vérifiés peuvent donner un avis."
+  },
+  "rateHospital": "Évaluer l’hôpital"
+}

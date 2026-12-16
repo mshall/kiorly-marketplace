@@ -1,0 +1,30 @@
+{
+  "title": "Continúe su atención",
+  "intro": "Accesos directos opcionales después de una consulta. Kiorly no envía nada: estas tarjetas solo existen en su cuenta.",
+  "rx": {
+    "title": "Enviar su receta a una farmacia",
+    "body": "Su receta está en su historia clínica. Elija una farmacia y haga el pedido cuando lo desee.",
+    "cta": "Elegir una farmacia"
+  },
+  "lab": {
+    "title": "Reservar su análisis de laboratorio",
+    "body": "Se le solicitó un análisis de laboratorio. Elija un laboratorio y un horario para la toma de muestra.",
+    "cta": "Reservar el análisis"
+  },
+  "home": {
+    "title": "Reservar una visita a domicilio",
+    "body": "¿Necesita un enfermero o una visita a domicilio después de su cita? Puede solicitarla aquí.",
+    "cta": "Reservar una visita a domicilio"
+  },
+  "consent": {
+    "label": "Mantener vinculadas mi consulta y este pedido",
+    "help": "Permite que Kiorly mida cómo continúa la atención desde una consulta hasta una farmacia, un laboratorio o una visita a domicilio. Nunca comparte el contenido de su receta ni de sus análisis, nunca otorga una recompensa y nunca modifica un precio. Puede desactivarlo en cualquier momento.",
+    "draft": "Texto provisional, pendiente de revisión legal.",
+    "on": "Vinculado",
+    "off": "No vinculado"
+  },
+  "dismiss": "Ahora no",
+  "dismissLabel": "Ocultar esta tarjeta: {{title}}",
+  "listLabel": "Continúe su atención",
+  "privacy": "Las tarjetas solo aparecen en su propia cuenta y únicamente cuando el servicio está disponible."
+}

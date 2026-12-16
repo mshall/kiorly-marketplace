@@ -1,0 +1,316 @@
+{
+  "brand": "Kiorly",
+  "skip": "Ir al contenido",
+  "nav": {
+    "home": "Inicio",
+    "search": "Buscar médicos",
+    "app": "Abrir la aplicación"
+  },
+  "lang": {
+    "other": "العربية",
+    "otherCode": "ar"
+  },
+  "search": {
+    "label": "Busque por nombre, especialidad o síntoma",
+    "placeholder": "Busque médicos, especialidades o síntomas",
+    "submit": "Buscar"
+  },
+  "home": {
+    "h1": "Encuentre un médico y reserve un horario real",
+    "lead": "Médicos verificados, consultorios y atención a domicilio en todo Egipto. Disponibilidad en vivo, opiniones sinceras y una cita confirmada.",
+    "live": "{{count}} prestadores verificados",
+    "specialties": "Explorar por especialidad",
+    "cities": "Explorar por ciudad",
+    "empty": "Se están preparando los listados para este mercado.",
+    "cityHubs": "Explorar por ciudad",
+    "availability": "Disponible hoy y por video",
+    "care": "Atención a domicilio",
+    "partners": "Farmacias asociadas: {{pharmacies}}. Laboratorios asociados: {{labs}}."
+  },
+  "list": {
+    "count": "{{count}} prestadores",
+    "fees": "Tarifas de {{min}} a {{max}}",
+    "languages": "Idiomas: {{list}}",
+    "rating": "Calificación media: {{avg}} según {{count}} opiniones",
+    "next": "Próxima disponibilidad",
+    "related": "Explorar cercanos y relacionados",
+    "page": "Página {{n}}",
+    "prev": "Página anterior",
+    "nextPage": "Página siguiente",
+    "noSlot": "La disponibilidad se muestra al reservar",
+    "pages": "Páginas",
+    "pageOf": "Página {{n}} de {{total}}",
+    "distribution": "Cómo calificaron los pacientes a estos prestadores",
+    "stars": "{{n}} estrellas",
+    "sameDayCount": "{{count}} con un horario en las próximas 24 horas",
+    "specialtyMix": "Especialidades disponibles aquí",
+    "availability": "Disponible hoy y por video",
+    "nearbyDistricts": "Distritos cercanos",
+    "districts": "Distritos",
+    "otherCities": "Otras ciudades",
+    "relatedSpecialties": "Especialidades relacionadas",
+    "parents": "Volver a la lista más amplia",
+    "intro": {
+      "hub": "Compare {{count}} médicos verificados de {{specialty}} en Kiorly. Cada perfil muestra la disponibilidad real, los idiomas que hablan y las opiniones de pacientes que reservaron a través de Kiorly.",
+      "city": "{{count}} médicos verificados de {{specialty}} aceptan reservas en {{city}}. Compárelos por tarifa, idioma y próximo horario libre, y reserve sin llamar.",
+      "district": "{{count}} médicos verificados de {{specialty}} aceptan reservas en {{district}}, {{city}}. La lista muestra solo los médicos cuyo consultorio está en esta zona.",
+      "care": "{{count}} prestadores verificados de {{care}} cubren {{district}}, {{city}}. Las visitas se reservan para el horario que usted elija y se confirman en la aplicación.",
+      "cityHub": "{{count}} prestadores verificados aceptan reservas en {{city}}, en muchas especialidades. Empiece por una especialidad de abajo o explore la lista.",
+      "districtHub": "{{count}} prestadores verificados aceptan reservas en {{district}}, {{city}}. Explórelos aquí o abra una especialidad de abajo.",
+      "sameDay": "{{sameDay}} de estos {{count}} médicos verificados de {{specialty}} tienen un horario libre en las próximas 24 horas. La disponibilidad cambia a medida que la gente reserva, por lo que se confirma cuando usted elige un horario.",
+      "tele": "{{count}} médicos verificados de {{specialty}} han indicado que ofrecen videoconsultas. Las visitas por video son adecuadas para seguimientos y consultas que no requieren exploración; el médico decide qué se puede atender a distancia."
+    },
+    "providers": "Prestadores verificados"
+  },
+  "card": {
+    "view": "Ver perfil",
+    "reviews": "({{count}})",
+    "noRating": "Todavía no hay opiniones"
+  },
+  "doctor": {
+    "book": "Reservar una cita",
+    "paused": "Este prestador no acepta reservas en este momento.",
+    "about": "Acerca de",
+    "specialty": "Especialidad",
+    "clinic": "Consultorio",
+    "location": "Zona",
+    "fees": "Tarifa de consulta",
+    "languages": "Idiomas",
+    "rating": "Calificación de los pacientes",
+    "reviews": "Opiniones de pacientes verificados",
+    "noReviews": "Todavía no hay opiniones publicadas.",
+    "next": "Próxima disponibilidad (indicativa)",
+    "nextNote": "Los horarios y precios en vivo se confirman al reservar.",
+    "home": "Visitas a domicilio",
+    "homeCoverage": "Cubre: {{list}}",
+    "deposit": "Puede aplicarse un anticipo reembolsable.",
+    "homeYes": "Ofrece visitas a domicilio.",
+    "depositLabel": "Anticipo",
+    "similar": "Otros médicos cercanos con la misma especialidad"
+  },
+  "clinic": {
+    "doctors": "Médicos de este consultorio",
+    "none": "Ningún médico acepta reservas aquí en este momento.",
+    "intro": "{{count}} médicos con los que puede reservar en línea en este consultorio: {{specialties}}."
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "body": "Puede que la página se haya movido o ya no esté en el listado. Puede buscar un médico o volver a la página de inicio.",
+    "home": "Ir a la página de inicio"
+  },
+  "footer": {
+    "line": "Kiorly: médicos reales, horarios reales, opiniones reales.",
+    "emergency": "En caso de emergencia, llame al 123."
+  },
+  "meta": {
+    "notFound": {
+      "title": "Página no encontrada"
+    }
+  },
+  "care": {
+    "physiotherapy": "fisioterapia",
+    "homeNursing": "enfermería a domicilio"
+  },
+  "pharmacy": {
+    "lead": "{{name}} es una farmacia asociada de Kiorly. Cuando su médico emita una receta electrónica, podrá elegir una farmacia y seguir el pedido en la aplicación.",
+    "stepsTitle": "Cómo funciona el pedido",
+    "step1": "Consulte su receta electrónica en la aplicación de Kiorly después de su consulta.",
+    "step2": "Envíela a una farmacia asociada y elija retiro o entrega a domicilio cuando la farmacia los ofrezca.",
+    "step3": "Siga el estado del pedido desde su teléfono.",
+    "cta": "Abrir mis recetas",
+    "others": "Otras farmacias asociadas"
+  },
+  "lab": {
+    "lead": "{{name}} es un laboratorio asociado de Kiorly. Puede reservar los análisis que solicitó su médico y ver los resultados en la aplicación cuando el laboratorio los publique.",
+    "stepsTitle": "Cómo funciona la reserva",
+    "step1": "Abra en la aplicación de Kiorly los análisis que solicitó su médico.",
+    "step2": "Elija un laboratorio asociado y un horario que le convenga.",
+    "step3": "Vea el resultado en la aplicación cuando el laboratorio lo publique.",
+    "cta": "Abrir mis órdenes de laboratorio",
+    "others": "Otros laboratorios asociados"
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "home": {
+      "1": {
+        "q": "¿Cómo reservo con un médico en Kiorly?",
+        "a": "Busque o elija una especialidad, abra un perfil, elija uno de los horarios en vivo y confirme. Usted ve el horario antes de reservar, y la reserva la confirma el sistema del consultorio."
+      },
+      "2": {
+        "q": "¿Los médicos están verificados?",
+        "a": "Los médicos aparecen en Kiorly solo después de que su consultorio se conecta a Kiorly y se activa el listado. Las opiniones provienen de pacientes que reservaron a través de Kiorly."
+      },
+      "3": {
+        "q": "¿Qué debo hacer en una emergencia?",
+        "a": "Llame al 123 (ambulancia). Kiorly sirve para citas programadas y no es un servicio de emergencias."
+      }
+    },
+    "list": {
+      "1": {
+        "q": "¿Cómo elijo entre estos médicos?",
+        "a": "Compare las tarifas, los idiomas, las calificaciones y el próximo horario libre que se muestran en cada tarjeta y luego abra un perfil para ver todos los detalles."
+      },
+      "2": {
+        "q": "¿Los precios son definitivos?",
+        "a": "Las tarifas mostradas son indicativas y las proporciona el consultorio. El precio y el horario se confirman al reservar."
+      },
+      "3": {
+        "q": "¿Puedo reservar en árabe o en inglés?",
+        "a": "Sí. Las páginas están disponibles en árabe y en inglés, y cada perfil indica los idiomas que habla el médico."
+      }
+    },
+    "care": {
+      "1": {
+        "q": "¿Cómo se reserva una visita a domicilio?",
+        "a": "Elija un prestador que cubra su distrito, escoja un horario y agregue su dirección en la aplicación. La dirección solo se comparte con el prestador asignado."
+      },
+      "2": {
+        "q": "¿Qué zonas se cubren?",
+        "a": "Cada prestador indica los distritos que cubre. Las páginas de distrito muestran solo los prestadores que cubren ese distrito."
+      },
+      "3": {
+        "q": "¿Qué hago si la situación es urgente?",
+        "a": "Llame al 123 (ambulancia). Las visitas a domicilio son citas programadas y no son un servicio de emergencias."
+      }
+    },
+    "location": {
+      "1": {
+        "q": "¿Cómo encuentro aquí al médico adecuado?",
+        "a": "Empiece por una especialidad de la lista de arriba o explore todos los prestadores de esta página y compare sus tarifas, idiomas y próximo horario libre."
+      },
+      "2": {
+        "q": "¿Estos prestadores aceptan reservas en línea?",
+        "a": "Sí. Cada prestador de la lista tiene una agenda en vivo conectada a Kiorly, por lo que puede reservar un horario confirmado sin llamar."
+      },
+      "3": {
+        "q": "¿Qué hago si necesito atención urgente?",
+        "a": "Llame al 123 (ambulancia). Kiorly sirve para citas programadas y no es un servicio de emergencias."
+      }
+    },
+    "sameDay": {
+      "1": {
+        "q": "¿Cómo se decide qué está «disponible hoy»?",
+        "a": "Un médico aparece aquí cuando su agenda muestra un horario libre en las próximas 24 horas. Los horarios se ocupan a medida que la gente reserva, así que confirme la hora cuando la elija."
+      },
+      "2": {
+        "q": "¿Qué hago si ningún horario me conviene?",
+        "a": "Abra la página de la especialidad más amplia para ver a todos los médicos y su próximo horario libre, o únase a una lista de espera desde un perfil cuando se ofrezca."
+      },
+      "3": {
+        "q": "¿La reserva para el mismo día sirve para emergencias?",
+        "a": "No. En una emergencia, llame al 123 (ambulancia). La reserva para el mismo día es para atención programada que no puede esperar a la semana próxima."
+      }
+    },
+    "tele": {
+      "1": {
+        "q": "¿Qué es una videoconsulta?",
+        "a": "Una consulta programada con el médico por video, que se reserva y se paga como cualquier otra cita en Kiorly. En esta página solo figuran los médicos que ofrecen video."
+      },
+      "2": {
+        "q": "¿Qué necesito para participar?",
+        "a": "Un teléfono o una computadora con cámara, micrófono y conexión a internet. Usted se une desde su reserva en la aplicación a la hora de la consulta."
+      },
+      "3": {
+        "q": "¿Todos los problemas se pueden atender por video?",
+        "a": "No. El médico lo decide durante la consulta y puede pedirle que acuda en persona. En una emergencia, llame al 123 (ambulancia)."
+      }
+    },
+    "doctor": {
+      "1": {
+        "q": "¿Cómo reservo una cita?",
+        "a": "Use el botón de reserva de esta página, elija uno de los horarios en vivo y confirme. Recibirá una confirmación en la aplicación."
+      },
+      "2": {
+        "q": "¿La tarifa mostrada es definitiva?",
+        "a": "La tarifa mostrada es indicativa y la proporciona el consultorio. El precio final y el horario se confirman al reservar."
+      },
+      "3": {
+        "q": "¿Qué hago si necesito atención urgente?",
+        "a": "Llame al 123 (ambulancia). Kiorly sirve para citas programadas y no es un servicio de emergencias."
+      }
+    },
+    "nurse": {
+      "1": {
+        "q": "¿Cómo reservo una visita a domicilio?",
+        "a": "Use el botón de reserva, elija un horario y agregue su dirección en la aplicación. La dirección solo se comparte con el enfermero asignado."
+      },
+      "2": {
+        "q": "¿Qué zonas se cubren?",
+        "a": "Los distritos que cubre este prestador figuran en esta página. Si el suyo no aparece, consulte las páginas de distrito para ver otros prestadores."
+      },
+      "3": {
+        "q": "¿Qué hago si la situación es urgente?",
+        "a": "Llame al 123 (ambulancia). Las visitas a domicilio son citas programadas y no son un servicio de emergencias."
+      }
+    },
+    "clinic": {
+      "1": {
+        "q": "¿Puedo reservar en línea con cualquier médico de este consultorio?",
+        "a": "Sí. Cada médico de la lista tiene una agenda en vivo conectada a Kiorly, por lo que puede reservar un horario confirmado sin llamar."
+      },
+      "2": {
+        "q": "¿De dónde provienen las opiniones?",
+        "a": "Las opiniones provienen de pacientes que reservaron a través de Kiorly y se muestran después de la moderación."
+      }
+    },
+    "pharmacy": {
+      "1": {
+        "q": "¿Puedo pedir cualquier receta?",
+        "a": "Puede enviar las recetas electrónicas emitidas a través de Kiorly. La farmacia confirma lo que puede suministrar cuando recibe el pedido."
+      },
+      "2": {
+        "q": "¿Quién ve mi receta?",
+        "a": "Solo la farmacia que usted elija recibe el pedido, y únicamente durante el tiempo necesario para prepararlo."
+      }
+    },
+    "lab": {
+      "1": {
+        "q": "¿Necesito una solicitud de un médico?",
+        "a": "Reserve los análisis que su médico solicitó a través de Kiorly. El laboratorio le avisa si un análisis requiere preparación, como el ayuno."
+      },
+      "2": {
+        "q": "¿Dónde veo el resultado?",
+        "a": "En la aplicación de Kiorly, en cuanto el laboratorio lo publique."
+      }
+    }
+  },
+  "links": {
+    "computed": "Más de Kiorly",
+    "kind": {
+      "PARENT": "Volver a",
+      "CLINIC": "El consultorio",
+      "DOCTOR": "Médicos",
+      "HUB": "Médicos cercanos de la misma especialidad",
+      "NEIGHBOUR": "Distritos cercanos",
+      "RELATED": "Especialidades relacionadas",
+      "CHILD": "Explorar por zona",
+      "ORPHAN_FIX": "También en Kiorly"
+    }
+  },
+  "consent": {
+    "region": "Opciones de cookies",
+    "title": "Sus opciones de cookies",
+    "draft": "Texto provisional",
+    "body": "Usamos una cookie opcional para entender qué páginas ayudan a la gente a encontrar un médico. Está desactivada hasta que la acepte. Puede cambiar de opinión en cualquier momento.",
+    "more": "Elegir qué permitir",
+    "accept": "Aceptar",
+    "reject": "Rechazar"
+  },
+  "acquisition": {
+    "title": "Continuar con Kiorly",
+    "body": "{{provider}} lo invitó a activar su cuenta de Kiorly. Su atención en el consultorio sigue siendo local hasta que elija continuar.",
+    "bodyBranch": "{{provider}} ({{branch}}) lo invitó a activar su cuenta de Kiorly. Su atención en el consultorio sigue siendo local hasta que elija continuar.",
+    "signup": "Crear una cuenta de Kiorly",
+    "signin": "Ya tengo Kiorly: iniciar sesión",
+    "privacy": "Nunca vemos su historia clínica del consultorio desde este enlace. No se incluyen datos médicos.",
+    "checking": "Comprobando su invitación…",
+    "invalidTitle": "Esta invitación no se puede usar",
+    "invalidBody": "Puede que el enlace esté incompleto o ya se haya usado. Pida una nueva invitación a su consultorio o explore Kiorly.",
+    "expiredTitle": "Esta invitación ha caducado",
+    "expiredBody": "Pida una nueva invitación a su consultorio o explore Kiorly.",
+    "browse": "Explorar Kiorly",
+    "consentHint": "Al continuar, usted acepta que Kiorly pueda vincular esta invitación a su cuenta después de que inicie sesión.",
+    "offTitle": "La activación todavía no está disponible",
+    "offBody": "Esta función de invitación está creada, pero todavía no está aprobada para su lanzamiento. Su atención en el consultorio no cambia."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Enviar a una farmacia",
+  "listNote": "Las farmacias se muestran en orden alfabético. El orden nunca depende de un pago ni de un acuerdo comercial.",
+  "none": "Todavía no hay ninguna farmacia conectada que pueda recibir recetas.",
+  "unavailable": "No podemos comunicarnos con las farmacias en este momento. Inténtelo de nuevo en unos instantes.",
+  "pickup": "Retiro en la farmacia",
+  "delivery": "Entrega a domicilio",
+  "chosenTag": "su elección",
+  "withdrawnTag": "ya retirada de esta farmacia",
+  "sameCompanyTag": "misma empresa: pida a la farmacia que la transfiera",
+  "unknownName": "su farmacia",
+  "current": "Su receta está en {{name}}.",
+  "handoff": {
+    "NOT_SENT_BY_CLINIC": "Su consultorio todavía no la ha enviado. Se enviará a esta farmacia cuando lo haga.",
+    "WAITING": "En camino a la farmacia.",
+    "DELIVERED": "Entregada a la farmacia.",
+    "PROBLEM": "No pudimos entregarla. Nuestro equipo lo está revisando."
+  },
+  "choose": "Enviar mi receta a esta farmacia",
+  "change": "Cambiar de farmacia",
+  "cancel": "Cancelar",
+  "confirm": "Compartir y enviar",
+  "confirmTitle": "¿Enviar esta receta a {{name}}?",
+  "confirmBody": "La farmacia recibirá la siguiente información sobre esta receta para poder prepararla:",
+  "sharedLabel": "Qué se comparte",
+  "shared": {
+    "MEDICINES_AND_DOSES": "Los medicamentos, las dosis, las cantidades y las indicaciones",
+    "PRESCRIBER_AND_CLINIC": "El médico y el consultorio que la emitieron",
+    "PATIENT_REFERENCE": "Un número de referencia suyo (no su nombre, teléfono ni dirección)",
+    "CONSENT_PROOF": "La prueba de que usted aceptó compartirla"
+  },
+  "notShared": "No se comparte nada más: ni datos de pago ni otros registros.",
+  "changeNote": "Se informará a {{name}} de que esta receta se canceló allí. Solo puede cambiar de farmacia mientras no se haya dispensado nada.",
+  "state": {
+    "CANCELLED": "Esta receta se canceló, por lo que no se puede enviar a una farmacia.",
+    "SUPERSEDED": "Esta receta fue reemplazada por una más reciente."
+  },
+  "blocked": {
+    "RX_ALREADY_DISPENSED": "Una parte de esta receta ya se dispensó, por lo que ya no se puede cambiar de farmacia.",
+    "PHARMACY_STATE_UNKNOWN": "No pudimos confirmar con la farmacia que no se haya dispensado nada, por lo que no se puede cambiar de farmacia en este momento. Inténtelo de nuevo en unos instantes.",
+    "RX_HANDOFF_PAYLOAD_GONE": "Esta receta ya no se puede trasladar. Pida a su consultorio que la envíe de nuevo.",
+    "RX_NOT_ACTIVE": "Esta receta no se puede enviar a una farmacia."
+  },
+  "err": {
+    "generic": "Ocurrió un error. No se envió nada. Inténtelo de nuevo.",
+    "RX_ALREADY_DISPENSED": "Una parte de esta receta ya se dispensó, por lo que ya no se puede cambiar de farmacia.",
+    "PHARMACY_STATE_UNKNOWN": "No pudimos confirmar con la farmacia actual que no se haya dispensado nada. No se modificó nada. Inténtelo de nuevo en unos instantes.",
+    "RX_PHARMACY_WITHDRAWN": "Esta receta ya se retiró de esa farmacia. Pida a su consultorio que la emita de nuevo para elegirla.",
+    "PHARMACY_NOT_ELIGIBLE": "Esa farmacia no puede recibir recetas en este momento.",
+    "RX_CHANGE_WITHIN_SAME_PARTNER": "La receta ya está en esa empresa de farmacias. Pida a la farmacia que la transfiera.",
+    "RX_HANDOFF_PAYLOAD_GONE": "Esta receta ya no se puede trasladar. Pida a su consultorio que la envíe de nuevo.",
+    "RX_CANCELLED": "Esta receta se canceló.",
+    "RX_SUPERSEDED": "Esta receta fue reemplazada por una más reciente.",
+    "PHARMACY_SYSTEM_BUSY": "El sistema de la farmacia está ocupado. Inténtelo de nuevo en unos instantes."
+  }
+}

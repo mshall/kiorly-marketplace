@@ -1,0 +1,189 @@
+{
+  "subtitleOpen": "Des médecins vérifiés avec de vrais rendez-vous réservables.",
+  "subtitleClosed": "Explorez les spécialités et les services en attendant l’ouverture des réservations.",
+  "prelaunch": {
+    "title": "Kiorly arrive bientôt en {{country}}",
+    "body": "La prise de rendez-vous en Égypte sera bientôt disponible. Vous pouvez explorer les services ou demander à être prévenu lorsque le service sera disponible dans votre région.",
+    "notify": "Me prévenir dès que c’est disponible",
+    "explore": "Explorer les services",
+    "contact": "Votre numéro de téléphone mobile ou votre e-mail",
+    "contactHint": "Utilisé uniquement pour vous prévenir à notre lancement. Nous ne demandons aucune information médicale.",
+    "consent": "J’accepte que Kiorly me contacte une seule fois lors du lancement en {{country}}. Je peux retirer mon consentement à tout moment.",
+    "submit": "M’inscrire",
+    "sending": "Inscription en cours",
+    "done": "C’est fait. Nous vous préviendrons dès que la prise de rendez-vous ouvrira en {{country}}.",
+    "invalid": "Saisissez un numéro de téléphone mobile égyptien valide ou une adresse e-mail.",
+    "failed": "Nous n’avons pas pu vous inscrire. Votre saisie est conservée, veuillez réessayer.",
+    "withdraw": "Vous pouvez retirer votre consentement depuis la page des préférences.",
+    "marketing": "J’accepte également de recevoir des offres et des actualités de Kiorly (facultatif, et je peux m’y opposer à tout moment).",
+    "doneIntent": "C’est fait. Nous vous préviendrons une seule fois, à l’ouverture de la prise de rendez-vous en {{country}}. Il s’agit d’un avis de lancement général, pas d’une alerte distincte pour {{intent}}.",
+    "intentLine": "Votre recherche : {{intent}}",
+    "intentNote": "Cet avis concerne l’ouverture de Kiorly en {{country}}. Nous n’envoyons pas encore d’alertes distinctes par spécialité ou par zone.",
+    "consentGroup": "Avis de lancement (ce que vous avez demandé)",
+    "marketingGroup": "Facultatif, séparé",
+    "actionOnly": "Être prévenu au lancement"
+  },
+  "coverage": {
+    "title": "La prise de rendez-vous est limitée dans votre zone",
+    "body": "La prise de rendez-vous en Égypte sera bientôt disponible. Vous pouvez explorer les services ou demander à être prévenu lorsque le service sera disponible dans votre région.",
+    "notify": "Me prévenir dès que la couverture est disponible",
+    "explore": "Explorer les services",
+    "contact": "Votre numéro de téléphone mobile ou votre e-mail",
+    "contactHint": "Utilisé uniquement pour vous prévenir de l’ouverture de la couverture. Nous ne demandons aucune information médicale.",
+    "consent": "J’accepte que Kiorly me contacte une seule fois lorsque la couverture ouvrira dans ma zone. Je peux retirer mon consentement à tout moment.",
+    "submit": "M’inscrire",
+    "sending": "Inscription en cours",
+    "done": "C’est fait. Nous vous préviendrons dès que la couverture ouvrira.",
+    "invalid": "Saisissez un numéro de téléphone mobile égyptien valide ou une adresse e-mail.",
+    "failed": "Nous n’avons pas pu vous inscrire. Votre saisie est conservée, veuillez réessayer.",
+    "withdraw": "Vous pouvez retirer votre consentement depuis la page des préférences.",
+    "marketing": "J’accepte également de recevoir des offres et des actualités de Kiorly (facultatif, et je peux m’y opposer à tout moment).",
+    "doneIntent": "C’est fait. Nous vous préviendrons une seule fois, à l’ouverture de la couverture dans votre zone. Il s’agit d’un avis de couverture général, pas d’une alerte distincte pour {{intent}}.",
+    "intentLine": "Votre recherche : {{intent}}",
+    "intentNote": "Cet avis concerne l’ouverture de la couverture dans votre zone. Nous n’envoyons pas encore d’alertes distinctes par spécialité.",
+    "consentGroup": "Avis de couverture (ce que vous avez demandé)",
+    "marketingGroup": "Facultatif, séparé"
+  },
+  "intent": {
+    "label": "Voici comment nous interprétons votre demande",
+    "hint": "Appuyez sur un élément pour le retirer.",
+    "remove": "Retirer : {{label}}",
+    "gender_F": "Médecin femme",
+    "maxFee": "Moins de {{amount}} EGP",
+    "when_today": "Aujourd’hui",
+    "when_tomorrow": "Demain",
+    "when_week": "Dans la semaine",
+    "home": "Visite à domicile",
+    "insurance": "Mon assurance (la prise en charge est confirmée lors de la réservation)",
+    "openNow": "Ouvert actuellement (selon les horaires de l’établissement)",
+    "vertical_lab": "Laboratoire",
+    "vertical_imaging": "Imagerie",
+    "vertical_pharmacy": "Pharmacie",
+    "askSpecialty": "De quelle spécialité s’agit-il ?",
+    "unverifiedNote": "Nous ne présumons jamais d’une prise en charge par l’assurance et ne déduisons jamais un diagnostic de ce que vous saisissez."
+  },
+  "service": {
+    "lab": {
+      "title": "Il semble que vous cherchiez un laboratoire",
+      "body": "Les laboratoires, la prise de rendez-vous pour les analyses et le prélèvement à domicile ont leur propre page.",
+      "cta": "Ouvrir les laboratoires"
+    },
+    "imaging": {
+      "title": "Il semble que vous cherchiez un centre d’imagerie",
+      "body": "Prenez rendez-vous pour une radiographie, une échographie ou une IRM depuis la page d’imagerie.",
+      "cta": "Ouvrir l’imagerie"
+    },
+    "pharmacy": {
+      "title": "Il semble que vous cherchiez une pharmacie",
+      "body": "Trouvez des pharmacies et leurs horaires d’ouverture sur la page des pharmacies.",
+      "cta": "Ouvrir les pharmacies"
+    }
+  },
+  "empty": {
+    "unsupportedArea": {
+      "title": "Aucun prestataire ne couvre encore votre zone",
+      "body": "Les visites à domicile ne sont pas disponibles dans cette zone pour le moment. Choisissez une zone voisine ou recherchez des cabinets.",
+      "alt": "Rechercher des cabinets",
+      "pick": "Choisir une autre zone"
+    },
+    "unavailableSpecialty": {
+      "title": "Cette spécialité n’est pas encore disponible",
+      "body": "Personne ne propose encore cette spécialité sur le marché actuel. Consultez les spécialités disponibles.",
+      "cta": "Afficher toutes les spécialités"
+    },
+    "fullSchedule": {
+      "title": "Les prochains rendez-vous sont tous pris",
+      "body": "Les médecins correspondants n’ont aucun créneau libre sur cette période. Élargissez la période ou rejoignez une liste d’attente depuis la page du médecin.",
+      "cta": "Élargir la période"
+    },
+    "noMatch": {
+      "title": "Aucun médecin ne correspond à votre recherche",
+      "body": "Essayez de retirer certains filtres. Votre recherche est conservée telle quelle.",
+      "cta": "Effacer les filtres"
+    },
+    "pickDistrict": {
+      "cta": "Choisissez votre zone dans la liste ci-dessus"
+    }
+  },
+  "ranking": {
+    "organic": "Classement selon votre choix de « Trier par ». Par défaut : rendez-vous le plus proche, puis note vérifiée. Les annonces apparaissent séparément, avec la mention « Sponsorisé », et ne modifient jamais l’ordre des résultats.",
+    "sponsoredSection": "Sponsorisé"
+  },
+  "paused": "Les nouveaux rendez-vous sont suspendus pour le moment. Vous pouvez toujours consulter les médecins, et vos rendez-vous et dossiers existants ne changent pas.",
+  "governorate": "Gouvernorat",
+  "subSpecialty": "Sous-spécialité",
+  "subSpecialtyHint": "p. ex. rétine",
+  "minFee": "Tarif minimum (EGP)",
+  "gov": {
+    "Cairo": "Cairo",
+    "Giza": "Giza",
+    "Alexandria": "Alexandria"
+  },
+  "prefs": {
+    "title": "Facultatif : aidez-nous à vous informer de ce qui vous convient",
+    "body": "Aucune information médicale ici. Choisissez ce qui vous convient ou passez cette étape.",
+    "region": "Gouvernorat",
+    "district": "Quartier (facultatif)",
+    "service": "Service qui vous intéresse",
+    "channel": "Moyen de contact préféré",
+    "sms": "SMS",
+    "email": "E-mail",
+    "altContact": "Votre e-mail ou votre numéro pour ce canal",
+    "save": "Enregistrer les préférences",
+    "skip": "Passer",
+    "saved": "Vos préférences sont enregistrées. Elles ne modifient pas votre consentement : nous vous prévenons une seule fois, au lancement, et rien d’autre.",
+    "failed": "Impossible d’enregistrer. Veuillez réessayer.",
+    "invalid": "Vérifiez vos choix et réessayez.",
+    "chooseRegion": "Choisissez un gouvernorat",
+    "regions": {
+      "cairo": "Cairo",
+      "giza": "Giza",
+      "alexandria": "Alexandria",
+      "qalyubia": "Qalyubia",
+      "sharqia": "Sharqia",
+      "dakahlia": "Dakahlia",
+      "beheira": "Beheira",
+      "gharbia": "Gharbia",
+      "monufia": "Monufia",
+      "kafr-el-sheikh": "Kafr El Sheikh",
+      "damietta": "Damietta",
+      "port-said": "Port Said",
+      "ismailia": "Ismailia",
+      "suez": "Suez",
+      "north-sinai": "North Sinai",
+      "south-sinai": "South Sinai",
+      "fayoum": "Fayoum",
+      "beni-suef": "Beni Suef",
+      "minya": "Minya",
+      "assiut": "Assiut",
+      "sohag": "Sohag",
+      "qena": "Qena",
+      "luxor": "Luxor",
+      "aswan": "Aswan",
+      "red-sea": "Red Sea",
+      "new-valley": "New Valley",
+      "matrouh": "Matrouh"
+    },
+    "services": {
+      "any": "Tous les services",
+      "doctors": "Médecins",
+      "physiotherapy": "Kinésithérapie",
+      "home_nursing": "Soins infirmiers à domicile",
+      "dental": "Dentaire",
+      "lab": "Analyses de laboratoire",
+      "imaging": "Imagerie",
+      "pharmacy": "Pharmacie"
+    }
+  },
+  "cardReviews": "{{count}} avis vérifiés après des consultations terminées",
+  "cardConfirm": "Confirme généralement en {{minutes}} min",
+  "cardCancel": "{{pct}} % des rendez-vous confirmés ont été annulés par l’établissement",
+  "cardSlot": "{{pct}} % des demandes ont trouvé le créneau disponible",
+  "cardNote": "Chiffres opérationnels observés par Kiorly sur les {{days}} derniers jours (mis à jour le {{date}}). Il ne s’agit pas d’une évaluation médicale. L’établissement peut les contester.",
+  "recentTitle": "Recherches récentes",
+  "recentOptIn": "Mémoriser mes recherches récentes sur cet appareil",
+  "recentClear": "Effacer",
+  "suggestPlaceholder": "Suggestions",
+  "chooseArea": "Choisir ma zone manuellement",
+  "chooseAreaAny": "Choisir une zone"
+}

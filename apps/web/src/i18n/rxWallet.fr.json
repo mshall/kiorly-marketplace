@@ -1,0 +1,116 @@
+{
+  "title": "Mes ordonnances",
+  "intro": "Vos ordonnances numériques établies par les cabinets qui utilisent Kiorly.",
+  "tabs": {
+    "all": "Mes ordonnances",
+    "active": "Actives",
+    "history": "Historique"
+  },
+  "empty": {
+    "title": "Aucune ordonnance ici",
+    "hint": "Lorsqu’un cabinet établit une ordonnance, elle apparaît ici."
+  },
+  "loading": "Chargement de vos ordonnances…",
+  "error": "Impossible de charger vos ordonnances. Rien n’a été modifié. Réessayez.",
+  "retry": "Réessayer",
+  "noClaim": "La signature numérique d’une ordonnance est un enregistrement technique. Elle ne signifie pas que l’ordonnance est approuvée par une autorité publique ni acceptée par toutes les pharmacies.",
+  "status": {
+    "PENDING_SIGNATURE": "En attente de signature",
+    "SIGNED": "Signée numériquement",
+    "REQUIRES_AUTHORISATION": "Autorisation supplémentaire requise",
+    "ELIGIBLE": "Peut être délivrée",
+    "IN_PROGRESS": "En cours de préparation par une pharmacie",
+    "PARTIALLY_DISPENSED": "Partiellement délivrée",
+    "FULLY_DISPENSED": "Entièrement délivrée",
+    "EXPIRED": "Expirée",
+    "REVOKED": "Révoquée",
+    "REPLACED": "Remplacée par une plus récente",
+    "UNKNOWN": "Statut non confirmé"
+  },
+  "statusHint": {
+    "PENDING_SIGNATURE": "Votre médecin ne l’a pas encore signée. Elle ne peut pas être utilisée en pharmacie.",
+    "SIGNED": "Signée par votre médecin. Les vérifications auprès de la pharmacie ne sont pas terminées ; nous ne pouvons donc pas affirmer qu’elle peut être délivrée.",
+    "REQUIRES_AUTHORISATION": "Une pharmacie ou une règle exige un élément supplémentaire avant la délivrance. Ouvrez les détails.",
+    "ELIGIBLE": "Toutes les vérifications que nous pouvons voir sont favorables. La décision finale revient à la pharmacie.",
+    "IN_PROGRESS": "Une pharmacie la traite actuellement.",
+    "PARTIALLY_DISPENSED": "Une partie a été délivrée. Ouvrez les détails pour voir ce qui reste.",
+    "FULLY_DISPENSED": "Tout ce qu’elle contient a été délivré.",
+    "EXPIRED": "La période de validité est terminée. Demandez à votre cabinet si vous en avez encore besoin.",
+    "REVOKED": "Votre cabinet l’a retirée. Ne l’utilisez pas.",
+    "REPLACED": "Votre cabinet l’a remplacée. Utilisez la plus récente.",
+    "UNKNOWN": "Nous ne connaissons pas son statut actuel. Ne supposez pas qu’elle peut être utilisée. Demandez à votre cabinet ou à votre pharmacie."
+  },
+  "signedOn": "Signée le {{date}}",
+  "expiresOn": "Valable jusqu’au {{date}}",
+  "actions": {
+    "view": "Voir",
+    "download": "Télécharger",
+    "showQr": "Afficher le code QR de vérification",
+    "share": "Partager",
+    "findPharmacy": "Trouver une pharmacie éligible",
+    "refill": "Demander un renouvellement",
+    "schedule": "Calendrier de prise des médicaments",
+    "history": "Historique des médicaments"
+  },
+  "download": {
+    "unavailable": "Aucun fichier à télécharger n’est encore disponible pour cette ordonnance.",
+    "failed": "Le téléchargement a échoué. Rien n’a été partagé."
+  },
+  "qr": {
+    "title": "Code QR de vérification",
+    "hint": "Présentez-le à votre pharmacien. Il lui permet de vérifier l’ordonnance.",
+    "limited": "Le code QR confirme uniquement l’authenticité. Il ne garantit pas qu’une pharmacie acceptera ou délivrera l’ordonnance.",
+    "close": "Fermer",
+    "notUsable": "Aucun code QR n’est disponible car cette ordonnance ne peut pas être utilisée.",
+    "loading": "Préparation du code QR…"
+  },
+  "share": {
+    "title": "Partager cette ordonnance",
+    "body": "Toute personne qui reçoit ce lien peut vérifier que l’ordonnance est authentique. Elle ne voit que des informations limitées et ne peut pas consulter votre dossier complet.",
+    "confirm": "Partager le lien",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "cancel": "Annuler",
+    "none": "Il n’y a aucun lien à partager pour cette ordonnance."
+  },
+  "pharm": {
+    "title": "Pharmacies pouvant recevoir cette ordonnance",
+    "privacy": "Nous indiquons seulement si une pharmacie peut la fournir. Les niveaux de stock, les prix et les informations concernant d’autres clients ne sont jamais affichés.",
+    "AVAILABLE": "Disponible",
+    "PARTIAL": "Partiellement disponible",
+    "UNAVAILABLE": "Non disponible",
+    "UNKNOWN": "Disponibilité non confirmée",
+    "pickup": "Retrait en pharmacie",
+    "delivery": "Livraison",
+    "empty": "Aucune pharmacie connectée ne peut la recevoir pour le moment.",
+    "notUsable": "Cette ordonnance ne peut pas être envoyée à une pharmacie."
+  },
+  "refill": {
+    "requestable": "Vous pouvez demander un renouvellement à votre cabinet. Votre médecin décide. Rien n’est renouvelé automatiquement.",
+    "notAvailable": "Le renouvellement n’est pas disponible pour cette ordonnance.",
+    "unknown": "Nous n’avons pas pu vérifier la possibilité de renouvellement.",
+    "send": "Envoyer la demande de renouvellement",
+    "sent": "Votre demande de renouvellement a été envoyée à votre cabinet. Elle n’est pas encore approuvée.",
+    "failed": "La demande n’a pas abouti. Réessayez."
+  },
+  "schedule": {
+    "title": "Calendrier de prise des médicaments",
+    "note": "Ce calendrier suit les instructions rédigées par votre professionnel de santé. Un rappel ne modifie jamais votre dose. Ne changez pas la façon dont vous prenez un médicament sans en parler à votre professionnel de santé.",
+    "empty": "Aucun calendrier n’a été défini pour cette ordonnance.",
+    "loading": "Chargement de votre calendrier…"
+  },
+  "hist": {
+    "title": "Historique des médicaments",
+    "note": "Ces quatre listes proviennent de sources différentes. Elles sont volontairement séparées et ne sont jamais combinées.",
+    "empty": "Aucun élément dans cette liste.",
+    "unclassified": "Source non indiquée",
+    "PRESCRIBED": "Prescrit par un professionnel de santé",
+    "DISPENSED": "Délivré par une pharmacie",
+    "PATIENT_REPORTED": "Déclaré par vous",
+    "CLINICIAN_CONFIRMED": "Confirmé par un professionnel de santé",
+    "PRESCRIBED_hint": "Ce qu’un professionnel de santé a inscrit sur une ordonnance.",
+    "DISPENSED_hint": "Ce qu’une pharmacie a enregistré comme remis.",
+    "PATIENT_REPORTED_hint": "Ce que vous nous avez indiqué prendre. Non vérifié par un professionnel de santé.",
+    "CLINICIAN_CONFIRMED_hint": "Un professionnel de santé a revu cela avec vous."
+  }
+}

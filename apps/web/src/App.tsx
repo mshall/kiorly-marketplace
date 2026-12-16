@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { LangBrowserRouter } from "@/i18n/LangRouter";
+import { LangBrowserRouter, LangSupportSync } from "@/i18n/LangRouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster }))); // nothing toasts before the first paint
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
@@ -286,6 +286,7 @@ export default function App() {
           <PatientProvider>
             <>
               <LangBrowserRouter>
+                <LangSupportSync />
                 <DeploymentModeBanner />
                 <AppRoutes />
                 <DeployVersionBanner />
