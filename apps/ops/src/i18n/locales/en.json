@@ -1847,6 +1847,12 @@
       "marketplace": "Marketplace",
       "business": "Business"
     },
+    "entry": {
+      "global": { "title": "Global workspace", "hint": "Platform governance: approvals, money controls, identity, audit and system health. Figures come from the admin APIs with your own sign-in; a card that cannot load says so." },
+      "marketplace": { "title": "Marketplace workspace", "hint": "Patient-side operations: trust and safety, bookings, deposits, growth and outbox. Figures come from the admin APIs with your own sign-in; a card that cannot load says so." },
+      "business": { "title": "Business workspace", "hint": "Provider-side operations: join requests, onboarding, plans, fees and partner work. Figures come from the admin APIs with your own sign-in; a card that cannot load says so." },
+      "roleDashboard": "Open my role dashboard"
+    },
     "exec": {
       "title": "Executive overview",
       "hint": "Authoritative aggregates for authorized product and country scopes. Missing sources stay unavailable — never invented.",
