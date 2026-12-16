@@ -4,7 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/states";
 import { useAuth } from "./AuthProvider";
-import { isKiorly } from "@/lib/edition";
+import { isKiorly, isSingleOrigin } from "@/lib/edition";
 import { CONSOLE_ROLES, isKiorlyOnly, isMixed } from "@/lib/roleAccess";
 
 /** Every internal back-office role (lib/roleAccess.ts, mirrored from the API matrix) may open the console; what it sees is decided per route. */
@@ -19,7 +19,7 @@ export function RequireOps({ children }: { children: ReactNode }) {
   useEffect(() => { if (status === "signedOut") void login(window.location.pathname + window.location.search); }, [status, login]);
   if (status !== "signedIn") return <LoadingState />;
   // Kiorly-only roles belong to the Kiorly admin: the Kiorly console refuses them, and a sign-in that mixes Kiorly and Kiorly roles is refused in both (separate accounts, ADR-062)
-  const wrongHome = !!user && isKiorlyOnly(user.roles) && !isKiorly;
+  const wrongHome = !!user && !isSingleOrigin() && isKiorlyOnly(user.roles) && !isKiorly;
   if (!user || !isOps(user.roles) || wrongHome || isMixed(user.roles)) {
     return (
       <div className="mx-auto mt-24 max-w-md space-y-4 text-center" role="alert">

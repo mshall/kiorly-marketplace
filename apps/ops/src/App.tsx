@@ -14,9 +14,12 @@ import { BookingTimelinePage, FinancePage, LiquidityPage, ModerationPage, Outbox
 import AuthCallbackPage from "@/pages/AuthCallbackPage";
 import { EditionHead } from "@/components/EditionHead";
 import { KIORLY_HOME_ROUTE, isKiorly, pathInEdition } from "@/lib/edition";
+import { useAuth } from "@/auth/AuthProvider";
+import { entryPathForRoles } from "@/lib/workspaces";
 
 const RoleHomePage = lazy(() => import("@/pages/RoleHomePage"));
 const NoAccessPage = lazy(() => import("@/pages/NoAccessPage"));
+const WorkspaceEntryPage = lazy(() => import("@/pages/WorkspaceEntryPage"));
 const MessagingPage = lazy(() => import("@/pages/MessagingPage"));
 const IntegrationsCenterPage = lazy(() => import("@/pages/IntegrationsCenterPage"));
 const AutomationCenterPage = lazy(() => import("@/pages/AutomationCenterPage"));
@@ -169,13 +172,23 @@ function EditionGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** "/" opens the person's own workspace entry (platform_owner: /global, marketplace_super_admin: /marketplace, business_super_admin: /business). Roles that open nothing see the access-denied page once (no redirect back to "/"). */
+function RoleEntryRedirect() {
+  const { user } = useAuth();
+  const to = entryPathForRoles(user?.roles ?? []);
+  return <Navigate to={to} replace />;
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<LoadingState />}>
       <Routes>
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route element={<RequireOps><EditionGate><OpsLayout /></EditionGate></RequireOps>}>
-          <Route index element={<Navigate to="/home" replace />} />
+          <Route index element={<RoleEntryRedirect />} />
+          <Route path="global" element={<WorkspaceEntryPage />} />
+          <Route path="marketplace" element={<WorkspaceEntryPage />} />
+          <Route path="business" element={<WorkspaceEntryPage />} />
           <Route path="home" element={<RoleHomePage />} />
           <Route path="executive" element={<ControlCenterExecutivePage />} />
           <Route path="queues" element={<ControlCenterQueuesPage />} />

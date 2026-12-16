@@ -54,6 +54,9 @@ export function securityHeaderMap(path: string, env: Env = process.env): Record<
     h['X-Frame-Options'] = 'DENY';
     h['Content-Security-Policy'] = "frame-ancestors 'none'";
   }
+  // Admin responses carry an authenticated person's data: never stored by a shared cache (the CDN behaviour for /api/* is also uncached).
+  // A handler that sets its own Cache-Control later wins (setHeader replaces), so deliberate public admin feeds are unaffected.
+  if (path.startsWith('/api/v1/admin/')) h['Cache-Control'] = 'private, no-store';
   return h;
 }
 

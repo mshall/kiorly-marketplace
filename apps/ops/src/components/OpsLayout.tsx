@@ -17,7 +17,7 @@ import { canOpen } from "@/lib/roleAccess";
 import { CommandPalette, RailToggle, useDensity, useRail, type Command } from "@/brand/cards/ShellKit";
 import { GROWTH_SECTIONS } from "@/components/growth/sections";
 import NoAccessPage from "@/pages/NoAccessPage";
-import { canAccessWorkspace, defaultWorkspace, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
+import { canAccessWorkspace, defaultWorkspace, entryWorkspaceForRoles, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
 import { isControlCenterShellPath } from "@/lib/control-center-shell-paths";
 import { readFavorites, toggleFavorite } from "@/lib/favorites";
 import { useQuery } from "@tanstack/react-query";
@@ -155,7 +155,7 @@ export function OpsLayout() {
   }
   const workspace = useMemo(() => {
     if (picked && canAccessWorkspace(roles, picked)) return picked;
-    return defaultWorkspace(roles, OPS_EDITION);
+    return entryWorkspaceForRoles(roles) ?? defaultWorkspace(roles, OPS_EDITION);
   }, [picked, roles]);
   useEffect(() => {
     storeWorkspace(workspace);

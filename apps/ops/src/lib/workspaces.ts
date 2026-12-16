@@ -60,6 +60,8 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/reference-catalogues", "business"], ["/lab-facilities", "business"], ["/provider-ops", "business"], ["/provider-success", "business"],
   ["/onboarding-kpis", "business"], ["/fees", "business"], ["/rx-relay", "business"], ["/imaging-links", "business"],
   ["/lab-result-holds", "business"], ["/messaging", "business"],
+  // Stable workspace entry routes on the single admin origin (D-admin-single-origin): the path selects the view, never the authority.
+  ["/global", "global"], ["/marketplace", "marketplace"], ["/business", "business"],
 ];
 
 export function workspaceForOpsPath(pathname: string): ControlWorkspace | undefined {
@@ -116,3 +118,35 @@ export function readStoredWorkspace(): ControlWorkspace | null {
 export function storeWorkspace(ws: ControlWorkspace): void {
   try { sessionStorage.setItem(STORAGE_KEY, ws); } catch { /* ignore */ }
 }
+
+/**
+ * Stable entry routes of the single admin origin (D-admin-single-origin). The path only selects which workspace opens;
+ * canAccessWorkspace (UI) and the API guard (authority) decide whether the person may see it.
+ */
+export const WORKSPACE_ENTRY_PATH: Readonly<Record<ControlWorkspace, string>> = { global: "/global", marketplace: "/marketplace", business: "/business" };
+
+/** The workspace an entry path names, or undefined. Exact match only (a trailing slash is tolerated); a deeper path is a normal console route. */
+export function workspaceFromEntryPath(pathname: string): ControlWorkspace | undefined {
+  const p = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return CONTROL_WORKSPACES.find((w) => WORKSPACE_ENTRY_PATH[w] === p);
+}
+
+/**
+ * Where a signed-in person lands from "/" (no host input: one origin serves every role).
+ * platform_owner (and the legacy super_admin) -> Global, marketplace_super_admin -> Marketplace, business_super_admin -> Business;
+ * other roles keep the existing workspace order (Marketplace, Global, Business) limited to what they may open.
+ * A role that opens nothing returns undefined so the caller shows the access-denied page instead of redirecting (no loop).
+ */
+export function entryWorkspaceForRoles(roles: readonly string[]): ControlWorkspace | undefined {
+  if (roles.some((r) => (PLATFORM_OWNER as readonly string[]).includes(r))) return "global";
+  if (roles.includes("marketplace_super_admin")) return "marketplace";
+  if (roles.includes("business_super_admin")) return "business";
+  const options = CONTROL_WORKSPACES.filter((w) => canAccessWorkspace(roles, w));
+  if (options.length === 0) return undefined;
+  return options.includes("marketplace") ? "marketplace" : options.includes("global") ? "global" : options[0];
+}
+
+export const entryPathForRoles = (roles: readonly string[]): string => {
+  const w = entryWorkspaceForRoles(roles);
+  return w ? WORKSPACE_ENTRY_PATH[w] : "/no-access";
+};
