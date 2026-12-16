@@ -1,0 +1,89 @@
+{
+  "growth": {
+    "cohorts": {
+      "tabs": "Vistas de cohortes",
+      "tab": {
+        "cohorts": "Cohortes y retención",
+        "ltv": "Valor del cliente",
+        "payback": "Recuperación de la inversión"
+      },
+      "recompute": "Recalcular ahora",
+      "recomputing": "Recalculando…",
+      "recomputed": "Se recalcularon las cohortes y el valor del cliente.",
+      "fewerThan10": "menos de 10",
+      "privacy": "Solo agregados. Una celda formada por menos de 10 personas muestra «menos de 10» y no lleva ninguna cifra derivada de ella. Nada aquí es individual.",
+      "basis": "Cohorte por",
+      "basisFirst": "Primera reserva completada",
+      "basisRegistration": "Mes de registro",
+      "dimension": "Desglosar por",
+      "value": "Valor",
+      "pick": "Elegir…",
+      "dim": {
+        "ALL": "Todos los pacientes",
+        "SOURCE": "Origen",
+        "CAMPAIGN": "Campaña",
+        "PLATFORM": "Plataforma"
+      },
+      "empty": "Aún no se ha calculado ninguna cohorte para esta selección.",
+      "summary": "Resumen de cohortes",
+      "cohorts": "Cohortes",
+      "cohortsHint": "Meses de captación con al menos 10 pacientes u ocultos",
+      "patients": "Pacientes captados",
+      "patientsHint": "Suma de las cohortes visibles",
+      "visits": "Visitas por paciente (meses 0 a 3)",
+      "visitsHint": "Reservas completadas de las cohortes con antigüedad suficiente, por paciente captado. La proporción de pacientes con una segunda visita requiere datos individuales y no se almacena.",
+      "tableTitle": "Tabla de cohortes",
+      "tableHint": "Cada celda: pacientes retenidos ese mes desde la captación, con los ingresos en la moneda del mercado debajo.",
+      "tableCaption": "Cohortes por mes de captación: tamaño y pacientes retenidos en los meses 0 a 3",
+      "notObserved": "aún no observado",
+      "col": {
+        "cohort": "Cohorte",
+        "patients": "Pacientes",
+        "m0": "Mes 0",
+        "m1": "Mes 1",
+        "m2": "Mes 2",
+        "m3": "Mes 3"
+      },
+      "month": "Mes {{n}}",
+      "months": "{{n}} meses",
+      "heatTitle": "Mapa de calor de retención",
+      "heatHint": "Proporción de la cohorte que completó una reserva cada mes desde la captación. La cifra siempre se imprime; la barra solo ayuda a recorrer la tabla.",
+      "heatCaption": "Tasa de retención por cohorte y mes desde la captación",
+      "estimate": "ESTIMACIÓN",
+      "ltvNote": "El valor del cliente es una estimación a {{months}} meses con un intervalo del {{pct}} %. Es un promedio de grupo, nunca un valor para una persona.",
+      "ltvEmpty": "Aún no hay estimación del valor del cliente: un grupo necesita al menos 10 pacientes captados y debe haberse ejecutado la tarea diaria (o un recálculo).",
+      "ltvTitle": "Valor del cliente por grupo",
+      "ltvHint": "Modelo {{version}}. Contribución observada más una cola decreciente para los meses aún no observados.",
+      "ltvCaption": "Estimaciones del valor del cliente con intervalos",
+      "ltvCol": {
+        "group": "Grupo",
+        "estimate": "Estimación",
+        "interval": "Intervalo",
+        "n": "Pacientes (n)",
+        "horizon": "Horizonte"
+      },
+      "allPatients": "Todos los pacientes captados",
+      "methodTitle": "Cómo se calcula",
+      "method": "Contribución acumulada observada (ingresos menos recompensas financiadas por la plataforma) por paciente captado. Para los meses que el grupo aún no ha alcanzado, una cola geométrica derivada del decaimiento de los últimos meses observados, nunca superior al último nivel observado. El intervalo es un bootstrap con semilla sobre los pacientes y no incluye el riesgo del modelo. Un modelo de tipo BG/NBD no se construye deliberadamente: el volumen es demasiado bajo para ajustarlo con honestidad.",
+      "policyLine": "Política {{source}}: horizonte de {{horizon}} meses, {{resamples}} remuestreos, descuento del {{discount}} % anual. Cámbiela en la configuración de crecimiento (LTV_POLICY, dos personas).",
+      "paybackSummary": "Resumen de recuperación de la inversión",
+      "blendedCac": "CAC mixto",
+      "blendedCacHint": "Gasto aprobado de los meses de la cohorte entre los pacientes captados",
+      "ltvCac": "Valor del cliente : CAC",
+      "ltvCacHint": "ESTIMACIÓN con su intervalo, n = {{n}}",
+      "ltvCacNone": "Requiere gasto aprobado y una estimación del valor del cliente",
+      "notAvailable": "no disponible",
+      "paybackTitle": "Recuperación de la inversión por cohorte",
+      "paybackHint": "El primer mes en que la contribución acumulada por paciente alcanza el CAC.",
+      "paybackCaption": "Mes de recuperación de la inversión por cohorte de captación",
+      "pbCol": {
+        "cohort": "Cohorte",
+        "patients": "Pacientes",
+        "cac": "CAC",
+        "payback": "Recuperación de la inversión"
+      },
+      "notYet": "todavía no",
+      "paybackMonth": "mes {{n}}"
+    }
+  }
+}

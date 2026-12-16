@@ -1,4 +1,4 @@
-const loc = (lang: string) => (lang.startsWith("ar") ? "ar-EG" : "en-GB");
+const loc = (lang: string) => (lang.startsWith("ar") ? "ar-EG" : lang.startsWith("fr") ? "fr-FR" : lang.startsWith("es") ? "es-ES" : "en-GB");
 /** Date and time are formatted separately and joined with a middle dot: avoids the stray leading comma Arabic bidi produces for a combined string. */
 export const formatDateTime = (iso: string | null | undefined, lang: string) => {
   if (!iso) return "—";

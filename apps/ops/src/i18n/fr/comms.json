@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "comms": "Communications"
+  },
+  "comms": {
+    "title": "Communications",
+    "hint": "Messages envoyés par les produits via le hub Kiorly : objet, état et canaux essayés. Cet écran n’affiche jamais de numéro de téléphone, d’adresse e-mail, de variables ni de texte de message.",
+    "tabs": {
+      "messages": "Messages",
+      "templates": "Modèles",
+      "senders": "Profils d’expéditeur",
+      "costs": "Coûts",
+      "audit": "Chaîne d’audit"
+    },
+    "filters": {
+      "product": "Produit",
+      "state": "État",
+      "all": "Tous"
+    },
+    "cols": {
+      "created": "Créé",
+      "product": "Produit",
+      "org": "Organisation",
+      "purpose": "Objet",
+      "state": "État",
+      "channels": "Canaux essayés",
+      "template": "Modèle",
+      "version": "Version",
+      "status": "Statut",
+      "maker": "Proposé par",
+      "checker": "Décidé par",
+      "from": "Nom d’expéditeur e-mail",
+      "sms": "Expéditeur SMS",
+      "actions": "Décision"
+    },
+    "shadow": "en observation",
+    "empty": "Rien à afficher pour le moment.",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "reasonPrompt": "Pourquoi ce rejet ? (au moins 3 caractères)",
+    "twoPerson": "Un autre super administrateur doit décider.",
+    "done": "Décision enregistrée.",
+    "costs": {
+      "hint": "Messages acceptés avec leurs unités facturables (segments SMS) et le coût issu de la grille tarifaire du document de canaux. Une ligne sans tarif n’affiche aucun coût ; rien n’est estimé.",
+      "from": "Du",
+      "to": "Au",
+      "total": "Total",
+      "noRate": "Messages sans tarif",
+      "units": "Unités",
+      "messages": "Messages",
+      "provider": "Fournisseur",
+      "cost": "Coût"
+    },
+    "audit": {
+      "hint": "Chaîne de hachage sur les enregistrements d’audit des communications (demandes, routage, tentatives, résultats, désinscriptions, décisions sur les modèles et les expéditeurs). Scellée toutes les heures ; la vérification recalcule chaque segment scellé.",
+      "verify": "Vérifier maintenant",
+      "seal": "Sceller maintenant",
+      "result": "Résultat"
+    }
+  }
+}

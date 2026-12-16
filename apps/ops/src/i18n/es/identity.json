@@ -1,0 +1,27 @@
+{
+  "nav": {
+    "identity": "Resolución de identidades"
+  },
+  "idr": {
+    "title": "Resolución de identidades",
+    "hint": "Cola de revisión de fusiones, fuentes de verificación, disputas y vínculos históricos. Cada decisión necesita una segunda persona cuando es relevante.",
+    "proposals": "Propuestas de fusión y separación",
+    "sources": "Fuentes de verificación pendientes de aprobación",
+    "mappings": "Vínculos de registros suspendidos",
+    "identities": "Identidades suspendidas",
+    "migration": "Vínculos históricos con consultorios",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "reinstate": "Restablecer",
+    "dryRun": "Ejecutar prueba en seco",
+    "none": "No hay nada en espera.",
+    "age": "{{n}} h de espera",
+    "reason": "Motivo del restablecimiento",
+    "eligible": "Listo para vincular",
+    "mapped": "Ya vinculado",
+    "unverified": "Requiere verificación",
+    "conflict": "Conflictos",
+    "done": "Hecho",
+    "stepUp": "Confirme que es usted y vuelva a intentarlo."
+  }
+}

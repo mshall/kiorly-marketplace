@@ -1,0 +1,131 @@
+{
+  "nav": {
+    "rxRelay": "Relais d’ordonnances"
+  },
+  "rxRelay": {
+    "title": "Relais d’ordonnances",
+    "hint": "Ordonnances émises par les cabinets, en route vers la pharmacie choisie par le patient ou les opérations. Cet écran n’affiche que des identifiants et des codes de statut ; jamais un médicament, un patient ni un prescripteur.",
+    "metricsLabel": "Indicateurs du relais",
+    "metricsTitle": "{{hours}} dernières heures",
+    "metric": {
+      "received": "Reçues",
+      "delivered": "Remises",
+      "rate": "Taux de remise",
+      "lagP95": "Délai de remise (95 %)",
+      "retrying": "En nouvelle tentative"
+    },
+    "alert": {
+      "lag": "Une remise attend depuis trop longtemps",
+      "dead": "Une remise a été abandonnée",
+      "parked": "Une ordonnance attend une pharmacie depuis plus d’un jour"
+    },
+    "statsLabel": "Totaux du relais",
+    "stat": {
+      "parked": "En attente d’une pharmacie",
+      "pending": "En cours d’acheminement",
+      "failed": "En nouvelle tentative",
+      "dead": "Abandonnées",
+      "sent": "Remises",
+      "lag": "Plus ancienne en attente"
+    },
+    "seconds": "{{n}} s",
+    "attention": "Quelque chose nécessite une personne : une ordonnance attend une pharmacie ou une remise a été abandonnée. Rattachez-la à une pharmacie, rejouez-la une fois la pharmacie réparée, ou écartez-la avec une note.",
+    "filterLabel": "Afficher",
+    "filter": {
+      "ATTENTION": "Nécessite attention",
+      "PARKED": "En attente d’une pharmacie",
+      "FAILED": "En nouvelle tentative",
+      "DEAD": "Abandonnées",
+      "PENDING": "En cours d’acheminement",
+      "SENT": "Remises"
+    },
+    "none": "Rien à afficher ici.",
+    "noPharmacy": "Aucune choisie",
+    "col": {
+      "when": "Reçue",
+      "type": "Événement",
+      "ids": "Cabinet et visite",
+      "pharmacy": "Pharmacie",
+      "status": "Statut",
+      "attempts": "Tentatives",
+      "error": "Dernière erreur",
+      "actions": "Actions"
+    },
+    "type": {
+      "PrescriptionIssued": "Ordonnance envoyée",
+      "PrescriptionCancelled": "Ordonnance annulée",
+      "PrescriptionSuperseded": "Ordonnance remplacée"
+    },
+    "status": {
+      "PARKED": "En attente d’une pharmacie",
+      "PENDING": "En cours d’acheminement",
+      "SENDING": "Envoi en cours",
+      "FAILED": "En nouvelle tentative",
+      "SENT": "Remise",
+      "DEAD": "Abandonnée",
+      "SKIPPED": "Inutile"
+    },
+    "reason": {
+      "NO_PHARMACY_BOUND": "Aucune pharmacie choisie pour le moment",
+      "ATTEMPTS_EXHAUSTED_OR_REFUSED": "Refusée ou tentatives épuisées",
+      "PHARMACY_CHANGED": "Le patient a choisi une autre pharmacie",
+      "DISMISSED_BY_OPS": "Écartée par les opérations",
+      "RELEASED": "Passée à autre chose",
+      "PHARMACY_CHANGED_BY_PATIENT": "Le patient a choisi une autre pharmacie"
+    },
+    "act": {
+      "bind": "Envoyer à une pharmacie",
+      "replay": "Rejouer",
+      "dismiss": "Écarter"
+    },
+    "done": {
+      "bind": "Ordonnance envoyée à la pharmacie.",
+      "replay": "Remise retentée.",
+      "dismiss": "Écartée."
+    },
+    "dlg": {
+      "note": "Note pour le journal d’audit",
+      "noteHint": "Pourquoi vous le faites. Conservée dans le journal d’audit, jamais envoyée à la pharmacie ni au patient.",
+      "bind": {
+        "title": "Envoyer cette ordonnance à une pharmacie",
+        "body": "Le contenu de l’ordonnance sera remis à la pharmacie que vous choisissez, et chaque événement ultérieur la suivra. Le patient n’a pas choisi ; c’est une décision des opérations.",
+        "pharmacy": "Pharmacie",
+        "confirm": "Je confirme que cette ordonnance est envoyée à {{name}}.",
+        "go": "Envoyer à la pharmacie"
+      },
+      "replay": {
+        "title": "Rejouer cette remise",
+        "body": "Retente la remise maintenant. À utiliser après la réparation de la connexion avec la pharmacie.",
+        "go": "Rejouer maintenant"
+      },
+      "dismiss": {
+        "title": "Écarter cette remise",
+        "body": "Le contenu de l’ordonnance conservé pour elle est supprimé et elle ne sera pas remise. Cette action est irréversible.",
+        "go": "Écarter définitivement"
+      }
+    },
+    "ret": {
+      "title": "Conservation",
+      "hint": "Les lignes remises ne gardent que des identifiants et des codes. Rien n’est supprimé avant le minimum, et les lignes ne sont jamais supprimées sauf si le déploiement active la suppression.",
+      "floor": "Durée minimale de conservation",
+      "years": "{{n}} ans",
+      "hardDelete": "Suppression des anciennes lignes",
+      "on": "Activée (après le minimum)",
+      "keep": "Désactivée : conserver",
+      "window": "Contenu du transfert conservé pendant",
+      "days": "{{n}} jours",
+      "due": "Contenus à supprimer",
+      "raised": "La durée de conservation configurée était inférieure au minimum et a été relevée à celui-ci.",
+      "run": "Supprimer maintenant les contenus échus",
+      "done": "{{n}} contenus supprimés."
+    },
+    "err": {
+      "generic": "Une erreur s’est produite. Réessayez.",
+      "PHARMACY_INACTIVE": "L’enregistrement de cette pharmacie est suspendu.",
+      "PHARMACY_NOT_FOUND": "Cette pharmacie n’existe pas.",
+      "RX_PHARMACY_WITHDRAWN": "Le patient a retiré cette ordonnance de cette pharmacie ; elle ne peut pas y être renvoyée.",
+      "RX_RELAY_NOT_REPLAYABLE": "Cette remise ne peut pas être rejouée maintenant.",
+      "RX_RELAY_ENVELOPE_GONE": "Le contenu n’est plus conservé ; le cabinet doit le renvoyer."
+    }
+  }
+}

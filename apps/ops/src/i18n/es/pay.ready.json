@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "payConn": "Conexión de pagos",
+    "recon": "Conciliación"
+  },
+  "payconn": {
+    "title": "Comprobación de la conexión de pagos",
+    "hint": "¿Está listo cada prestador de pagos? Los secretos se muestran solo como referencias. La comprobación no hace ninguna llamada al proveedor salvo que ejecute la prueba en vivo.",
+    "live": "Ejecutar la prueba en vivo",
+    "summary": "Resumen",
+    "mode": "Modo",
+    "env": "Entorno",
+    "overall": "Global",
+    "base": "URL de la API pública",
+    "modes": {
+      "mock": "Simulado (sin llamadas al proveedor)",
+      "real": "Real"
+    },
+    "envs": {
+      "sandbox": "Entorno de pruebas",
+      "live": "En vivo"
+    },
+    "overalls": {
+      "MOCK": "Simulado",
+      "OK": "Listo",
+      "WARN": "Listo con advertencias",
+      "FAIL": "No listo"
+    },
+    "names": {
+      "paymob": "Paymob",
+      "fawry": "Fawry",
+      "instapay": "InstaPay",
+      "card": "Pasarela de tarjetas"
+    },
+    "enabled": "Activado",
+    "disabled": "Desactivado",
+    "selftestOk": "La comprobación de firma es correcta",
+    "selftestFail": "La comprobación de firma falla",
+    "breaker": "Circuito",
+    "liveResult": "Prueba en vivo",
+    "webhook": "URL del webhook que debe registrar en el prestador",
+    "register": "Dónde registrarla",
+    "secrets": "Secretos de {{name}} (solo referencias)",
+    "secretRef": "Referencia del secreto",
+    "envVar": "Variable",
+    "present": "Presente",
+    "yes": "Sí",
+    "no": "Falta",
+    "none": "Nada que mostrar",
+    "settings": "Ajustes por prestador",
+    "psp": "Prestador",
+    "order": "Orden",
+    "fee": "Comisión",
+    "threeDs": "3-D Secure",
+    "capture": "Captura",
+    "window": "Plazo de reembolso",
+    "timeouts": "Tiempo de espera / reintentos",
+    "needsHuman": "Necesita el criterio de finanzas",
+    "settingsHint": "Cambie los ajustes mediante la API de operaciones (PUT /admin/payments/settings/:psp); cada cambio queda auditado. Las comisiones y los plazos de reembolso nunca se inventan."
+  },
+  "recon": {
+    "title": "Conciliación de liquidaciones",
+    "hint": "Importe el informe de liquidación del prestador, ejecute la conciliación diaria con el libro de Pay y revise las discrepancias y las disputas.",
+    "run": "Ejecutar la conciliación",
+    "poll": "Comprobar los pagos pendientes",
+    "import": "Importar un archivo de liquidación",
+    "psp": "Prestador",
+    "file": "Archivo (CSV o JSON)",
+    "importBtn": "Importar",
+    "importHint": "Un mismo archivo nunca se importa dos veces. Las filas ilegibles se rechazan con un motivo, nunca se adivinan.",
+    "pickFile": "Elija primero un archivo",
+    "imported": "{{n}} líneas importadas, {{bad}} rechazadas",
+    "duplicate": "Este archivo ya se importó",
+    "runOk": "Conciliado: sin discrepancias",
+    "runDiscrepancies": "Se encontraron {{n}} discrepancias",
+    "polled": "{{checked}} comprobados, {{changed}} actualizados",
+    "lastFile": "Último archivo: {{name}} ({{n}} líneas, {{bad}} rechazadas)",
+    "runs": "Ejecuciones de conciliación",
+    "noRuns": "Aún no hay ejecuciones",
+    "date": "Fecha",
+    "status": "Estado",
+    "mismatches": "Discrepancias",
+    "types": "Tipos",
+    "csv": "CSV de discrepancias",
+    "statuses": {
+      "OK": "Sin discrepancias",
+      "DISCREPANCIES": "Discrepancias"
+    },
+    "latestMismatches": "Discrepancias de la última ejecución",
+    "type": "Tipo",
+    "ref": "Referencia",
+    "disputes": "Disputas y contracargos",
+    "noDisputes": "No hay disputas",
+    "payment": "Pago",
+    "amount": "Importe",
+    "reason": "Motivo",
+    "due": "Evidencia con vencimiento",
+    "dstates": {
+      "OPEN": "Abierta",
+      "WON": "Ganada",
+      "LOST": "Perdida"
+    }
+  }
+}

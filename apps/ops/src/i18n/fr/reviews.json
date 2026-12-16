@@ -1,0 +1,79 @@
+{
+  "nav": {
+    "reviews": "Avis des patients"
+  },
+  "rv": {
+    "title": "Avis des patients",
+    "hint": "Commentaires retenus par le filtre, avis signalés par les patients, questions par type de prestataire, lexique et règles. Chaque décision nécessite un motif et est auditée.",
+    "tabs": {
+      "queue": "File de modération",
+      "questions": "Questions",
+      "lexicon": "Lexique",
+      "settings": "Règles"
+    },
+    "open": "Ouverts",
+    "resolved": "Résolus",
+    "none": "Rien en attente. Bravo.",
+    "kind": {
+      "FILTER": "Filtre",
+      "REPORT": "Signalé",
+      "AI": "Second avis de l’IA",
+      "EDIT": "Modifié après une décision"
+    },
+    "cat": {
+      "PROFANITY": "Grossièreté",
+      "SLUR": "Injure",
+      "SEXUAL": "Sexuel",
+      "THREAT": "Menace",
+      "HEALTH_DETAIL": "Donnée de santé",
+      "AI": "IA"
+    },
+    "noComment": "(aucun commentaire ; étoiles uniquement)",
+    "reports": "{{n}} signalements",
+    "approve": "Approuver",
+    "hide": "Masquer",
+    "mask": "Modifier et publier",
+    "reason": "Motif (obligatoire, audité)",
+    "masked": "Texte modifié qui sera publié",
+    "confirm": "Confirmer",
+    "done": "Décision enregistrée.",
+    "resolution": "Décision",
+    "note": "Motif",
+    "type": "Type de prestataire",
+    "version": "Version {{v}}",
+    "dims": "Questions de notation (1 à 5 étoiles)",
+    "tags": "Pastilles de mots-clés",
+    "key": "Clé",
+    "en": "Anglais",
+    "ar": "Arabe",
+    "active": "Affichée",
+    "tone": "Tonalité",
+    "positive": "Positive",
+    "negative": "À améliorer",
+    "addDim": "Ajouter une question",
+    "addTag": "Ajouter un mot-clé",
+    "save": "Enregistrer une nouvelle version",
+    "saved": "Enregistré. Les patients voient maintenant les nouvelles questions.",
+    "overallLocked": "La satisfaction globale est toujours demandée.",
+    "term": "Terme",
+    "lang": "Langue",
+    "category": "Catégorie",
+    "add": "Ajouter un terme",
+    "builtIn": "Intégré",
+    "custom": "Ajouté par les opérations",
+    "on": "Activé",
+    "off": "Désactivé",
+    "turnOff": "Désactiver",
+    "turnOn": "Activer",
+    "lexiconHint": "La détection ignore la casse, les signes diacritiques arabes, les lettres répétées, les symboles et l’espacement, et lit les chiffres de l’arabizi. Les modifications s’appliquent sous 30 secondes.",
+    "settings": {
+      "starsCountWhilePending": "Les étoiles d’un commentaire retenu comptent dans la moyenne",
+      "newBelowCount": "Afficher « Nouveau » jusqu’à ce qu’un prestataire ait ce nombre d’avis",
+      "bayesPriorCount": "Classement de recherche : poids a priori (avis)",
+      "bayesPriorMean": "Classement de recherche : moyenne a priori (1 à 5)",
+      "editWindowDays": "Les patients peuvent modifier pendant (jours)",
+      "reportHoldThreshold": "Renvoyer en modération après (signalements)",
+      "pageSize": "Avis par page"
+    }
+  }
+}

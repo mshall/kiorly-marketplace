@@ -1,0 +1,66 @@
+{
+  "growth": {
+    "sections": {
+      "cross-product": {
+        "nav": "Parcours inter-produits",
+        "title": "Parcours inter-produits",
+        "hint": "De la visite au cabinet vers la pharmacie, le laboratoire et la visite à domicile : mesure agrégée uniquement."
+      }
+    },
+    "crossProduct": {
+      "tabs": "Vues inter-produits",
+      "tab": {
+        "overview": "Vue d’ensemble",
+        "funnel": "Entonnoir"
+      },
+      "status": "État du lot",
+      "on": "Effectif",
+      "off": "Désactivé ou en attente de validation",
+      "statusHint": "growth.cross_product est verrouillé au lancement : effectif uniquement avec une preuve de validation enregistrée par une personne.",
+      "visits": "Visites au cabinet terminées",
+      "visitsHint": "Point de départ de l’entonnoir (visites des patients eux-mêmes, sans personnes à charge ni spécialité).",
+      "rewards": "Récompenses créées",
+      "none": "Aucune",
+      "rewardsHint": "Une commande en aval ne crée jamais de récompense et ne compte jamais comme qualification de parrainage.",
+      "commission": "Lien de commission des produits",
+      "inert": "Inactif",
+      "commissionHint": "L’origine est enregistrée ; aucune facturation n’existe pour la pharmacie, le laboratoire ou les visites à domicile.",
+      "rulesTitle": "Règles en vigueur (ADR-056, proposé)",
+      "rules": [
+        "Une commande ou une réservation en aval est d’abord décidée selon ses propres preuves.",
+        "Via une carte de continuité Kiorly issue de la réservation du patient au cabinet, l’origine est CROSS_PRODUCT avec la décision du cabinet comme parent, de sorte que la première acquisition n’est jamais comptée deux fois.",
+        "Si la première réservation était initiée par le prestataire, cela est conservé comme origine parente ; aucun taux ni aucune facturation n’est calculé.",
+        "Aucune récompense ni aucune qualification de parrainage n’est jamais créée par un fait en aval.",
+        "Les tables ne contiennent que le couple de produits, des hachages à clé, des identifiants de décision, des origines et le délai de poursuite : aucun article, nom d’examen, diagnostic, spécialité ni cabinet."
+      ],
+      "needsHuman": "NEEDS_HUMAN : la formulation du consentement et le texte de la carte dans l’application sont des brouillons et nécessitent une revue du conseil juridique avant que l’indicateur puisse être débloqué ; l’ADR-056 reste Proposé jusqu’à la signature du fondateur.",
+      "funnelCaption": "Entonnoir de la proposition à la commande poursuivie, par produit",
+      "col": {
+        "step": "Parcours",
+        "offered": "Propositions faites",
+        "dismissed": "Écartées",
+        "continued": "Poursuivies",
+        "notContinued": "Non poursuivies"
+      },
+      "entry": {
+        "RX_TO_PHARMACY": "De l’ordonnance à la pharmacie",
+        "LAB_ORDER_TO_LAB": "De la demande d’analyse au laboratoire",
+        "CARE_PLAN_TO_HOME_VISIT": "De la visite à la visite à domicile"
+      },
+      "kNote": "Les décomptes inférieurs à 10 s’affichent <10, et la plus petite cellule visible à côté d’une cellule masquée est masquée aussi. « Non poursuivies » est masqué lorsqu’un des décomptes dont il dépend est masqué.",
+      "bySource": "Par source de la première réservation",
+      "timeToContinue": "Délai de poursuite",
+      "origin": {
+        "PROVIDER_LED": "Initiées par le prestataire",
+        "MARKETPLACE": "Marketplace",
+        "UNATTRIBUTED": "Non attribuées"
+      },
+      "lag": {
+        "LT_24H": "Moins de 24 heures",
+        "D1_3": "1 à 3 jours",
+        "D3_7": "3 à 7 jours",
+        "GT_7D": "Plus de 7 jours"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "nav": {
+    "identity": "Résolution des identités"
+  },
+  "idr": {
+    "title": "Résolution des identités",
+    "hint": "File de revue des fusions, sources de vérification, litiges et liens historiques. Chaque décision nécessite une seconde personne lorsque c’est important.",
+    "proposals": "Propositions de fusion et de séparation",
+    "sources": "Sources de vérification en attente d’approbation",
+    "mappings": "Liens de dossiers suspendus",
+    "identities": "Identités suspendues",
+    "migration": "Liens historiques avec les cabinets",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "reinstate": "Rétablir",
+    "dryRun": "Lancer un essai à blanc",
+    "none": "Rien en attente.",
+    "age": "{{n}} h d’attente",
+    "reason": "Motif du rétablissement",
+    "eligible": "Prêt à lier",
+    "mapped": "Déjà lié",
+    "unverified": "Nécessite une vérification",
+    "conflict": "Conflits",
+    "done": "Terminé",
+    "stepUp": "Confirmez votre identité, puis réessayez."
+  }
+}

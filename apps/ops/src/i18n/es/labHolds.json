@@ -1,0 +1,51 @@
+{
+  "nav": {
+    "labHolds": "Resultados de laboratorio retenidos"
+  },
+  "labHold": {
+    "title": "Resultados de laboratorio retenidos",
+    "hint": "Un resultado de laboratorio se retiene cuando nombra una cuenta de Kiorly distinta de la que hizo el pedido (por ejemplo, después de que el laboratorio fusionara dos registros de pacientes). No está en ninguna cuenta hasta que usted decida. Se ha avisado al laboratorio.",
+    "privacy": "Solo identificadores: aquí no se muestra ningún paciente, valor ni nombre de prueba.",
+    "none": "Nada retenido.",
+    "filter": {
+      "HELD": "Retenido",
+      "DELIVERED": "Entregado",
+      "REJECTED": "Rechazado"
+    },
+    "col": {
+      "held": "Retenido el",
+      "order": "Pedido de laboratorio",
+      "report": "Informe (versión)",
+      "merge": "Fusión del laboratorio",
+      "notice": "Laboratorio avisado",
+      "status": "Estado",
+      "action": ""
+    },
+    "notice": {
+      "PENDING": "Pendiente",
+      "SENT": "Enviado",
+      "FAILED": "Fallido"
+    },
+    "deliver": "Entregar a la cuenta del pedido",
+    "reject": "Rechazar",
+    "resend": "Avisar de nuevo al laboratorio",
+    "dialogTitle": {
+      "DELIVER": "Entregar a la cuenta que hizo el pedido",
+      "REJECT": "Rechazar el resultado retenido"
+    },
+    "dialogBody": {
+      "DELIVER": "El resultado se coloca en la cuenta que hizo este pedido, nunca en la cuenta que nombraba el resultado. Es definitivo y queda auditado, y se avisa al laboratorio.",
+      "REJECT": "El resultado no se coloca en ninguna cuenta; el laboratorio lo corrige y lo libera de nuevo. Es definitivo y queda auditado, y se avisa al laboratorio."
+    },
+    "noteLabel": "Motivo (al menos 3 caracteres)",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "done": "Decisión registrada",
+    "resent": "Aviso enviado al laboratorio",
+    "err": {
+      "HOLD_ALREADY_DECIDED": "Alguien ya decidió este resultado.",
+      "VALIDATION_FAILED": "Se requiere un motivo de al menos 3 caracteres.",
+      "generic": "No se pudo guardar la decisión."
+    }
+  }
+}

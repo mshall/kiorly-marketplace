@@ -1,0 +1,227 @@
+{
+  "growth": {
+    "sections": {
+      "automation": {
+        "nav": "Automatisation",
+        "title": "Automatisation marketing",
+        "hint": "Construisez des parcours à partir d’un ensemble fermé d’étapes, simulez-les à blanc et publiez-les avec un second approbateur."
+      }
+    },
+    "automation": {
+      "new": "Nouveau parcours",
+      "back": "Retour aux parcours",
+      "banner": {
+        "automationOff": "L’automatisation est DÉSACTIVÉE pour ce marché. Vous pouvez lire et rédiger, mais rien ne peut être publié ni démarré.",
+        "licenceOff": "L’indicateur de licence marketing n’est pas effectif. Les étapes marketing sont construites et simulées à blanc, mais chaque envoi marketing est ignoré avec un motif jusqu’à l’enregistrement de la validation du conseil juridique.",
+        "licenceOn": "L’indicateur de licence marketing est effectif pour ce marché."
+      },
+      "status": {
+        "DRAFT": "Brouillon",
+        "PENDING_APPROVAL": "En attente d’une seconde personne",
+        "PUBLISHED": "Publié",
+        "RETIRED": "Retiré"
+      },
+      "killed": "Arrêté par l’arrêt d’urgence",
+      "list": {
+        "title": "Parcours",
+        "empty": "Aucun parcours pour le moment. Partez de l’exemple de réactivation en deux étapes.",
+        "filter": "Statut",
+        "all": "Tous",
+        "trigger": "Démarre quand",
+        "version": "Version",
+        "author": "Auteur",
+        "approver": "Approbateur"
+      },
+      "trigger": {
+        "REGISTERED": "Une personne s’inscrit",
+        "BOOKING_STARTED": "Une réservation est commencée",
+        "BOOKING_EXPIRED": "Une demande de réservation expire",
+        "VISIT_COMPLETED": "Une visite est terminée",
+        "REFERRAL_QUALIFIED": "Un parrainage est qualifié",
+        "REWARD_EVENT": "Une récompense est émise",
+        "CONSENT_CHANGED": "Un consentement change",
+        "STAGE_DORMANT": "Une personne devient inactive"
+      },
+      "template": {
+        "WELCOME": "Bienvenue",
+        "BOOKING_RECOVERY": "Relance de réservation inachevée",
+        "FEEDBACK_REMINDER": "Rappel d’avis",
+        "REENGAGE_DORMANT": "Message de reconquête",
+        "REFERRAL_NUDGE": "Relance de parrainage",
+        "REFERRAL_INVITE_CARD": "Carte de parrainage (dans l’application)",
+        "FAMILY_ONBOARDING": "Relance des proches",
+        "FAMILY_ONBOARDING_CARD": "Carte des proches (dans l’application)"
+      },
+      "class": {
+        "MARKETING": "Marketing",
+        "TRANSACTIONAL": "Service"
+      },
+      "channel": {
+        "PUSH": "Notification push",
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS",
+        "EMAIL": "E-mail",
+        "INAPP": "Dans l’application"
+      },
+      "unit": {
+        "minutes": "minutes",
+        "hours": "heures",
+        "days": "jours"
+      },
+      "builder": {
+        "title": "Générateur de parcours",
+        "readOnlyNarrow": "La modification nécessite un écran plus large. Ici, vous pouvez lire le parcours et ses contrôles.",
+        "readOnlyGraph": "Ce parcours utilise une structure que le formulaire ne peut pas dessiner ; il est donc affiché en lecture seule.",
+        "fields": {
+          "key": "Clé du parcours",
+          "name": "Nom",
+          "trigger": "Démarre quand"
+        },
+        "steps": "Étapes",
+        "add": "Ajouter une étape",
+        "addWait": "Attendre",
+        "addCondition": "Condition",
+        "addSend": "Envoyer un message",
+        "addSplit": "Répartir par expérience",
+        "removeSplit": "Supprimer la répartition",
+        "remove": "Supprimer cette étape",
+        "up": "Monter",
+        "down": "Descendre",
+        "wait": "Attendre",
+        "waitHint": "Entre 15 minutes et 90 jours.",
+        "condition": "Continuer seulement si",
+        "conditionHint": "Faits non cliniques uniquement. Si la condition n’est pas remplie, le parcours se termine pour cette personne.",
+        "attr": {
+          "stage": "Étape du cycle de vie",
+          "language": "Langue",
+          "platform": "Plateforme",
+          "hasDependants": "A des proches sur le compte",
+          "lastBooking": "Jours depuis la dernière réservation",
+          "min": "au moins",
+          "max": "au plus",
+          "any": "Indifférent",
+          "yes": "Oui",
+          "no": "Non"
+        },
+        "send": "Envoyer",
+        "channels": "Canaux, par ordre de préférence",
+        "channelsHint": "Laissez vide pour l’ordre par défaut. Le premier canal qui passe la barrière est utilisé.",
+        "gate": "Consentement et barrière (ajoutés automatiquement, ne peuvent pas être retirés)",
+        "gateChecks": "Contrôles : indicateur de licence marketing, groupe témoin, consentement du canal, désinscription, suppression, heures de silence, plafond de fréquence, modèle WhatsApp, protection des données de santé, doublons.",
+        "exits": "Met toujours fin au parcours : une réservation est effectuée, le compte est supprimé, le consentement marketing est retiré, la personne est supprimée de la liste d’envoi. Au maximum 3 messages par personne et par parcours, et 4 par 30 jours tous parcours confondus.",
+        "split": "Répartir par expérience",
+        "splitHint": "Les personnes sont affectées aux groupes par une expérience existante sur l’espace du message de reconquête ; tout le monde est dans le groupe témoin si elle s’arrête.",
+        "experiment": "Clé de l’expérience",
+        "arm": "Groupe",
+        "variant": "Clé de la variante",
+        "validating": "Vérification en cours…",
+        "valid": "Le parcours passe tous les contrôles.",
+        "invalid": "Corrigez ces points avant d’enregistrer :",
+        "save": "Enregistrer le brouillon",
+        "saved": "Brouillon enregistré.",
+        "dryRun": "Essai à blanc",
+        "preview": "Ce qui va s’exécuter",
+        "previewStep": "Étape {{n}} : {{template}} après {{delay}}",
+        "immediately": "aucun délai",
+        "needsRole": "Seul un super administrateur peut construire et publier des parcours.",
+        "example": "Partir de l’exemple de reconquête en deux étapes"
+      },
+      "detail": {
+        "design": "Conception",
+        "actions": "Actions",
+        "runs": "Décomptes par jour",
+        "runsHint": "Décomptes uniquement : aucune personne ni aucun message n’apparaît ici.",
+        "active": "Personnes actuellement dans le parcours : {{n}}",
+        "submit": "Soumettre pour approbation",
+        "approve": "Approuver et publier",
+        "reject": "Renvoyer",
+        "retire": "Retirer",
+        "kill": "Arrêt d’urgence",
+        "killReason": "Pourquoi l’arrêter maintenant",
+        "killConfirm": "Arrêter ce parcours maintenant",
+        "approveHint": "Une personne différente de l’auteur doit approuver (règle des deux personnes).",
+        "killHint": "Prend effet à la prochaine évaluation de chaque personne dans le parcours. Irréversible ; publiez une nouvelle version pour reprendre.",
+        "done": "Terminé.",
+        "warnMarketing": "Publié. Les envois marketing seront ignorés tant que l’indicateur de licence marketing n’est pas effectif.",
+        "col": {
+          "day": "Jour",
+          "enrolled": "Démarré",
+          "sent": "Envoyé",
+          "skipped": "Ignoré",
+          "ended": "Terminé"
+        }
+      },
+      "dry": {
+        "title": "Essai à blanc sur une cohorte synthétique",
+        "hint": "Aucune personne réelle n’est lue et rien n’est envoyé. Les décisions de la barrière sont les vraies.",
+        "size": "Taille de la cohorte",
+        "run": "Lancer",
+        "step": "Étape",
+        "reached": "Atteint",
+        "sent": "Enverrait",
+        "deferred": "Différé (heures de silence)",
+        "skipped": "Ignorés, par motif",
+        "exits": "Sorties du parcours",
+        "total": "Total envoyé : {{n}}",
+        "perPerson": "Au maximum {{n}} par personne",
+        "flagOff": "L’indicateur de licence marketing n’est pas effectif : chaque envoi marketing est ignoré.",
+        "none": "aucun",
+        "reason": {
+          "MARKETING_FLAG_OFF": "Indicateur de licence marketing",
+          "HOLDOUT": "Groupe témoin de mesure",
+          "NO_CONSENT": "Aucun consentement",
+          "CHANNEL_OPTED_OUT": "Canal désinscrit",
+          "SUPPRESSED": "Supprimé de la liste",
+          "CAP_DAY": "Plafond quotidien",
+          "CAP_WEEK": "Plafond hebdomadaire",
+          "NO_ADDRESS": "Aucune adresse",
+          "WHATSAPP_TEMPLATE_REQUIRED": "Modèle WhatsApp requis",
+          "PHI_BLOCKED": "Texte de santé bloqué",
+          "DUPLICATE": "Doublon",
+          "NOT_ELIGIBLE": "Non éligible"
+        },
+        "exit": {
+          "CONDITION_FALSE": "Condition non remplie",
+          "SEND_CAP": "Plafond par personne atteint",
+          "EXIT_SUPPRESSED": "Supprimé de la liste",
+          "EXIT_CONSENT": "Aucun consentement marketing"
+        }
+      },
+      "err": {
+        "generic": "Une erreur s’est produite. Réessayez.",
+        "JOURNEY_INVALID": "Le parcours comporte des erreurs. Corrigez les éléments listés.",
+        "JOURNEY_TWO_PERSON_RULE": "Une autre personne doit approuver ce parcours.",
+        "JOURNEY_NOT_EDITABLE": "Un parcours publié ne peut pas être modifié. Créez une nouvelle version.",
+        "JOURNEY_AUTHOR_ONLY": "Seul l’auteur modifie un brouillon.",
+        "JOURNEY_DRAFT_EXISTS": "Cette clé a déjà un brouillon ouvert.",
+        "JOURNEY_KEY_INVALID": "La clé doit être composée de lettres minuscules, de chiffres et de tirets.",
+        "JOURNEY_REASON_REQUIRED": "Un motif est obligatoire.",
+        "FEATURE_DISABLED": "Cette fonctionnalité est désactivée.",
+        "FORBIDDEN_ROLE": "Votre rôle ne permet pas cette action."
+      },
+      "vcode": {
+        "SCHEMA": "Le graphe est mal formé.",
+        "UNKNOWN_FIELD": "Un champ qui n’existe pas a été utilisé.",
+        "UNKNOWN_NODE_TYPE": "Un type d’étape qui n’existe pas a été utilisé. L’étape de consentement et de barrière est ajoutée automatiquement.",
+        "TOO_MANY_NODES": "12 étapes au maximum.",
+        "DUPLICATE_ID": "Deux étapes ont le même identifiant.",
+        "NO_TRIGGER": "Choisissez quand le parcours démarre.",
+        "MULTIPLE_TRIGGERS": "Un seul événement de démarrage.",
+        "TRIGGER_EVENT_NOT_ALLOWED": "Cet événement de démarrage n’est pas autorisé.",
+        "WAIT_RANGE": "Une attente dure entre 15 minutes et 90 jours.",
+        "CONDITION_INVALID": "La condition n’est pas valide.",
+        "CLINICAL_REFERENCE": "Les informations de santé, de prestataire ou de commande ne peuvent pas être utilisées.",
+        "TEMPLATE_NOT_ALLOWED": "Ce message ne peut pas être utilisé dans un parcours.",
+        "CHANNEL_NOT_ALLOWED": "Ce canal ne peut pas être utilisé pour ce message.",
+        "EDGE_INVALID": "Une liaison n’est pas valide.",
+        "BRANCH_INVALID": "La répartition nécessite 2 ou 3 groupes, dont l’un est « témoin ».",
+        "UNREACHABLE": "Une étape est inaccessible.",
+        "NO_END": "Le parcours doit avoir une fin.",
+        "DEAD_END": "Une étape ne mène nulle part.",
+        "CYCLE_WITHOUT_DAILY_WAIT": "Une boucle nécessite une attente d’au moins un jour.",
+        "SEND_CAP": "3 messages au maximum par personne dans un parcours.",
+        "NO_SEND": "Le parcours nécessite au moins un message."
+      }
+    }
+  }
+}

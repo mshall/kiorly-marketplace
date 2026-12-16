@@ -1,0 +1,163 @@
+{
+  "growth": {
+    "experiments": {
+      "title": "Experimentos",
+      "new": "Nuevo experimento",
+      "back": "Volver a los experimentos",
+      "tabs": "Vistas de experimentos",
+      "tab": {
+        "overview": "Resumen",
+        "history": "Historial"
+      },
+      "policyLine": "Un experimento nunca puede basarse en emergencias, triaje, seguridad, consentimiento, privacidad, precios, comisiones, cancelación ni contenido clínico, y nunca puede cambiar dinero, comisiones ni atribución. Sin consentimiento de analítica, todos ven el grupo de control.",
+      "filters": {
+        "all": "Todos los estados",
+        "status": "Estado"
+      },
+      "list": {
+        "empty": "Aún no hay experimentos.",
+        "key": "Clave",
+        "name": "Nombre",
+        "surface": "Superficie",
+        "status": "Estado",
+        "mode": "Modo",
+        "started": "Iniciado",
+        "open": "Abrir"
+      },
+      "status": {
+        "DRAFT": "Borrador",
+        "PENDING_APPROVAL": "A la espera de una segunda persona",
+        "RUNNING": "En ejecución",
+        "STOPPED": "Detenido",
+        "CONCLUDED": "Concluido",
+        "ARCHIVED": "Archivado"
+      },
+      "mode": {
+        "FIXED": "Horizonte fijo",
+        "SEQUENTIAL": "Secuencial (siempre válido)"
+      },
+      "verdict": {
+        "COLLECTING": "Recopilando datos",
+        "SRM_DETECTED": "Desajuste en la proporción de la muestra: resultados ocultos",
+        "GUARDRAIL_BREACH": "Salvaguarda superada: detenido",
+        "NO_WINNER": "Sin ganador",
+        "WINNER": "Ganador",
+        "INCONCLUSIVE": "No concluyente: muestra insuficiente"
+      },
+      "wizard": {
+        "title": "Crear un experimento",
+        "fields": {
+          "key": "Clave",
+          "name": "Nombre",
+          "surface": "Superficie",
+          "hypothesis": "Hipótesis",
+          "variantB": "Clave de la variante B",
+          "weights": "Proporción del grupo de control (%)",
+          "allocation": "Proporción de las personas elegibles en el experimento (%)",
+          "metric": "Métrica principal",
+          "guardrails": "Salvaguardas (un aumento por encima del margen detiene el experimento)",
+          "margin": "Margen (puntos)",
+          "mode": "Modo de análisis",
+          "days": "Días planificados",
+          "baseline": "Tasa de referencia (opcional, %)",
+          "mde": "Menor efecto que importa (opcional, puntos)"
+        },
+        "hints": {
+          "key": "Letras minúsculas, dígitos, guion y guion bajo.",
+          "surface": "Solo se pueden probar las superficies de la lista cerrada. Las superficies de seguridad, consentimiento, precios y clínicas no figuran en ella.",
+          "variants": "Dos variantes: el control y un cambio. Los pesos deben sumar el 100 %.",
+          "sample": "Con una tasa de referencia y un efecto, el tamaño de la muestra se calcula antes del inicio (potencia del 80 %)."
+        },
+        "create": "Crear borrador",
+        "created": "Experimento creado como borrador.",
+        "invalid": "Revise este campo.",
+        "needsRole": "Solo un superadministrador puede crear experimentos."
+      },
+      "detail": {
+        "design": "Diseño",
+        "surface": "Superficie",
+        "hypothesis": "Hipótesis",
+        "metric": "Métrica principal",
+        "allocation": "Asignación",
+        "sample": "Muestra preregistrada por grupo",
+        "days": "Días planificados",
+        "started": "Iniciado",
+        "author": "Autor",
+        "approver": "Aprobado por",
+        "stopReason": "Motivo de la detención",
+        "flag": "Indicador vinculado",
+        "actions": "Acciones",
+        "submit": "Enviar para aprobación",
+        "approve": "Aprobar e iniciar",
+        "approveHint": "Debe aprobar un superadministrador distinto del autor.",
+        "stop": "Detener el experimento",
+        "stopReason2": "Motivo de la detención",
+        "stopHint": "Detenerlo devuelve a todos al grupo de control de inmediato.",
+        "archive": "Archivar",
+        "ship": "Solicitar la implantación del ganador",
+        "shipHint": "Esto solo registra una propuesta. Cambiar un indicador o una configuración sigue pasando por la doble aprobación habitual.",
+        "done": "Hecho.",
+        "shipped": "Propuesta registrada. No se cambió nada automáticamente.",
+        "stopConfirm": "Detener ahora",
+        "results": "Resultados",
+        "noResult": "Aún no hay resultado. El evaluador se ejecuta cada hora.",
+        "hiddenTitle": "Los resultados aún no se muestran",
+        "blocker": {
+          "MIN_DAYS": "No ha transcurrido el tiempo mínimo de ejecución.",
+          "MIN_SAMPLE": "No se ha alcanzado la muestra preregistrada.",
+          "FIXED_HORIZON_NOT_REACHED": "No han transcurrido los días planificados (horizonte fijo).",
+          "SRM": "El reparto de personas entre las variantes no coincide con los pesos. Los resultados permanecen ocultos y el experimento se detuvo."
+        },
+        "arms": "Variantes",
+        "units": "Personas",
+        "conversions": "Convertidas",
+        "rate": "Tasa",
+        "diff": "Diferencia",
+        "interval": "Intervalo del 95 %",
+        "p": "Valor p ajustado",
+        "pav": "Valor p siempre válido",
+        "guardrails": "Salvaguardas",
+        "guardrailBreach": "Superada",
+        "guardrailOk": "Dentro del margen",
+        "winner": "Ganador",
+        "srmLine": "Comprobación de la proporción de la muestra",
+        "dayN": "Día {{n}}"
+      },
+      "history": {
+        "title": "Historial de solo adición",
+        "empty": "Aún no hay historial.",
+        "at": "Fecha y hora",
+        "kind": "Evento",
+        "actor": "Quién",
+        "reason": "Motivo",
+        "diff": "Cambio",
+        "kinds": {
+          "CREATED": "Creado",
+          "EDITED": "Editado",
+          "SUBMITTED": "Enviado",
+          "APPROVED": "Aprobado",
+          "STARTED": "Iniciado",
+          "STOPPED": "Detenido",
+          "CONCLUDED": "Concluido",
+          "ARCHIVED": "Archivado",
+          "SRM": "Desajuste en la proporción de la muestra",
+          "GUARDRAIL": "Salvaguarda superada",
+          "SHIP_REQUESTED": "Implantación propuesta",
+          "FLAG_OFF": "Desactivado"
+        }
+      },
+      "err": {
+        "FEATURE_DISABLED": "Los experimentos están desactivados. Todos ven el grupo de control.",
+        "EXPERIMENT_SURFACE_FORBIDDEN": "Esta superficie no puede alojar un experimento: no está en la lista permitida.",
+        "EXPERIMENT_FLAG_FORBIDDEN": "Este indicador no se puede vincular a un experimento.",
+        "EXPERIMENT_INVALID": "Algunos valores no son válidos.",
+        "EXPERIMENT_KEY_TAKEN": "Ya existe un experimento con esta clave.",
+        "EXPERIMENT_SURFACE_BUSY": "Ya hay otro experimento en ejecución en esta superficie.",
+        "SECOND_APPROVER_REQUIRED": "Otro superadministrador debe aprobar este experimento.",
+        "EXPERIMENT_NOT_SHIPPABLE": "Solo se puede implantar un experimento concluido con ganador.",
+        "EXPERIMENT_INVALID_TRANSITION": "Este paso no es posible en el estado actual.",
+        "generic": "Algo salió mal. Intente de nuevo."
+      }
+    }
+  }
+}

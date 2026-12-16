@@ -1,0 +1,145 @@
+{
+  "controlCenter": {
+    "exceptions": {
+      "title": "Principales excepciones",
+      "hint": "Los elementos más urgentes de las colas que puede abrir, ordenados por gravedad, SLA vencido y cantidad.",
+      "degraded": "{{n}} fuente(s) no se pudieron medir, por lo que esta lista puede estar incompleta.",
+      "none": "No hay excepciones por ahora.",
+      "noneKnown": "No hay excepciones entre las fuentes que se pudieron medir.",
+      "more": "Mostrando {{shown}} de {{open}} excepciones.",
+      "overdue": "Vencida",
+      "noAuto": "Solo orientativo. Nada se asigna, se cierra ni se cambia automáticamente; abra la cola para actuar.",
+      "severity": {
+        "CRITICAL": "Crítica",
+        "HIGH": "Alta",
+        "MEDIUM": "Media",
+        "LOW": "Baja"
+      },
+      "next": {
+        "ASSIGN_OWNER": "Asignar un responsable",
+        "OPEN_QUEUE": "Abrir la cola",
+        "VERIFY_RESOLUTION": "Verificar la resolución"
+      }
+    },
+    "ue": {
+      "title": "Rentabilidad unitaria",
+      "hint": "Líneas de costos manuales aprobadas por mes y moneda. Los ingresos aún no están conectados, por lo que la contribución y el margen no están disponibles.",
+      "disabled": "La rentabilidad unitaria está desactivada",
+      "disabledHint": "Defina CONTROL_CENTER_UNIT_ECONOMICS_ENABLED=true para activarla. Sigue desactivada de forma predeterminada.",
+      "period": "Mes (AAAA-MM)",
+      "periodInvalid": "Escriba el mes con el formato AAAA-MM.",
+      "contribution": "Vista de contribución",
+      "notNetProfit": "Margen de contribución, no beneficio neto. Cada moneda se muestra por separado.",
+      "revenueFeedOff": "El flujo de ingresos no está conectado. Los ingresos, la contribución y el margen no están disponibles (no son cero).",
+      "noCosts": "No hay líneas de costos aprobadas para este mes.",
+      "noConversion": "Las monedas nunca se suman ni se convierten: no hay ninguna política de conversión aprobada.",
+      "unavailable": "No disponible",
+      "cost": "Costo contabilizado",
+      "direct": "Costo directo",
+      "variable": "Costo operativo variable",
+      "acquisition": "Adquisición (se muestra aparte, no se resta)",
+      "revenue": "Ingresos",
+      "margin": "Margen de contribución",
+      "basis": {
+        "ACTUAL": "Real",
+        "ESTIMATED": "Estimado"
+      },
+      "reason": {
+        "NO_APPROVED_COST_LINES": "No hay líneas de costos aprobadas",
+        "COST_UNAVAILABLE": "Una línea de costo está marcada como no disponible",
+        "REVENUE_FEED_NOT_CONNECTED": "Flujo de ingresos no conectado"
+      },
+      "lines": "Líneas de costos",
+      "noLines": "No hay líneas de costos para este mes.",
+      "status": {
+        "PENDING_CHECK": "A la espera de comprobación",
+        "APPROVED": "Aprobada",
+        "REJECTED": "Rechazada"
+      },
+      "source": {
+        "ACTUAL_INVOICED": "Facturado (real)",
+        "ACTUAL_ACCRUED": "Devengado (real)",
+        "ALLOCATED": "Asignado",
+        "ESTIMATED": "Estimado",
+        "FORECAST": "Previsión (no contabilizada)",
+        "UNAVAILABLE": "No disponible"
+      },
+      "category": {
+        "CLOUD_HOSTING": "Alojamiento en la nube",
+        "CLOUD_DATA": "Datos en la nube",
+        "PSP_FEES": "Tarifas del proveedor de pagos",
+        "MESSAGING_COMMS": "Mensajería y comunicaciones",
+        "THIRD_PARTY_SERVICES": "Servicios de terceros",
+        "SUPPORT_TOOLING": "Herramientas de soporte",
+        "SOFTWARE_LICENCES": "Licencias de software",
+        "OTHER_VARIABLE": "Otro costo variable",
+        "ACQUISITION_PAID": "Adquisición de pago",
+        "ACQUISITION_OTHER": "Otra adquisición"
+      },
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "rejectReason": "Rechazada por el verificador",
+      "needsOtherChecker": "Otra persona debe aprobar esta línea.",
+      "actionFailed": "La acción falló.",
+      "submitTitle": "Agregar una línea de costo",
+      "submitHint": "Los importes se escriben en unidades menores (por ejemplo, piastras). Sin salarios ni datos de personas. Otra persona aprueba.",
+      "categoryLabel": "Categoría",
+      "currency": "Moneda",
+      "sourceLabel": "Origen",
+      "amountMinor": "Importe (unidades menores)",
+      "sourceRef": "Referencia de factura o de origen",
+      "note": "Nota",
+      "submit": "Enviar a comprobación"
+    },
+    "prov": {
+      "revenue": {
+        "title": "Ingresos contratados (de la facturación del producto)",
+        "arr": "Anual (12 x mensual)",
+        "unavailable": "No disponible",
+        "statuses": {
+          "VERIFIED": "Verificado",
+          "STALE": "Obsoleto",
+          "PARTIAL": "Parcial",
+          "UNAVAILABLE": "No disponible"
+        },
+        "mrrClass": {
+          "PAID": "MRR pagado",
+          "AT_RISK": "En riesgo (se informa aparte)",
+          "EXCLUDED": "No se cuenta como MRR"
+        },
+        "rules": {
+          "TRIAL_CONVERSION": "La prueba podría convertirse en de pago",
+          "PRODUCT_REPORTED_EXPANSION": "Expansión informada por el producto",
+          "AT_RISK_RECOVERY": "Recuperar una suscripción en riesgo"
+        },
+        "labels": {
+          "potential": "Potencial",
+          "notContracted": "No contratado; no se incluye en el MRR ni en el ARR",
+          "needsFounder": "Requiere decisión del fundador: si las suscripciones con pago vencido, en período de gracia y de solo lectura cuentan como MRR pagado. Por ahora solo se cuentan las suscripciones activas.",
+          "noCrossCurrency": "Cada moneda se muestra por separado y nunca se convierte ni se suma a otra moneda.",
+          "unavailableNotZero": "No disponible significa que la fuente no proporcionó el valor. No es cero."
+        },
+        "reasons": {
+          "NOT_CONFIGURED": "La conexión con la facturación del producto no está configurada.",
+          "CIRCUIT_OPEN": "La fuente de facturación del producto está en pausa temporal tras varios fallos.",
+          "TIMEOUT": "La fuente de facturación del producto no respondió a tiempo.",
+          "NETWORK": "No se pudo acceder a la fuente de facturación del producto.",
+          "HTTP_5XX": "La fuente de facturación del producto informó de un error.",
+          "REJECTED_4XX": "La fuente de facturación del producto rechazó la solicitud.",
+          "INVALID_SCHEMA": "La respuesta de facturación del producto no coincide con el formato acordado.",
+          "NO_BILLING_DOOR_FOR_PRODUCT": "Este producto no tiene fuente de facturación.",
+          "NO_SAAS_BILLING_SOR": "El producto declara que no tiene facturación de suscripciones.",
+          "NO_SUBSCRIPTION_ROW_FOR_ORG": "El producto no tiene ninguna fila de suscripción para esta organización.",
+          "SOURCE_CACHED_STALE": "Se muestra la última respuesta válida porque ahora no se puede acceder a la fuente.",
+          "SOURCE_FRESHNESS_UNKNOWN": "No se puede demostrar la actualidad de la fuente.",
+          "SNAPSHOT_OLDER_THAN_THRESHOLD": "La instantánea de la fuente es más antigua que el límite de actualidad.",
+          "SNAPSHOT_AS_OF_MISSING": "La fuente no indicó cuándo se tomó la instantánea.",
+          "ROWS_DROPPED_SCHEMA": "Algunas filas de la fuente se rechazaron por estar mal formadas y no se muestran.",
+          "ROW_NOT_AUTHORITATIVE_OR_AMOUNT_MISSING": "Al menos una suscripción no tiene un importe ni una moneda de referencia.",
+          "RENEWAL_NOT_REPORTED": "No se informó ninguna fecha de renovación.",
+          "INVOICE_STATUS_NOT_IN_CONTRACT": "La fuente solo proporciona referencias de facturas, no su estado de pagada o pendiente."
+        }
+      }
+    }
+  }
+}

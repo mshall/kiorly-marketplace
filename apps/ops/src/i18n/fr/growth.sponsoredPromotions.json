@@ -1,0 +1,116 @@
+{
+  "growth": {
+    "sponsored": {
+      "nav": "Promotions parrainées",
+      "title": "Promotions parrainées par les prestataires",
+      "hint": "Examinez les remises que les cabinets financent sur leur propre crédit : formulation, périmètre et second approbateur pour les plus importantes.",
+      "queue": "File de revue",
+      "queueHint": "Une promotion n’est mise en ligne qu’une fois la formulation et le périmètre approuvés ici (et par un second approbateur lorsqu’elle est importante).",
+      "ownerNote": "Une promotion parrainée est la remise du cabinet, financée par son propre crédit prestataire. Kiorly n’examine que la formulation et le périmètre : il ne modifie jamais une promotion, ne fixe jamais le budget et ne touche jamais au portefeuille du cabinet. Les patients voient toujours « parrainé par le cabinet ».",
+      "filter": "Filtre",
+      "filters": {
+        "IN_REVIEW": "En revue",
+        "ACTIVE": "Actives",
+        "ALL": "Toutes"
+      },
+      "empty": "Aucune promotion ici.",
+      "colName": "Promotion",
+      "colOrg": "Organisation",
+      "colStatus": "Statut",
+      "colBudget": "Budget",
+      "colReviews": "Revues",
+      "colUpdated": "Mis à jour",
+      "colBooking": "Réservation",
+      "colLine": "Ligne de registre",
+      "colAmount": "Montant",
+      "status": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "Soumise",
+        "IN_REVIEW": "En revue",
+        "APPROVED": "Approuvée",
+        "ACTIVE": "Active",
+        "PAUSED": "En pause",
+        "EXHAUSTED": "Budget épuisé",
+        "EXPIRED": "Terminée",
+        "REJECTED": "Non approuvée",
+        "ARCHIVED": "Archivée"
+      },
+      "kind": {
+        "CONTENT": "Formulation",
+        "SCOPE": "Périmètre",
+        "HIGH_VALUE": "Second approbateur"
+      },
+      "back": "Retour",
+      "patientText": "Ce que lit le patient",
+      "patientTextHint": "Exactement comme le cabinet l’a rédigé, dans les deux langues.",
+      "sponsorLine": "Le patient voit toujours « Remise parrainée par <cabinet> » et la date de fin ; elle n’est jamais présentée comme une remise Kiorly.",
+      "rules": "Règles",
+      "discount": "Remise",
+      "window": "Fenêtre",
+      "careTypes": "Types de visite",
+      "care": {
+        "IN_CLINIC": "Au cabinet",
+        "VIDEO": "Vidéo",
+        "HOME_VISIT": "Visite à domicile"
+      },
+      "highValue": "Montant élevé",
+      "secondApprover": "Nécessite un second approbateur",
+      "no": "Non",
+      "guard": "Contrôle automatique de la formulation",
+      "guardHint": "Une formulation bloquée ne peut pas être approuvée. La liste de mots est provisoire jusqu’à confirmation des règles publicitaires par le conseil juridique.",
+      "guardOk": "Aucune formulation bloquée",
+      "guardBlocked": "Formulation bloquée détectée",
+      "decisions": "Décisions",
+      "decisionsHint": "L’auteur ne peut pas décider. Une promotion importante nécessite un second approbateur qui n’est pas le premier examinateur.",
+      "readOnly": "Vous pouvez lire cette revue. Décider nécessite le rôle de super administrateur ou d’administrateur croissance.",
+      "pending": "En attente",
+      "decision": {
+        "APPROVED": "Approuvée",
+        "REJECTED": "Non approuvée",
+        "NEEDS_CHANGES": "Modifications nécessaires"
+      },
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "needsChanges": "Demander des modifications",
+      "note": "Motif",
+      "noteHint": "Nécessaire pour rejeter ou demander des modifications.",
+      "decided": {
+        "APPROVED": "Approuvée",
+        "REJECTED": "Rejetée",
+        "NEEDS_CHANGES": "Modifications demandées"
+      },
+      "errors": {
+        "generic": "La décision n’a pas pu être enregistrée.",
+        "REVIEW_ROLE_REQUIRED": "Seul un super administrateur ou un administrateur croissance peut décider.",
+        "SECOND_APPROVER_REQUIRED": "Un second approbateur différent est nécessaire pour cette revue.",
+        "GUARD_BLOCKS_APPROVAL": "Le contrôle de la formulation bloque l’approbation. Rejetez ou demandez des modifications.",
+        "NOTE_REQUIRED": "Rédigez un court motif.",
+        "CLINIC_REFUSED_DECISION": "Le système du cabinet a refusé la décision.",
+        "CLINIC_UNAVAILABLE": "Le système du cabinet est occupé. Réessayez.",
+        "REVIEW_ALREADY_DECIDED": "Cette revue est déjà tranchée.",
+        "PROMOTION_NOT_IN_REVIEW": "La promotion n’est plus en revue."
+      },
+      "ledger": "Ouvrir le registre des promotions parrainées",
+      "ledgerTitle": "Lignes de remise parrainées par les prestataires",
+      "ledgerHint": "Une ligne par réservation. Le cabinet la finance sur son propre crédit ; ce n’est ni du chiffre d’affaires ni une charge de Kiorly.",
+      "ledgerEmpty": "Aucune réservation n’utilise encore cette promotion.",
+      "lineName": "Remise parrainée par le prestataire",
+      "byState": "Par état",
+      "bookings": "{{count}} réservation(s)",
+      "lineState": {
+        "RESERVED": "Retenue",
+        "APPLIED": "Appliquée",
+        "DEBITED": "Débitée",
+        "RELEASED": "Libérée",
+        "REVERSED": "Annulée"
+      }
+    },
+    "sections": {
+      "sponsored-promotions": {
+        "nav": "Promotions parrainées",
+        "title": "Promotions parrainées par les prestataires",
+        "hint": "Examinez les remises que les cabinets financent sur leur propre crédit : formulation, périmètre et second approbateur pour les plus importantes."
+      }
+    }
+  }
+}

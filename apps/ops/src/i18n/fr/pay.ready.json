@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "payConn": "Connexion aux paiements",
+    "recon": "Rapprochement"
+  },
+  "payconn": {
+    "title": "Vérification de la connexion aux paiements",
+    "hint": "Chaque prestataire de paiement est-il prêt ? Les secrets ne sont affichés que sous forme de références. La vérification n’effectue aucun appel au fournisseur sauf si vous lancez le test en direct.",
+    "live": "Lancer le test en direct",
+    "summary": "Résumé",
+    "mode": "Mode",
+    "env": "Environnement",
+    "overall": "Global",
+    "base": "URL de l’API publique",
+    "modes": {
+      "mock": "Simulé (aucun appel au fournisseur)",
+      "real": "Réel"
+    },
+    "envs": {
+      "sandbox": "Bac à sable",
+      "live": "En ligne"
+    },
+    "overalls": {
+      "MOCK": "Simulé",
+      "OK": "Prêt",
+      "WARN": "Prêt avec avertissements",
+      "FAIL": "Pas prêt"
+    },
+    "names": {
+      "paymob": "Paymob",
+      "fawry": "Fawry",
+      "instapay": "InstaPay",
+      "card": "Passerelle de cartes"
+    },
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "selftestOk": "La vérification de signature réussit",
+    "selftestFail": "La vérification de signature échoue",
+    "breaker": "Circuit",
+    "liveResult": "Test en direct",
+    "webhook": "URL de webhook à enregistrer chez le prestataire",
+    "register": "Où l’enregistrer",
+    "secrets": "Secrets de {{name}} (références uniquement)",
+    "secretRef": "Référence du secret",
+    "envVar": "Variable",
+    "present": "Présent",
+    "yes": "Oui",
+    "no": "Manquant",
+    "none": "Rien à afficher",
+    "settings": "Paramètres par prestataire",
+    "psp": "Prestataire",
+    "order": "Ordre",
+    "fee": "Frais",
+    "threeDs": "3-D Secure",
+    "capture": "Capture",
+    "window": "Délai de remboursement",
+    "timeouts": "Délai d’attente / nouvelles tentatives",
+    "needsHuman": "Nécessite l’avis de la finance",
+    "settingsHint": "Modifiez les paramètres via l’API des opérations (PUT /admin/payments/settings/:psp) ; chaque modification est auditée. Les frais et les délais de remboursement ne sont jamais inventés."
+  },
+  "recon": {
+    "title": "Rapprochement des règlements",
+    "hint": "Importez le rapport de règlement du prestataire, lancez le rapprochement quotidien avec le registre Pay, puis examinez les écarts et les litiges.",
+    "run": "Lancer le rapprochement",
+    "poll": "Vérifier les paiements en attente",
+    "import": "Importer un fichier de règlement",
+    "psp": "Prestataire",
+    "file": "Fichier (CSV ou JSON)",
+    "importBtn": "Importer",
+    "importHint": "Un même fichier n’est jamais importé deux fois. Les lignes illisibles sont rejetées avec un motif, jamais devinées.",
+    "pickFile": "Choisissez d’abord un fichier",
+    "imported": "{{n}} lignes importées, {{bad}} rejetées",
+    "duplicate": "Ce fichier a déjà été importé",
+    "runOk": "Rapproché : aucun écart",
+    "runDiscrepancies": "{{n}} écarts trouvés",
+    "polled": "{{checked}} vérifiés, {{changed}} mis à jour",
+    "lastFile": "Dernier fichier : {{name}} ({{n}} lignes, {{bad}} rejetées)",
+    "runs": "Exécutions du rapprochement",
+    "noRuns": "Aucune exécution pour le moment",
+    "date": "Date",
+    "status": "Statut",
+    "mismatches": "Écarts",
+    "types": "Types",
+    "csv": "CSV des écarts",
+    "statuses": {
+      "OK": "Conforme",
+      "DISCREPANCIES": "Écarts"
+    },
+    "latestMismatches": "Écarts de la dernière exécution",
+    "type": "Type",
+    "ref": "Référence",
+    "disputes": "Litiges et rétrofacturations",
+    "noDisputes": "Aucun litige",
+    "payment": "Paiement",
+    "amount": "Montant",
+    "reason": "Motif",
+    "due": "Preuve due le",
+    "dstates": {
+      "OPEN": "Ouvert",
+      "WON": "Gagné",
+      "LOST": "Perdu"
+    }
+  }
+}

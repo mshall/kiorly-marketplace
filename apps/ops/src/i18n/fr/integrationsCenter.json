@@ -1,0 +1,108 @@
+{
+  "nav": {
+    "integrationsCenter": "Intégrations"
+  },
+  "ic": {
+    "title": "Centre de contrôle des intégrations",
+    "hint": "Toutes les intégrations externes au même endroit : ce qui est déployé, ce que le fondateur a approuvé et ce qui manque. Noms et oui/non uniquement ; aucun identifiant n’est jamais affiché.",
+    "readOnly": "Vous pouvez consulter mais rien modifier ici. Les vérifications, les envois de test et les propositions de mode nécessitent un super administrateur.",
+    "rules": "Le passage en réel ne se fait jamais directement ici. Une proposition est transmise à un second super administrateur dans la console de configuration ; l’environnement lui-même est modifié par le déploiement, puis cette page montre tout écart.",
+    "refresh": "Actualiser",
+    "tiles": {
+      "total": "Intégrations",
+      "real": "Réel",
+      "mock": "Simulé",
+      "drift": "Écart",
+      "notReady": "Réel mais pas prêt",
+      "unobservable": "Non visible d’ici"
+    },
+    "groups": {
+      "payments": "Paiements",
+      "messaging": "Messagerie",
+      "push": "Notifications push",
+      "marketing": "Analyses marketing et des boutiques",
+      "ai": "Modèles de langage",
+      "platform": "Plateforme"
+    },
+    "mode": {
+      "label": "Mode déployé",
+      "mock": "Simulé",
+      "real": "Réel",
+      "unknown": "Inconnu ici"
+    },
+    "approved": "Mode approuvé",
+    "drift": {
+      "NONE": "Conforme",
+      "APPROVED_NOT_DEPLOYED": "Réel approuvé, non déployé",
+      "REAL_NOT_APPROVED": "Réel mais non approuvé"
+    },
+    "secrets": {
+      "label": "Identifiants",
+      "set": "Défini",
+      "unset": "Non défini"
+    },
+    "ready": {
+      "label": "Prêt",
+      "yes": "Prêt",
+      "no": "Pas prêt",
+      "na": "Inutile en mode simulé"
+    },
+    "circuit": "Circuit",
+    "circuitNone": "Non suivi",
+    "lastCheck": "Dernière vérification",
+    "never": "Jamais vérifié",
+    "ok": "OK",
+    "failed": "Échec",
+    "lastRun": "Dernière récupération",
+    "webhook": "Webhook",
+    "webhookUrl": "URL de rappel",
+    "verifyToken": "Jeton de vérification",
+    "webhookSecret": "Secret de signature",
+    "env": "Variables et paramètres",
+    "envHint": "Noms uniquement. Requis pour le mode réel sauf mention facultatif.",
+    "required": "requis",
+    "optional": "facultatif",
+    "isSet": "défini",
+    "isUnset": "non défini",
+    "runbook": "Procédure",
+    "needsHuman": "En attente d’une personne",
+    "owner": {
+      "kiorex": "API Kiorly",
+      "clinic": "Déploiement Kiorly Clinic",
+      "passport": "Kiorly Passport",
+      "aws": "AWS"
+    },
+    "notObservable": "Fonctionne dans un autre déploiement : vérifiez-le là-bas.",
+    "problems": "Problèmes",
+    "actions": {
+      "check": "Vérifier la connexion",
+      "testSend": "Envoi de test",
+      "propose": "Proposer un changement de mode",
+      "checking": "Vérification en cours",
+      "sending": "Envoi en cours"
+    },
+    "testTo": "Destinataire du test",
+    "testToHint": "Un numéro ou une adresse fictifs conviennent en mode simulé. Rien ne quitte la plateforme.",
+    "send": "Envoyer",
+    "cancel": "Annuler",
+    "propose": {
+      "title": "Proposer un changement de mode",
+      "mode": "Nouveau mode",
+      "reason": "Motif (devient l’annonce, au moins 10 caractères)",
+      "submit": "Soumettre pour approbation",
+      "done": "Soumis. Un second super administrateur doit l’approuver dans la console de configuration."
+    },
+    "pending": "Un changement de mode attend son approbation",
+    "pendingOpen": "Ouvrir la console de configuration",
+    "checked": "Vérification terminée",
+    "sent": "Message de test envoyé via l’adaptateur simulé",
+    "synthetic": "Les résultats simulés sont synthétiques.",
+    "generated": "Mis à jour",
+    "counsel": {
+      "title": "Validation du conseil juridique sur les flux de fonds ({{market}})",
+      "blocked": "{{count}} modes de commission en argent réel et circuits de versement sont bloqués tant que le conseil juridique n’est pas consigné.",
+      "open": "Tous les modes en argent réel listés sur la page de politique sont approuvés.",
+      "link": "Ouvrir la politique de commission"
+    }
+  }
+}

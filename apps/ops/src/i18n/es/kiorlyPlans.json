@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "kiorlyPlans": "Planes"
+  },
+  "kiorlyPlans": {
+    "title": "Planes",
+    "hint": "Los planes de suscripción que se muestran en la página de inicio de Kiorly. Un cambio aquí aparece allí en aproximadamente un minuto, sin publicar una versión.",
+    "readOnly": "Puede leer los planes y proponer precios. Solo un superadministrador cambia los nombres y textos de los planes, y un superadministrador distinto de quien propone aprueba un precio.",
+    "loadError": "No se pudieron cargar los planes.",
+    "saved": "Guardado. La página de inicio lo muestra en aproximadamente un minuto.",
+    "clinic": {
+      "title": "Planes de Clinic",
+      "intro": "Los planes y precios pertenecen a Clinic. Un cambio de precio se propone como una nueva versión con su propia hora de inicio; otro superadministrador lo aprueba, y los suscriptores pasan al nuevo precio en la renovación tras el aviso (vea la vista previa).",
+      "unavailable": "Clinic no está accesible en este momento, por lo que no se pueden mostrar ni cambiar sus planes. No se perdió nada; intente de nuevo en un momento.",
+      "empty": "Clinic no tiene planes.",
+      "public": "Se muestra en la página de inicio",
+      "hidden": "Oculto de la página de inicio",
+      "order": "Orden",
+      "edit": "Editar el plan",
+      "newPrice": "Nueva versión de precio",
+      "noPrices": "No hay precio definido. La página de inicio muestra «Precios por anunciar» para este plan.",
+      "col": {
+        "market": "Mercado",
+        "interval": "Facturación",
+        "unit": "Por",
+        "amount": "Precio",
+        "included": "Profesionales incluidos",
+        "extra": "Profesional adicional",
+        "version": "Versión",
+        "from": "Inicio",
+        "to": "Fin",
+        "state": "Estado"
+      },
+      "state": {
+        "active": "Activa ahora",
+        "scheduled": "Programada",
+        "past": "Reemplazada"
+      },
+      "interval": {
+        "MONTHLY": "Mes",
+        "ANNUAL": "Año"
+      },
+      "unit": {
+        "PER_TENANT": "Consultorio",
+        "PER_CLINICIAN": "Profesional"
+      },
+      "cohort": "Precio de cohorte (no está en la página de inicio)"
+    },
+    "plan": {
+      "title": "Editar el plan",
+      "nameEn": "Nombre (inglés)",
+      "nameAr": "Nombre (árabe)",
+      "public": "Mostrar en la página de inicio",
+      "order": "Orden (el menor primero)",
+      "save": "Guardar el plan",
+      "visibility": "Visibilidad",
+      "branches": "Sucursales incluidas",
+      "descriptionEn": "Descripción (inglés)",
+      "descriptionAr": "Descripción (árabe)",
+      "highlight": "Destacar (recomendado)",
+      "quoteOnly": "Solo con cotización (contactar con ventas)"
+    },
+    "price": {
+      "title": "Nueva versión de precio",
+      "intro": "La nueva versión reemplaza a la actual para este mercado, intervalo y unidad desde la hora de inicio. Deje la hora de inicio vacía para empezar ahora.",
+      "market": "Mercado",
+      "pick": "Elegir un mercado",
+      "currency": "Moneda",
+      "interval": "Período de facturación",
+      "unit": "Precio por",
+      "amount": "Importe",
+      "included": "Profesionales incluidos",
+      "extra": "Importe del profesional adicional (opcional)",
+      "validFrom": "Empieza a las (opcional)",
+      "preview": "Ver el impacto",
+      "publish": "Publicar el precio",
+      "working": "Procesando…",
+      "cancel": "Cancelar",
+      "previewTitle": "Impacto",
+      "previewBody": "{{count}} suscriptor(es) pasarían a este precio en su próxima renovación tras el aviso. Variación de los ingresos mensuales recurrentes: {{delta}}.",
+      "previewNone": "Ningún suscriptor existente se ve afectado.",
+      "confirm": "Primero vea la vista previa y luego publique."
+    },
+    "content": {
+      "title": "Planes de Farmacia y Laboratorio",
+      "intro": "Aquí solo edita los textos de la página de inicio. Los precios no forman parte de los textos: se proponen y aprueban en las secciones de precios de arriba.",
+      "isDefault": "Se muestran los textos que vienen con el producto. Al guardar se crea su propia versión.",
+      "version": "Versión {{version}}, guardada por {{by}}",
+      "pharmacy": "Farmacia",
+      "lab": "Laboratorio",
+      "visible": "Mostrar en la página de inicio",
+      "nameEn": "Nombre (inglés)",
+      "nameAr": "Nombre (árabe)",
+      "summaryEn": "Resumen (inglés)",
+      "summaryAr": "Resumen (árabe)",
+      "limitsEn": "Límites, uno por línea (inglés)",
+      "limitsAr": "Límites, uno por línea (árabe)",
+      "featuresEn": "Funciones, una por línea (inglés)",
+      "featuresAr": "Funciones, una por línea (árabe)",
+      "save": "Guardar el texto",
+      "reset": "Volver a la versión guardada",
+      "restore": "Usar el texto del producto",
+      "working": "Guardando…",
+      "unsaved": "Tiene cambios sin guardar.",
+      "issue": {
+        "name": "Ambos nombres son obligatorios.",
+        "lines": "El inglés y el árabe deben tener el mismo número de líneas.",
+        "markup": "Sin marcado: quite los corchetes angulares.",
+        "length": "Una línea tiene como máximo 200 caracteres.",
+        "count": "Como máximo 14 líneas."
+      }
+    },
+    "errors": {
+      "generic": "No se pudo realizar el cambio. Intente de nuevo.",
+      "CLINIC_UNAVAILABLE": "Clinic no está accesible en este momento. No se cambió nada.",
+      "CLINIC_400": "Clinic rechazó los valores. Revise el importe, la moneda y el mercado.",
+      "CLINIC_404": "El plan ya no existe.",
+      "MARKET_ADMIN_SCOPE_REQUIRED": "La plataforma Kiorly no tiene permiso para gestionar planes en Clinic.",
+      "PLAN_CONTENT_STALE": "Alguien guardó el texto antes. Recargue la página y aplique su cambio de nuevo.",
+      "INVALID_PLAN_CONTENT": "El texto no es válido. Revise los campos marcados.",
+      "NOTHING_TO_CHANGE": "Nada que cambiar.",
+      "field": {
+        "market": "Elija un mercado.",
+        "currency": "Tres letras, por ejemplo EGP.",
+        "amount": "Dígitos con como máximo dos decimales.",
+        "included": "Un número entero de al menos 1.",
+        "extra": "Dígitos con como máximo dos decimales.",
+        "validFrom": "Fecha y hora no válidas."
+      }
+    }
+  }
+}

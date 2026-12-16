@@ -1,0 +1,70 @@
+{
+  "nav": {
+    "imagingLinks": "Liens de radiologie"
+  },
+  "imgLink": {
+    "title": "Établissements d’imagerie et leur centre de radiologie",
+    "hint": "Liez chaque établissement d’imagerie une seule fois à l’inscription Kiorly Radiologie qui l’exploite. La marketplace Kiorly ne propose un établissement aux patients qu’une fois lié, et réserve, relaie les orientations et lit les comptes rendus validés via ce centre.",
+    "flagNote": "Les réservations n’atteignent un vrai centre que lorsque KX_IMAGING_HTTP_ENABLED est activé (désactivé par défaut : le centre simulé répond). Les patients ne sont identifiés auprès du centre que par un pseudonyme propre à chaque centre.",
+    "registration": "Inscription Radiologie",
+    "pick": "Choisir une inscription",
+    "noRegistrations": "Aucune inscription de partenaire Radiologie pour le moment. Inscrivez d’abord le centre dans l’intégration des partenaires.",
+    "inactive": "inactif",
+    "candidates": "Établissements déclarés par ce centre",
+    "noCandidates": "Ce centre ne déclare aucun établissement.",
+    "candidatesError": "Le centre n’a pas pu être joint. Réessayez plus tard.",
+    "links": "Établissements liés",
+    "none": "Aucun établissement n’est encore lié.",
+    "col": {
+      "facility": "Établissement",
+      "org": "Organisation du centre",
+      "registration": "Inscription",
+      "by": "Lié par",
+      "note": "Note",
+      "updated": "Mis à jour",
+      "action": "",
+      "licence": "Licence"
+    },
+    "link": "Lier",
+    "relink": "Relier",
+    "linked": "Lié",
+    "linkedOther": "Lié à une autre inscription",
+    "onlySuper": "Seul un super administrateur peut lier un établissement ou consigner une preuve de licence.",
+    "relinkTitle": "Relier {{facility}}",
+    "relinkBody": "Cet établissement est déjà lié. Le déplacer change la destination des réservations, des mises à jour d’orientation et de la lecture des comptes rendus. Indiquez pourquoi ; la modification est auditée.",
+    "noteLabel": "Motif (au moins 3 caractères)",
+    "cancel": "Annuler",
+    "confirm": "Relier",
+    "done": "Établissement lié",
+    "unchangedToast": "Déjà lié de cette manière ; rien n’a changé",
+    "err": {
+      "LINK_EXISTS": "Cet établissement est déjà lié. Utilisez Relier avec un motif.",
+      "REGISTRATION_NOT_FOUND": "Cette inscription est absente ou inactive.",
+      "FORBIDDEN_ROLE": "Seul un super administrateur peut le faire.",
+      "generic": "Impossible d’enregistrer le lien."
+    },
+    "lic": {
+      "none": "Aucune licence enregistrée",
+      "until": "valide jusqu’au {{date}}",
+      "OPS_ENTRY": "saisie par les opérations",
+      "RADIOLOGY_SYNC": "du centre",
+      "record": "Consigner la preuve",
+      "title": "Preuve de licence pour {{facility}}",
+      "body": "Consignez la licence que vous avez contrôlée. Cela ne vérifie pas le centre : l’approbation nécessite toujours une proposition et une seconde personne, et vous ne pouvez pas confirmer l’approbation vous-même. À utiliser lorsque le centre n’envoie pas sa licence.",
+      "licenceNo": "Numéro de licence de l’établissement",
+      "licenceValidUntil": "Licence de l’établissement valide jusqu’au",
+      "radiationLicenceNo": "Numéro de licence de radioprotection (modalités ionisantes)",
+      "radiationLicenceValidUntil": "Licence de radioprotection valide jusqu’au",
+      "documentRef": "Lieu de conservation du document contrôlé",
+      "note": "Note (facultatif)",
+      "save": "Enregistrer la preuve",
+      "saved": "Preuve de licence enregistrée",
+      "err": {
+        "PROPOSAL_PENDING": "Une décision est en attente pour ce centre : tranchez-la ou annulez-la d’abord.",
+        "VALIDATION_FAILED": "Vérifiez les champs : le numéro de licence, l’autorité de délivrance, la date et le lieu de conservation du document sont obligatoires ; la licence de radioprotection nécessite le numéro et la date.",
+        "generic": "Impossible d’enregistrer la preuve."
+      },
+      "issuer": "Autorité de délivrance"
+    }
+  }
+}

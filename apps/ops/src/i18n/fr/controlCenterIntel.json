@@ -1,0 +1,145 @@
+{
+  "controlCenter": {
+    "exceptions": {
+      "title": "Principales exceptions",
+      "hint": "Les éléments les plus urgents des files que vous pouvez ouvrir, classés par gravité, SLA dépassé et nombre.",
+      "degraded": "{{n}} source(s) n’ont pas pu être mesurées ; cette liste peut donc être incomplète.",
+      "none": "Aucune exception pour le moment.",
+      "noneKnown": "Aucune exception parmi les sources qui ont pu être mesurées.",
+      "more": "Affichage de {{shown}} exceptions sur {{open}}.",
+      "overdue": "En retard",
+      "noAuto": "Simple conseil. Rien n’est affecté, clôturé ou modifié automatiquement ; ouvrez la file pour agir.",
+      "severity": {
+        "CRITICAL": "Critique",
+        "HIGH": "Élevée",
+        "MEDIUM": "Moyenne",
+        "LOW": "Faible"
+      },
+      "next": {
+        "ASSIGN_OWNER": "Affecter un responsable",
+        "OPEN_QUEUE": "Ouvrir la file",
+        "VERIFY_RESOLUTION": "Vérifier la résolution"
+      }
+    },
+    "ue": {
+      "title": "Rentabilité unitaire",
+      "hint": "Lignes de coûts manuelles approuvées par mois et par devise. Le chiffre d’affaires n’est pas encore connecté ; la contribution et la marge sont donc indisponibles.",
+      "disabled": "La rentabilité unitaire est désactivée",
+      "disabledHint": "Définissez CONTROL_CENTER_UNIT_ECONOMICS_ENABLED=true pour l’activer. Elle reste désactivée par défaut.",
+      "period": "Mois (AAAA-MM)",
+      "periodInvalid": "Saisissez le mois au format AAAA-MM.",
+      "contribution": "Vue de la contribution",
+      "notNetProfit": "Marge de contribution, pas bénéfice net. Chaque devise est présentée séparément.",
+      "revenueFeedOff": "Le flux de chiffre d’affaires n’est pas connecté. Le chiffre d’affaires, la contribution et la marge sont indisponibles (et non nuls).",
+      "noCosts": "Aucune ligne de coût approuvée pour ce mois.",
+      "noConversion": "Les devises ne sont jamais additionnées ni converties : aucune politique de conversion n’est approuvée.",
+      "unavailable": "Indisponible",
+      "cost": "Coût comptabilisé",
+      "direct": "Coût direct",
+      "variable": "Coût d’exploitation variable",
+      "acquisition": "Acquisition (affichée à côté, non déduite)",
+      "revenue": "Chiffre d’affaires",
+      "margin": "Marge de contribution",
+      "basis": {
+        "ACTUAL": "Réel",
+        "ESTIMATED": "Estimé"
+      },
+      "reason": {
+        "NO_APPROVED_COST_LINES": "Aucune ligne de coût approuvée",
+        "COST_UNAVAILABLE": "Une ligne de coût est marquée indisponible",
+        "REVENUE_FEED_NOT_CONNECTED": "Flux de chiffre d’affaires non connecté"
+      },
+      "lines": "Lignes de coûts",
+      "noLines": "Aucune ligne de coût pour ce mois.",
+      "status": {
+        "PENDING_CHECK": "En attente de contrôle",
+        "APPROVED": "Approuvé",
+        "REJECTED": "Rejeté"
+      },
+      "source": {
+        "ACTUAL_INVOICED": "Facturé (réel)",
+        "ACTUAL_ACCRUED": "Constaté (réel)",
+        "ALLOCATED": "Réparti",
+        "ESTIMATED": "Estimé",
+        "FORECAST": "Prévision (non comptabilisée)",
+        "UNAVAILABLE": "Indisponible"
+      },
+      "category": {
+        "CLOUD_HOSTING": "Hébergement cloud",
+        "CLOUD_DATA": "Données cloud",
+        "PSP_FEES": "Frais du fournisseur de paiement",
+        "MESSAGING_COMMS": "Messagerie et communications",
+        "THIRD_PARTY_SERVICES": "Services tiers",
+        "SUPPORT_TOOLING": "Outils d’assistance",
+        "SOFTWARE_LICENCES": "Licences logicielles",
+        "OTHER_VARIABLE": "Autre coût variable",
+        "ACQUISITION_PAID": "Acquisition payante",
+        "ACQUISITION_OTHER": "Autre acquisition"
+      },
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "rejectReason": "Rejeté par le contrôleur",
+      "needsOtherChecker": "Une autre personne doit approuver cette ligne.",
+      "actionFailed": "L’action a échoué.",
+      "submitTitle": "Ajouter une ligne de coût",
+      "submitHint": "Les montants sont saisis en unités mineures (par exemple en piastres). Aucune donnée de salaire ni de personnes. Une autre personne approuve.",
+      "categoryLabel": "Catégorie",
+      "currency": "Devise",
+      "sourceLabel": "Source",
+      "amountMinor": "Montant (unités mineures)",
+      "sourceRef": "Référence de facture ou de source",
+      "note": "Note",
+      "submit": "Soumettre au contrôle"
+    },
+    "prov": {
+      "revenue": {
+        "title": "Chiffre d’affaires contractuel (issu de la facturation du produit)",
+        "arr": "Annuel (12 x mensuel)",
+        "unavailable": "Indisponible",
+        "statuses": {
+          "VERIFIED": "Vérifié",
+          "STALE": "Périmé",
+          "PARTIAL": "Partiel",
+          "UNAVAILABLE": "Indisponible"
+        },
+        "mrrClass": {
+          "PAID": "MRR payé",
+          "AT_RISK": "À risque (présenté séparément)",
+          "EXCLUDED": "Non compté dans le MRR"
+        },
+        "rules": {
+          "TRIAL_CONVERSION": "L’essai pourrait se convertir en abonnement payant",
+          "PRODUCT_REPORTED_EXPANSION": "Expansion signalée par le produit",
+          "AT_RISK_RECOVERY": "Récupérer un abonnement à risque"
+        },
+        "labels": {
+          "potential": "Potentiel",
+          "notContracted": "Non contractualisé ; non inclus dans le MRR ni l’ARR",
+          "needsFounder": "Décision du fondateur requise : les abonnements en retard de paiement, en délai de grâce et en lecture seule comptent-ils dans le MRR payé ? Seuls les abonnements actifs sont comptés pour le moment.",
+          "noCrossCurrency": "Chaque devise est présentée séparément et n’est jamais convertie ni additionnée à une autre devise.",
+          "unavailableNotZero": "Indisponible signifie que la source n’a pas fourni la valeur. Ce n’est pas zéro."
+        },
+        "reasons": {
+          "NOT_CONFIGURED": "La connexion à la facturation du produit n’est pas configurée.",
+          "CIRCUIT_OPEN": "La source de facturation du produit est temporairement suspendue après des échecs répétés.",
+          "TIMEOUT": "La source de facturation du produit n’a pas répondu à temps.",
+          "NETWORK": "La source de facturation du produit est injoignable.",
+          "HTTP_5XX": "La source de facturation du produit a signalé une erreur.",
+          "REJECTED_4XX": "La source de facturation du produit a rejeté la requête.",
+          "INVALID_SCHEMA": "La réponse de facturation du produit ne respecte pas le format convenu.",
+          "NO_BILLING_DOOR_FOR_PRODUCT": "Ce produit n’a pas de source de facturation.",
+          "NO_SAAS_BILLING_SOR": "Le produit déclare qu’il n’a pas de facturation d’abonnement.",
+          "NO_SUBSCRIPTION_ROW_FOR_ORG": "Le produit n’a aucune ligne d’abonnement pour cette organisation.",
+          "SOURCE_CACHED_STALE": "Affichage de la dernière bonne réponse, car la source est actuellement injoignable.",
+          "SOURCE_FRESHNESS_UNKNOWN": "La fraîcheur de la source ne peut pas être prouvée.",
+          "SNAPSHOT_OLDER_THAN_THRESHOLD": "L’instantané de la source est plus ancien que la limite de fraîcheur.",
+          "SNAPSHOT_AS_OF_MISSING": "La source n’a pas indiqué quand l’instantané a été pris.",
+          "ROWS_DROPPED_SCHEMA": "Certaines lignes de la source ont été rejetées comme mal formées et ne sont pas affichées.",
+          "ROW_NOT_AUTHORITATIVE_OR_AMOUNT_MISSING": "Au moins un abonnement n’a pas de montant ni de devise faisant foi.",
+          "RENEWAL_NOT_REPORTED": "Aucune date de renouvellement n’a été signalée.",
+          "INVOICE_STATUS_NOT_IN_CONTRACT": "La source ne fournit que des références de facture, pas leur statut payé ou impayé."
+        }
+      }
+    }
+  }
+}

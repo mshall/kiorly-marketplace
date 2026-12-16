@@ -1,0 +1,203 @@
+{
+  "nav": {
+    "kiorlyMarkets": "Lancement de marché"
+  },
+  "kiorlyMarkets": {
+    "title": "Lancement de marché",
+    "hint": "Les marchés Kiorly (un par pays) portent le dispositif des organisations de prestataires. Une organisation appartient à son pays pour toujours : elle n’apparaît que sur le marché de la marketplace Kiorly du même pays et ne peut pas être déplacée.",
+    "readOnly": "Vous pouvez lire les marchés et leur historique. Seul un super administrateur peut les modifier.",
+    "new": "Lancer un pays",
+    "liveCount": "{{count}} marché(s) en ligne",
+    "empty": "Aucun marché pour le moment.",
+    "loadError": "Impossible de charger les marchés.",
+    "col": {
+      "code": "Code",
+      "market": "Marché",
+      "region": "Région et cellule",
+      "status": "Statut",
+      "prereq": "Prérequis",
+      "kiorex": "Kiorly (même pays)",
+      "actions": "Actions",
+      "orgs": "Organisations"
+    },
+    "status": {
+      "DRAFT": "Brouillon",
+      "LIVE": "En ligne",
+      "SUNSET": "En extinction",
+      "active": "Actif",
+      "paused": "En pause",
+      "disabled": "Désactivé"
+    },
+    "kiorex": {
+      "live": "Kiorly en ligne",
+      "waiting": "Kiorly en attente de validation",
+      "off": "Kiorly désactivé",
+      "none": "Aucun marché Kiorly",
+      "readonly": "lecture seule"
+    },
+    "prereq": {
+      "taxOk": "Dispositif fiscal défini",
+      "taxMissing": "Dispositif fiscal manquant",
+      "transferOk": "Approbation du transfert enregistrée",
+      "transferMissing": "Approbation du transfert manquante",
+      "transferNotRequired": "Aucune approbation de transfert nécessaire",
+      "cellMissing": "Cellule d’hébergement inconnue",
+      "ready": "Prêt à passer en ligne",
+      "notReady": "Pas prêt"
+    },
+    "act": {
+      "details": "Détails",
+      "history": "Historique",
+      "launch": "Mettre en ligne",
+      "pause": "Mettre en pause",
+      "disable": "Désactiver",
+      "enable": "Activer"
+    },
+    "form": {
+      "title": "Lancer un pays",
+      "country": "Pays",
+      "pick": "Sélectionnez un pays",
+      "nameEn": "Nom (anglais)",
+      "nameAr": "Nom (arabe)",
+      "region": "Région des données",
+      "cell": "Cellule d’hébergement",
+      "currency": "Devise",
+      "timezone": "Fuseau horaire",
+      "locale": "Paramètres régionaux",
+      "phone": "Région téléphonique",
+      "weekend": "Jours de week-end",
+      "languages": "Langues",
+      "reason": "Motif",
+      "note": "Pré-rempli à partir du pays. Ce sont des valeurs de départ modifiables ; ce n’est pas un avis juridique.",
+      "save": "Enregistrer comme brouillon",
+      "saving": "Enregistrement…",
+      "day": {
+        "0": "Dim",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mer",
+        "4": "Jeu",
+        "5": "Ven",
+        "6": "Sam"
+      }
+    },
+    "action": {
+      "launch": {
+        "title": "Mettre en ligne",
+        "intro": "Ouvre le marché aux nouvelles organisations. Enregistré avec votre nom, l’heure et votre motif.",
+        "confirm": "Mettre en ligne"
+      },
+      "pause": {
+        "title": "Mettre le marché en pause",
+        "intro": "Arrête les nouvelles organisations pendant un nombre de jours. Les organisations existantes continuent de fonctionner.",
+        "confirm": "Mettre en pause"
+      },
+      "disable": {
+        "title": "Désactiver le marché",
+        "intro": "Arrête les nouvelles organisations jusqu’à la réactivation du marché. Les organisations existantes continuent de fonctionner.",
+        "confirm": "Désactiver"
+      },
+      "enable": {
+        "title": "Activer le marché",
+        "intro": "Rouvre le marché aux nouvelles organisations.",
+        "confirm": "Activer"
+      },
+      "reason": "Motif (obligatoire)",
+      "approvalRef": "Référence de l’approbation",
+      "approvalLink": "Lien de l’approbation (https)",
+      "days": "Jours (1 à 365)",
+      "cancel": "Annuler",
+      "working": "En cours…",
+      "second": "Un second approbateur est requis : cela envoie une demande qu’un autre administrateur doit approuver.",
+      "pendingSent": "Demande envoyée. Un autre administrateur doit l’approuver avant qu’elle prenne effet.",
+      "unchanged": "Rien à modifier : le marché est déjà dans cet état.",
+      "done": "Terminé."
+    },
+    "details": {
+      "title": "Détails du marché",
+      "blockers": "Points ouverts",
+      "none": "Rien ne bloque ce marché.",
+      "tax": "Dispositif fiscal",
+      "invoiceVat": "TVA des factures (%)",
+      "saasVat": "TVA des abonnements (%)",
+      "visitFee": "Tarif de visite par défaut",
+      "trnRequired": "Numéro d’immatriculation fiscale requis",
+      "trnFormat": "Format du numéro d’immatriculation fiscale (facultatif)",
+      "saveTax": "Enregistrer le dispositif fiscal",
+      "legal": "Approbation du transfert transfrontalier",
+      "legalRef": "Référence de l’approbation",
+      "issuedAt": "Émise le (AAAA-MM-JJ)",
+      "expiresAt": "Expire le (AAAA-MM-JJ)",
+      "destination": "Destination",
+      "subProcessors": "Sous-traitants ultérieurs approuvés",
+      "saveLegal": "Enregistrer l’approbation juridique",
+      "pilot": "Exception pilote fermée",
+      "pilotActive": "Exception pilote active",
+      "pilotRef": "Référence juridique",
+      "commercial": "Configuration commerciale",
+      "commercialSet": "Configurée",
+      "commercialUnset": "Valeurs par défaut utilisées (à modifier dans Kiorly Clinic, Plateforme, Lancement de marché)",
+      "second": "Second approbateur pour Mettre en ligne, Mettre en pause, Désactiver et Activer",
+      "secondOn": "Activé : une autre personne approuve chaque modification.",
+      "secondOff": "Désactivé : un seul administrateur peut modifier le marché.",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "pending": "En attente d’un second approbateur",
+      "noPending": "Aucune demande en attente.",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "withdraw": "Retirer",
+      "saved": "Enregistré.",
+      "reason": "Motif de cette modification (obligatoire)",
+      "kiorexTitle": "Marché Kiorly du même pays (lecture seule)",
+      "kiorexHint": "La validation de lancement Kiorly est consignée dans les indicateurs par une personne ; elle est affichée ici, jamais modifiée ici."
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucune modification enregistrée pour le moment.",
+      "approval": "Approbation",
+      "secondApprover": "Second approbateur",
+      "more": "Charger plus",
+      "to": "à"
+    },
+    "errors": {
+      "generic": "La modification n’a pas été effectuée. Réessayez.",
+      "unavailable": "Le système Clinic est actuellement injoignable. Rien n’a été modifié. Réessayez dans un instant.",
+      "REASON_REQUIRED": "Saisissez un motif d’au moins 3 caractères.",
+      "REASON_TOO_LONG": "Le motif est trop long (1 000 caractères au maximum).",
+      "APPROVAL_LINK_INVALID": "Le lien de l’approbation doit être une adresse https:// complète.",
+      "APPROVAL_REF_INVALID": "La référence de l’approbation est trop longue.",
+      "PAUSE_DAYS_INVALID": "Saisissez un nombre entier de jours entre 1 et 365.",
+      "MARKET_ALREADY_LIVE": "Ce marché est déjà en ligne.",
+      "MARKET_SUNSET": "Un marché en extinction ne peut pas être relancé.",
+      "MARKET_NOT_LIVE": "Seul un marché en ligne peut être mis en pause, désactivé ou activé.",
+      "MARKET_STATE_CHANGED": "Le marché a changé pendant que vous travailliez. Rechargez et réessayez.",
+      "TAX_PACK_MISSING": "Le dispositif fiscal est manquant. Définissez-le d’abord dans Détails.",
+      "CROSS_BORDER_APPROVAL_REQUIRED": "Une approbation de transfert transfrontalier (ou une exception pilote juridique active) doit d’abord être enregistrée. Ouvrez Détails.",
+      "HOST_CELL_UNKNOWN": "La cellule d’hébergement ne figure pas dans le registre des cellules de données. Ajouter une cellule est une décision de déploiement ; adressez-vous à l’ingénierie.",
+      "PRODUCTION_BINDING_MISMATCH": "La cellule d’hébergement et la région des données ne correspondent pas à la décision de résidence des données pour ce pays.",
+      "LEGAL_CONFIG_INVALID": "La configuration juridique n’est pas valide.",
+      "MARKET_EXISTS": "Un marché existe déjà pour ce pays.",
+      "MARKET_INVALID": "Certains champs ne sont pas valides. Vérifiez les champs signalés.",
+      "REQUEST_ALREADY_PENDING": "Une demande pour cette modification attend déjà un second approbateur.",
+      "REQUEST_NOT_PENDING": "Cette demande a déjà été tranchée.",
+      "SECOND_APPROVER_MUST_DIFFER": "Une autre personne doit approuver cette modification.",
+      "MARKET_ADMIN_SCOPE_REQUIRED": "Cet environnement n’est pas encore configuré pour les modifications de marché depuis l’administration Kiorly.",
+      "CLINIC_UNAVAILABLE": "Le système Clinic est actuellement injoignable. Rien n’a été modifié. Réessayez dans un instant.",
+      "TAX_PACK_INVALID": "Les valeurs du dispositif fiscal ne sont pas valides.",
+      "MARKET_NOT_FOUND": "Ce marché n’existe plus.",
+      "field": {
+        "code": "Choisissez un pays.",
+        "nameEn": "Saisissez le nom en anglais.",
+        "currency": "Choisissez une devise.",
+        "timezone": "Saisissez un fuseau horaire valide, comme Africa/Cairo.",
+        "locale": "Saisissez des paramètres régionaux, comme ar-EG.",
+        "phoneRegion": "Saisissez deux lettres, comme EG.",
+        "weekend": "Choisissez de 1 à 3 jours de week-end.",
+        "languages": "Choisissez au moins une langue.",
+        "region": "Saisissez une région, comme eu-central-1.",
+        "hostCell": "Utilisez des lettres minuscules, des chiffres et des tirets."
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "kiorlyPlans": "Offres"
+  },
+  "kiorlyPlans": {
+    "title": "Offres",
+    "hint": "Les offres d’abonnement affichées sur la page d’accueil Kiorly. Une modification ici y apparaît en une minute environ, sans mise en production.",
+    "readOnly": "Vous pouvez lire les offres et proposer des prix. Seul un super administrateur modifie les noms et les textes des offres, et un autre super administrateur que l’auteur de la proposition approuve un prix.",
+    "loadError": "Impossible de charger les offres.",
+    "saved": "Enregistré. La page d’accueil l’affiche en une minute environ.",
+    "clinic": {
+      "title": "Offres Clinic",
+      "intro": "Les offres et les prix relèvent de Clinic. Un changement de prix est proposé comme une nouvelle version avec sa propre date d’effet ; un autre super administrateur l’approuve, et les abonnés passent au nouveau prix au renouvellement après préavis (voir l’aperçu).",
+      "unavailable": "Clinic est actuellement injoignable ; ses offres ne peuvent donc être ni affichées ni modifiées. Rien n’est perdu ; réessayez dans un instant.",
+      "empty": "Clinic n’a aucune offre.",
+      "public": "Affichée sur la page d’accueil",
+      "hidden": "Masquée de la page d’accueil",
+      "order": "Ordre",
+      "edit": "Modifier l’offre",
+      "newPrice": "Nouvelle version de prix",
+      "noPrices": "Aucun prix défini. La page d’accueil affiche « Tarifs à venir » pour cette offre.",
+      "col": {
+        "market": "Marché",
+        "interval": "Facturation",
+        "unit": "Par",
+        "amount": "Prix",
+        "included": "Praticiens inclus",
+        "extra": "Praticien supplémentaire",
+        "version": "Version",
+        "from": "Début",
+        "to": "Fin",
+        "state": "État"
+      },
+      "state": {
+        "active": "Actif actuellement",
+        "scheduled": "Planifié",
+        "past": "Remplacé"
+      },
+      "interval": {
+        "MONTHLY": "Mois",
+        "ANNUAL": "Année"
+      },
+      "unit": {
+        "PER_TENANT": "Cabinet",
+        "PER_CLINICIAN": "Praticien"
+      },
+      "cohort": "Prix de cohorte (absent de la page d’accueil)"
+    },
+    "plan": {
+      "title": "Modifier l’offre",
+      "nameEn": "Nom (anglais)",
+      "nameAr": "Nom (arabe)",
+      "public": "Afficher sur la page d’accueil",
+      "order": "Ordre (le plus bas d’abord)",
+      "save": "Enregistrer l’offre",
+      "visibility": "Visibilité",
+      "branches": "Sites inclus",
+      "descriptionEn": "Description (anglais)",
+      "descriptionAr": "Description (arabe)",
+      "highlight": "Mettre en avant (recommandée)",
+      "quoteOnly": "Sur devis uniquement (contacter les ventes)"
+    },
+    "price": {
+      "title": "Nouvelle version de prix",
+      "intro": "La nouvelle version remplace la version actuelle pour ce marché, cet intervalle et cette unité à partir de la date d’effet. Laissez la date d’effet vide pour commencer maintenant.",
+      "market": "Marché",
+      "pick": "Choisir un marché",
+      "currency": "Devise",
+      "interval": "Période de facturation",
+      "unit": "Prix par",
+      "amount": "Montant",
+      "included": "Praticiens inclus",
+      "extra": "Montant du praticien supplémentaire (facultatif)",
+      "validFrom": "Début à (facultatif)",
+      "preview": "Prévisualiser l’impact",
+      "publish": "Publier le prix",
+      "working": "En cours…",
+      "cancel": "Annuler",
+      "previewTitle": "Impact",
+      "previewBody": "{{count}} abonné(s) passeraient à ce prix à leur prochain renouvellement après préavis. Variation du revenu mensuel récurrent : {{delta}}.",
+      "previewNone": "Aucun abonné existant n’est concerné.",
+      "confirm": "Prévisualisez d’abord, puis publiez."
+    },
+    "content": {
+      "title": "Offres Pharmacie et Laboratoire",
+      "intro": "Vous ne modifiez ici que les textes de la page d’accueil. Les prix ne font pas partie des textes : ils sont proposés et approuvés dans les sections de prix ci-dessus.",
+      "isDefault": "Affichage des textes livrés avec le produit. L’enregistrement crée votre propre version.",
+      "version": "Version {{version}}, enregistrée par {{by}}",
+      "pharmacy": "Pharmacie",
+      "lab": "Laboratoire",
+      "visible": "Afficher sur la page d’accueil",
+      "nameEn": "Nom (anglais)",
+      "nameAr": "Nom (arabe)",
+      "summaryEn": "Résumé (anglais)",
+      "summaryAr": "Résumé (arabe)",
+      "limitsEn": "Limites, une par ligne (anglais)",
+      "limitsAr": "Limites, une par ligne (arabe)",
+      "featuresEn": "Fonctionnalités, une par ligne (anglais)",
+      "featuresAr": "Fonctionnalités, une par ligne (arabe)",
+      "save": "Enregistrer le texte",
+      "reset": "Revenir à la version enregistrée",
+      "restore": "Utiliser le texte du produit",
+      "working": "Enregistrement…",
+      "unsaved": "Vous avez des modifications non enregistrées.",
+      "issue": {
+        "name": "Les deux noms sont obligatoires.",
+        "lines": "L’anglais et l’arabe doivent avoir le même nombre de lignes.",
+        "markup": "Pas de balisage : retirez les chevrons.",
+        "length": "Une ligne compte au plus 200 caractères.",
+        "count": "14 lignes au plus."
+      }
+    },
+    "errors": {
+      "generic": "La modification n’a pas pu être effectuée. Réessayez.",
+      "CLINIC_UNAVAILABLE": "Clinic est actuellement injoignable. Rien n’a été modifié.",
+      "CLINIC_400": "Clinic a refusé les valeurs. Vérifiez le montant, la devise et le marché.",
+      "CLINIC_404": "L’offre n’existe plus.",
+      "MARKET_ADMIN_SCOPE_REQUIRED": "La plateforme Kiorly n’est pas autorisée à gérer les offres dans Clinic.",
+      "PLAN_CONTENT_STALE": "Quelqu’un a enregistré le texte avant vous. Rechargez la page et appliquez de nouveau votre modification.",
+      "INVALID_PLAN_CONTENT": "Le texte n’est pas valide. Vérifiez les champs signalés.",
+      "NOTHING_TO_CHANGE": "Rien à modifier.",
+      "field": {
+        "market": "Choisissez un marché.",
+        "currency": "Trois lettres, par exemple EGP.",
+        "amount": "Des chiffres avec au plus deux décimales.",
+        "included": "Un nombre entier d’au moins 1.",
+        "extra": "Des chiffres avec au plus deux décimales.",
+        "validFrom": "Date et heure non valides."
+      }
+    }
+  }
+}

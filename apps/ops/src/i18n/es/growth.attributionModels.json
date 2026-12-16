@@ -1,0 +1,88 @@
+{
+  "growth": {
+    "attributionModels": {
+      "tabs": "Vistas de los modelos de atribución",
+      "tab": {
+        "compare": "Comparar modelos",
+        "paths": "Recorridos",
+        "models": "Acerca de los modelos"
+      },
+      "reportingOnly": "Solo informes. Estos modelos explican de dónde vinieron las reservas; nunca cambian una decisión de comisión (la política de atribución determinista sigue siendo la regla de dinero).",
+      "tableCaption": "Conversiones e ingresos por origen bajo cada modelo de atribución",
+      "source": "Origen",
+      "total": "Total",
+      "default": "Predeterminado",
+      "status": "Estado de los modelos",
+      "reconciled": "Todos los modelos cuadran",
+      "yes": "Sí",
+      "no": "No",
+      "reconciledHint": "Cada modelo atribuye el mismo total de conversiones y los mismos ingresos.",
+      "defaultModel": "Informe predeterminado",
+      "defaultWhy": "Un embudo de reservas tiene pocos puntos de contacto; importan tanto el primer contacto de descubrimiento como el último de conversión.",
+      "dataDriven": "Modelo basado en datos",
+      "ddOk": "En ejecución",
+      "ddInsufficient": "Volumen insuficiente",
+      "ddHint": "{{n}} pacientes nuevos que asistieron en 90 días; se necesitan {{needed}}.",
+      "compare": "Comparación de modelos",
+      "compareHint": "Conversiones fraccionadas con ingresos en EGP abajo. Una celda formada por menos de 10 recorridos se muestra como <10.",
+      "lift": "Incrementalidad",
+      "liftHint": "Grupo de control frente a las unidades expuestas de un experimento con variante de control. Se presenta como incremento basado en el experimento.",
+      "experimentKey": "Clave del experimento",
+      "liftNotFound": "No hay ningún experimento con esa clave.",
+      "liftLabel": "Incremento basado en el experimento",
+      "liftSummary": "Incremento de {{pp}} puntos porcentuales (intervalo del 95 % de {{lo}} a {{hi}}), p = {{p}}.",
+      "liftReason": {
+        "NO_HOLDOUT_VARIANT": "Este experimento no tiene variante de control.",
+        "K_FLOOR": "Menos de 10 unidades en un grupo: no se informa.",
+        "NO_DATA": "Aún no hay exposiciones."
+      },
+      "paths": "Recorridos de conversión frecuentes",
+      "path": "Orígenes ordenados",
+      "length": "Puntos de contacto",
+      "conversions": "Conversiones",
+      "lengths": "Longitud del recorrido",
+      "pathsEmpty": "Ningún recorrido tiene aún 10 o más conversiones.",
+      "pathsPrivacy": "Los recorridos muestran solo tipos de origen ordenados. Sin identificadores, y un recorrido solo aparece cuando {{k}} o más conversiones lo comparten.",
+      "modelsTitle": "Los modelos",
+      "modelsHint": "Siete modelos de informes. Cada uno atribuye exactamente una conversión por recorrido.",
+      "windowsTitle": "Ventanas de retrospección",
+      "windowsHint": "Ventanas de informes. Nunca cambian la política de atribución usada para la comisión.",
+      "windowWeb": "Puntos de contacto web y de la aplicación: 30 días.",
+      "windowCampaign": "Puntos de contacto de campaña: 7 días.",
+      "windowProvider": "Puntos de contacto del enlace del prestador: 30 días, según la política de dinero.",
+      "windowNever": "Los límites de día siguen la zona horaria del mercado; el día 30 cuenta.",
+      "crossDeviceTitle": "Unión entre dispositivos",
+      "crossDevice": "Los puntos de contacto solo se unen a una persona mediante el sujeto con sesión iniciada o la clave de visitante con consentimiento ya registrada. Una instalación diferida de la aplicación se une mediante su código de reclamación. No hay huella digital, ni emparejamiento probabilístico, ni grafo de identidad de terceros.",
+      "model": {
+        "LAST_TOUCH": "Último contacto",
+        "LAST_NON_DIRECT": "Último contacto no directo",
+        "FIRST_TOUCH": "Primer contacto",
+        "LINEAR": "Lineal",
+        "TIME_DECAY": "Decaimiento temporal",
+        "POSITION_BASED": "Basado en la posición",
+        "DATA_DRIVEN": "Basado en datos"
+      },
+      "explain": {
+        "LAST_TOUCH": "Todo el mérito para el último contacto antes de la reserva.",
+        "LAST_NON_DIRECT": "Todo el mérito para el último contacto que no fue una visita directa.",
+        "FIRST_TOUCH": "Todo el mérito para el primer contacto.",
+        "LINEAR": "Mérito igual para cada contacto.",
+        "TIME_DECAY": "Más mérito para los contactos recientes; el peso se reduce a la mitad cada 7 días.",
+        "POSITION_BASED": "40 % para el primer contacto, 40 % para el último y 20 % repartido entre los intermedios. El informe predeterminado.",
+        "DATA_DRIVEN": "Efecto de eliminación de cadena de Markov sobre el grafo de recorridos. Solo se ejecuta con 1000 pacientes nuevos que asistieron en 90 días; de lo contrario indica volumen insuficiente."
+      },
+      "kind": {
+        "ORGANIC_SEARCH": "Búsqueda orgánica",
+        "DIRECT": "Directo",
+        "PROVIDER_LINK": "Enlace del prestador",
+        "PROVIDER_QR": "Código QR del prestador",
+        "WIDGET": "Widget",
+        "REFERRAL": "Recomendación",
+        "CAMPAIGN": "Campaña",
+        "WHATSAPP": "WhatsApp",
+        "OFFLINE": "Sin conexión",
+        "UNATTRIBUTED": "No se encontró ningún punto de contacto"
+      }
+    }
+  }
+}

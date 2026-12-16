@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "resolution": "Centro de resolución"
+  },
+  "rc": {
+    "title": "Centro de resolución de clientes",
+    "hint": "Ordenados por fecha límite. Solo ve las líneas que su rol puede trabajar. Los resultados de seguridad, privacidad, seguridad informática, identidad y dinero necesitan evidencia y una segunda persona.",
+    "lane": {
+      "ALL": "Todas mis líneas",
+      "ORDINARY": "Soporte",
+      "CLINICAL_SAFETY": "Seguridad clínica",
+      "PRIVACY": "Privacidad",
+      "SECURITY": "Seguridad",
+      "IDENTITY": "Identidad",
+      "FINANCIAL": "Dinero"
+    },
+    "status": {
+      "OPEN": "Abierto",
+      "IN_PROGRESS": "En curso",
+      "AWAITING_APPROVAL": "A la espera de aprobación",
+      "RESOLVED": "Resuelto",
+      "VERIFIED": "Cerrado"
+    },
+    "filter": "Línea",
+    "empty": "No hay casos en sus líneas.",
+    "overdue": "Con retraso",
+    "due": "Vence el {{date}}",
+    "open": "Abrir el caso {{id}}",
+    "take": "Tomar el caso",
+    "internal": "Nota interna",
+    "reply": "Responder al paciente",
+    "note": "Nota o respuesta",
+    "evidence": "Referencia de la evidencia",
+    "addEvidence": "Agregar evidencia",
+    "outcome": "Resultado",
+    "propose": "Proponer el resultado",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "close": "Cerrar el panel",
+    "history": "Historial",
+    "failed": "Se rechazó la acción: {{code}}",
+    "stepUp": "Confirmar con MFA"
+  }
+}

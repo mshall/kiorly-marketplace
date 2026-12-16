@@ -1,0 +1,108 @@
+{
+  "nav": {
+    "integrationsCenter": "Integraciones"
+  },
+  "ic": {
+    "title": "Centro de control de integraciones",
+    "hint": "Todas las integraciones externas en un solo lugar: lo que está desplegado, lo que aprobó el fundador y lo que falta. Solo nombres y sí/no; nunca se muestra ninguna credencial.",
+    "readOnly": "Puede mirar pero no cambiar nada aquí. Las comprobaciones, los envíos de prueba y las propuestas de modo requieren un superadministrador.",
+    "rules": "El paso a real nunca se hace directamente aquí. Una propuesta pasa a un segundo superadministrador en la consola de configuración; el entorno en sí lo cambia el despliegue, y luego esta página muestra cualquier desviación.",
+    "refresh": "Actualizar",
+    "tiles": {
+      "total": "Integraciones",
+      "real": "Real",
+      "mock": "Simulado",
+      "drift": "Desviación",
+      "notReady": "Real pero no listo",
+      "unobservable": "No visible desde aquí"
+    },
+    "groups": {
+      "payments": "Pagos",
+      "messaging": "Mensajería",
+      "push": "Notificaciones push",
+      "marketing": "Analítica de marketing y de tiendas",
+      "ai": "Modelos de lenguaje",
+      "platform": "Plataforma"
+    },
+    "mode": {
+      "label": "Modo desplegado",
+      "mock": "Simulado",
+      "real": "Real",
+      "unknown": "Desconocido aquí"
+    },
+    "approved": "Modo aprobado",
+    "drift": {
+      "NONE": "Conforme",
+      "APPROVED_NOT_DEPLOYED": "Real aprobado, no desplegado",
+      "REAL_NOT_APPROVED": "Real pero no aprobado"
+    },
+    "secrets": {
+      "label": "Credenciales",
+      "set": "Definidas",
+      "unset": "No definidas"
+    },
+    "ready": {
+      "label": "Listo",
+      "yes": "Listo",
+      "no": "No listo",
+      "na": "No se necesita en modo simulado"
+    },
+    "circuit": "Circuito",
+    "circuitNone": "Sin seguimiento",
+    "lastCheck": "Última comprobación",
+    "never": "Nunca comprobado",
+    "ok": "Correcto",
+    "failed": "Fallido",
+    "lastRun": "Última obtención",
+    "webhook": "Webhook",
+    "webhookUrl": "URL de retorno",
+    "verifyToken": "Token de verificación",
+    "webhookSecret": "Secreto de firma",
+    "env": "Variables y ajustes",
+    "envHint": "Solo nombres. Obligatorios para el modo real salvo que se indique opcional.",
+    "required": "obligatorio",
+    "optional": "opcional",
+    "isSet": "definido",
+    "isUnset": "no definido",
+    "runbook": "Guía de procedimiento",
+    "needsHuman": "A la espera de una persona",
+    "owner": {
+      "kiorex": "API de Kiorly",
+      "clinic": "Despliegue de Kiorly Clinic",
+      "passport": "Kiorly Passport",
+      "aws": "AWS"
+    },
+    "notObservable": "Funciona en otro despliegue: verifíquelo allí.",
+    "problems": "Problemas",
+    "actions": {
+      "check": "Comprobar la conexión",
+      "testSend": "Envío de prueba",
+      "propose": "Proponer un cambio de modo",
+      "checking": "Comprobando",
+      "sending": "Enviando"
+    },
+    "testTo": "Destinatario de la prueba",
+    "testToHint": "Un número o una dirección inventados sirven en modo simulado. No sale nada de la plataforma.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "propose": {
+      "title": "Proponer un cambio de modo",
+      "mode": "Nuevo modo",
+      "reason": "Motivo (se convierte en el anuncio, al menos 10 caracteres)",
+      "submit": "Enviar para aprobación",
+      "done": "Enviado. Un segundo superadministrador debe aprobarlo en la consola de configuración."
+    },
+    "pending": "Un cambio de modo espera aprobación",
+    "pendingOpen": "Abrir la consola de configuración",
+    "checked": "Comprobación finalizada",
+    "sent": "Mensaje de prueba enviado mediante el adaptador simulado",
+    "synthetic": "Los resultados simulados son sintéticos.",
+    "generated": "Actualizado",
+    "counsel": {
+      "title": "Aprobación jurídica del flujo de fondos ({{market}})",
+      "blocked": "{{count}} modos de comisión en dinero real y rutas de pago están bloqueados hasta que se registre la aprobación del equipo jurídico.",
+      "open": "Todos los modos en dinero real que figuran en la página de política están aprobados.",
+      "link": "Abrir la política de comisiones"
+    }
+  }
+}

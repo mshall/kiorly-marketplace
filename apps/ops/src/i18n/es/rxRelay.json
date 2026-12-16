@@ -1,0 +1,131 @@
+{
+  "nav": {
+    "rxRelay": "Retransmisión de recetas"
+  },
+  "rxRelay": {
+    "title": "Retransmisión de recetas",
+    "hint": "Recetas emitidas por los consultorios, en camino a la farmacia elegida por el paciente u operaciones. Esta pantalla solo muestra identificadores y códigos de estado; nunca un medicamento, un paciente ni un prescriptor.",
+    "metricsLabel": "Métricas de la retransmisión",
+    "metricsTitle": "Últimas {{hours}} horas",
+    "metric": {
+      "received": "Recibidas",
+      "delivered": "Entregadas",
+      "rate": "Tasa de entrega",
+      "lagP95": "Tiempo de entrega (95 %)",
+      "retrying": "En reintento"
+    },
+    "alert": {
+      "lag": "Una entrega ha esperado demasiado",
+      "dead": "Una entrega se abandonó",
+      "parked": "Una receta lleva más de un día esperando una farmacia"
+    },
+    "statsLabel": "Totales de la retransmisión",
+    "stat": {
+      "parked": "A la espera de una farmacia",
+      "pending": "En tránsito",
+      "failed": "En reintento",
+      "dead": "Abandonadas",
+      "sent": "Entregadas",
+      "lag": "La más antigua en espera"
+    },
+    "seconds": "{{n}} s",
+    "attention": "Algo necesita a una persona: una receta espera una farmacia o una entrega se abandonó. Vincúlela a una farmacia, reprocésela cuando la farmacia esté reparada o descártela con una nota.",
+    "filterLabel": "Mostrar",
+    "filter": {
+      "ATTENTION": "Requiere atención",
+      "PARKED": "A la espera de una farmacia",
+      "FAILED": "En reintento",
+      "DEAD": "Abandonadas",
+      "PENDING": "En tránsito",
+      "SENT": "Entregadas"
+    },
+    "none": "Aquí no hay nada que mostrar.",
+    "noPharmacy": "Ninguna elegida",
+    "col": {
+      "when": "Recibida",
+      "type": "Evento",
+      "ids": "Consultorio y visita",
+      "pharmacy": "Farmacia",
+      "status": "Estado",
+      "attempts": "Intentos",
+      "error": "Último error",
+      "actions": "Acciones"
+    },
+    "type": {
+      "PrescriptionIssued": "Receta enviada",
+      "PrescriptionCancelled": "Receta cancelada",
+      "PrescriptionSuperseded": "Receta reemplazada"
+    },
+    "status": {
+      "PARKED": "A la espera de una farmacia",
+      "PENDING": "En tránsito",
+      "SENDING": "Enviando",
+      "FAILED": "En reintento",
+      "SENT": "Entregada",
+      "DEAD": "Abandonada",
+      "SKIPPED": "No necesaria"
+    },
+    "reason": {
+      "NO_PHARMACY_BOUND": "Aún no se ha elegido farmacia",
+      "ATTEMPTS_EXHAUSTED_OR_REFUSED": "Rechazada o sin reintentos",
+      "PHARMACY_CHANGED": "El paciente eligió otra farmacia",
+      "DISMISSED_BY_OPS": "Descartada por operaciones",
+      "RELEASED": "Superada",
+      "PHARMACY_CHANGED_BY_PATIENT": "El paciente eligió otra farmacia"
+    },
+    "act": {
+      "bind": "Enviar a una farmacia",
+      "replay": "Reprocesar",
+      "dismiss": "Descartar"
+    },
+    "done": {
+      "bind": "Receta enviada a la farmacia.",
+      "replay": "Entrega reintentada.",
+      "dismiss": "Descartada."
+    },
+    "dlg": {
+      "note": "Nota para el registro de auditoría",
+      "noteHint": "Por qué lo hace. Se conserva en el registro de auditoría, nunca se envía a la farmacia ni al paciente.",
+      "bind": {
+        "title": "Enviar esta receta a una farmacia",
+        "body": "El contenido de la receta se entregará a la farmacia que elija, y cada evento posterior la seguirá. El paciente no eligió; es una decisión de operaciones.",
+        "pharmacy": "Farmacia",
+        "confirm": "Confirmo que esta receta se envía a {{name}}.",
+        "go": "Enviar a la farmacia"
+      },
+      "replay": {
+        "title": "Reprocesar esta entrega",
+        "body": "Intenta entregarla de nuevo ahora. Úselo después de reparar la conexión con la farmacia.",
+        "go": "Reprocesar ahora"
+      },
+      "dismiss": {
+        "title": "Descartar esta entrega",
+        "body": "El contenido de la receta guardado para ella se elimina y no se entregará. No se puede deshacer.",
+        "go": "Descartar definitivamente"
+      }
+    },
+    "ret": {
+      "title": "Retención",
+      "hint": "Las filas entregadas solo conservan identificadores y códigos. No se elimina nada antes del mínimo, y las filas nunca se eliminan salvo que el despliegue active la eliminación.",
+      "floor": "Tiempo mínimo de conservación",
+      "years": "{{n}} años",
+      "hardDelete": "Eliminación de filas antiguas",
+      "on": "Activada (después del mínimo)",
+      "keep": "Desactivada: conservar",
+      "window": "Contenido del traspaso conservado durante",
+      "days": "{{n}} días",
+      "due": "Contenidos que toca eliminar",
+      "raised": "El tiempo de conservación configurado era inferior al mínimo y se elevó a este.",
+      "run": "Eliminar ahora los contenidos vencidos",
+      "done": "{{n}} contenidos eliminados."
+    },
+    "err": {
+      "generic": "Algo salió mal. Intente de nuevo.",
+      "PHARMACY_INACTIVE": "El registro de esa farmacia está en pausa.",
+      "PHARMACY_NOT_FOUND": "Esa farmacia no existe.",
+      "RX_PHARMACY_WITHDRAWN": "El paciente apartó esta receta de esa farmacia; no se puede devolver.",
+      "RX_RELAY_NOT_REPLAYABLE": "Esta entrega no se puede reprocesar ahora.",
+      "RX_RELAY_ENVELOPE_GONE": "El contenido ya no se conserva; el consultorio debe volver a enviarlo."
+    }
+  }
+}

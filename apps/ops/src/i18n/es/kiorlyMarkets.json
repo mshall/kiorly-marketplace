@@ -1,0 +1,203 @@
+{
+  "nav": {
+    "kiorlyMarkets": "Lanzamiento de mercados"
+  },
+  "kiorlyMarkets": {
+    "title": "Lanzamiento de mercados",
+    "hint": "Los mercados de Kiorly (uno por país) contienen el paquete de las organizaciones prestadoras. Una organización pertenece a su país de por vida: solo aparece en el mercado del marketplace de Kiorly del mismo país y no se puede mover.",
+    "readOnly": "Puede leer los mercados y su historial. Solo un superadministrador puede cambiarlos.",
+    "new": "Iniciar el lanzamiento de un país",
+    "liveCount": "{{count}} mercado(s) en vivo",
+    "empty": "Aún no hay mercados.",
+    "loadError": "No se pudieron cargar los mercados.",
+    "col": {
+      "code": "Código",
+      "market": "Mercado",
+      "region": "Región y celda",
+      "status": "Estado",
+      "prereq": "Requisitos previos",
+      "kiorex": "Kiorly (mismo país)",
+      "actions": "Acciones",
+      "orgs": "Organizaciones"
+    },
+    "status": {
+      "DRAFT": "Borrador",
+      "LIVE": "En vivo",
+      "SUNSET": "En retirada",
+      "active": "Activo",
+      "paused": "En pausa",
+      "disabled": "Desactivado"
+    },
+    "kiorex": {
+      "live": "Kiorly en vivo",
+      "waiting": "Kiorly a la espera de la puerta",
+      "off": "Kiorly desactivado",
+      "none": "Sin mercado de Kiorly",
+      "readonly": "solo lectura"
+    },
+    "prereq": {
+      "taxOk": "Paquete fiscal definido",
+      "taxMissing": "Falta el paquete fiscal",
+      "transferOk": "Aprobación de la transferencia registrada",
+      "transferMissing": "Falta la aprobación de la transferencia",
+      "transferNotRequired": "No se necesita aprobación de transferencia",
+      "cellMissing": "Celda de alojamiento desconocida",
+      "ready": "Listo para ponerse en vivo",
+      "notReady": "No listo"
+    },
+    "act": {
+      "details": "Detalles",
+      "history": "Historial",
+      "launch": "Poner en vivo",
+      "pause": "Pausar",
+      "disable": "Desactivar",
+      "enable": "Activar"
+    },
+    "form": {
+      "title": "Iniciar el lanzamiento de un país",
+      "country": "País",
+      "pick": "Seleccione un país",
+      "nameEn": "Nombre (inglés)",
+      "nameAr": "Nombre (árabe)",
+      "region": "Región de datos",
+      "cell": "Celda de alojamiento",
+      "currency": "Moneda",
+      "timezone": "Zona horaria",
+      "locale": "Configuración regional",
+      "phone": "Región telefónica",
+      "weekend": "Días de fin de semana",
+      "languages": "Idiomas",
+      "reason": "Motivo",
+      "note": "Rellenado a partir del país. Son valores iniciales que puede editar; no son asesoramiento jurídico.",
+      "save": "Guardar como borrador",
+      "saving": "Guardando…",
+      "day": {
+        "0": "Dom",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb"
+      }
+    },
+    "action": {
+      "launch": {
+        "title": "Poner en vivo",
+        "intro": "Abre el mercado a nuevas organizaciones. Se registra con su nombre, la hora y su motivo.",
+        "confirm": "Poner en vivo"
+      },
+      "pause": {
+        "title": "Pausar el mercado",
+        "intro": "Detiene las nuevas organizaciones durante un número de días. Las organizaciones existentes siguen funcionando.",
+        "confirm": "Pausar"
+      },
+      "disable": {
+        "title": "Desactivar el mercado",
+        "intro": "Detiene las nuevas organizaciones hasta que se vuelva a activar el mercado. Las organizaciones existentes siguen funcionando.",
+        "confirm": "Desactivar"
+      },
+      "enable": {
+        "title": "Activar el mercado",
+        "intro": "Vuelve a abrir el mercado a nuevas organizaciones.",
+        "confirm": "Activar"
+      },
+      "reason": "Motivo (obligatorio)",
+      "approvalRef": "Referencia de la aprobación",
+      "approvalLink": "Enlace de la aprobación (https)",
+      "days": "Días (1 a 365)",
+      "cancel": "Cancelar",
+      "working": "Procesando…",
+      "second": "Se requiere un segundo aprobador: esto envía una solicitud que otro administrador debe aprobar.",
+      "pendingSent": "Solicitud enviada. Otro administrador debe aprobarla antes de que surta efecto.",
+      "unchanged": "Nada que cambiar: el mercado ya está en ese estado.",
+      "done": "Hecho."
+    },
+    "details": {
+      "title": "Detalles del mercado",
+      "blockers": "Puntos abiertos",
+      "none": "Nada bloquea este mercado.",
+      "tax": "Paquete fiscal",
+      "invoiceVat": "IVA de las facturas (%)",
+      "saasVat": "IVA de las suscripciones (%)",
+      "visitFee": "Tarifa de visita predeterminada",
+      "trnRequired": "Número de registro fiscal obligatorio",
+      "trnFormat": "Patrón del número de registro fiscal (opcional)",
+      "saveTax": "Guardar el paquete fiscal",
+      "legal": "Aprobación de la transferencia transfronteriza",
+      "legalRef": "Referencia de la aprobación",
+      "issuedAt": "Emitida el (AAAA-MM-DD)",
+      "expiresAt": "Vence el (AAAA-MM-DD)",
+      "destination": "Destino",
+      "subProcessors": "Subencargados aprobados",
+      "saveLegal": "Guardar la aprobación jurídica",
+      "pilot": "Excepción piloto cerrada",
+      "pilotActive": "Excepción piloto activa",
+      "pilotRef": "Referencia jurídica",
+      "commercial": "Configuración comercial",
+      "commercialSet": "Configurada",
+      "commercialUnset": "Se usan los valores predeterminados (edítelos en Kiorly Clinic, Plataforma, Lanzamiento de mercados)",
+      "second": "Segundo aprobador para Poner en vivo, Pausar, Desactivar y Activar",
+      "secondOn": "Activado: otra persona aprueba cada cambio.",
+      "secondOff": "Desactivado: un solo administrador puede cambiar el mercado.",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "pending": "A la espera de un segundo aprobador",
+      "noPending": "No hay solicitudes en espera.",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "saved": "Guardado.",
+      "reason": "Motivo de este cambio (obligatorio)",
+      "kiorexTitle": "Mercado de Kiorly del mismo país (solo lectura)",
+      "kiorexHint": "La puerta de lanzamiento de Kiorly la registra una persona en Indicadores; aquí se muestra, nunca se cambia."
+    },
+    "history": {
+      "title": "Historial",
+      "empty": "Aún no hay cambios registrados.",
+      "approval": "Aprobación",
+      "secondApprover": "Segundo aprobador",
+      "more": "Cargar más",
+      "to": "a"
+    },
+    "errors": {
+      "generic": "No se realizó el cambio. Intente de nuevo.",
+      "unavailable": "El sistema Clinic no está accesible en este momento. No se cambió nada. Intente de nuevo en un momento.",
+      "REASON_REQUIRED": "Escriba un motivo de al menos 3 caracteres.",
+      "REASON_TOO_LONG": "El motivo es demasiado largo (1000 caracteres como máximo).",
+      "APPROVAL_LINK_INVALID": "El enlace de la aprobación debe ser una dirección https:// completa.",
+      "APPROVAL_REF_INVALID": "La referencia de la aprobación es demasiado larga.",
+      "PAUSE_DAYS_INVALID": "Escriba un número entero de días entre 1 y 365.",
+      "MARKET_ALREADY_LIVE": "Este mercado ya está en vivo.",
+      "MARKET_SUNSET": "Un mercado en retirada no se puede lanzar de nuevo.",
+      "MARKET_NOT_LIVE": "Solo un mercado en vivo se puede pausar, desactivar o activar.",
+      "MARKET_STATE_CHANGED": "El mercado cambió mientras trabajaba. Recargue e intente de nuevo.",
+      "TAX_PACK_MISSING": "Falta el paquete fiscal. Defínalo primero en Detalles.",
+      "CROSS_BORDER_APPROVAL_REQUIRED": "Primero hay que registrar una aprobación de transferencia transfronteriza (o una excepción piloto jurídica activa). Abra Detalles.",
+      "HOST_CELL_UNKNOWN": "La celda de alojamiento no está en el registro de celdas de datos. Agregar una celda es una decisión de despliegue; consulte con ingeniería.",
+      "PRODUCTION_BINDING_MISMATCH": "La celda de alojamiento y la región de datos no coinciden con la decisión de residencia de datos de este país.",
+      "LEGAL_CONFIG_INVALID": "La configuración jurídica no es válida.",
+      "MARKET_EXISTS": "Ya existe un mercado para este país.",
+      "MARKET_INVALID": "Algunos campos no son válidos. Revise los campos marcados.",
+      "REQUEST_ALREADY_PENDING": "Ya hay una solicitud para este cambio a la espera de un segundo aprobador.",
+      "REQUEST_NOT_PENDING": "Esa solicitud ya fue decidida.",
+      "SECOND_APPROVER_MUST_DIFFER": "Otra persona debe aprobar este cambio.",
+      "MARKET_ADMIN_SCOPE_REQUIRED": "Este entorno aún no está configurado para cambios de mercado desde la administración de Kiorly.",
+      "CLINIC_UNAVAILABLE": "El sistema Clinic no está accesible en este momento. No se cambió nada. Intente de nuevo en un momento.",
+      "TAX_PACK_INVALID": "Los valores del paquete fiscal no son válidos.",
+      "MARKET_NOT_FOUND": "Ese mercado ya no existe.",
+      "field": {
+        "code": "Elija un país.",
+        "nameEn": "Escriba el nombre en inglés.",
+        "currency": "Elija una moneda.",
+        "timezone": "Escriba una zona horaria válida, como Africa/Cairo.",
+        "locale": "Escriba una configuración regional, como ar-EG.",
+        "phoneRegion": "Escriba dos letras, como EG.",
+        "weekend": "Elija de 1 a 3 días de fin de semana.",
+        "languages": "Elija al menos un idioma.",
+        "region": "Escriba una región, como eu-central-1.",
+        "hostCell": "Use letras minúsculas, dígitos y guiones."
+      }
+    }
+  }
+}

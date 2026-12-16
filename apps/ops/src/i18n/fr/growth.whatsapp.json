@@ -1,0 +1,125 @@
+{
+  "growth": {
+    "whatsapp": {
+      "tabs": "Vues de l’assistant WhatsApp",
+      "tab": {
+        "assistant": "Assistant",
+        "conversations": "Conversations",
+        "escalations": "Escalades",
+        "budgets": "Budgets"
+      },
+      "close": "Fermer",
+      "yes": "Oui",
+      "no": "Non",
+      "assistant": {
+        "mode": "Mode",
+        "model": "Modèle",
+        "realConfigured": "Modèle réel configuré (clé présente)",
+        "policy": "Politique",
+        "retention": "Conservation du texte des échanges",
+        "sla": "SLA d’escalade",
+        "gates": "Barrières et disjoncteur",
+        "breaker": "Disjoncteur de coût quotidien",
+        "escalations": "Escalades ouvertes",
+        "modes": {
+          "mock": "Simulé (règles, sans fournisseur)",
+          "fixture": "Scénario enregistré",
+          "real": "Modèle réel"
+        },
+        "active": "Version active",
+        "proposed": "Valeur par défaut proposée",
+        "days": "{{n}} jours",
+        "minutes": "{{n}} minutes",
+        "effective": "Effectif",
+        "locked": "Verrouillé ({{reason}})",
+        "tripped": "Déclenché",
+        "ok": "Normal",
+        "escSummary": "{{open}} ouvertes, {{overdue}} en retard",
+        "safety": "Ce qui ne change jamais",
+        "safetyItems": [
+          "Un langage d’urgence reçoit les consignes fixes du 123 avant tout appel au modèle. C’est un contrôle de sécurité, jamais un indicateur.",
+          "Le modèle ne renvoie que des étapes structurées : chaque phrase lue par un patient est un modèle fixe rempli à partir du résultat d’un outil.",
+          "Réserver, modifier et annuler nécessitent que le patient appuie sur le bouton Confirmer ; un texte saisi ne confirme jamais.",
+          "Aucun avis médical, aucun diagnostic, aucune posologie : ces demandes reçoivent une orientation fixe vers le choix d’une spécialité ou une personne.",
+          "Aucun lien ne provient d’un modèle : les seuls liens sont des liens à usage unique de 15 minutes créés par la plateforme.",
+          "Le texte des messages n’est stocké qu’après expurgation, pour la durée de conservation, et supprimé en cas d’effacement."
+        ]
+      },
+      "conv": {
+        "all": "Tous les états",
+        "caption": "Conversations de l’assistant",
+        "empty": "Aucune conversation pour le moment",
+        "emptyHint": "Les conversations apparaissent ici dès que l’assistant est activé et qu’un patient écrit sur WhatsApp.",
+        "colStarted": "Démarrée",
+        "colState": "État",
+        "colLang": "Langue",
+        "colTurns": "Échanges",
+        "colTokens": "Jetons",
+        "colWho": "Numéro",
+        "colEscalation": "Escalade",
+        "verified": "Vérifié",
+        "unverified": "Non vérifié",
+        "noTranscript": "Les transcriptions ne sont visibles que de l’assistance et des super administrateurs.",
+        "transcript": "Transcription expurgée",
+        "redactedNote": "Le texte est expurgé (numéros de téléphone, e-mails, identifiants et noms supprimés ; messages de symptômes remplacés par un repère). L’ouverture d’une transcription est consignée dans le journal d’audit.",
+        "patient": "Patient",
+        "assistant": "Assistant (modèle)"
+      },
+      "esc": {
+        "note": "Un patient attend une personne. La clôture d’une escalade rend la conversation à l’assistant.",
+        "caption": "File d’escalade",
+        "empty": "Aucune escalade ouverte",
+        "emptyHint": "Les transferts, les mots déclencheurs et deux incompréhensions de suite apparaissent ici avec leur chronomètre de SLA.",
+        "colCreated": "Créée",
+        "colReason": "Motif",
+        "colStatus": "Statut",
+        "colSla": "SLA",
+        "view": "Transcription",
+        "ack": "Prendre en compte",
+        "close": "Clore",
+        "readOnly": "Prendre en compte et clore nécessitent le rôle d’assistance ou de super administrateur.",
+        "overdue": "{{n}} min de retard",
+        "left": "{{n}} min restantes",
+        "status": {
+          "OPEN": "Ouverte",
+          "ACKED": "Prise en compte",
+          "CLOSED": "Close"
+        },
+        "reason": {
+          "USER_REQUEST": "Le patient a demandé une personne",
+          "MODEL_HANDOFF": "L’assistant a transféré",
+          "CLARIFY_FAILED": "Deux incompréhensions"
+        }
+      },
+      "budgets": {
+        "today": "Aujourd’hui",
+        "tokens": "Jetons",
+        "conversations": "Conversations",
+        "cost": "Coût (EGP) / plafond",
+        "breaker": "Disjoncteur",
+        "tripped": "Déclenché",
+        "ok": "Normal",
+        "trippedNote": "Le plafond de coût quotidien (10 000 EGP par défaut, configurable dans ASSISTANT_POLICY) a été atteint : le moteur de réservation déterministe répond jusqu’à minuit, heure du Caire. Les opérations reçoivent aussi un e-mail, un SMS et un message WhatsApp lorsque les destinataires COST_CAP_ALERT_* sont définis.",
+        "reset": "Réinitialiser le disjoncteur",
+        "limits": "Limites",
+        "metrics": "Indicateurs (30 jours)",
+        "masked": "Les indicateurs apparaissent à partir de {{k}} conversations.",
+        "containment": "Taux de résolution autonome",
+        "handoff": "Taux de transfert",
+        "completion": "Réservations menées à terme",
+        "costPerBooking": "Coût par réservation (EGP)",
+        "p95": "Latence p95",
+        "history": "14 derniers jours",
+        "day": "Jour",
+        "limit": {
+          "tokensPerTurn": "Jetons par échange",
+          "tokensPerConversation": "Jetons par conversation",
+          "turnsPerConversation": "Échanges par conversation",
+          "tokensPerSubjectDay": "Jetons par personne et par jour",
+          "messagesPerNumberPerHour": "Messages par numéro et par heure",
+          "globalConcurrency": "Échanges simultanés"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "growth": {
+    "sections": {
+      "cross-product": {
+        "nav": "Recorridos entre productos",
+        "title": "Recorridos entre productos",
+        "hint": "De la visita al consultorio a la farmacia, el laboratorio y la visita a domicilio: solo medición agregada."
+      }
+    },
+    "crossProduct": {
+      "tabs": "Vistas entre productos",
+      "tab": {
+        "overview": "Resumen",
+        "funnel": "Embudo"
+      },
+      "status": "Estado del paquete",
+      "on": "Vigente",
+      "off": "Desactivado o a la espera de la puerta",
+      "statusHint": "growth.cross_product está bloqueado en el lanzamiento: solo es efectivo con evidencia de la puerta registrada por una persona.",
+      "visits": "Visitas al consultorio completadas",
+      "visitsHint": "Donde empieza el embudo (visitas de los propios pacientes, sin dependientes ni especialidad).",
+      "rewards": "Recompensas creadas",
+      "none": "Ninguna",
+      "rewardsHint": "Un pedido posterior nunca crea una recompensa ni cuenta como calificación de recomendación.",
+      "commission": "Vínculo de comisión de los productos",
+      "inert": "Inerte",
+      "commissionHint": "Se registra el origen; no existe ningún cargo para farmacia, laboratorio ni visitas a domicilio.",
+      "rulesTitle": "Reglas en vigor (ADR-056, propuesto)",
+      "rules": [
+        "Un pedido o una reserva posteriores se deciden primero con su propia evidencia.",
+        "Mediante una tarjeta de continuidad de Kiorly de la reserva del propio paciente en el consultorio, el origen es CROSS_PRODUCT con la decisión del consultorio como padre, de modo que la primera captación nunca se cuenta dos veces.",
+        "Si la primera reserva fue iniciada por el prestador, eso se recuerda como origen padre; no se calcula ninguna tarifa ni cargo.",
+        "Ningún hecho posterior crea nunca una recompensa ni una calificación de recomendación.",
+        "Las tablas solo contienen el par de productos, hashes con clave, identificadores de decisión, orígenes y tiempo para continuar: ningún artículo, nombre de prueba, diagnóstico, especialidad ni consultorio."
+      ],
+      "needsHuman": "NEEDS_HUMAN: la redacción del consentimiento y el texto de la tarjeta en la aplicación son borradores y requieren revisión jurídica antes de poder desbloquear el indicador; el ADR-056 sigue Propuesto hasta que lo firme el fundador.",
+      "funnelCaption": "Embudo desde la sugerencia hasta el pedido continuado, por producto",
+      "col": {
+        "step": "Recorrido",
+        "offered": "Sugerencias ofrecidas",
+        "dismissed": "Descartadas",
+        "continued": "Continuadas",
+        "notContinued": "No continuadas"
+      },
+      "entry": {
+        "RX_TO_PHARMACY": "De la receta a la farmacia",
+        "LAB_ORDER_TO_LAB": "De la orden de laboratorio al laboratorio",
+        "CARE_PLAN_TO_HOME_VISIT": "De la visita a la visita a domicilio"
+      },
+      "kNote": "Los recuentos inferiores a 10 se muestran como <10, y la celda visible más pequeña junto a una oculta también se oculta. «No continuadas» se oculta cuando se oculta alguno de los recuentos en que se basa.",
+      "bySource": "Por origen de la primera reserva",
+      "timeToContinue": "Tiempo para continuar",
+      "origin": {
+        "PROVIDER_LED": "Iniciadas por el prestador",
+        "MARKETPLACE": "Marketplace",
+        "UNATTRIBUTED": "Sin atribuir"
+      },
+      "lag": {
+        "LT_24H": "Menos de 24 horas",
+        "D1_3": "De 1 a 3 días",
+        "D3_7": "De 3 a 7 días",
+        "GT_7D": "Más de 7 días"
+      }
+    }
+  }
+}

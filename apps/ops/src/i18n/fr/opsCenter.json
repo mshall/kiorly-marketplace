@@ -1,0 +1,110 @@
+{
+  "controlCenter": {
+    "queues": {
+      "identity": "Suivi des identités"
+    },
+    "board": {
+      "hint": "Les files de domaine existantes au même endroit : les décomptes, les responsables et les badges de SLA proviennent de chaque domaine. Ouvrez une file pour agir ; rien n’est décidé ici.",
+      "filters": "Filtres des files",
+      "workspace": "Espace de travail",
+      "owner": "Responsable",
+      "sla": "SLA",
+      "market": "Marché",
+      "all": "Tous",
+      "workspaces": {
+        "global": "Global",
+        "marketplace": "Marketplace",
+        "business": "Business"
+      },
+      "owners": {
+        "mine": "Les miens",
+        "unassigned": "Non affectés"
+      },
+      "slaStates": {
+        "BREACHED": "Dépassé",
+        "AT_RISK": "À risque",
+        "ON_TRACK": "Dans les temps",
+        "NO_SLA": "Sans SLA"
+      },
+      "totals": {
+        "breached": "SLA dépassé",
+        "atRisk": "À risque",
+        "mine": "Affectés à moi",
+        "unassigned": "Non affectés"
+      },
+      "oldest": "Plus ancien : {{age}}",
+      "ownerSummary": "À moi {{mine}} · Non affectés {{unassigned}}",
+      "highPriority": "Priorité haute {{n}}",
+      "allMarkets": "Tous les marchés (aucun marché sur cette file)",
+      "disabled": "Fonction désactivée",
+      "noneFiltered": "Aucune file ne correspond à ces filtres.",
+      "footnote": "Lu à {{at}} (heure du Caire). Les décomptes sont en lecture seule ; chaque action se fait sur la page propre de la file."
+    }
+  },
+  "orgOverview": {
+    "title": "Vue d’ensemble de l’organisation",
+    "hint": "Identité, vérification, structure, correspondances de produits et participation à la marketplace d’une organisation. Lecture seule ; les modifications se font dans la gouvernance des identités ou dans le produit concerné.",
+    "back": "Gouvernance des identités",
+    "open": "Ouvrir la vue d’ensemble de l’organisation",
+    "canonicalId": "Identifiant canonique",
+    "openButton": "Ouvrir",
+    "market": "Marché",
+    "authority": "Autorité",
+    "registrationNumber": "Numéro d’enregistrement",
+    "resolve": "Rechercher par identifiant",
+    "exactOnly": "Identifiant d’enregistrement exact uniquement. Pas de recherche par nom, téléphone ou e-mail.",
+    "noMatch": "Aucune organisation ne détient cet identifiant.",
+    "none": "Aucun",
+    "merged": "Ce dossier a été fusionné. Dossier conservé :",
+    "registration": "Enregistrement",
+    "classifications": "Classifications",
+    "verifiedMakerChecker": "Vérifié par une seconde personne (double validation).",
+    "verifiedSamePerson": "Vérifié, mais le vérificateur est enregistré comme le créateur. Examinez-le.",
+    "notVerified": "Pas encore vérifié.",
+    "facilitiesByStatus": "Établissements par statut",
+    "credentialsByStatus": "Justificatifs par statut",
+    "openDisputes": "Litiges ouverts : {{n}}",
+    "openDuplicates": "Doublons candidats ouverts : {{n}}",
+    "workInGovernance": "Travailler dans la gouvernance des identités",
+    "structureSummary": "{{branches}} sites · {{facilities}} établissements · {{units}} unités actives",
+    "participationHint": "Liées uniquement par des correspondances d’identité exactes créées par un responsable. Rien n’est rapproché par nom ou téléphone.",
+    "noParticipation": "Aucune correspondance de produit ne relie encore cette organisation à la marketplace.",
+    "listings": "Annonces en ligne : {{live}} sur {{total}}",
+    "openOnboarding": "Ouvrir l’intégration",
+    "subscriptionOwned": "Les abonnements sont facturés par chaque produit Kiorly. Cette console n’a pas encore de données d’abonnement (l’API du produit est nécessaire). Locataires associés à consulter :",
+    "sections": {
+      "identity": "Identité",
+      "verification": "Vérification",
+      "structure": "Sites et établissements",
+      "participation": "Participation à la marketplace",
+      "mappings": "Correspondances de produits",
+      "subscription": "Abonnement"
+    },
+    "participationStates": {
+      "LIVE": "En ligne",
+      "IN_ONBOARDING": "En intégration",
+      "PAUSED": "En pause",
+      "REJECTED": "Rejeté",
+      "NOT_CONNECTED": "Non connecté"
+    },
+    "control": {
+      "OWNS": "Détenue par",
+      "OPERATES": "Exploitée par",
+      "REPRESENTS": "Représentée par"
+    },
+    "products": {
+      "KIOREX": "Marketplace Kiorly",
+      "KIOREX_ACCOUNT": "Compte Kiorly",
+      "KIORLY_CLINIC": "Kiorly Clinic",
+      "KIORLY_NURSE": "Kiorly Nurse",
+      "KIORLY_DENTAL": "Kiorly Dental",
+      "KIORLY_PHARMACY": "Kiorly Pharmacy",
+      "KIORLY_LAB": "Kiorly Lab",
+      "KIORLY_RADIOLOGY": "Kiorly Radiology",
+      "KIORLY_STAFF": "Kiorly Staff",
+      "SURGICAL_CARE": "Chirurgie",
+      "MEDICAL_TRAVEL": "Tourisme médical",
+      "EXTERNAL": "Externe"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "seoSettings": "Paramètres SEO"
+  },
+  "seoSet": {
+    "title": "Paramètres SEO",
+    "hint": "Titres, descriptions, aperçus de liens, indexation, redirections, robots, vérification et analyses des sites publics. Chaque modification est une nouvelle version avec un motif ; les robots et les redirections nécessitent une seconde personne.",
+    "surface": "Site",
+    "surfaces": {
+      "kiorex-marketplace": "Marketplace Kiorly",
+      "kiorly-site": "Site Kiorly"
+    },
+    "safety": "Ces paramètres ne peuvent que restreindre ce que font les sites : les hôtes de test restent en noindex, et les pages que les règles de qualité écartent de la recherche le restent.",
+    "signed": "Les produits reçoivent les paramètres signés.",
+    "unsigned": "Aucune clé de signature n’est définie dans cet environnement ; les produits qui exigent une signature conservent donc leurs valeurs par défaut.",
+    "sections": "Sections",
+    "section": {
+      "META": "Titres et aperçus",
+      "INDEXING": "Indexation",
+      "ROBOTS": "Robots",
+      "REDIRECTS": "Redirections",
+      "VERIFICATION": "Vérification",
+      "ANALYTICS": "Analyses"
+    },
+    "twoPerson": "deux personnes",
+    "pending": "En attente d’approbation",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "withdraw": "Retirer",
+    "yours": "Votre proposition",
+    "done": {
+      "approve": "Approuvée et en ligne",
+      "reject": "Rejetée",
+      "withdraw": "Retirée",
+      "rollback": "Une nouvelle version avec les anciens paramètres a été enregistrée",
+      "proposed": "Proposé : une seconde personne doit l’approuver",
+      "saved": "Enregistré et en ligne"
+    },
+    "history": "Historique",
+    "noHistory": "Aucune version enregistrée : les sites utilisent leurs valeurs par défaut intégrées.",
+    "status": {
+      "PENDING_APPROVAL": "En attente",
+      "ACTIVE": "En ligne",
+      "SUPERSEDED": "Remplacée",
+      "REJECTED": "Rejetée",
+      "WITHDRAWN": "Retirée"
+    },
+    "rollback": "Réutiliser cette version",
+    "rollbackReason": "Revenir à une version antérieure",
+    "err": {
+      "generic": "Cela n’a pas fonctionné. Réessayez.",
+      "SEO_FORBIDDEN": "Votre rôle ne peut pas modifier les paramètres SEO de ce site.",
+      "MAKER_CANNOT_DECIDE": "Une autre personne doit approuver ou rejeter votre propre proposition.",
+      "PENDING_EXISTS": "Une version attend déjà son approbation dans cette section.",
+      "SEO_SETTINGS_INVALID": "Certaines valeurs ne sont pas valides. Voir la liste.",
+      "REASON_REQUIRED": "Indiquez pourquoi vous faites cette modification.",
+      "ALREADY_DECIDED": "Quelqu’un a tranché cette version entre-temps.",
+      "NOT_THE_MAKER": "Seule la personne qui l’a proposée peut la retirer."
+    },
+    "help": {
+      "META": "Les modèles par type de page utilisent des variables. Une exception de page désigne une seule page (type:slug) et est en texte brut. Images de partage : .png, .jpg ou .webp, 1200x630.",
+      "INDEXING": "Décochez pour écarter un type de page de la recherche ou du plan du site. Les chemins noindex couvrent un chemin et tout ce qu’il contient. Les canoniques forcées doivent rester sur ce site. Décochez un type de données structurées pour cesser de l’émettre.",
+      "ROBOTS": "Lignes Disallow supplémentaires, un chemin par ligne. Elles ne sont ajoutées qu’au robots.txt de production ; les hôtes de test interdisent toujours tout.",
+      "REDIRECTS": "301 envoie une adresse supprimée vers son nouvel emplacement sur ce site ; 410 indique aux moteurs de recherche que la page a disparu pour de bon. Pas de cibles externes, pas de chaînes.",
+      "VERIFICATION": "Collez uniquement la valeur du contenu de la balise meta de vérification de Google Search Console, Bing Webmaster Tools ou Yandex Webmaster.",
+      "ANALYTICS": "Identifiants de mesure uniquement. Les balises ne se chargent qu’après le consentement du visiteur aux analyses, et uniquement en production."
+    },
+    "robots": {
+      "disallow": "Chemins interdits"
+    },
+    "verification": {
+      "google": "Vérification du site par Google",
+      "bing": "Bing (msvalidate.01)",
+      "yandex": "Vérification Yandex"
+    },
+    "analytics": {
+      "note": "Aucun pixel publicitaire sur les pages de santé. Rien ne se charge avant le consentement.",
+      "ga4": "Identifiant de mesure Google Analytics 4 (G-...)",
+      "gtm": "Identifiant de conteneur Google Tag Manager (GTM-...)"
+    },
+    "reason": "Motif de cette modification",
+    "propose": "Proposer pour approbation",
+    "save": "Enregistrer et publier",
+    "readOnly": "Vous pouvez lire ces paramètres ; votre rôle ne peut pas les modifier.",
+    "meta": {
+      "title": "Titre",
+      "description": "Description",
+      "ogImage": "Image de partage",
+      "placeholders": "Variables",
+      "defaultOg": "Image de partage par défaut",
+      "ogHint": "Utilisée lorsqu’une page n’a pas d’image propre.",
+      "route": "Type de page",
+      "entities": "Exceptions par page",
+      "entityHint": "La clé est type:slug, par exemple clinic:pyramids-heart-care. Types : doctor, nurse, clinic, pharmacy, lab.",
+      "entityKey": "Nouvelle page (type:slug)"
+    },
+    "remove": "Retirer",
+    "add": "Ajouter",
+    "indexing": {
+      "indexable": "Dans la recherche",
+      "sitemap": "Dans le plan du site",
+      "noindexPaths": "Chemins noindex (un par ligne)",
+      "canonical": "Canoniques forcées",
+      "path": "Chemin de la page",
+      "canonicalTo": "URL ou chemin canonique",
+      "structuredData": "Données structurées"
+    },
+    "redirects": {
+      "from": "Chemin d’origine",
+      "status": "Type",
+      "moved": "déplacée",
+      "gone": "disparue",
+      "to": "Chemin de destination"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "labFacilities": "Centros de laboratorio"
+  },
+  "labFac": {
+    "title": "Centros de laboratorio y acreditación",
+    "hint": "Cómo aparece cada laboratorio ante los pacientes cuando comparan laboratorios. La acreditación solo se muestra a partir de un registro verificado y no vencido.",
+    "readOnly": "Solo lectura. La verificación se decide en la cola de doble validación del propio laboratorio y llega aquí como un flujo firmado. Nada en esta página aprueba, edita ni clasifica un laboratorio, y la comisión no interviene.",
+    "none": "Ningún laboratorio necesita revisión.",
+    "col": {
+      "lab": "Laboratorio",
+      "state": "Estado de la verificación",
+      "body": "Organismo acreditador",
+      "until": "Válida hasta",
+      "shown": "Se muestra a los pacientes como"
+    },
+    "state": {
+      "NOT_VERIFIED": "No verificado",
+      "VERIFIED": "Verificado",
+      "EXPIRED": "Vencido",
+      "REVOKED": "Revocado"
+    },
+    "shown": {
+      "VERIFIED": "Acreditación verificada",
+      "NOT_VERIFIED": "No verificado"
+    }
+  }
+}

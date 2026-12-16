@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "resolution": "Centre de résolution"
+  },
+  "rc": {
+    "title": "Centre de résolution client",
+    "hint": "Triés par échéance. Vous ne voyez que les filières que votre rôle peut traiter. Les résultats touchant à la sécurité, à la vie privée, à la sûreté, à l’identité et à l’argent nécessitent des preuves et une seconde personne.",
+    "lane": {
+      "ALL": "Toutes mes filières",
+      "ORDINARY": "Assistance",
+      "CLINICAL_SAFETY": "Sécurité clinique",
+      "PRIVACY": "Vie privée",
+      "SECURITY": "Sécurité",
+      "IDENTITY": "Identité",
+      "FINANCIAL": "Argent"
+    },
+    "status": {
+      "OPEN": "Ouvert",
+      "IN_PROGRESS": "En cours",
+      "AWAITING_APPROVAL": "En attente d’approbation",
+      "RESOLVED": "Résolu",
+      "VERIFIED": "Clos"
+    },
+    "filter": "Filière",
+    "empty": "Aucun dossier dans vos filières.",
+    "overdue": "En retard",
+    "due": "Échéance le {{date}}",
+    "open": "Ouvrir le dossier {{id}}",
+    "take": "Prendre le dossier",
+    "internal": "Note interne",
+    "reply": "Répondre au patient",
+    "note": "Note ou réponse",
+    "evidence": "Référence de la preuve",
+    "addEvidence": "Ajouter une preuve",
+    "outcome": "Issue",
+    "propose": "Proposer l’issue",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "close": "Fermer le panneau",
+    "history": "Historique",
+    "failed": "L’action a été refusée : {{code}}",
+    "stepUp": "Confirmer avec la MFA"
+  }
+}

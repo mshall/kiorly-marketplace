@@ -1,0 +1,37 @@
+{
+  "messaging": {
+    "channels": {
+      "title": "Canales de mensajería",
+      "hint": "Estado de preparación de WhatsApp, SMS, correo electrónico y notificaciones push. Los secretos nunca se muestran: solo los nombres de las referencias de secretos y si están definidos.",
+      "backToLog": "Volver al registro de mensajes",
+      "mode": "Modo",
+      "ready": "Listo",
+      "readyYes": "Listo",
+      "readyNo": "No listo",
+      "providers": "Proveedores (orden)",
+      "sender": "Remitente",
+      "problems": "Falta o no es válido",
+      "failover": "Orden de conmutación",
+      "webhook": "Registrar en la consola del proveedor",
+      "url": "URL de retorno",
+      "verifyToken": "Token de verificación",
+      "notSet": "no definido",
+      "fields": "Suscribirse a los campos",
+      "reveal": "Mostrar para el registro (auditado)",
+      "test": "Envío de prueba y comprobación de la conexión",
+      "testHint": "Los envíos de prueba solo van a números y direcciones internos de la lista permitida ({{n}} configurados), cinco por hora.",
+      "to": "Destinatario",
+      "testSend": "Enviar prueba",
+      "check": "Comprobación de la conexión",
+      "skipped": "omitida",
+      "templates": "Plantillas de WhatsApp",
+      "sync": "Sincronizar el estado desde Meta",
+      "export": "Exportar para aprobación",
+      "synced": "{{n}} plantillas actualizadas",
+      "language": "Idioma",
+      "metaName": "Nombre en Meta",
+      "category": "Categoría",
+      "open": "Canales y envío de prueba"
+    }
+  }
+}

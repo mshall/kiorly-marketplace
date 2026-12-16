@@ -1,0 +1,273 @@
+{
+  "nav": {
+    "referenceCatalogues": "Catalogues de référence"
+  },
+  "refCat": {
+    "title": "Catalogues de référence",
+    "hint": "La liste nationale des médicaments et la liste des examens de laboratoire que Kiorly Pharmacy et Kiorly Lab affichent à chaque pharmacie et laboratoire, en lecture seule. Les données proviennent uniquement de fichiers que vous importez avec une licence, vérifiés par un second super administrateur.",
+    "readOnlyForProducts": "En lecture seule pour les pharmacies et les laboratoires",
+    "source": {
+      "DRUG_EG": "EDA",
+      "LAB_LOINC": "LOINC",
+      "RAD_LOINC_PLAYBOOK": "Radiology Playbook",
+      "DENTAL_PROCEDURE_CURATED": "Liste dentaire Kiorly"
+    },
+    "licence": {
+      "PENDING": "Autorisation en attente",
+      "EDA_WRITTEN_PERMISSION": "Autorisation écrite de l’EDA",
+      "EDA_PERMISSION_PENDING": "Autorisation en attente",
+      "LOINC_LICENCE": "Licence LOINC",
+      "WHO_EDL_PERMISSION": "Autorisation de l’OMS",
+      "SUPPLIER_OWN_DATA": "Données propres",
+      "TEST_FIXTURE": "Scénario de TEST (pas du contenu)"
+    },
+    "asOf": "En date du",
+    "version": "Version",
+    "snapshot": "Instantané",
+    "attribution": "Source et mention de licence",
+    "none": "aucune",
+    "loincVersionLine": "Version LOINC : {{version}}.",
+    "loincLicence": "Licence LOINC",
+    "pendingApprovals": "{{count}} en attente d’approbation",
+    "items": "éléments",
+    "tabs": {
+      "label": "Sections du catalogue",
+      "items": "Éléments",
+      "imports": "Imports"
+    },
+    "search": "Rechercher",
+    "searchPlaceholder": {
+      "DRUG_EG": "Rechercher par nom, nom arabe, principe actif, numéro d’enregistrement ou GTIN",
+      "LAB_LOINC": "Rechercher par nom d’examen, nom arabe, composant ou code LOINC",
+      "RAD_LOINC_PLAYBOOK": "Rechercher par nom de procédure, nom arabe, modalité, région ou code LOINC",
+      "DENTAL_PROCEDURE_CURATED": "Rechercher par nom de procédure, nom arabe ou code KXD"
+    },
+    "filter": {
+      "form": {
+        "DRUG_EG": "Forme galénique",
+        "LAB_LOINC": "Système d’échantillon",
+        "RAD_LOINC_PLAYBOOK": "Modalité",
+        "DENTAL_PROCEDURE_CURATED": "Portée dentaire"
+      },
+      "group": {
+        "DRUG_EG": "Type de produit",
+        "LAB_LOINC": "Classe",
+        "RAD_LOINC_PLAYBOOK": "Modalité",
+        "DENTAL_PROCEDURE_CURATED": "Catégorie"
+      },
+      "lifecycle": {
+        "DRUG_EG": "Statut d’enregistrement",
+        "LAB_LOINC": "Statut LOINC",
+        "RAD_LOINC_PLAYBOOK": "Statut LOINC",
+        "DENTAL_PROCEDURE_CURATED": "Statut"
+      },
+      "status": "État",
+      "all": "Tous",
+      "hasArabic": "A un nom arabe",
+      "hasGtin": "A un GTIN"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "WITHDRAWN": "Retiré par la source"
+    },
+    "export": "Exporter en CSV",
+    "exportOff": "L’export est désactivé pour ce catalogue tant que son enregistrement de licence ne l’autorise pas.",
+    "empty": {
+      "DRUG_EG": {
+        "title": "La liste nationale des médicaments est en cours de licence",
+        "hint": "Aucun import n’a encore été approuvé. Les pharmacies voient une liste nationale vide et peuvent toujours ajouter leurs propres éléments. Importez le fichier de l’Autorité égyptienne du médicament une fois l’autorisation écrite consignée."
+      },
+      "LAB_LOINC": {
+        "title": "Aucun import LOINC n’a encore été approuvé",
+        "hint": "Téléchargez la table LOINC sur loinc.org (compte gratuit), préparez-la avec l’outil d’import et importez-la ici. Les laboratoires voient une liste de référence vide jusqu’à l’approbation par un second super administrateur."
+      },
+      "RAD_LOINC_PLAYBOOK": {
+        "title": "Aucun import Radiology Playbook n’a encore été approuvé",
+        "hint": "Importez le fichier LOINC/RSNA Radiology Playbook une fois les licences LOINC et RadLex consignées. Les sites de radiologie voient une liste de procédures vide jusqu’à l’approbation par un second super administrateur."
+      },
+      "DENTAL_PROCEDURE_CURATED": {
+        "title": "Aucune liste de procédures dentaires n’a encore été approuvée",
+        "hint": "Importez la liste dentaire élaborée par Kiorly (codes KXD-). Ce n’est ni le CDT ni SNOMED CT ; ceux-ci nécessitent leur propre licence. Les cabinets dentaires voient une liste vide jusqu’à l’approbation par un second super administrateur."
+      }
+    },
+    "noMatch": "Rien ne correspond à ces filtres.",
+    "col": {
+      "DRUG_EG": {
+        "code": "N° d’enreg.",
+        "nameEn": "Nom commercial",
+        "nameAr": "Nom arabe",
+        "subtitle": "Principe actif",
+        "form": "Forme galénique",
+        "status": "Statut",
+        "source": "Source",
+        "version": "Version",
+        "asOf": "En date du"
+      },
+      "LAB_LOINC": {
+        "code": "Code LOINC",
+        "nameEn": "Nom commun long",
+        "nameAr": "Nom arabe",
+        "subtitle": "Composant",
+        "form": "Système",
+        "status": "Statut",
+        "source": "Source",
+        "version": "Version",
+        "asOf": "En date du"
+      },
+      "RAD_LOINC_PLAYBOOK": {
+        "code": "Code LOINC",
+        "nameEn": "Nom commun long",
+        "nameAr": "Nom arabe",
+        "subtitle": "Région ou cible",
+        "form": "Modalité",
+        "status": "Statut",
+        "source": "Source",
+        "version": "Version",
+        "asOf": "En date du"
+      },
+      "DENTAL_PROCEDURE_CURATED": {
+        "code": "Code",
+        "nameEn": "Procédure",
+        "nameAr": "Nom arabe",
+        "subtitle": "Description",
+        "form": "Portée dentaire",
+        "status": "Statut",
+        "source": "Source",
+        "version": "Version",
+        "asOf": "En date du"
+      }
+    },
+    "loadMore": "Charger plus",
+    "detail": {
+      "readOnly": "Les entrées nationales sont en lecture seule. Les pharmacies et les laboratoires adoptent une copie ; leur propre prix et leur stock ne modifient jamais cet enregistrement.",
+      "history": "Historique des versions"
+    },
+    "evidence": "Preuve de licence",
+    "new": {
+      "button": "Nouvel import",
+      "title": "Nouvel import",
+      "create": "Créer l’import",
+      "intro": {
+        "DRUG_EG": "Uniquement un fichier pour lequel vous détenez une autorisation écrite. Rien n’est copié du site de l’EDA et aucune donnée n’est jamais extraite automatiquement.",
+        "LAB_LOINC": "La table LOINC téléchargée sur loinc.org, préparée avec l’outil d’import.",
+        "RAD_LOINC_PLAYBOOK": "Le fichier LOINC/RSNA Radiology Playbook issu du téléchargement LOINC, uniquement une fois les licences LOINC et RadLex consignées.",
+        "DENTAL_PROCEDURE_CURATED": "La liste des procédures dentaires élaborée par Kiorly (codes KXD- et quatre chiffres). Les codes CDT et SNOMED CT sont refusés sans licence."
+      },
+      "sourceName": "Source du fichier",
+      "sourceNameHint": "Organisation et nom du fichier, par exemple l’expéditeur et le titre du fichier.",
+      "asOf": "Date de référence du fichier",
+      "licence": "Licence",
+      "testFixture": "Lignes de test synthétiques. Refusées en dehors d’une exécution de test.",
+      "evidence": "Preuve de licence",
+      "evidenceHint": {
+        "DRUG_EG": "Référence de l’autorisation écrite (numéro de courrier, référence d’e-mail ou accord).",
+        "LAB_LOINC": "Pour LOINC : l’adresse de la licence http://loinc.org/license et votre date de téléchargement.",
+        "RAD_LOINC_PLAYBOOK": "Les deux licences : http://loinc.org/license et la licence RadLex de la RSNA, avec votre date de téléchargement.",
+        "DENTAL_PROCEDURE_CURATED": "Référence du dossier d’élaboration (qui a relu la liste et quand)."
+      },
+      "version": "Version LOINC",
+      "versionHint": "Le numéro de version imprimé dans le téléchargement, par exemple 2.xx.",
+      "versionOptional": "Version de la source (facultatif)",
+      "mode": "Type de fichier",
+      "modeFull": "Liste complète (les éléments absents du fichier sont retirés)",
+      "modeDelta": "Modifications uniquement (ajouts et changements, jamais de retrait)",
+      "note": "Note (facultatif)"
+    },
+    "cancel": "Fermer",
+    "working": "En cours…",
+    "imp": {
+      "title": "Importer",
+      "rule": "Un import est vérifié, comparé à la liste actuelle, puis approuvé par un autre super administrateur. Il est appliqué en une seule étape et peut être annulé en publiant un instantané antérieur.",
+      "readOnly": "Vous pouvez lire les imports. Seul un super administrateur ou un administrateur Kiorly en démarre un ; un autre super administrateur l’approuve.",
+      "none": "Aucun import pour le moment.",
+      "status": {
+        "DRAFT": "Brouillon",
+        "VALIDATED": "Vérifié",
+        "PENDING_APPROVAL": "En attente d’approbation",
+        "APPLIED": "Appliqué",
+        "REJECTED": "Rejeté",
+        "CANCELLED": "Annulé",
+        "SUPERSEDED": "Remplacé"
+      },
+      "mode": {
+        "FULL": "Liste complète",
+        "DELTA": "Modifications uniquement"
+      },
+      "restoreOf": "Restaure l’instantané {{seq}}",
+      "maker": "Réalisé par",
+      "file": "Fichier",
+      "decidedBy": "Décidé par",
+      "chooseFile": "Fichier CSV ou XLSX",
+      "upload": "Téléverser et vérifier",
+      "fileHint": "CSV (virgule, point-virgule ou tabulation) ou XLSX, première feuille, jusqu’à 50 Mo.",
+      "report": "Rapport de validation",
+      "rows": "Lignes : {{count}}",
+      "errors": "Erreurs : {{count}}",
+      "warnings": "Avertissements : {{count}}",
+      "unmapped": "Colonnes non utilisées",
+      "severity": "Afficher",
+      "errorsOnly": "Erreurs",
+      "warningsOnly": "Avertissements",
+      "row": "Ligne {{n}}",
+      "diff": "Comparaison avec la liste actuelle",
+      "diffKind": {
+        "added": "Ajoutés",
+        "changed": "Modifiés",
+        "unchanged": "Inchangés",
+        "withdrawn": "Retirés",
+        "reinstated": "Rétablis"
+      },
+      "largeRemoval": "Ce fichier complet retire {{n}} des {{of}} éléments actuels. Vérifiez qu’il s’agit bien de la liste complète avant d’approuver.",
+      "changedSamples": "Éléments modifiés (25 premiers)",
+      "addedSamples": "Éléments ajoutés (25 premiers)",
+      "withdrawnSamples": "Éléments retirés (25 premiers)",
+      "diffCsv": "Télécharger la comparaison complète (CSV)",
+      "awaitingOther": "En attente de l’approbation d’un autre super administrateur. Vous ne pouvez pas approuver votre propre import.",
+      "awaitingYou": "Cet import attend votre approbation. Examinez d’abord la comparaison et la preuve de licence.",
+      "ack": "J’ai examiné les {{count}} avertissements et je les accepte.",
+      "decisionNote": "Note (obligatoire pour rejeter)",
+      "rediff": "Comparer à nouveau",
+      "cancel": "Retirer l’import",
+      "submit": "Envoyer pour approbation",
+      "reject": "Rejeter",
+      "approve": "Approuver et appliquer",
+      "col": {
+        "status": "Statut",
+        "source": "Source",
+        "asOf": "En date du",
+        "rows": "Lignes",
+        "maker": "Réalisé par",
+        "snapshot": "Instantané",
+        "actions": "Actions"
+      },
+      "open": "Ouvrir",
+      "restore": "Restaurer l’instantané {{seq}}"
+    },
+    "errors": {
+      "generic": "Une erreur s’est produite. Rien n’a été modifié.",
+      "TWO_PERSON_RULE": "Un autre super administrateur doit décider de cet import.",
+      "LICENCE_EVIDENCE_REQUIRED": "Une référence à la licence ou à l’autorisation écrite est obligatoire.",
+      "SOURCE_NAME_REQUIRED": "Indiquez la source du fichier.",
+      "AS_OF_REQUIRED": "La date de référence est obligatoire.",
+      "AS_OF_FUTURE": "La date de référence ne peut pas être dans le futur.",
+      "SOURCE_VERSION_REQUIRED": "La version LOINC est obligatoire.",
+      "LICENCE_NOT_ALLOWED": "Cette licence n’est pas autorisée pour ce catalogue.",
+      "TEST_FIXTURE_REFUSED": "Les scénarios de test ne sont acceptés que dans une exécution de test.",
+      "NOT_VALIDATED": "Seul un fichier vérifié et sans erreur peut être envoyé pour approbation.",
+      "WARNINGS_NOT_ACKNOWLEDGED": "Examinez les avertissements et confirmez.",
+      "BASE_CHANGED": "La liste a changé après la vérification de ce fichier. Comparez à nouveau.",
+      "NOT_PENDING": "Cet import n’attend pas d’approbation.",
+      "NOT_THE_MAKER": "Seule la personne qui a réalisé l’import peut le faire.",
+      "IMPORT_LOCKED": "Cet import est déjà tranché.",
+      "EXPORT_NOT_ALLOWED": "L’export est désactivé pour ce catalogue.",
+      "EXPORT_RATE_LIMITED": "Trop d’exports. Réessayez plus tard.",
+      "CATALOGUE_EMPTY": "Rien n’a encore été importé.",
+      "MISSING_COLUMN": "Une colonne obligatoire est manquante.",
+      "EMPTY_FILE": "Le fichier est vide.",
+      "TOO_MANY_ROWS": "Le fichier contient trop de lignes.",
+      "BAD_XLSX": "Le classeur n’a pas pu être lu.",
+      "NOTE_REQUIRED": "Indiquez un motif.",
+      "PAYLOAD_TOO_LARGE": "Le fichier est trop volumineux."
+    }
+  }
+}

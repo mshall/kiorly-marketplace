@@ -1,0 +1,79 @@
+{
+  "nav": {
+    "reviews": "Opiniones de pacientes"
+  },
+  "rv": {
+    "title": "Opiniones de pacientes",
+    "hint": "Comentarios retenidos por el filtro, opiniones denunciadas por pacientes, preguntas por tipo de prestador, léxico y reglas. Cada decisión necesita un motivo y queda auditada.",
+    "tabs": {
+      "queue": "Cola de moderación",
+      "questions": "Preguntas",
+      "lexicon": "Léxico",
+      "settings": "Reglas"
+    },
+    "open": "Abiertos",
+    "resolved": "Resueltos",
+    "none": "No hay nada en espera. Buen trabajo.",
+    "kind": {
+      "FILTER": "Filtro",
+      "REPORT": "Denunciado",
+      "AI": "Segunda opinión de la IA",
+      "EDIT": "Editado tras una decisión"
+    },
+    "cat": {
+      "PROFANITY": "Groserías",
+      "SLUR": "Insulto",
+      "SEXUAL": "Sexual",
+      "THREAT": "Amenaza",
+      "HEALTH_DETAIL": "Dato de salud",
+      "AI": "IA"
+    },
+    "noComment": "(sin comentario; solo estrellas)",
+    "reports": "{{n}} denuncias",
+    "approve": "Aprobar",
+    "hide": "Ocultar",
+    "mask": "Editar y publicar",
+    "reason": "Motivo (obligatorio, auditado)",
+    "masked": "Texto editado que se publicará",
+    "confirm": "Confirmar",
+    "done": "Decisión guardada.",
+    "resolution": "Decisión",
+    "note": "Motivo",
+    "type": "Tipo de prestador",
+    "version": "Versión {{v}}",
+    "dims": "Preguntas de valoración (1 a 5 estrellas)",
+    "tags": "Etiquetas",
+    "key": "Clave",
+    "en": "Inglés",
+    "ar": "Árabe",
+    "active": "Visible",
+    "tone": "Tono",
+    "positive": "Positivo",
+    "negative": "Por mejorar",
+    "addDim": "Agregar pregunta",
+    "addTag": "Agregar etiqueta",
+    "save": "Guardar una nueva versión",
+    "saved": "Guardado. Los pacientes ven ahora las nuevas preguntas.",
+    "overallLocked": "La satisfacción general siempre se pregunta.",
+    "term": "Término",
+    "lang": "Idioma",
+    "category": "Categoría",
+    "add": "Agregar término",
+    "builtIn": "Integrado",
+    "custom": "Agregado por operaciones",
+    "on": "Activado",
+    "off": "Desactivado",
+    "turnOff": "Desactivar",
+    "turnOn": "Activar",
+    "lexiconHint": "La detección ignora mayúsculas, signos diacríticos árabes, letras repetidas, símbolos y espaciado, y lee los dígitos del arabizi. Los cambios se aplican en 30 segundos.",
+    "settings": {
+      "starsCountWhilePending": "Las estrellas de un comentario retenido cuentan en el promedio",
+      "newBelowCount": "Mostrar «Nuevo» hasta que un prestador tenga este número de opiniones",
+      "bayesPriorCount": "Clasificación de búsqueda: peso previo (opiniones)",
+      "bayesPriorMean": "Clasificación de búsqueda: promedio previo (1 a 5)",
+      "editWindowDays": "Los pacientes pueden editar durante (días)",
+      "reportHoldThreshold": "Devolver a moderación después de (denuncias)",
+      "pageSize": "Opiniones por página"
+    }
+  }
+}
