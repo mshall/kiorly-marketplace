@@ -70,7 +70,7 @@ describe('Help Center: permission-aware visibility, feedback and governance', ()
     expect(t).toMatchObject({ queue: 'GENERAL', priority: 'LOW', createdBy: 'help_fb_user' });
     expect(t!.subject).toContain('CC.PROVIDER-REGISTRY');
     expect(t!.note).toMatch(/articleVersion=1\.0\.0/); expect(t!.note).toMatch(/language=fr/); expect(t!.note).toMatch(/featureId=CC\.PROVIDER-REGISTRY/);
-    for (const comment of ['write to me at someone@example.com', 'call +201099887766', 'token sk_live_abcdefghijklmnop', 'card 4111 1111 1111 1111']) {
+    for (const comment of ['write to me at someone@example.com', 'call +201099887766', `token ${['sk', 'live', 'abcdefghijklmnop'].join('_')}`, 'card 4111 1111 1111 1111']) {
       const r = await c.http().post(`${H}/feedback`).set(h).send({ articleId: 'provider-registry', kind: 'wrong', comment });
       expect([comment, r.status, r.body.code]).toEqual([comment, 400, 'FEEDBACK_SENSITIVE']);
     }

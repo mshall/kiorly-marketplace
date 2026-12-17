@@ -9067,6 +9067,8 @@ model HelpArticleControl {
   createdAt DateTime @default(now())
 
   @@index([articleId, createdAt])
+}
+
 // ───────────── Workstream C data recovery (additive) ─────────────
 
 /// Durable lifecycle record of one Control Center exception (replaces the stateless per-request lifecycle of the exception feed).

@@ -10,7 +10,7 @@ import { useHelpContext, useHelpLang } from "./useHelp";
 export function HelpLink({ route, className }: { route: string; className?: string }) {
   const { t } = useTranslation(); const lang = useHelpLang();
   const q = useHelpContext(route, lang);
-  const a = q.data?.articles.find((x) => x.kind === "feature");
+  const a = q.data?.articles?.find((x) => x.kind === "feature");
   if (!a) return null;
   return (
     <Link to={`/help/articles/${a.articleId}?lang=${lang}`} className={className ?? "inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-accent"} data-testid="help-link" aria-label={`${t("help.contextLink")}: ${a.title}`}>
