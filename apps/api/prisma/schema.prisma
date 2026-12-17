@@ -9766,3 +9766,237 @@ model PassportRelationshipEvent {
   @@unique([origin, refId])
   @@index([patientSub, providerOrgId])
 }
+
+// ───────────────────────── PASSPORT V2 group g4 (sections 09 to 12). Additive only. ─────────────────────────
+/// s09: stable master concept. `id` is `kx_svc_<uuid>` and never changes; merges set mergedIntoId, they never delete.
+model Pv2ServiceConcept {
+  id           String   @id
+  version      Int      @default(1)
+  /// DRAFT | ACTIVE | RETIRED | MERGED
+  status       String   @default("DRAFT")
+  /// { en|ar|fr|es: { text, review: APPROVED | REVIEW_PENDING } }
+  names        Json     @default("{}")
+  synonyms     String[] @default([])
+  attributes   Json     @default("{}")
+  /// [{ system, code }] approved coding standards only
+  codes        Json     @default("[]")
+  mergedIntoId String?
+  createdBy    String
+  reviewedBy   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
+
+model Pv2ServiceConceptVersion {
+  id         String   @id @default(cuid())
+  conceptId  String
+  version    Int
+  snapshot   Json
+  changedBy  String
+  reviewedBy String?
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([conceptId, version])
+}
+
+/// s09: provider-local service mapped (or not) to a concept. Unmapped services stay usable locally.
+model Pv2ServiceMapping {
+  id              String    @id @default(cuid())
+  orgId           String
+  localId         String
+  localName       String
+  localWording    Json      @default("{}")
+  localAttributes Json      @default("{}")
+  conceptId       String?
+  /// UNMAPPED | CANDIDATE | APPROVED | REJECTED | SUPERSEDED
+  status          String    @default("UNMAPPED")
+  /// PROVIDER_ASSERTED | TEXT_CANDIDATE | CODE_STANDARD | REVIEWER
+  source          String    @default("PROVIDER_ASSERTED")
+  /// 0..100 text similarity, never clinical equivalence
+  confidence      Int       @default(0)
+  warnings        String[]  @default([])
+  proposedBy      String
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  version         Int       @default(1)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([orgId, localId])
+  @@index([conceptId, status])
+}
+
+/// s09: validated clinical-equivalence pair, the only thing that lets prices of two different concepts be compared.
+model Pv2ServiceEquivalence {
+  id          String    @id @default(cuid())
+  conceptA    String
+  conceptB    String
+  basis       String
+  /// VALIDATED | WITHDRAWN
+  status      String    @default("VALIDATED")
+  validatedBy String
+  withdrawnBy String?
+  createdAt   DateTime  @default(now())
+  withdrawnAt DateTime?
+
+  @@unique([conceptA, conceptB])
+}
+
+/// s09: a recorded merge or split with the exact before-state so it can be undone. Bookings are never touched.
+model Pv2ServiceRestructure {
+  id        String    @id @default(cuid())
+  /// MERGE | SPLIT
+  kind      String
+  plan      Json
+  actor     String
+  undoneBy  String?
+  undoneAt  DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// s10: consent to publish one professional at one site in one market.
+model Pv2PublicationConsent {
+  id             String    @id @default(cuid())
+  practitionerId String
+  facilityId     String
+  market         String
+  /// GRANTED | WITHDRAWN | PENDING
+  status         String    @default("PENDING")
+  decidedBy      String?
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([practitionerId, facilityId, market])
+}
+
+model Pv2AffiliationDispute {
+  id            String    @id @default(cuid())
+  affiliationId String
+  raisedBy      String
+  reason        String
+  /// OPEN | UPHELD | DISMISSED
+  status        String    @default("OPEN")
+  /// Affiliation status before the dispute, restored on DISMISSED.
+  priorStatus   String
+  decidedBy     String?
+  decidedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([affiliationId, status])
+}
+
+model Pv2DuplicateCase {
+  id          String   @id @default(cuid())
+  primaryId   String
+  duplicateId String
+  score       Int
+  signals     String[] @default([])
+  /// OPEN | MERGED | KEPT_SEPARATE | ESCALATED | UNMERGED
+  status      String   @default("OPEN")
+  openedBy    String
+  decidedBy   String?
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([primaryId, duplicateId])
+}
+
+/// s11: one acting context in one tab of one browser session. Server-derived; never client-asserted.
+model Pv2ActingSession {
+  id         String    @id @default(cuid())
+  sub        String
+  sid        String
+  tabId      String
+  persona    String
+  subjectRef String
+  orgId      String?
+  branchId   String?
+  partition  String
+  stepUpAt   DateTime?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([sub, persona, revokedAt])
+  @@index([sid])
+}
+
+/// s12
+model Pv2ProviderTransition {
+  id          String    @id @default(cuid())
+  /// PRACTITIONER_DEPARTURE | BRANCH_CLOSURE | INSTITUTION_CLOSURE
+  kind        String
+  orgId       String
+  subjectRef  String
+  market      String    @default("EG")
+  /// DRAFT | SCHEDULED | EFFECTIVE | COMPLETED | CANCELLED
+  state       String    @default("DRAFT")
+  effectiveAt DateTime
+  reason      String?
+  createdBy   String
+  appliedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([orgId, state])
+  @@index([subjectRef, state])
+}
+
+model Pv2TransitionTask {
+  id           String    @id @default(cuid())
+  transitionId String
+  /// APPOINTMENT | UNFINISHED_REPORT | ASSIGNMENT | REFUND | RECORD_REQUEST
+  kind         String
+  ref          String
+  patientSub   String?
+  owner        String
+  options      String[]  @default([])
+  /// OPEN | PATIENT_NOTIFIED | PATIENT_CHOSE | RESOLVED | DEFAULTED_CANCELLED
+  state        String    @default("OPEN")
+  choice       String?
+  deadline     DateTime?
+  detail       Json      @default("{}")
+  resolvedBy   String?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([transitionId, kind, ref])
+  @@index([patientSub, state])
+}
+
+model Pv2CustodyPlan {
+  id                   String   @id @default(cuid())
+  transitionId         String   @unique
+  custodianOrgId       String?
+  retentionYears       Int?
+  recordRequestChannel String?
+  exportPolicy         String?
+  supportContact       String?
+  continuityPlan       String?
+  /// DRAFT | SUBMITTED | APPROVED | ACTIVE | REJECTED
+  state                String   @default("DRAFT")
+  submittedBy          String?
+  reviewers            Json     @default("[]")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+/// Append-only audit for sections 09 to 12. No patient content, only ids and reason codes.
+model Pv2G4Audit {
+  id          String   @id @default(cuid())
+  domain      String
+  subjectKind String
+  subjectId   String
+  action      String
+  actor       String
+  detail      Json?
+  createdAt   DateTime @default(now())
+
+  @@index([domain, subjectKind, subjectId, createdAt])
+}
