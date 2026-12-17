@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { PrismaModule } from '../prisma/prisma.module';
+import { PassportGrowthService } from './growth.service';
+import { PassportLaunchService } from './launch.service';
+import { PassportScaleAdminController } from './passport-scale-admin.controller';
+import { PassportScaleMeController, PassportScalePublicController } from './passport-scale-public.controller';
+import { PassportSupplyService } from './supply.service';
+import { PassportWaitlistService } from './waitlist.service';
+
+/** PASSPORT_SCALE_01 s22 supply intelligence, s23 launch readiness, s24 waitlist, s27 growth measurement (ps-07). Additive tables; no registry flag. */
+@Module({
+  imports: [PrismaModule],
+  controllers: [PassportScaleAdminController, PassportScalePublicController, PassportScaleMeController],
+  providers: [PassportSupplyService, PassportLaunchService, PassportWaitlistService, PassportGrowthService],
+  exports: [PassportLaunchService, PassportSupplyService],
+})
+export class PassportScaleModule {}

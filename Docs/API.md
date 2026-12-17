@@ -1856,6 +1856,50 @@
 | GET | `/api/v1/me/passport/coverage/{id}/eligibility` | What this coverage row can be relied on for; never a reimbursement promise |
 | GET | `/api/v1/me/passport/coverage/{id}/network-filter` | The approved network filter for directory search: the network name only |
 
+## passport-scale
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/admin/passport-scale/supply/report` | Supply and demand report by market, city, district, specialty, service and provider type (suppressed, deduplicated, with observation period and missing data) |
+| GET | `/api/v1/admin/passport-scale/supply/export.csv` | Protected aggregate export: stricter suppression, rounded counts, no provider identifiers |
+| POST | `/api/v1/admin/passport-scale/supply/snapshots` | Record one observed availability snapshot for a provider resource (synthetic in TEST) |
+| GET | `/api/v1/admin/passport-scale/launch/scopes` | Every launch scope with its current state |
+| POST | `/api/v1/admin/passport-scale/launch/scopes` | Create a scope (closed, NOT_READY, until a person moves it) |
+| GET | `/api/v1/admin/passport-scale/launch/scopes/{id}/history` | Append-only history of one scope |
+| POST | `/api/v1/admin/passport-scale/launch/evidence` | Record owner evidence for one readiness metric (value, sample, observation time, source) |
+| GET | `/api/v1/admin/passport-scale/launch/metrics` | The documented readiness metrics: weight, normalization, minimum sample, lookback, freshness, owner, version |
+| POST | `/api/v1/admin/passport-scale/launch/readiness` | Compute the readiness index for a scope (INSUFFICIENT_DATA when evidence is missing); persists the run unless persist is false |
+| POST | `/api/v1/admin/passport-scale/launch/scenario` | Scenario preview: what the index would be with hypothetical values; stores nothing and moves no state |
+| POST | `/api/v1/admin/passport-scale/launch/dry-run` | Dry run of a transition: legality, gates, second reviewer, effective gate before and after; writes nothing |
+| POST | `/api/v1/admin/passport-scale/launch/transitions` | Propose a transition (openings wait for a second person; pausing and stepping back apply at once) |
+| POST | `/api/v1/admin/passport-scale/launch/transitions/{id}/decision` | Second person approves or rejects a proposed live transition (never the proposer) |
+| POST | `/api/v1/admin/passport-scale/launch/transitions/{id}/rollback` | Targeted rollback of one applied step on one scope |
+| POST | `/api/v1/admin/passport-scale/launch/kill-switch` | Kill switch: pause discovery everywhere at once (obligations stay open); release needs requalification and two people |
+| GET | `/api/v1/admin/passport-scale/launch/gate` | What the server gate answers for one context, action and audience |
+| GET | `/api/v1/admin/passport-scale/waitlist/stats` | Waitlist counts by market, city and status; small cohorts are suppressed |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns` | Plan a campaign (a plan only: this module has no sender) |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/schedule` | Schedule a campaign (snapshots the audience size only) |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/prepare` | Prepare delivery: suppression, region, consent version and launch gate are evaluated now; nothing is sent |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/cancel` | Cancel a campaign |
+| GET | `/api/v1/admin/passport-scale/growth/dictionary` | The versioned event dictionary: allowed purposes, subject kinds, properties and deduplication |
+| POST | `/api/v1/admin/passport-scale/growth/events` | Ingest growth events (validated against the dictionary, pseudonymised, deduplicated, replay safe) |
+| POST | `/api/v1/admin/passport-scale/growth/opt-out` | Opt subjects out of growth measurement and erase what was stored for them |
+| GET | `/api/v1/admin/passport-scale/growth/metrics` | Growth metric set (people, accounts, bookings, relationships and records kept apart); COMMERCIAL excludes synthetic and staff traffic |
+| GET | `/api/v1/admin/passport-scale/growth/hypotheses` | Provisional hypotheses with raw counts, windows, confidence and immature cohorts |
+| GET | `/api/v1/admin/passport-scale/growth/costs` | Cost per incremental activation and per first completed Marketplace patient, with the attribution window and cohort comparison |
+| POST | `/api/v1/admin/passport-scale/growth/costs` | Record a cost line (messaging, incentive, support, attributed acquisition) |
+| POST | `/api/v1/admin/passport-scale/growth/model` | Run the editable sensitivity model (MODELED, never observed); defaults reproduce 2,340 provider-months, 87,750 activations, 17,550 opt-ins |
+| GET | `/api/v1/admin/passport-scale/growth/scenarios` | Saved sensitivity scenarios and the baseline |
+| PUT | `/api/v1/admin/passport-scale/growth/scenarios` | Create or edit a sensitivity scenario (versioned, audited) |
+| GET | `/api/v1/public/passport/waitlist/options` | Cities, areas, broad service interests, channels, languages and the current notice version for a market |
+| POST | `/api/v1/public/passport/waitlist` | Join the voluntary market waitlist (city, area, broad interests, channel, language, explicit consent) |
+| GET | `/api/v1/public/passport/waitlist/{id}` | See your entry (header x-waitlist-token) |
+| PATCH | `/api/v1/public/passport/waitlist/{id}` | Edit city, area, interests or language |
+| DELETE | `/api/v1/public/passport/waitlist/{id}` | Delete your entry and its contact |
+| POST | `/api/v1/public/passport/waitlist/{id}/unsubscribe` | Unsubscribe at once (suppressed before any delivery) |
+| GET | `/api/v1/public/passport/launch/gate` | Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch) |
+| POST | `/api/v1/me/passport/analytics/opt-out` | Opt out of growth measurement; events already stored for you are erased |
+
 ## patient
 
 | Method | Path | Summary |

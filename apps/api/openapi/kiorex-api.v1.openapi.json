@@ -27813,6 +27813,1335 @@
         ]
       }
     },
+    "/api/v1/admin/passport-scale/supply/report": {
+      "get": {
+        "operationId": "PassportScaleAdminController_supplyReport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Supply and demand report by market, city, district, specialty, service and provider type (suppressed, deduplicated, with observation period and missing data)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/supply/export.csv": {
+      "get": {
+        "operationId": "PassportScaleAdminController_supplyExport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV of protected aggregates",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Protected aggregate export: stricter suppression, rounded counts, no provider identifiers",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/supply/snapshots": {
+      "post": {
+        "operationId": "PassportScaleAdminController_snapshot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record one observed availability snapshot for a provider resource (synthetic in TEST)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/scopes": {
+      "get": {
+        "operationId": "PassportScaleAdminController_scopes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every launch scope with its current state",
+        "tags": [
+          "passport-scale"
+        ]
+      },
+      "post": {
+        "operationId": "PassportScaleAdminController_createScope",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a scope (closed, NOT_READY, until a person moves it)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/scopes/{id}/history": {
+      "get": {
+        "operationId": "PassportScaleAdminController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Append-only history of one scope",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/evidence": {
+      "post": {
+        "operationId": "PassportScaleAdminController_evidence",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PsEvidenceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record owner evidence for one readiness metric (value, sample, observation time, source)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/metrics": {
+      "get": {
+        "operationId": "PassportScaleAdminController_metricDefs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The documented readiness metrics: weight, normalization, minimum sample, lookback, freshness, owner, version",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/readiness": {
+      "post": {
+        "operationId": "PassportScaleAdminController_readiness",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compute the readiness index for a scope (INSUFFICIENT_DATA when evidence is missing); persists the run unless persist is false",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/scenario": {
+      "post": {
+        "operationId": "PassportScaleAdminController_scenario",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Scenario preview: what the index would be with hypothetical values; stores nothing and moves no state",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/dry-run": {
+      "post": {
+        "operationId": "PassportScaleAdminController_dryRun",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DryRunBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry run of a transition: legality, gates, second reviewer, effective gate before and after; writes nothing",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/transitions": {
+      "post": {
+        "operationId": "PassportScaleAdminController_propose",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PsProposeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Propose a transition (openings wait for a second person; pausing and stepping back apply at once)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/transitions/{id}/decision": {
+      "post": {
+        "operationId": "PassportScaleAdminController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PsDecideBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Second person approves or rejects a proposed live transition (never the proposer)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/transitions/{id}/rollback": {
+      "post": {
+        "operationId": "PassportScaleAdminController_rollback",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Targeted rollback of one applied step on one scope",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/kill-switch": {
+      "post": {
+        "operationId": "PassportScaleAdminController_kill",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PsReasonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kill switch: pause discovery everywhere at once (obligations stay open); release needs requalification and two people",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/launch/gate": {
+      "get": {
+        "operationId": "PassportScaleAdminController_gate",
+        "parameters": [
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "governorate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "providerType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LISTING_DISCOVERY",
+                "WIDGET_DISPLAY",
+                "NEW_MARKETPLACE_BOOKING",
+                "WAITLIST_SIGNUP",
+                "WAITLIST_OUTREACH",
+                "PROVIDER_DIRECT_OPERATION",
+                "EXISTING_BOOKING_SERVICE",
+                "APPOINTMENT_RECOVERY",
+                "RECORDS_ACCESS",
+                "SUPPORT",
+                "REFUND"
+              ]
+            }
+          },
+          {
+            "name": "audience",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PUBLIC",
+                "INVITED",
+                "PILOT",
+                "INTERNAL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "What the server gate answers for one context, action and audience",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/waitlist/stats": {
+      "get": {
+        "operationId": "PassportScaleAdminController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Waitlist counts by market, city and status; small cohorts are suppressed",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/waitlist/campaigns": {
+      "post": {
+        "operationId": "PassportScaleAdminController_campaign",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Plan a campaign (a plan only: this module has no sender)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/waitlist/campaigns/{id}/schedule": {
+      "post": {
+        "operationId": "PassportScaleAdminController_schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Schedule a campaign (snapshots the audience size only)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/waitlist/campaigns/{id}/prepare": {
+      "post": {
+        "operationId": "PassportScaleAdminController_prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Prepare delivery: suppression, region, consent version and launch gate are evaluated now; nothing is sent",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/waitlist/campaigns/{id}/cancel": {
+      "post": {
+        "operationId": "PassportScaleAdminController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a campaign",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/dictionary": {
+      "get": {
+        "operationId": "PassportScaleAdminController_dictionary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The versioned event dictionary: allowed purposes, subject kinds, properties and deduplication",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/events": {
+      "post": {
+        "operationId": "PassportScaleAdminController_ingest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ingest growth events (validated against the dictionary, pseudonymised, deduplicated, replay safe)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/opt-out": {
+      "post": {
+        "operationId": "PassportScaleAdminController_optOut",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptOutBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Opt subjects out of growth measurement and erase what was stored for them",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/metrics": {
+      "get": {
+        "operationId": "PassportScaleAdminController_metrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Growth metric set (people, accounts, bookings, relationships and records kept apart); COMMERCIAL excludes synthetic and staff traffic",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/hypotheses": {
+      "get": {
+        "operationId": "PassportScaleAdminController_hypotheses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provisional hypotheses with raw counts, windows, confidence and immature cohorts",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/costs": {
+      "get": {
+        "operationId": "PassportScaleAdminController_costs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cost per incremental activation and per first completed Marketplace patient, with the attribution window and cohort comparison",
+        "tags": [
+          "passport-scale"
+        ]
+      },
+      "post": {
+        "operationId": "PassportScaleAdminController_addCost",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a cost line (messaging, incentive, support, attributed acquisition)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/model": {
+      "post": {
+        "operationId": "PassportScaleAdminController_model",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run the editable sensitivity model (MODELED, never observed); defaults reproduce 2,340 provider-months, 87,750 activations, 17,550 opt-ins",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/growth/scenarios": {
+      "get": {
+        "operationId": "PassportScaleAdminController_scenarios",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Saved sensitivity scenarios and the baseline",
+        "tags": [
+          "passport-scale"
+        ]
+      },
+      "put": {
+        "operationId": "PassportScaleAdminController_saveScenario",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScenarioBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create or edit a sensitivity scenario (versioned, audited)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/public/passport/waitlist/options": {
+      "get": {
+        "operationId": "PassportScalePublicController_options",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cities, areas, broad service interests, channels, languages and the current notice version for a market",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/public/passport/waitlist": {
+      "post": {
+        "operationId": "PassportScalePublicController_join",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Join the voluntary market waitlist (city, area, broad interests, channel, language, explicit consent)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/public/passport/waitlist/{id}": {
+      "get": {
+        "operationId": "PassportScalePublicController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "See your entry (header x-waitlist-token)",
+        "tags": [
+          "passport-scale"
+        ]
+      },
+      "patch": {
+        "operationId": "PassportScalePublicController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit city, area, interests or language",
+        "tags": [
+          "passport-scale"
+        ]
+      },
+      "delete": {
+        "operationId": "PassportScalePublicController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete your entry and its contact",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/public/passport/waitlist/{id}/unsubscribe": {
+      "post": {
+        "operationId": "PassportScalePublicController_unsubscribe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Unsubscribe at once (suppressed before any delivery)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/public/passport/launch/gate": {
+      "get": {
+        "operationId": "PassportScalePublicController_gate",
+        "parameters": [
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "governorate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "providerType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LISTING_DISCOVERY",
+                "WIDGET_DISPLAY",
+                "NEW_MARKETPLACE_BOOKING",
+                "WAITLIST_SIGNUP",
+                "WAITLIST_OUTREACH",
+                "PROVIDER_DIRECT_OPERATION",
+                "EXISTING_BOOKING_SERVICE",
+                "APPOINTMENT_RECOVERY",
+                "RECORDS_ACCESS",
+                "SUPPORT",
+                "REFUND"
+              ]
+            }
+          },
+          {
+            "name": "audience",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PUBLIC",
+                "INVITED",
+                "PILOT",
+                "INTERNAL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch)",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
+    "/api/v1/me/passport/analytics/opt-out": {
+      "post": {
+        "operationId": "PassportScaleMeController_optOut",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Opt out of growth measurement; events already stored for you are erased",
+        "tags": [
+          "passport-scale"
+        ]
+      }
+    },
     "/api/v1/admin/commissions/capabilities": {
       "get": {
         "operationId": "CommissionOpsController_caps",
@@ -80073,6 +81402,415 @@
         "required": [
           "bookingId",
           "insurerName"
+        ]
+      },
+      "SnapshotBody": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "resourceKey": {
+            "type": "string"
+          },
+          "uniqueSlots": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "waitHours": {
+            "type": "number"
+          },
+          "availabilityConfirmed": {
+            "type": "boolean"
+          },
+          "integration": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "priceMinMinor": {
+            "type": "number"
+          },
+          "priceMaxMinor": {
+            "type": "number"
+          },
+          "observedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerId",
+          "uniqueSlots"
+        ]
+      },
+      "PsScopeDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "maxLength": 2
+          },
+          "governorate": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "specialty": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "providerType": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "country"
+        ]
+      },
+      "ScopeBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "PsEvidenceBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "metricId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "sample": {
+            "type": "number",
+            "minimum": 0
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scope",
+          "metricId",
+          "value",
+          "sample",
+          "source"
+        ]
+      },
+      "EvaluateBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "persist": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "ScenarioBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "overrides": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "scope",
+          "overrides"
+        ]
+      },
+      "DryRunBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "toState": {
+            "type": "string",
+            "enum": [
+              "NOT_READY",
+              "INTERNAL_TEST",
+              "INVITE_ONLY",
+              "LIMITED_PILOT",
+              "SOFT_LAUNCH",
+              "PUBLIC_LAUNCH",
+              "SCALE_READY",
+              "PAUSED"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRANSITION",
+              "RESUME",
+              "KILL_RELEASE"
+            ]
+          }
+        },
+        "required": [
+          "scope",
+          "toState"
+        ]
+      },
+      "PsProposeBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/PsScopeDto"
+          },
+          "toState": {
+            "type": "string",
+            "enum": [
+              "NOT_READY",
+              "INTERNAL_TEST",
+              "INVITE_ONLY",
+              "LIMITED_PILOT",
+              "SOFT_LAUNCH",
+              "PUBLIC_LAUNCH",
+              "SCALE_READY",
+              "PAUSED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "effectiveAt": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRANSITION",
+              "RESUME",
+              "KILL_RELEASE"
+            ]
+          }
+        },
+        "required": [
+          "scope",
+          "toState",
+          "reason"
+        ]
+      },
+      "PsDecideBody": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "PsReasonBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CampaignBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 2
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channel": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "cap": {
+            "type": "number",
+            "minimum": 1
+          },
+          "scheduledFor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "market",
+          "channel"
+        ]
+      },
+      "EventsBody": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "OptOutBody": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "subjects"
+        ]
+      },
+      "CostBody": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "amountMinor"
+        ]
+      },
+      "ModelBody": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "SaveScenarioBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "params"
         ]
       },
       "CommissionProposeBody": {
