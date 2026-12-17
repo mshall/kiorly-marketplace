@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4233,
- "files": 833,
+ "total": 4234,
+ "files": 834,
  "byClass": {
   "TEST_FIXTURE": 1433,
-  "OWNED_CONTRACT": 1329,
+  "OWNED_CONTRACT": 1330,
   "HISTORICAL_DOCUMENTATION": 850,
   "INFRASTRUCTURE_RESOURCE": 360,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -20908,6 +20908,16 @@
     3
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json",
+   "class": "OWNED_CONTRACT",
+   "token": "apps/api/openapi/kiorex-api.v1.openapi.json",
+   "count": 1,
+   "lines": [
+    5
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/CONTROL_CENTER_JIT_PAM.md",
