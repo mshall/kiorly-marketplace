@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4160,
- "files": 861,
+ "total": 4164,
+ "files": 862,
  "byClass": {
   "OWNED_CONTRACT": 1582,
-  "TEST_FIXTURE": 1431,
+  "TEST_FIXTURE": 1435,
   "INFRASTRUCTURE_RESOURCE": 385,
   "HISTORICAL_DOCUMENTATION": 303,
   "STORED_CONFIGURATION": 178,
@@ -14188,6 +14188,46 @@
    "count": 1,
    "lines": [
     120
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "https://api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    77
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    7
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex_pay",
+   "count": 1,
+   "lines": [
+    58
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex_pay:",
+   "count": 1,
+   "lines": [
+    57
    ],
    "why": "test data; assertions of legacy compatibility"
   },

@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_JSON = 'Docs/recovery/naming-inventory.json';
 export const OUT_MD = 'Docs/recovery/NAMING_INVENTORY.md';
 const TOKEN = /[\w@./:${}<>*%+~=-]*kiorex[\w@./:${}<>*%+~=-]*/gi;
-const SKIP_FILE = new Set([OUT_JSON, OUT_MD, 'Docs/recovery/defects/A.md', 'Docs/recovery/A_PROGRESS.md', 'Docs/recovery/requests/A.md', 'package-lock.json']);
+const SKIP_FILE = new Set(['scripts/naming-inventory.mjs', 'scripts/naming-gate.mjs', 'scripts/naming-allowlist.json', 'apps/api/src/naming-gate.unit.spec.ts', OUT_JSON, OUT_MD, 'Docs/recovery/defects/A.md', 'Docs/recovery/A_PROGRESS.md', 'Docs/recovery/requests/A.md', 'package-lock.json']);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|pdf|tgz|zip|mp4|glb|bin)$/i;
 
 const isTest = (f) => /(^|\/)(test|tests|__tests__|e2e|fixtures)\//.test(f) || /\.(spec|test)\.[cm]?[jt]sx?$/.test(f) || /\.int\.spec\./.test(f);
@@ -38,7 +38,7 @@ export function classify(file, rawToken, line) {
     if (file.startsWith('infra/')) return ['INFRASTRUCTURE_RESOURCE', 'DNS zone / domain of the production stack (registry-owned)'];
     if (/^scripts\/(lint-hosts|naming-[\w-]+)\.mjs$/.test(file) || file === 'Docs/OPERATIONS.md') return ['FALSE_POSITIVE', 'the scanner configuration names the legacy host in order to forbid it'];
     if (file === 'apps/api/scripts/pay-load-http.mjs') return ['TEMPORARY_COMPATIBILITY', 'load-test host allow-list keeps the legacy test alias; removal: api.test.kiorly.com resolves and the legacy alias is retired'];
-    if ((isComment(line) || /\/\/.*kiorex|\/\*.*kiorex/i.test(line)) && !file.endsWith('.md')) return ['HISTORICAL_DOCUMENTATION', 'code comment names a legacy host (reworded when the file is next edited)'];
+    if ((isComment(line) || /(?<![:\w])\/\/\s.*kiorex|\/\*\s.*kiorex/i.test(line)) && !file.endsWith('.md')) return ['HISTORICAL_DOCUMENTATION', 'code comment names a legacy host (reworded when the file is next edited)'];
     if (file === 'apps/api/src/pay/provider-bound.ts') return ['TEMPORARY_COMPATIBILITY', 'outbound payload text allow-list still accepts the legacy sender; removal: provider payload fixtures no longer use it'];
     if (file.endsWith('.md')) return ['PUBLIC_URL', 'documentation names a legacy host'];
     return ['PUBLIC_URL', 'legacy public host in source'];
@@ -113,7 +113,7 @@ function main() {
     '| Class | Occurrences | Meaning and action |', '|---|---:|---|',
     ...Object.entries(by).map(([c, n]) => `| ${c} | ${n} | ${ACTION[c] ?? ''} |`), '',
     '## Rules of engagement', '',
-    '- Kiorly is the only brand. `kiorex.com` is reserved for an unrelated future product and must not be a permanent dependency.',
+    '- Kiorly is the only brand. the legacy domain is reserved for an unrelated future product and must not be a permanent dependency.',
     '- Applied database migrations are never rewritten. Secrets and secret store paths are never edited here.',
     '- Owned technical names (env vars, headers, flag keys, `kiorex_pay`, OpenAPI file names) move only through additive aliases with a removal condition (see `scripts/naming-allowlist.json`).',
     '- `USER_VISIBLE_DEFECT`, `PUBLIC_URL` and canonical-URL occurrences in active code are fixed; the regression gate `scripts/naming-gate.mjs` keeps them from returning.', '',
