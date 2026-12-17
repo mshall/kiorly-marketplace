@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3676,
- "files": 824,
+ "total": 6139,
+ "files": 858,
  "byClass": {
-  "TEST_FIXTURE": 1418,
-  "OWNED_CONTRACT": 1263,
-  "INFRASTRUCTURE_RESOURCE": 359,
-  "HISTORICAL_DOCUMENTATION": 317,
+  "HISTORICAL_DOCUMENTATION": 2694,
+  "TEST_FIXTURE": 1428,
+  "OWNED_CONTRACT": 1337,
+  "INFRASTRUCTURE_RESOURCE": 360,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "THIRD_PARTY_IDENTIFIER": 60,
   "TEMPORARY_COMPATIBILITY": 36,
@@ -15,7 +15,7 @@
   "EXTERNAL_INTEGRATION": 32,
   "ACTIVE_RUNTIME_DEPENDENCY": 28,
   "USER_VISIBLE_DEFECT": 20,
-  "FALSE_POSITIVE": 3
+  "FALSE_POSITIVE": 4
  },
  "rows": [
   {
@@ -16636,6 +16636,88 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/ops/e2e/recovery/crawl.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    7
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "/kiorex/i.test",
+   "count": 1,
+   "lines": [
+    120
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "40}kiorex",
+   "count": 1,
+   "lines": [
+    117
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex-ops",
+   "count": 1,
+   "lines": [
+    15
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorexAttrs",
+   "count": 1,
+   "lines": [
+    135
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorexAttrs:",
+   "count": 2,
+   "lines": [
+    118,
+    135
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorexAttrs.push",
+   "count": 1,
+   "lines": [
+    120
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/recovery/helpers.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorexText",
+   "count": 2,
+   "lines": [
+    117,
+    135
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/ops/e2e/reference-catalogues.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "oidc.user:${AUTHORITY}:kiorex-ops",
@@ -22763,6 +22845,2597 @@
    "why": "ADR / rename log: records what was true when written"
   },
   {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 2,
+   "lines": [
+    2034,
+    2035
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    2020,
+    2032
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    3801
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 2,
+   "lines": [
+    2020,
+    2033
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 46,
+   "lines": [
+    71,
+    189,
+    329,
+    447,
+    565,
+    683,
+    823,
+    941,
+    1059,
+    1154,
+    1294,
+    1421
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 46,
+   "lines": [
+    70,
+    188,
+    328,
+    446,
+    564,
+    682,
+    822,
+    940,
+    1058,
+    1153,
+    1293,
+    1420
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    2036
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    2037
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/admin/seo-settings/kiorex-marketplace",
+   "count": 1,
+   "lines": [
+    1840
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    2602
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 11,
+   "lines": [
+    2375,
+    2384,
+    2393,
+    2393,
+    2402,
+    2411,
+    2411,
+    2411,
+    2420,
+    2420,
+    2420
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 4,
+   "lines": [
+    2559,
+    2559,
+    2578,
+    2578
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_",
+   "count": 1,
+   "lines": [
+    2613
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    2613
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    2588
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 15,
+   "lines": [
+    2440,
+    2460,
+    2469,
+    2478,
+    2487,
+    2496,
+    2505,
+    2514,
+    2523,
+    2532,
+    2541,
+    2550
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    2624
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 3,
+   "lines": [
+    2559,
+    2568,
+    2578
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-pay",
+   "count": 1,
+   "lines": [
+    2602
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    2602
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 3,
+   "lines": [
+    2559,
+    2568,
+    2578
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "legacy_kiorex_attribute",
+   "count": 8,
+   "lines": [
+    23,
+    2373,
+    2382,
+    2391,
+    2400,
+    2409,
+    2418,
+    2427
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "legacy_kiorex_visible",
+   "count": 21,
+   "lines": [
+    20,
+    2438,
+    2449,
+    2458,
+    2467,
+    2476,
+    2485,
+    2494,
+    2503,
+    2512,
+    2521,
+    2530
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    2559
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "payconn.names.kiorex_pay",
+   "count": 4,
+   "lines": [
+    2429,
+    2613,
+    2613,
+    2971
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 2,
+   "lines": [
+    2568,
+    2578
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tkiorex:support",
+   "count": 1,
+   "lines": [
+    2451
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    2613
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    2613
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 1,
+   "lines": [
+    883
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    4040
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    1092
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 80,
+   "lines": [
+    150,
+    359,
+    612,
+    882,
+    954,
+    1022,
+    1094,
+    1162,
+    1278,
+    1346,
+    1466,
+    1534
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 80,
+   "lines": [
+    149,
+    358,
+    611,
+    881,
+    953,
+    1021,
+    1091,
+    1161,
+    1277,
+    1345,
+    1465,
+    1533
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 1,
+   "lines": [
+    974
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    2783
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    1366
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 65,
+   "lines": [
+    150,
+    426,
+    680,
+    973,
+    1046,
+    1115,
+    1368,
+    1437,
+    1532,
+    1627,
+    1722,
+    1812
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 65,
+   "lines": [
+    149,
+    425,
+    679,
+    972,
+    1045,
+    1114,
+    1365,
+    1436,
+    1531,
+    1626,
+    1721,
+    1811
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "{v:T.data.kiorexRevenueMinor",
+   "count": 1,
+   "lines": [
+    203
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "details-kiorex",
+   "count": 1,
+   "lines": [
+    291
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "E.kiorexRevenueMinor",
+   "count": 1,
+   "lines": [
+    210
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "growth.finance.kiorexRevenue",
+   "count": 1,
+   "lines": [
+    151
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://admin.test.kiorex.com",
+   "count": 3,
+   "lines": [
+    94,
+    94,
+    395
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://api.test.kiorex.com",
+   "count": 3,
+   "lines": [
+    94,
+    94,
+    396
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://test.kiorex.com",
+   "count": 3,
+   "lines": [
+    94,
+    94,
+    397
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://webhooks.test.kiorex.com",
+   "count": 3,
+   "lines": [
+    94,
+    94,
+    398
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    338
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_ACCOUNT:",
+   "count": 1,
+   "lines": [
+    248
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_CURATED",
+   "count": 1,
+   "lines": [
+    363
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 1,
+   "lines": [
+    348
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-${e.code}",
+   "count": 1,
+   "lines": [
+    196
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 1,
+   "lines": [
+    356
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-fee-statement-${x}-${C}.csv",
+   "count": 1,
+   "lines": [
+    182
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-marketplace",
+   "count": 1,
+   "lines": [
+    305
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-ops",
+   "count": 1,
+   "lines": [
+    315
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex:",
+   "count": 1,
+   "lines": [
+    224
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex:{live:",
+   "count": 1,
+   "lines": [
+    166
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexHint:",
+   "count": 1,
+   "lines": [
+    240
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexHosts",
+   "count": 1,
+   "lines": [
+    370
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexInHtml",
+   "count": 1,
+   "lines": [
+    386
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexRevenue",
+   "count": 1,
+   "lines": [
+    143
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexStrings",
+   "count": 1,
+   "lines": [
+    141
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexTitle:",
+   "count": 1,
+   "lines": [
+    232
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.details.kiorexHint",
+   "count": 1,
+   "lines": [
+    284
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.details.kiorexTitle",
+   "count": 1,
+   "lines": [
+    298
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.kiorex.none",
+   "count": 1,
+   "lines": [
+    270
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.kiorex.off",
+   "count": 1,
+   "lines": [
+    263
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.kiorex.readonly",
+   "count": 1,
+   "lines": [
+    277
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorlyMarkets.kiorex.waiting",
+   "count": 1,
+   "lines": [
+    256
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "legacyKiorexHosts",
+   "count": 1,
+   "lines": [
+    394
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "owner:{kiorex:",
+   "count": 1,
+   "lines": [
+    158
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "products:{KIOREX:",
+   "count": 1,
+   "lines": [
+    174
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "r=e.kiorex",
+   "count": 1,
+   "lines": [
+    189
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    331
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "VITE_OIDC_CLIENT_ID=kiorex-ops",
+   "count": 1,
+   "lines": [
+    381
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "X-Kiorex-Market",
+   "count": 1,
+   "lines": [
+    324
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "x.data.kiorexRevenueEffectMinor",
+   "count": 1,
+   "lines": [
+    217
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 2,
+   "lines": [
+    438,
+    439
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    846
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 17,
+   "lines": [
+    161,
+    437,
+    516,
+    590,
+    848,
+    922,
+    996,
+    1096,
+    1170,
+    1246,
+    1322,
+    1398
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 17,
+   "lines": [
+    160,
+    436,
+    515,
+    589,
+    845,
+    921,
+    995,
+    1095,
+    1169,
+    1245,
+    1321,
+    1397
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_org_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    902
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_org_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 17,
+   "lines": [
+    161,
+    435,
+    576,
+    648,
+    904,
+    976,
+    1074,
+    1213,
+    1287,
+    1387,
+    1461,
+    1535
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_org_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 17,
+   "lines": [
+    160,
+    434,
+    575,
+    647,
+    901,
+    975,
+    1073,
+    1212,
+    1286,
+    1386,
+    1460,
+    1534
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_provider_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    919
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_provider_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 21,
+   "lines": [
+    161,
+    436,
+    591,
+    664,
+    921,
+    994,
+    1115,
+    1214,
+    1357,
+    1478,
+    1577,
+    1730
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_provider_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 21,
+   "lines": [
+    160,
+    435,
+    590,
+    663,
+    918,
+    993,
+    1114,
+    1213,
+    1356,
+    1477,
+    1576,
+    1729
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_workforce_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    915
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_workforce_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 17,
+   "lines": [
+    161,
+    435,
+    589,
+    661,
+    917,
+    989,
+    1087,
+    1239,
+    1313,
+    1413,
+    1487,
+    1561
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_workforce_steward.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 17,
+   "lines": [
+    160,
+    434,
+    588,
+    660,
+    914,
+    988,
+    1086,
+    1238,
+    1312,
+    1412,
+    1486,
+    1560
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    2556
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 33,
+   "lines": [
+    71,
+    179,
+    309,
+    417,
+    525,
+    633,
+    763,
+    871,
+    979,
+    1061,
+    1143,
+    1227
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 33,
+   "lines": [
+    70,
+    178,
+    308,
+    416,
+    524,
+    632,
+    762,
+    870,
+    978,
+    1060,
+    1142,
+    1226
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 13,
+   "lines": [
+    173,
+    467,
+    563,
+    659,
+    777,
+    849,
+    921,
+    993,
+    1065,
+    1137,
+    1209,
+    1281
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_finance.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 13,
+   "lines": [
+    172,
+    466,
+    562,
+    658,
+    776,
+    848,
+    920,
+    992,
+    1064,
+    1136,
+    1208,
+    1280
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 9,
+   "lines": [
+    173,
+    466,
+    535,
+    604,
+    673,
+    742,
+    811,
+    880,
+    949
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_hr.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 9,
+   "lines": [
+    172,
+    465,
+    534,
+    603,
+    672,
+    741,
+    810,
+    879,
+    948
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_legal.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 11,
+   "lines": [
+    173,
+    466,
+    561,
+    658,
+    729,
+    800,
+    871,
+    942,
+    1013,
+    1084,
+    1155
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_legal.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 11,
+   "lines": [
+    172,
+    465,
+    560,
+    657,
+    728,
+    799,
+    870,
+    941,
+    1012,
+    1083,
+    1154
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_marketing.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 11,
+   "lines": [
+    151,
+    401,
+    523,
+    710,
+    782,
+    854,
+    926,
+    998,
+    1070,
+    1142,
+    1214
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_marketing.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 11,
+   "lines": [
+    150,
+    400,
+    522,
+    709,
+    781,
+    853,
+    925,
+    997,
+    1069,
+    1141,
+    1213
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_ops.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    2556
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_ops.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 33,
+   "lines": [
+    71,
+    179,
+    309,
+    417,
+    525,
+    633,
+    763,
+    871,
+    979,
+    1061,
+    1143,
+    1227
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_ops.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 33,
+   "lines": [
+    70,
+    178,
+    308,
+    416,
+    524,
+    632,
+    762,
+    870,
+    978,
+    1060,
+    1142,
+    1226
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_sales.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 22,
+   "lines": [
+    162,
+    437,
+    580,
+    701,
+    822,
+    943,
+    1064,
+    1187,
+    1352,
+    1497,
+    1620,
+    1743
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_sales.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 22,
+   "lines": [
+    161,
+    436,
+    579,
+    700,
+    821,
+    942,
+    1063,
+    1186,
+    1351,
+    1496,
+    1619,
+    1742
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 15,
+   "lines": [
+    173,
+    468,
+    587,
+    684,
+    781,
+    878,
+    975,
+    1074,
+    1147,
+    1220,
+    1293,
+    1366
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 15,
+   "lines": [
+    172,
+    467,
+    586,
+    683,
+    780,
+    877,
+    974,
+    1073,
+    1146,
+    1219,
+    1292,
+    1365
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/legal.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    843
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/legal.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 18,
+   "lines": [
+    161,
+    437,
+    513,
+    587,
+    845,
+    919,
+    1019,
+    1119,
+    1197,
+    1271,
+    1373,
+    1449
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/legal.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 18,
+   "lines": [
+    160,
+    436,
+    512,
+    586,
+    842,
+    918,
+    1018,
+    1118,
+    1196,
+    1270,
+    1372,
+    1448
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketing.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 10,
+   "lines": [
+    173,
+    466,
+    556,
+    627,
+    698,
+    769,
+    840,
+    911,
+    982,
+    1053
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketing.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 10,
+   "lines": [
+    172,
+    465,
+    555,
+    626,
+    697,
+    768,
+    839,
+    910,
+    981,
+    1052
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    2782
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    1247,
+    1267
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 2,
+   "lines": [
+    1247,
+    1268
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 71,
+   "lines": [
+    140,
+    381,
+    464,
+    547,
+    630,
+    732,
+    841,
+    924,
+    1007,
+    1090,
+    1173,
+    1272
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 71,
+   "lines": [
+    139,
+    380,
+    463,
+    546,
+    629,
+    731,
+    840,
+    923,
+    1006,
+    1089,
+    1172,
+    1266
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    1269
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    1270
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    2887
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 1,
+   "lines": [
+    457
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    3605
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    3606
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    9622
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 4,
+   "lines": [
+    796,
+    5499,
+    5519,
+    8160
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    7174
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 2,
+   "lines": [
+    5499,
+    5520
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-pay",
+   "count": 1,
+   "lines": [
+    2889
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 135,
+   "lines": [
+    61,
+    237,
+    324,
+    456,
+    544,
+    628,
+    712,
+    798,
+    882,
+    966,
+    1050,
+    1184
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    2888
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 135,
+   "lines": [
+    60,
+    236,
+    323,
+    455,
+    543,
+    627,
+    711,
+    795,
+    881,
+    965,
+    1049,
+    1183
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    5521
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "payconn.names.kiorex_pay",
+   "count": 5,
+   "lines": [
+    3598,
+    3602,
+    3604,
+    3607,
+    3610
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    5522
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    3605
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    3606
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    3603
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/admin/seo-settings/kiorex-marketplace",
+   "count": 3,
+   "lines": [
+    12319,
+    12347,
+    18677
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    4948
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 6,
+   "lines": [
+    441,
+    442,
+    443,
+    444,
+    445,
+    446
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 2,
+   "lines": [
+    8215,
+    8216
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    5810
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    5811
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    13424
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 4,
+   "lines": [
+    1087,
+    8191,
+    8211,
+    12064
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    10382
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 2,
+   "lines": [
+    8191,
+    8212
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-pay",
+   "count": 1,
+   "lines": [
+    4950
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 152,
+   "lines": [
+    74,
+    202,
+    306,
+    440,
+    577,
+    679,
+    781,
+    883,
+    985,
+    1089,
+    1191,
+    1293
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    4949
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 152,
+   "lines": [
+    73,
+    201,
+    305,
+    439,
+    576,
+    678,
+    780,
+    882,
+    984,
+    1086,
+    1190,
+    1292
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    8213
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "payconn.names.kiorex_pay",
+   "count": 5,
+   "lines": [
+    5803,
+    5807,
+    5809,
+    5812,
+    5815
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    8214
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    5810
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    5811
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    5808
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/pricing_publisher.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 11,
+   "lines": [
+    173,
+    466,
+    589,
+    769,
+    840,
+    911,
+    982,
+    1053,
+    1124,
+    1195,
+    1266
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/pricing_publisher.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 11,
+   "lines": [
+    172,
+    465,
+    588,
+    768,
+    839,
+    910,
+    981,
+    1052,
+    1123,
+    1194,
+    1265
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/sales.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 9,
+   "lines": [
+    173,
+    466,
+    535,
+    604,
+    673,
+    742,
+    811,
+    880,
+    949
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/sales.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 9,
+   "lines": [
+    172,
+    465,
+    534,
+    603,
+    672,
+    741,
+    810,
+    879,
+    948
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    4998
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "brand=kiorex",
+   "count": 6,
+   "lines": [
+    441,
+    442,
+    443,
+    444,
+    445,
+    446
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 2,
+   "lines": [
+    8427,
+    8428
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    5860
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "env:KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    5861
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://book.kiorex.com",
+   "count": 1,
+   "lines": [
+    13722
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 4,
+   "lines": [
+    1087,
+    8403,
+    8423,
+    12307
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    10638
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 2,
+   "lines": [
+    8403,
+    8424
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-pay",
+   "count": 1,
+   "lines": [
+    5000
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 152,
+   "lines": [
+    75,
+    203,
+    307,
+    440,
+    577,
+    679,
+    781,
+    883,
+    985,
+    1089,
+    1191,
+    1293
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    4999
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 152,
+   "lines": [
+    74,
+    202,
+    306,
+    439,
+    576,
+    678,
+    780,
+    882,
+    984,
+    1086,
+    1190,
+    1292
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    8425
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "payconn.names.kiorex_pay",
+   "count": 5,
+   "lines": [
+    5853,
+    5857,
+    5859,
+    5862,
+    5865
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    8426
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_API_KEY",
+   "count": 1,
+   "lines": [
+    5860
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tKIOREXPAY_WEBHOOK_SECRET",
+   "count": 1,
+   "lines": [
+    5861
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    5858
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    1286
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAttrs",
+   "count": 23,
+   "lines": [
+    150,
+    427,
+    682,
+    976,
+    1048,
+    1118,
+    1214,
+    1288,
+    1358,
+    1428,
+    1508,
+    1578
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexText",
+   "count": 23,
+   "lines": [
+    149,
+    426,
+    681,
+    975,
+    1047,
+    1117,
+    1213,
+    1285,
+    1357,
+    1427,
+    1505,
+    1577
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/support.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "tkiorex:support",
+   "count": 1,
+   "lines": [
+    1506
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 4,
+   "lines": [
+    58668,
+    58705,
+    59776,
+    59810
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 102,
+   "lines": [
+    60483,
+    60512,
+    60540,
+    60562,
+    60582,
+    60606,
+    60627,
+    60650,
+    60672,
+    60698,
+    60724,
+    60744
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 20,
+   "lines": [
+    61101,
+    61248,
+    61250,
+    61463,
+    61713,
+    62976,
+    62997,
+    63104,
+    64302,
+    64306,
+    64323,
+    64327
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 3,
+   "lines": [
+    61110,
+    62823,
+    62841
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-platform",
+   "count": 5,
+   "lines": [
+    59852,
+    61080,
+    61269,
+    61310,
+    63060
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 2,
+   "lines": [
+    60705,
+    63089
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "legacyKiorexStrings",
+   "count": 1,
+   "lines": [
+    66525
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    62800
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/feature-inventory.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 2,
+   "lines": [
+    60679,
+    62878
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
    "file": "Docs/recovery/G_PROGRESS.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "api.test.kiorex.com",
@@ -24861,6 +27534,652 @@
    "count": 1,
    "lines": [
     16
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacy_kiorex_attribute",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacy_kiorex_visible",
+   "count": 1,
+   "lines": [
+    40
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "v.kiorexAttrs",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "v.kiorexAttrs.join",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "v.kiorexText",
+   "count": 1,
+   "lines": [
+    40
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/analyze-crawl.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "v.kiorexText.join",
+   "count": 1,
+   "lines": [
+    40
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    511,
+    515
+   ],
+   "why": "code comment prose; reworded when the file is next edited"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "INFRASTRUCTURE_RESOURCE",
+   "token": "/kiorex/i",
+   "count": 1,
+   "lines": [
+    245
+   ],
+   "why": "secret store path / resource name"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "@kiorex",
+   "count": 2,
+   "lines": [
+    305,
+    395
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "*kiorex",
+   "count": 1,
+   "lines": [
+    305
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "${kiorexI18n.length}",
+   "count": 1,
+   "lines": [
+    514
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "a.kiorex.push",
+   "count": 2,
+   "lines": [
+    305,
+    308
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 4,
+   "lines": [
+    395,
+    474,
+    514,
+    518
+   ],
+   "why": "lowercase identifier"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex_",
+   "count": 1,
+   "lines": [
+    305
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ALLOWED_TECH",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ALLOWED_TECH.test",
+   "count": 1,
+   "lines": [
+    474
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_RE",
+   "count": 1,
+   "lines": [
+    245
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_RE.test",
+   "count": 5,
+   "lines": [
+    305,
+    308,
+    513,
+    517,
+    517
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-",
+   "count": 1,
+   "lines": [
+    305
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-api",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-mobile",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-ops",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-web",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex:",
+   "count": 1,
+   "lines": [
+    249
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexI18n",
+   "count": 1,
+   "lines": [
+    512
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexI18n.length",
+   "count": 3,
+   "lines": [
+    514,
+    514,
+    590
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexI18n.push",
+   "count": 1,
+   "lines": [
+    513
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexI18n.slice",
+   "count": 1,
+   "lines": [
+    514
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacy_kiorex_in_i18n_copy",
+   "count": 1,
+   "lines": [
+    514
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacy_kiorex_in_public_assets",
+   "count": 1,
+   "lines": [
+    518
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacy_kiorex_in_ui_source",
+   "count": 1,
+   "lines": [
+    474
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacyKiorexStrings:",
+   "count": 1,
+   "lines": [
+    590
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "openapi/kiorex-api.v1.openapi.json",
+   "count": 1,
+   "lines": [
+    155
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "p.a.kiorex",
+   "count": 1,
+   "lines": [
+    474
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/generate.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "x-kiorex-",
+   "count": 1,
+   "lines": [
+    395
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/local/local-idp.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-api",
+   "count": 1,
+   "lines": [
+    26
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/local/local-idp.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-ops",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/local/local-idp.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    23
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/local/stack.sh",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_API_URL=",
+   "count": 1,
+   "lines": [
+    32
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/local/stack.sh",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ENV=test",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/local/stack.sh",
+   "class": "OWNED_CONTRACT",
+   "token": "OIDC_AUDIENCE=kiorex-api",
+   "count": 1,
+   "lines": [
+    23
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "FALSE_POSITIVE",
+   "token": "KIOREX",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "identifier fragment in code"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    6
+   ],
+   "why": "code comment prose; reworded when the file is next edited"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "*kiorex",
+   "count": 4,
+   "lines": [
+    24,
+    27,
+    52,
+    55
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "160}kiorex",
+   "count": 1,
+   "lines": [
+    51
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-/.test",
+   "count": 1,
+   "lines": [
+    55
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-account",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-marketplace",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-mobile",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-ops",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-web",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex:",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexHosts:",
+   "count": 1,
+   "lines": [
+    56
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorexStrings:",
+   "count": 2,
+   "lines": [
+    56,
+    60
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "legacyKiorexHosts:",
+   "count": 1,
+   "lines": [
+    27
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "probe.bundle.kiorexHosts",
+   "count": 1,
+   "lines": [
+    60
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "probe.bundle.kiorexStrings.filter",
+   "count": 1,
+   "lines": [
+    60
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "probe.bundle.kiorexStrings.length",
+   "count": 1,
+   "lines": [
+    60
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "probe.kiorexInHtml",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
+  },
+  {
+   "file": "tools/feature-inventory/probe-hosted.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "X-Kiorex-Market",
+   "count": 1,
+   "lines": [
+    47
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
