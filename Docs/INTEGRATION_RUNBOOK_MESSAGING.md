@@ -21,7 +21,7 @@ Example payload (secrets are paths only; the console refuses anything that looks
   "channels": {
     "WHATSAPP": { "providers": ["meta"], "secretRefs": { "meta": "/kiorex/prod/whatsapp_token", "verifyToken": "/kiorex/prod/whatsapp_verify" }, "senderId": "<phone-number-id>", "wabaId": "<waba id>", "rateBudget": { "perSecond": 40, "perDay": 1000 } },
     "SMS": { "providers": ["aggregator", "twilio"], "secretRefs": { "aggregator": "/kiorex/prod/sms_aggregator", "twilio": "/kiorex/prod/sms_twilio" }, "senderId": "Kiorly" },
-    "EMAIL": { "providers": ["ses"], "senderId": "Kiorly <no-reply@kiorex.com>", "unsubscribe": { "mailto": "unsubscribe@kiorex.com" } },
+    "EMAIL": { "providers": ["ses"], "senderId": "Kiorly <no-reply@kiorly.com>", "unsubscribe": { "mailto": "unsubscribe@kiorly.com" } },
     "PUSH": { "providers": ["fcm", "apns", "expo"] }
   },
   "failoverOrder": { "TRANSACTIONAL": ["WHATSAPP", "SMS", "EMAIL"], "SECURITY": ["SMS", "WHATSAPP"], "REMINDER": ["WHATSAPP", "SMS"], "MARKETING": [] },
@@ -104,13 +104,13 @@ Two adapters behind one interface, selected by `SMS_PROVIDER`: `aggregator` (Egy
 Amazon SES v2 over HTTPS (SigV4, no SDK), `EMAIL_PROVIDER=ses`. Approval key `EMAIL`. Bounce and complaint events arrive by SNS and feed the suppression list.
 
 **What you create (region `eu-central-1`, VERIFY):**
-1. **Domain identity** `kiorex.com` in SES with **Easy DKIM** (3 CNAME records `<token>._domainkey.kiorex.com` pointing to `<token>.dkim.amazonses.com`), and a **custom MAIL FROM** domain (e.g. `mail.kiorex.com`, MX plus SPF TXT) so SPF aligns with the From domain.
-2. DNS: **SPF** TXT on the sending domain and the MAIL FROM domain: `v=spf1 include:amazonses.com ~all` (one SPF record only, at most 10 lookups). **DMARC** TXT at `_dmarc.kiorex.com`: start `v=DMARC1; p=none; rua=mailto:dmarc@kiorex.com`, read the reports for 2 to 4 weeks, then `p=quarantine`, then `p=reject`. Ops > Channels > e-mail "domain check" (`POST .../email/domain-check`) reads SPF, DKIM and DMARC from DNS and says what is missing.
+1. **Domain identity** `kiorly.com` in SES with **Easy DKIM** (3 CNAME records `<token>._domainkey.kiorly.com` pointing to `<token>.dkim.amazonses.com`), and a **custom MAIL FROM** domain (e.g. `mail.kiorly.com`, MX plus SPF TXT) so SPF aligns with the From domain.
+2. DNS: **SPF** TXT on the sending domain and the MAIL FROM domain: `v=spf1 include:amazonses.com ~all` (one SPF record only, at most 10 lookups). **DMARC** TXT at `_dmarc.kiorly.com`: start `v=DMARC1; p=none; rua=mailto:dmarc@kiorly.com`, read the reports for 2 to 4 weeks, then `p=quarantine`, then `p=reject`. Ops > Channels > e-mail "domain check" (`POST .../email/domain-check`) reads SPF, DKIM and DMARC from DNS and says what is missing.
 3. **Production access** (leave the SES sandbox; the sandbox only sends to verified addresses and 200 messages a day) and a sending-rate that suits you; Gmail and Yahoo require SPF, DKIM, DMARC alignment and one-click unsubscribe for bulk senders.
 4. A **Configuration set** (e.g. `kiorex-events`) with an **SNS event destination** for Send, Delivery, Bounce, Complaint, Reject, and an SNS topic. Set `EMAIL_SES_CONFIGURATION_SET`.
 5. An **IAM user** (no console access) with a policy limited to `ses:SendEmail`, `ses:GetAccount`, `ses:GetEmailIdentity` on the domain identity and configuration set; its access key id and secret go to Secrets Manager as `<ACCESS_KEY_ID>:<SECRET_ACCESS_KEY>`.
 
-**Environment:** `EMAIL_MODE=real`, `EMAIL_PROVIDER=ses`, `EMAIL_API_URL=https://email.eu-central-1.amazonaws.com`, `EMAIL_API_KEY` or secretRef (`/kiorex/staging/ses_credentials`), `EMAIL_SENDER_ID` (`Kiorly <no-reply@kiorex.com>`, per market in config), `EMAIL_WEBHOOK_SECRET` (a long random string: the SNS basic-auth password), optional `EMAIL_SNS_VERIFY_SIGNATURE=true` and `EMAIL_SNS_TOPIC_ARNS=<topic arn>` (also verifies the AWS signature of every SNS message: recommended), config `channels.EMAIL.unsubscribe.mailto`.
+**Environment:** `EMAIL_MODE=real`, `EMAIL_PROVIDER=ses`, `EMAIL_API_URL=https://email.eu-central-1.amazonaws.com`, `EMAIL_API_KEY` or secretRef (`/kiorex/staging/ses_credentials`), `EMAIL_SENDER_ID` (`Kiorly <no-reply@kiorly.com>`, per market in config), `EMAIL_WEBHOOK_SECRET` (a long random string: the SNS basic-auth password), optional `EMAIL_SNS_VERIFY_SIGNATURE=true` and `EMAIL_SNS_TOPIC_ARNS=<topic arn>` (also verifies the AWS signature of every SNS message: recommended), config `channels.EMAIL.unsubscribe.mailto`.
 
 **Register the events:** SNS topic > Create subscription > protocol HTTPS > endpoint = the subscription URL from ops ("Reveal" shows `https://sns:<EMAIL_WEBHOOK_SECRET>@<api>/api/v1/messaging/webhooks/email`). The platform confirms the subscription itself (only `https://sns.<region>.amazonaws.com`). SNS posts as `text/plain`; this is handled.
 

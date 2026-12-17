@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Kiorex embeddable booking widget (GRW-P1-G): Preact app served from the widget host + the tiny kiorex-widget.js SDK",
+  "description": "Kiorly embeddable booking widget (GRW-P1-G): Preact app served from the widget host + the tiny kiorex-widget.js SDK",
   "scripts": {
     "build": "npm run build:app && npm run build:sdk && node scripts/finalize-sdk.mjs && node scripts/check-budget.mjs",
     "build:app": "vite build --config vite.config.ts",

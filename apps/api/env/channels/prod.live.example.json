@@ -65,7 +65,7 @@
         "aggregator": {
           "apiUrl": "https://sms.example.org",
           "apiKey": "huawei-csms:/kiorex/prod/sms-api-key",
-          "senderId": "KIOREX",
+          "senderId": "KIORLY",
           "webhookSecret": "huawei-csms:/kiorex/prod/sms-webhook-secret"
         }
       }

@@ -1,3 +1,4 @@
+import { callbackUrls, outboundReturnUrl, outboundWebhookUrl } from './pay-url-registry';
 import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
 import { providerEnv, type ProviderEnv } from '../common/providers/env';
@@ -28,8 +29,8 @@ function transport(name: PspName, apiKey: string, env: Env, s: PspSettings, retr
   return { kind: 'PAYMENT', mode: 'real', provider: name, publicWebhookUrl: '', apiUrl: ((env[`${P}_API_URL`] ?? '').trim() || DEFAULTS[name][s.mode]).replace(/\/+$/, ''), apiKey, senderId: '', webhookSecret: '', timeoutMs: s.timeoutMs, maxRetries: retries };
 }
 
-const returnUrl = (paymentId: string) => `${cfg().webBaseUrl}/pay/return?payment=${encodeURIComponent(paymentId)}`;
-const notifyUrl = (psp: PspName) => `${cfg().publicBaseUrl}/api/v1/pay/webhooks/${psp}`;
+const returnUrl = (paymentId: string) => outboundReturnUrl(paymentId); // central registry: never a client or request value
+const notifyUrl = (psp: PspName) => outboundWebhookUrl(psp);
 const ids = (v: string | undefined) => (v ?? '').split(',').map((x) => Number(x.trim())).filter((n) => Number.isInteger(n));
 
 export class PaymobPspAdapter implements PspAdapter {
@@ -147,7 +148,7 @@ export class StripePspAdapter implements PspAdapter {
   private t(retries?: number) { return transport('stripe', this.env.STRIPE_SECRET_KEY ?? '', this.env, this.s, retries); }
   private auth() { return stripeAuth(this.env.STRIPE_SECRET_KEY ?? ''); }
   async createCheckout(i: PspCheckoutInput) {
-    const r = await providerRequest(this.t(), { path: '/v1/checkout/sessions', form: stripeCheckoutForm({ paymentId: i.paymentId, amountMinor: i.amountMinor, currency: i.currency, capture: (i.captureMode ?? 'AUTO') === 'AUTO', successUrl: returnUrl(i.paymentId), cancelUrl: returnUrl(i.paymentId) }), idempotencyKey: `checkout:${i.paymentId}` }, { fetchImpl: this.fetchImpl }, this.auth());
+    const r = await providerRequest(this.t(), { path: '/v1/checkout/sessions', form: stripeCheckoutForm({ paymentId: i.paymentId, amountMinor: i.amountMinor, currency: i.currency, capture: (i.captureMode ?? 'AUTO') === 'AUTO', successUrl: callbackUrls('stripe', i.paymentId).success, cancelUrl: callbackUrls('stripe', i.paymentId).cancel }), idempotencyKey: `checkout:${i.paymentId}` }, { fetchImpl: this.fetchImpl }, this.auth());
     return parseStripeSession(r.json);
   }
   /** `Stripe-Signature: t=..,v1=..` over the RAW body, replay window from the PSP settings. */
