@@ -1900,6 +1900,18 @@
 | GET | `/api/v1/public/passport/launch/gate` | Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch) |
 | POST | `/api/v1/me/passport/analytics/opt-out` | Opt out of growth measurement; events already stored for you are erased |
 
+## passport-v2-hub
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/admin/passport-v2/hub/contracts` | The canonical events with producers, schema version, purpose, dedupe fields, consumer and failure policy |
+| GET | `/api/v1/admin/passport-v2/hub/events` | Recent Hub events by status (ids and codes only) |
+| GET | `/api/v1/admin/passport-v2/hub/dead-letters` | Dead-letter queue awaiting review |
+| GET | `/api/v1/admin/passport-v2/hub/cost` | Notional cost attribution per producer, organisation and event type (test sink, no provider is charged) |
+| POST | `/api/v1/admin/passport-v2/hub/dead-letters/{id}/review` | Replay or discard a dead letter. Replay is safe: consent and every delivery gate are rechecked and the sink is idempotent |
+| POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
+| POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
+
 ## patient
 
 | Method | Path | Summary |
