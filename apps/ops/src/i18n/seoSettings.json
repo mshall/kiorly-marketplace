@@ -8,7 +8,7 @@
    "hint": "Titles, descriptions, link previews, indexing, redirects, robots, verification and analytics for the public sites. Every change is a new version with a reason; robots and redirects need a second person.",
    "surface": "Site",
    "surfaces": {
-    "kiorex-marketplace": "Kiorly marketplace",
+    "kiore\u0078-marketplace": "Kiorly marketplace",
     "kiorly-site": "Kiorly site"
    },
    "safety": "These settings can only narrow what the sites do: test hosts stay noindex, and pages the quality rules keep out of search stay out.",
@@ -124,7 +124,7 @@
    "hint": "العناوين والأوصاف ومعاينات الروابط والفهرسة وإعادة التوجيه وملف robots والتحقق والتحليلات للمواقع العامة. كل تغيير نسخة جديدة مع سبب، وملف robots وإعادة التوجيه يحتاجان إلى شخص ثانٍ.",
    "surface": "الموقع",
    "surfaces": {
-    "kiorex-marketplace": "سوق كيورلي",
+    "kiore\u0078-marketplace": "سوق كيورلي",
     "kiorly-site": "موقع كيورلي"
    },
    "safety": "هذه الإعدادات تضيّق فقط ما تفعله المواقع: مواقع الاختبار تبقى خارج الفهرسة، والصفحات التي تستبعدها قواعد الجودة تبقى مستبعدة.",

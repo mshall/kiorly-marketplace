@@ -28,6 +28,13 @@
       "owner": "contracts / control-plane owner",
       "reason": "Flag whenOff and description prose must stay byte-identical to the published @kiorly/contracts catalogue (guarded by growth-defaults.unit.spec.ts); rewording needs a contracts re-release first.",
       "removal": "@kiorly/contracts is re-released with Kiorly wording, re-vendored, then this file is reworded in the same PR (request R6)"
+    },
+    {
+      "file": "^tools/qualify/(verify-deployment\\.mjs|suites/branding\\.json)$",
+      "class": "PUBLIC_URL",
+      "owner": "qualification workstream (WS-G)",
+      "reason": "The qualification probes must name the retired hosts to detect them in a deployed environment; they are detectors, not runtime dependencies.",
+      "removal": "Retired hosts are decommissioned and the probes read the retired-host list from configuration"
     }
   ]
 }

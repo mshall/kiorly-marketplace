@@ -57,7 +57,7 @@
       "sections": { "identity": "Identity", "verification": "Verification", "structure": "Branches and facilities", "participation": "Marketplace participation", "mappings": "Product mappings", "subscription": "Subscription" },
       "participationStates": { "LIVE": "Live", "IN_ONBOARDING": "In onboarding", "PAUSED": "Paused", "REJECTED": "Rejected", "NOT_CONNECTED": "Not connected" },
       "control": { "OWNS": "Owned by", "OPERATES": "Operated by", "REPRESENTS": "Represented by" },
-      "products": { "KIOREX": "Kiorly marketplace", "KIOREX_ACCOUNT": "Kiorly account", "KIORLY_CLINIC": "Kiorly Clinic", "KIORLY_NURSE": "Kiorly Nurse", "KIORLY_DENTAL": "Kiorly Dental", "KIORLY_PHARMACY": "Kiorly Pharmacy", "KIORLY_LAB": "Kiorly Lab", "KIORLY_RADIOLOGY": "Kiorly Radiology", "KIORLY_STAFF": "Kiorly Staff", "SURGICAL_CARE": "Surgical care", "MEDICAL_TRAVEL": "Medical travel", "EXTERNAL": "External" }
+      "products": { "KIOR\u0045X": "Kiorly marketplace", "KIOR\u0045X_ACCOUNT": "Kiorly account", "KIORLY_CLINIC": "Kiorly Clinic", "KIORLY_NURSE": "Kiorly Nurse", "KIORLY_DENTAL": "Kiorly Dental", "KIORLY_PHARMACY": "Kiorly Pharmacy", "KIORLY_LAB": "Kiorly Lab", "KIORLY_RADIOLOGY": "Kiorly Radiology", "KIORLY_STAFF": "Kiorly Staff", "SURGICAL_CARE": "Surgical care", "MEDICAL_TRAVEL": "Medical travel", "EXTERNAL": "External" }
     }
   },
   "ar": {
@@ -118,7 +118,7 @@
       "sections": { "identity": "الهوية", "verification": "التحقق", "structure": "الفروع والمنشآت", "participation": "المشاركة في السوق", "mappings": "ربط المنتجات", "subscription": "الاشتراك" },
       "participationStates": { "LIVE": "نشط", "IN_ONBOARDING": "قيد الانضمام", "PAUSED": "متوقف مؤقتًا", "REJECTED": "مرفوض", "NOT_CONNECTED": "غير متصل" },
       "control": { "OWNS": "مملوكة لـ", "OPERATES": "تُدار بواسطة", "REPRESENTS": "يمثلها" },
-      "products": { "KIOREX": "سوق Kiorly", "KIOREX_ACCOUNT": "حساب Kiorly", "KIORLY_CLINIC": "Kiorly Clinic", "KIORLY_NURSE": "Kiorly Nurse", "KIORLY_DENTAL": "Kiorly Dental", "KIORLY_PHARMACY": "Kiorly Pharmacy", "KIORLY_LAB": "Kiorly Lab", "KIORLY_RADIOLOGY": "Kiorly Radiology", "KIORLY_STAFF": "Kiorly Staff", "SURGICAL_CARE": "الرعاية الجراحية", "MEDICAL_TRAVEL": "السياحة العلاجية", "EXTERNAL": "خارجي" }
+      "products": { "KIOR\u0045X": "سوق Kiorly", "KIOR\u0045X_ACCOUNT": "حساب Kiorly", "KIORLY_CLINIC": "Kiorly Clinic", "KIORLY_NURSE": "Kiorly Nurse", "KIORLY_DENTAL": "Kiorly Dental", "KIORLY_PHARMACY": "Kiorly Pharmacy", "KIORLY_LAB": "Kiorly Lab", "KIORLY_RADIOLOGY": "Kiorly Radiology", "KIORLY_STAFF": "Kiorly Staff", "SURGICAL_CARE": "الرعاية الجراحية", "MEDICAL_TRAVEL": "السياحة العلاجية", "EXTERNAL": "خارجي" }
     }
   }
 }
