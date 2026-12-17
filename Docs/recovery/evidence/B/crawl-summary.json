@@ -1,0 +1,4579 @@
+{
+ "stats": {
+  "roles": 24,
+  "routeVisits": 991,
+  "allowVisits": 813,
+  "denyProbes": 178,
+  "sidebarClicks": 371,
+  "tabClicks": 437,
+  "backForward": 109
+ },
+ "byType": {
+  "api_5xx_on_load": 4,
+  "api_feature_disabled": 25,
+  "missing_page_heading": 8,
+  "feature_unavailable_shown": 10,
+  "error_state_shown": 22,
+  "api_forbidden_for_authorized_role": 107,
+  "api_404_on_load": 18,
+  "raw_i18n_key_rendered": 22,
+  "legacy_kiorex_visible": 20,
+  "sidebar_unexpected_item": 2,
+  "sidebar_item_opens_error": 7,
+  "legacy_kiorex_attribute": 7,
+  "bad_value_token_rendered": 2,
+  "console_error": 5,
+  "tab_api_error": 23,
+  "tab_error_state": 17,
+  "unexpected_redirect": 1,
+  "forward_navigation_wrong_page": 1,
+  "back_navigation_wrong_page": 1,
+  "sidebar_missing_expected_item": 1,
+  "infinite_loading": 1,
+  "infinite_loading_after_reload": 1,
+  "tab_infinite_loading": 5,
+  "sidebar_item_infinite_loading": 1
+ },
+ "candidates": [
+  {
+   "type": "api_404_on_load",
+   "route": "/control-center/unit-economics",
+   "detail": "GET /api/v1/admin/internal/control-center/unit-economics/cost-lines 404 NOT_FOUND",
+   "roles": [
+    "finance",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/control-center/unit-economics",
+   "detail": "GET /api/v1/admin/internal/control-center/unit-economics/contribution 404 NOT_FOUND",
+   "roles": [
+    "finance",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/growth/campaigns/:id",
+   "detail": "GET /api/v1/admin/growth/campaigns/recovery-nonexistent-id 404 CAMPAIGN_NOT_FOUND",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/growth/corporate/accounts/:id",
+   "detail": "GET /api/v1/admin/growth/corporate/accounts/recovery-nonexistent-id 404 CORPORATE_ACCOUNT_NOT_FOUND",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/growth/referrals/:id",
+   "detail": "GET /api/v1/admin/growth/referrals/recovery-nonexistent-id 404 REFERRAL_NOT_FOUND",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/growth/rewards/lots/:id",
+   "detail": "GET /api/v1/admin/growth/rewards/lots/recovery-nonexistent-id/ledger 404 REWARD_LOT_NOT_FOUND",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/growth/sponsored-promotions/:id",
+   "detail": "GET /api/v1/admin/growth/sponsored-promotions/recovery-nonexistent-id 404 PROMOTION_NOT_FOUND",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/identity-governance/organizations/:id",
+   "detail": "GET /api/v1/identity/organizations/recovery-nonexistent-id/overview 404 IDENTITY_NOT_FOUND",
+   "roles": [
+    "identity_org_steward",
+    "super_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/leads/:id",
+   "detail": "GET /api/v1/admin/leads/recovery-nonexistent-id 404 LEAD_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/leads/onboarding/:id",
+   "detail": "GET /api/v1/admin/lead-onboarding/recovery-nonexistent-id 404 LEAD_ONBOARDING_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id/dry-run 404 IMPORT_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id/audit 404 IMPORT_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id 404 IMPORT_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id/tasks 404 IMPORT_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/partner-onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/partners/recovery-nonexistent-id 404 PARTNER_CONNECTION_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/partner-onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/partners/recovery-nonexistent-id/audit 404 PARTNER_CONNECTION_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/provider-ops/cases/:id",
+   "detail": "GET /api/v1/admin/provider-ops/cases/recovery-nonexistent-id 404 CASE_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_404_on_load",
+   "route": "/provider-ops/enterprise/:id",
+   "detail": "GET /api/v1/admin/enterprise-onboarding/recovery-nonexistent-id 404 ENTERPRISE_NOT_FOUND",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_5xx_on_load",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-markets 503 CLINIC_UNAVAILABLE",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_5xx_on_load",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/kiorly-markets 503 CLINIC_UNAVAILABLE",
+   "roles": [
+    "ops_admin",
+    "super_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_5xx_on_load",
+   "route": "/home",
+   "detail": "GET /api/v1/admin/kiorly-markets 503 CLINIC_UNAVAILABLE",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_5xx_on_load",
+   "route": "/kiorly-markets",
+   "detail": "GET /api/v1/admin/kiorly-markets 503 CLINIC_UNAVAILABLE",
+   "roles": [
+    "business_super_admin",
+    "ops_admin",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/commercial-management",
+   "detail": "GET /api/v1/admin/internal/control-center/commercial-management/catalogue 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "finance",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_marketing",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "pricing_publisher",
+    "super_admin"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/commercial-management",
+   "detail": "GET /api/v1/admin/internal/control-center/commercial-management/dental 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "finance",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_marketing",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "pricing_publisher",
+    "super_admin"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/content",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/catalogue 403 FEATURE_DISABLED",
+   "roles": [
+    "growth_admin",
+    "legal",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/content/:surface",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/catalogue 403 FEATURE_DISABLED",
+   "roles": [
+    "growth_admin",
+    "legal",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/customer-success",
+   "detail": "GET /api/v1/admin/internal/control-center/customer-success/overview 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/customer-success",
+   "detail": "GET /api/v1/admin/internal/control-center/customer-success/tasks 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/customer-success/adoption",
+   "detail": "GET /api/v1/admin/internal/control-center/customer-success/adoption 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/customer-success/orgs/:orgRef",
+   "detail": "GET /api/v1/admin/internal/control-center/customer-success/orgs/recovery-nonexistent-id 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/provider-management 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/configuration",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/configs 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/migration",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/migration/readiness 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/migration",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/approvals 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/migration",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/migration/jobs 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/security",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/health 403 FEATURE_DISABLED",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/identity-providers/security",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/recovery 403 FEATURE_DISABLED",
+   "roles": [
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/providers",
+   "detail": "GET /api/v1/admin/internal/control-center/providers 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_legal",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/providers/:orgRef",
+   "detail": "GET /api/v1/admin/internal/control-center/providers/recovery-nonexistent-id 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_legal",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/renewals",
+   "detail": "GET /api/v1/admin/internal/control-center/customer-success/renewals/overview 403 FEATURE_DISABLED",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/control-center/reporting",
+   "detail": "GET /api/v1/admin/internal/control-center/reporting/catalogue 403 FEATURE_DISABLED",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "platform_owner",
+    "super_admin",
+    "support"
+   ],
+   "roleCount": 11
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/health 403 FEATURE_DISABLED",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/partners 403 FEATURE_DISABLED",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/adapters 403 FEATURE_DISABLED",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/resolution",
+   "detail": "GET /api/v1/admin/resolution/cases 403 FEATURE_DISABLED",
+   "roles": [
+    "finance",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin",
+    "support"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_feature_disabled",
+   "route": "/revenue-assurance",
+   "detail": "GET /api/v1/revenue-assurance/workspace 403 FEATURE_DISABLED",
+   "roles": [
+    "finance",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/leads/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/leads 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/onboarding/partners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/onboarding/imports 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-plans 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_sales",
+    "kiorly_support",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-plans/proposals 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_sales",
+    "kiorly_support",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/onboarding/verification-updates 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "kiorly_finance",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/commissions/policy 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "kiorly_hr",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "kiorly_sales",
+    "kiorly_support",
+    "ops_admin",
+    "pricing_publisher",
+    "support"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 MARKET_ADMIN_SCOPE_REQUIRED",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops",
+    "platform_owner"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/commissions/policy/AE 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-plans/proposals 403 FORBIDDEN",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/business",
+   "detail": "GET /api/v1/admin/kiorly-plans 403 FORBIDDEN",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/commissions",
+   "detail": "GET /api/v1/admin/commissions/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "ops_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/content",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/catalogue 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/content",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/ops-summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/content/:surface",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/catalogue 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/content/:surface",
+   "detail": "GET /api/v1/admin/internal/control-center/cms/ops-summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/customer-success",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/customer-success/adoption",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/customer-success/orgs/:orgRef",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/identity-providers/security",
+   "detail": "GET /api/v1/admin/internal/control-center/identity-providers/recovery 403 FORBIDDEN_ROLE",
+   "roles": [
+    "identity_provider_steward"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/providers",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/providers/:orgRef",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/control-center/renewals",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/flags/requests 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/onboarding/partners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/kiorly-plans/proposals 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/audit-log 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/outbox 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/commissions/rates/defaults 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/commissions/policy 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/commissions/config 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/global",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 MARKET_ADMIN_SCOPE_REQUIRED",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth",
+   "detail": "GET /api/v1/ops/growth-analytics/overview 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/analytics",
+   "detail": "GET /api/v1/ops/growth-analytics/funnel 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/analytics",
+   "detail": "GET /api/v1/ops/growth-analytics/channels 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/assistant",
+   "detail": "GET /api/v1/admin/growth/assistant/status 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/finance",
+   "detail": "GET /api/v1/ops/growth-analytics/overview 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/providers",
+   "detail": "GET /api/v1/admin/partner-leads/funnel 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/providers",
+   "detail": "GET /api/v1/admin/partner-leads/funnel 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/growth/whatsapp",
+   "detail": "GET /api/v1/admin/growth/assistant/conversations 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/home",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 MARKET_ADMIN_SCOPE_REQUIRED",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/identity-governance/organizations/:id",
+   "detail": "GET /api/v1/identity/organizations/recovery-nonexistent-id/overview 403 IDENTITY_DOMAIN_DENIED",
+   "roles": [
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "platform_owner"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/partners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/adapters 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/insurance-control",
+   "detail": "GET /api/v1/admin/insurance-control/health 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/kiorly-markets",
+   "detail": "GET /api/v1/admin/kiorly-markets 403 MARKET_ADMIN_SCOPE_REQUIRED",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops",
+    "platform_owner"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/kiorly-plans",
+   "detail": "GET /api/v1/admin/kiorly-plans 403 FORBIDDEN",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/lab-facilities",
+   "detail": "GET /api/v1/admin/lab/facility-review 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads",
+   "detail": "GET /api/v1/admin/leads/settings 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads",
+   "detail": "GET /api/v1/admin/leads/owners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/:id",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/:id",
+   "detail": "GET /api/v1/admin/leads/owners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/:id",
+   "detail": "GET /api/v1/admin/leads/settings 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding",
+   "detail": "GET /api/v1/admin/lead-onboarding 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding",
+   "detail": "GET /api/v1/admin/leads/owners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding",
+   "detail": "GET /api/v1/admin/leads/settings 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding/:id",
+   "detail": "GET /api/v1/admin/lead-onboarding/recovery-nonexistent-id 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding/:id",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding/:id",
+   "detail": "GET /api/v1/admin/leads/settings 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/onboarding/:id",
+   "detail": "GET /api/v1/admin/leads/owners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/routing",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/routing",
+   "detail": "GET /api/v1/admin/leads/routing 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/settings",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/leads/settings",
+   "detail": "GET /api/v1/admin/leads/settings 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/moderation 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/complaints 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/safety/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/payments/held-for-review 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/outbox 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/onboarding/partners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "sales",
+    "support"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/leads/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "support"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/leads 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketing",
+    "support"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/dashboard-layouts/ops-admin 403 FORBIDDEN_ROLE",
+   "roles": [
+    "marketing",
+    "sales"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/dashboard-layouts/ops-admin 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/payments/held-for-review 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/outbox 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/leads/summary 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin",
+    "sales"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/onboarding/partners 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/marketplace",
+   "detail": "GET /api/v1/admin/leads 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "marketplace_super_admin",
+    "sales"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/messaging",
+   "detail": "GET /api/v1/admin/messaging/stats 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/messaging",
+   "detail": "GET /api/v1/admin/messaging/log 403 FORBIDDEN_WORKSPACE",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id/dry-run 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/onboarding/:id",
+   "detail": "GET /api/v1/admin/onboarding/imports/recovery-nonexistent-id/tasks 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/partner-leads",
+   "detail": "GET /api/v1/admin/partner-leads/unread 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/partner-leads",
+   "detail": "GET /api/v1/admin/partner-leads/alerts 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/partner-leads",
+   "detail": "POST /api/v1/admin/partner-leads/seen 403 FORBIDDEN_ROLE",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/pay-control",
+   "detail": "GET /api/v1/admin/payments/metrics 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/pay-control",
+   "detail": "GET /api/v1/admin/payments/dashboard 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/pay-control/operations",
+   "detail": "GET /api/v1/admin/payments/transactions 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/pay-control/providers",
+   "detail": "GET /api/v1/admin/payments/metrics 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/pay-control/routing",
+   "detail": "GET /api/v1/admin/payments/metrics 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/internal/control-center/queue-board 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/onboarding/partners 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/flags/requests 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/leads/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/outbox 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/safety/summary 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/lab/result-holds/count 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/internal/control-center/approvals-inbox 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/queues",
+   "detail": "GET /api/v1/admin/internal/control-center/exceptions/feed 403 FORBIDDEN_ROLE",
+   "roles": [
+    "support"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "api_forbidden_for_authorized_role",
+   "route": "/seo",
+   "detail": "GET /api/v1/admin/seo-settings/kiorex-marketplace 403 SEO_FORBIDDEN",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "back_navigation_wrong_page",
+   "route": "/home -> /executive",
+   "detail": "back landed on /identity-governance",
+   "roles": [
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "bad_value_token_rendered",
+   "route": "/control-center/permissions",
+   "detail": "null",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "support"
+   ],
+   "roleCount": 8
+  },
+  {
+   "type": "bad_value_token_rendered",
+   "route": "/executive",
+   "detail": "null",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "platform_owner",
+    "super_admin",
+    "support"
+   ],
+   "roleCount": 11
+  },
+  {
+   "type": "console_error",
+   "route": "/commission-policy",
+   "detail": "In HTML, %s cannot be a descendant of <%s>. This will cause a hydration error.%s <div> p ... <EditionGate> <OpsLayout> <div className=\"flex min-h...\" data-control-workspace=\"marketplace\" data-env=\"tes",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "console_error",
+   "route": "/commission-policy",
+   "detail": "<%s> cannot contain a nested %s. See this log for the ancestor stack trace. p <div>",
+   "roles": [
+    "finance",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "console_error",
+   "route": "/commission-policy",
+   "detail": "In HTML, %s cannot be a descendant of <%s>. This will cause a hydration error.%s <div> p ... <EditionGate> <OpsLayout> <div className=\"flex min-h...\" data-control-workspace=\"global\" data-env=\"test\"> <",
+   "roles": [
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "console_error",
+   "route": "/growth/channels",
+   "detail": "Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. Check the render method of `ChannelPerformancePanel`. ",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "console_error",
+   "route": "/growth/config",
+   "detail": "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — ",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/commissions",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "growth_admin",
+    "ops_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/assistant",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/campaigns/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/corporate/accounts/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/referrals/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/rewards/lots/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/sponsored-promotions/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/growth/whatsapp",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/identity-governance/organizations/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/kiorly-markets",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/kiorly-plans",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again | Something went wrongThe request failed. Try again.Try again | Something went wrongThe request fail",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/lab-facilities",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/leads/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/leads/onboarding",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/leads/onboarding/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/leads/routing",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/leads/settings",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/messaging",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again | Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/onboarding/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/partner-leads",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/partner-onboarding/:id",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "error_state_shown",
+   "route": "/seo",
+   "detail": "alerts: Something went wrongThe request failed. Try again.Try again",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/commercial-management",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "business_super_admin",
+    "finance",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_marketing",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "pricing_publisher",
+    "super_admin"
+   ],
+   "roleCount": 10
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/customer-success/adoption",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/identity-providers",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/identity-providers/configuration",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/identity-providers/migration",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/identity-providers/security",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "identity_provider_steward",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/renewals",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/control-center/reporting",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "hr",
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "legal",
+    "ops_admin",
+    "platform_owner",
+    "super_admin",
+    "support"
+   ],
+   "roleCount": 11
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/resolution",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "finance",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin",
+    "support"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "feature_unavailable_shown",
+   "route": "/revenue-assurance",
+   "detail": "page renders the 'temporarily unavailable' state",
+   "roles": [
+    "finance",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "forward_navigation_wrong_page",
+   "route": "/global -> /home",
+   "detail": "forward landed on /identity-governance",
+   "roles": [
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "skeleton:4",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "infinite_loading_after_reload",
+   "route": "/kiorly-plans",
+   "detail": "reload stays loading",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=finance&dash=finance&brand=kiorex",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=growth_admin&dash=marketing&brand=kiorex",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=hr&dash=hr&brand=kiorex | a[href]=/home?role=hr&dash=access-review&brand=kiorex",
+   "roles": [
+    "hr"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=ops_admin&dash=operations&brand=kiorex",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=platform_owner&dash=operations&brand=kiorex | a[href]=/home?role=platform_owner&dash=marketing&brand=kiorex | a[href]=/home?role=platform_owner&dash=sales&brand=kiorex | a[href]=/ho",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/home",
+   "detail": "a[href]=/home?role=super_admin&dash=operations&brand=kiorex | a[href]=/home?role=super_admin&dash=marketing&brand=kiorex | a[href]=/home?role=super_admin&dash=sales&brand=kiorex | a[href]=/home?role=s",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_attribute",
+   "route": "/payments-connection",
+   "detail": "div[aria-label]=Secrets of payconn.names.kiorex_pay (references only)",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/comms",
+   "detail": "kiorex",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/audit",
+   "detail": "y-b-support\tinternal.dashboard_viewed\t—\tkiorex:support\t—",
+   "roles": [
+    "support"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "finance · kiorex · global · finance · needs MFA step-up",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "growth_admin · kiorex · marketplace · growth",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "hr · kiorex · global · hr · needs MFA step-up",
+   "roles": [
+    "hr"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "identity_org_steward · kiorex · global · operations",
+   "roles": [
+    "identity_org_steward"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "identity_provider_steward · kiorex · global · operations",
+   "roles": [
+    "identity_provider_steward"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "identity_workforce_steward · kiorex · global · operations",
+   "roles": [
+    "identity_workforce_steward"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "legal · kiorex · global · legal · needs MFA step-up",
+   "roles": [
+    "legal"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "ops_admin · kiorex · marketplace · operations",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "platform_owner · kiorex · global · super · needs MFA step-up",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "super_admin · kiorex · global · super · deprecated",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/control-center/permissions",
+   "detail": "support · kiorex · marketplace · support",
+   "roles": [
+    "support"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/flags",
+   "detail": "kiorex | kiorex-account | clinic.kiorex_listing\t— | clinic.kiorex_listing | lab.kiorex_bookings | nurse.individual_kiorex_listing",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/flags",
+   "detail": "kiorex | kiorex-account | lab.kiorex_bookings | pharmacy.kiorex_orders",
+   "roles": [
+    "marketplace_super_admin",
+    "ops_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/flags",
+   "detail": "kiorex | kiorex-account | lab.kiorex_bookings | pharmacy.kiorex_orders | clinic.kiorex_listing\t— | clinic.kiorex_listing",
+   "roles": [
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/growth/widgets",
+   "detail": "https://book.kiorex.com",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/integrations",
+   "detail": "/api/v1/pay/webhooks/kiorex_pay | Signing secret: KIOREXPAY_WEBHOOK_SECRET · not set | unbook: INTEGRATION_RUNBOOK_PAYMENTS.md#kiorex-pay",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/payments-connection",
+   "detail": "payconn.names.kiorex_pay | tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay | Secrets of payconn.names.kiorex_pay (references only) | env:KIOREXPAY_API_KEY\tKIOREXPAY_API_KEY\tMissing | env:KIOREXPAY_",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "legacy_kiorex_visible",
+   "route": "/reference-catalogues",
+   "detail": "Dental procedures (Kiorex curated list)",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/control-center/providers/:orgRef",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_finance",
+    "kiorly_legal",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_support",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 9
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/control-center/unit-economics",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "finance",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/leads/:id",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/leads/onboarding/:id",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 7
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/leads/routing",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/leads/settings",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/onboarding/:id",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "missing_page_heading",
+   "route": "/partner-onboarding/:id",
+   "detail": "no h1 (h2=\"\")",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "internal.queue_board_viewed, internal.executive_dashboard_viewed, auth.denied.FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "internal.approvals_inbox_viewed, auth.denied.FORBIDDEN_ROLE, internal.executive_dashboard_viewed",
+   "roles": [
+    "legal"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "auth.denied.FORBIDDEN_ROLE, internal.support_tickets_listed, internal.approvals_inbox_viewed, internal.queue_board_viewed, internal.executive_dashboard_viewed, auth.denied.FORBIDDEN_WORKSPACE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "auth.denied.FORBIDDEN_ROLE, internal.approvals_inbox_viewed",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "internal.approvals_inbox_viewed, internal.support_tickets_listed, internal.control_center_migration_preview, internal.queue_board_viewed",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/control-center/audit",
+   "detail": "internal.approvals_inbox_viewed, internal.support_tickets_listed, internal.control_center_migration_preview, internal.queue_board_viewed, auth.denied.FORBIDDEN_ROLE, internal.executive_dashboard_viewed, internal.dashboard_viewed",
+   "roles": [
+    "support"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/flags",
+   "detail": "growth.provider_links, growth.provider_marketing_v2",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/flags",
+   "detail": "growth.ai_recommendations, growth.analytics_visitor, growth.assistant_real_model, growth.attribution, growth.attribution_models, growth.automation_journeys, growth.lifecycle_journeys, growth.campaign_approval_required, growth.campaigns, growth.cohorts_ltv",
+   "roles": [
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/global",
+   "detail": "auth.denied.FORBIDDEN_ROLE, auth.denied.FORBIDDEN_WORKSPACE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/global",
+   "detail": "internal.approvals_inbox_viewed, auth.denied.FORBIDDEN_ROLE",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/global",
+   "detail": "internal.dashboard_viewed, internal.approvals_inbox_viewed, auth.denied.FORBIDDEN_ROLE",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/assistant",
+   "detail": "growth.assistant_real_model",
+   "roles": [
+    "finance",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/cross-product",
+   "detail": "growth.cross_product",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/integrations",
+   "detail": "growth.marketing_messaging, growth.analytics_visitor, growth.campaigns, growth.patient_referral, growth.rewards",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/loyalty",
+   "detail": "growth.loyalty",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/markets",
+   "detail": "growth.marketing_messaging, growth.analytics_visitor, growth.campaigns, growth.patient_referral, growth.rewards",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/onboarding",
+   "detail": "growth.market_onboarding",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/growth/review-queue",
+   "detail": "growth.fraud_scoring",
+   "roles": [
+    "finance",
+    "growth_admin",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/home",
+   "detail": "internal.dashboard_viewed, internal.approvals_inbox_viewed, auth.denied.FORBIDDEN_ROLE",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/home",
+   "detail": "internal.approvals_inbox_viewed, internal.dashboard_viewed",
+   "roles": [
+    "super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/integrations",
+   "detail": "growth.assistant_real_model, growth.ai_recommendations",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "raw_i18n_key_rendered",
+   "route": "/payments-connection",
+   "detail": "payconn.names.bank_ipn, payconn.names.stripe, payconn.names.kiorex_pay",
+   "roles": [
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "sidebar_item_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "business",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/commissions",
+   "detail": "global",
+   "roles": [
+    "growth_admin",
+    "ops_admin"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/kiorly-markets",
+   "detail": "business",
+   "roles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/kiorly-plans",
+   "detail": "business",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/lab-facilities",
+   "detail": "business",
+   "roles": [
+    "kiorly_admin",
+    "kiorly_ops"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/messaging",
+   "detail": "business",
+   "roles": [
+    "business_super_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/partner-leads",
+   "detail": "business",
+   "roles": [
+    "kiorly_sales"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "sidebar_item_opens_error",
+   "route": "/seo",
+   "detail": "global",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "sidebar_missing_expected_item",
+   "route": "marketplace:/growth-analytics",
+   "detail": "inventory expects it, sidebar does not render it",
+   "roles": [
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 4
+  },
+  {
+   "type": "sidebar_unexpected_item",
+   "route": "business:/control-center/content/business",
+   "detail": "sidebar renders it but the inventory model does not allow this role",
+   "roles": [
+    "business_super_admin",
+    "kiorly_legal",
+    "kiorly_marketing",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 5
+  },
+  {
+   "type": "sidebar_unexpected_item",
+   "route": "marketplace:/control-center/content/marketplace",
+   "detail": "sidebar renders it but the inventory model does not allow this role",
+   "roles": [
+    "growth_admin",
+    "marketing",
+    "marketplace_super_admin",
+    "ops_admin",
+    "platform_owner",
+    "super_admin"
+   ],
+   "roleCount": 6
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/assistant",
+   "detail": "Conversations: GET /api/v1/admin/growth/assistant/conversations 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/assistant",
+   "detail": "Escalations: GET /api/v1/admin/growth/assistant/escalations 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/assistant",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/budgets 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/assistant",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/status 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/assistant",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/metrics 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Assistant: GET /api/v1/admin/growth/assistant/status 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Conversations: GET /api/v1/admin/growth/assistant/conversations 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Escalations: GET /api/v1/admin/growth/assistant/escalations 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/budgets 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/metrics 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/growth/whatsapp",
+   "detail": "Budgets: GET /api/v1/admin/growth/assistant/status 403 FORBIDDEN_ROLE",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/home",
+   "detail": "Duplicates: GET /api/v1/identity/governance/duplicates 403 IDENTITY_DOMAIN_DENIED",
+   "roles": [
+    "identity_provider_steward",
+    "identity_workforce_steward"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/identity-governance",
+   "detail": "Duplicates: GET /api/v1/identity/governance/duplicates 403 IDENTITY_DOMAIN_DENIED",
+   "roles": [
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "platform_owner"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Disputes: GET /api/v1/admin/payments/disputes 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Disputes: GET /api/v1/admin/payments/disputes-due 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Settlements: GET /api/v1/admin/payments/settlement/files 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Reconciliation: GET /api/v1/admin/reconciliation/runs 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Failed provider events: GET /api/v1/admin/payments/webhook-inbox 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Statements: GET /api/v1/admin/fee-statements 403 FORBIDDEN_ROLE",
+   "roles": [
+    "finance"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Refunds: GET /api/v1/admin/payments/refunds 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Payouts: GET /api/v1/admin/payments/payouts 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/pay-control/operations",
+   "detail": "Reconciliation: GET /api/v1/admin/payments/reconciliation/exceptions 403 FORBIDDEN_ROLE",
+   "roles": [
+    "ops_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_api_error",
+   "route": "/seo",
+   "detail": "Kiorly site: GET /api/v1/admin/seo-settings/kiorly-site 403 SEO_FORBIDDEN",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/assistant",
+   "detail": "Assistant",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/assistant",
+   "detail": "Conversations",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/assistant",
+   "detail": "Escalations",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/assistant",
+   "detail": "Budgets",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/whatsapp",
+   "detail": "Assistant",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/whatsapp",
+   "detail": "Conversations",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/whatsapp",
+   "detail": "Escalations",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/growth/whatsapp",
+   "detail": "Budgets",
+   "roles": [
+    "growth_admin"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/home",
+   "detail": "Duplicates",
+   "roles": [
+    "identity_provider_steward",
+    "identity_workforce_steward"
+   ],
+   "roleCount": 2
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/identity-governance",
+   "detail": "Duplicates",
+   "roles": [
+    "identity_provider_steward",
+    "identity_workforce_steward",
+    "platform_owner"
+   ],
+   "roleCount": 3
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/kiorly-plans",
+   "detail": "All",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/kiorly-plans",
+   "detail": "Waiting",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/kiorly-plans",
+   "detail": "Approved",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/kiorly-plans",
+   "detail": "Rejected",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/kiorly-plans",
+   "detail": "Withdrawn",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/seo",
+   "detail": "Kiorly marketplace",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_error_state",
+   "route": "/seo",
+   "detail": "Kiorly site",
+   "roles": [
+    "platform_owner"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "All",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "Waiting",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "Approved",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "Rejected",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "tab_infinite_loading",
+   "route": "/kiorly-plans",
+   "detail": "Withdrawn",
+   "roles": [
+    "pricing_publisher"
+   ],
+   "roleCount": 1
+  },
+  {
+   "type": "unexpected_redirect",
+   "route": "/home",
+   "detail": "/home -> /identity-governance",
+   "roles": [
+    "identity_org_steward",
+    "identity_provider_steward",
+    "identity_workforce_steward"
+   ],
+   "roleCount": 3
+  }
+ ],
+ "dataPoverty": [
+  {
+   "route": "/control-center/renewals",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 54
+  },
+  {
+   "route": "/onboarding/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 63
+  },
+  {
+   "route": "/partner-onboarding/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 63
+  },
+  {
+   "route": "/leads/onboarding/:id",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 63
+  },
+  {
+   "route": "/leads/:id",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 63
+  },
+  {
+   "route": "/control-center/providers/:orgRef",
+   "visits": 9,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 97
+  },
+  {
+   "route": "/control-center/unit-economics",
+   "visits": 4,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 101
+  },
+  {
+   "route": "/support-lookup",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 128
+  },
+  {
+   "route": "/moderation",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 131
+  },
+  {
+   "route": "/growth/lifecycle/:key",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 139
+  },
+  {
+   "route": "/bookings",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 142
+  },
+  {
+   "route": "/insurance-control",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 149
+  },
+  {
+   "route": "/control-center/customer-success/orgs/:orgRef",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 152
+  },
+  {
+   "route": "/growth/campaigns/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 155
+  },
+  {
+   "route": "/growth/referrals/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 162
+  },
+  {
+   "route": "/operations",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 177
+  },
+  {
+   "route": "/control-center/providers",
+   "visits": 9,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 194
+  },
+  {
+   "route": "/growth/approvals",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 195
+  },
+  {
+   "route": "/control-center/patient-accounts",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 195
+  },
+  {
+   "route": "/revenue-assurance",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 201
+  },
+  {
+   "route": "/growth/rewards/lots/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 204
+  },
+  {
+   "route": "/growth/sponsored-promotions/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 220
+  },
+  {
+   "route": "/held-deposits",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 227
+  },
+  {
+   "route": "/growth/corporate/accounts/:id",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 230
+  },
+  {
+   "route": "/control-center/jit",
+   "visits": 2,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 257
+  },
+  {
+   "route": "/control-center/identity-providers",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 296
+  },
+  {
+   "route": "/control-center/identity-providers/configuration",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 296
+  },
+  {
+   "route": "/control-center/identity-providers/migration",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 296
+  },
+  {
+   "route": "/control-center/identity-providers/security",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 296
+  },
+  {
+   "route": "/kiorly-markets",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 297
+  },
+  {
+   "route": "/control-center/reporting",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 306
+  },
+  {
+   "route": "/resolution",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 310
+  },
+  {
+   "route": "/control-center/commercial-management",
+   "visits": 10,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 311
+  },
+  {
+   "route": "/control-center/customer-success",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 314
+  },
+  {
+   "route": "/lab-result-holds",
+   "visits": 3,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 337
+  },
+  {
+   "route": "/liquidity",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 339
+  },
+  {
+   "route": "/orders",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 342
+  },
+  {
+   "route": "/fees",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 347
+  },
+  {
+   "route": "/finance",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 358
+  },
+  {
+   "route": "/control-center/search",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 358
+  },
+  {
+   "route": "/onboarding",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 359
+  },
+  {
+   "route": "/pay-ops",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 359
+  },
+  {
+   "route": "/control-center/customer-success/adoption",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 365
+  },
+  {
+   "route": "/identity-governance/organizations",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 365
+  },
+  {
+   "route": "/control-center/compliance",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 370
+  },
+  {
+   "route": "/growth/campaigns/new",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 376
+  },
+  {
+   "route": "/reliability",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 376
+  },
+  {
+   "route": "/identity",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 377
+  },
+  {
+   "route": "/lab-facilities",
+   "visits": 6,
+   "emptyStateShare": 0.67,
+   "noRowsShare": 1,
+   "meanTextLen": 380
+  },
+  {
+   "route": "/growth/markets/wizard",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 403
+  },
+  {
+   "route": "/control-center/support",
+   "visits": 4,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 413
+  },
+  {
+   "route": "/growth/audit",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 414
+  },
+  {
+   "route": "/growth/sponsored-promotions/:id/ledger",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 418
+  },
+  {
+   "route": "/growth/automation",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 426
+  },
+  {
+   "route": "/commissions",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 427
+  },
+  {
+   "route": "/growth/landing-pages",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 429
+  },
+  {
+   "route": "/identity-governance/organizations/:id",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 430
+  },
+  {
+   "route": "/queues",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 434
+  },
+  {
+   "route": "/growth/whatsapp",
+   "visits": 6,
+   "emptyStateShare": 0.83,
+   "noRowsShare": 0.17,
+   "meanTextLen": 435
+  },
+  {
+   "route": "/growth/cohorts",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 437
+  },
+  {
+   "route": "/growth/experiments",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 439
+  },
+  {
+   "route": "/comms",
+   "visits": 3,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 442
+  },
+  {
+   "route": "/growth/lifecycle/suppression",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 0,
+   "meanTextLen": 447
+  },
+  {
+   "route": "/pay-control/merchants",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 457
+  },
+  {
+   "route": "/growth/patients",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 471
+  },
+  {
+   "route": "/messaging",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0.25,
+   "meanTextLen": 472
+  },
+  {
+   "route": "/staff",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 477
+  },
+  {
+   "route": "/growth/lifecycle/send-gate",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 0,
+   "meanTextLen": 483
+  },
+  {
+   "route": "/provider-ops/cases/:id",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 486
+  },
+  {
+   "route": "/pay-control/providers",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 492
+  },
+  {
+   "route": "/reviews",
+   "visits": 6,
+   "emptyStateShare": 0.33,
+   "noRowsShare": 1,
+   "meanTextLen": 492
+  },
+  {
+   "route": "/control-center/commercial",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 496
+  },
+  {
+   "route": "/leads/settings",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 507
+  },
+  {
+   "route": "/provider-ops/enterprise/:id",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 518
+  },
+  {
+   "route": "/home-gate",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 525
+  },
+  {
+   "route": "/control-center/health",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 529
+  },
+  {
+   "route": "/growth/providers",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 533
+  },
+  {
+   "route": "/pay-control/countries",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 535
+  },
+  {
+   "route": "/access-review",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 543
+  },
+  {
+   "route": "/leads/onboarding",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 0.14,
+   "meanTextLen": 558
+  },
+  {
+   "route": "/safety",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 559
+  },
+  {
+   "route": "/growth/finance",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 574
+  },
+  {
+   "route": "/growth/campaigns",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 0,
+   "meanTextLen": 575
+  },
+  {
+   "route": "/reconciliation",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 580
+  },
+  {
+   "route": "/growth/recommendations",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 602
+  },
+  {
+   "route": "/control-center/content",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 626
+  },
+  {
+   "route": "/control-center/content/:surface",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 626
+  },
+  {
+   "route": "/provider-ops/enterprise",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 627
+  },
+  {
+   "route": "/growth/corporate",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 637
+  },
+  {
+   "route": "/imaging-links",
+   "visits": 4,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 647
+  },
+  {
+   "route": "/growth/rewards/finance",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 652
+  },
+  {
+   "route": "/control-center/permissions",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 653
+  },
+  {
+   "route": "/growth/fraud",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 664
+  },
+  {
+   "route": "/growth/sponsored-promotions",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 665
+  },
+  {
+   "route": "/providers",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 693
+  },
+  {
+   "route": "/growth/analytics",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 707
+  },
+  {
+   "route": "/partner-leads",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 725
+  },
+  {
+   "route": "/growth/rewards",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 737
+  },
+  {
+   "route": "/channels-config",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 739
+  },
+  {
+   "route": "/growth/promotions",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 0,
+   "meanTextLen": 740
+  },
+  {
+   "route": "/growth/onboarding",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 767
+  },
+  {
+   "route": "/growth/review-queue",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 770
+  },
+  {
+   "route": "/rx-relay",
+   "visits": 4,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 811
+  },
+  {
+   "route": "/growth/referrals",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 815
+  },
+  {
+   "route": "/partner-onboarding",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 835
+  },
+  {
+   "route": "/pay-control/routing",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 870
+  },
+  {
+   "route": "/home",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 901
+  },
+  {
+   "route": "/marketplace",
+   "visits": 9,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 942
+  },
+  {
+   "route": "/availability",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 947
+  },
+  {
+   "route": "/pay-control/governance",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 961
+  },
+  {
+   "route": "/identity-governance",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 973
+  },
+  {
+   "route": "/global",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 976
+  },
+  {
+   "route": "/acquisition",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 986
+  },
+  {
+   "route": "/growth/assistant",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 999
+  },
+  {
+   "route": "/seo",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1011
+  },
+  {
+   "route": "/provider-success",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1016
+  },
+  {
+   "route": "/control-center/approvals",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1019
+  },
+  {
+   "route": "/growth/attribution-models",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1040
+  },
+  {
+   "route": "/onboarding-kpis",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1059
+  },
+  {
+   "route": "/pay-control/operations",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0.25,
+   "meanTextLen": 1128
+  },
+  {
+   "route": "/leads",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1191
+  },
+  {
+   "route": "/leads/routing",
+   "visits": 7,
+   "emptyStateShare": 0,
+   "noRowsShare": 0.14,
+   "meanTextLen": 1195
+  },
+  {
+   "route": "/business",
+   "visits": 16,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1288
+  },
+  {
+   "route": "/pay-control",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1394
+  },
+  {
+   "route": "/reference-catalogues",
+   "visits": 6,
+   "emptyStateShare": 1,
+   "noRowsShare": 1,
+   "meanTextLen": 1410
+  },
+  {
+   "route": "/provider-ops",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1415
+  },
+  {
+   "route": "/growth/cross-product",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1446
+  },
+  {
+   "route": "/growth/loyalty",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1471
+  },
+  {
+   "route": "/growth/widgets",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1543
+  },
+  {
+   "route": "/growth-analytics",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1590
+  },
+  {
+   "route": "/growth/channels",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1646
+  },
+  {
+   "route": "/control-center/migration",
+   "visits": 2,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 1782
+  },
+  {
+   "route": "/growth/config",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1935
+  },
+  {
+   "route": "/growth/attribution",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1965
+  },
+  {
+   "route": "/outbox",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 1979
+  },
+  {
+   "route": "/qualification",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 2050
+  },
+  {
+   "route": "/provider-ops/provisioning",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 2220
+  },
+  {
+   "route": "/kiorly-plans",
+   "visits": 8,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 2220
+  },
+  {
+   "route": "/growth/markets",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 2634
+  },
+  {
+   "route": "/policy",
+   "visits": 4,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 2692
+  },
+  {
+   "route": "/growth/seo",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 2811
+  },
+  {
+   "route": "/growth",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 2829
+  },
+  {
+   "route": "/commission-policy",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 2982
+  },
+  {
+   "route": "/growth/integrations",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 4195
+  },
+  {
+   "route": "/control-center/audit",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 5628
+  },
+  {
+   "route": "/payments-connection",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 6133
+  },
+  {
+   "route": "/executive",
+   "visits": 11,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 7031
+  },
+  {
+   "route": "/growth/templates",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 8543
+  },
+  {
+   "route": "/integrations",
+   "visits": 3,
+   "emptyStateShare": 0,
+   "noRowsShare": 1,
+   "meanTextLen": 11138
+  },
+  {
+   "route": "/growth/lifecycle",
+   "visits": 6,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 13513
+  },
+  {
+   "route": "/flags",
+   "visits": 5,
+   "emptyStateShare": 0,
+   "noRowsShare": 0,
+   "meanTextLen": 22570
+  }
+ ]
+}

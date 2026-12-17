@@ -1,0 +1,5818 @@
+{
+ "role": "business_super_admin",
+ "base": "http://localhost:5193",
+ "startedAt": "2026-12-17T00:23:36.078Z",
+ "tokenRoles": [
+  "business_super_admin"
+ ],
+ "plan": {
+  "allowed": 38,
+  "denyProbes": 8,
+  "crawled": 46
+ },
+ "results": [
+  {
+   "kind": "entry",
+   "url": "/",
+   "expectedEntry": "/business",
+   "finalPath": "/business",
+   "h1": "Business workspace",
+   "stillLoading": false,
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 503,
+      "code": "CLINIC_UNAVAILABLE",
+      "api": true
+     }
+    ]
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.business",
+   "route": "/business",
+   "url": "/business",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/business",
+    "title": "Business workspace - Kiorly Control Center (Marketplace)",
+    "h1": "Business workspace",
+    "h2": "Join requests",
+    "textLen": 1438,
+    "textHead": "Business workspace Provider-side operations: join requests, onboarding, plans, fees and partner work. Figures come from the admin APIs with your own sign-in; a card that cannot load says so. Open my role dashboard Join requests New requests",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Could not load this card.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 11,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 503,
+      "code": "CLINIC_UNAVAILABLE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1007,
+   "screenshot": "business_super_admin/business.png",
+   "reload": {
+    "path": "/business",
+    "h1": "Business workspace",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-markets",
+       "status": 503,
+       "code": "CLINIC_UNAVAILABLE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.customer-success",
+   "route": "/control-center/customer-success",
+   "url": "/control-center/customer-success",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccCustomerSuccess",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/customer-success",
+    "title": "Customer Success Center - Kiorly Control Center (Marketplace)",
+    "h1": "Customer Success Center",
+    "h2": "",
+    "textLen": 314,
+    "textHead": "Customer Success Center Business organisation portfolio with deterministic health indicators, ownership, onboarding milestones, renewals and CS tasks. No AI scores — worst applicable indicator wins. Customer Success Center is off (set CONTR",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 1,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/customer-success/overview",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/customer-success/tasks",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 980,
+   "screenshot": "business_super_admin/control_center_customer_success.png",
+   "reload": {
+    "path": "/control-center/customer-success",
+    "h1": "Customer Success Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/customer-success/overview",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/customer-success/tasks",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.customer-success.orgs.orgRef",
+   "route": "/control-center/customer-success/orgs/:orgRef",
+   "url": "/control-center/customer-success/orgs/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/customer-success/orgs/recovery-nonexistent-id",
+    "title": "Organisation - Kiorly Control Center (Marketplace)",
+    "h1": "Organisation",
+    "h2": "",
+    "textLen": 152,
+    "textHead": "Organisation recovery-nonexistent-id Customer Success Center is off (set CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED=true to enable). Default remains OFF.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/customer-success/orgs/recovery-nonexistent-id",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 960,
+   "screenshot": "business_super_admin/control_center_customer_success_orgs_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/control-center/customer-success/orgs/recovery-nonexistent-id",
+    "h1": "Organisation",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/customer-success/orgs/recovery-nonexistent-id",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.providers",
+   "route": "/control-center/providers",
+   "url": "/control-center/providers",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccProvider360",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/providers",
+    "title": "Provider Registry - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Registry",
+    "h2": "",
+    "textLen": 194,
+    "textHead": "Provider Registry Set CONTROL_CENTER_PROVIDER_360_ENABLED=true to enable. Default remains OFF. Provider 360 is off Set CONTROL_CENTER_PROVIDER_360_ENABLED=true to enable. Default remains OFF.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/providers",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 958,
+   "screenshot": "business_super_admin/control_center_providers.png",
+   "reload": {
+    "path": "/control-center/providers",
+    "h1": "Provider Registry",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/providers",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.providers.orgRef",
+   "route": "/control-center/providers/:orgRef",
+   "url": "/control-center/providers/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/providers/recovery-nonexistent-id",
+    "title": "Provider Registry - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 97,
+    "textHead": "Provider 360 is off Set CONTROL_CENTER_PROVIDER_360_ENABLED=true to enable. Default remains OFF.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/providers/recovery-nonexistent-id",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 974,
+   "screenshot": "business_super_admin/control_center_providers_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/control-center/providers/recovery-nonexistent-id",
+    "h1": "",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/providers/recovery-nonexistent-id",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.commercial-management",
+   "route": "/control-center/commercial-management",
+   "url": "/control-center/commercial-management",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccComMgmt",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/commercial-management",
+    "title": "Commercial Management - Kiorly Control Center (Marketplace)",
+    "h1": "Commercial Management",
+    "h2": "",
+    "textLen": 311,
+    "textHead": "Commercial Management Business workspace hub for package and price lifecycle. Reuses Commerce Kernel, plan-prices, offers and the commercial simulator — no competing catalogue. Commercial Management is off (CONTROL_CENTER_COMMERCIAL_MANAGEM",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": true,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 1,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/commercial-management/catalogue",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/commercial-management/dental",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 958,
+   "screenshot": "business_super_admin/control_center_commercial_management.png",
+   "reload": {
+    "path": "/control-center/commercial-management",
+    "h1": "Commercial Management",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/commercial-management/catalogue",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/commercial-management/dental",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.renewals",
+   "route": "/control-center/renewals",
+   "url": "/control-center/renewals",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccRenewals",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/renewals",
+    "title": "Renewals & retention - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 54,
+    "textHead": "Temporarily unavailable This feature is switched off.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": true,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/customer-success/renewals/overview",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 957,
+   "screenshot": "business_super_admin/control_center_renewals.png",
+   "reload": {
+    "path": "/control-center/renewals",
+    "h1": "",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/customer-success/renewals/overview",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.customer-success.adoption",
+   "route": "/control-center/customer-success/adoption",
+   "url": "/control-center/customer-success/adoption",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccProductAdoption",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/customer-success/adoption",
+    "title": "Product Adoption Analytics - Kiorly Control Center (Marketplace)",
+    "h1": "Product Adoption Analytics",
+    "h2": "",
+    "textLen": 365,
+    "textHead": "Product Adoption Analytics Vertical-specific activation milestones and operational usage for Clinic, Nursing, Pharmacy, Lab, Radiology and Dental. Operational metadata only — no clinical records. Temporarily unavailable This feature is swit",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": true,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 1,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/customer-success/adoption",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 973,
+   "screenshot": "business_super_admin/control_center_customer_success_adoption.png",
+   "reload": {
+    "path": "/control-center/customer-success/adoption",
+    "h1": "Product Adoption Analytics",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/customer-success/adoption",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.providers",
+   "route": "/providers",
+   "url": "/providers",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "providers",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/providers",
+    "title": "Provider directory - Kiorly Control Center (Marketplace)",
+    "h1": "Provider directory",
+    "h2": "",
+    "textLen": 693,
+    "textHead": "Provider directory Listing status mirrored from Kiorly (KXMOP01). Search All LIVE PAUSED Provider directory Provider Clinic Specialty Area Listing Updated Dr Demo Adel Kamel demo_dc_4 ENT — LIVE 17 Dec 2026 · 1:46 Dr Demo Mervat Ghoneim dem",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 8,
+    "zeroTokens": 0,
+    "dashTokens": 8,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 963,
+   "screenshot": "business_super_admin/providers.png",
+   "reload": {
+    "path": "/providers",
+    "h1": "Provider directory",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.messaging",
+   "route": "/messaging",
+   "url": "/messaging",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "messaging",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/messaging",
+    "title": "Messaging log - Kiorly Control Center (Marketplace)",
+    "h1": "Messaging log",
+    "h2": "",
+    "textLen": 317,
+    "textHead": "Messaging log Email, WhatsApp, SMS and push in one log. Recipients are masked. Channels and test send Something went wrong The request failed. Try again. Try again All Email WhatsApp SMS Push All QUEUED SENT DELIVERED READ FAILED RECEIVED A",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again",
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/messaging/stats",
+      "status": 403,
+      "code": "FORBIDDEN_WORKSPACE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/messaging/log",
+      "status": 403,
+      "code": "FORBIDDEN_WORKSPACE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1476,
+   "screenshot": "business_super_admin/messaging.png",
+   "reload": {
+    "path": "/messaging",
+    "h1": "Messaging log",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/messaging/stats",
+       "status": 403,
+       "code": "FORBIDDEN_WORKSPACE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/messaging/log",
+       "status": 403,
+       "code": "FORBIDDEN_WORKSPACE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.orders",
+   "route": "/orders",
+   "url": "/orders",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "orders",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/orders",
+    "title": "Order monitors - Kiorly Control Center (Marketplace)",
+    "h1": "Order monitors",
+    "h2": "",
+    "textLen": 342,
+    "textHead": "Order monitors Pharmacy orders and lab bookings. Resubmit a paid order that never reached the partner. Pharmacy orders Lab bookings All PENDING_PAYMENT PAID SUBMITTED READY OUT_FOR_DELIVERY DISPENSED PARTIALLY_FULFILLED PARTIAL_REVIEW REJEC",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 2,
+    "tabLabels": [
+     "Pharmacy orders",
+     "Lab bookings"
+    ],
+    "rows": 1,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 970,
+   "screenshot": "business_super_admin/orders.png",
+   "reload": {
+    "path": "/orders",
+    "h1": "Order monitors",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Pharmacy orders",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 342,
+     "lenAfter": 342,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Lab bookings",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 342,
+     "lenAfter": 287,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.fees",
+   "route": "/fees",
+   "url": "/fees",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "fees",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/fees",
+    "title": "Fee statements - Kiorly Control Center (Marketplace)",
+    "h1": "Fee statements",
+    "h2": "",
+    "textLen": 347,
+    "textHead": "Fee statements Kiorly's own marketplace fee per partner. The VAT line is configuration, not a filing. Export CSV From To Marketplace fee EGP 0 VAT (0%) EGP 0 Total EGP 0 VAT rate not configured (NEEDS_HUMAN) · 17 Nov 2026 · 2:00 – 18 Dec 20",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 3,
+    "dashTokens": 1,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 985,
+   "screenshot": "business_super_admin/fees.png",
+   "reload": {
+    "path": "/fees",
+    "h1": "Fee statements",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-ops",
+   "route": "/provider-ops",
+   "url": "/provider-ops",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "providerOps",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-ops",
+    "title": "Provider Operations Center - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Operations Center",
+    "h2": "Queues",
+    "textLen": 1415,
+    "textHead": "Provider Operations Center 0 open cases Every onboarding exception in one inbox: missing documents, failed checks, risk, duplicates, contracts, payments, provisioning and more. Each case has an owner, an SLA and a history. The ops centre is",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 22,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 976,
+   "screenshot": "business_super_admin/provider_ops.png",
+   "reload": {
+    "path": "/provider-ops",
+    "h1": "Provider Operations Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-ops.cases.id",
+   "route": "/provider-ops/cases/:id",
+   "url": "/provider-ops/cases/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-ops/cases/recovery-nonexistent-id",
+    "title": "Provider Operations Center - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Operations Center",
+    "h2": "Case",
+    "textLen": 486,
+    "textHead": "Provider Operations Center 0 open cases Every onboarding exception in one inbox: missing documents, failed checks, risk, duplicates, contracts, payments, provisioning and more. Each case has an owner, an SLA and a history. The ops centre is",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Could not load this.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/provider-ops/cases/recovery-nonexistent-id",
+      "status": 404,
+      "code": "CASE_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 964,
+   "screenshot": "business_super_admin/provider_ops_cases_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/provider-ops/cases/recovery-nonexistent-id",
+    "h1": "Provider Operations Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/provider-ops/cases/recovery-nonexistent-id",
+       "status": 404,
+       "code": "CASE_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-ops.provisioning",
+   "route": "/provider-ops/provisioning",
+   "url": "/provider-ops/provisioning",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-ops/provisioning",
+    "title": "Provider Operations Center - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Operations Center",
+    "h2": "Start or retry",
+    "textLen": 2220,
+    "textHead": "Provider Operations Center 0 open cases Every onboarding exception in one inbox: missing documents, failed checks, risk, duplicates, contracts, payments, provisioning and more. Each case has an owner, an SLA and a history. The ops centre is",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 7,
+    "zeroTokens": 5,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 959,
+   "screenshot": "business_super_admin/provider_ops_provisioning.png",
+   "reload": {
+    "path": "/provider-ops/provisioning",
+    "h1": "Provider Operations Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-ops.enterprise",
+   "route": "/provider-ops/enterprise",
+   "url": "/provider-ops/enterprise",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-ops/enterprise",
+    "title": "Provider Operations Center - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Operations Center",
+    "h2": "New enterprise onboarding",
+    "textLen": 627,
+    "textHead": "Provider Operations Center 0 open cases Every onboarding exception in one inbox: missing documents, failed checks, risk, duplicates, contracts, payments, provisioning and more. Each case has an owner, an SLA and a history. The ops centre is",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 967,
+   "screenshot": "business_super_admin/provider_ops_enterprise.png",
+   "reload": {
+    "path": "/provider-ops/enterprise",
+    "h1": "Provider Operations Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-ops.enterprise.id",
+   "route": "/provider-ops/enterprise/:id",
+   "url": "/provider-ops/enterprise/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-ops/enterprise/recovery-nonexistent-id",
+    "title": "Provider Operations Center - Kiorly Control Center (Marketplace)",
+    "h1": "Provider Operations Center",
+    "h2": "recovery-nonexistent-id",
+    "textLen": 518,
+    "textHead": "Provider Operations Center 0 open cases Every onboarding exception in one inbox: missing documents, failed checks, risk, duplicates, contracts, payments, provisioning and more. Each case has an owner, an SLA and a history. The ops centre is",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Could not load this.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/enterprise-onboarding/recovery-nonexistent-id",
+      "status": 404,
+      "code": "ENTERPRISE_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 985,
+   "screenshot": "business_super_admin/provider_ops_enterprise_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/provider-ops/enterprise/recovery-nonexistent-id",
+    "h1": "Provider Operations Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/enterprise-onboarding/recovery-nonexistent-id",
+       "status": 404,
+       "code": "ENTERPRISE_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.unscoped.flags",
+   "route": "/flags",
+   "url": "/flags",
+   "expect": "allow",
+   "workspace": null,
+   "surface": "sidebar",
+   "navKey": "flags",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/flags",
+    "title": "Feature flags - Kiorly Control Center (Marketplace)",
+    "h1": "Feature flags",
+    "h2": "",
+    "textLen": 21607,
+    "textHead": "Feature flags Every flag of every product. OFF stops new actions only — never hides data (KXMOP07–11). Flags Launch gates Approvals Audit trail Propagation Search Product All kiorex kiorly-clinic kiorex-account kiorly-pharmacy kiorly-lab al",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [
+     "growth.provider_links",
+     "growth.provider_marketing_v2"
+    ],
+    "badTokens": [],
+    "kiorexText": [
+     "kiorex",
+     "kiorex-account",
+     "clinic.kiorex_listing\t—",
+     "clinic.kiorex_listing",
+     "lab.kiorex_bookings",
+     "nurse.individual_kiorex_listing"
+    ],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 5,
+    "tabLabels": [
+     "Flags",
+     "Launch gates",
+     "Approvals",
+     "Audit trail",
+     "Propagation"
+    ],
+    "rows": 212,
+    "zeroTokens": 0,
+    "dashTokens": 211,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1050,
+   "screenshot": "business_super_admin/flags.png",
+   "reload": {
+    "path": "/flags",
+    "h1": "Feature flags",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Flags",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 21607,
+     "lenAfter": 21607,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Launch gates",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 21607,
+     "lenAfter": 1616,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Approvals",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1616,
+     "lenAfter": 238,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Audit trail",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 238,
+     "lenAfter": 2360,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Propagation",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2360,
+     "lenAfter": 509,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.onboarding",
+   "route": "/onboarding",
+   "url": "/onboarding",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "onboarding",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/onboarding",
+    "title": "Organization onboarding - Kiorly Control Center (Marketplace)",
+    "h1": "Organization onboarding",
+    "h2": "",
+    "textLen": 359,
+    "textHead": "Organization onboarding Import another organization's SQL dump, spreadsheets and patient files into a quarantined batch. The scan proposes the mapping; anything ambiguous becomes a task for a human. Nothing touches live data until a second ",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 975,
+   "screenshot": "business_super_admin/onboarding.png",
+   "reload": {
+    "path": "/onboarding",
+    "h1": "Organization onboarding",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.onboarding.id",
+   "route": "/onboarding/:id",
+   "url": "/onboarding/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/onboarding/recovery-nonexistent-id",
+    "title": "Onboarding imports - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 63,
+    "textHead": "Something went wrong The request failed. Try again. Try again",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/dry-run",
+      "status": 404,
+      "code": "IMPORT_NOT_FOUND",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/audit",
+      "status": 404,
+      "code": "IMPORT_NOT_FOUND",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id",
+      "status": 404,
+      "code": "IMPORT_NOT_FOUND",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/tasks",
+      "status": 404,
+      "code": "IMPORT_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 962,
+   "screenshot": "business_super_admin/onboarding_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/onboarding/recovery-nonexistent-id",
+    "h1": "",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id",
+       "status": 404,
+       "code": "IMPORT_NOT_FOUND",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/dry-run",
+       "status": 404,
+       "code": "IMPORT_NOT_FOUND",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/audit",
+       "status": 404,
+       "code": "IMPORT_NOT_FOUND",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/imports/recovery-nonexistent-id/tasks",
+       "status": 404,
+       "code": "IMPORT_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.partner-onboarding",
+   "route": "/partner-onboarding",
+   "url": "/partner-onboarding",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "partnerOnboarding",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/partner-onboarding",
+    "title": "Partner onboarding - Kiorly Control Center (Marketplace)",
+    "h1": "Partner onboarding",
+    "h2": "Enrolment codes",
+    "textLen": 835,
+    "textHead": "Partner onboarding Standalone clinics, nurses, pharmacies and labs asking to join Kiorly. Automated checks run themselves; steps that need a person are highlighted. Enrolment codes A partner product needs a one-time code from here to send i",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 0,
+    "dashTokens": 2,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 952,
+   "screenshot": "business_super_admin/partner_onboarding.png",
+   "reload": {
+    "path": "/partner-onboarding",
+    "h1": "Partner onboarding",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.partner-onboarding.id",
+   "route": "/partner-onboarding/:id",
+   "url": "/partner-onboarding/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/partner-onboarding/recovery-nonexistent-id",
+    "title": "Partner onboarding - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 63,
+    "textHead": "Something went wrong The request failed. Try again. Try again",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners/recovery-nonexistent-id",
+      "status": 404,
+      "code": "PARTNER_CONNECTION_NOT_FOUND",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners/recovery-nonexistent-id/audit",
+      "status": 404,
+      "code": "PARTNER_CONNECTION_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 972,
+   "screenshot": "business_super_admin/partner_onboarding_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/partner-onboarding/recovery-nonexistent-id",
+    "h1": "",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/partners/recovery-nonexistent-id",
+       "status": 404,
+       "code": "PARTNER_CONNECTION_NOT_FOUND",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/partners/recovery-nonexistent-id/audit",
+       "status": 404,
+       "code": "PARTNER_CONNECTION_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.partner-leads",
+   "route": "/partner-leads",
+   "url": "/partner-leads",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "partnerLeads",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/partner-leads",
+    "title": "Partner leads - Kiorly Control Center (Marketplace)",
+    "h1": "Partner leads",
+    "h2": "Onboarding funnel",
+    "textLen": 725,
+    "textHead": "Partner leads Organisations that pressed Talk to us in a Kiorly product. Contact them within the time they asked for; the status follows their onboarding request automatically. Onboarding funnel Distinct organisations, from privacy-safe cou",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 8,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 958,
+   "screenshot": "business_super_admin/partner_leads.png",
+   "reload": {
+    "path": "/partner-leads",
+    "h1": "Partner leads",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads",
+   "route": "/leads",
+   "url": "/leads",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "siteLeads",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads",
+    "title": "Join requests - Kiorly Control Center (Marketplace)",
+    "h1": "Join requests",
+    "h2": "",
+    "textLen": 1247,
+    "textHead": "Join requests Providers who asked to join Kiorly from the Kiorly site (standalone, or standalone and connected to Kiorly marketplace). Contact details are encrypted at rest; opening a request is logged. Export CSV Owner and reminders Onboar",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 14,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 963,
+   "screenshot": "business_super_admin/leads.png",
+   "reload": {
+    "path": "/leads",
+    "h1": "Join requests",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads.settings",
+   "route": "/leads/settings",
+   "url": "/leads/settings",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads/settings",
+    "title": "Join flow settings - Kiorly Control Center (Marketplace)",
+    "h1": "Join flow settings",
+    "h2": "",
+    "textLen": 563,
+    "textHead": "Back to join requests Join flow settings Picklists and rules the site form uses. Changes apply to the public form within a minute. Version 0 · built-in defaults (not saved yet) You can read these settings. Only a super admin can change them",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 974,
+   "screenshot": "business_super_admin/leads_settings.png",
+   "reload": {
+    "path": "/leads/settings",
+    "h1": "Join flow settings",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads.routing",
+   "route": "/leads/routing",
+   "url": "/leads/routing",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads/routing",
+    "title": "Owner and reminders - Kiorly Control Center (Marketplace)",
+    "h1": "Owner and reminders",
+    "h2": "Owner rotation",
+    "textLen": 1392,
+    "textHead": "Join requests Owner and reminders New join requests are given to the next eligible team member in turn. A request that stays New and untouched is reminded to its owner, then to the super admins. Saving is for super admins and is audited; no",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 3,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 953,
+   "screenshot": "business_super_admin/leads_routing.png",
+   "reload": {
+    "path": "/leads/routing",
+    "h1": "Owner and reminders",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads.onboarding",
+   "route": "/leads/onboarding",
+   "url": "/leads/onboarding",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads/onboarding",
+    "title": "Onboarding drafts - Kiorly Control Center (Marketplace)",
+    "h1": "Onboarding drafts",
+    "h2": "",
+    "textLen": 596,
+    "textHead": "Join requests Onboarding drafts Created automatically when a join request reaches Onboarding or Won: one draft per request, never a second one. A draft is reviewed and submitted by the team and approved by a different super admin. It never ",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 1,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 962,
+   "screenshot": "business_super_admin/leads_onboarding.png",
+   "reload": {
+    "path": "/leads/onboarding",
+    "h1": "Onboarding drafts",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads.onboarding.id",
+   "route": "/leads/onboarding/:id",
+   "url": "/leads/onboarding/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads/onboarding/recovery-nonexistent-id",
+    "title": "Join requests - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 63,
+    "textHead": "Something went wrong The request failed. Try again. Try again",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/lead-onboarding/recovery-nonexistent-id",
+      "status": 404,
+      "code": "LEAD_ONBOARDING_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 967,
+   "screenshot": "business_super_admin/leads_onboarding_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/leads/onboarding/recovery-nonexistent-id",
+    "h1": "",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/lead-onboarding/recovery-nonexistent-id",
+       "status": 404,
+       "code": "LEAD_ONBOARDING_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.leads.id",
+   "route": "/leads/:id",
+   "url": "/leads/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/leads/recovery-nonexistent-id",
+    "title": "Join requests - Kiorly Control Center (Marketplace)",
+    "h1": "",
+    "h2": "",
+    "textLen": 63,
+    "textHead": "Something went wrong The request failed. Try again. Try again",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads/recovery-nonexistent-id",
+      "status": 404,
+      "code": "LEAD_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 964,
+   "screenshot": "business_super_admin/leads_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/leads/recovery-nonexistent-id",
+    "h1": "",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/leads/recovery-nonexistent-id",
+       "status": 404,
+       "code": "LEAD_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.kiorly-markets",
+   "route": "/kiorly-markets",
+   "url": "/kiorly-markets",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "kiorlyMarkets",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/kiorly-markets",
+    "title": "Market launch - Kiorly Control Center (Marketplace)",
+    "h1": "Market launch",
+    "h2": "",
+    "textLen": 293,
+    "textHead": "Market launch Kiorly markets (one per country) hold the pack for provider organisations. An organisation belongs to its country for life: it appears only in the Kiorly marketplace market of the same country and cannot be moved. Something we",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 503,
+      "code": "CLINIC_UNAVAILABLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 503,
+      "code": "CLINIC_UNAVAILABLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 503,
+      "code": "CLINIC_UNAVAILABLE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 3992,
+   "screenshot": "business_super_admin/kiorly_markets.png",
+   "reload": {
+    "path": "/kiorly-markets",
+    "h1": "Market launch",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-markets",
+       "status": 503,
+       "code": "CLINIC_UNAVAILABLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-markets",
+       "status": 503,
+       "code": "CLINIC_UNAVAILABLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-markets",
+       "status": 503,
+       "code": "CLINIC_UNAVAILABLE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.kiorly-plans",
+   "route": "/kiorly-plans",
+   "url": "/kiorly-plans",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "kiorlyPlans",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/kiorly-plans",
+    "title": "Plans - Kiorly Control Center (Marketplace)",
+    "h1": "Plans",
+    "h2": "Clinic plans",
+    "textLen": 2369,
+    "textHead": "Plans The subscription plans shown on the Kiorly landing page. A change here appears there within about a minute, with no release. You can read the plans and propose prices. Only a super admin changes plan names and wording, and a super adm",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "The Clinic is not reachable right now, so its plans cannot be shown or changed. Nothing was lost; try again in a moment.",
+     "The price connection to the Pharmacy is not set up yet, so its prices cannot be shown or proposed.",
+     "The price connection to the Lab is not set up yet, so its prices cannot be shown or proposed."
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 7,
+    "tabLabels": [
+     "All",
+     "Waiting",
+     "Approved",
+     "Rejected",
+     "Withdrawn",
+     "Pharmacy",
+     "Lab"
+    ],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 977,
+   "screenshot": "business_super_admin/kiorly_plans.png",
+   "reload": {
+    "path": "/kiorly-plans",
+    "h1": "Plans",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "All",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Waiting",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Approved",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Rejected",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Withdrawn",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Pharmacy",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Lab",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 2369,
+     "lenAfter": 2369,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.reference-catalogues",
+   "route": "/reference-catalogues",
+   "url": "/reference-catalogues",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "referenceCatalogues",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/reference-catalogues",
+    "title": "Reference catalogues - Kiorly Control Center (Marketplace)",
+    "h1": "Reference catalogues",
+    "h2": "Registered medicines (Egyptian Drug Authority)",
+    "textLen": 1410,
+    "textHead": "Reference catalogues Read-only for pharmacies and labs The national medicine list and the laboratory test list that Kiorly Pharmacy and Kiorly Lab show to every pharmacy and lab, read-only. Data comes only from files you import with a licen",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [
+     "Dental procedures (Kiorex curated list)"
+    ],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 2,
+    "tabLabels": [
+     "Items",
+     "Imports"
+    ],
+    "rows": 0,
+    "zeroTokens": 4,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 961,
+   "screenshot": "business_super_admin/reference_catalogues.png",
+   "reload": {
+    "path": "/reference-catalogues",
+    "h1": "Reference catalogues",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Items",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1410,
+     "lenAfter": 1410,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Imports",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1410,
+     "lenAfter": 1103,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.lab-facilities",
+   "route": "/lab-facilities",
+   "url": "/lab-facilities",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "labFacilities",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/lab-facilities",
+    "title": "Lab facilities and accreditation - Kiorly Control Center (Marketplace)",
+    "h1": "Lab facilities and accreditation",
+    "h2": "",
+    "textLen": 366,
+    "textHead": "Lab facilities and accreditation How each lab appears to patients when they compare labs. Accreditation is shown only from a verified, unexpired record. Read only. Verification is decided in the Lab's own maker-checker queue and arrives her",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 971,
+   "screenshot": "business_super_admin/lab_facilities.png",
+   "reload": {
+    "path": "/lab-facilities",
+    "h1": "Lab facilities and accreditation",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.rx-relay",
+   "route": "/rx-relay",
+   "url": "/rx-relay",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "rxRelay",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/rx-relay",
+    "title": "Prescription relay - Kiorly Control Center (Marketplace)",
+    "h1": "Prescription relay",
+    "h2": "Last 24 hours",
+    "textLen": 811,
+    "textHead": "Prescription relay Prescriptions the clinics issued, on their way to the pharmacy the patient or ops chose. This screen shows ids and status codes only; it never shows a medicine, a patient or a prescriber. Waiting for a pharmacy 0 In fligh",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 10,
+    "dashTokens": 2,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 952,
+   "screenshot": "business_super_admin/rx_relay.png",
+   "reload": {
+    "path": "/rx-relay",
+    "h1": "Prescription relay",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.imaging-links",
+   "route": "/imaging-links",
+   "url": "/imaging-links",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "imagingLinks",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/imaging-links",
+    "title": "Imaging facilities and their Radiology centre - Kiorly Control Center (Marketplace)",
+    "h1": "Imaging facilities and their Radiology centre",
+    "h2": "Linked facilities",
+    "textLen": 664,
+    "textHead": "Imaging facilities and their Radiology centre Link each imaging facility once to the Kiorly Radiology registration that runs it. Kiorly marketplace offers a facility to patients only after it is linked, and books, relays referrals and reads",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 964,
+   "screenshot": "business_super_admin/imaging_links.png",
+   "reload": {
+    "path": "/imaging-links",
+    "h1": "Imaging facilities and their Radiology centre",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.lab-result-holds",
+   "route": "/lab-result-holds",
+   "url": "/lab-result-holds",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "labHolds",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/lab-result-holds",
+    "title": "Held lab results - Kiorly Control Center (Marketplace)",
+    "h1": "Held lab results",
+    "h2": "",
+    "textLen": 337,
+    "textHead": "Held lab results A lab result is held when it names a Kiorly account other than the one that placed the order (for example after the laboratory merged two patient records). It is in no account until you decide. The laboratory has been told.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": true,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 961,
+   "screenshot": "business_super_admin/lab_result_holds.png",
+   "reload": {
+    "path": "/lab-result-holds",
+    "h1": "Held lab results",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.onboarding-kpis",
+   "route": "/onboarding-kpis",
+   "url": "/onboarding-kpis",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "onboardingKpis",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/onboarding-kpis",
+    "title": "Onboarding funnel - Kiorly Control Center (Marketplace)",
+    "h1": "Onboarding funnel",
+    "h2": "Funnel",
+    "textLen": 1059,
+    "textHead": "Onboarding funnel Provider applications from start to first booking. Aggregates only; segments with fewer than 5 applications are hidden. Window 30 days 90 days 12 months Funnel No applications in this window. Where applications stop — Time",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 10,
+    "dashTokens": 10,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 968,
+   "screenshot": "business_super_admin/onboarding_kpis.png",
+   "reload": {
+    "path": "/onboarding-kpis",
+    "h1": "Onboarding funnel",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.provider-success",
+   "route": "/provider-success",
+   "url": "/provider-success",
+   "expect": "allow",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "providerSuccess",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/provider-success",
+    "title": "Provider success - Kiorly Control Center (Marketplace)",
+    "h1": "Provider success",
+    "h2": "Open signals",
+    "textLen": 1016,
+    "textHead": "Provider success Setup gaps after activation, reminders through the communication hub with consent, caps and opt-out, and whether reminders help. Evaluate now Reminders are off (launch-locked: wording and caps need founder approval). Signal",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 8,
+    "zeroTokens": 7,
+    "dashTokens": 24,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 983,
+   "screenshot": "business_super_admin/provider_success.png",
+   "reload": {
+    "path": "/provider-success",
+    "h1": "Provider success",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.global",
+   "route": "/global",
+   "url": "/global",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/global",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 117,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /global Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./globalBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 952,
+   "screenshot": "business_super_admin/global.png",
+   "reload": {
+    "path": "/global",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.control-center.content",
+   "route": "/control-center/content",
+   "url": "/control-center/content",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "ccContent",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/content",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 133,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /control-center/content Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./control-center/contentBack to my da"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 954,
+   "screenshot": "business_super_admin/control_center_content.png",
+   "reload": {
+    "path": "/control-center/content",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.moderation",
+   "route": "/moderation",
+   "url": "/moderation",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "sidebar",
+   "navKey": "moderation",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/moderation",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 121,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /moderation Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./moderationBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 969,
+   "screenshot": "business_super_admin/moderation.png",
+   "reload": {
+    "path": "/moderation",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.commissions",
+   "route": "/commissions",
+   "url": "/commissions",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "commissions",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/commissions",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 122,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /commissions Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./commissionsBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 956,
+   "screenshot": "business_super_admin/commissions.png",
+   "reload": {
+    "path": "/commissions",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.staff",
+   "route": "/staff",
+   "url": "/staff",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "staff",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/staff",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 116,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /staff Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./staffBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 974,
+   "screenshot": "business_super_admin/staff.png",
+   "reload": {
+    "path": "/staff",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth",
+   "route": "/growth",
+   "url": "/growth",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "growth-nav",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 117,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growthBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 953,
+   "screenshot": "business_super_admin/growth.png",
+   "reload": {
+    "path": "/growth",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.markets.wizard",
+   "route": "/growth/markets/wizard",
+   "url": "/growth/markets/wizard",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/markets/wizard",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 132,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/markets/wizard Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/markets/wizardBack to my das"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 983,
+   "screenshot": "business_super_admin/growth_markets_wizard.png",
+   "reload": {
+    "path": "/growth/markets/wizard",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.lifecycle",
+   "route": "/growth/lifecycle",
+   "url": "/growth/lifecycle",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "growth-nav",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/lifecycle",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 127,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/lifecycle Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/lifecycleBack to my dashboar"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/control-center/customer-success",
+     "/control-center/providers",
+     "/control-center/customer-success/adoption",
+     "/providers",
+     "/onboarding-kpis",
+     "/provider-success",
+     "/messaging",
+     "/orders",
+     "/reference-catalogues",
+     "/lab-facilities",
+     "/rx-relay",
+     "/imaging-links",
+     "/lab-result-holds",
+     "/control-center/commercial-management",
+     "/control-center/renewals",
+     "/fees",
+     "/control-center/content/business",
+     "/onboarding",
+     "/partner-onboarding",
+     "/partner-leads",
+     "/leads",
+     "/kiorly-markets",
+     "/kiorly-plans",
+     "/flags",
+     "/provider-ops"
+    ],
+    "workspace": "business",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 961,
+   "screenshot": "business_super_admin/growth_lifecycle.png",
+   "reload": {
+    "path": "/growth/lifecycle",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  }
+ ],
+ "backForward": [
+  {
+   "a": "/business",
+   "b": "/control-center/customer-success",
+   "backPath": "/business",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/customer-success",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/customer-success",
+   "b": "/control-center/providers",
+   "backPath": "/control-center/customer-success",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/providers",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/providers",
+   "b": "/control-center/commercial-management",
+   "backPath": "/control-center/providers",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/commercial-management",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/commercial-management",
+   "b": "/control-center/renewals",
+   "backPath": "/control-center/commercial-management",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/renewals",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/renewals",
+   "b": "/control-center/customer-success/adoption",
+   "backPath": "/control-center/renewals",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/customer-success/adoption",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/customer-success/adoption",
+   "b": "/providers",
+   "backPath": "/control-center/customer-success/adoption",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/providers",
+   "fwdOk": true
+  }
+ ],
+ "sidebar": [
+  {
+   "workspace": "global",
+   "offered": false
+  },
+  {
+   "workspace": "marketplace",
+   "offered": false
+  },
+  {
+   "workspace": "business",
+   "offered": true,
+   "sidebarCount": 25,
+   "missingFromSidebar": [],
+   "unexpectedInSidebar": [
+    "/control-center/content/business"
+   ],
+   "clicks": [
+    {
+     "href": "/control-center/customer-success",
+     "finalPath": "/control-center/customer-success",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Customer Success Center",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/customer-success/overview",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/customer-success/tasks",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/control-center/providers",
+     "finalPath": "/control-center/providers",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Provider Registry",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/providers",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/control-center/customer-success/adoption",
+     "finalPath": "/control-center/customer-success/adoption",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Product Adoption Analytics",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/customer-success/adoption",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/providers",
+     "finalPath": "/providers",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Provider directory",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/onboarding-kpis",
+     "finalPath": "/onboarding-kpis",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Onboarding funnel",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/provider-success",
+     "finalPath": "/provider-success",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Provider success",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/messaging",
+     "finalPath": "/messaging",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": true,
+     "stillLoading": false,
+     "h1": "Messaging log",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/messaging/stats",
+        "status": 403,
+        "code": "FORBIDDEN_WORKSPACE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/messaging/log",
+        "status": 403,
+        "code": "FORBIDDEN_WORKSPACE",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/orders",
+     "finalPath": "/orders",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Order monitors",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/reference-catalogues",
+     "finalPath": "/reference-catalogues",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Reference catalogues",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/lab-facilities",
+     "finalPath": "/lab-facilities",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Lab facilities and accreditation",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/rx-relay",
+     "finalPath": "/rx-relay",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Prescription relay",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/imaging-links",
+     "finalPath": "/imaging-links",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Imaging facilities and their Radiology centre",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/lab-result-holds",
+     "finalPath": "/lab-result-holds",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Held lab results",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/control-center/commercial-management",
+     "finalPath": "/control-center/commercial-management",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Commercial Management",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/commercial-management/catalogue",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/commercial-management/dental",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/control-center/renewals",
+     "finalPath": "/control-center/renewals",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/customer-success/renewals/overview",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/fees",
+     "finalPath": "/fees",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Fee statements",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/control-center/content/business",
+     "finalPath": "/control-center/content/business",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Business content management",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/cms/catalogue",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/onboarding",
+     "finalPath": "/onboarding",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Organization onboarding",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/partner-onboarding",
+     "finalPath": "/partner-onboarding",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Partner onboarding",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/partner-leads",
+     "finalPath": "/partner-leads",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Partner leads",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/leads",
+     "finalPath": "/leads",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Join requests",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/kiorly-markets",
+     "finalPath": "/kiorly-markets",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": true,
+     "stillLoading": false,
+     "h1": "Market launch",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/kiorly-markets",
+        "status": 503,
+        "code": "CLINIC_UNAVAILABLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/kiorly-markets",
+        "status": 503,
+        "code": "CLINIC_UNAVAILABLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/kiorly-markets",
+        "status": 503,
+        "code": "CLINIC_UNAVAILABLE",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/kiorly-plans",
+     "finalPath": "/kiorly-plans",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Plans",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/flags",
+     "finalPath": "/flags",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Feature flags",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/provider-ops",
+     "finalPath": "/provider-ops",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Provider Operations Center",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  }
+ ]
+}
