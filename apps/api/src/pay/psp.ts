@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { providerBound } from './provider-bound';
+import { outboundApiOrigin } from './pay-url-registry';
 import { cfg } from '../common/config';
 import { safeEqual } from '../common/crypto';
 import { outboundFetch } from '../common/outbound-http';
@@ -24,7 +25,7 @@ export class FakePspAdapter implements PspAdapter {
   capabilities: PspCapabilities = { capture: true, void: true, status: false, partialRefund: true, hostedCheckout: true, cardFacts: false };
   constructor(public name: PspName) {}
   async createCheckout(i: { paymentId: string; amountMinor: number }) {
-    return { pspRef: `fake_${this.name}_${i.paymentId}`, checkoutUrl: `${cfg().publicBaseUrl}/api/v1/pay/fake-checkout/${i.paymentId}` };
+    return { pspRef: `fake_${this.name}_${i.paymentId}`, checkoutUrl: `${outboundApiOrigin()}/api/v1/pay/fake-checkout/${encodeURIComponent(i.paymentId)}` };
   }
   static sign(raw: string): string { return createHmac('sha256', cfg().pspFakeSecret).update(raw).digest('hex'); }
   verifyWebhook(raw: string, headers: Record<string, unknown>): PspWebhookEvent | null {

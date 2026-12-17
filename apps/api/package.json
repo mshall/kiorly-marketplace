@@ -2,7 +2,7 @@
   "name": "@kiorly/marketplace-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Kiorex marketplace API (NestJS modular monolith)",
+  "description": "Kiorly marketplace API (NestJS modular monolith)",
   "scripts": {
     "dev": "nest start --watch",
     "build": "prisma generate && nest build",

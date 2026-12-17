@@ -166,7 +166,7 @@ Status: As-built 24 Nov 2026 (Wave 2). Nothing is deployed; Universal Links and 
 The patient app caches the answer for a day and uses `liveMarkets` and `defaultMarket` for link routing; the app keeps its build-time API origin until a regional roll-out switches clients to `apiEndpoint` (not done: one region today).
 
 ### Link table (patient app)
-`https://kiorex.com/{ar|en}/{cc}/doctor/{slug|id}` -> doctor profile; `.../clinic/{slug}` -> search by clinic name (no clinic profile endpoint exists yet); `/r/{code}` referral or campaign (4 to 16 alphanumerics); `/q/{code}` provider link QR (8 Crockford base32, no I L O U); `/appointment/{id}` and `/a/{id}` appointment management (needs the existing sign-in, held and replayed). Custom scheme `kiorex://` accepts the same paths without the host, plus `kiorex://claim`, and keeps the existing `kiorex://auth/callback`, `kiorex://auth/logout` and `kiorex://visit-status/{token}`.
+`https://kiorly.com/{ar|en}/{cc}/doctor/{slug|id}` -> doctor profile; `.../clinic/{slug}` -> search by clinic name (no clinic profile endpoint exists yet); `/r/{code}` referral or campaign (4 to 16 alphanumerics); `/q/{code}` provider link QR (8 Crockford base32, no I L O U); `/appointment/{id}` and `/a/{id}` appointment management (needs the existing sign-in, held and replayed). Custom scheme `kiorex://` accepts the same paths without the host, plus `kiorex://claim`, and keeps the existing `kiorex://auth/callback`, `kiorex://auth/logout` and `kiorex://visit-status/{token}`.
 
 ### Security rules (all tested)
 - Closed route table; unknown path -> Home. No URL-valued parameter (`to`, `url`, `redirect`, `next`, `continue`, ...) is read, followed or reflected; hosts are an exact allow-list from build config; https only (http for localhost in dev builds).
@@ -180,7 +180,7 @@ The patient app caches the answer for a day and uses `liveMarkets` and `defaultM
 No `POST /growth/v1/touch` and no Play `referrer` parameter before the visitor presses Allow (equal-weight Not now). After Allow: one touch (`landingKind`, `ref`, `dwellMs`), the Play link gains `referrer=kxref%3D<p|r>.<code>` and the claim code appears (iOS). In the app, a link only stores a pending ref on the device (30 days); `sendPendingTouch` sends it only when growth consent is granted; the app consent state is a small local store (`growthConsent.ts`) that the consent package (GRW-P1-I) replaces through `setGrowthConsentReader`. Android reads the Play install referrer once (`expo-application` `getInstallReferrerAsync`), parses `kxref` strictly and stores a pending ref; no device fingerprinting, no advertising id, no IP. Consent wording is a draft (NEEDS_HUMAN, counsel).
 
 ### Native rebuild
-`associatedDomains: applinks:kiorex.com` (iOS) and the verified `intentFilters` (Android, `autoVerify`) are native config: a new EAS build is required. `expo-application` was added to `apps/mobile/package.json`. Env: `APP_LINK_HOST` (staging build host), `EXPO_PUBLIC_LINK_HOSTS` (allow-list the app accepts, default `kiorex.com,www.kiorex.com,kiorly.link`).
+`associatedDomains: applinks:kiorly.com` (iOS) and the verified `intentFilters` (Android, `autoVerify`) are native config: a new EAS build is required. `expo-application` was added to `apps/mobile/package.json`. Env: `APP_LINK_HOST` (staging build host), `EXPO_PUBLIC_LINK_HOSTS` (allow-list the app accepts, default `kiorly.com,www.kiorly.com,kiorly.link`).
 
 ### Known gaps
 - Doctor slugs: the doctor screen loads by provider id (`/providers/{id}`); slug URLs from the SEO pages resolve only once the slug lookup (GRW-P1-B/F `GrowthSlug`) is exposed. Until then a slug link opens the doctor screen with a not-found state.
@@ -361,7 +361,7 @@ Decision (27 Nov 2026, ADR-059 service `kiorly.admin`): **the Kiorly admin is th
 
 | | Kiorly super admin (`kiorex.admin`) | Kiorly admin (`kiorly.admin`) |
 |---|---|---|
-| Hosts (registry) | `admin.test.kiorex.com`, ... | `admin.test.kiorly.com`, ... |
+| Hosts (registry) | `admin.test.kiorly.com`, ... | `admin.test.kiorly.com`, ... |
 | Brand | Kiorly lockup, tab title "Kiorly Control Center (Marketplace)" | Kiorly lockup (Arabic lockup in Arabic), mark on phones, tab title "Kiorly Control Center", Kiorly favicon, `noindex` |
 | Views | everything | provider-product views: **Market launch (Kiorly markets, `/kiorly-markets`; see below)**, providers, onboarding, partner onboarding and leads, **join requests from the Kiorly site (`/leads`, `/leads/:id`, `/leads/settings`; see `PRODUCT_AREAS.md`)**, orders, fees, commissions and commission policy, finance, reconciliation, Kiorly Pay ops, payments connection, messaging, integrations, feature flags, operations, outbox |
 | Not offered (nor routed; a direct URL redirects to `/providers`) | | bookings, moderation, liquidity, safety, held deposits, home-visit gate, market policy, growth and acquisition |

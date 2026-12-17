@@ -1,3 +1,4 @@
+import { untrustedCallbackProblem } from '../../pay-url-registry';
 import { createHmac } from 'node:crypto';
 import { safeEqual } from '../../../common/crypto';
 import { ProviderError, mapStatus } from '../../../common/providers/http';
@@ -101,6 +102,9 @@ export class KashierPspAdapter implements PspAdapter {
 export function kashierEnvFrom(env: NodeJS.ProcessEnv = process.env): KashierEnv | null {
   const merchantId = env.KASHIER_MERCHANT_ID ?? ''; const paymentApiKey = env.KASHIER_PAYMENT_API_KEY ?? ''; const secretKey = env.KASHIER_SECRET_KEY ?? '';
   if (!merchantId || !paymentApiKey || !secretKey) return null;
+  // callback URLs from configuration are trusted only when their origin is registered for this environment (no Test -> Prod callback, no open redirect)
+  const bad = untrustedCallbackProblem('KASHIER_WEBHOOK_URL', env.KASHIER_WEBHOOK_URL, env) ?? untrustedCallbackProblem('KASHIER_REDIRECT_URL', env.KASHIER_REDIRECT_URL, env);
+  if (bad) throw new Error(`NEEDS_HUMAN: ${bad}`);
   return { merchantId, paymentApiKey, secretKey, webhookUrl: env.KASHIER_WEBHOOK_URL, redirectUrl: env.KASHIER_REDIRECT_URL, webhookAmountUnit: env.KASHIER_WEBHOOK_AMOUNT_UNIT === 'minor' ? 'minor' : 'major' };
 }
 

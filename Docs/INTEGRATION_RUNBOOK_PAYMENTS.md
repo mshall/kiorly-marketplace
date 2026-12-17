@@ -162,3 +162,10 @@ sequenceDiagram
 
 ### Kiorly Pay gateway {#kiorex-pay}
 The reference implementation of the neutral gateway contract (`payment.mapping.ts`): `KIOREXPAY_API_URL`, `KIOREXPAY_API_KEY`, `KIOREXPAY_WEBHOOK_SECRET` (16+ characters), webhook `/api/v1/pay/webhooks/kiorex_pay` signed with `X-Webhook-Timestamp` + `X-Webhook-Signature`. Funds-flow and licensing questions stay with counsel.
+
+## Canonical callback URLs and integration states (17 Dec 2026)
+
+- The webhook URL to register at a provider is the **canonical Kiorly URL of the environment**, copied from ops > Payments connection (the copy action returns the server value, never a value built in the browser). Test: `https://api.test.kiorly.com/api/v1/pay/webhooks/<psp>`; the same path exists on every registered host of the environment, so the temporary legacy alias reaches the same handler (no HTTP redirect, signature verification unchanged). Provider aliases: `/pay/webhooks/kiorly_pay` is an additive alias of `/pay/webhooks/kiorex_pay`.
+- Origins come from the server registry (`apps/api/src/common/hosts.ts` `ENV_ORIGINS`, logic in `pay/pay-url-registry.ts`), keyed by `KX_ENV`. `PUBLIC_BASE_URL` / `WEB_BASE_URL` only select among the registered origins of that environment; anything else is ignored and reported.
+- `API_CANONICAL_ROUTABLE=true` is set only after DNS, certificate and ingress for the canonical host are verified (see `Docs/recovery/requests/A.md`). Until then the ops screen shows "Not verified yet" and checkouts keep sending the configured legacy origin.
+- Integration states: NOT_CONFIGURED, CONFIGURED, SANDBOX_TESTED, AVAILABLE, DEGRADED, DISABLED, LIVE_APPROVAL_REQUIRED. SANDBOX_TESTED and AVAILABLE need a successful read-only vendor probe in the same check; the local signature self-test is not vendor evidence.

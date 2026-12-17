@@ -20645,7 +20645,7 @@ export interface paths {
         };
         get: operations["TelemedicineController_list"];
         put?: never;
-        /** DEV/mock only: create a Kiorex-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p) */
+        /** DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p) */
         post: operations["TelemedicineController_create"];
         delete?: never;
         options?: never;

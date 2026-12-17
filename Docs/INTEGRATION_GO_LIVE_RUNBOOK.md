@@ -9,7 +9,7 @@ Companion runbooks (written by other lanes): messaging `kiorex-platform/Docs/INT
 | Id | Item | Owner | Blocks | Launch guide |
 |---|---|---|---|---|
 | NH-AWS | Production AWS account, SCP relaxation, state backend, `tofu apply` decisions | F, A | every deploy step (A1 to A4), observability, storage, maps | 1.1 to 1.4, 1.7 |
-| NH-DNS | `kiorex.com` and `kiorly.com` DNS delegation, certificates, host names, Search Console and CrUX ownership | F | domains, TLS, Passport hosted domain, SEO and CrUX integrations | 2.1 to 2.6 |
+| NH-DNS | `kiorly.com` and `kiorly.com` DNS delegation, certificates, host names, Search Console and CrUX ownership | F | domains, TLS, Passport hosted domain, SEO and CrUX integrations | 2.1 to 2.6 |
 | NH-IDP | Production IdP choice confirmed (Cognito default) and client registration | F, D | Passport go-live, every product sign-in, store review accounts | 4.1, 4.2 |
 | NH-SMS | SMS sender registration (Egypt sender id or Twilio) | F, V | SMS real mode, OTP in production | 5.3 |
 | NH-EMAIL | SES domain verification, DKIM, SPF, DMARC, leave sandbox | F, A | email real mode | 5.2 |
@@ -49,7 +49,7 @@ Default: **Amazon Cognito** (scorecard `kiorex-account/Docs/IDP_SCORECARD.md`; t
 
 ## Domains, DNS, TLS, CDN, WAF
 
-Hosts (founder confirms, launch guide 2.2): `kiorex.com` (patient web, `www`), `account.kiorex.com` (Passport), `api.kiorex.com` (proposed); `kiorly.com` with `www` (Kiorly Home sign-in), `clinic.`, `nurse.`, `pharmacy.`, `lab.`, `app.` (alias of clinic) and `api.clinic|pharmacy|lab.kiorly.com` (proposed). Steps: delegate DNS to Route 53 (or add records), apply `infra/tofu/modules/aws/dns-certs` (ACM DNS validation), CloudFront behaviours including `/idp/*` for Kiorly Home, HSTS, apex to `www`, Universal and App Links association files per the launch guide 2.5. WAF (`modules/aws/waf`): a global rate cap in front of intake, leads, handoff and public sign-in config, because in-app limiters are fixed-window. Then set `PUBLIC_BASE_URL`, CORS allow-lists, OIDC redirect URIs and `KIORLY_HOME_ORIGINS` per product (production refuses handoff without it). Webhook callback URLs shown in the Control Center are `PUBLIC_BASE_URL` plus the route; they must be the https public host before they are entered at any vendor.
+Hosts (founder confirms, launch guide 2.2): `kiorly.com` (patient web, `www`), `account.kiorly.com` (Passport), `api.kiorly.com` (proposed); `kiorly.com` with `www` (Kiorly Home sign-in), `clinic.`, `nurse.`, `pharmacy.`, `lab.`, `app.` (alias of clinic) and `api.clinic|pharmacy|lab.kiorly.com` (proposed). Steps: delegate DNS to Route 53 (or add records), apply `infra/tofu/modules/aws/dns-certs` (ACM DNS validation), CloudFront behaviours including `/idp/*` for Kiorly Home, HSTS, apex to `www`, Universal and App Links association files per the launch guide 2.5. WAF (`modules/aws/waf`): a global rate cap in front of intake, leads, handoff and public sign-in config, because in-app limiters are fixed-window. Then set `PUBLIC_BASE_URL`, CORS allow-lists, OIDC redirect URIs and `KIORLY_HOME_ORIGINS` per product (production refuses handoff without it). Webhook callback URLs shown in the Control Center are `PUBLIC_BASE_URL` plus the route; they must be the https public host before they are entered at any vendor.
 
 ## Secrets Manager paths
 
