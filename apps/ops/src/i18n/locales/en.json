@@ -182,6 +182,13 @@
   },
   "flags": {
     "form": {
+      "stepUpSaved": "Your change is saved in this tab and can be resumed after the check.",
+      "resumed": "The pending change was applied.",
+      "stepUpStillNeeded": "The MFA check is not fresh yet. Confirm MFA, then try again.",
+      "pendingTitle": "A change is waiting for you",
+      "pendingBody": "This change was blocked until MFA was confirmed and has NOT been applied yet: {{summary}}",
+      "pendingReplay": "Apply it now",
+      "pendingDiscard": "Discard it",
       "changeX": "Change {{label}}",
       "change": "Change",
       "searchToPick": "Type to search, then pick from the list",

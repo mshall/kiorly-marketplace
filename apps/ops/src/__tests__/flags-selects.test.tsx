@@ -322,3 +322,62 @@ describe("approval tickets tab", () => {
     expect(await screen.findByText("Approval ticket APR-2026-0001 revoked")).toBeInTheDocument();
   });
 });
+
+describe("MFA step-up: the blocked change is kept and replayed (founder report: gate dialog 'refreshed' and stored nothing)", () => {
+  const pendingKey = "kx-pending-flag-request";
+  const stored = () => JSON.parse(sessionStorage.getItem(pendingKey) ?? "null");
+  const gateOne = async () => {
+    await open(); await userEvent.click(screen.getByTestId("gate-kiorly.telemedicine")); await screen.findByTestId("no-tickets-hint");
+    await userEvent.click(screen.getByTestId("ticket-open")); await userEvent.selectOptions(screen.getByTestId("tk-just"), "COUNSEL_MEMO"); await userEvent.click(screen.getByTestId("ticket-create"));
+    await waitFor(() => expect(screen.getByTestId("ticket-summary")).toBeInTheDocument());
+  };
+  beforeEach(() => sessionStorage.clear());
+
+  it("a gate refused with STEP_UP_REQUIRED saves the exact request, tells the operator, and stores nothing", async () => {
+    server.use(http.put("*/api/v1/admin/flags/:key/gate", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
+    await gateOne();
+    await userEvent.click(screen.getByTestId("gate-submit"));
+    expect((await screen.findAllByText(/Confirm your sign-in with MFA/)).length).toBeGreaterThan(0);
+    expect(stored()).toMatchObject({ method: "PUT", path: "/admin/flags/kiorly.telemedicine/gate", body: { approvalTicketId: "apr_1", gateId: "GTEL1" } });
+    expect(screen.getByTestId("gate-dialog")).toBeInTheDocument();
+  });
+
+  it("after the MFA round trip a banner offers the saved change; one click replays it once, refreshes the row and clears it", async () => {
+    sessionStorage.setItem(pendingKey, JSON.stringify({ method: "PUT", path: "/admin/flags/kiorly.reviews/values", body: { scope: "GLOBAL", value: "OFF", reason: "INCIDENT", ticket: "OPS-1" }, summary: "kiorly.reviews → OFF (GLOBAL)", at: Date.now() }));
+    let calls = 0;
+    server.use(http.put("*/api/v1/admin/flags/:key/values", () => { calls++; return HttpResponse.json({ status: "APPLIED", version: 9 }); }));
+    await open();
+    const banner = await screen.findByTestId("pending-banner");
+    expect(banner).toHaveTextContent("kiorly.reviews → OFF (GLOBAL)"); expect(banner).toHaveTextContent(/NOT been applied/);
+    await userEvent.dblClick(screen.getByTestId("pending-replay"));
+    await waitFor(() => expect(screen.queryByTestId("pending-banner")).toBeNull());
+    expect(calls).toBe(1); expect(stored()).toBeNull();
+  });
+
+  it("a replay that is still blocked keeps the banner and says so; discard drops it; stale or foreign requests are ignored", async () => {
+    sessionStorage.setItem(pendingKey, JSON.stringify({ method: "PUT", path: "/admin/flags/kiorly.reviews/values", body: {}, summary: "s", at: Date.now() }));
+    server.use(http.put("*/api/v1/admin/flags/:key/values", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
+    await open();
+    await userEvent.click(await screen.findByTestId("pending-replay"));
+    expect(await screen.findByText(/MFA check is not fresh yet/)).toBeInTheDocument();
+    expect(screen.getByTestId("pending-banner")).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("pending-discard"));
+    expect(screen.queryByTestId("pending-banner")).toBeNull(); expect(stored()).toBeNull();
+  });
+  it("ignores a stale request and any path outside /admin/", async () => {
+    sessionStorage.setItem(pendingKey, JSON.stringify({ method: "PUT", path: "/admin/x", summary: "s", at: Date.now() - 3_600_000 }));
+    await open(); expect(screen.queryByTestId("pending-banner")).toBeNull();
+    sessionStorage.setItem(pendingKey, JSON.stringify({ method: "POST", path: "/payments/refund", summary: "s", at: Date.now() }));
+    renderOps(<FlagsPage />); await screen.findAllByTestId(`toggle-${KEY}`); expect(screen.queryByTestId("pending-banner")).toBeNull();
+  });
+
+  it("the all-flags gate form refuses an impossible date instead of throwing", async () => {
+    await open(); await userEvent.click(screen.getByTestId("tab-gates"));
+    await userEvent.click(await screen.findByTestId("record-GKN1"));
+    const { fireEvent } = await import("@testing-library/react");
+    await userEvent.type(screen.getByLabelText(/Document link/), "https://docs.example/x");
+    expect(screen.getByTestId("gate-all-submit")).toBeEnabled();
+    fireEvent.change(screen.getByLabelText(/Approved on/), { target: { value: "2099-01-01" } });
+    expect(screen.getByTestId("gate-all-submit")).toBeDisabled();
+  });
+});

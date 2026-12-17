@@ -52,6 +52,8 @@ export function windowValid(expiry: string | undefined, start: string | undefine
 
 /** Today as yyyy-mm-dd in the browser's local time, for the date picker default and max. */
 export const todayLocal = (now = new Date()): string => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+/** A real calendar date (yyyy-mm-dd) that is not in the future: the gate and ticket forms refuse anything else instead of throwing on submit. */
+export const dateValid = (d: string, now = new Date()): boolean => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00Z`).getTime()) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d) && d <= todayLocal(now);
 /** A date-only value becomes noon UTC of that day so every timezone keeps the same calendar date. */
 export const dateToIso = (d: string): string => new Date(`${d}T12:00:00Z`).toISOString();
 

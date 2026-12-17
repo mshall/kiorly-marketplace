@@ -182,6 +182,13 @@
   },
   "flags": {
     "form": {
+      "stepUpSaved": "Votre modification est conservée dans cet onglet et pourra être reprise après la vérification.",
+      "resumed": "La modification en attente a été appliquée.",
+      "stepUpStillNeeded": "La vérification MFA n'est pas encore récente. Confirmez la MFA, puis réessayez.",
+      "pendingTitle": "Une modification vous attend",
+      "pendingBody": "Cette modification a été bloquée jusqu'à la confirmation de la MFA et n'a PAS encore été appliquée : {{summary}}",
+      "pendingReplay": "L'appliquer maintenant",
+      "pendingDiscard": "L'abandonner",
       "changeX": "Modifier {{label}}",
       "change": "Modifier",
       "searchToPick": "Saisissez pour rechercher, puis choisissez dans la liste",

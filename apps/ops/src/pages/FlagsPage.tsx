@@ -20,9 +20,9 @@ import { formatAge, formatDateTime } from "@/lib/format";
 import { GateDialog } from "./flags/GateDialog";
 import { ToggleDialog } from "./flags/ToggleDialog";
 import { TicketsTab } from "./flags/TicketsTab";
-import { MarketSelect, useFlagError } from "./flags/shared";
+import { MarketSelect, PendingBanner, useFlagError } from "./flags/shared";
 import { useTickets } from "@/api/flagOptions";
-import { dateToIso, todayLocal } from "@/lib/flagForm";
+import { dateToIso, dateValid, todayLocal } from "@/lib/flagForm";
 
 const PRODUCTS = ["kiorex", "kiorly-clinic", "kiorex-account", "kiorly-pharmacy", "kiorly-lab", "all"];
 const sel = "h-11 rounded-xl border border-input bg-card px-3 text-sm";
@@ -78,7 +78,7 @@ function ApprovalsTab({ canAct }: { canAct: boolean }) {
   const onErr = useFlagError();
   const { t, i18n } = useTranslation();
   const r = useFlagRequests(); const decide = useDecideRequest();
-  const act = (id: string, action: "approve" | "reject" | "review") => decide.mutate({ id, action }, { onSuccess: () => toast.success(t("flags.done")), onError: (e) => onErr(e) });
+  const act = (id: string, action: "approve" | "reject" | "review") => decide.mutate({ id, action }, { onSuccess: () => toast.success(t("flags.done")), onError: (e) => onErr(e, { method: "POST", path: `/admin/flags/requests/${id}/${action}`, summary: `${action} ${id}` }) });
   if (r.isLoading) return <CardSkeleton rows={1} />;
   if (r.error) return <ErrorState error={r.error} onRetry={() => void r.refetch()} />;
   return (
@@ -150,7 +150,7 @@ function GatesTab({ canAct }: { canAct: boolean }) {
   const approver = user?.name ?? user?.sub ?? "";
   if (board.isLoading) return <CardSkeleton rows={1} />;
   if (board.error) return <ErrorState error={board.error} onRetry={() => void board.refetch()} />;
-  const ok = approver.trim() && f.approvedOn && /^https?:\/\//i.test(f.documentUrl);
+  const ok = approver.trim() && dateValid(f.approvedOn) && /^https?:\/\//i.test(f.documentUrl);
   return (
     <div className="space-y-3" data-testid="gate-board">
       <p className="text-sm text-muted-foreground">{t("flags.gatesHint")}</p>
@@ -163,7 +163,7 @@ function GatesTab({ canAct }: { canAct: boolean }) {
       {gate && (
         <Dialog open onOpenChange={(o) => !o && setGate(null)}>
           <DialogContent data-testid="gate-all-dialog">
-            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); rec.mutate({ gateId: gate, body: { approver: approver.trim(), approvedOn: dateToIso(f.approvedOn), documentUrl: f.documentUrl.trim() } }, { onSuccess: () => { toast.success(t("flags.gateRecorded")); setGate(null); }, onError: (er) => onErr(er) }); }}>
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (!ok) return; const body = { approver: approver.trim(), approvedOn: dateToIso(f.approvedOn), documentUrl: f.documentUrl.trim() }; rec.mutate({ gateId: gate, body }, { onSuccess: () => { toast.success(t("flags.gateRecorded")); setGate(null); }, onError: (er) => onErr(er, { method: "PUT", path: `/admin/gates/${encodeURIComponent(gate)}`, body, summary: gate }) }); }}>
               <DialogHeader><DialogTitle>{t("flags.gateTitle")} <code className="text-sm">{gate}</code></DialogTitle><DialogDescription>{t("flags.gateHint")}</DialogDescription></DialogHeader>
               <div className="space-y-1"><Label htmlFor="ga-ap">{t("flags.approver")} *</Label><Input id="ga-ap" value={approver} readOnly aria-readonly="true" /></div>
               <div className="space-y-1"><Label htmlFor="ga-on">{t("flags.approvedOn")} *</Label><Input id="ga-on" type="date" max={todayLocal()} value={f.approvedOn} onChange={(e) => setF({ ...f, approvedOn: e.target.value })} required /></div>
@@ -184,6 +184,7 @@ export default function FlagsPage() {
   return (
     <div>
       <PageHeader title={t("flags.title")} hint={t("flags.hint")} />
+      <PendingBanner />
       <Tabs defaultValue="flags">
         <TabsList className="mb-4 h-auto flex-wrap justify-start">
           {(["flags", "gates", "tickets", "approvals", "audit", "propagation"] as const).map((k) => <TabsTrigger key={k} value={k} className="min-h-11 px-5" data-testid={`tab-${k}`}>{k === "tickets" ? t("flags.ticketsTab") : t(`flags.tabs.${k}`)}</TabsTrigger>)}

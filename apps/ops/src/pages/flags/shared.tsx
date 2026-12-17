@@ -3,22 +3,33 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useQueryClient } from "@tanstack/react-query";
+import { rawApi } from "@/api/client";
 import { SearchSelect, type SelectItem } from "@/components/SearchSelect";
 import { ApiError } from "@/api/errors";
 import { useAuth } from "@/auth/AuthProvider";
 import { useMarketList } from "@/api/hooks";
 import { useOrgOptions, useReleaseCohorts, type OrgOption } from "@/api/flagOptions";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
+import { clearPending, loadPending, savePending, type PendingFlagRequest } from "@/lib/pendingFlagRequest";
 import { orgScopeId } from "@/lib/flagForm";
 
 export const sel = "h-11 w-full rounded-xl border border-input bg-card px-3 text-sm disabled:opacity-50";
 const errMsg = (e: unknown, fallback: string) => (e instanceof ApiError ? `${e.code}: ${e.message}` : fallback);
 
-/** Flag changes need a fresh MFA step-up (401 STEP_UP_REQUIRED): ask for it and let the operator retry, instead of showing a raw error. Unchanged behaviour. */
+/**
+ * Flag changes need a fresh MFA step-up (401 STEP_UP_REQUIRED). The MFA check leaves the page, so the refused request is saved first and the operator
+ * gets a "resume" banner after coming back (PendingBanner); the old behaviour (redirect and forget) looked like a silent page refresh that stored nothing.
+ */
 export function useFlagError() {
   const { t } = useTranslation(); const { stepUp } = useAuth();
-  return (e: unknown) => {
-    if (e instanceof ApiError && e.code === "STEP_UP_REQUIRED") { toast.message(t("flags.stepUp")); void stepUp?.("/flags"); return; }
+  return (e: unknown, replay?: Omit<PendingFlagRequest, "at">) => {
+    if (e instanceof ApiError && e.code === "STEP_UP_REQUIRED") {
+      if (replay) savePending(replay);
+      toast.message(t("flags.stepUp"), { description: replay ? t("flags.form.stepUpSaved") : undefined });
+      void stepUp?.("/flags");
+      return;
+    }
     toast.error(errMsg(e, t("states.errorTitle")));
   };
 }
@@ -96,6 +107,34 @@ export function OrgPicker({ id, flagProduct, value, onChange }: { id: string; fl
         onSelect={(it) => onChange(it ? { value: it.value, label: it.label } : null)} onSearch={setQ} loading={orgs.isFetching} error={!!orgs.error} onRetry={() => void orgs.refetch()}
         hasMore={!!orgs.hasNextPage} onMore={() => void orgs.fetchNextPage()} />
       {value ? <p className="text-xs text-muted-foreground" data-testid={`${id}-stored`}>{t("flags.form.storedId")}: <code dir="ltr">{value.value}</code></p> : null}
+    </div>
+  );
+}
+
+/** After the MFA round trip: shows the change that was blocked and replays that exact request on one click (never automatically, never in a loop). */
+export function PendingBanner() {
+  const { t } = useTranslation(); const qc = useQueryClient(); const onErr = useFlagError();
+  const [req, setReq] = useState<PendingFlagRequest | null>(() => loadPending()); const [busy, setBusy] = useState(false);
+  if (!req) return null;
+  const replay = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await rawApi(req.method, req.path, req.body);
+      clearPending(); setReq(null); toast.success(t("flags.form.resumed"));
+      for (const k of ["flags", "approvals", "ops"]) void qc.invalidateQueries({ queryKey: [k] });
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "STEP_UP_REQUIRED") toast.error(t("flags.form.stepUpStillNeeded")); else { onErr(e); clearPending(); setReq(null); }
+    } finally { setBusy(false); }
+  };
+  return (
+    <div role="alert" className="mb-4 space-y-2 rounded-xl border-2 border-warning bg-warning-soft p-3 text-sm" data-testid="pending-banner" aria-busy={busy}>
+      <p className="font-semibold">{t("flags.form.pendingTitle")}</p>
+      <p>{t("flags.form.pendingBody", { summary: req.summary })}</p>
+      <div className="flex gap-2">
+        <Button size="sm" disabled={busy} onClick={() => void replay()} data-testid="pending-replay">{t("flags.form.pendingReplay")}</Button>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => { clearPending(); setReq(null); }} data-testid="pending-discard">{t("flags.form.pendingDiscard")}</Button>
+      </div>
     </div>
   );
 }

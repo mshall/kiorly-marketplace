@@ -22,7 +22,7 @@ function RevokeDialog({ ticket, onClose }: { ticket: Ticket; onClose: () => void
   const { t } = useTranslation(); const onErr = useFlagError(); const rev = useRevokeTicket(); const lock = useSubmitLock();
   const [preset, setPreset] = useState(""); const [note, setNote] = useState("");
   const guard = useGuardedClose(!!preset || !!note, onClose);
-  const submit = (e: FormEvent) => { e.preventDefault(); if (!reasonValid(preset, note)) return; lock(rev.isPending, () => rev.mutate({ id: ticket.id, reason: buildReason(preset, note) }, { onSuccess: () => { toast.success(t("flags.tickets.revoked", { no: ticket.ticketNo })); onClose(); }, onError: onErr })); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (!reasonValid(preset, note)) return; const reason = buildReason(preset, note); lock(rev.isPending, () => rev.mutate({ id: ticket.id, reason }, { onSuccess: () => { toast.success(t("flags.tickets.revoked", { no: ticket.ticketNo })); onClose(); }, onError: (er) => onErr(er, { method: "POST", path: `/admin/approvals/${ticket.id}/revoke`, body: { reason }, summary: t("flags.tickets.revokeTitle", { no: ticket.ticketNo }) }) })); };
   return (
     <Dialog open onOpenChange={(o) => !o && guard.requestClose()}>
       <DialogContent data-testid="revoke-dialog">

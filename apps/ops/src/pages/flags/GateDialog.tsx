@@ -9,7 +9,7 @@ import { useRevokeGate, type FlagRow } from "@/api/hooks";
 import { useGateBoard } from "@/api/home";
 import { useAuth } from "@/auth/AuthProvider";
 import { useCreateTicket, useRecordGateWithTicket, useTickets, type Ticket } from "@/api/flagOptions";
-import { allowedScopes, dateToIso, defaultScope, externalRefValid, gateOptions, JUSTIFICATIONS, TICKET_EXPIRY_PRESETS, TICKET_KINDS, ticketExpiry, todayLocal, usableTickets } from "@/lib/flagForm";
+import { allowedScopes, dateToIso, dateValid, defaultScope, externalRefValid, gateOptions, JUSTIFICATIONS, TICKET_EXPIRY_PRESETS, TICKET_KINDS, ticketExpiry, todayLocal, usableTickets } from "@/lib/flagForm";
 import { formatDateTime } from "@/lib/format";
 import { CohortSelect, DiscardPrompt, Field, MarketSelect, OrgPicker, sel, useFlagError, useGuardedClose, useSubmitLock, type OrgPick } from "./shared";
 
@@ -22,11 +22,12 @@ export function TicketForm({ flag, onCreated, onCancel }: { flag: FlagRow; onCre
   const [kind, setKind] = useState("LAUNCH_GATE"); const [scope, setScope] = useState<string>(defaultScope(flag)); const [mkt, setMkt] = useState("EG"); const [org, setOrg] = useState<OrgPick | null>(null); const [cohort, setCohort] = useState("");
   const [on, setOn] = useState(todayLocal()); const [just, setJust] = useState(""); const [note, setNote] = useState(""); const [ref, setRef] = useState(""); const [exp, setExp] = useState("NONE");
   const scopeId = scope === "MARKET" ? mkt : scope === "ORG" ? org?.value ?? "" : scope === "COHORT" ? cohort : "";
-  const ok = !!just && (just !== "OTHER" || !!note.trim()) && !!on && on <= todayLocal() && (scope === "GLOBAL" || !!scopeId) && externalRefValid(ref);
+  const ok = !!just && (just !== "OTHER" || !!note.trim()) && dateValid(on) && (scope === "GLOBAL" || !!scopeId) && externalRefValid(ref);
   const save = () => {
     if (!ok) return;
-    lock(create.isPending, () => create.mutate({ kind, subjectKey: flag.key, scope, ...(scope === "MARKET" ? { market: mkt } : scope !== "GLOBAL" ? { scopeId } : {}), approvedOn: dateToIso(on), justificationCategory: just, justificationNote: note.trim() || undefined, expiresAt: ticketExpiry(exp), externalRef: ref.trim() || undefined }, {
-      onSuccess: (tk) => { toast.success(t("flags.gateForm.ticketCreated", { no: tk.ticketNo })); onCreated(tk); }, onError: onErr,
+    const payload = { kind, subjectKey: flag.key, scope, ...(scope === "MARKET" ? { market: mkt } : scope !== "GLOBAL" ? { scopeId } : {}), approvedOn: dateToIso(on), justificationCategory: just, justificationNote: note.trim() || undefined, expiresAt: ticketExpiry(exp), externalRef: ref.trim() || undefined };
+    lock(create.isPending, () => create.mutate(payload, {
+      onSuccess: (tk) => { toast.success(t("flags.gateForm.ticketCreated", { no: tk.ticketNo })); onCreated(tk); }, onError: (er) => onErr(er, { method: "POST", path: "/admin/approvals", body: payload, summary: `${flag.key} · ${t("flags.gateForm.createTicket")}` }),
     }));
   };
   return (
@@ -71,7 +72,8 @@ function GateForm({ flag, onClose }: { flag: FlagRow; onClose: () => void }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ok || !chosen) return;
-    lock(rec.isPending, () => rec.mutate({ key: flag.key, gateId: gid, approvalTicketId: chosen.id, approver: chosen.approverName, approvedOn: chosen.approvedOn }, { onSuccess: () => { toast.success(t("flags.gateRecorded")); onClose(); }, onError: onErr }));
+    const body = { gateId: gid, approver: chosen.approverName, approvedOn: chosen.approvedOn, approvalTicketId: chosen.id };
+    lock(rec.isPending, () => rec.mutate({ key: flag.key, ...body }, { onSuccess: () => { toast.success(t("flags.gateRecorded")); onClose(); }, onError: (er) => onErr(er, { method: "PUT", path: `/admin/flags/${encodeURIComponent(flag.key)}/gate`, body, summary: `${flag.key} · ${gid} · ${chosen.ticketNo}` }) }));
   };
   return (
     <Dialog open onOpenChange={(o) => !o && guard.requestClose()}>
@@ -100,7 +102,7 @@ function GateForm({ flag, onClose }: { flag: FlagRow; onClose: () => void }) {
             : <TicketForm flag={flag} onCancel={() => setCreating(false)} onCreated={(tk) => { setCreating(false); setTicketId(tk.id); }} />}
           <DiscardPrompt guard={guard} />
           <DialogFooter>
-            {flag.gate && <Button type="button" variant="outline" disabled={rev.isPending} onClick={() => rev.mutate({ key: flag.key, reason: "revoked from console" }, { onSuccess: onClose, onError: onErr })}>{t("flags.gateRevoke")}</Button>}
+            {flag.gate && <Button type="button" variant="outline" disabled={rev.isPending} onClick={() => rev.mutate({ key: flag.key, reason: "revoked from console" }, { onSuccess: onClose, onError: (er) => onErr(er, { method: "POST", path: `/admin/flags/${encodeURIComponent(flag.key)}/gate/revoke`, body: { reason: "revoked from console" }, summary: `${flag.key} · ${t("flags.gateRevoke")}` }) })}>{t("flags.gateRevoke")}</Button>}
             <Button type="button" variant="outline" onClick={guard.requestClose}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={!ok || rec.isPending} data-testid="gate-submit">{t("flags.gateRecord")}</Button>
           </DialogFooter>

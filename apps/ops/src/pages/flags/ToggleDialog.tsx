@@ -58,9 +58,10 @@ function ToggleForm({ flag, market, onClose }: { flag: FlagRow; market: string; 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ok) return;
-    lock(set.isPending, () => set.mutate({ key: flag.key, body: { scope: scope as "GLOBAL", ...(scope !== "GLOBAL" ? { scopeId } : {}), value, reason: buildReason(preset, note), ticket, expiresAt, startsAt, ...(twoPerson && emergency ? { emergency: true } : {}) } }, {
+    const body = { scope: scope as "GLOBAL", ...(scope !== "GLOBAL" ? { scopeId } : {}), value, reason: buildReason(preset, note), ticket, expiresAt, startsAt, ...(twoPerson && emergency ? { emergency: true } : {}) };
+    lock(set.isPending, () => set.mutate({ key: flag.key, body }, {
       onSuccess: (r) => { toast.success(r.status === "PENDING_APPROVAL" ? t("flags.pendingApproval") : t("flags.applied")); onClose(); },
-      onError: (er) => onErr(er),
+      onError: (er) => onErr(er, { method: "PUT", path: `/admin/flags/${encodeURIComponent(flag.key)}/values`, body, summary: `${flag.key} → ${value} (${scope}${scopeId ? `:${scopeId}` : ""})` }),
     }));
   };
   const reachNote = scope === "GLOBAL" ? t("flags.form.reachGlobal") : scope === "MARKET" ? t("flags.form.reachMarket", { market: mkt }) : scope === "ORG" ? t("flags.form.reachOrg") : t("flags.form.reachCohort");

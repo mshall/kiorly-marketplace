@@ -182,6 +182,13 @@
   },
   "flags": {
     "form": {
+      "stepUpSaved": "Su cambio se guardó en esta pestaña y se puede reanudar tras la verificación.",
+      "resumed": "Se aplicó el cambio pendiente.",
+      "stepUpStillNeeded": "La verificación MFA aún no es reciente. Confirme la MFA y vuelva a intentarlo.",
+      "pendingTitle": "Hay un cambio esperándole",
+      "pendingBody": "Este cambio se bloqueó hasta confirmar la MFA y TODAVÍA no se ha aplicado: {{summary}}",
+      "pendingReplay": "Aplicarlo ahora",
+      "pendingDiscard": "Descartarlo",
       "changeX": "Cambiar {{label}}",
       "change": "Cambiar",
       "searchToPick": "Escriba para buscar y elija de la lista",
