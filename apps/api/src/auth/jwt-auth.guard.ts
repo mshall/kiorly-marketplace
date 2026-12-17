@@ -268,7 +268,11 @@ export class JwtAuthGuard implements CanActivate {
     }
     const authorizing = need?.length ? roles.filter((r) => rolesSatisfyNeed([r], need, workspace)) : roles;
     if (need?.length) await this.assertAuthorizingSeatMarket(user, authorizing, req, routePath);
-    await this.assertWorkspace(user, authorizing.length ? authorizing : roles, routeKey, workspace, rawRequestPath, req, routePath);
+    // A route authorized purely by a legacy @Roles role that is NOT an internal seat role (for example `dpo`) has no assignment of its own that could open a workspace,
+    // so the one-assignment rule cannot apply to it: the workspace is then decided by the caller's other roles exactly as before (ops_admin + dpo keeps the DPO lookup).
+    // If ANY authorizing role is a seat/internal role the strict rule stays: that role itself must open the workspace and cover the country.
+    const seatless = authorizing.length > 0 && !authorizing.some(isInternalRoleName);
+    await this.assertWorkspace(user, authorizing.length && !seatless ? authorizing : roles, routeKey, workspace, rawRequestPath, req, routePath);
     return this.stepUp(ctx, user);
   }
 

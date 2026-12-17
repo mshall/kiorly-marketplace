@@ -34,6 +34,15 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       const r = await c.http().get('/api/v1/admin/internal/support/lookup?q=x').set(await bearer({ sub: 'xs3', roles: [], claims: { kx_role_assignments: [seat()] }, market: 'EG' }));
       expect(r.status).not.toBe(403);
     });
+    it('a legacy @Roles-only role without a seat (dpo) keeps the workspace access held by the same user\'s other roles (ops_admin + dpo), and neither role alone is enough', async () => {
+      const url = '/api/v1/admin/growth/fraud/cases/case_x/identity';
+      const both = await c.http().post(url).set(await bearer({ sub: 'dpo_both', roles: ['ops_admin', 'dpo'] })).send({ reason: 'x' });
+      expect(both.status).toBe(400); // reaches validation: not refused by the workspace gate
+      const opsOnly = await c.http().post(url).set(await bearer({ sub: 'ops_only', roles: ['ops_admin'] })).send({ reason: 'x' });
+      expect([opsOnly.status, opsOnly.body.code]).toEqual([403, 'FORBIDDEN_ROLE']);
+      const dpoOnly = await c.http().post(url).set(await bearer({ sub: 'dpo_only', roles: ['dpo'] })).send({ reason: 'x' });
+      expect(dpoOnly.status).toBe(403); // no role of this user opens the workspace
+    });
   });
 
   describe('D-REG-02 privilege escalation on the control plane', () => {
