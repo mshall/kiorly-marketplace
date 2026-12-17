@@ -9215,3 +9215,236 @@ model PassportCoverage {
   @@index([holderSub])
   @@index([dependantId])
 }
+
+// ───────────────────────── PASSPORT_SCALE_01 (ps-07): supply intelligence, launch readiness, market waitlist, growth measurement ─────────────────────────
+
+/// s22: one observed availability fact for a provider resource in a window (synthetic in TEST). `resourceKey` identifies the shared resource behind several listings so its slots count once.
+model PassportSupplySnapshot {
+  id                    String   @id @default(cuid())
+  providerId            String
+  resourceKey           String
+  windowStart           DateTime
+  windowEnd             DateTime
+  uniqueSlots           Int
+  waitHours             Float?
+  availabilityConfirmed Boolean?
+  integration           String?
+  service               String   @default("")
+  priceMinMinor         Int?
+  priceMaxMinor         Int?
+  observedAt            DateTime
+  source                String   @default("SYNTHETIC_TEST")
+  recordedBy            String
+  createdAt             DateTime @default(now())
+
+  @@unique([providerId, windowStart, service])
+  @@index([resourceKey])
+}
+
+/// s23: one scope of the launch state machine. The current state is the latest APPLIED transition whose effectiveAt has passed.
+model PassportLaunchScope {
+  id           String   @id @default(cuid())
+  scopeKey     String   @unique
+  country      String
+  governorate  String?
+  city         String?
+  area         String?
+  specialty    String?
+  providerType String?
+  service      String?
+  synthetic    Boolean  @default(false)
+  label        String?
+  /// Bumped on every pause; listing caches, indexes and widgets compare it.
+  epoch        Int      @default(0)
+  createdBy    String
+  createdAt    DateTime @default(now())
+
+  transitions PassportLaunchTransition[]
+
+  @@index([country])
+}
+
+/// s23: every change of state is a row. PENDING_REVIEW rows wait for a second person; APPLIED rows count once effectiveAt has passed.
+model PassportLaunchTransition {
+  id             String    @id @default(cuid())
+  seq            Int       @default(autoincrement())
+  scopeId        String
+  kind           String // TRANSITION | ROLLBACK | KILL | KILL_RELEASE | RESUME
+  fromState      String
+  toState        String
+  status         String // PENDING_REVIEW | APPLIED | REJECTED | CANCELLED
+  effectiveAt    DateTime
+  makerSub       String
+  checkerSub     String?
+  reason         String
+  dryRun         Json?
+  readinessRunId String?
+  rollbackOf     String?
+  effects        Json?
+  createdAt      DateTime  @default(now())
+  decidedAt      DateTime?
+  appliedAt      DateTime?
+
+  scope PassportLaunchScope @relation(fields: [scopeId], references: [id], onDelete: Cascade)
+
+  @@index([scopeId, status, effectiveAt])
+}
+
+/// s23: owner-recorded evidence per metric (value, sample, observation time, source). TEST rows are synthetic.
+model PassportReadinessEvidence {
+  id         String   @id @default(cuid())
+  scopeKey   String
+  metricId   String
+  value      Float
+  sample     Int
+  observedAt DateTime
+  source     String
+  synthetic  Boolean  @default(true)
+  recordedBy String
+  createdAt  DateTime @default(now())
+
+  @@index([scopeKey, metricId, observedAt])
+}
+
+/// s23: a computed index, kept so a requalification after a pause can be shown to post-date it.
+model PassportReadinessRun {
+  id          String   @id @default(cuid())
+  scopeKey    String
+  version     String
+  status      String // OK | INSUFFICIENT_DATA
+  score       Float?
+  result      Json
+  evaluatedBy String
+  evaluatedAt DateTime @default(now())
+
+  @@index([scopeKey, evaluatedAt])
+}
+
+/// s24: a voluntary market waitlist entry. The contact is encrypted and found by a blind index; nothing about health is kept. The manage token is stored only as a hash.
+model PassportMarketWaitlist {
+  id             String    @id @default(cuid())
+  market         String
+  city           String
+  area           String?
+  interests      String[]
+  channel        String
+  language       String
+  contactCipher  String?
+  contactBlind   String
+  contactMask    String?
+  purpose        String
+  noticeVersion  String
+  consentAt      DateTime
+  status         String    @default("ACTIVE") // ACTIVE | UNSUBSCRIBED | DELETED | SUPPRESSED
+  tokenHash      String
+  ipHash         String?
+  moveCount      Int       @default(0)
+  regionMovedAt  DateTime?
+  unsubscribedAt DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([market, contactBlind])
+  @@index([market, city, status])
+  @@index([ipHash, createdAt])
+}
+
+/// s24: contacts that must never be messaged again until a person verifies them. Holds only the keyed hash.
+model PassportWaitlistSuppression {
+  id           String   @id @default(cuid())
+  market       String
+  contactBlind String
+  reason       String // UNSUBSCRIBED | DELETED
+  createdAt    DateTime @default(now())
+
+  @@unique([market, contactBlind])
+}
+
+/// s24: a campaign is a plan. This module has no sender; preparing it writes decisions only.
+model PassportWaitlistCampaign {
+  id             String    @id @default(cuid())
+  name           String
+  market         String
+  cities         String[]
+  areas          String[]
+  interests      String[]
+  channel        String
+  language       String?
+  cap            Int
+  scheduledFor   DateTime?
+  status         String    @default("DRAFT") // DRAFT | SCHEDULED | PREPARED | CANCELLED
+  scheduledCount Int?
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  preparedAt     DateTime?
+
+  deliveries PassportWaitlistDelivery[]
+}
+
+model PassportWaitlistDelivery {
+  id         String   @id @default(cuid())
+  campaignId String
+  entryId    String
+  decision   String // WOULD_SEND | SUPPRESSED
+  reason     String?
+  decidedAt  DateTime @default(now())
+
+  campaign PassportWaitlistCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, entryId])
+}
+
+/// s27: a pseudonymous growth event. `subjectRef` is HMAC(analytics key, kind:id), never a clinical or account key. No contact, health text, document detail or token.
+model PassportGrowthEvent {
+  id          String   @id // the emitter's eventId
+  type        String
+  version     Int
+  purpose     String
+  subjectKind String
+  subjectRef  String
+  occurredAt  DateTime
+  receivedAt  DateTime @default(now())
+  channel     String
+  market      String
+  synthetic   Boolean
+  staff       Boolean
+  props       Json     @default("{}")
+  fingerprint String
+  dedupeKey   String?
+
+  @@unique([type, dedupeKey])
+  @@index([type, occurredAt])
+  @@index([subjectRef])
+}
+
+model PassportGrowthOptOut {
+  subjectRef String   @id
+  createdAt  DateTime @default(now())
+}
+
+model PassportGrowthCost {
+  id          String   @id @default(cuid())
+  category    String // MESSAGING | INCENTIVE | SUPPORT | ATTRIBUTED_ACQUISITION
+  amountMinor Int
+  currency    String   @default("EGP")
+  occurredAt  DateTime
+  channel     String?
+  market      String   @default("EG")
+  synthetic   Boolean  @default(true)
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+}
+
+/// s27: an editable scenario of the sensitivity model. Always MODELED.
+model PassportGrowthScenario {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  params    Json
+  version   Int      @default(1)
+  createdBy String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}

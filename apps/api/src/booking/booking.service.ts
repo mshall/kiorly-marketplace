@@ -6,6 +6,7 @@ import { ApiError, badRequest, conflict, forbidden, notFound, unavailable, unpro
 import { newId } from '../common/ids';
 import { CatalogService } from '../catalog/catalog-public';
 import { AvailabilityService } from '../availability/availability-public';
+import { PassportLaunchService, passportScaleOn } from '../passport-scale/passport-scale-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService } from '../engagement/engagement-public';
 import { MarketService } from '../market/market-public';
@@ -64,6 +65,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     @Optional() private readonly reliability?: ReliabilityService,
     /** Depth Master 04: the single availability decision, applied again at submission time (a pause or a closed mode stops new holds and confirms; existing bookings are untouched). */
     @Optional() private readonly availability?: AvailabilityService,
+    /** PASSPORT_SCALE_01 s23: the launch gate for NEW marketplace bookings only (provider links, existing bookings, refunds and recovery are never gated). Absent or OFF: nothing changes. */
+    @Optional() private readonly launchGate?: PassportLaunchService,
   ) {}
 
   /** Other modules (family share) subscribe to home status changes without this module importing them. */
@@ -203,6 +206,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const p = await this.prisma.provider.findUnique({ where: { id: i.providerId } });
     if (!p) throw notFound('PROVIDER_NOT_FOUND', 'Provider not found');
     await this.markets.assertLive(p.market);
+    if (passportScaleOn('LAUNCH') && (i.channel ?? 'MARKETPLACE') !== 'CLINIC_LINK') {
+      const city = p.governorate?.toLowerCase() || undefined;
+      await this.launchGate?.assertAllowed({ country: p.market, governorate: city, city, area: normalizeDistrict(p.area) ?? undefined, specialty: p.specialty?.toLowerCase() || undefined, providerType: (p.profession ?? 'PHYSICIAN').toLowerCase() }, 'NEW_MARKETPLACE_BOOKING');
+    }
     await this.availability?.assertBookingOpen(p.market, { district: normalizeDistrict(p.area) ?? undefined }); // the market and district decision only: a named provider IS the supply, and its own status and category flags keep their specific answers (409 / FEATURE_DISABLED) below
     // Founder decision A (27 Nov 2026): a booking associates a patient with a provider of the SAME market only (the provider belongs to its country for life).
     const patientMarket = (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market;
