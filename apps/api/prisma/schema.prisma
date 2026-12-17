@@ -9215,3 +9215,554 @@ model PassportCoverage {
   @@index([holderSub])
   @@index([dependantId])
 }
+
+// ───────────────────────── PASSPORT_SCALE_01 (ps-07): supply intelligence, launch readiness, market waitlist, growth measurement ─────────────────────────
+
+/// s22: one observed availability fact for a provider resource in a window (synthetic in TEST). `resourceKey` identifies the shared resource behind several listings so its slots count once.
+model PassportSupplySnapshot {
+  id                    String   @id @default(cuid())
+  providerId            String
+  resourceKey           String
+  windowStart           DateTime
+  windowEnd             DateTime
+  uniqueSlots           Int
+  waitHours             Float?
+  availabilityConfirmed Boolean?
+  integration           String?
+  service               String   @default("")
+  priceMinMinor         Int?
+  priceMaxMinor         Int?
+  observedAt            DateTime
+  source                String   @default("SYNTHETIC_TEST")
+  recordedBy            String
+  createdAt             DateTime @default(now())
+
+  @@unique([providerId, windowStart, service])
+  @@index([resourceKey])
+}
+
+/// s23: one scope of the launch state machine. The current state is the latest APPLIED transition whose effectiveAt has passed.
+model PassportLaunchScope {
+  id           String   @id @default(cuid())
+  scopeKey     String   @unique
+  country      String
+  governorate  String?
+  city         String?
+  area         String?
+  specialty    String?
+  providerType String?
+  service      String?
+  synthetic    Boolean  @default(false)
+  label        String?
+  /// Bumped on every pause; listing caches, indexes and widgets compare it.
+  epoch        Int      @default(0)
+  createdBy    String
+  createdAt    DateTime @default(now())
+
+  transitions PassportLaunchTransition[]
+
+  @@index([country])
+}
+
+/// s23: every change of state is a row. PENDING_REVIEW rows wait for a second person; APPLIED rows count once effectiveAt has passed.
+model PassportLaunchTransition {
+  id             String    @id @default(cuid())
+  seq            Int       @default(autoincrement())
+  scopeId        String
+  kind           String // TRANSITION | ROLLBACK | KILL | KILL_RELEASE | RESUME
+  fromState      String
+  toState        String
+  status         String // PENDING_REVIEW | APPLIED | REJECTED | CANCELLED
+  effectiveAt    DateTime
+  makerSub       String
+  checkerSub     String?
+  reason         String
+  dryRun         Json?
+  readinessRunId String?
+  rollbackOf     String?
+  effects        Json?
+  createdAt      DateTime  @default(now())
+  decidedAt      DateTime?
+  appliedAt      DateTime?
+
+  scope PassportLaunchScope @relation(fields: [scopeId], references: [id], onDelete: Cascade)
+
+  @@index([scopeId, status, effectiveAt])
+}
+
+/// s23: owner-recorded evidence per metric (value, sample, observation time, source). TEST rows are synthetic.
+model PassportReadinessEvidence {
+  id         String   @id @default(cuid())
+  scopeKey   String
+  metricId   String
+  value      Float
+  sample     Int
+  observedAt DateTime
+  source     String
+  synthetic  Boolean  @default(true)
+  recordedBy String
+  createdAt  DateTime @default(now())
+
+  @@index([scopeKey, metricId, observedAt])
+}
+
+/// s23: a computed index, kept so a requalification after a pause can be shown to post-date it.
+model PassportReadinessRun {
+  id          String   @id @default(cuid())
+  scopeKey    String
+  version     String
+  status      String // OK | INSUFFICIENT_DATA
+  score       Float?
+  result      Json
+  evaluatedBy String
+  evaluatedAt DateTime @default(now())
+
+  @@index([scopeKey, evaluatedAt])
+}
+
+/// s24: a voluntary market waitlist entry. The contact is encrypted and found by a blind index; nothing about health is kept. The manage token is stored only as a hash.
+model PassportMarketWaitlist {
+  id             String    @id @default(cuid())
+  market         String
+  city           String
+  area           String?
+  interests      String[]
+  channel        String
+  language       String
+  contactCipher  String?
+  contactBlind   String
+  contactMask    String?
+  purpose        String
+  noticeVersion  String
+  consentAt      DateTime
+  status         String    @default("ACTIVE") // ACTIVE | UNSUBSCRIBED | DELETED | SUPPRESSED
+  tokenHash      String
+  ipHash         String?
+  moveCount      Int       @default(0)
+  regionMovedAt  DateTime?
+  unsubscribedAt DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([market, contactBlind])
+  @@index([market, city, status])
+  @@index([ipHash, createdAt])
+}
+
+/// s24: contacts that must never be messaged again until a person verifies them. Holds only the keyed hash.
+model PassportWaitlistSuppression {
+  id           String   @id @default(cuid())
+  market       String
+  contactBlind String
+  reason       String // UNSUBSCRIBED | DELETED
+  createdAt    DateTime @default(now())
+
+  @@unique([market, contactBlind])
+}
+
+/// s24: a campaign is a plan. This module has no sender; preparing it writes decisions only.
+model PassportWaitlistCampaign {
+  id             String    @id @default(cuid())
+  name           String
+  market         String
+  cities         String[]
+  areas          String[]
+  interests      String[]
+  channel        String
+  language       String?
+  cap            Int
+  scheduledFor   DateTime?
+  status         String    @default("DRAFT") // DRAFT | SCHEDULED | PREPARED | CANCELLED
+  scheduledCount Int?
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  preparedAt     DateTime?
+
+  deliveries PassportWaitlistDelivery[]
+}
+
+model PassportWaitlistDelivery {
+  id         String   @id @default(cuid())
+  campaignId String
+  entryId    String
+  decision   String // WOULD_SEND | SUPPRESSED
+  reason     String?
+  decidedAt  DateTime @default(now())
+
+  campaign PassportWaitlistCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, entryId])
+}
+
+/// s27: a pseudonymous growth event. `subjectRef` is HMAC(analytics key, kind:id), never a clinical or account key. No contact, health text, document detail or token.
+model PassportGrowthEvent {
+  id          String   @id // the emitter's eventId
+  type        String
+  version     Int
+  purpose     String
+  subjectKind String
+  subjectRef  String
+  occurredAt  DateTime
+  receivedAt  DateTime @default(now())
+  channel     String
+  market      String
+  synthetic   Boolean
+  staff       Boolean
+  props       Json     @default("{}")
+  fingerprint String
+  dedupeKey   String?
+
+  @@unique([type, dedupeKey])
+  @@index([type, occurredAt])
+  @@index([subjectRef])
+}
+
+model PassportGrowthOptOut {
+  subjectRef String   @id
+  createdAt  DateTime @default(now())
+}
+
+model PassportGrowthCost {
+  id          String   @id @default(cuid())
+  category    String // MESSAGING | INCENTIVE | SUPPORT | ATTRIBUTED_ACQUISITION
+  amountMinor Int
+  currency    String   @default("EGP")
+  occurredAt  DateTime
+  channel     String?
+  market      String   @default("EG")
+  synthetic   Boolean  @default(true)
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+}
+
+/// s27: an editable scenario of the sensitivity model. Always MODELED.
+model PassportGrowthScenario {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  params    Json
+  version   Int      @default(1)
+  createdBy String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────── PASSPORT_SCALE_01 ps-05: listings, unified booking, service requests, connection, trust, activation (additive) ─────────────────────────
+
+/// s09: one row per version of a PRIVATE listing projection. Never public until PUBLISHED with every hard gate true. `fields` is the edited draft, `sourceFields` the provider-source snapshot it was compared against.
+model PassportListingVersion {
+  id              String    @id @default(cuid())
+  orgId           String
+  /// PROVIDER | BRANCH | PRACTITIONER
+  subjectKind     String
+  subjectRef      String
+  version         Int
+  /// DRAFT | SUBMITTED | APPROVED | PUBLISHED | PAUSED | UNPUBLISHED
+  status          String    @default("DRAFT")
+  fields          Json      @default("{}")
+  sourceFields    Json      @default("{}")
+  sourceHash      String    @default("")
+  formulaVersion  String    @default("readiness-v1")
+  score           Int       @default(0)
+  readiness       Json      @default("{}")
+  alternateRubric Json?
+  sponsored       Boolean   @default(false)
+  submittedBy     String?
+  submittedAt     DateTime?
+  approvedBy      String?
+  approvedAt      DateTime?
+  consentBy       String?
+  consentAt       DateTime?
+  termsVersion    String?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([subjectKind, subjectRef, version])
+  @@index([orgId, status])
+  @@index([status, subjectKind])
+}
+
+/// s09: append-only publication log.
+model PassportListingEvent {
+  id        String   @id @default(cuid())
+  listingId String
+  action    String
+  actor     String
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([listingId, createdAt])
+}
+
+/// s09: operational-safety hold on a subject (a hard gate). Set by Kiorly operations; released with a reason.
+model PassportSafetyHold {
+  id          String    @id @default(cuid())
+  subjectKind String
+  subjectRef  String
+  reason      String
+  createdBy   String
+  releasedAt  DateTime?
+  releasedBy  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([subjectKind, subjectRef])
+}
+
+/// s10: the single authoritative availability row: one resource at one start time. `reserved` is changed only by a guarded atomic UPDATE (reserved < capacity).
+model PassportCapacitySlot {
+  id                  String   @id @default(cuid())
+  orgId               String
+  resourceId          String
+  /// CLINICIAN | BRANCH | CHAIR | ROOM | MACHINE | POOL | HOME_VISIT
+  resourceKind        String
+  startsAt            DateTime
+  endsAt              DateTime
+  capacity            Int      @default(1)
+  reserved            Int      @default(0)
+  blocked             Boolean  @default(false)
+  timeZone            String   @default("Africa/Cairo")
+  prepMinutes         Int      @default(0)
+  travelBufferMinutes Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([resourceId, startsAt])
+  @@index([orgId, startsAt])
+}
+
+/// s10: freshness of the external calendar behind a resource. Stale (or never synced) means new reservations are honest PENDING.
+model PassportExternalCalendar {
+  id         String    @id @default(cuid())
+  orgId      String
+  resourceId String    @unique
+  syncedAt   DateTime?
+  busy       Json      @default("[]")
+  updatedAt  DateTime  @updatedAt
+}
+
+/// s10: a reservation. Origin, assisting channel, agreement version and commission basis are immutable (database trigger); overrides are audited rows.
+model PassportReservation {
+  id               String                        @id @default(cuid())
+  orgId            String
+  patientSub       String
+  dependantId      String?
+  /// HELD | PENDING | CONFIRMED | CANCELLED | EXPIRED | COMPLETED | NO_SHOW
+  status           String
+  idempotencyKey   String
+  payloadHash      String
+  holdExpiresAt    DateTime?
+  pendingReason    String?
+  origin           String
+  assistingChannel String?
+  agreementVersion String?
+  commissionBasis  String
+  commissionBps    Int?
+  paymentRef       String?
+  appliedCallbacks Json                          @default("[]")
+  refundDue        Boolean                       @default(false)
+  serviceCode      String?
+  completedAt      DateTime?
+  bookingIntentId  String?
+  waitlistEntryId  String?
+  version          Int                           @default(0)
+  createdAt        DateTime                      @default(now())
+  updatedAt        DateTime                      @updatedAt
+  slots            PassportReservationSlot[]
+  overrides        PassportReservationOverride[]
+  events           PassportReservationEvent[]
+
+  @@unique([patientSub, idempotencyKey])
+  @@index([orgId, status])
+  @@index([status, holdExpiresAt])
+}
+
+model PassportReservationSlot {
+  id            String              @id @default(cuid())
+  reservationId String
+  reservation   PassportReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  slotId        String
+  /// Released when the reservation leaves capacity (cancel, expire) or moves to another slot (reschedule commit).
+  releasedAt    DateTime?
+
+  @@unique([reservationId, slotId])
+  @@index([slotId])
+}
+
+model PassportReservationOverride {
+  id            String              @id @default(cuid())
+  reservationId String
+  reservation   PassportReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  actor         String
+  reason        String
+  fromBasis     Json
+  toBasis       Json
+  createdAt     DateTime            @default(now())
+
+  @@index([reservationId])
+}
+
+model PassportReservationEvent {
+  id            String              @id @default(cuid())
+  reservationId String
+  reservation   PassportReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  kind          String
+  fromStatus    String?
+  toStatus      String?
+  detail        Json?
+  createdAt     DateTime            @default(now())
+
+  @@index([reservationId, createdAt])
+}
+
+/// s10: waitlist. An OFFER is a real HELD reservation with an expiry (offerReservationId), so an offer can never double-book.
+model PassportWaitlistEntry {
+  id                 String   @id @default(cuid())
+  orgId              String
+  patientSub         String
+  resourceId         String?
+  windowFrom         DateTime
+  windowTo           DateTime
+  /// WAITING | OFFERED | ACCEPTED | EXPIRED | CANCELLED
+  status             String   @default("WAITING")
+  offerReservationId String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([orgId, status, windowFrom])
+  @@index([patientSub])
+}
+
+/// s13: a patient's request for a service from another provider. `payload` is stored minimum-necessary; a recipient only ever reads the allow-listed fields of its kind.
+model PassportServiceRequest {
+  id                    String                        @id @default(cuid())
+  patientSub            String
+  issuerOrgId           String?
+  /// LAB | IMAGING | NURSING | SPECIALIST_FOLLOW_UP | DENTAL | PRESCRIPTION
+  kind                  String
+  state                 String                        @default("ISSUED")
+  payload               Json                          @default("{}")
+  /// PARTICIPATING | PATIENT_CARRIED (download, scoped share, external fulfilment, patient upload: no marketplace routing)
+  route                 String                        @default("PARTICIPATING")
+  currentRecipientOrgId String?
+  attempts              Int                           @default(0)
+  financialRef          String?
+  expiresAt             DateTime?
+  fulfilledAt           DateTime?
+  version               Int                           @default(0)
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  events                PassportServiceRequestEvent[]
+
+  @@index([patientSub, state])
+  @@index([currentRecipientOrgId, state])
+}
+
+model PassportServiceRequestEvent {
+  id             String                 @id @default(cuid())
+  requestId      String
+  request        PassportServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fromState      String?
+  toState        String
+  actor          String
+  recipientOrgId String?
+  detail         Json?
+  createdAt      DateTime               @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+/// s14: a patient-initiated invitation or request to one named provider contact. One contact per row; the contact is stored only as a salted hash plus a masked label.
+model PassportProviderInvite {
+  id              String    @id @default(cuid())
+  patientSub      String
+  /// INVITE_DOCTOR | SUGGEST_PROVIDER | CONNECTION_REQUEST | RESULTS_REQUEST
+  kind            String
+  contactHash     String
+  contactMasked   String
+  displayName     String?
+  /// CREATED | SENT | VERIFIED | CLAIM_IN_REVIEW | CLAIMED | REVOKED | EXPIRED
+  state           String    @default("CREATED")
+  tokenHash       String    @unique
+  codeHash        String?
+  attempts        Int       @default(0)
+  expiresAt       DateTime
+  purpose         String    @default("DOCUMENT_DELIVERY")
+  grantRevokedAt  DateTime?
+  grantExpiresAt  DateTime?
+  claimedOrgId    String?
+  claimReviewedBy String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([patientSub, createdAt])
+  @@index([patientSub, contactHash])
+}
+
+/// s18: one timestamped, idempotent observation behind an internal trust indicator.
+model PassportTrustObservation {
+  id         String   @id @default(cuid())
+  orgId      String
+  metric     String
+  ok         Boolean
+  refId      String
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([metric, refId])
+  @@index([orgId, metric, occurredAt])
+}
+
+/// s18: private feedback (kind PRIVATE, never publishable) or an explicitly submitted public review for ONE verified completed visit.
+model PassportReview {
+  id               String    @id @default(cuid())
+  orgId            String
+  reservationId    String    @unique
+  patientSub       String
+  /// PRIVATE | PUBLIC (immutable, trigger)
+  kind             String
+  /// PRIVATE | PENDING_MODERATION | PUBLISHED | REJECTED | WITHDRAWN | APPEALED
+  state            String
+  rating           Int
+  text             String?
+  flags            Json      @default("[]")
+  providerResponse String?
+  moderatedBy      String?
+  moderationNote   String?
+  appealNote       String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([orgId, state])
+  @@index([patientSub])
+}
+
+/// s25: the patient's marketplace standing: explicit terms version, separate communication choices, opt-out that never deletes local care.
+model PassportMarketplaceActivation {
+  id             String    @id @default(cuid())
+  patientSub     String    @unique
+  termsVersion   String?
+  acceptedAt     DateTime?
+  declinedAt     DateTime?
+  optedOutAt     DateTime?
+  communications Json?
+  profile        Json      @default("{}")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+/// s25: relationship events kept per event (origin is never rewritten).
+model PassportRelationshipEvent {
+  id            String   @id @default(cuid())
+  patientSub    String
+  providerOrgId String
+  origin        String
+  refId         String
+  occurredAt    DateTime @default(now())
+
+  @@unique([origin, refId])
+  @@index([patientSub, providerOrgId])
+}

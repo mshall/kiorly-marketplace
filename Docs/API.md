@@ -1717,6 +1717,33 @@
 | GET | `/api/v1/partner/passport/finance/plans/{id}` | Own plan: schedule and totals (money only) |
 | POST | `/api/v1/partner/passport/finance/plans/{id}/cancel` | Cancel a plan with no payments |
 | POST | `/api/v1/partner/passport/coverage` | Record coverage seen for the patient of a booking of this organisation (PROVIDER_RECORDED, never VERIFIED) |
+| PUT | `/api/v1/partner/passport-care/listings` | Create or edit a private listing draft (new version if the current one is live); returns readiness, errors, diff, stale warnings and preview |
+| GET | `/api/v1/partner/passport-care/listings` | Own listing versions |
+| GET | `/api/v1/partner/passport-care/listings/{id}` | One version: readiness contributions and fixes, field errors, comparison with the source, preview |
+| GET | `/api/v1/partner/passport-care/listings/{id}/log` | Publication log |
+| POST | `/api/v1/partner/passport-care/listings/{id}/submit` | Submit for approval |
+| POST | `/api/v1/partner/passport-care/listings/{id}/consent` | Explicit agreement to publish this version under the current terms |
+| POST | `/api/v1/partner/passport-care/listings/{id}/publish` | Publish an approved, consented version when every hard gate holds |
+| POST | `/api/v1/partner/passport-care/listings/{id}/pause` | Pause discovery: new marketplace bookings stop; every other booking path and every existing booking continue |
+| POST | `/api/v1/partner/passport-care/listings/{id}/resume` | Resume a paused listing |
+| POST | `/api/v1/partner/passport-care/listings/{id}/unpublish` | Unpublish |
+| PUT | `/api/v1/partner/passport-care/capacity` | Publish bookable capacity for one resource and local day (time zone and DST aware) |
+| POST | `/api/v1/partner/passport-care/calendar-sync` | Report a fresh external calendar snapshot for a resource: free overlapping slots are blocked, booked ones become PENDING with alternates |
+| POST | `/api/v1/partner/passport-care/reservations` | Reserve for a patient from the provider side (walk-in, direct, website, integration); origin is never MARKETPLACE here |
+| GET | `/api/v1/partner/passport-care/reservations/{id}` | Own reservation |
+| POST | `/api/v1/partner/passport-care/reservations/{id}/payment-callback` | Payment outcome for a reservation (late callbacks are decided, never resurrect a cancellation; replays are no-ops) |
+| POST | `/api/v1/partner/passport-care/reservations/{id}/cancel` | Provider cancellation (counts in slot reliability and provider cancellation) |
+| POST | `/api/v1/partner/passport-care/reservations/{id}/reschedule` | Provider reschedule (the original stays until the replacement commits) |
+| POST | `/api/v1/partner/passport-care/reservations/{id}/complete` | Mark the visit completed (feeds trust indicators and makes it review-eligible) |
+| POST | `/api/v1/partner/passport-care/reservations/{id}/resolve` | Resolve a PENDING reservation: CONFIRM or CANCEL |
+| GET | `/api/v1/partner/passport-care/requests` | Requests currently offered to this organisation (no patient identity beyond the minimum payload) |
+| GET | `/api/v1/partner/passport-care/requests/{id}` | The minimum necessary payload, only while this organisation is the current recipient |
+| POST | `/api/v1/partner/passport-care/requests/{id}/{action}` | Recipient step: accept, reject, schedule, start, fulfil, release |
+| GET | `/api/v1/partner/passport-care/trust` | Own trust indicators with numerators, denominators and windows (internal by default) |
+| POST | `/api/v1/partner/passport-care/trust/observations` | Report one timestamped observation (idempotent on metric and refId) |
+| PUT | `/api/v1/partner/passport-care/trust/public` | Choose which indicators may be shown publicly (only with enough data) |
+| POST | `/api/v1/partner/passport-care/reviews/{id}/respond` | Safe provider response to a published review (no patient identity or clinical detail) |
+| GET | `/api/v1/partner/passport-care/slots` | Own open capacity |
 | GET | `/api/v1/partner/commissions/settlement-statement` | Settlement statement of the signed partner's own organisation and period (same figures and shape as the ops route; Clinic: tenant in X-Kiorly-Org-Ref; Pharmacy and Lab: the partner registration) |
 | GET | `/api/v1/partner/commissions/settlement-statement/export` | CSV of the same statement (audited) |
 | GET | `/api/v1/vertical/reviews` | The calling organisation's reviews (newest first, 20 per page; unreplied=true filters) |
@@ -1759,6 +1786,63 @@
 | GET | `/api/v1/me/passport/pending-approvals` | Providers waiting for your decision after scanning an IDENTITY_SHARE QR |
 | POST | `/api/v1/me/passport/approvals/{id}` | Approve (optionally a subset of the fields) or deny a pending request |
 
+## passport-care
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-care/activation` | Marketplace standing, terms version, communication choices; local care is never affected |
+| POST | `/api/v1/me/passport-care/activation` | Accept the current marketplace terms from the existing Passport session; separate communication choices are required |
+| POST | `/api/v1/me/passport-care/activation/prefill` | Which profile fields are reused and which are missing (only the missing ones are asked) |
+| POST | `/api/v1/me/passport-care/activation/decline` | Decline the marketplace terms; nothing else changes |
+| POST | `/api/v1/me/passport-care/activation/opt-out` | Leave the Marketplace; local care and existing bookings are untouched |
+| PUT | `/api/v1/me/passport-care/activation/communications` | Change transactional and promotional channels separately |
+| GET | `/api/v1/me/passport-care/slots` | Open capacity of one provider organisation (the one authoritative availability source) |
+| POST | `/api/v1/me/passport-care/reservations` | Reserve one or more slots atomically; idempotent on idempotencyKey. Marketplace origin needs the marketplace flag and an active standing |
+| GET | `/api/v1/me/passport-care/reservations` | Own reservations |
+| GET | `/api/v1/me/passport-care/reservations/{id}` | One own reservation with its origin and commission basis (original and effective) |
+| POST | `/api/v1/me/passport-care/reservations/{id}/confirm` | Confirm a hold that needs no payment |
+| POST | `/api/v1/me/passport-care/reservations/{id}/cancel` | Cancel (idempotent); the freed time is offered to the waitlist |
+| POST | `/api/v1/me/passport-care/reservations/{id}/reschedule` | Move to other slots; the original stays until the new time commits; idempotent on idempotencyKey |
+| POST | `/api/v1/me/passport-care/waitlist` | Join the waitlist of a provider for a window |
+| DELETE | `/api/v1/me/passport-care/waitlist/{id}` | Leave the waitlist |
+| POST | `/api/v1/me/passport-care/waitlist/{id}/accept` | Accept a waitlist offer before its hold expires |
+| POST | `/api/v1/me/passport-care/requests` | Create a service request with the minimum necessary information |
+| GET | `/api/v1/me/passport-care/requests` | Own service requests |
+| GET | `/api/v1/me/passport-care/requests/{id}` | One request with its history |
+| GET | `/api/v1/me/passport-care/requests/{id}/carried` | Patient-carried route: download, scoped share, external fulfilment, upload |
+| GET | `/api/v1/me/passport-care/requests/{id}/options` | Compare participating providers by price, proximity, time, insurance and home availability (your sort, no paid position) |
+| POST | `/api/v1/me/passport-care/requests/{id}/offer` | Send the request to the provider you chose (or reroute after a refusal) |
+| POST | `/api/v1/me/passport-care/requests/{id}/cancel` | Cancel or revoke: the recipient loses access at once |
+| POST | `/api/v1/me/passport-care/requests/{id}/acknowledge` | Acknowledge the released result |
+| POST | `/api/v1/me/passport-care/invites` | Invite my doctor / suggest a provider / request results: one contact per call, you share the link and PIN yourself |
+| GET | `/api/v1/me/passport-care/invites` | Own invitations (contacts masked) |
+| POST | `/api/v1/me/passport-care/invites/{id}/shared` | Mark an invitation as shared by you |
+| POST | `/api/v1/me/passport-care/invites/{id}/revoke` | Revoke an invitation and its grant at once |
+| POST | `/api/v1/me/passport-care/reviews` | Private feedback or an explicitly public review for one verified completed visit (one per visit) |
+| GET | `/api/v1/me/passport-care/reviews` | Own feedback and reviews |
+| POST | `/api/v1/me/passport-care/reviews/{id}/withdraw` | Withdraw feedback or a public review |
+| POST | `/api/v1/me/passport-care/reviews/{id}/appeal` | Appeal a moderation decision on your public review |
+| GET | `/api/v1/passport-care/listings/{kind}/{ref}` | A PUBLISHED listing projection (allow-listed fields only); draft, paused and unknown are the same 404 |
+| GET | `/api/v1/passport-care/trust/{orgId}` | Only the indicators this provider opted in, with numerator, denominator and window |
+| GET | `/api/v1/passport-care/reviews/{orgId}` | Published reviews from verified completed visits |
+| POST | `/api/v1/passport-care/invites/verify` | Recipient: open an invitation with the PIN the patient gave you |
+| POST | `/api/v1/passport-care/invites/view` | Recipient: view what the patient delivered; checked again on every call |
+| POST | `/api/v1/passport-care/invites/claim` | Recipient: ask to claim a provider profile (goes to review, never automatic) |
+
+## passport-care-ops
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/ops/passport-care/listings/{id}/approve` | Approve a submitted listing (not the submitter) |
+| POST | `/api/v1/ops/passport-care/listings/{id}/reject` | Send a submitted listing back to draft with a reason |
+| POST | `/api/v1/ops/passport-care/listings/{id}/rubric` | Approve an alternate readiness rubric for an incompatible vertical (never verification or policies) |
+| POST | `/api/v1/ops/passport-care/safety-holds` | Place an operational-safety hold (closes a hard gate) |
+| POST | `/api/v1/ops/passport-care/safety-holds/{id}/release` | Release a safety hold |
+| POST | `/api/v1/ops/passport-care/reviews/{id}/moderate` | Publish or reject a public review; private feedback can never be published |
+| POST | `/api/v1/ops/passport-care/invites/{id}/claim-review` | Impersonation review of a provider-profile claim |
+| POST | `/api/v1/ops/passport-care/reservations/{id}/commission-override` | Audited commission override: stored origin and basis stay, a reason-bearing row is added |
+| POST | `/api/v1/ops/passport-care/sweep` | Run the hold-expiry and request-expiry sweeps now |
+
 ## passport-finance
 
 | Method | Path | Summary |
@@ -1771,6 +1855,50 @@
 | POST | `/api/v1/me/passport/coverage` | Enter coverage (always recorded as PATIENT_ENTERED) |
 | GET | `/api/v1/me/passport/coverage/{id}/eligibility` | What this coverage row can be relied on for; never a reimbursement promise |
 | GET | `/api/v1/me/passport/coverage/{id}/network-filter` | The approved network filter for directory search: the network name only |
+
+## passport-scale
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/admin/passport-scale/supply/report` | Supply and demand report by market, city, district, specialty, service and provider type (suppressed, deduplicated, with observation period and missing data) |
+| GET | `/api/v1/admin/passport-scale/supply/export.csv` | Protected aggregate export: stricter suppression, rounded counts, no provider identifiers |
+| POST | `/api/v1/admin/passport-scale/supply/snapshots` | Record one observed availability snapshot for a provider resource (synthetic in TEST) |
+| GET | `/api/v1/admin/passport-scale/launch/scopes` | Every launch scope with its current state |
+| POST | `/api/v1/admin/passport-scale/launch/scopes` | Create a scope (closed, NOT_READY, until a person moves it) |
+| GET | `/api/v1/admin/passport-scale/launch/scopes/{id}/history` | Append-only history of one scope |
+| POST | `/api/v1/admin/passport-scale/launch/evidence` | Record owner evidence for one readiness metric (value, sample, observation time, source) |
+| GET | `/api/v1/admin/passport-scale/launch/metrics` | The documented readiness metrics: weight, normalization, minimum sample, lookback, freshness, owner, version |
+| POST | `/api/v1/admin/passport-scale/launch/readiness` | Compute the readiness index for a scope (INSUFFICIENT_DATA when evidence is missing); persists the run unless persist is false |
+| POST | `/api/v1/admin/passport-scale/launch/scenario` | Scenario preview: what the index would be with hypothetical values; stores nothing and moves no state |
+| POST | `/api/v1/admin/passport-scale/launch/dry-run` | Dry run of a transition: legality, gates, second reviewer, effective gate before and after; writes nothing |
+| POST | `/api/v1/admin/passport-scale/launch/transitions` | Propose a transition (openings wait for a second person; pausing and stepping back apply at once) |
+| POST | `/api/v1/admin/passport-scale/launch/transitions/{id}/decision` | Second person approves or rejects a proposed live transition (never the proposer) |
+| POST | `/api/v1/admin/passport-scale/launch/transitions/{id}/rollback` | Targeted rollback of one applied step on one scope |
+| POST | `/api/v1/admin/passport-scale/launch/kill-switch` | Kill switch: pause discovery everywhere at once (obligations stay open); release needs requalification and two people |
+| GET | `/api/v1/admin/passport-scale/launch/gate` | What the server gate answers for one context, action and audience |
+| GET | `/api/v1/admin/passport-scale/waitlist/stats` | Waitlist counts by market, city and status; small cohorts are suppressed |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns` | Plan a campaign (a plan only: this module has no sender) |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/schedule` | Schedule a campaign (snapshots the audience size only) |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/prepare` | Prepare delivery: suppression, region, consent version and launch gate are evaluated now; nothing is sent |
+| POST | `/api/v1/admin/passport-scale/waitlist/campaigns/{id}/cancel` | Cancel a campaign |
+| GET | `/api/v1/admin/passport-scale/growth/dictionary` | The versioned event dictionary: allowed purposes, subject kinds, properties and deduplication |
+| POST | `/api/v1/admin/passport-scale/growth/events` | Ingest growth events (validated against the dictionary, pseudonymised, deduplicated, replay safe) |
+| POST | `/api/v1/admin/passport-scale/growth/opt-out` | Opt subjects out of growth measurement and erase what was stored for them |
+| GET | `/api/v1/admin/passport-scale/growth/metrics` | Growth metric set (people, accounts, bookings, relationships and records kept apart); COMMERCIAL excludes synthetic and staff traffic |
+| GET | `/api/v1/admin/passport-scale/growth/hypotheses` | Provisional hypotheses with raw counts, windows, confidence and immature cohorts |
+| GET | `/api/v1/admin/passport-scale/growth/costs` | Cost per incremental activation and per first completed Marketplace patient, with the attribution window and cohort comparison |
+| POST | `/api/v1/admin/passport-scale/growth/costs` | Record a cost line (messaging, incentive, support, attributed acquisition) |
+| POST | `/api/v1/admin/passport-scale/growth/model` | Run the editable sensitivity model (MODELED, never observed); defaults reproduce 2,340 provider-months, 87,750 activations, 17,550 opt-ins |
+| GET | `/api/v1/admin/passport-scale/growth/scenarios` | Saved sensitivity scenarios and the baseline |
+| PUT | `/api/v1/admin/passport-scale/growth/scenarios` | Create or edit a sensitivity scenario (versioned, audited) |
+| GET | `/api/v1/public/passport/waitlist/options` | Cities, areas, broad service interests, channels, languages and the current notice version for a market |
+| POST | `/api/v1/public/passport/waitlist` | Join the voluntary market waitlist (city, area, broad interests, channel, language, explicit consent) |
+| GET | `/api/v1/public/passport/waitlist/{id}` | See your entry (header x-waitlist-token) |
+| PATCH | `/api/v1/public/passport/waitlist/{id}` | Edit city, area, interests or language |
+| DELETE | `/api/v1/public/passport/waitlist/{id}` | Delete your entry and its contact |
+| POST | `/api/v1/public/passport/waitlist/{id}/unsubscribe` | Unsubscribe at once (suppressed before any delivery) |
+| GET | `/api/v1/public/passport/launch/gate` | Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch) |
+| POST | `/api/v1/me/passport/analytics/opt-out` | Opt out of growth measurement; events already stored for you are erased |
 
 ## patient
 

@@ -4670,6 +4670,20 @@
   "gateIds": []
  },
  {
+  "flag": "clinic.enterprise_org",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
   "flag": "clinic.passport_portal_v1",
   "product": "kiorly-clinic",
   "class": "LAUNCH_LOCKED",
