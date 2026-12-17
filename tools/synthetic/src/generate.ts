@@ -178,7 +178,7 @@ export function generate(tier: Tier, seed = 20261217): Dataset {
 
   // ---- costs (per month, per currency; approved except a few pending) ----
   const costs: SynCostLine[] = [];
-  const cats = ['CLOUD_HOSTING', 'PAYMENT_PROCESSING', 'MESSAGING', 'SUPPORT_TOOLING'];
+  const cats = ['CLOUD_HOSTING', 'PSP_FEES', 'MESSAGING_COMMS', 'SUPPORT_TOOLING', 'ACQUISITION_PAID']; // ACQUISITION_* is shown beside contribution, never subtracted
   let cN = 0;
   for (const cur of ['EGP', 'AED', 'SAR'] as const) for (const cat of cats) {
     costs.push({ id: `SYN-COST-${pad(++cN, 5)}`, category: cat, period: periodOf(asOfMs), currency: cur, amountMinor: Math.round((50_000 + Math.floor(r() * 400_000)) * SCALE[cur]), sourceClass: pick(['ACTUAL_INVOICED', 'ACTUAL_ACCRUED', 'ALLOCATED'] as const), product: null, sourceRef: `SYN-VEND-${cN}`, approved: r() < 0.85 });

@@ -328,7 +328,9 @@ export class MarketplaceCommissionService {
         ? await this.prisma.marketplaceCommissionAccrual.findMany({ where: { bookingRef: i.bookingRef } })
         : prior;
       priorAccruedMinor = related.reduce((s, r) => s + r.commissionMinor, 0);
-      priorBasisMinor = related.reduce((s, r) => s + Math.max(0, r.basisMinor), 0);
+      // Net basis still standing: refund rows carry a NEGATIVE basis, so earlier refunds shrink what a later refund is measured against.
+      // (Summing only the positive rows left the full basis in place, so two 50% refunds reversed 75% of the commission, not 100%: WS-C defect C-003.)
+      priorBasisMinor = Math.max(0, related.reduce((s, r) => s + r.basisMinor, 0));
     }
 
     const calc = await this.preview({

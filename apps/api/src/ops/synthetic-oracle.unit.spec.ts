@@ -1,21 +1,11 @@
 import { generate, assertSynthetic, ALL_LIFECYCLES, ALL_VERTICALS } from '../../../../tools/synthetic/src';
 import { oracle, expectedCommission, expectedBookingCommission, DEFAULT_COMMISSION_RULES } from '../../../../tests/oracle/oracle';
+import { projectionRows } from '../../../../tests/oracle/projection';
 import { buildProviderRevenueBlock } from './control-center-provider-revenue';
 import { buildContributionView, serializeContributionView } from './control-center-contribution';
 import { saasLinesFromRows, assembleRevenueFeed, applyFeedToView } from './control-center-revenue-feed';
 import type { BillingSubscriptionProjection } from './billing-read-contracts';
 import { assembleAuthoritativeBilling, type PartnerBillingResult } from './partner-read-contracts';
-
-/** Projection rows (the signed-door contract) built from the synthetic subscriptions, the way a product billing system would report them. */
-export function projectionRows(d: ReturnType<typeof generate>): BillingSubscriptionProjection[] {
-  const org = new Map(d.orgs.map((o) => [o.id, o]));
-  return d.subscriptions.map((s) => ({
-    schema: 'kiorly.billing-subscription-projection.v1', canonicalOrgId: s.orgId, subscriptionId: s.id, subscriptionStatus: s.status, product: s.vertical.toLowerCase(), vertical: s.vertical,
-    country: org.get(s.orgId)!.market, currency: s.currency, planVersion: s.plan, contractualTerms: null, contractedRecurringMinor: s.mrrMinor, billingInterval: s.interval,
-    effectiveAt: s.startedAt, trialEndsAt: s.trialEndsAt, renewalAt: null, discounts: s.discountMonthlyMinor ? [{ code: 'SYN-DISC', amountMinor: s.discountMonthlyMinor, note: '' }] : null, addOns: null, invoiceRefs: null,
-    cancelExpandContract: null, revenueKind: 'contracted_authoritative', authority: 'authoritative', sourceFreshness: 'request_time', reasonCode: null, limitation: 'synthetic', asOf: d.asOf,
-  }));
-}
 
 describe('synthetic data programme: generator', () => {
   it('is deterministic: same tier and seed give byte-identical data; a different seed differs', () => {
@@ -109,7 +99,7 @@ describe('oracle vs production: billing assembly, revenue feed, contribution, pr
     const feed = saasLinesFromRows(d.period, rows);
     const view = buildContributionView({
       period: d.period, revenue: feed.lines,
-      costLines: d.costLines.filter((c) => c.approved).map((c) => ({ id: c.id, status: 'APPROVED' as const, approvedAt: d.asOf, category: c.category as never, section: 'VARIABLE_OPEX' as never, amountMinor: BigInt(c.amountMinor), currency: c.currency, period: c.period, sourceClass: c.sourceClass as never, owner: 'syn', market: 'EG', product: c.product, environment: null, vendor: null, sourceRef: c.sourceRef, note: '', supersedesId: null })),
+      costLines: d.costLines.filter((c) => c.approved).map((c) => ({ id: c.id, status: 'APPROVED' as const, approvedAt: d.asOf, category: c.category as never, section: (c.category.startsWith('ACQUISITION') ? 'ACQUISITION' : 'DIRECT') as never, amountMinor: BigInt(c.amountMinor), currency: c.currency, period: c.period, sourceClass: c.sourceClass as never, owner: 'syn', market: 'EG', product: c.product, environment: null, vendor: null, sourceRef: c.sourceRef, note: '', supersedesId: null })),
     });
     for (const cur of Object.keys(exp.contributionSaasOnly)) {
       const pc = view.perCurrency[cur]!;

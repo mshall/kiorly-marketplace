@@ -51,7 +51,8 @@ export interface Expected {
   refunds: Money;
   gmv: Money; // current-period completed paid bookings
   commissionNet: Money; // current period
-  costApproved: Money; // approved, actual (not forecast)
+  costApproved: Money; // approved, actual (not forecast), excluding acquisition spend
+  acquisitionApproved: Money; // approved acquisition spend, reported beside contribution
   contributionSaasOnly: Money; // MRR - approved cost
   funnelBps: { leadToRegistered: number | null; registeredToTrial: number | null; trialToPaying: number | null };
   signals: { subscriptionsPerOrgMax: number; orgsWithMultipleSubscriptions: number };
@@ -90,7 +91,7 @@ export function oracle(d: Dataset, rules = DEFAULT_COMMISSION_RULES): Expected {
   const e: Expected = {
     uniqueOrgs: d.orgs.length, prospects: 0, leads: 0, providers: 0, byLifecycle: {}, byVertical: {}, byMarket: {}, neverSubscribed: 0, trialOrgs: 0, freeOrgs: 0, payingOrgs: 0, atRiskOrgs: 0, payingOrAtRiskOrgs: 0,
     payingInactiveOrgs: 0, cancelledOrgs: 0, reactivatedOrgs: 0, neverLoggedIn: 0, meaningfullyActiveOrgs: 0, subscriptionRows: d.subscriptions.length, paidSubscriptionRows: 0,
-    mrr: {}, arr: {}, atRiskMrr: {}, trialValue: {}, arpc: {}, discountsMonthly: {}, invoicedNet: {}, collections: {}, refunds: {}, gmv: {}, commissionNet: {}, costApproved: {}, contributionSaasOnly: {},
+    mrr: {}, arr: {}, atRiskMrr: {}, trialValue: {}, arpc: {}, discountsMonthly: {}, invoicedNet: {}, collections: {}, refunds: {}, gmv: {}, commissionNet: {}, costApproved: {}, acquisitionApproved: {}, contributionSaasOnly: {},
     funnelBps: { leadToRegistered: null, registeredToTrial: null, trialToPaying: null }, signals: { subscriptionsPerOrgMax: 0, orgsWithMultipleSubscriptions: 0 },
   };
 
@@ -153,7 +154,10 @@ export function oracle(d: Dataset, rules = DEFAULT_COMMISSION_RULES): Expected {
     add(e.commissionNet, b.currency, expectedBookingCommission(rules, b.market, b.known, b.basis, b.refunds).net);
   }
 
-  for (const c of d.costLines) if (c.approved && c.sourceClass !== 'FORECAST' && c.period === period) add(e.costApproved, c.currency, c.amountMinor);
+  for (const c of d.costLines) {
+    if (!c.approved || c.sourceClass === 'FORECAST' || c.period !== period) continue;
+    add(c.category.startsWith('ACQUISITION') ? e.acquisitionApproved : e.costApproved, c.currency, c.amountMinor);
+  }
   for (const cur of new Set([...Object.keys(e.mrr), ...Object.keys(e.costApproved)])) e.contributionSaasOnly[cur] = (e.mrr[cur] ?? 0) - (e.costApproved[cur] ?? 0);
 
   // funnel over organisations ever reaching each stage

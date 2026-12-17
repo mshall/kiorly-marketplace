@@ -173,15 +173,17 @@ export function assembleRevenueFeed(i: {
  */
 export function applyFeedToView(view: Record<string, unknown>, feed: RevenueFeedResult): Record<string, unknown> {
   const per = (view.perCurrency ?? {}) as Record<string, Record<string, unknown>>;
-  const reason = feed.status === 'UNAVAILABLE' ? 'REVENUE_FEED_UNAVAILABLE' : 'REVENUE_INCOMPLETE';
+  // No SaaS source at all (every product read failed, or no history for the month): total revenue is unknown, not "commission only". It is null, never a zero.
+  const saasAbsent = feed.activeSubscriptions === null;
+  const reason = feed.status === 'UNAVAILABLE' || saasAbsent ? 'REVENUE_FEED_UNAVAILABLE' : 'REVENUE_INCOMPLETE';
   const out: Record<string, unknown> = {};
   for (const [cur, c] of Object.entries(per)) {
     if (feed.status === 'COMPLETE') { out[cur] = { ...c, revenueIsLowerBound: false }; continue; }
     const unavailable = (key: string) => ({ key, status: 'UNAVAILABLE', reason, currency: cur });
     out[cur] = {
       ...c,
-      ...(feed.status === 'UNAVAILABLE' ? { revenueMinor: null, revenueByStream: {} } : {}),
-      revenueIsLowerBound: feed.status === 'PARTIAL',
+      ...(feed.status === 'UNAVAILABLE' ? { revenueMinor: null, revenueByStream: {} } : saasAbsent ? { revenueMinor: null } : {}),
+      revenueIsLowerBound: feed.status === 'PARTIAL' && !saasAbsent,
       complete: false,
       incompleteReasons: [...((c.incompleteReasons as string[] | undefined) ?? []), ...feed.incompleteReasons],
       contribution: unavailable('margin.contribution.amount'),
