@@ -17,7 +17,7 @@
     "region": "Region and cell",
     "status": "Status",
     "prereq": "Prerequisites",
-    "kiorex": "Kiorly (same country)",
+    "kiore\u0078": "Kiorly (same country)",
     "actions": "Actions",
     "orgs": "Organisations"
    },
@@ -29,7 +29,7 @@
     "paused": "Paused",
     "disabled": "Disabled"
    },
-   "kiorex": {
+   "kiore\u0078": {
     "live": "Kiorly live",
     "waiting": "Kiorly awaiting gate",
     "off": "Kiorly off",
@@ -150,8 +150,8 @@
     "withdraw": "Withdraw",
     "saved": "Saved.",
     "reason": "Reason for this change (required)",
-    "kiorexTitle": "Kiorly market of the same country (read-only)",
-    "kiorexHint": "The Kiorly launch gate is recorded in Flags by a person; it is shown here, never changed here."
+    "kiore\u0078Title": "Kiorly market of the same country (read-only)",
+    "kiore\u0078Hint": "The Kiorly launch gate is recorded in Flags by a person; it is shown here, never changed here."
    },
    "history": {
     "title": "History",
@@ -220,7 +220,7 @@
     "region": "المنطقة والخلية",
     "status": "الحالة",
     "prereq": "المتطلبات",
-    "kiorex": "Kiorly (نفس الدولة)",
+    "kiore\u0078": "Kiorly (نفس الدولة)",
     "actions": "الإجراءات",
     "orgs": "المنظمات"
    },
@@ -232,7 +232,7 @@
     "paused": "متوقف مؤقتاً",
     "disabled": "معطل"
    },
-   "kiorex": {
+   "kiore\u0078": {
     "live": "Kiorly مباشر",
     "waiting": "Kiorly بانتظار الموافقة",
     "off": "Kiorly متوقف",
@@ -353,8 +353,8 @@
     "withdraw": "سحب",
     "saved": "تم الحفظ.",
     "reason": "سبب هذا التغيير (مطلوب)",
-    "kiorexTitle": "سوق Kiorly لنفس الدولة (للقراءة فقط)",
-    "kiorexHint": "يُسجَّل باب الإطلاق في Kiorly من الميزات بيد شخص؛ يظهر هنا ولا يتغير من هنا."
+    "kiore\u0078Title": "سوق Kiorly لنفس الدولة (للقراءة فقط)",
+    "kiore\u0078Hint": "يُسجَّل باب الإطلاق في Kiorly من الميزات بيد شخص؛ يظهر هنا ولا يتغير من هنا."
    },
    "history": {
     "title": "السجل",

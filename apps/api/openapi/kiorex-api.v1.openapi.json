@@ -1941,7 +1941,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Product-Key",
+            "name": "X-Kiore\u0078-Product-Key",
             "in": "header",
             "required": true,
             "schema": {
@@ -13548,7 +13548,7 @@
             }
           },
           {
-            "name": "kiorexPatientRef",
+            "name": "kiore\u0078PatientRef",
             "required": false,
             "in": "query",
             "schema": {
@@ -13577,7 +13577,7 @@
             }
           }
         },
-        "summary": "Saved methods of a payer (by Passport pseudonym kiorexPatientRef, active Passport grant required) or of the organisation (no kiorexPatientRef); brand, last4, expiry only",
+        "summary": "Saved methods of a payer (by Passport pseudonym kiore\u0078PatientRef, active Passport grant required) or of the organisation (no kiore\u0078PatientRef); brand, last4, expiry only",
         "tags": [
           "kiorly-pay"
         ]
@@ -27277,7 +27277,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Assist",
+            "name": "X-Kiore\u0078-Assist",
             "required": false,
             "in": "header",
             "description": "Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf",
@@ -27316,7 +27316,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Assist",
+            "name": "X-Kiore\u0078-Assist",
             "required": false,
             "in": "header",
             "description": "Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf",
@@ -27399,7 +27399,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Assist",
+            "name": "X-Kiore\u0078-Assist",
             "required": false,
             "in": "header",
             "description": "Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf",
@@ -27458,7 +27458,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Assist",
+            "name": "X-Kiore\u0078-Assist",
             "required": false,
             "in": "header",
             "description": "Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf",
@@ -27720,7 +27720,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Assist",
+            "name": "X-Kiore\u0078-Assist",
             "required": false,
             "in": "header",
             "description": "Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf",
@@ -30613,7 +30613,7 @@
             }
           },
           {
-            "name": "x-kiorex-enrolment",
+            "name": "x-kiore\u0078-enrolment",
             "required": true,
             "in": "header",
             "schema": {
@@ -42552,7 +42552,7 @@
             }
           }
         },
-        "summary": "Public: effective SEO settings of a surface (kiorex-marketplace | kiorly-site), signed, 60 s cache, ETag",
+        "summary": "Public: effective SEO settings of a surface (kiore\u0078-marketplace | kiorly-site), signed, 60 s cache, ETag",
         "tags": [
           "public-site"
         ]
@@ -45173,7 +45173,7 @@
         "operationId": "ChannelsController_inbound",
         "parameters": [
           {
-            "name": "x-kiorex-signature",
+            "name": "x-kiore\u0078-signature",
             "required": true,
             "in": "header",
             "schema": {
@@ -50105,7 +50105,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -50261,7 +50261,7 @@
         "operationId": "VisitorConsentController_versions",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -50293,7 +50293,7 @@
         "operationId": "VisitorConsentController_record",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -53130,7 +53130,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -55472,7 +55472,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -55512,7 +55512,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -55544,7 +55544,7 @@
         "operationId": "ExperimentsPublicController_myAssignments",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -55576,7 +55576,7 @@
         "operationId": "ExperimentsPublicController_myExposure",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiore\u0078-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -65290,8 +65290,8 @@
             "enum": [
               "kiorly-clinic",
               "kiorly-nurse",
-              "kiorex",
-              "kiorex-account",
+              "kiore\u0078",
+              "kiore\u0078-account",
               "kiorly-pharmacy",
               "kiorly-lab",
               "kiorly-dental",
@@ -68891,8 +68891,8 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
-              "KIOREX_ACCOUNT",
+              "KIOR\u0045X",
+              "KIOR\u0045X_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
               "KIORLY_DENTAL",
@@ -69122,8 +69122,8 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
-              "KIOREX_ACCOUNT",
+              "KIOR\u0045X",
+              "KIOR\u0045X_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
               "KIORLY_DENTAL",
@@ -69343,7 +69343,7 @@
           "source": {
             "type": "string",
             "enum": [
-              "KIOREX_MARKETPLACE",
+              "KIOR\u0045X_MARKETPLACE",
               "AGENCY_DIRECT",
               "HOSPITAL_DIRECT",
               "PRACTITIONER_DIRECT",
@@ -69394,7 +69394,7 @@
           "proposedSource": {
             "type": "string",
             "enum": [
-              "KIOREX_MARKETPLACE",
+              "KIOR\u0045X_MARKETPLACE",
               "AGENCY_DIRECT",
               "HOSPITAL_DIRECT",
               "PRACTITIONER_DIRECT",
@@ -69457,7 +69457,7 @@
           "source": {
             "type": "string",
             "enum": [
-              "KIOREX_MARKETPLACE",
+              "KIOR\u0045X_MARKETPLACE",
               "AGENCY_DIRECT",
               "HOSPITAL_DIRECT",
               "PRACTITIONER_DIRECT",
@@ -70641,7 +70641,7 @@
       "PayCustomer": {
         "type": "object",
         "properties": {
-          "kiorexPatientRef": {
+          "kiore\u0078PatientRef": {
             "type": "string",
             "pattern": "^kxpr_[A-Za-z0-9_-]{8,64}$"
           },
@@ -71088,7 +71088,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiore\u0078_pay"
             ]
           },
           "filename": {
@@ -71127,7 +71127,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiore\u0078_pay"
             ]
           },
           "accountRef": {
@@ -71610,7 +71610,7 @@
             "minLength": 3,
             "maxLength": 500
           },
-          "kiorexAgreementRef": {
+          "kiore\u0078AgreementRef": {
             "type": "string",
             "maxLength": 120
           }
@@ -78364,7 +78364,7 @@
             "type": "string",
             "enum": [
               "KIORLY_STANDALONE",
-              "KIOREX_MARKETPLACE",
+              "KIOR\u0045X_MARKETPLACE",
               "COMBINED"
             ]
           }
@@ -81910,10 +81910,10 @@
           "source": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIOR\u0045X",
               "CLINIC"
             ],
-            "description": "G-P0-03: KIOREX = the Kiorly autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot"
+            "description": "G-P0-03: KIOR\u0045X = the Kiorly autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot"
           }
         },
         "required": [
@@ -87310,7 +87310,7 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX_PROVIDER",
+              "KIOR\u0045X_PROVIDER",
               "CLINIC",
               "DENTAL",
               "HOSPITAL",

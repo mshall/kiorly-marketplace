@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "evidence": "BUILT",
   "notes": [
-    "Generated from committed OpenAPI (apps/api/openapi/kiorex-api.v1.openapi.json) + control-center-workspaces / admin-route-classification rules.",
+    "Generated from committed OpenAPI (apps/api/openapi/kiore\u0078-api.v1.openapi.json) + control-center-workspaces / admin-route-classification rules.",
     "Live Nest controller metadata is enforced separately by apps/api/test/admin-route-classification.int.spec.ts.",
     "Field values for MFA/approval: elevation/financialMutations mutations are FINAL-015 fitness-checked against @StepUp + emergency gates; other MFA/approval values remain operator hints (jwt-auth.guard + domain maker-checker).",
     "SEC-02: `operations[]` is the administrative operation inventory (Final Directive §20). Unmapped admin prefixes fail closed via admin-route-classification; inventory enrichment never silently drops required security fields (assertNoSilentInventoryDrop).",
