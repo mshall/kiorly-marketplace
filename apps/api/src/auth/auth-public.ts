@@ -3,7 +3,7 @@ export { TOKEN_VERIFIER, JoseTokenVerifier } from './token-verifier';
 export type { TokenVerifier } from './token-verifier';
 export { AuthModule } from './auth.module';
 export {
-  INTERNAL_ROLES, DASHBOARDS, dashboardsOf, canOpenDashboard, internalRole, STEP_UP_ROLES,
+  INTERNAL_ROLES, INTERNAL_ROLE_NAMES, DASHBOARDS, dashboardsOf, canOpenDashboard, internalRole, STEP_UP_ROLES,
   BUSINESS_FLAG_PRODUCTS, flagOwner, flagConsoleOf, ownsFlagProduct, flagConsoleTable,
   scopesOf, canAccessWorkspace, isPlatformOwner, productScopeOf, rolesSatisfyNeed, hasForbiddenScopeMix,
   BRAND_WIRE_ALIASES, normalizeBrandKey, brandProductLabel,

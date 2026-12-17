@@ -1,0 +1,45 @@
+{
+  "articleId": "guide-marketplace-super-admin",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "marketplace_super_admin"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "cms-lifecycle",
+    "feature-flags"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "marketplace_super_admin",
+  "requires": {
+    "capabilities": [
+      "help.guide.marketplace_super_admin"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

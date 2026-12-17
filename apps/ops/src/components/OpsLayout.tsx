@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
+import { BookOpen, HeartPulse, BookMarked, CreditCard, Users, ClipboardCheck, SearchCheck, FlaskConical, LayoutDashboard, Globe2, Tags, Activity, BarChart3, Banknote, CalendarRange, Crosshair, HandCoins, House, Siren, Building2, Flag, DatabaseZap, Handshake, UserPlus, Inbox, LogOut, MessagesSquare, Moon, Plug, PackageCheck, Receipt, Route, ScrollText, Send, Settings2, Scale, ShieldCheck, Sun, Waves, Star, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/auth/AuthProvider";
 import { useTheme } from "@/hooks/useTheme";
@@ -16,6 +16,7 @@ import { KiorlyLogo, KiorlyMark } from "@/components/KiorlyLogo";
 import { KIORLY_ROUTES, OPS_EDITION, isKiorly } from "@/lib/edition";
 import { canOpen } from "@/lib/roleAccess";
 import { CommandPalette, RailToggle, useDensity, useRail, type Command } from "@/brand/cards/ShellKit";
+import { HelpLink } from "@/help/HelpLink";
 import { GROWTH_SECTIONS } from "@/components/growth/sections";
 import NoAccessPage from "@/pages/NoAccessPage";
 import { canAccessWorkspace, defaultWorkspace, entryWorkspaceForRoles, readStoredWorkspace, storeWorkspace, workspaceForOpsPath, type ControlWorkspace } from "@/lib/workspaces";
@@ -224,6 +225,7 @@ export function OpsLayout() {
           })}
           {showGrowth ? <GrowthNav /> : null}
         </nav>
+        <div className="mt-2 border-t pt-2" data-testid="sidebar-help"><SideLink to="/help" Icon={BookOpen} k="helpGuide" t={t} collapsed={rail.collapsed} /></div>
         <div data-kx-hide className="space-y-1 border-t pt-3 text-xs text-muted-foreground"><ScrollText className="inline h-3 w-3" aria-hidden="true" /> {user?.name ?? user?.sub}<br />{user?.roles.join(", ")}</div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -239,9 +241,11 @@ export function OpsLayout() {
           </div>
           <nav className="order-last flex w-full min-w-0 gap-1 overflow-x-auto md:hidden" aria-label={t("nav.main")}>
             {VISIBLE_NAV.map(({ to, key }) => <NavLink key={to} to={to} className={({ isActive }) => cn("min-h-11 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm", isActive && "bg-accent font-semibold text-accent-foreground")}><span className="inline-flex items-center gap-1.5">{t(`nav.${key}`)}{key === "partnerLeads" ? <LeadsBadge className="ms-1" /> : null}</span></NavLink>)}
+            <NavLink to="/help" className={({ isActive }) => cn("min-h-11 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm", isActive && "bg-accent font-semibold text-accent-foreground")} data-testid="mobile-help-link">{t("nav.helpGuide")}</NavLink>
             {showGrowth ? <NavLink to="/growth" className={({ isActive }) => cn("min-h-11 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm", (isActive || pathname.startsWith("/growth")) && "bg-accent font-semibold text-accent-foreground")} data-testid="mobile-growth-link">{t("growth.nav.group")}</NavLink> : null}
           </nav>
           <div className="ms-auto flex items-center gap-1">
+            {pathname.startsWith("/help") || !allowed ? null : <HelpLink route={pathname} />}
             <CommandPalette commands={commands} labels={{ title: t("shell.palette"), placeholder: t("shell.paletteHint"), empty: t("shell.paletteEmpty") }} />
             <LanguageSwitcher />
             <Button variant="ghost" size="icon" onClick={toggle} aria-label={t("nav.theme")}>{theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</Button>

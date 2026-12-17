@@ -10,8 +10,9 @@
 import { createHash } from 'node:crypto';
 import { isEligible, REVIEW_RANK, type ContentDomain, type ReviewStatus } from '@kiorly/contracts/i18n';
 
-export const TRANSLATION_ENTITIES = ['NOTIFY_TEMPLATE', 'COMMS_TEMPLATE', 'REFERENCE_CATALOGUE', 'CMS_DOCUMENT', 'SEO_SETTING'] as const;
+export const TRANSLATION_ENTITIES = ['NOTIFY_TEMPLATE', 'COMMS_TEMPLATE', 'REFERENCE_CATALOGUE', 'CMS_DOCUMENT', 'SEO_SETTING', 'HELP_ARTICLE'] as const;
 export type TranslationEntity = (typeof TRANSLATION_ENTITIES)[number];
+/** HELP_ARTICLE (Workstream F): administrative Help Center articles; internal documentation, never public, never in CMS_ENTITIES. */
 /** Entities whose authoring is switched by the CMS flag (default OFF): marketing-edited content. Template and catalogue text is Kiorly-owned code copy. */
 export const CMS_ENTITIES: readonly TranslationEntity[] = ['CMS_DOCUMENT', 'SEO_SETTING'];
 
