@@ -1,0 +1,1724 @@
+{
+  "sdkVersion": "1.0.0",
+  "contractVersion": "kiorly.passport-sdk/1",
+  "generatedAt": "2026-12-18T00:00:00.000Z",
+  "label": "FIXTURE_TESTED",
+  "note": "Sandbox fixtures with in-memory product ports. Not a hosted result. Capability exclusions are REVIEW_PENDING until each product owner signs them. serviceCatalog, marketplaceReadiness and guides are declared evidence only.",
+  "products": [
+    {
+      "product": "PHARMACY",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "NOT_APPLICABLE",
+          "detail": "excluded: releaseDocument, requestConsent"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [
+        {
+          "capability": "requestDocument",
+          "reason": "Pharmacy authors no clinical documents; dispensing records stay receipts",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        },
+        {
+          "capability": "releaseDocument",
+          "reason": "Pharmacy authors no clinical documents; dispensing records stay receipts",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        }
+      ],
+      "counts": {
+        "pass": 31,
+        "fail": 0,
+        "notApplicable": 1,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "LAB",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [],
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "notApplicable": 0,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "CLINIC",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [],
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "notApplicable": 0,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "DENTAL",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [],
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "notApplicable": 0,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "RADIOLOGY",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [],
+      "counts": {
+        "pass": 32,
+        "fail": 0,
+        "notApplicable": 0,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "NURSING",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "NOT_APPLICABLE",
+          "detail": "excluded: releaseDocument, requestConsent"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [
+        {
+          "capability": "requestDocument",
+          "reason": "Home nursing notes stay in the clinical record; patient summaries are issued by Clinic",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        },
+        {
+          "capability": "releaseDocument",
+          "reason": "Home nursing notes stay in the clinical record; patient summaries are issued by Clinic",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        }
+      ],
+      "counts": {
+        "pass": 31,
+        "fail": 0,
+        "notApplicable": 1,
+        "declaredOnly": 3
+      }
+    },
+    {
+      "product": "OPTICAL_DISPOSABLE",
+      "adapterVersion": "1.0.0",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "S01-contract",
+          "title": "Contract version negotiated; unsupported generation refused with a typed error",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S02-declarations",
+          "title": "Every operation is supported or validly excluded; handlers match declarations",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S03-unsupported",
+          "title": "Excluded operations answer UNSUPPORTED_BY_PRODUCT (never a fake success, 404 or 500)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S04-server-authority",
+          "title": "Server derives actor, organisation, branch, persona; caller-stated authority is rejected; unauthenticated is refused",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S05-idempotency",
+          "title": "Same key returns the original result with no second effect; changed body conflicts; key required",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S06-retry",
+          "title": "Transient failure is retried with the same key and produces one record",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S07-pagination",
+          "title": "Cursor pagination is bounded, ordered and complete",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S08-tenant",
+          "title": "Another organisation cannot see or act on this one; a miss and a foreign record look identical",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S09-consent-and-role",
+          "title": "Release needs authority and consent evaluated at release time; revoked consent stops it; technician and cashier cannot release",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "NOT_APPLICABLE",
+          "detail": "excluded: releaseDocument, requestConsent"
+        },
+        {
+          "id": "S10-audit",
+          "title": "Every call is audited with the derived actor, organisation and persona; denials are audited; no request values are stored",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S11-webhooks",
+          "title": "Signed webhooks verify; tampering, staleness, replay and unknown schema are refused; rotation works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S12-qr",
+          "title": "QR failures are one neutral answer (unknown, expired, foreign tenant, wrong kind); scanning does not redeem",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S13-no-double-effect",
+          "title": "Arrival and payment requests are safe to repeat with a new key (no duplicate collection)",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S14-arrival",
+          "title": "Arrival is idempotent per reference and branch",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S15-family-context",
+          "title": "Family context reports a changed epoch after authority changes",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S16-identity-conflict",
+          "title": "A clashing local record raises a conflict, never an automatic merge; a manager resolves it",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S17-registration-context",
+          "title": "Registration honours the product's minimum fields and refuses silent duplicates",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S18-previous-consumers",
+          "title": "A 1.0 consumer using deprecated field names still works",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "S19-a11y-i18n",
+          "title": "Four-language guide strings complete; accessibility primitives enforce labels, live regions, RTL and target size",
+          "kind": "sdk",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-globalIdentity",
+          "title": "Uses Global Identity: subjects are Passport refs, not product ids",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-registration",
+          "title": "Registration by context works end to end",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-localLinking",
+          "title": "Local record numbers live in a product namespace; two organisations may reuse a number without clashing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-consent",
+          "title": "Consent: a request starts pending and grants nothing",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-portal",
+          "title": "Portal launch is short-lived and carries no medical or patient identifier in the URL",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-messaging",
+          "title": "Messaging goes only to the test sink and emits the canonical event",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-serviceCatalog",
+          "title": "Service catalog mapping declared (declared evidence only; behavioural proof arrives with the V2 s09 catalog)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-marketplaceReadiness",
+          "title": "Marketplace readiness declared; the product works with the Marketplace disabled (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-audit",
+          "title": "Audit rows carry actor, organisation and persona for every call",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-tenantIsolation",
+          "title": "Tenant isolation holds",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-languages",
+          "title": "Arabic, English, French and Spanish strings complete",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        },
+        {
+          "id": "I-guides",
+          "title": "Role-based guides provided (declared evidence only)",
+          "kind": "integration",
+          "evidence": "declared",
+          "status": "PASS"
+        },
+        {
+          "id": "I-endToEnd",
+          "title": "End to end: lookup miss, register, link, consent, release (if offered), arrival, payment (if offered), portal; events and audit consistent",
+          "kind": "integration",
+          "evidence": "behavioral",
+          "status": "PASS"
+        }
+      ],
+      "exclusions": [
+        {
+          "capability": "requestDocument",
+          "reason": "Optical retail holds no medical documents",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        },
+        {
+          "capability": "releaseDocument",
+          "reason": "Optical retail holds no medical documents",
+          "evidence": "adopter profile, product owner review pending",
+          "reviewedBy": "REVIEW_PENDING:product-owner",
+          "reviewedAt": "2026-12-18"
+        }
+      ],
+      "counts": {
+        "pass": 31,
+        "fail": 0,
+        "notApplicable": 1,
+        "declaredOnly": 3
+      }
+    }
+  ],
+  "overall": "PASS"
+}

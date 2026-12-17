@@ -1,0 +1,1860 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kiorly Passport Integration SDK",
+    "version": "kiorly.passport-sdk/1"
+  },
+  "paths": {
+    "/passport-sdk/v1/patients/lookup": {
+      "post": {
+        "operationId": "lookupPatient",
+        "summary": "Authorised local patient lookup inside the caller organisation. Never cross-tenant; a miss and a foreign record look identical.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "identifier": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^\\+?[0-9]{6,18}$"
+                      },
+                      "localRecordNo": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "passportCode": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    }
+                  },
+                  "cursor": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "anonymousAllowed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "identifier"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "nextCursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": true,
+          "audit": "passport.sdk.lookup",
+          "emits": [],
+          "existing": "Clinic passport-identity / product patient search",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "CLINICIAN",
+            "TECHNICIAN",
+            "PHARMACIST",
+            "NURSE",
+            "CASHIER"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/patients": {
+      "post": {
+        "operationId": "registerPatient",
+        "summary": "Register by context with the minimum fields of the market, service and assurance level. Staff never collect patient authentication secrets.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "pattern": "^\\+?[0-9]{6,18}$"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "serviceContext": {
+                    "type": "string",
+                    "enum": [
+                      "VISIT",
+                      "SALE",
+                      "SPECIMEN",
+                      "STUDY",
+                      "HOME_VISIT",
+                      "BOOKING"
+                    ]
+                  },
+                  "assurance": {
+                    "type": "string",
+                    "enum": [
+                      "NONE",
+                      "LOW",
+                      "SUBSTANTIAL"
+                    ]
+                  },
+                  "anonymous": {
+                    "type": "boolean"
+                  },
+                  "localRecordNo": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "name",
+                  "serviceContext"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REGISTERED",
+                        "PENDING_VERIFICATION"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "subjectRef": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt",
+                    "subjectRef"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, IDENTITY_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.register",
+          "emits": [
+            "patient.registered"
+          ],
+          "existing": "Clinic registration, product registration, ps-03 reception",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "PHARMACIST",
+            "NURSE"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/qr/scan": {
+      "post": {
+        "operationId": "scanQr",
+        "summary": "Resolve a scanned QR to context. Scanning never redeems, uploads or pays; an explicit follow-up action does. Every failure is the same neutral QR_INVALID.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "expectedKind": {
+                    "type": "string",
+                    "enum": [
+                      "PATIENT_SHARE",
+                      "CHECK_IN",
+                      "REGISTRATION",
+                      "INVOICE",
+                      "REPORT",
+                      "DOCUMENT_UPLOAD"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "challengeId": {
+                      "type": "string"
+                    },
+                    "redeemable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "challengeId",
+                    "redeemable"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, QR_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.qr_scan",
+          "emits": [],
+          "existing": "ps-04 passport-consent challenges; ps-03 check-in codes",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "CLINICIAN",
+            "TECHNICIAN",
+            "PHARMACIST",
+            "NURSE",
+            "CASHIER"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/links": {
+      "post": {
+        "operationId": "linkPatient",
+        "summary": "Link a local record to a Passport subject after the assurance gate. A link is not consent.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "localRecordNo": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "challengeId": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "assurance": {
+                    "type": "string",
+                    "enum": [
+                      "LOW",
+                      "SUBSTANTIAL"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "localRecordNo",
+                  "assurance"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "LINKED",
+                        "PENDING_REVIEW"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "subjectRef": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt",
+                    "subjectRef"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, ALREADY_LINKED, IDENTITY_CONFLICT, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.link",
+          "emits": [
+            "patient.link.confirmed"
+          ],
+          "existing": "ps-02 passport-identity claims",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "PATIENT"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/invitations": {
+      "post": {
+        "operationId": "invitePatient",
+        "summary": "Invite a person to activate their Passport. Message class is transactional; never promotional; consent and quiet hours are rechecked at delivery.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "SMS",
+                      "WHATSAPP",
+                      "EMAIL",
+                      "QR_PRINT"
+                    ]
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en",
+                      "fr",
+                      "es"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "channel"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED",
+                        "SUPPRESSED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.invite",
+          "emits": [
+            "patient.invited"
+          ],
+          "existing": "ps-03 passport-portal invites; Messaging Hub (s21)",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "NURSE"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/consent/requests": {
+      "post": {
+        "operationId": "requestConsent",
+        "summary": "Ask the patient for access. Nothing is preselected and nothing is granted until the patient (or a verified delegate) decides.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "CARE",
+                      "BILLING",
+                      "DOCUMENT_SHARING",
+                      "FAMILY",
+                      "MARKETPLACE"
+                    ]
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "DEMOGRAPHICS",
+                        "VISITS",
+                        "DOCUMENTS",
+                        "RESULTS",
+                        "PAYMENTS",
+                        "APPOINTMENTS"
+                      ]
+                    },
+                    "maxItems": 8
+                  },
+                  "durationHint": {
+                    "type": "string",
+                    "enum": [
+                      "ONE_TIME",
+                      "VISIT",
+                      "DAY",
+                      "WEEK",
+                      "ONGOING"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "purpose",
+                  "scopes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "GRANTED",
+                        "DENIED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.consent_request",
+          "emits": [
+            "consent.requested"
+          ],
+          "existing": "ps-04 passport-consent requests",
+          "personasHint": [
+            "CLINICIAN",
+            "TECHNICIAN",
+            "PHARMACIST",
+            "NURSE",
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/documents/requests": {
+      "post": {
+        "operationId": "requestDocument",
+        "summary": "Ask another provider or the patient for a document through consent. Conditional on the product handling documents.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "documentKind": {
+                    "type": "string",
+                    "enum": [
+                      "LAB_RESULT",
+                      "IMAGING_REPORT",
+                      "PRESCRIPTION",
+                      "REFERRAL",
+                      "SUMMARY",
+                      "INVOICE"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "documentKind"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REQUESTED",
+                        "AWAITING_CONSENT",
+                        "FULFILLED",
+                        "DECLINED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, CONSENT_REQUIRED, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": "documents",
+          "paginated": false,
+          "audit": "passport.sdk.document_request",
+          "emits": [
+            "document.requested"
+          ],
+          "existing": "ps-04 vault requests; ps-05 service requests",
+          "personasHint": [
+            "CLINICIAN",
+            "TECHNICIAN",
+            "PHARMACIST",
+            "NURSE"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/documents/releases": {
+      "post": {
+        "operationId": "releaseDocument",
+        "summary": "Release a document to the patient or a consented recipient. Authority and consent are evaluated server-side at release time. A technician cannot authorise a result outside their role.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "documentId": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "enum": [
+                      "PATIENT",
+                      "DELEGATE",
+                      "CONSENTED_PROVIDER"
+                    ]
+                  },
+                  "recipientRef": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "documentId",
+                  "recipient"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "RELEASED",
+                        "HELD_FOR_REVIEW"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, CONSENT_REQUIRED, CONSENT_REVOKED, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": "documents",
+          "paginated": false,
+          "audit": "passport.sdk.document_release",
+          "emits": [
+            "document.released"
+          ],
+          "existing": "ps-04 vault issue / staff-read; product report release",
+          "personasHint": [
+            "CLINICIAN",
+            "PHARMACIST",
+            "ADMIN"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/verifications": {
+      "post": {
+        "operationId": "verifyIdentity",
+        "summary": "Record or start an identity verification at a stated assurance level. Reception never sees authentication secrets; the patient proves possession through their own device.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "PATIENT_DEVICE_CHALLENGE",
+                      "DOCUMENT_REVIEW",
+                      "ASSISTED_MANUAL"
+                    ]
+                  },
+                  "challengeId": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "VERIFIED",
+                        "CHALLENGED",
+                        "PENDING_REVIEW",
+                        "FAILED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND, STEP_UP_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.verify",
+          "emits": [
+            "verification.completed"
+          ],
+          "existing": "ps-02 identity assurance; patient-identity library",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "PATIENT"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/family/context": {
+      "get": {
+        "operationId": "getFamilyContext",
+        "summary": "Current acting-for context. A stale context (switched in another tab) is reported, never silently reused.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "subjectRef",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "actingFor": {
+                      "type": "string"
+                    },
+                    "contextEpoch": {
+                      "type": "integer"
+                    },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "actingFor",
+                    "contextEpoch",
+                    "scopes"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.family_context",
+          "emits": [],
+          "existing": "ps-04 family workspace",
+          "personasHint": [
+            "PATIENT",
+            "DELEGATE",
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/arrivals": {
+      "post": {
+        "operationId": "recordArrival",
+        "summary": "Record arrival (check-in, specimen drop-off, home visit start). Idempotent per appointment or order and branch.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "QR",
+                      "MANUAL",
+                      "KIOSK",
+                      "STAFF_START"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "reference",
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ARRIVED",
+                        "ALREADY_ARRIVED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.arrival",
+          "emits": [
+            "arrival.recorded"
+          ],
+          "existing": "ps-03 check-in codes",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "NURSE",
+            "TECHNICIAN",
+            "PHARMACIST"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/payments/requests": {
+      "post": {
+        "operationId": "requestPayment",
+        "summary": "Create a payment request (link). A cashier settles without seeing diagnoses. Re-sending never collects twice. Conditional on the product taking payments.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "invoiceRef": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "payer": {
+                    "type": "string",
+                    "enum": [
+                      "PATIENT",
+                      "DELEGATE",
+                      "INSURER",
+                      "CORPORATE"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "invoiceRef",
+                  "amountMinor",
+                  "currency"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REQUESTED",
+                        "ALREADY_REQUESTED",
+                        "PAID",
+                        "EXPIRED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": "payments",
+          "paginated": false,
+          "audit": "passport.sdk.payment_request",
+          "emits": [
+            "payment.requested"
+          ],
+          "existing": "ps-06 finance; Kiorly Pay contract (sandbox only here)",
+          "personasHint": [
+            "CASHIER",
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/portal/launch": {
+      "post": {
+        "operationId": "launchPortal",
+        "summary": "Issue a short-lived, audience-bound portal launch for the patient. The launch URL carries no medical identifier.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subjectRef": {
+                    "description": "Opaque Passport subject reference returned by lookup/link; not a medical identifier",
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "PORTAL",
+                      "DOCUMENTS",
+                      "BOOKINGS",
+                      "PAYMENTS"
+                    ]
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "ar",
+                      "en",
+                      "fr",
+                      "es"
+                    ]
+                  }
+                },
+                "required": [
+                  "subjectRef",
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "launchId": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "launchId",
+                    "url",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND, CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.portal_launch",
+          "emits": [
+            "portal.launched"
+          ],
+          "existing": "ps-03 passport-portal",
+          "personasHint": [
+            "RECEPTION",
+            "BRANCH_MANAGER",
+            "ADMIN",
+            "PATIENT",
+            "DELEGATE"
+          ]
+        }
+      }
+    },
+    "/passport-sdk/v1/identity-conflicts/{conflictId}/resolution": {
+      "post": {
+        "operationId": "resolveIdentityConflict",
+        "summary": "Resolve a possible duplicate or wrong-person link. Reversible; never an automatic merge; a different reviewer than the one who opened it.",
+        "tags": [
+          "passport-sdk"
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Contract",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kiorly.passport-sdk/1"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "conflictId": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "KEEP_SEPARATE",
+                      "LINK_CONFIRMED",
+                      "UNLINK"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "conflictId",
+                  "decision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "RESOLVED",
+                        "ESCALATED"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Typed error: VALIDATION_FAILED, CLIENT_AUTHORITY_REJECTED, UNAUTHENTICATED, FORBIDDEN, RATE_LIMITED, PRODUCT_UNAVAILABLE, UNSUPPORTED_BY_PRODUCT, UNSUPPORTED_CONTRACT_VERSION, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_IN_PROGRESS, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkError"
+                }
+              }
+            }
+          }
+        },
+        "x-kiorly": {
+          "conditional": null,
+          "paginated": false,
+          "audit": "passport.sdk.identity_conflict",
+          "emits": [
+            "identity.conflict.resolved"
+          ],
+          "existing": "ps-02 claims review/dispute/unlink; Control Center queues (s23)",
+          "personasHint": [
+            "BRANCH_MANAGER",
+            "ADMIN"
+          ]
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SdkError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "status",
+              "retry"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "retry": {
+                "type": "object"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
