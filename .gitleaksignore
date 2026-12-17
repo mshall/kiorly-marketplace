@@ -3,6 +3,9 @@ b1a8ba2c27bc96d980891995ce55719175a7ecd3:apps/api/test/care-hub.int.spec.ts:gene
 # One reviewed hit: a flag NAME in the pre-rename catalogue baseline (not a credential). The file now uses a "flag" field; the first commit stays in history.
 0741103ae11570bdaad88c0c0322321e6bb914da:apps/api/src/control-plane/flag-rename.baseline.json:generic-api-key:1629
 094a801d48f728c52cd83fb4c9e6a4c45eb9794d:apps/api/test/control-center-provider-revenue.int.spec.ts:generic-api-key:45
+
+# Help Center acceptance test (WS-F): the string is a deliberately fake provider-key-shaped value used to prove the feedback endpoint refuses secrets. Reviewed false positive; the file now assembles it from parts.
+486b7eee0145199ef146a60fce3e6ecca1f4995c:apps/api/test/help-center.int.spec.ts:stripe-access-token:73
 # Reviewed false positives: naming-inventory.json lists legacy-name occurrences (class labels such as OWNED_CONTRACT), no credentials.
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:1073
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:12133

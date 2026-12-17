@@ -1,0 +1,27 @@
+{
+  "id": "HELP-CMS-001",
+  "article": "cms-lifecycle",
+  "status": "skeleton",
+  "title": "Move a document from draft to published",
+  "user": {
+    "sub": "acc_marketing",
+    "roles": [
+      "marketing"
+    ]
+  },
+  "blocked": "publishing is behind CONTROL_CENTER_CMS_PUBLISH_ENABLED and needs two seats; run in the hosted wave",
+  "steps": [
+    {
+      "doc": "Create document"
+    },
+    {
+      "doc": "validate, preview, submit"
+    },
+    {
+      "doc": "A different approver approves and publishes"
+    },
+    {
+      "doc": "verify"
+    }
+  ]
+}

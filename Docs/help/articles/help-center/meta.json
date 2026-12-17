@@ -1,0 +1,92 @@
+{
+  "articleId": "help-center",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "all console roles"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-HLP-001",
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "effective-permissions",
+    "faq"
+  ],
+  "media": [
+    {
+      "id": "help-center-home",
+      "file": "help-center.png",
+      "alt": {
+        "en": "Help and User Guide home with search, language, Getting started and the sidebar entry",
+        "ar": "الصفحة الرئيسية للمساعدة ودليل الاستخدام مع البحث واللغة والبدء السريع وعنصر الشريط الجانبي",
+        "fr": "Accueil de l'aide avec recherche, langue, Premiers pas et l'entrée de la barre latérale",
+        "es": "Inicio de Ayuda y guía con búsqueda, idioma, Primeros pasos y la entrada de la barra lateral"
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "label": {
+            "en": "Search (only articles you may read)",
+            "ar": "البحث (المقالات المسموح بها فقط)",
+            "fr": "Recherche (articles autorisés uniquement)",
+            "es": "Búsqueda (solo artículos permitidos)"
+          }
+        },
+        {
+          "n": 2,
+          "label": {
+            "en": "Language selector",
+            "ar": "محدد اللغة",
+            "fr": "Sélecteur de langue",
+            "es": "Selector de idioma"
+          }
+        },
+        {
+          "n": 3,
+          "label": {
+            "en": "Getting started guides for your role families",
+            "ar": "أدلة البدء لعائلات أدوارك",
+            "fr": "Guides de premiers pas pour vos familles de rôles",
+            "es": "Guías de primeros pasos para sus familias de roles"
+          }
+        },
+        {
+          "n": 4,
+          "label": {
+            "en": "Help and User Guide entry, always at the bottom of the sidebar",
+            "ar": "عنصر المساعدة ودليل الاستخدام دائمًا أسفل الشريط الجانبي",
+            "fr": "Entrée Aide et guide, toujours en bas de la barre latérale",
+            "es": "Entrada Ayuda y guía, siempre al final de la barra lateral"
+          }
+        }
+      ]
+    }
+  ],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "requires": {
+    "capabilities": [
+      "help.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

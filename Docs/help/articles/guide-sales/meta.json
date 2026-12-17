@@ -1,0 +1,44 @@
+{
+  "articleId": "guide-sales",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "sales"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "provider-registry",
+    "provider-360"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "sales",
+  "requires": {
+    "capabilities": [
+      "help.guide.sales"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

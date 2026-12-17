@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "note": "What tools/help/capture-screenshots.mjs captures. Every shot is a real page of the console running against a private local stack with synthetic users; nothing is drawn by hand except the numbered callout badges, which are placed on live elements by selector. A shot is listed in an article's meta.json media[] by the same file name; the build fails when a listed file is missing.",
+  "viewport": { "width": 1280, "height": 800 },
+  "shots": [
+    { "articleId": "help-center", "file": "help-center.png", "user": "owner", "route": "/help", "waitFor": "[data-testid=help-guides]", "callouts": [{ "n": 1, "selector": "[data-testid=help-search]" }, { "n": 2, "selector": "[data-testid=help-language]" }, { "n": 3, "selector": "[data-testid=help-guides]" }, { "n": 4, "selector": "[data-testid=sidebar-help]" }] },
+    { "articleId": "effective-permissions", "file": "effective-permissions.png", "user": "owner", "route": "/control-center/permissions", "waitFor": "[data-testid=control-center-effective-permissions]", "callouts": [{ "n": 1, "selector": "[data-testid=perm-roles]" }, { "n": 2, "selector": "[data-testid=perm-workspaces]" }, { "n": 3, "selector": "[data-testid=perm-stepup]" }] },
+    { "articleId": "payment-integrations", "file": "payments-connection.png", "user": "owner", "route": "/payments-connection", "waitFor": "[data-testid=pc-mode]", "callouts": [{ "n": 1, "selector": "[data-testid=pc-mode]" }, { "n": 2, "selector": "[data-testid=pc-overall]" }, { "n": 3, "selector": "[data-testid^=url-]" }, { "n": 4, "selector": "[data-testid^=selftest-]" }] }
+  ],
+  "hostedHook": "Later wave: set HELP_CAPTURE_BASE_URL (the hosted ops origin), HELP_CAPTURE_AUTHORITY, HELP_CAPTURE_CLIENT_ID and HELP_CAPTURE_TOKEN_FILE (JSON in the same shape the local host writes: users.<name>.token/sub/name/roles). The script then skips the local stack and captures the same plan against the hosted environment with synthetic users only."
+}

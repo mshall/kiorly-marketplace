@@ -1,0 +1,47 @@
+{
+  "articleId": "approvals-inbox",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "platform_owner",
+    "marketplace_super_admin",
+    "business_super_admin",
+    "ops_admin"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-APR-001",
+  "domain": "financial",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "feature-flags",
+    "commercial-management",
+    "glossary"
+  ],
+  "media": [],
+  "featureId": "CC.APPROVALS",
+  "workspace": "any",
+  "route": "/control-center/approvals",
+  "requires": {
+    "capabilities": [
+      "cc.approvals.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

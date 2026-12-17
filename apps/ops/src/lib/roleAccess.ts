@@ -76,6 +76,8 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/approvals", [...SUPERS, "ops_admin"]],
   ["/control-center/search", [...SUPERS, "support", "kiorly_support"]],
   ["/control-center/permissions", ALL],
+  // Help Center: every console role may open it; the API decides which articles each seat may read (help-authz.ts).
+  ["/help", ALL],
   ["/control-center/support", [...SUPERS, "support", "ops_admin", "kiorly_support"]],
   // Marketplace patient-account admin only — Business kiorly_support excluded (needs_product_api)
   ["/control-center/patient-accounts", [...SUPERS.filter((r) => r !== "business_super_admin"), "support", "ops_admin"]],

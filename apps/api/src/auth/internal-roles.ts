@@ -128,6 +128,10 @@ const CC_ENTERPRISE_OPS_WRITE: readonly AllowRoute[] = [
 /** Every internal role may read who it is and open the dashboards the service grants it. */
 const BASE: readonly AllowRoute[] = [
   g('auth/me'), g('admin/internal/me'), g('admin/internal/dashboards/:key'),
+  // Help Center (Workstream F): every seat may ask; what it SEES is decided per request from its effective seats (help-authz.ts). Reading help grants no operational authority.
+  g('admin/internal/help/catalogue'), g('admin/internal/help/search'), g('admin/internal/help/context'), g('admin/internal/help/export'),
+  g('admin/internal/help/articles/:id'), g('admin/internal/help/articles/:id/media/:file'), p('admin/internal/help/feedback'),
+  g('admin/internal/help/governance'), p('admin/internal/help/governance/articles/:id/archive'), p('admin/internal/help/governance/articles/:id/restore'),
   g('admin/internal/control-center/executive'), g('admin/internal/control-center/executive/export.csv'), g('admin/internal/control-center/markets'),
   // Shared shell search: categories are role-gated inside the service (never returns PHI).
   g('admin/internal/control-center/admin-search'),
