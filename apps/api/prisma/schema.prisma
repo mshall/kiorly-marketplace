@@ -9961,3 +9961,137 @@ model PassportV2ToolkitSample {
 
   @@index([orgRef, kind])
 }
+
+// ───────────────────────── PASSPORT V2 g6 (sections 19 and 20): versioned geography and search readiness. Additive Pv2G6* tables only. ─────────────────────────
+
+/// s19: a geographic unit's stable identity. Names, polygon and validity live in versions, so a boundary change never rewrites history.
+model Pv2G6GeoUnit {
+  id        String   @id @default(cuid())
+  market    String
+  key       String
+  level     String // COUNTRY GOVERNORATE CITY DISTRICT NEIGHBORHOOD POSTAL
+  parentKey String?
+  createdAt DateTime @default(now())
+
+  versions Pv2G6GeoUnitVersion[]
+
+  @@unique([market, key])
+  @@index([market, level])
+}
+
+model Pv2G6GeoUnitVersion {
+  id           String    @id @default(cuid())
+  unitId       String
+  version      Int
+  names        Json
+  postalCodes  String[]  @default([])
+  polygon      Json?
+  centroidLat  Float?
+  centroidLng  Float?
+  validFrom    DateTime
+  validTo      DateTime?
+  changeReason String
+  createdBy    String
+  createdAt    DateTime  @default(now())
+
+  unit Pv2G6GeoUnit @relation(fields: [unitId], references: [id])
+
+  @@unique([unitId, version])
+  @@index([unitId, validFrom])
+}
+
+/// s19: a coverage zone (home visit, lab collection, nurse visit, in clinic) of one facility. The definition is versioned.
+model Pv2G6CoverageZone {
+  id          String   @id @default(cuid())
+  market      String
+  facilityRef String
+  service     String
+  createdAt   DateTime @default(now())
+
+  versions Pv2G6CoverageZoneVersion[]
+
+  @@index([market, service, facilityRef])
+}
+
+model Pv2G6CoverageZoneVersion {
+  id           String    @id @default(cuid())
+  zoneId       String
+  version      Int
+  def          Json
+  validFrom    DateTime
+  validTo      DateTime?
+  changeReason String
+  createdBy    String
+  createdAt    DateTime  @default(now())
+
+  zone Pv2G6CoverageZone @relation(fields: [zoneId], references: [id])
+
+  @@unique([zoneId, version])
+  @@index([zoneId, validFrom])
+}
+
+/// s19: the zone version, fee and eligibility a booking was confirmed under, with a ~1 km grid cell instead of the exact point. Expires and is purged.
+model Pv2G6BookingPin {
+  id          String    @id @default(cuid())
+  bookingRef  String    @unique
+  market      String
+  service     String
+  facilityRef String
+  zoneId      String
+  zoneVersion Int
+  unitKey     String?
+  cellLat     Float?
+  cellLng     Float?
+  decision    Json
+  pinnedAt    DateTime  @default(now())
+  expiresAt   DateTime
+  purgedAt    DateTime?
+
+  @@index([zoneId, zoneVersion])
+  @@index([expiresAt])
+}
+
+/// s20: an approved PUBLIC projection. Only the allowlisted fields (search-core PROJECTION_FIELDS) can be stored. Approval needs a second person.
+model Pv2G6SearchProjection {
+  id              String    @id @default(cuid())
+  market          String
+  kind            String // PROVIDER FACILITY
+  entityId        String
+  version         Int       @default(1)
+  approvalState   String // PENDING APPROVED REJECTED WITHDRAWN
+  projection      Json // the approved content that search serves
+  contentHash     String
+  pending         Json? // a later submission waiting for a second person; the approved content keeps serving until it is approved
+  pendingHash     String?
+  pendingBy       String?
+  submittedBy     String
+  approvedBy      String?
+  approvedAt      DateTime?
+  withdrawnReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([kind, entityId])
+  @@index([market, approvalState])
+}
+
+/// s20: append-only invalidation log. The in-process index is rebuilt when the highest seq moves.
+model Pv2G6SearchEvent {
+  seq       Int      @id @default(autoincrement())
+  kind      String
+  entityId  String?
+  reason    String
+  actor     String
+  createdAt DateTime @default(now())
+}
+
+/// s20: stored labeled-query evaluation runs (relevance, empty rate, latency by locale).
+model Pv2G6SearchEvalRun {
+  id             String   @id @default(cuid())
+  fixtureVersion String
+  indexVersion   String
+  basis          String
+  report         Json
+  createdBy      String
+  createdAt      DateTime @default(now())
+}
