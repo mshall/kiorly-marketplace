@@ -1928,6 +1928,18 @@
 | POST | `/api/v1/admin/passport-scale/v2/search/evaluation` | Run the labeled-query evaluation: relevance, empty-result rate and latency by locale (fixtures, or a supplied reviewed set against the live index) |
 | GET | `/api/v1/admin/passport-scale/v2/search/evaluation/latest` | Latest stored evaluation run |
 
+## passport-v2-hub
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/admin/passport-v2/hub/contracts` | The canonical events with producers, schema version, purpose, dedupe fields, consumer and failure policy |
+| GET | `/api/v1/admin/passport-v2/hub/events` | Recent Hub events by status (ids and codes only) |
+| GET | `/api/v1/admin/passport-v2/hub/dead-letters` | Dead-letter queue awaiting review |
+| GET | `/api/v1/admin/passport-v2/hub/cost` | Notional cost attribution per producer, organisation and event type (test sink, no provider is charged) |
+| POST | `/api/v1/admin/passport-v2/hub/dead-letters/{id}/review` | Replay or discard a dead letter. Replay is safe: consent and every delivery gate are rechecked and the sink is idempotent |
+| POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
+| POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
+
 ## patient
 
 | Method | Path | Summary |
