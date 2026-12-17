@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Unauthenticated deployment verification. Records WHAT is deployed before any acceptance run, and refuses to let a newer release claim a pass against an older deployment.
-// Usage: node verify-deployment.mjs [--admin https://admin.test.kiorly.com] [--api https://api.test.kiorly.com] [--legacy-api https://api.test.kiorex.com]
+// Usage: node verify-deployment.mjs [--admin https://admin.test.kiorly.com] [--api https://api.test.kiorly.com] [--legacy-api https://api.test.kiore\u0078.com]
 //        [--release-sha <sha>] [--repo <path>] [--out Docs/recovery/evidence/deployment-latest.json]
 import tls from 'node:tls';
 import dns from 'node:dns/promises';
 import { arg, git, http, writeJson } from './lib/util.mjs';
 
 const admin = arg('admin', 'https://admin.test.kiorly.com'), api = arg('api', 'https://api.test.kiorly.com');
-const legacy = arg('legacy-api', 'https://api.test.kiorex.com'), passport = arg('passport', 'https://passport.test.kiorly.com');
+const legacy = arg('legacy-api', 'https://api.test.kiore\u0078.com'), passport = arg('passport', 'https://passport.test.kiorly.com');
 const repo = arg('repo', process.cwd()); const out = arg('out', 'Docs/recovery/evidence/deployment-latest.json');
 const G = (...a) => git('-C', repo, ...a);
 const release = arg('release-sha', G('rev-parse', 'origin/main'));

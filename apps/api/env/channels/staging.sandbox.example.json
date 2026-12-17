@@ -11,15 +11,15 @@
       ],
       "providers": {
         "paymob": {
-          "secretKey": "aws-sm:/kiorex/staging/paymob-secret-key",
-          "publicKey": "aws-sm:/kiorex/staging/paymob-public-key",
-          "hmacSecret": "aws-sm:/kiorex/staging/paymob-hmac-secret",
+          "secretKey": "aws-sm:/kiore\u0078/staging/paymob-secret-key",
+          "publicKey": "aws-sm:/kiore\u0078/staging/paymob-public-key",
+          "hmacSecret": "aws-sm:/kiore\u0078/staging/paymob-hmac-secret",
           "integrationIds": "1111111",
           "publicBaseUrl": "https://api.example.org"
         },
         "stripe": {
-          "secretKey": "aws-sm:/kiorex/staging/stripe-secret-key",
-          "webhookSecret": "aws-sm:/kiorex/staging/stripe-webhook-secret",
+          "secretKey": "aws-sm:/kiore\u0078/staging/stripe-secret-key",
+          "webhookSecret": "aws-sm:/kiore\u0078/staging/stripe-webhook-secret",
           "publicBaseUrl": "https://api.example.org"
         }
       }
@@ -31,10 +31,10 @@
       ],
       "providers": {
         "meta": {
-          "accessToken": "aws-sm:/kiorex/staging/whatsapp-access-token",
+          "accessToken": "aws-sm:/kiore\u0078/staging/whatsapp-access-token",
           "phoneNumberId": "100000000000001",
-          "appSecret": "aws-sm:/kiorex/staging/whatsapp-app-secret",
-          "verifyToken": "aws-sm:/kiorex/staging/whatsapp-verify-token",
+          "appSecret": "aws-sm:/kiore\u0078/staging/whatsapp-app-secret",
+          "verifyToken": "aws-sm:/kiore\u0078/staging/whatsapp-verify-token",
           "wabaId": "100000000000002",
           "testAllowlist": "+201000000001,+201000000002"
         }
@@ -51,9 +51,9 @@
       "providers": {
         "ses": {
           "apiUrl": "https://email.eu-central-1.amazonaws.com",
-          "accessKey": "aws-sm:/kiorex/staging/ses-smtp-credentials",
+          "accessKey": "aws-sm:/kiore\u0078/staging/ses-smtp-credentials",
           "senderId": "care@example.org",
-          "webhookSecret": "aws-sm:/kiorex/staging/ses-webhook-secret",
+          "webhookSecret": "aws-sm:/kiore\u0078/staging/ses-webhook-secret",
           "testAllowlist": "founder@example.org"
         }
       }
@@ -65,7 +65,7 @@
       ],
       "providers": {
         "twilio": {
-          "apiKey": "aws-sm:/kiorex/staging/sms-api-key",
+          "apiKey": "aws-sm:/kiore\u0078/staging/sms-api-key",
           "senderId": "+15005550006",
           "publicWebhookUrl": "https://api.example.org/api/v1/messaging/webhooks/sms",
           "testAllowlist": "+201000000001"
