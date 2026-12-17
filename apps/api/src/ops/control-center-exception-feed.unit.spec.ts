@@ -24,7 +24,7 @@ function make(opts: { enabled: boolean }) {
   const board = { board: jest.fn(async (u: AuthUser) => boardFor(u.roles)) };
   const flags = { isEnabled: jest.fn(async () => opts.enabled) };
   const audit = jest.fn(async () => ({}));
-  const prisma = { auditLog: { create: audit } };
+  const prisma = { auditLog: { create: audit }, controlCenterExceptionRecord: { findMany: jest.fn(async () => []) } };
   const svc = new ControlCenterExceptionFeedService(board as never, flags as never, prisma as never);
   return { svc, board, flags, audit };
 }

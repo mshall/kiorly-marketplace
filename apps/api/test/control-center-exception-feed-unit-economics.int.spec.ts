@@ -82,7 +82,7 @@ describe('exception feed + unit economics wire (M-9)', () => {
       }
     });
 
-    it('maker-checker: submit, self-approval refused, a second finance user approves, then the contribution shows cost with revenue UNAVAILABLE (never zero)', async () => {
+    it('maker-checker: submit, self-approval refused, a second finance user approves, then the contribution shows cost with revenue UNAVAILABLE when no product source answers (never zero)', async () => {
       process.env[UE_FLAG] = 'true';
       const maker = await as('fin1', ['finance']); const checker = await as('fin2', ['finance']);
       const sub = await c.http().post(`${UE}/cost-lines`).set(maker).send(line());
@@ -109,11 +109,13 @@ describe('exception feed + unit economics wire (M-9)', () => {
 
       const view = await c.http().get(`${UE}/contribution?period=2026-12`).set(checker);
       expect(view.status).toBe(200);
-      expect(view.body).toMatchObject({ label: 'CONTRIBUTION_MARGIN_NOT_NET_PROFIT', revenueFeed: 'NOT_CONNECTED' });
+      // WS-C: the revenue feed is connected; in this suite no product billing door is configured, so the SaaS part is UNAVAILABLE (never a zero)
+      expect(view.body).toMatchObject({ label: 'CONTRIBUTION_MARGIN_NOT_NET_PROFIT' });
+      expect(view.body.revenueFeed).toMatchObject({ status: 'PARTIAL', source: 'NONE' });
       const egp = view.body.perCurrency.EGP;
       expect(egp.costMinor).toBe('500000');
       expect(egp.revenueMinor).toBeNull();
-      expect(egp.contribution).toMatchObject({ status: 'UNAVAILABLE', reason: 'REVENUE_FEED_NOT_CONNECTED' });
+      expect(egp.contribution).toMatchObject({ status: 'UNAVAILABLE', reason: 'REVENUE_FEED_UNAVAILABLE' });
       expect(egp.contributionMarginPct).toMatchObject({ status: 'UNAVAILABLE' });
 
       const events = await c.prisma.controlCenterCostEvent.findMany({ orderBy: { at: 'asc' } });

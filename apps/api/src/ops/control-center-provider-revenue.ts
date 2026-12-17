@@ -234,6 +234,8 @@ export interface RevenueSubscriptionView {
   /** Monthly-equivalent contracted recurring as reported (minor units); null when not authoritative. */
   contractedRecurringMinor: number | null;
   mrrClass: RevenueMrrClass;
+  /** Active on a free plan (authoritative amount zero): shown as Not counted as MRR, never as a paid subscription. */
+  freePlan: boolean;
   /** Counted in paid MRR (ACTIVE and authoritative). */
   paidMrrMinor: number | null;
   /** Counted as at-risk (PAST_DUE / GRACE / READ_ONLY and authoritative). */
@@ -276,11 +278,14 @@ export function subscriptionView(row: BillingSubscriptionProjection): RevenueSub
   const auth = isAuthoritative(row);
   if (!auth) reasons.push(row.revenueKind === 'contracted_authoritative' ? 'AMOUNT_OR_CURRENCY_MISSING' : 'NOT_AUTHORITATIVE');
   if (!row.renewalAt) reasons.push('RENEWAL_NOT_REPORTED');
+  if (auth && row.contractedRecurringMinor === 0 && PROV_REVENUE_DEFINITION.paidMrrStatuses.includes(row.subscriptionStatus)) reasons.push('FREE_PLAN_NOT_PAID');
   const paidStatuses = PROV_REVENUE_DEFINITION.paidMrrStatuses;
   const riskStatuses = PROV_REVENUE_DEFINITION.atRiskStatuses;
   const amount = auth ? row.contractedRecurringMinor : null;
-  const isPaid = auth && paidStatuses.includes(row.subscriptionStatus);
-  const isRisk = auth && riskStatuses.includes(row.subscriptionStatus);
+  // WS-C: a free plan (authoritative amount zero) is active but is neither paid MRR nor a paid subscription.
+  const isFree = auth && paidStatuses.includes(row.subscriptionStatus) && row.contractedRecurringMinor === 0;
+  const isPaid = auth && !isFree && paidStatuses.includes(row.subscriptionStatus);
+  const isRisk = auth && riskStatuses.includes(row.subscriptionStatus) && row.contractedRecurringMinor !== 0;
   return {
     subscriptionId: row.subscriptionId,
     product: row.product,
@@ -290,6 +295,7 @@ export function subscriptionView(row: BillingSubscriptionProjection): RevenueSub
     billingInterval: row.billingInterval,
     contractedRecurringMinor: amount,
     mrrClass: isPaid ? 'PAID' : isRisk ? 'AT_RISK' : 'EXCLUDED',
+    freePlan: isFree,
     paidMrrMinor: isPaid ? amount : null,
     atRiskMrrMinor: isRisk ? amount : null,
     renewalAt: row.renewalAt,
@@ -436,9 +442,49 @@ export interface ProviderRevenueBlock {
   subscriptions: RevenueSubscriptionView[];
   opportunities: RevenueOpportunity[];
   opportunityNote: string;
+  /** What each figure IS (WS-C): calculated from authoritative contracted rows, estimated, forecast (potential) or realized (cash). Realized is never inferred. */
+  figures: ProviderRevenueFigures;
+  /** Month-end history of this organisation's contracted MRR from captured snapshots; NONE_CAPTURED is not zero. */
+  history: ProviderRevenueHistory;
   privacy: 'COMMERCIAL_METADATA_ONLY';
   clinical: 'DENIED';
 }
+
+export type FigureBasis = 'CALCULATED' | 'ESTIMATED' | 'FORECAST' | 'REALIZED';
+export interface ProviderRevenueFigures {
+  contractedMrr: { basis: 'CALCULATED'; note: string };
+  contractedArr: { basis: 'CALCULATED'; note: string };
+  atRiskMrr: { basis: 'CALCULATED'; note: string };
+  opportunities: { basis: 'FORECAST'; note: string };
+  estimatedRows: { basis: 'ESTIMATED'; count: number; note: string };
+  realizedRevenue: { basis: 'REALIZED'; state: 'UNAVAILABLE'; reasonCode: 'NO_REALIZED_REVENUE_IN_BILLING_CONTRACT'; note: string };
+}
+export interface ProviderRevenueHistoryPeriod { period: string; status: string; currency: string | null; contractedMonthlyMinor: number | null; basis: 'CALCULATED' | 'ESTIMATED' | 'UNAVAILABLE'; subscriptionKey: string }
+export type ProviderRevenueHistory =
+  | { state: 'NONE_CAPTURED'; periods: []; note: string }
+  | { state: 'AVAILABLE'; periods: ProviderRevenueHistoryPeriod[]; note: string };
+
+export function figuresFor(views: readonly RevenueSubscriptionView[]): ProviderRevenueFigures {
+  return {
+    contractedMrr: { basis: 'CALCULATED', note: 'Monthly-equivalent contracted recurring amount of ACTIVE subscriptions, from the product billing system of record. Not cash received.' },
+    contractedArr: { basis: 'CALCULATED', note: '12 x contracted MRR, an annualised view, not the value of a signed multi-year contract.' },
+    atRiskMrr: { basis: 'CALCULATED', note: 'Same calculation over PAST_DUE, GRACE and READ_ONLY rows; never added to paid MRR.' },
+    opportunities: { basis: 'FORECAST', note: 'Potential only: deterministic rules, no probability, never contracted.' },
+    estimatedRows: { basis: 'ESTIMATED', count: views.filter((v) => v.rowStatus === 'PARTIAL').length, note: 'Rows without an authoritative amount are listed but carry no MRR.' },
+    realizedRevenue: { basis: 'REALIZED', state: 'UNAVAILABLE', reasonCode: 'NO_REALIZED_REVENUE_IN_BILLING_CONTRACT', note: 'Invoice status and amounts paid are not in the v1 billing projection, so cash actually collected is not shown and is never derived from MRR.' },
+  };
+}
+
+/** History rows (one organisation, any number of months) to the block's history. Coverage markers and rows of other organisations are ignored by the caller. */
+export function historyFrom(rows: ReadonlyArray<{ period: string; subscriptionKey: string; status: string; currency: string | null; contractedMonthlyMinor: bigint | null; basis: string }> | null): ProviderRevenueHistory {
+  if (!rows || !rows.length) return { state: 'NONE_CAPTURED', periods: [], note: 'No month-end snapshot has been captured for this organisation yet. Absence of history is not zero revenue.' };
+  const periods = rows
+    .map((r) => ({ period: r.period, status: r.status, currency: r.currency, contractedMonthlyMinor: r.contractedMonthlyMinor == null ? null : Number(r.contractedMonthlyMinor), basis: r.basis as ProviderRevenueHistoryPeriod['basis'], subscriptionKey: r.subscriptionKey }))
+    .sort((a, b) => a.period.localeCompare(b.period) || a.subscriptionKey.localeCompare(b.subscriptionKey));
+  return { state: 'AVAILABLE', periods, note: 'Last captured state of each month, from the same signed billing reads. Months before the first capture are not backfilled.' };
+}
+
+const NO_HISTORY: ProviderRevenueHistory = { state: 'NONE_CAPTURED', periods: [], note: 'History is not loaded for this view.' };
 
 const OPPORTUNITY_NOTE = 'Opportunities are POTENTIAL revenue from deterministic rules over the rows above. They are not contracted, are not added to MRR or ARR, and carry no probability.';
 
@@ -470,6 +516,8 @@ function emptyBlock(
     subscriptions: [],
     opportunities: [],
     opportunityNote: OPPORTUNITY_NOTE,
+    figures: figuresFor([]),
+    history: NO_HISTORY,
     privacy: 'COMMERCIAL_METADATA_ONLY',
     clinical: 'DENIED',
   };
@@ -484,6 +532,7 @@ export function buildProviderRevenueBlock(input: {
   source: RevenueSourceRead | null;
   auth: Extract<RevenueAuthorization, { allow: true }>;
   now: Date;
+  history?: ProviderRevenueHistory;
 }): ProviderRevenueBlock {
   const { org, now } = input;
   const door = revenueDoorKind(org.product);
@@ -522,6 +571,8 @@ export function buildProviderRevenueBlock(input: {
     subscriptions: views,
     opportunities: expansionOpportunities(mine),
     opportunityNote: OPPORTUNITY_NOTE,
+    figures: figuresFor(views),
+    history: input.history ?? NO_HISTORY,
     privacy: 'COMMERCIAL_METADATA_ONLY',
     clinical: 'DENIED',
   };
