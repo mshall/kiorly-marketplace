@@ -4,6 +4,7 @@
  * Nothing here trusts a client-sent persona: the server derives the grant list from existing records and the token, then a switch is decided on those facts.
  */
 import { createHash } from 'node:crypto';
+import { STEP_UP_MAX_AGE_S, isFreshStepUp } from '../common/auth';
 
 export const PERSONAS = ['PERSONAL', 'PROFESSIONAL', 'BUSINESS_OWNER', 'STAFF', 'FAMILY_DELEGATE', 'PRIVILEGED_ADMIN'] as const;
 export type Persona = (typeof PERSONAS)[number];
@@ -13,9 +14,7 @@ export const PERSONA_AUDIENCE: Record<Persona, string> = {
 };
 export const STEP_UP_PERSONAS: readonly Persona[] = ['PRIVILEGED_ADMIN'];
 /** Fresh authorisation window in seconds for a privileged transition (same 300 s as the platform step-up). */
-export const FRESH_AUTH_MAX_AGE_S = 300;
-const SKEW_S = 60;
-const STEP_UP_ACR = 'urn:kiorex:acr:mfa';
+export const FRESH_AUTH_MAX_AGE_S = STEP_UP_MAX_AGE_S;
 
 export interface TokenFacts { sub: string; audience: string; acr?: string; amr?: string[]; authTime?: number; hasInternalRole: boolean }
 export interface ContextRef { sub: string; persona: Persona; /** Whose data or which organisation this context acts for. */ subjectRef: string; orgId?: string | null; branchId?: string | null }
@@ -33,11 +32,8 @@ export type SwitchDecision =
   | { allow: true; context: ContextRef; stepUpRequired: false }
   | { allow: false; reason: 'NOT_GRANTED' | 'AUDIENCE_MISMATCH' | 'STEP_UP_REQUIRED' | 'SEPARATE_ADMIN_PRINCIPAL_REQUIRED' | 'DELEGATION_EXPIRED' | 'SUBJECT_REQUIRED'; stepUpRequired: boolean };
 
-const freshMfa = (t: TokenFacts, nowMs: number) => {
-  if (t.acr !== STEP_UP_ACR || !t.amr?.includes('mfa') || typeof t.authTime !== 'number' || !Number.isFinite(t.authTime) || t.authTime <= 0) return false;
-  const age = nowMs / 1000 - t.authTime;
-  return age <= FRESH_AUTH_MAX_AGE_S && age >= -SKEW_S;
-};
+/** The one platform definition of fresh MFA step-up (acr, amr, auth_time window and clock skew), not a second copy. */
+const freshMfa = (t: TokenFacts, nowMs: number) => isFreshStepUp({ acr: t.acr, amr: t.amr, authTime: t.authTime }, nowMs);
 
 /**
  * Decide a switch into `want`. The destination must be explicit (subjectRef) and granted by the server's own facts. PRIVILEGED_ADMIN needs a principal that carries an internal role

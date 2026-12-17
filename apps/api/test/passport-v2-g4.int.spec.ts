@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { ServiceCatalogService, ProviderIdentityService, PersonaService, ProviderTransitionService } from '../src/passport-v2-g4/passport-v2-g4-public';
 import { PassportBookingService } from '../src/passport-care/passport-care-public';
-import type { AuthUser } from '../src/common/auth';
+import { STEP_UP_ACR, type AuthUser } from '../src/common/auth';
 
 /** PASSPORT V2 g4 (s09 to s12) on a real database. Synthetic data only. */
 describe('passport v2 g4 (service catalog, provider identity, personas, transitions)', () => {
@@ -132,7 +132,7 @@ describe('passport v2 g4 (service catalog, provider identity, personas, transiti
     });
     it('privileged admin needs an internal role AND fresh MFA; parallel-tab sign-out ends every admin tab and keeps the personal one', async () => {
       const now = Math.floor(Date.now() / 1000);
-      const admin = (age: number) => user({ sub: 'adm', clientId: 'cl_cc', roles: ['ops_admin'], acr: 'urn:kiorex:acr:mfa', amr: ['pwd', 'mfa'], authTime: now - age });
+      const admin = (age: number) => user({ sub: 'adm', clientId: 'cl_cc', roles: ['ops_admin'], acr: STEP_UP_ACR, amr: ['pwd', 'mfa'], authTime: now - age });
       await expect(per.switch(user({ sub: 'adm', clientId: 'cl_cc', roles: ['ops_admin'] }), { tabId: 'a', persona: 'PRIVILEGED_ADMIN' })).rejects.toMatchObject({ response: { code: 'STEP_UP_REQUIRED' } });
       await expect(per.switch(admin(900), { tabId: 'a', persona: 'PRIVILEGED_ADMIN' })).rejects.toMatchObject({ response: { code: 'STEP_UP_REQUIRED' } });
       await per.switch(admin(10), { tabId: 'a', persona: 'PRIVILEGED_ADMIN' });

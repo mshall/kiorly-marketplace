@@ -1,9 +1,10 @@
+import { STEP_UP_ACR } from '../common/auth';
 import { actingBanner, decideSwitch, mayAccess, openDeepLink, ownsKey, partitionKey, pushTargets, scopedKey, sessionLive, signOutAll, signOutPersona, type ActingSession, type ContextRef, type Grants, type TokenFacts } from './persona-core';
 
 const now = Date.parse('2026-12-18T10:00:00Z');
 const tok = (o: Partial<TokenFacts> = {}): TokenFacts => ({ sub: 'u1', audience: 'patient', hasInternalRole: false, ...o });
 const grants = (o: Partial<Grants> = {}): Grants => ({ personal: true, professional: { practitionerId: 'pr1' }, businessOwner: ['org1'], staff: [{ orgId: 'org2' }], delegations: [], admin: false, ...o });
-const mfa = (ageS: number) => ({ acr: 'urn:kiorex:acr:mfa', amr: ['pwd', 'mfa'], authTime: now / 1000 - ageS });
+const mfa = (ageS: number) => ({ acr: STEP_UP_ACR, amr: ['pwd', 'mfa'], authTime: now / 1000 - ageS });
 
 describe('s11 switching', () => {
   it('derives the destination on the server and refuses a persona from the wrong audience', () => {
