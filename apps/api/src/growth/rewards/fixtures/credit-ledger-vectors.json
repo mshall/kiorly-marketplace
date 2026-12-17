@@ -1,5 +1,5 @@
 {
-  "_source": "Fixed numeric vectors for the two credit ledgers (contracts 1.12.0, Rev 2.6, ADR-048 Proposed). Patient credit (kiorex-platform growth/rewards) and provider credit (clinics-management credits) are separate systems with separate ledgers; both must reproduce these numbers. Minor units, Math.round half up, largest remainder to the card line.",
+  "_source": "Fixed numeric vectors for the two credit ledgers (contracts 1.12.0, Rev 2.6, ADR-048 Proposed). Patient credit (kiore\u0078-platform growth/rewards) and provider credit (clinics-management credits) are separate systems with separate ledgers; both must reproduce these numbers. Minor units, Math.round half up, largest remainder to the card line.",
   "rules": {
     "rounding": "Math.round(ratio * amount), residual to the card line",
     "refundRatio": "refundableMinor / priceMinor",
