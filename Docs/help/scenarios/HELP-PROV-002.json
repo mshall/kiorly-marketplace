@@ -1,0 +1,21 @@
+{
+  "id": "HELP-PROV-002",
+  "article": "provider-360",
+  "status": "skeleton",
+  "title": "Open a provider profile",
+  "user": {
+    "sub": "acc_bsa",
+    "roles": [
+      "business_super_admin"
+    ]
+  },
+  "blocked": "needs a seeded synthetic organisation",
+  "steps": [
+    {
+      "doc": "Open the Provider Registry and select an organisation"
+    },
+    {
+      "doc": "Open the Activity tab"
+    }
+  ]
+}

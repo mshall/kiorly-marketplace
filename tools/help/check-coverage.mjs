@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/**
+ * Help coverage check (CI). Every user-facing console route must map to a feature; every feature must have an article, or be an honest known gap
+ * (status planned) or exempt (with a reason); every article must bind to an existing feature and an existing route; obsolete mappings fail.
+ *   node tools/help/check-coverage.mjs            check + print the report
+ *   node tools/help/check-coverage.mjs --write    also write Docs/help/COVERAGE.md
+ * Ratchet: Docs/help/coverage-baseline.json holds the minimum covered feature count; the check fails if coverage drops below it, and tells you to raise it when it grows.
+ */
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, FEATURE_MAP, extractOpsRoutes, listArticleDirs, readJson, ARTICLES_DIR } from "./lib.mjs";
+
+const write = process.argv.includes("--write");
+const map = readJson(FEATURE_MAP);
+const routes = extractOpsRoutes();
+const errors = []; const warnings = [];
+
+const articles = listArticleDirs().filter((d) => existsSync(join(ARTICLES_DIR, d, "meta.json"))).map((d) => readJson(join(ARTICLES_DIR, d, "meta.json")));
+const byFeature = new Map();
+for (const a of articles) for (const f of [a.featureId, ...(a.alsoFeatureIds ?? [])]) { (byFeature.get(f) ?? byFeature.set(f, []).get(f)).push(a.articleId); }
+
+// Documentation-driven acceptance: every article that names a test scenario must have its scenario file (Docs/help/scenarios/<id>.json).
+for (const a of articles) if (a.testScenarioId && !existsSync(join(ROOT, "Docs/help/scenarios", `${a.testScenarioId}.json`))) errors.push(`article ${a.articleId}: testScenarioId ${a.testScenarioId} has no Docs/help/scenarios/${a.testScenarioId}.json`);
+
+const featureIds = new Set(map.features.map((f) => f.featureId));
+if (featureIds.size !== map.features.length) errors.push("duplicate featureId in feature-map.json");
+
+const owner = (route) => {
+  let best = null; let bestLen = -1;
+  for (const f of map.features) {
+    for (const r of f.routes ?? []) if (r === route && 1e6 > bestLen) { best = f; bestLen = 1e6; }
+    for (const p of f.prefixes ?? []) if ((route === p || route.startsWith(`${p}/`)) && p.length > bestLen) { best = f; bestLen = p.length; }
+  }
+  return best;
+};
+
+const routeSet = new Set(routes);
+for (const r of routes) if (!owner(r)) errors.push(`unmapped route ${r}: add it to Docs/help/feature-map.json (a new feature needs an article, or status planned / exempt with a reason)`);
+for (const f of map.features) {
+  for (const r of f.routes ?? []) if (!routeSet.has(r) && !(r === "/help" || r.startsWith("/help/"))) errors.push(`obsolete mapping: feature ${f.featureId} lists route ${r} that no longer exists in apps/ops/src/App.tsx`);
+  for (const p of f.prefixes ?? []) if (!routes.some((r) => r === p || r.startsWith(`${p}/`))) errors.push(`obsolete mapping: feature ${f.featureId} prefix ${p} matches no route`);
+  const arts = byFeature.get(f.featureId) ?? [];
+  if (f.status === "exempt" && !f.reason) errors.push(`feature ${f.featureId} is exempt without a reason`);
+  if (!f.status && arts.length === 0) errors.push(`feature ${f.featureId} has no article: write one, or mark it status "planned" (known gap) in feature-map.json`);
+  if (f.status === "planned" && arts.length > 0) errors.push(`feature ${f.featureId} is marked planned but has articles ${arts.join(", ")}: remove the status`);
+}
+for (const a of articles) {
+  for (const f of [a.featureId, ...(a.alsoFeatureIds ?? [])]) if (!featureIds.has(f)) errors.push(`article ${a.articleId} names unknown feature ${f} (obsolete mapping?)`);
+  const feat = map.features.find((x) => x.featureId === a.featureId);
+  if (feat && a.route && a.kind === "feature") {
+    const inFeature = (feat.routes ?? []).includes(a.route) || (feat.prefixes ?? []).some((p) => a.route === p || a.route.startsWith(`${p}/`));
+    const pattern = a.route; if (!inFeature && !routeSet.has(pattern)) errors.push(`article ${a.articleId} route ${a.route} is not a route of feature ${a.featureId}`);
+  }
+}
+
+const real = map.features.filter((f) => f.status !== "exempt" && (f.routes?.length || f.prefixes?.length));
+const covered = real.filter((f) => (byFeature.get(f.featureId) ?? []).length > 0);
+const pct = real.length ? Math.round((covered.length / real.length) * 1000) / 10 : 100;
+const baselineFile = join(ROOT, "Docs", "help", "coverage-baseline.json");
+const baseline = existsSync(baselineFile) ? readJson(baselineFile) : { minCoveredFeatures: 0 };
+if (covered.length < baseline.minCoveredFeatures) errors.push(`coverage regressed: ${covered.length} covered features, baseline ${baseline.minCoveredFeatures}`);
+if (covered.length > baseline.minCoveredFeatures) warnings.push(`coverage grew to ${covered.length}: raise minCoveredFeatures in Docs/help/coverage-baseline.json`);
+
+const gaps = real.filter((f) => !covered.includes(f));
+const report = [
+  "# Help coverage (generated by tools/help/check-coverage.mjs)", "",
+  `Console routes: ${routes.length}. User-facing features: ${real.length}. With an article: ${covered.length}. Coverage: ${pct}%. Known gaps (planned): ${gaps.length}.`, "",
+  "## Covered", ...covered.map((f) => `- ${f.featureId}: ${(byFeature.get(f.featureId) ?? []).join(", ")}`), "",
+  "## Known gaps (planned, not yet written)", ...gaps.map((f) => `- ${f.featureId}: ${f.title}`), "",
+].join("\n");
+if (write) writeFileSync(join(ROOT, "Docs", "help", "COVERAGE.md"), report);
+console.log(report);
+for (const w of warnings) console.warn("note:", w);
+if (errors.length) { console.error(`\nhelp coverage: ${errors.length} error(s)\n` + errors.map((e) => ` - ${e}`).join("\n")); process.exit(1); }
+console.log(`help coverage: ok (${pct}%)`);

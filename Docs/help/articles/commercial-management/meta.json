@@ -1,0 +1,55 @@
+{
+  "articleId": "commercial-management",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_finance",
+    "kiorly_marketing",
+    "pricing_publisher",
+    "finance",
+    "marketing",
+    "ops_admin",
+    "platform_owner"
+  ],
+  "availability": {
+    "status": "partial",
+    "envFlag": "CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED",
+    "note": "Hub is live behind the switch. Discounts have an API (maker-checker) but no console screen."
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-COM-001",
+  "domain": "financial",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "provider-360",
+    "glossary"
+  ],
+  "media": [],
+  "featureId": "CC.COMMERCIAL-MANAGEMENT",
+  "workspace": "business",
+  "route": "/control-center/commercial-management",
+  "requires": {
+    "capabilities": [
+      "cc.commercial_management.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

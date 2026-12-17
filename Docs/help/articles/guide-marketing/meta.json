@@ -1,0 +1,44 @@
+{
+  "articleId": "guide-marketing",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "marketing"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "cms-lifecycle",
+    "commercial-management"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "marketing",
+  "requires": {
+    "capabilities": [
+      "help.guide.marketing"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

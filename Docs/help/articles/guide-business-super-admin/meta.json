@@ -1,0 +1,45 @@
+{
+  "articleId": "guide-business-super-admin",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "business_super_admin"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "provider-registry",
+    "commercial-management",
+    "approvals-inbox"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "business_super_admin",
+  "requires": {
+    "capabilities": [
+      "help.guide.business_super_admin"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

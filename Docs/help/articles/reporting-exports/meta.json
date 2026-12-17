@@ -1,0 +1,50 @@
+{
+  "articleId": "reporting-exports",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "platform_owner",
+    "business_super_admin",
+    "marketplace_super_admin",
+    "finance",
+    "marketing",
+    "ops_admin"
+  ],
+  "availability": {
+    "status": "flagged",
+    "envFlag": "CONTROL_CENTER_REPORTING_ENABLED"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-RPT-001",
+  "domain": "security",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "provider-registry",
+    "glossary"
+  ],
+  "media": [],
+  "featureId": "CC.REPORTING",
+  "workspace": "any",
+  "route": "/control-center/reporting",
+  "requires": {
+    "capabilities": [
+      "cc.reporting.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

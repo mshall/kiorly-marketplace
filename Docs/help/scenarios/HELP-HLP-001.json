@@ -1,0 +1,121 @@
+{
+  "id": "HELP-HLP-001",
+  "article": "help-center",
+  "status": "executable",
+  "title": "Find an article, read it and send feedback",
+  "user": {
+    "sub": "acc_marketing",
+    "roles": [
+      "marketing"
+    ]
+  },
+  "steps": [
+    {
+      "doc": "Select Help and User Guide in the sidebar (the catalogue loads)",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/help/catalogue"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "guides",
+            "nonEmpty": true
+          },
+          {
+            "path": "articles",
+            "nonEmpty": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "Type a word in Search: only articles you may read appear",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/help/search",
+        "query": {
+          "q": "content"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "matches",
+            "nonEmpty": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "Search for a topic outside your access: nothing appears",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/help/search",
+        "query": {
+          "q": "webhook"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "matches",
+            "empty": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "Open an article you may read",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/help/articles/cms-lifecycle"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "articleId",
+            "equals": "cms-lifecycle"
+          }
+        ]
+      }
+    },
+    {
+      "doc": "Open an article that is not for your access: it does not exist for you",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/help/articles/payment-integrations"
+      },
+      "expect": {
+        "status": 404
+      }
+    },
+    {
+      "doc": "Use the feedback buttons",
+      "request": {
+        "method": "POST",
+        "path": "/admin/internal/help/feedback",
+        "body": {
+          "articleId": "cms-lifecycle",
+          "kind": "unclear",
+          "comment": "Step 6 needs a screenshot",
+          "language": "en",
+          "appVersion": "ops"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "json": [
+          {
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ]
+}

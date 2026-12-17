@@ -1,0 +1,99 @@
+{
+  "articleId": "payment-integrations",
+  "kind": "feature",
+  "alsoFeatureIds": [
+    "PAY.CONTROL"
+  ],
+  "supportedRoles": [
+    "platform_owner",
+    "ops_admin",
+    "finance"
+  ],
+  "availability": {
+    "status": "available",
+    "note": "Mock mode by default: no vendor call unless the environment is real."
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-PAY-001",
+  "domain": "financial",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "feature-flags",
+    "glossary"
+  ],
+  "media": [
+    {
+      "id": "connection-check",
+      "file": "payments-connection.png",
+      "alt": {
+        "en": "Payments connection check in mock mode",
+        "ar": "فحص اتصال الدفع في الوضع الوهمي",
+        "fr": "Vérification de connexion de paiement en mode mock",
+        "es": "Comprobación de conexión de pagos en modo mock"
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "label": {
+            "en": "Mode: mock means no call to any provider",
+            "ar": "الوضع: وهمي يعني عدم استدعاء أي مزوّد",
+            "fr": "Mode : mock signifie aucun appel à un prestataire",
+            "es": "Modo: mock significa ninguna llamada a un proveedor"
+          }
+        },
+        {
+          "n": 2,
+          "label": {
+            "en": "Overall status",
+            "ar": "الحالة العامة",
+            "fr": "État global",
+            "es": "Estado global"
+          }
+        },
+        {
+          "n": 3,
+          "label": {
+            "en": "Webhook address to register at the provider",
+            "ar": "عنوان خطاف الويب لتسجيله لدى المزوّد",
+            "fr": "Adresse de webhook à enregistrer chez le prestataire",
+            "es": "Dirección de webhook para registrar en el proveedor"
+          }
+        },
+        {
+          "n": 4,
+          "label": {
+            "en": "Signature self-test",
+            "ar": "اختبار التوقيع الذاتي",
+            "fr": "Auto-test de signature",
+            "es": "Autoprueba de firma"
+          }
+        }
+      ]
+    }
+  ],
+  "featureId": "PAY.CONNECTION",
+  "workspace": "global",
+  "route": "/payments-connection",
+  "requires": {
+    "capabilities": [
+      "cc.payments_connection.read",
+      "cc.pay_control.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

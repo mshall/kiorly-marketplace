@@ -53,6 +53,7 @@ export const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/feature-flags', 'flagOwner console'],
   ['admin/content-translations', 'fr/es translation review workflow (maker-checker); no PHI, text only'],
   ['admin/internal/me', 'shell bootstrap for every Control Center seat'],
+  ['admin/internal/help', 'permission-aware Help Center: every seat may ask, each article is authorized per request from effective seats (help-authz.ts); documentation grants no operational authority; no PHI'],
   ['admin/internal/dashboards', 'shell dashboard catalogue; filtered by role allow-lists'],
   // Support desk is cross-product; row-level productScope + market filters enforce isolation (control-center-tickets.ts).
   ['admin/internal/control-center/support-tickets', 'support tickets: SHARED shell; productScope+market ABAC on each row'],

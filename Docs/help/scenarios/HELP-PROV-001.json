@@ -1,0 +1,70 @@
+{
+  "id": "HELP-PROV-001",
+  "article": "provider-registry",
+  "status": "executable",
+  "title": "Search the Provider Registry",
+  "user": {
+    "sub": "acc_bsa",
+    "roles": [
+      "business_super_admin"
+    ]
+  },
+  "steps": [
+    {
+      "doc": "Open Provider 360 in the Business workspace",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/control-center/providers"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "pagination.total",
+            "exists": true
+          },
+          {
+            "path": "pagination.page",
+            "equals": 1
+          }
+        ]
+      }
+    },
+    {
+      "doc": "Set filters: they are applied by the server (Subscription PAST_DUE)",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/control-center/providers",
+        "query": {
+          "subscription": "PAST_DUE",
+          "q": "ORG-SYN-001"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "pagination.total",
+            "exists": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "A Marketplace-only seat does not hold the capability",
+      "as": {
+        "sub": "acc_msa",
+        "roles": [
+          "marketplace_super_admin"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/control-center/providers"
+      },
+      "expect": {
+        "status": 403
+      }
+    }
+  ]
+}

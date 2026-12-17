@@ -1,0 +1,138 @@
+{
+ "en": {
+  "nav": {
+   "helpGuide": "Help & User Guide"
+  },
+  "help": {
+   "title": "Help & User Guide",
+   "hint": "Articles that match your access. Reading help never gives you the right to act.",
+   "searchLabel": "Search help",
+   "searchPlaceholder": "Search articles (at least 2 letters)",
+   "language": "Language",
+   "gettingStarted": "Getting started",
+   "gettingStartedHint": "Guides for the role families your access belongs to.",
+   "noGuide": "No getting-started guide matches your access yet.",
+   "articles": "Articles",
+   "reference": "Reference",
+   "kind": {
+    "feature": "Feature",
+    "guide": "Guide",
+    "faq": "FAQ",
+    "glossary": "Glossary",
+    "troubleshooting": "Troubleshooting",
+    "release-notes": "Release notes"
+   },
+   "matches": "{{count}} matching articles",
+   "noMatches": "No article you may read matches that search.",
+   "loadError": "Help could not be loaded.",
+   "retry": "Retry",
+   "notFound": "This article does not exist or is not available to your access.",
+   "back": "Back to Help",
+   "version": "Article version {{v}}",
+   "verified": "Last verified {{date}} against build {{build}}",
+   "draft": "Machine translation draft, not yet reviewed by a person. The English article is the source of truth.",
+   "draftReview": "Machine translation draft. This topic needs human review before it can be relied on. Use the English article for decisions.",
+   "fallback": "Shown in {{lang}} because it is not available in your language yet.",
+   "availDisabled": "Switched off in this environment. The steps below will not work until it is turned on.",
+   "availPartial": "Partly available. Read the article for what works today.",
+   "availPlanned": "Planned, not available yet.",
+   "related": "Related articles",
+   "capabilities": "What your access includes",
+   "openPage": "Open this page",
+   "contextLink": "Help for this page",
+   "fb": {
+    "title": "Was this article useful?",
+    "helpful": "Helpful",
+    "unclear": "Unclear",
+    "wrong": "Wrong",
+    "outdated": "Out of date",
+    "missing": "Something is missing",
+    "comment": "Optional comment (no personal or secret data)",
+    "send": "Send feedback",
+    "thanks": "Thank you. Your feedback was sent to support.",
+    "refused": "The feedback was not sent: {{reason}}"
+   },
+   "walk": {
+    "title": "Guided walkthrough",
+    "note": "This only highlights steps for you to read. It never clicks, submits or changes anything.",
+    "start": "Start",
+    "resume": "Resume at step {{n}}",
+    "restart": "Restart",
+    "skip": "Skip walkthrough",
+    "next": "Next step",
+    "prev": "Previous step",
+    "of": "Step {{n}} of {{total}}",
+    "done": "Walkthrough finished.",
+    "unavailable": "No walkthrough: this feature is not available in this environment."
+   }
+  }
+ },
+ "ar": {
+  "nav": {
+   "helpGuide": "المساعدة ودليل الاستخدام"
+  },
+  "help": {
+   "title": "المساعدة ودليل الاستخدام",
+   "hint": "مقالات تناسب وصولك. قراءة المساعدة لا تمنحك حق التنفيذ.",
+   "searchLabel": "البحث في المساعدة",
+   "searchPlaceholder": "ابحث في المقالات (حرفان على الأقل)",
+   "language": "اللغة",
+   "gettingStarted": "البدء السريع",
+   "gettingStartedHint": "أدلة لعائلات الأدوار التي ينتمي إليها وصولك.",
+   "noGuide": "لا يوجد دليل بدء مطابق لوصولك بعد.",
+   "articles": "المقالات",
+   "reference": "مراجع",
+   "kind": {
+    "feature": "ميزة",
+    "guide": "دليل",
+    "faq": "أسئلة شائعة",
+    "glossary": "مصطلحات",
+    "troubleshooting": "استكشاف الأخطاء",
+    "release-notes": "ملاحظات الإصدار"
+   },
+   "matches": "{{count}} مقال مطابق",
+   "noMatches": "لا يوجد مقال مسموح لك بقراءته يطابق هذا البحث.",
+   "loadError": "تعذّر تحميل المساعدة.",
+   "retry": "إعادة المحاولة",
+   "notFound": "هذا المقال غير موجود أو غير متاح لوصولك.",
+   "back": "العودة إلى المساعدة",
+   "version": "إصدار المقال {{v}}",
+   "verified": "آخر تحقق {{date}} مقابل الإصدار {{build}}",
+   "draft": "مسودة ترجمة آلية لم يراجعها شخص بعد. المقال الإنجليزي هو المرجع.",
+   "draftReview": "مسودة ترجمة آلية. يحتاج هذا الموضوع إلى مراجعة بشرية قبل الاعتماد عليه. استخدم المقال الإنجليزي للقرارات.",
+   "fallback": "معروض بلغة {{lang}} لأنه غير متاح بلغتك بعد.",
+   "availDisabled": "متوقف في هذه البيئة. لن تعمل الخطوات أدناه إلى أن يُشغَّل.",
+   "availPartial": "متاح جزئيًا. اقرأ المقال لتعرف ما يعمل اليوم.",
+   "availPlanned": "مخطط له وغير متاح بعد.",
+   "related": "مقالات ذات صلة",
+   "capabilities": "ما يشمله وصولك",
+   "openPage": "افتح هذه الصفحة",
+   "contextLink": "مساعدة لهذه الصفحة",
+   "fb": {
+    "title": "هل كان هذا المقال مفيدًا؟",
+    "helpful": "مفيد",
+    "unclear": "غير واضح",
+    "wrong": "خاطئ",
+    "outdated": "قديم",
+    "missing": "ينقصه شيء",
+    "comment": "تعليق اختياري (دون بيانات شخصية أو سرية)",
+    "send": "إرسال الملاحظات",
+    "thanks": "شكرًا. أُرسلت ملاحظاتك إلى الدعم.",
+    "refused": "لم تُرسل الملاحظات: {{reason}}"
+   },
+   "walk": {
+    "title": "جولة إرشادية",
+    "note": "هذه الجولة تُبرز الخطوات لتقرأها فقط. لا تنقر ولا ترسل ولا تغيّر أي شيء.",
+    "start": "ابدأ",
+    "resume": "استئناف من الخطوة {{n}}",
+    "restart": "إعادة البدء",
+    "skip": "تخطي الجولة",
+    "next": "الخطوة التالية",
+    "prev": "الخطوة السابقة",
+    "of": "الخطوة {{n}} من {{total}}",
+    "done": "انتهت الجولة.",
+    "unavailable": "لا توجد جولة: هذه الميزة غير متاحة في هذه البيئة."
+   }
+  }
+ }
+}

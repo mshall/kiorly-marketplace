@@ -1,0 +1,645 @@
+{
+  "schema": 1,
+  "note": "Feature map for the Help Center coverage check (tools/help/check-coverage.mjs). Articles are NOT listed here: each article meta.json names its featureId (and alsoFeatureIds). A feature with no article must be status planned (a known gap, counted against coverage) or exempt (with a reason, excluded). A route not matched by any feature, or a route listed here that no longer exists in apps/ops/src/App.tsx, fails the check. When Workstream B merges Docs/recovery/feature-inventory.json the featureId values here are to be aligned to the inventory ids (see Docs/recovery/requests/F.md).",
+  "features": [
+    {
+      "featureId": "CC.WORKSPACE-HOME",
+      "title": "Workspace entry, role home and executive view",
+      "routes": [
+        "/home",
+        "/global",
+        "/marketplace",
+        "/business",
+        "/executive"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.QUEUES",
+      "title": "Operations queues",
+      "routes": [
+        "/queues"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.APPROVALS",
+      "title": "Approvals inbox",
+      "routes": [
+        "/control-center/approvals"
+      ]
+    },
+    {
+      "featureId": "CC.ADMIN-SEARCH",
+      "title": "Admin search",
+      "routes": [
+        "/control-center/search"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.EFFECTIVE-PERMISSIONS",
+      "title": "Effective permissions",
+      "routes": [
+        "/control-center/permissions"
+      ]
+    },
+    {
+      "featureId": "CC.SUPPORT-TICKETS",
+      "title": "Support tickets",
+      "routes": [
+        "/control-center/support"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.PATIENT-ACCOUNTS",
+      "title": "Patient accounts (marketplace)",
+      "routes": [
+        "/control-center/patient-accounts"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.CUSTOMER-SUCCESS",
+      "title": "Customer Success Center",
+      "routes": [
+        "/control-center/customer-success",
+        "/control-center/customer-success/orgs/:orgRef"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.PRODUCT-ADOPTION",
+      "title": "Product adoption",
+      "routes": [
+        "/control-center/customer-success/adoption"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.RENEWALS",
+      "title": "Renewals and retention",
+      "routes": [
+        "/control-center/renewals"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.PROVIDER-REGISTRY",
+      "title": "Provider Registry",
+      "routes": [
+        "/control-center/providers"
+      ]
+    },
+    {
+      "featureId": "CC.PROVIDER-360",
+      "title": "Provider 360",
+      "routes": [
+        "/control-center/providers/:orgRef"
+      ]
+    },
+    {
+      "featureId": "CC.JIT",
+      "title": "Just-in-time privileged access",
+      "routes": [
+        "/control-center/jit"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.CMS",
+      "title": "Content hub and CMS publishing",
+      "routes": [
+        "/control-center/content",
+        "/control-center/content/:surface"
+      ]
+    },
+    {
+      "featureId": "CC.HEALTH",
+      "title": "Platform health",
+      "routes": [
+        "/control-center/health"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.COMPLIANCE",
+      "title": "Compliance",
+      "routes": [
+        "/control-center/compliance"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.COMMERCIAL",
+      "title": "Commercial overview (billing read)",
+      "routes": [
+        "/control-center/commercial"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.COMMERCIAL-MANAGEMENT",
+      "title": "Commercial management: packages, prices, discounts",
+      "routes": [
+        "/control-center/commercial-management"
+      ]
+    },
+    {
+      "featureId": "CC.AUDIT",
+      "title": "Audit center",
+      "routes": [
+        "/control-center/audit"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.IDENTITY-PROVIDERS",
+      "title": "Identity providers and migration",
+      "routes": [
+        "/control-center/identity-providers",
+        "/control-center/identity-providers/configuration",
+        "/control-center/identity-providers/migration",
+        "/control-center/identity-providers/security"
+      ]
+    },
+    {
+      "featureId": "CC.REPORTING",
+      "title": "Unified reporting and secure export",
+      "routes": [
+        "/control-center/reporting"
+      ]
+    },
+    {
+      "featureId": "CC.MIGRATION",
+      "title": "Seat migration",
+      "routes": [
+        "/control-center/migration"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "CC.UNIT-ECONOMICS",
+      "title": "Unit economics",
+      "routes": [
+        "/control-center/unit-economics"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.CONNECTION",
+      "title": "Payments connection",
+      "routes": [
+        "/payments-connection"
+      ]
+    },
+    {
+      "featureId": "PAY.CONTROL",
+      "title": "Payment Control Center",
+      "routes": [],
+      "prefixes": [
+        "/pay-control"
+      ]
+    },
+    {
+      "featureId": "PAY.OPS",
+      "title": "Kiorly Pay operations",
+      "routes": [
+        "/pay-ops"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.RECONCILIATION",
+      "title": "Reconciliation",
+      "routes": [
+        "/reconciliation"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.COMMISSIONS",
+      "title": "Commissions and commission policy",
+      "routes": [
+        "/commissions",
+        "/commission-policy"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.FEES",
+      "title": "Fees",
+      "routes": [
+        "/fees"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.FINANCE",
+      "title": "Finance",
+      "routes": [
+        "/finance"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.HELD-DEPOSITS",
+      "title": "Held deposits",
+      "routes": [
+        "/held-deposits"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.REVENUE-ASSURANCE",
+      "title": "Revenue assurance",
+      "routes": [
+        "/revenue-assurance"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PAY.INSURANCE-CONTROL",
+      "title": "Insurance control",
+      "routes": [
+        "/insurance-control"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.FLAGS",
+      "title": "Feature flags",
+      "routes": [
+        "/flags"
+      ]
+    },
+    {
+      "featureId": "SYS.INTEGRATIONS",
+      "title": "Integrations center",
+      "routes": [
+        "/integrations"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.CHANNEL-CONFIG",
+      "title": "Channel configuration",
+      "routes": [
+        "/channels-config"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.MESSAGING",
+      "title": "Messaging",
+      "routes": [
+        "/messaging"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.COMMS",
+      "title": "Communications hub",
+      "routes": [
+        "/comms"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.AUTOMATION",
+      "title": "Automation center",
+      "routes": [
+        "/automation"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.OPERATIONS",
+      "title": "Operations settings",
+      "routes": [
+        "/operations"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.OUTBOX",
+      "title": "Outbox",
+      "routes": [
+        "/outbox"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "SYS.SEO",
+      "title": "SEO settings",
+      "routes": [
+        "/seo"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.BOOKINGS",
+      "title": "Bookings timeline",
+      "routes": [
+        "/bookings"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.MODERATION",
+      "title": "Moderation",
+      "routes": [
+        "/moderation"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.REVIEWS",
+      "title": "Reviews",
+      "routes": [
+        "/reviews"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.RESOLUTION",
+      "title": "Customer resolution",
+      "routes": [
+        "/resolution"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.LIQUIDITY",
+      "title": "Liquidity",
+      "routes": [
+        "/liquidity"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.SAFETY",
+      "title": "Safety",
+      "routes": [
+        "/safety"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.HOME-GATE",
+      "title": "Home gate",
+      "routes": [
+        "/home-gate"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.AVAILABILITY",
+      "title": "Availability",
+      "routes": [
+        "/availability"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.POLICY",
+      "title": "Marketplace policy",
+      "routes": [
+        "/policy"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.QUALIFICATION",
+      "title": "Qualification",
+      "routes": [
+        "/qualification"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.RELIABILITY",
+      "title": "Reliability",
+      "routes": [
+        "/reliability"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.ACQUISITION",
+      "title": "Acquisition",
+      "routes": [
+        "/acquisition"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.GROWTH-ANALYTICS",
+      "title": "Growth analytics v1",
+      "routes": [
+        "/growth-analytics"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "MKT.GROWTH",
+      "title": "Growth workspace",
+      "routes": [],
+      "status": "planned",
+      "prefixes": [
+        "/growth"
+      ]
+    },
+    {
+      "featureId": "BIZ.PROVIDERS",
+      "title": "Providers (legacy list)",
+      "routes": [
+        "/providers"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.ORDERS",
+      "title": "Orders",
+      "routes": [
+        "/orders"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.ONBOARDING",
+      "title": "Onboarding batches",
+      "routes": [
+        "/onboarding",
+        "/onboarding/:id"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.ONBOARDING-KPIS",
+      "title": "Onboarding KPIs",
+      "routes": [
+        "/onboarding-kpis"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.PARTNER-ONBOARDING",
+      "title": "Partner onboarding",
+      "routes": [
+        "/partner-onboarding",
+        "/partner-onboarding/:id"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.PARTNER-LEADS",
+      "title": "Partner leads",
+      "routes": [
+        "/partner-leads"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.LEADS",
+      "title": "Site leads, routing and lead onboarding",
+      "routes": [],
+      "status": "planned",
+      "prefixes": [
+        "/leads"
+      ]
+    },
+    {
+      "featureId": "BIZ.PROVIDER-OPS",
+      "title": "Provider operations (cases, provisioning, enterprise)",
+      "routes": [],
+      "status": "planned",
+      "prefixes": [
+        "/provider-ops"
+      ]
+    },
+    {
+      "featureId": "BIZ.PROVIDER-SUCCESS",
+      "title": "Provider success",
+      "routes": [
+        "/provider-success"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.MARKETS",
+      "title": "Kiorly markets",
+      "routes": [
+        "/kiorly-markets"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.PLANS",
+      "title": "Kiorly plans",
+      "routes": [
+        "/kiorly-plans"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.REFERENCE-CATALOGUES",
+      "title": "Reference catalogues",
+      "routes": [
+        "/reference-catalogues"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.LAB-FACILITIES",
+      "title": "Lab facilities",
+      "routes": [
+        "/lab-facilities"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.LAB-HOLDS",
+      "title": "Lab result holds",
+      "routes": [
+        "/lab-result-holds"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.RX-RELAY",
+      "title": "eRx relay",
+      "routes": [
+        "/rx-relay"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "BIZ.IMAGING-LINKS",
+      "title": "Imaging links",
+      "routes": [
+        "/imaging-links"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "ID.RESOLUTION",
+      "title": "Identity resolution",
+      "routes": [
+        "/identity"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "ID.GOVERNANCE",
+      "title": "Identity governance and organizations",
+      "routes": [],
+      "status": "planned",
+      "prefixes": [
+        "/identity-governance"
+      ]
+    },
+    {
+      "featureId": "PPL.STAFF",
+      "title": "Staff directory",
+      "routes": [
+        "/staff"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PPL.ACCESS-REVIEW",
+      "title": "Access review",
+      "routes": [
+        "/access-review"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "PPL.SUPPORT-LOOKUP",
+      "title": "Support lookup",
+      "routes": [
+        "/support-lookup"
+      ],
+      "status": "planned"
+    },
+    {
+      "featureId": "EXEMPT.NO-ACCESS",
+      "title": "No-access page",
+      "routes": [
+        "/no-access"
+      ],
+      "status": "exempt",
+      "reason": "Static refusal page; it explains itself and has no workflow to document."
+    },
+    {
+      "featureId": "HELP.CENTER",
+      "title": "Help Center and User Guide itself",
+      "routes": [
+        "/help",
+        "/help/articles/:articleId"
+      ]
+    }
+  ]
+}

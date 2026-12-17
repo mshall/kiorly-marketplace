@@ -1,0 +1,51 @@
+{
+  "articleId": "provider-360",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "business_super_admin",
+    "kiorly_admin",
+    "kiorly_ops",
+    "kiorly_sales",
+    "kiorly_finance",
+    "kiorly_legal",
+    "kiorly_support",
+    "platform_owner"
+  ],
+  "availability": {
+    "status": "flagged",
+    "envFlag": "CONTROL_CENTER_PROVIDER_360_ENABLED"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-PROV-002",
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "provider-registry",
+    "glossary"
+  ],
+  "media": [],
+  "featureId": "CC.PROVIDER-360",
+  "workspace": "business",
+  "route": "/control-center/providers/:orgRef",
+  "requires": {
+    "capabilities": [
+      "cc.provider_registry.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

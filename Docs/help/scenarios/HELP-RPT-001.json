@@ -1,0 +1,21 @@
+{
+  "id": "HELP-RPT-001",
+  "article": "reporting-exports",
+  "status": "skeleton",
+  "title": "Run a report and request a secure export",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "platform_owner"
+    ]
+  },
+  "blocked": "needs seeded report sources",
+  "steps": [
+    {
+      "doc": "Pick domain, market and group by; run the report"
+    },
+    {
+      "doc": "Request secure export with a reason"
+    }
+  ]
+}

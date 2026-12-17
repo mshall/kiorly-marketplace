@@ -36,6 +36,7 @@ const PUBLIC_PREFIXES = [
 ];
 // Keep in sync with SHARED_PREFIXES in src/auth/admin-route-classification.ts
 const SHARED_PREFIXES = [
+  ['admin/internal/help', 'Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)'],
   ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
   ['admin/gates', 'flagOwner / launch-gate console'],
   ['admin/feature-flags', 'flagOwner console'],
