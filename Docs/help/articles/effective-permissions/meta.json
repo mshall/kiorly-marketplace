@@ -1,0 +1,84 @@
+{
+  "articleId": "effective-permissions",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "all console roles"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-PRM-001",
+  "domain": "security",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "help-center",
+    "identity-providers",
+    "glossary"
+  ],
+  "media": [
+    {
+      "id": "permissions-page",
+      "file": "effective-permissions.png",
+      "alt": {
+        "en": "Effective permissions page",
+        "ar": "صفحة الصلاحيات الفعلية",
+        "fr": "Page des autorisations effectives",
+        "es": "Página de permisos efectivos"
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "label": {
+            "en": "Your roles",
+            "ar": "أدوارك",
+            "fr": "Vos rôles",
+            "es": "Sus roles"
+          }
+        },
+        {
+          "n": 2,
+          "label": {
+            "en": "Workspaces you can enter",
+            "ar": "مساحات العمل التي تدخلها",
+            "fr": "Espaces accessibles",
+            "es": "Espacios a los que accede"
+          }
+        },
+        {
+          "n": 3,
+          "label": {
+            "en": "Whether step-up is needed",
+            "ar": "هل يلزم التأكيد المعزز",
+            "fr": "Besoin de step-up",
+            "es": "Si hace falta step-up"
+          }
+        }
+      ]
+    }
+  ],
+  "featureId": "CC.EFFECTIVE-PERMISSIONS",
+  "workspace": "any",
+  "route": "/control-center/permissions",
+  "requires": {
+    "capabilities": [
+      "cc.permissions.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

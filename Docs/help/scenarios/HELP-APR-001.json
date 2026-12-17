@@ -1,0 +1,24 @@
+{
+  "id": "HELP-APR-001",
+  "article": "approvals-inbox",
+  "status": "executable",
+  "title": "Open the approvals inbox",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "platform_owner"
+    ]
+  },
+  "steps": [
+    {
+      "doc": "Open Approvals",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/control-center/approvals-inbox"
+      },
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

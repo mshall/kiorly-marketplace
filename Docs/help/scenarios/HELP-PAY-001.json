@@ -1,0 +1,82 @@
+{
+  "id": "HELP-PAY-001",
+  "article": "payment-integrations",
+  "status": "executable",
+  "title": "Read the payments connection check",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "platform_owner"
+    ]
+  },
+  "steps": [
+    {
+      "doc": "Open Payments connection and read the summary: mode, environment, overall",
+      "request": {
+        "method": "GET",
+        "path": "/admin/payments/connection-check"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "mode",
+            "equals": "mock"
+          },
+          {
+            "path": "overall",
+            "equals": "MOCK"
+          },
+          {
+            "path": "environment",
+            "exists": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "For each provider check enabled, signature check, circuit and secrets; copy the webhook address",
+      "request": {
+        "method": "GET",
+        "path": "/admin/payments/connection-check"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "psps",
+            "nonEmpty": true
+          },
+          {
+            "path": "psps.0.webhook.url",
+            "exists": true
+          },
+          {
+            "path": "psps.0.secrets",
+            "nonEmpty": true
+          },
+          {
+            "path": "psps.0.selfTest.ok",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "doc": "A seat without this capability cannot open it (documentation grants nothing)",
+      "as": {
+        "sub": "acc_marketing",
+        "roles": [
+          "marketing"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/admin/payments/connection-check"
+      },
+      "expect": {
+        "status": 403
+      }
+    }
+  ]
+}

@@ -9054,3 +9054,17 @@ model ContentTranslation {
   @@index([entity, entityKey, language, lifecycle])
   @@index([lifecycle, entity])
 }
+
+/// Help Center (Workstream F, 17 Dec 2026): append-only archive/restore log for administrative help articles. The article text itself ships in code (Docs/help, reviewed in a pull request);
+/// fr and es edits go through the existing ContentTranslation workflow (entity HELP_ARTICLE). The current state of an article is its newest row; no row = published as shipped.
+/// Never read by the public CMS or the public site. No personal data: article ids, a reason, the actor subject.
+model HelpArticleControl {
+  id        String   @id @default(cuid())
+  articleId String
+  status    String // ARCHIVED | RESTORED
+  reason    String
+  actorSub  String
+  createdAt DateTime @default(now())
+
+  @@index([articleId, createdAt])
+}

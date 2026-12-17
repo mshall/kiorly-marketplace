@@ -1,0 +1,44 @@
+{
+  "articleId": "guide-custom-role",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "custom_role"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "effective-permissions",
+    "help-center"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "custom_role",
+  "requires": {
+    "capabilities": [
+      "help.guide.custom_role"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "HELP-IDP-001",
+  "article": "identity-providers",
+  "status": "skeleton",
+  "title": "Propose an identity provider change",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "platform_owner"
+    ]
+  },
+  "blocked": "needs the Passport identity service; synthetic only",
+  "steps": [
+    {
+      "doc": "Create a change with a reason"
+    },
+    {
+      "doc": "A second person approves with MFA"
+    }
+  ]
+}

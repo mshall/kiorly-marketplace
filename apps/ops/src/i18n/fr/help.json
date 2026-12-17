@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "helpGuide": "Aide et guide d'utilisation"
+  },
+  "help": {
+    "title": "Aide et guide d'utilisation",
+    "hint": "Des articles adaptés à vos accès. Lire l'aide ne donne jamais le droit d'agir.",
+    "searchLabel": "Rechercher dans l'aide",
+    "searchPlaceholder": "Rechercher des articles (2 lettres minimum)",
+    "language": "Langue",
+    "gettingStarted": "Premiers pas",
+    "gettingStartedHint": "Guides des familles de rôles auxquelles appartient votre accès.",
+    "noGuide": "Aucun guide de premiers pas ne correspond encore à vos accès.",
+    "articles": "Articles",
+    "reference": "Référence",
+    "kind": {
+      "feature": "Fonctionnalité",
+      "guide": "Guide",
+      "faq": "FAQ",
+      "glossary": "Glossaire",
+      "troubleshooting": "Dépannage",
+      "release-notes": "Notes de version"
+    },
+    "matches": "{{count}} articles correspondants",
+    "noMatches": "Aucun article que vous pouvez lire ne correspond.",
+    "loadError": "Impossible de charger l'aide.",
+    "retry": "Réessayer",
+    "notFound": "Cet article n'existe pas ou n'est pas disponible pour vos accès.",
+    "back": "Retour à l'aide",
+    "version": "Version de l'article {{v}}",
+    "verified": "Dernière vérification {{date}} sur la version {{build}}",
+    "draft": "Brouillon de traduction automatique, pas encore relu. L'article anglais fait foi.",
+    "draftReview": "Brouillon de traduction automatique. Ce sujet exige une relecture humaine avant de s'y fier. Utilisez l'article anglais pour décider.",
+    "fallback": "Affiché en {{lang}} car pas encore disponible dans votre langue.",
+    "availDisabled": "Désactivé dans cet environnement. Les étapes ci-dessous ne fonctionneront pas tant qu'il n'est pas activé.",
+    "availPartial": "Partiellement disponible. Lisez l'article pour ce qui fonctionne aujourd'hui.",
+    "availPlanned": "Prévu, pas encore disponible.",
+    "related": "Articles liés",
+    "capabilities": "Ce que comprend votre accès",
+    "openPage": "Ouvrir cette page",
+    "contextLink": "Aide pour cette page",
+    "fb": {
+      "title": "Cet article vous a-t-il été utile ?",
+      "helpful": "Utile",
+      "unclear": "Peu clair",
+      "wrong": "Erroné",
+      "outdated": "Obsolète",
+      "missing": "Il manque quelque chose",
+      "comment": "Commentaire facultatif (sans données personnelles ni secrètes)",
+      "send": "Envoyer le retour",
+      "thanks": "Merci. Votre retour a été envoyé au support.",
+      "refused": "Le retour n'a pas été envoyé : {{reason}}"
+    },
+    "walk": {
+      "title": "Parcours guidé",
+      "note": "Ce parcours ne fait que mettre les étapes en évidence. Il ne clique, n'envoie et ne modifie rien.",
+      "start": "Démarrer",
+      "resume": "Reprendre à l'étape {{n}}",
+      "restart": "Recommencer",
+      "skip": "Ignorer le parcours",
+      "next": "Étape suivante",
+      "prev": "Étape précédente",
+      "of": "Étape {{n}} sur {{total}}",
+      "done": "Parcours terminé.",
+      "unavailable": "Pas de parcours : cette fonctionnalité n'est pas disponible dans cet environnement."
+    }
+  }
+}

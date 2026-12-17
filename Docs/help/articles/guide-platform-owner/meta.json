@@ -1,0 +1,46 @@
+{
+  "articleId": "guide-platform-owner",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "platform_owner"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "feature-flags",
+    "identity-providers",
+    "payment-integrations"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "platform_owner",
+  "requires": {
+    "capabilities": [
+      "help.guide.platform_owner"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}
