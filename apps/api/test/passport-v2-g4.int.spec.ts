@@ -41,7 +41,7 @@ describe('passport v2 g4 (service catalog, provider identity, personas, transiti
       const a = await mkConcept(), b = await mkConcept({ en: { text: 'CBC with differential', review: 'APPROVED' }, ar: { text: 'صورة دم مع التفريق', review: 'APPROVED' } }, []);
       const m = await cat.registerLocal('org1', 'org:org1', { localId: 'L1', localName: 'CBC with differential' });
       await cat.decide(m.mapping, 'rev2', { decision: 'APPROVE', conceptId: b, acknowledgedWarnings: m.candidates[0]?.warnings ?? [] });
-      const res = await c.prisma.passportReservation.create({ data: { orgId: 'org1', patientSub: 'p1', status: 'CONFIRMED', idempotencyKey: 'idem-key-123456', payloadHash: 'h', origin: 'PORTAL', commissionBasis: 'NONE', serviceCode: b } });
+      const res = await c.prisma.passportReservation.create({ data: { orgId: 'org1', patientSub: 'p1', status: 'CONFIRMED', idempotencyKey: `merge-fixture-${Date.now()}`, payloadHash: 'h', origin: 'PORTAL', commissionBasis: 'NONE', serviceCode: b } });
       const before = JSON.stringify(await c.prisma.passportReservation.findUnique({ where: { id: res.id } }));
       const merged = await cat.merge('ed2', a, b);
       expect(await c.prisma.pv2ServiceMapping.findUnique({ where: { id: m.mapping } })).toMatchObject({ conceptId: a, status: 'CANDIDATE' });
