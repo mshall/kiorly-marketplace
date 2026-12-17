@@ -3,7 +3,7 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../common/auth';
 import { hasInternalHealthAccess } from '../common/internal-access';
 import { PrismaService } from '../prisma/prisma.service';
-import { FlagDefinitionSyncService } from '../control-plane/flag-definition-sync.service';
+import { FlagDefinitionSyncService } from '../control-plane/control-plane-public';
 import { providerStatus } from '../common/providers/startup';
 import { leadSigningStatus } from '../partner-leads/partner-leads-public';
 import { LiveDto, ProvidersDto, ReadyDto } from './health.dto';

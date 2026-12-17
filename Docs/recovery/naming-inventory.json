@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4235,
- "files": 835,
+ "total": 4236,
+ "files": 836,
  "byClass": {
   "TEST_FIXTURE": 1434,
-  "OWNED_CONTRACT": 1330,
+  "OWNED_CONTRACT": 1331,
   "HISTORICAL_DOCUMENTATION": 850,
   "INFRASTRUCTURE_RESOURCE": 360,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -721,7 +721,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    71396
+    71411
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -731,10 +731,10 @@
    "token": "KIOREX",
    "count": 4,
    "lines": [
-    74997,
-    75228,
-    88643,
-    88646
+    75012,
+    75243,
+    88658,
+    88661
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -744,8 +744,8 @@
    "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    74998,
-    75229
+    75013,
+    75244
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -755,10 +755,10 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 4,
    "lines": [
-    75449,
-    75500,
-    75563,
-    85097
+    75464,
+    75515,
+    75578,
+    85112
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -768,8 +768,8 @@
    "token": "kiorex_pay",
    "count": 2,
    "lines": [
-    77194,
-    77233
+    77209,
+    77248
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -779,7 +779,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    94043
+    94058
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -789,7 +789,7 @@
    "token": "kiorex-account",
    "count": 1,
    "lines": [
-    71397
+    71412
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -799,7 +799,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    48274
+    48289
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -809,7 +809,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    77716
+    77731
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -819,10 +819,10 @@
    "token": "kiorexPatientRef",
    "count": 4,
    "lines": [
-    13551,
-    13580,
-    13580,
-    76747
+    13566,
+    13595,
+    13595,
+    76762
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -832,11 +832,11 @@
    "token": "X-Kiorex-Assist",
    "count": 5,
    "lines": [
-    32999,
-    33038,
-    33121,
-    33180,
-    33442
+    33014,
+    33053,
+    33136,
+    33195,
+    33457
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -846,7 +846,7 @@
    "token": "x-kiorex-enrolment",
    "count": 1,
    "lines": [
-    36335
+    36350
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -856,14 +856,14 @@
    "token": "x-kiorex-market",
    "count": 8,
    "lines": [
-    55827,
-    55983,
-    56015,
-    58852,
-    61194,
-    61234,
-    61266,
-    61298
+    55842,
+    55998,
+    56030,
+    58867,
+    61209,
+    61249,
+    61281,
+    61313
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -883,7 +883,7 @@
    "token": "x-kiorex-signature",
    "count": 1,
    "lines": [
-    50895
+    50910
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -5000,10 +5000,10 @@
    "token": "kiorex",
    "count": 4,
    "lines": [
-    32,
-    180,
-    204,
-    214
+    33,
+    187,
+    211,
+    221
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
@@ -5013,7 +5013,7 @@
    "token": "kiorex-account",
    "count": 1,
    "lines": [
-    32
+    33
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -5023,7 +5023,7 @@
    "token": "kiorex.<name>",
    "count": 1,
    "lines": [
-    95
+    96
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -5033,7 +5033,7 @@
    "token": "X-Kiorex-Product-Key",
    "count": 1,
    "lines": [
-    70
+    71
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -20420,7 +20420,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    2154
+    2155
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -20430,8 +20430,8 @@
    "token": "kiorexPatientRef",
    "count": 2,
    "lines": [
-    1137,
-    1137
+    1138,
+    1138
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -21129,6 +21129,16 @@
    "why": "ADR / rename log: records what was true when written"
   },
   {
+   "file": "Docs/FLAG_REGISTRY.md",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex.*",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
    "file": "Docs/GROWTH.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KiorexOrder",
@@ -21194,8 +21204,8 @@
    "token": "kiorex-cursor-build-sequence.md",
    "count": 2,
    "lines": [
-    35,
-    35
+    36,
+    36
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
