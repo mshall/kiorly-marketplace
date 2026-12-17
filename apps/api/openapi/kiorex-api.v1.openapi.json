@@ -69945,6 +69945,205 @@
           "internal back office"
         ]
       }
+    },
+    "/api/v1/admin/passport-v2/hub/contracts": {
+      "get": {
+        "operationId": "PassportV2HubController_contracts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The canonical events with producers, schema version, purpose, dedupe fields, consumer and failure policy",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/events": {
+      "get": {
+        "operationId": "PassportV2HubController_events",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Recent Hub events by status (ids and codes only)",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/dead-letters": {
+      "get": {
+        "operationId": "PassportV2HubController_dead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dead-letter queue awaiting review",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/cost": {
+      "get": {
+        "operationId": "PassportV2HubController_cost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Notional cost attribution per producer, organisation and event type (test sink, no provider is charged)",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/dead-letters/{id}/review": {
+      "post": {
+        "operationId": "PassportV2HubController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportV2HubReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replay or discard a dead letter. Replay is safe: consent and every delivery gate are rechecked and the sink is idempotent",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/publish": {
+      "post": {
+        "operationId": "PassportV2HubController_publish",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassportV2HubPublishBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish a canonical event (TEST; producers inside the platform call the service directly)",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/hub/run": {
+      "post": {
+        "operationId": "PassportV2HubController_run",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run due deliveries now (TEST)",
+        "tags": [
+          "passport-v2-hub"
+        ]
+      }
     }
   },
   "info": {
@@ -94439,6 +94638,47 @@
           "sub",
           "orgRef",
           "active"
+        ]
+      },
+      "PassportV2HubReviewBody": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "REPLAY",
+              "DISCARD"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "PassportV2HubPublishBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "producer": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "type",
+          "producer",
+          "payload"
         ]
       }
     }

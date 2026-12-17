@@ -9810,6 +9810,56 @@ model PassportRelationshipEvent {
   @@index([patientSub, providerOrgId])
 }
 
+// ═══════════════ PASSPORT_NETWORK_02 V2 g1, s21 Messaging Hub events (begin; owner: Claude V2 g1; additive; migration 20271218100000) ═══════════════
+/// Durable publication of a canonical Passport event for the Messaging Hub. dedupeKey is unique across products; revision orders corrections. Payload is ids and codes only.
+model PassportV2HubEvent {
+  id              String   @id @default(cuid())
+  type            String
+  schemaVersion   String
+  producer        String
+  orgRef          String
+  recipientRef    String
+  entityRef       String
+  revision        Int
+  dedupeKey       String   @unique
+  correlationId   String
+  payload         Json
+  messageClass    String // TRANSACTIONAL | SECURITY | PROMOTIONAL
+  status          String   @default("PENDING") // PENDING | DELIVERED | SUPPRESSED | SUPERSEDED | DEAD_LETTER | DISCARDED
+  reason          String?
+  attempts        Int      @default(0)
+  nextAttemptAt   DateTime
+  locale          String?
+  channel         String?
+  reviewBy        String?
+  reviewAction    String? // REPLAY | DISCARD
+  reviewAt        DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  deliveries      PassportV2HubDelivery[]
+
+  @@index([status, nextAttemptAt])
+  @@index([orgRef, type, recipientRef, entityRef])
+  @@index([recipientRef, messageClass])
+}
+
+/// One attempt to hand a message to the TEST sink. costNotionalMinor is a notional unit cost (no provider is charged); costCentre = producer/org/event type.
+model PassportV2HubDelivery {
+  id                String             @id @default(cuid())
+  eventId           String
+  attempt           Int
+  channel           String
+  outcome           String // SENT_TO_SINK | FAILED_RETRYABLE | FAILED_PERMANENT
+  at                DateTime           @default(now())
+  costNotionalMinor Int                @default(0)
+  costCentre        String
+  error             String?
+  event             PassportV2HubEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([at])
+}
+// ═══════════════ V2 g1 end ═══════════════
 // ───────────────────────── PASSPORT V2 g6 (sections 19 and 20): versioned geography and search readiness. Additive Pv2G6* tables only. ─────────────────────────
 
 /// s19: a geographic unit's stable identity. Names, polygon and validity live in versions, so a boundary change never rewrites history.
