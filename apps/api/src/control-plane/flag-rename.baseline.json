@@ -4710,5 +4710,69 @@
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
+ },
+ {
+  "flag": "pharmacy.passport_portal",
+  "product": "kiorly-pharmacy",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "pharmacy.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "lab.passport_portal",
+  "product": "kiorly-lab",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "lab.module"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "radiology.passport_portal_v1",
+  "product": "kiorly-radiology",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
+ },
+ {
+  "flag": "dental.passport_portal",
+  "product": "kiorly-dental",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "dental.enabled"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "GDN1"
+  ]
  }
 ]
