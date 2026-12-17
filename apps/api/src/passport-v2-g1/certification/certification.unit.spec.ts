@@ -1,4 +1,6 @@
 import { ALL_SEVEN, SIX_PRODUCTS } from './registry';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { MemoryLocal } from '../sdk/adopters/local-memory';
 import { defineProductAdapter } from '../starter/starter-adapter';
 import { certify, compatReport, excludeRequired, removeIntegration, removeOperation, toMarkdown } from './runner';
@@ -53,4 +55,9 @@ describe('Passport SDK certification runner (sandbox fixtures)', () => {
     const r = await certify((pp) => { const local = new Hearing(); return { local, adapter: defineProductAdapter({ product: 'HEARING', local, passport: pp, owner: 'o', evidenceBase: 'docs/h', fixtures: { arrivalReference: 'FIT-1', invoiceRef: 'INV-1', registerContext: 'VISIT', documentId: 'doc-1', documentSubject: 'sub_sandbox_001', documentKind: 'SUMMARY' } }) }; });
     expect(r.checks.filter((c) => c.status === 'FAIL')).toEqual([]);
   });
+  it('the committed compatibility report (Docs/PASSPORT_SDK) matches the current code: drift fails CI', async () => {
+    const committed = JSON.parse(readFileSync(join(__dirname, '../../../../../Docs/PASSPORT_SDK/COMPAT_REPORT.json'), 'utf8'));
+    const now = await compatReport(ALL_SEVEN, () => new Date(committed.generatedAt));
+    expect(now).toEqual(committed);
+  }, 60000);
 });
