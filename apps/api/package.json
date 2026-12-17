@@ -35,7 +35,7 @@
     "test:e2e:private": "NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=8192' jest --selectProjects e2e --runInBand"
   },
   "dependencies": {
-    "@kiorly/contracts": "file:../../vendor/kiorly-contracts-1.91.0.tgz",
+    "@kiorly/contracts": "file:../../vendor/kiorly-contracts-1.91.1.tgz",
     "@kiorly/engines": "file:../../vendor/kiorly-engines-0.26.0.tgz",
     "@kiorly/erx-core": "file:../../vendor/kiorly-erx-core-0.6.0.tgz",
     "@kiorly/patient-identity": "file:../../vendor/kiorly-patient-identity-0.5.0.tgz",
