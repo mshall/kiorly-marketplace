@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/api/errors";
 import { lookupRef, useReviews, useStaff, useStaffActions, type Brand } from "@/api/internal";
-import { CONSOLE_ROLES, ROLE_BRAND } from "@/lib/roleAccess";
+import { CONSOLE_ROLES, ROLE_BRAND, brandProductLabel } from "@/lib/roleAccess";
 import InternalDashboard from "@/pages/dashboards/InternalDashboard";
 
 /** The brand an HR / support person works in: a kiorly_* role means Kiorly; super admin picks (defaults to the edition). */
@@ -24,7 +24,7 @@ function BrandSwitch({ brand, set }: { brand: Brand; set: (b: Brand) => void }) 
   const { t } = useTranslation();
   return (
     <div className="mb-4 inline-flex rounded-lg border p-1" role="group" aria-label={t("internal.brand")} data-testid="brand-switch">
-      {(["kiorex", "kiorly"] as const).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => set(b)} className={`min-h-9 rounded-md px-3 text-sm ${brand === b ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}>{b === "kiorex" ? "Kiorly" : "Kiorly"}</button>)}
+      {(["kiorex", "kiorly"] as const).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => set(b)} className={`min-h-9 rounded-md px-3 text-sm ${brand === b ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}>{brandProductLabel(b)}</button>)}
     </div>
   );
 }

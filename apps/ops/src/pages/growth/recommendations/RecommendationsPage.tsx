@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CardSkeleton, ErrorState } from "@/components/states";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -29,7 +30,7 @@ export default function RecommendationsPage() {
       <p className="rounded-xl border bg-card p-3 text-sm" data-testid="rec-banner">{t("growth.recommendations.banner")}</p>
       {err && <p role="alert" className="rounded-xl border border-destructive/40 p-3 text-sm" data-testid="rec-error">{err}</p>}
       <Section title={t("growth.sections.recommendations.title")} id="rec-list">
-        {list.isLoading ? <p className="text-sm text-muted-foreground">…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="rec-empty">{t("growth.recommendations.empty")}</p> : (
+        {list.isLoading ? <CardSkeleton rows={2} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="rec-empty">{t("growth.recommendations.empty")}</p> : (
           <ul className="space-y-3" data-testid="rec-list">
             {rows.map((r) => (
               <li key={r.id} className="rounded-xl border bg-card p-3" data-testid={`rec-row-${r.id}`}>

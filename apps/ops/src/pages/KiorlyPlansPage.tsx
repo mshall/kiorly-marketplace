@@ -13,6 +13,7 @@ import { usePatchPlan, usePlansOverview, useSaveContent, type ClinicPlan, type C
 import { cleanContent, contentChanged, contentIssues, contentValid, formatWhen, linesToList, listToLines, priceState, sortPrices } from "@/lib/kiorlyPlansLogic";
 import { ProductPricesSection, ProposalsSection, ProposeDialog } from "@/pages/KiorlyPrices";
 import { errorCode } from "@/lib/kiorlyMarketsLogic";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 
 function useErrText() {
   const { t } = useTranslation();
@@ -136,6 +137,7 @@ function ContentEditor({ canChange }: { canChange: boolean }) {
   const saved = q.data?.content; const [edits, setDraft] = useState<ContentConfig | null>(null); const draft = edits ?? saved?.config ?? null; const [mod, setMod] = useState<"pharmacy" | "lab">("pharmacy");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [nonce, setNonce] = useState(0);
   const dirty = useMemo(() => !!(saved && draft && contentChanged(cleanContent(draft), saved.config)), [saved, draft]);
+  useUnsavedGuard(dirty);
   if (q.isLoading || !saved || !draft) return <section className="mb-10"><h2 className="text-lg font-semibold">{t("kiorlyPlans.content.title")}</h2><CardSkeleton rows={1} /></section>;
   const patch = (i: number, fn: (p: ContentPlan) => ContentPlan) => setDraft({ ...draft, [mod]: { plans: draft[mod].plans.map((p, k) => (k === i ? fn(p) : p)) } });
   const valid = contentValid(draft);

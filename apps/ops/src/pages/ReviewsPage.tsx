@@ -15,6 +15,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { ApiError } from "@/api/errors";
 import { PROVIDER_TYPES, useDecide, useFeedbackSettings, useLexicon, useReviewQueue, useSaveConfig, useSaveSettings, useSetTerm, useTypeConfig, type Case, type Dim, type ProviderType, type Tag } from "@/api/feedback";
 import { formatDateTime } from "@/lib/format";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 
 const OPS = ["super_admin", "ops_admin"];
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
@@ -173,6 +174,7 @@ function SettingsTab() {
   const [edits, setEdits] = useState<Record<string, number | boolean>>({});
   const v = { ...(q.data ?? {}), ...edits };
   const setV = (f: (c: Record<string, number | boolean>) => Record<string, number | boolean>) => setEdits(f(v));
+  useUnsavedGuard(Object.entries(edits).some(([k, x]) => (q.data as Record<string, unknown> | undefined)?.[k] !== x));
   if (q.isLoading) return <CardSkeleton rows={2} />;
   if (q.error) return <ErrorState error={q.error} />;
   return (

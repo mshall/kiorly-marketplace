@@ -27,7 +27,8 @@
     "mobile:test": "npm --prefix apps/mobile test",
     "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
     "check:bundles": "node scripts/check-production-bundles.mjs",
-    "typecheck:ts7": "for a in api web ops mobile; do (cd apps/$a && npx -y -p typescript@7.0.2 tsc --noEmit -p tsconfig.json) || exit 1; done"
+    "typecheck:ts7": "for a in api web ops mobile; do (cd apps/$a && npx -y -p typescript@7.0.2 tsc --noEmit -p tsconfig.json) || exit 1; done",
+    "i18n:gates": "node tools/i18n-gates/run.mjs && node --test tools/i18n-gates/gates.test.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

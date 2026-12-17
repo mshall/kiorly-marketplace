@@ -51,7 +51,7 @@ function SpendPanel() {
           { key: "s", header: t("ga.col.source"), cell: (r) => (r.sourceKind ? t(`ga.source.${r.sourceKind}`, { defaultValue: r.sourceKind }) : t("ga.unallocated")) },
           { key: "st", header: t("ga.spend.status"), cell: (r) => <StatusChip tone={tone(r.status)}>{t(`ga.spend.s.${r.status}`)}</StatusChip> },
           { key: "x", header: t("ga.spend.action"), cell: (r) => r.status !== "PENDING" ? "" : r.createdBy === user?.sub ? <span className="text-xs text-muted-foreground">{t("ga.spend.needsOther")}</span> : (
-            <span className="flex gap-2"><Button size="sm" onClick={() => m.decide.mutate({ id: r.id, decision: "approve" })} data-testid={`approve-${r.id}`}>{t("ga.spend.approve")}</Button><Button size="sm" variant="outline" onClick={() => m.decide.mutate({ id: r.id, decision: "reject" })}>{t("ga.spend.reject")}</Button></span>) },
+            <span className="flex gap-2"><Button disabled={m.decide.isPending} size="sm" onClick={() => m.decide.mutate({ id: r.id, decision: "approve" })} data-testid={`approve-${r.id}`}>{t("ga.spend.approve")}</Button><Button disabled={m.decide.isPending} size="sm" variant="outline" onClick={() => m.decide.mutate({ id: r.id, decision: "reject" })}>{t("ga.spend.reject")}</Button></span>) },
         ]} />
       )}
     </section>

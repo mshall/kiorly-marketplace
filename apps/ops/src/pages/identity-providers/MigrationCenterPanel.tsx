@@ -438,7 +438,7 @@ export function MigrationCenterPanel() {
                           >
                             {t("identityProviders.migration.rollback")}
                           </button>
-                          <button
+                          <button disabled={exportEvidence.isPending}
                             type="button"
                             className="rounded border px-2 py-1 text-xs"
                             onClick={() => exportEvidence.mutate(j.id)}

@@ -94,6 +94,7 @@
     "all": "Tous",
     "empty": "Rien à afficher",
     "cancel": "Annuler",
+    "close": "Fermer",
     "yes": "Oui",
     "no": "Non"
   },
@@ -101,7 +102,12 @@
     "loading": "Chargement en cours…",
     "errorTitle": "Une erreur s’est produite",
     "errorBody": "La requête a échoué. Réessayez.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "forbiddenBody": "Vous n’avez pas l’autorisation de voir ceci. Demandez à un administrateur du Centre de contrôle d’accorder l’accès à votre rôle.",
+    "notFoundBody": "Cet élément n’existe plus ou a été déplacé.",
+    "rateLimitedBody": "Trop de requêtes. Patientez un instant, puis réessayez.",
+    "offlineBody": "Impossible de joindre le serveur. Vérifiez votre connexion, puis réessayez.",
+    "serverBody": "Le serveur n’a pas pu traiter la requête. Rien n’a été modifié. Réessayez, ou contactez le support si le problème persiste."
   },
   "unavailable": {
     "title": "Temporairement indisponible",
@@ -1836,7 +1842,8 @@
     "title": "Centre de contrôle des assurances",
     "hint": "Découverte des partenaires et état des adaptateurs. Les identifiants ne sont jamais affichés.",
     "partners": "Partenaires",
-    "adapters": "Adaptateurs"
+    "adapters": "Adaptateurs",
+    "authOk": "Authentification Curacel réussie"
   },
   "controlCenter": {
     "title": "Kiorly Control Center",
@@ -2217,6 +2224,8 @@
       "builderCreate": "Créer une page brouillon",
       "builderReason": "Motif de la modification",
       "builderSaveDraft": "Enregistrer le brouillon",
+      "builderMoveUp": "Monter le bloc",
+      "builderMoveDown": "Descendre le bloc",
       "builderDuplicate": "Dupliquer",
       "builderRemove": "Supprimer",
       "builderNoBlocks": "Aucun bloc pour le moment : utilisez la palette pour ajouter des composants contraints.",
@@ -2269,6 +2278,7 @@
       "none": "Aucun écran de conformité n’est disponible pour vos rôles."
     },
     "renewals": {
+      "fieldReason": "Motif",
       "title": "Renouvellements et fidélisation",
       "hint": "Cycle de vie des abonnements pour la réussite client Business. Les dates et notes saisies par la réussite client sont distinguées de la facturation du produit. Le renouvellement de facturation, le délai de grâce, l’échec de paiement, la perte de clients et la conversion restent INDISPONIBLES tant que les API signées du produit n’existent pas : rien n’est inventé.",
       "legend": "Sources faisant foi : saisi par la réussite client (manuel) · Facturation faisant foi (source de référence du produit) · Indisponible (null + motif : jamais un zéro inventé).",
@@ -2340,6 +2350,8 @@
       }
     },
     "commercial": {
+      "fieldFeeType": "Type de frais",
+      "fieldInterval": "Périodicité de facturation",
       "title": "Simulation commerciale",
       "hint": "Simulation uniquement (SIMULATED). Ne modifie ni les prix, ni les commissions, ni les abonnements, ni les registres. Le Pay en production reste soumis à la validation D.",
       "currency": "Devise (ISO 4217, p. ex. EGP)",
@@ -2401,6 +2413,8 @@
       "colCorrelation": "Corrélation"
     },
     "cs": {
+      "fieldPriority": "Priorité",
+      "fieldCategory": "Catégorie",
       "title": "Centre de la réussite client",
       "hint": "Portefeuille d’organisations Business avec indicateurs de santé déterministes, responsables, jalons d’intégration, renouvellements et tâches de réussite client. Aucun score d’IA : le pire indicateur applicable l’emporte.",
       "loading": "Chargement de la réussite client…",
@@ -2623,6 +2637,7 @@
       "scheduled": "Modifications planifiées",
       "offersPending": "Offres en attente de décision",
       "publicSync": "La tarification publique se synchronise depuis le catalogue du produit.",
+      "dentalPlanPrice": "Prix du forfait dentaire",
       "dentalResidual": "Le PlanPrice Dentaire reste NO_ACTIVE_PRICE tant que le fondateur n’a pas publié les montants. N’inventez pas de prix pour l’Égypte.",
       "founderAmount": "Montant du fondateur (EGP, brouillon facultatif)",
       "proposeDental": "Proposer un brouillon Dentaire",

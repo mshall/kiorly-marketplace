@@ -95,7 +95,7 @@ export default function ControlCenterCommercialPage() {
   };
 
   const field = (value: string, onChange: (v: string) => void, placeholder: string, testId?: string) => (
-    <input
+    <input aria-label={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
@@ -115,7 +115,7 @@ export default function ControlCenterCommercialPage() {
 
         <p className="text-sm font-medium pt-1">{t("controlCenter.commercial.saasSection")}</p>
         {field(planPriceMinor, setPlan, t("controlCenter.commercial.planPrice"), "cc-commercial-plan")}
-        <select
+        <select aria-label={t("controlCenter.commercial.fieldInterval")}
           value={interval}
           onChange={(e) => setInterval(e.target.value as "MONTHLY" | "ANNUAL")}
           className="min-h-11 rounded-lg border bg-background px-3 text-sm"
@@ -136,7 +136,7 @@ export default function ControlCenterCommercialPage() {
         {field(bookingsPerMonth, setBookings, t("controlCenter.commercial.bookings"), "cc-commercial-bookings")}
         {field(ordersPerMonth, setOrders, t("controlCenter.commercial.orders"))}
         {field(averageTicketMinor, setAtv, t("controlCenter.commercial.atv"), "cc-commercial-atv")}
-        <select
+        <select aria-label={t("controlCenter.commercial.fieldFeeType")}
           value={feeType}
           onChange={(e) => setFeeType(e.target.value as "PERCENT" | "FLAT")}
           className="min-h-11 rounded-lg border bg-background px-3 text-sm"

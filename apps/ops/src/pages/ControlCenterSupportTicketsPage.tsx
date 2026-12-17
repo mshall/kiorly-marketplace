@@ -94,21 +94,21 @@ export default function ControlCenterSupportTicketsPage() {
         {t("controlCenter.support.freeTextWarn")}
       </p>
       <form className="flex flex-wrap gap-2" onSubmit={onSubmit}>
-        <input
+        <input aria-label={t("controlCenter.support.subject")}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder={t("controlCenter.support.subject")}
           className="min-h-11 min-w-[16rem] flex-1 rounded-lg border bg-background px-3 text-sm"
           data-testid="cc-support-subject"
         />
-        <input
+        <input aria-label={t("controlCenter.support.ref")}
           value={ref}
           onChange={(e) => setRef(e.target.value)}
           placeholder={t("controlCenter.support.ref")}
           className="min-h-11 w-48 rounded-lg border bg-background px-3 text-sm"
           data-testid="cc-support-ref"
         />
-        <select
+        <select aria-label={t("controlCenter.support.productScope")}
           value={effectiveScope}
           onChange={(e) => setProductScope(e.target.value)}
           className="min-h-11 rounded-lg border bg-background px-3 text-sm"
@@ -152,7 +152,7 @@ export default function ControlCenterSupportTicketsPage() {
             </span>
             {row.ref ? <span className="text-xs text-muted-foreground">ref {row.ref}</span> : null}
             {row.status === "OPEN" || row.status === "IN_PROGRESS" ? (
-              <Button
+              <Button disabled={patch.isPending}
                 size="sm"
                 variant="outline"
                 className="ms-auto"
