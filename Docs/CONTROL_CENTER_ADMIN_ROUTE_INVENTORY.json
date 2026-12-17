@@ -91,12 +91,12 @@
     "domainCounts": {
       "audit": 4,
       "configuration": 81,
-      "other_ops": 105,
+      "other_ops": 129,
       "bookings": 2,
-      "finance": 116,
+      "finance": 117,
       "exports": 4,
       "compliance": 42,
-      "reporting": 8,
+      "reporting": 11,
       "identity_provider_management": 58,
       "onboarding": 66,
       "entitlements": 16,
@@ -118,13 +118,13 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 968
+    "operationCount": 996
   },
   "counts": {
-    "GLOBAL": 284,
+    "GLOBAL": 285,
     "MARKETPLACE": 248,
     "BUSINESS": 236,
-    "SHARED": 103,
+    "SHARED": 130,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 106,
@@ -2238,6 +2238,328 @@
       "policy": null,
       "productScope": "marketplace",
       "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/content-translations",
+      "openapiPath": "/api/v1/admin/content-translations",
+      "operationId": "ContentI18nController_listTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Translation versions (filter by entity, entityKey, language, lifecycle)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/{id}/approve",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/approve",
+      "operationId": "ContentI18nController_approveTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "A different person approves ({ reviewStatus: HUMAN_REVIEWED | NATIVE_CRITICAL_APPROVED }); a stale draft is refused",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/content-translations/{id}/preview",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/preview",
+      "operationId": "ContentI18nController_previewTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Preview with sample values: direction, SMS encoding and segments, push truncation, e-mail HTML. Writes nothing",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/{id}/publish",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/publish",
+      "operationId": "ContentI18nController_publishTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Publish an approved version (the previous published version becomes SUPERSEDED)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/{id}/reject",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/reject",
+      "operationId": "ContentI18nController_rejectTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "A different person rejects a draft in review",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/{id}/submit",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/submit",
+      "operationId": "ContentI18nController_submitTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "DRAFT to IN_REVIEW (the author)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/{id}/vendor-status",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/vendor-status",
+      "operationId": "ContentI18nController_vendorTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Record the vendor (WhatsApp / Meta) approval outcome a human obtained; nothing is submitted from here",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/backfill",
+      "openapiPath": "/api/v1/admin/content-translations/backfill",
+      "operationId": "ContentI18nController_backfillTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Copy the in-code fr and es seeds into the table (never overwrites; dryRun counts only)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/content-translations/coverage",
+      "openapiPath": "/api/v1/admin/content-translations/coverage",
+      "operationId": "ContentI18nController_coverageTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Coverage by entity, language and review status (MACHINE_DRAFT, NEEDS_NATIVE_REVIEW, HUMAN_REVIEWED, NATIVE_CRITICAL_APPROVED)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/drafts",
+      "openapiPath": "/api/v1/admin/content-translations/drafts",
+      "operationId": "ContentI18nController_draftTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Save a new DRAFT version ({ entity, entityKey, field, language, text, note })",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/content-translations/history",
+      "openapiPath": "/api/v1/admin/content-translations/history",
+      "operationId": "ContentI18nController_historyTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Every version of one field and language, newest first",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/rollback",
+      "openapiPath": "/api/v1/admin/content-translations/rollback",
+      "operationId": "ContentI18nController_rollbackTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Publish a new version carrying an earlier approved version ({ entity, entityKey, field, language, toVersion })",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/content-translations/stale",
+      "openapiPath": "/api/v1/admin/content-translations/stale",
+      "operationId": "ContentI18nController_staleTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Published translations whose source text changed since they were written, and fields with no translation",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/content-translations/withdraw",
+      "openapiPath": "/api/v1/admin/content-translations/withdraw",
+      "operationId": "ContentI18nController_withdrawTranslation",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Withdraw the published translation of a field and language (recipients get the approved source again)",
+      "controllerHint": "ops",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "fr/es translation review workflow (maker-checker); no PHI, text only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "mutation"
@@ -11148,6 +11470,75 @@
       "source": "openapi"
     },
     {
+      "method": "POST",
+      "route": "admin/internal/control-center/exceptions/queues/{queueId}/{action}",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/queues/{queueId}/{action}",
+      "operationId": "ControlCenterExceptionLifecycleController_act",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Exception lifecycle: acknowledge | assign | resolve | verify | dismiss the live exception of one queue (created on first touch only while the rules detect it). Critical-class items need verification evidence to resolve, a different verifier, and cannot be dismissed; dismissals are time-boxed with a written justification; assignment is backed by an idempotent workflow ops task",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/exceptions/records",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/records",
+      "operationId": "ControlCenterExceptionLifecycleController_list",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Exception lifecycle: live (not yet verified) durable records of the queues the caller may open",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/exceptions/records/{id}/events",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/records/{id}/events",
+      "operationId": "ControlCenterExceptionLifecycleController_events",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Exception lifecycle: append-only event trail of one record (OPENED, ACKNOWLEDGED, ASSIGNED, RESOLVED, VERIFIED, DISMISSED)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
       "method": "GET",
       "route": "admin/internal/control-center/executive",
       "openapiPath": "/api/v1/admin/internal/control-center/executive",
@@ -13087,7 +13478,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Unit economics: approved manual cost lines per currency for one period (YYYY-MM). Revenue feed not connected, so contribution and margin are UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; currencies never summed",
+      "summary": "Unit economics: contribution for one period (YYYY-MM) = authoritative revenue (signed product billing reads or captured history, plus net marketplace commission accruals) minus approved manual cost lines, per currency, never summed across currencies. Incomplete revenue is flagged as a lower bound and contribution is UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; carries revenueFeed with source, as-of, freshness, coverage and definition",
       "controllerHint": "internal back office",
       "class": "GLOBAL",
       "workspace": "global",
@@ -13195,6 +13586,29 @@
       "source": "openapi"
     },
     {
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/revenue-snapshots/capture",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/revenue-snapshots/capture",
+      "operationId": "ControlCenterUnitEconomicsController_capture",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Unit economics: capture the current month per-subscription revenue facts from the signed product billing reads into history (idempotent per month and subscription; reads only, no ledger write, audited)",
+      "controllerHint": "internal back office",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
       "method": "GET",
       "route": "admin/internal/dashboards/{key}",
       "openapiPath": "/api/v1/admin/internal/dashboards/{key}",
@@ -13207,6 +13621,236 @@
       "class": "SHARED",
       "workspace": null,
       "policy": "shell dashboard catalogue; filtered by role allow-lists",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/articles/{id}",
+      "openapiPath": "/api/v1/admin/internal/help/articles/{id}",
+      "operationId": "HelpController_article",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: one article; 404 when it does not exist OR the caller may not read it",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/articles/{id}/media/{file}",
+      "openapiPath": "/api/v1/admin/internal/help/articles/{id}/media/{file}",
+      "operationId": "HelpController_media",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/catalogue",
+      "openapiPath": "/api/v1/admin/internal/help/catalogue",
+      "operationId": "HelpController_catalogue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: the articles and role-family guides the caller may read (effective seats, not role names), with the caller's effective capabilities; language fallback ar|en|fr|es",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/context",
+      "openapiPath": "/api/v1/admin/internal/help/context",
+      "operationId": "HelpController_context",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: contextual articles for one console route (authorized only), used by the \"Help\" link on complex pages",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/export",
+      "openapiPath": "/api/v1/admin/internal/help/export",
+      "operationId": "HelpController_export",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: export of exactly the articles the caller may read (markdown in JSON); audited",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/help/feedback",
+      "openapiPath": "/api/v1/admin/internal/help/feedback",
+      "operationId": "HelpController_feedback",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: article feedback routed to the existing support tickets (GENERAL queue) with feature id, article version, app version and language; a comment with personal or secret data is refused",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/governance",
+      "openapiPath": "/api/v1/admin/internal/help/governance",
+      "operationId": "HelpController_governance",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help governance: lifecycle, archive state and history (help.govern capability)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/help/governance/articles/{id}/archive",
+      "openapiPath": "/api/v1/admin/internal/help/governance/articles/{id}/archive",
+      "operationId": "HelpController_archive",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help governance: archive an article (reason required; audited; reversible)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/help/governance/articles/{id}/restore",
+      "openapiPath": "/api/v1/admin/internal/help/governance/articles/{id}/restore",
+      "operationId": "HelpController_restore",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help governance: restore an archived article (reason required; audited)",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/help/search",
+      "openapiPath": "/api/v1/admin/internal/help/search",
+      "operationId": "HelpController_search",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "Help: search across authorized articles only (ar, en, fr, es); results and snippets never include an article the caller may not read",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "Help Center: read, feedback, governance; visibility computed from effective seats per request (src/help)",
       "productScope": "shared",
       "dataSensitivity": "CONFIG",
       "audit": {
@@ -25497,6 +26141,440 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/complaints/{id}/resolve",
       "operationId": "OpsController_resolveComplaint"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "listTranslation",
+      "method": "GET",
+      "route": "admin/content-translations",
+      "resource": "content-translations",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations",
+      "operationId": "ContentI18nController_listTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "approveTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/{id}/approve",
+      "resource": "content-translations/:id/approve",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "step_up",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/approve",
+      "operationId": "ContentI18nController_approveTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "previewTranslation",
+      "method": "GET",
+      "route": "admin/content-translations/{id}/preview",
+      "resource": "content-translations/:id/preview",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/preview",
+      "operationId": "ContentI18nController_previewTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "publishTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/{id}/publish",
+      "resource": "content-translations/:id/publish",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "hint_review",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/publish",
+      "operationId": "ContentI18nController_publishTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "rejectTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/{id}/reject",
+      "resource": "content-translations/:id/reject",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/reject",
+      "operationId": "ContentI18nController_rejectTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "submitTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/{id}/submit",
+      "resource": "content-translations/:id/submit",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/submit",
+      "operationId": "ContentI18nController_submitTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "vendorTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/{id}/vendor-status",
+      "resource": "content-translations/:id/vendor-status",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/{id}/vendor-status",
+      "operationId": "ContentI18nController_vendorTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "backfillTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/backfill",
+      "resource": "content-translations/backfill",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/backfill",
+      "operationId": "ContentI18nController_backfillTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "coverageTranslation",
+      "method": "GET",
+      "route": "admin/content-translations/coverage",
+      "resource": "content-translations/coverage",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/coverage",
+      "operationId": "ContentI18nController_coverageTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "draftTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/drafts",
+      "resource": "content-translations/drafts",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/drafts",
+      "operationId": "ContentI18nController_draftTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "historyTranslation",
+      "method": "GET",
+      "route": "admin/content-translations/history",
+      "resource": "content-translations/history",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/history",
+      "operationId": "ContentI18nController_historyTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "rollbackTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/rollback",
+      "resource": "content-translations/rollback",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/rollback",
+      "operationId": "ContentI18nController_rollbackTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "staleTranslation",
+      "method": "GET",
+      "route": "admin/content-translations/stale",
+      "resource": "content-translations/stale",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/stale",
+      "operationId": "ContentI18nController_staleTranslation"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ContentI18nController",
+      "handler": "withdrawTranslation",
+      "method": "POST",
+      "route": "admin/content-translations/withdraw",
+      "resource": "content-translations/withdraw",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/content-translations/withdraw",
+      "operationId": "ContentI18nController_withdrawTranslation"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -37793,6 +38871,102 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "reporting",
+      "controller": "ControlCenterExceptionLifecycleController",
+      "handler": "act",
+      "method": "POST",
+      "route": "admin/internal/control-center/exceptions/queues/{queueId}/{action}",
+      "resource": "exceptions/queues/:id/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/queues/{queueId}/{action}",
+      "operationId": "ControlCenterExceptionLifecycleController_act"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "reporting",
+      "controller": "ControlCenterExceptionLifecycleController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/internal/control-center/exceptions/records",
+      "resource": "exceptions/records",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/records",
+      "operationId": "ControlCenterExceptionLifecycleController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "reporting",
+      "controller": "ControlCenterExceptionLifecycleController",
+      "handler": "events",
+      "method": "GET",
+      "route": "admin/internal/control-center/exceptions/records/{id}/events",
+      "resource": "exceptions/records/:id/events",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/exceptions/records/{id}/events",
+      "operationId": "ControlCenterExceptionLifecycleController_events"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "reporting",
       "controller": "ExecutiveDashboardController",
       "handler": "overview",
       "method": "GET",
@@ -40782,6 +41956,42 @@
     },
     {
       "repository": "mshall/kiorly-marketplace",
+      "domain": "finance",
+      "controller": "ControlCenterUnitEconomicsController",
+      "handler": "capture",
+      "method": "POST",
+      "route": "admin/internal/control-center/unit-economics/revenue-snapshots/capture",
+      "resource": "unit-economics/revenue-snapshots/capture",
+      "requiredPermission": "roles+finance_scope+workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant",
+        "legalEntity"
+      ],
+      "authorizationEnforcement": "finance_scope",
+      "queryEnforcement": "market_allowlist",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/auth/finance-scopes.unit.spec.ts",
+        "apps/api/src/ops/control-center-stepup-routes.unit.spec.ts",
+        "apps/api/src/ops/control-center-unit-economics-wire.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/internal/control-center/unit-economics/revenue-snapshots/capture",
+      "operationId": "ControlCenterUnitEconomicsController_capture"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
       "controller": "InternalDashboardsController",
       "handler": "dashboard",
@@ -40811,6 +42021,316 @@
       "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/dashboards/{key}",
       "operationId": "InternalDashboardsController_dashboard"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "article",
+      "method": "GET",
+      "route": "admin/internal/help/articles/{id}",
+      "resource": "internal/help/articles/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/articles/{id}",
+      "operationId": "HelpController_article"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "media",
+      "method": "GET",
+      "route": "admin/internal/help/articles/{id}/media/{file}",
+      "resource": "internal/help/articles/:id/media/:id",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/articles/{id}/media/{file}",
+      "operationId": "HelpController_media"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "catalogue",
+      "method": "GET",
+      "route": "admin/internal/help/catalogue",
+      "resource": "internal/help/catalogue",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/catalogue",
+      "operationId": "HelpController_catalogue"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "context",
+      "method": "GET",
+      "route": "admin/internal/help/context",
+      "resource": "internal/help/context",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/context",
+      "operationId": "HelpController_context"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "export",
+      "method": "GET",
+      "route": "admin/internal/help/export",
+      "resource": "internal/help/export",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/export",
+      "operationId": "HelpController_export"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "feedback",
+      "method": "POST",
+      "route": "admin/internal/help/feedback",
+      "resource": "internal/help/feedback",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/feedback",
+      "operationId": "HelpController_feedback"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "governance",
+      "method": "GET",
+      "route": "admin/internal/help/governance",
+      "resource": "internal/help/governance",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/governance",
+      "operationId": "HelpController_governance"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "archive",
+      "method": "POST",
+      "route": "admin/internal/help/governance/articles/{id}/archive",
+      "resource": "internal/help/governance/articles/:id/archive",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/governance/articles/{id}/archive",
+      "operationId": "HelpController_archive"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "restore",
+      "method": "POST",
+      "route": "admin/internal/help/governance/articles/{id}/restore",
+      "resource": "internal/help/governance/articles/:id/restore",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/governance/articles/{id}/restore",
+      "operationId": "HelpController_restore"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "HelpController",
+      "handler": "search",
+      "method": "GET",
+      "route": "admin/internal/help/search",
+      "resource": "internal/help/search",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/help/search",
+      "operationId": "HelpController_search"
     },
     {
       "repository": "mshall/kiorly-marketplace",
