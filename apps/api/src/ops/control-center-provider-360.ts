@@ -283,10 +283,12 @@ export function activityOf(
   if (f.firstBookingAt) rawCandidates.push({ at: f.firstBookingAt, kind: 'MARKETPLACE_BOOKING' });
   if (f.firstVerticalBookingAt) rawCandidates.push({ at: f.firstVerticalBookingAt, kind: 'VERTICAL_BOOKING' });
   if (f.firstIntegrationEventAt) rawCandidates.push({ at: f.firstIntegrationEventAt, kind: 'INTEGRATION_EVENT' });
-  // Window counts prove recent usage without exposing payloads.
-  if (f.bookingsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'BOOKINGS_IN_WINDOW' });
-  if (f.verticalBookingsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'VERTICAL_BOOKINGS_IN_WINDOW' });
-  if (f.integrationEventsInWindow > 0) rawCandidates.push({ at: now.toISOString(), kind: 'INTEGRATION_EVENTS_IN_WINDOW' });
+  // Window counts prove usage SOMETIME in the adoption window, not when. The timestamp is therefore the window START (a lower bound), never "now":
+  // stamping now made every organisation with one booking 29 days ago read as active today (WS-C defect C-009, fabricated activity).
+  const windowStart = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY).toISOString();
+  if (f.bookingsInWindow > 0) rawCandidates.push({ at: windowStart, kind: 'BOOKINGS_IN_WINDOW' });
+  if (f.verticalBookingsInWindow > 0) rawCandidates.push({ at: windowStart, kind: 'VERTICAL_BOOKINGS_IN_WINDOW' });
+  if (f.integrationEventsInWindow > 0) rawCandidates.push({ at: windowStart, kind: 'INTEGRATION_EVENTS_IN_WINDOW' });
   // Port may supply a pre-classified meaningful timestamp (refresh/health/poll/M2M already excluded).
   if (opts.signalMeaningfulUsageAt) {
     rawCandidates.push({ at: opts.signalMeaningfulUsageAt, kind: 'ACTIVITY_SIGNAL_MEANINGFUL_USAGE' });
@@ -301,7 +303,7 @@ export function activityOf(
         at: top.at,
         status: 'KNOWN',
         source: 'MEANINGFUL_USAGE',
-        sourceDetail: 'operational_timestamps_privacy_minimized',
+        sourceDetail: top.kind.endsWith('_IN_WINDOW') ? 'WINDOW_LOWER_BOUND_EXACT_TIME_UNKNOWN' : 'operational_timestamps_privacy_minimized',
         eventKinds: [...new Set(candidates.slice(0, 5).map((c) => c.kind))],
         // Ops/product usage observed → clear NEVER_USED residual from the auth port.
         coverage: coverage === 'NEVER_USED' ? 'UNKNOWN' : coverage,
@@ -318,7 +320,9 @@ export function activityOf(
   let activityStatus: ProvActivity['activityStatus'] = 'ACTIVITY_UNKNOWN';
   if (lastMeaningfulUsage.status === 'KNOWN' && lastMeaningfulUsage.at) {
     const days = Math.floor((now.getTime() - Date.parse(lastMeaningfulUsage.at)) / DAY);
-    if (days <= staleDays) activityStatus = 'ACTIVE';
+    // Window-only evidence (exact time unknown) can show use within the window but never proves recent use: at best STALE, never ACTIVE.
+    if (top && top.kind.endsWith('_IN_WINDOW')) activityStatus = 'STALE';
+    else if (days <= staleDays) activityStatus = 'ACTIVE';
     else if (days <= staleDays * 4) activityStatus = 'STALE';
     else activityStatus = 'INACTIVE';
   } else if (lastLogin.status === 'KNOWN' && lastLogin.at) {

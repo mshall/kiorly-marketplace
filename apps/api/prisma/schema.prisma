@@ -9067,4 +9067,76 @@ model HelpArticleControl {
   createdAt DateTime @default(now())
 
   @@index([articleId, createdAt])
+// ───────────── Workstream C data recovery (additive) ─────────────
+
+/// Durable lifecycle record of one Control Center exception (replaces the stateless per-request lifecycle of the exception feed).
+/// One live (non-VERIFIED) record per dedupeKey (partial unique index in the migration). State: OPEN ACKNOWLEDGED RESOLVED VERIFIED DISMISSED.
+/// Every transition appends a ControlCenterExceptionEvent. No clinical data: queue ids, subs, reasons only.
+model ControlCenterExceptionRecord {
+  id                      String    @id @default(cuid())
+  dedupeKey               String // cc:queue:<queueId>
+  queueId                 String
+  kind                    String
+  severity                String
+  state                   String    @default("OPEN")
+  ownerSub                String?
+  slaDueAt                DateTime?
+  caseRef                 String?
+  occurrences             Int       @default(1)
+  acknowledgedBy          String?
+  acknowledgedAt          DateTime?
+  resolvedBy              String?
+  resolvedAt              DateTime?
+  resolutionNote          String?
+  verificationMethod      String?
+  verificationEvidenceRef String?
+  verifiedBy              String?
+  verifiedAt              DateTime?
+  dismissedBy             String?
+  dismissedAt             DateTime?
+  dismissedUntil          DateTime?
+  dismissalReason         String?
+  opsTaskId               String?
+  version                 Int       @default(1)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  @@index([dedupeKey, state])
+  @@index([state, severity])
+}
+
+/// Append-only audit trail of exception lifecycle actions (trigger forbids UPDATE and DELETE).
+model ControlCenterExceptionEvent {
+  id        String   @id @default(cuid())
+  recordId  String
+  action    String // OPENED ACKNOWLEDGED ASSIGNED RESOLVED VERIFIED DISMISSED REOPENED
+  actorSub  String
+  fromState String?
+  toState   String
+  note      String?
+  detail    Json     @default("{}")
+  at        DateTime @default(now())
+
+  @@index([recordId, at])
+}
+
+/// Month-end history of per-subscription revenue facts captured from the signed product billing reads (the only authoritative source). Never a ledger.
+/// One row per (period, subscriptionKey); a capture inside the same period updates it, so history keeps the last observed state of each month.
+/// `basis` says what the figure is: CALCULATED (contracted authoritative row) or ESTIMATED (catalogue estimate). Realized cash is never stored here.
+model ControlCenterRevenueSnapshot {
+  id                     String   @id @default(cuid())
+  period                 String // YYYY-MM
+  subscriptionKey        String // subscriptionId, else orgId|vertical|product
+  canonicalOrgId         String?
+  vertical               String
+  market                 String?
+  status                 String
+  currency               String?
+  contractedMonthlyMinor BigInt?
+  basis                  String // CALCULATED | ESTIMATED | UNAVAILABLE
+  sourceAsOf             DateTime
+  capturedAt             DateTime @default(now())
+
+  @@unique([period, subscriptionKey])
+  @@index([canonicalOrgId, period])
 }

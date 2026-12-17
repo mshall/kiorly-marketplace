@@ -8,6 +8,7 @@ import {
 } from './control-center-exception-map';
 import { parseFilters } from './ops-queue-board';
 import { OpsQueueBoardService } from './ops-queue-board.service';
+import { DurableFeedStore } from './control-center-exception-lifecycle.service';
 
 /** Largest list the top-N view returns. Totals always cover the whole ranked feed; only `items` is cut. */
 export const EXCEPTION_FEED_MAX_LIMIT = 20;
@@ -17,9 +18,9 @@ export const EXCEPTION_FEED_DEFAULT_LIMIT = 5;
 export const EXCEPTION_FEED_ROLES: readonly string[] = [...new Set(Object.values(FEEDS).flatMap((f) => f.roles))];
 
 /**
- * Management by exception (M-2 adapter, wired by M-9). Read-only and stateless: facts come from the server-side Operations Center board, and the lifecycle
- * store is empty per request (no record is created, no owner assigned, nothing suppressed, no automatic action). Lifecycle mutation routes are NOT exposed:
- * they need a durable store first. OFF unless the catalogue flag `control_center.exception_feed_v1` is effective (launch-locked, no gate recorded).
+ * Management by exception (M-2 adapter, wired by M-9). Facts come from the server-side Operations Center board; the lifecycle overlay (owner, state, dismissal,
+ * awaiting verification) is read from the durable ControlCenterExceptionRecord table written by ControlCenterExceptionLifecycleService (WS-C). This read
+ * creates nothing and triggers no automatic action. OFF unless the catalogue flag `control_center.exception_feed_v1` is effective (launch-locked, no gate recorded).
  */
 @Injectable()
 export class ControlCenterExceptionFeedService {
@@ -42,7 +43,7 @@ export class ControlCenterExceptionFeedService {
     const limit = typeof q.limit === 'string' && q.limit.trim() ? Number(q.limit) : EXCEPTION_FEED_DEFAULT_LIMIT;
     if (!Number.isInteger(limit) || limit < 1 || limit > EXCEPTION_FEED_MAX_LIMIT) throw badRequest('FILTER_INVALID', `limit must be 1..${EXCEPTION_FEED_MAX_LIMIT}`, { field: 'limit' });
 
-    const store = new ExceptionLifecycle(() => now.toISOString());
+    const store = new ExceptionLifecycle(() => now.toISOString()); // only used for the DISABLED branch, which never consults it
     const enabled = await this.flags.isEnabled(EXCEPTION_FEED_FLAG, { market: 'EG' });
     if (!enabled) {
       const off = buildFeed({ feed, viewer: u, batch: factsFromBoard({ generatedAt: now.toISOString(), items: [] }), store, now, enabled: false });
@@ -52,7 +53,8 @@ export class ControlCenterExceptionFeedService {
     const filters = parseFilters(FEEDS[feed].marketOnly ? { market: q.market } : {}, u.roles, process.env, u.assignments);
     const board = await this.board.board(u, filters, now);
     const batch = factsFromBoard({ generatedAt: board.generatedAt, filters: board.filters, items: board.items as unknown as QueueFact[] });
-    const full = buildFeed({ feed, viewer: u, batch, store, now, enabled: true });
+    const durable = new DurableFeedStore(await this.prisma.controlCenterExceptionRecord.findMany({ where: { state: { not: 'VERIFIED' } } }) as never);
+    const full = buildFeed({ feed, viewer: u, batch, store: durable, now, enabled: true });
     await this.prisma.auditLog.create({
       data: { actor: u.sub, action: 'internal.exception_feed_viewed', resource: 'control-center', metadata: { feed, status: full.status, open: full.totals.open, critical: full.totals.critical, roles: u.roles } as object },
     });
