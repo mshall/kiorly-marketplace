@@ -334,6 +334,14 @@ const IDP_PROVIDER_OPS: readonly AllowRoute[] = [
   p('admin/internal/control-center/identity-providers/migration/jobs/:id/rollback'),
 ];
 
+/**
+ * Identity stewards are not Executive Intelligence readers: the executive handlers' own @Roles (executive-dashboard.controller.ts EXEC_ROLES) leave them out, but an
+ * allow-list entry REPLACES @Roles for a scoped role, so listing the executive routes in BASE silently granted them (and, being global-scope seats, every workspace slice
+ * of the KPI overview and its CSV export). Recovery D regression RD-D-04: the stewards get BASE without those two routes.
+ */
+const EXEC_ROUTE_PATHS: readonly string[] = ['admin/internal/control-center/executive', 'admin/internal/control-center/executive/export.csv'];
+const BASE_NO_EXEC: readonly AllowRoute[] = BASE.filter((r) => !EXEC_ROUTE_PATHS.includes(r.path));
+
 const ALL_DASHBOARDS = DASHBOARDS;
 
 export const INTERNAL_ROLES: readonly InternalRole[] = [
@@ -354,9 +362,9 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
   { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
   { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
   { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE, ...FOLLOWUP_APPROVE, ...CC_ACTIVITY_WRITE, ...CC_PAC_WRITE] },
   { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ, ...FOLLOWUP_WRITE, ...belowAdmin(CC_ACTIVITY_WRITE), ...belowAdmin(CC_PAC_WRITE)] },

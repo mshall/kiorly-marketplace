@@ -236,7 +236,9 @@ export class JwtAuthGuard implements CanActivate {
     if (hasKiorlyRole(roles)) {
       const d = kiorlyDecision(roles, routeKey);
       if (d.ok) {
-        await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
+        const authorizing = roles.filter((r) => kiorlyDecision([r], routeKey).ok);
+        await this.assertAuthorizingSeatMarket(user, authorizing, req, routePath);
+        await this.assertWorkspace(user, authorizing.length ? authorizing : roles, routeKey, workspace, rawRequestPath, req, routePath);
         return this.stepUp(ctx, user);
       }
       if (d.reason === 'MIXED') {
@@ -255,15 +257,43 @@ export class JwtAuthGuard implements CanActivate {
         await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_ROLE', path: routePath, roles });
         throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need ?? [] });
       }
-      await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
+      const authorizing = roles.filter((r) => scopedAllows([r], routeKey) || (hasBroadRole([r]) && rolesSatisfyNeed([r], need, workspace)));
+      await this.assertAuthorizingSeatMarket(user, authorizing, req, routePath);
+      await this.assertWorkspace(user, authorizing.length ? authorizing : roles, routeKey, workspace, rawRequestPath, req, routePath);
       return this.stepUp(ctx, user);
     }
     if (need?.length && !rolesSatisfyNeed(roles, need, workspace)) {
       await auditAuthDenial(this.prisma, { actor: user.sub, code: 'FORBIDDEN_ROLE', path: routePath, roles });
       throw forbidden('FORBIDDEN_ROLE', 'Insufficient role', { required: need });
     }
-    await this.assertWorkspace(user.sub, roles, routeKey, workspace, rawRequestPath);
+    const authorizing = need?.length ? roles.filter((r) => rolesSatisfyNeed([r], need, workspace)) : roles;
+    if (need?.length) await this.assertAuthorizingSeatMarket(user, authorizing, req, routePath);
+    // A route authorized purely by a legacy @Roles role that is NOT an internal seat role (for example `dpo`) has no assignment of its own that could open a workspace,
+    // so the one-assignment rule cannot apply to it: the workspace is then decided by the caller's other roles exactly as before (ops_admin + dpo keeps the DPO lookup).
+    // If ANY authorizing role is a seat/internal role the strict rule stays: that role itself must open the workspace and cover the country.
+    const seatless = authorizing.length > 0 && !authorizing.some(isInternalRoleName);
+    await this.assertWorkspace(user, authorizing.length && !seatless ? authorizing : roles, routeKey, workspace, rawRequestPath, req, routePath);
     return this.stepUp(ctx, user);
+  }
+
+  /**
+   * Assignment-preserving country check (recovery workstream D, 17 Dec 2026). The workspace gate is evaluated on the same authorizing roles (see the call sites). The early country check evaluates the UNION of every seat's countries, so a token holding
+   * seat A (role X, country EG) and seat B (role Y, country SA) could call a route that only Y authorizes while asking for EG: Y's permission from seat B combined with
+   * seat A's country. One assignment must authorize the whole operation, so once the role decision is made the requested market must also be covered by the seat(s)
+   * of a role that itself authorizes this route. No authorizing role with a seat (non-internal roles, no structured seats) leaves the earlier check as the only one.
+   */
+  private async assertAuthorizingSeatMarket(user: AuthUser, authorizing: readonly string[], req: { authorizedMarket?: string }, routePath: string | undefined): Promise<void> {
+    const market = req.authorizedMarket;
+    if (!market) return; // country ABAC did not run for this request (non-administrative traffic without a market header)
+    const seats = (user.assignments ?? []).filter((a) => authorizing.includes(a.role));
+    if (!seats.length) return;
+    const allowed = allowedMarketsForAssignmentsEnv(seats);
+    if (allowed.includes(market)) return;
+    await auditAuthDenial(this.prisma, {
+      actor: user.sub, code: 'FORBIDDEN_COUNTRY', path: routePath, roles: user.roles,
+      detail: { market, authorizingRoles: [...authorizing], allowedForAuthorizingSeats: allowed, reason: 'authorizing_seat_country_mismatch' },
+    });
+    throw forbidden('FORBIDDEN_COUNTRY', 'Control Center market scope does not allow this country', { market, allowed });
   }
 
   /**
@@ -273,12 +303,15 @@ export class JwtAuthGuard implements CanActivate {
    * Denials are audited (best-effort; never converts deny → allow).
    */
   private async assertWorkspace(
-    actor: string,
+    user: AuthUser,
     roles: string[],
     routeKey: string | undefined,
     workspace: ReturnType<typeof workspaceForApiRoute>,
-    rawRequestPath?: string,
+    rawRequestPath: string | undefined,
+    req: { authorizedMarket?: string },
+    marketPath: string | undefined,
   ): Promise<void> {
+    const actor = user.sub;
     // Missing Nest route key: fail closed for administrative HTTP paths (R-02 residual).
     // Non-admin traffic (no admin/identity steward surface) may proceed — fitness CI still requires routeKeyOf on admin handlers.
     if (!routeKey) {
@@ -301,10 +334,15 @@ export class JwtAuthGuard implements CanActivate {
       await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path, roles, detail: { class: classified.class } });
       throw forbidden('FORBIDDEN_WORKSPACE', 'Administrative route lacks workspace binding', { path, class: classified.class });
     }
-    if (!canAccessWorkspace(roles, ws)) {
+    // `roles` are the roles that authorize THIS route. Workspace access and the seat's country must come from the SAME role (one assignment authorizes the whole
+    // operation): a role that authorizes the route but cannot open this workspace is not rescued by another role's workspace, and the country must be covered by
+    // the seat(s) of the roles that do open it.
+    const inWorkspace = roles.filter((r) => canAccessWorkspace([r], ws));
+    if (!inWorkspace.length) {
       await auditAuthDenial(this.prisma, { actor, code: 'FORBIDDEN_WORKSPACE', path, roles, detail: { workspace: ws } });
       throw forbidden('FORBIDDEN_WORKSPACE', 'Insufficient Control Center workspace scope', { workspace: ws, path });
     }
+    await this.assertAuthorizingSeatMarket(user, inWorkspace, req, marketPath);
   }
 
   /**

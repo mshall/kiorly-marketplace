@@ -23,7 +23,21 @@ export class JoseTokenVerifier implements TokenVerifier {
     this.jwks ??= createRemoteJWKSet(new URL(`${cfg().oidcIssuer.replace(/\/$/, '')}/jwks`), { cooldownDuration: 10_000 });
     return this.jwks;
   }
+  /**
+   * OIDC back-channel logout 2.6: a logout token is signed by the same issuer and carries the same `iss`/`aud`/`sub`/`sid`, so it must never be accepted as an access
+   * token (it would authenticate the named subject with no roles). Recovery D, 17 Dec 2026: refused by its `events` / `event` claim.
+   */
+  static isLogoutToken(payload: JWTPayload): boolean {
+    const ev = (payload as Record<string, unknown>).events;
+    if (ev && typeof ev === 'object' && 'http://schemas.openid.net/event/backchannel-logout' in (ev as object)) return true;
+    return typeof (payload as Record<string, unknown>).event === 'string' && /logout|subject\.deleted|session\.revoked/.test(String((payload as Record<string, unknown>).event));
+  }
   async verifyAccess(token: string) {
+    const payload = await this.verifyAccessInner(token);
+    if (JoseTokenVerifier.isLogoutToken(payload)) throw new Error('logout token presented as access token');
+    return payload;
+  }
+  private async verifyAccessInner(token: string) {
     // The unverified `iss` only picks which of the two configured issuers must have signed it; jwtVerify then checks signature and issuer against that choice.
     const privileged = cfg().oidcPrivilegedIssuer;
     if (privileged && decodeJwt(token).iss === privileged) {

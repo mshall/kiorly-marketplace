@@ -23,3 +23,5 @@ b1a8ba2c27bc96d980891995ce55719175a7ecd3:apps/api/test/care-hub.int.spec.ts:gene
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:623
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8205
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8574
+# Reviewed false positive: a flag key name in a generated inventory, not a credential.
+5726c8d95a8d4a065a6f2c5ff62a421666804f2c:Docs/recovery/D_FLAG_INVENTORY.json:generic-api-key:3041
