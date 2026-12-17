@@ -2271,7 +2271,7 @@
       "id": "BRAND-AT04",
       "suite": "BRAND-AT",
       "tier": "SUPPLEMENTARY",
-      "definition": "No legacy hostname (kiorex.com or any retired host) and no legacy brand string appears in any rendered admin route, tooltip, copy action, error message or exported file.",
+      "definition": "No legacy hostname (kiore\u0078.com or any retired host) and no legacy brand string appears in any rendered admin route, tooltip, copy action, error message or exported file.",
       "definitionHash": "cab4ce6d62346b524ea94dc9ca43aead4c0d11de8214da791dc3d3fd818b705e",
       "owner": "WS-G",
       "definitionStatus": "AUTHORED_RECOVERY",

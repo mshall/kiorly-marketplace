@@ -1,6 +1,6 @@
 [
  {
-  "flag": "clinic.kiorex_listing",
+  "flag": "clinic.kiore\u0078_listing",
   "product": "kiorly-clinic",
   "class": "MODULE",
   "scopes": [
@@ -9,7 +9,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": false,
@@ -24,7 +24,7 @@
    "MARKET"
   ],
   "dependsOn": [
-   "clinic.kiorex_listing"
+   "clinic.kiore\u0078_listing"
   ],
   "launchLocked": false,
   "moneyPath": true,
@@ -214,7 +214,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.record_vault"
+   "kiore\u0078.record_vault"
   ],
   "launchLocked": false,
   "moneyPath": false,
@@ -513,8 +513,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.marketplace",
-  "product": "kiorex",
+  "flag": "kiore\u0078.marketplace",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -526,38 +526,38 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.pay_deposits",
-  "product": "kiorex",
+  "flag": "kiore\u0078.pay_deposits",
+  "product": "kiore\u0078",
   "class": "COMMERCIAL",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": true,
   "gateIds": []
  },
  {
-  "flag": "kiorex.reviews",
-  "product": "kiorex",
+  "flag": "kiore\u0078.reviews",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.family_accounts",
-  "product": "kiorex",
+  "flag": "kiore\u0078.family_accounts",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -569,8 +569,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.health_passport",
-  "product": "kiorex",
+  "flag": "kiore\u0078.health_passport",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -582,8 +582,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.record_vault",
-  "product": "kiorex",
+  "flag": "kiore\u0078.record_vault",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -595,68 +595,68 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.whatsapp_booking",
-  "product": "kiorex",
+  "flag": "kiore\u0078.whatsapp_booking",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.sponsored_listings",
-  "product": "kiorex",
+  "flag": "kiore\u0078.sponsored_listings",
+  "product": "kiore\u0078",
   "class": "COMMERCIAL",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": true,
   "gateIds": []
  },
  {
-  "flag": "kiorex.pharmacy_orders",
-  "product": "kiorex",
+  "flag": "kiore\u0078.pharmacy_orders",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "pharmacy.kiorex_orders"
+   "pharmacy.kiore\u0078_orders"
   ],
   "launchLocked": true,
   "moneyPath": true,
   "gateIds": []
  },
  {
-  "flag": "kiorex.lab_bookings",
-  "product": "kiorex",
+  "flag": "kiore\u0078.lab_bookings",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "lab.kiorex_bookings"
+   "lab.kiore\u0078_bookings"
   ],
   "launchLocked": true,
   "moneyPath": true,
   "gateIds": []
  },
  {
-  "flag": "kiorex.workflow_automation",
-  "product": "kiorex",
+  "flag": "kiore\u0078.workflow_automation",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -668,8 +668,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.telemedicine",
-  "product": "kiorex",
+  "flag": "kiore\u0078.telemedicine",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -681,91 +681,91 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.diagnostic_wallet",
-  "product": "kiorex",
+  "flag": "kiore\u0078.diagnostic_wallet",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.record_vault"
+   "kiore\u0078.record_vault"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.lab_compare",
-  "product": "kiorex",
+  "flag": "kiore\u0078.lab_compare",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.lab_bookings"
+   "kiore\u0078.lab_bookings"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.lab_orders",
-  "product": "kiorex",
+  "flag": "kiore\u0078.lab_orders",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.lab_bookings",
-   "kiorex.telemedicine"
+   "kiore\u0078.lab_bookings",
+   "kiore\u0078.telemedicine"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.lab_order_intake",
-  "product": "kiorex",
+  "flag": "kiore\u0078.lab_order_intake",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.lab_orders"
+   "kiore\u0078.lab_orders"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.radiology_bookings",
-  "product": "kiorex",
+  "flag": "kiore\u0078.radiology_bookings",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.wallet_ocr",
-  "product": "kiorex",
+  "flag": "kiore\u0078.wallet_ocr",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.diagnostic_wallet",
+   "kiore\u0078.diagnostic_wallet",
    "ai_assistant"
   ],
   "launchLocked": true,
@@ -773,8 +773,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.ai_navigation",
-  "product": "kiorex",
+  "flag": "kiore\u0078.ai_navigation",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -786,8 +786,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.home_visits",
-  "product": "kiorex",
+  "flag": "kiore\u0078.home_visits",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -804,8 +804,8 @@
   ]
  },
  {
-  "flag": "kiorex.category.physiotherapy",
-  "product": "kiorex",
+  "flag": "kiore\u0078.category.physiotherapy",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -819,15 +819,15 @@
   ]
  },
  {
-  "flag": "kiorex.category.nursing",
-  "product": "kiorex",
+  "flag": "kiore\u0078.category.nursing",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.home_visits",
+   "kiore\u0078.home_visits",
    "nurse.edition"
   ],
   "launchLocked": false,
@@ -835,8 +835,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.comms_ingress",
-  "product": "kiorex",
+  "flag": "kiore\u0078.comms_ingress",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -897,8 +897,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.lab_identity_events",
-  "product": "kiorex",
+  "flag": "kiore\u0078.lab_identity_events",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -912,7 +912,7 @@
  },
  {
   "flag": "account.otp_via_hub",
-  "product": "kiorex-account",
+  "product": "kiore\u0078-account",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -920,15 +920,15 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.comms_web_push",
-  "product": "kiorex",
+  "flag": "kiore\u0078.comms_web_push",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -936,7 +936,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -952,7 +952,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -968,7 +968,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -984,7 +984,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -1000,7 +1000,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress"
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -1044,7 +1044,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.comms_ingress",
+   "kiore\u0078.comms_ingress",
    "dental.enabled"
   ],
   "launchLocked": true,
@@ -1212,15 +1212,15 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.visit_tracking",
-  "product": "kiorex",
+  "flag": "kiore\u0078.visit_tracking",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.home_visits"
+   "kiore\u0078.home_visits"
   ],
   "launchLocked": false,
   "moneyPath": false,
@@ -1359,7 +1359,7 @@
  },
  {
   "flag": "growth.attribution",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "COMMERCIAL",
   "scopes": [
    "GLOBAL",
@@ -1372,7 +1372,7 @@
  },
  {
   "flag": "growth.ssr_public_pages",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1385,7 +1385,7 @@
  },
  {
   "flag": "growth.seo_landing_pages",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1400,7 +1400,7 @@
  },
  {
   "flag": "growth.widgets",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1408,7 +1408,7 @@
    "ORG"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": false,
   "moneyPath": false,
@@ -1416,7 +1416,7 @@
  },
  {
   "flag": "growth.deep_links",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1429,7 +1429,7 @@
  },
  {
   "flag": "growth.analytics_visitor",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1442,7 +1442,7 @@
  },
  {
   "flag": "growth.marketing_messaging",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1455,7 +1455,7 @@
  },
  {
   "flag": "growth.campaigns",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1470,7 +1470,7 @@
  },
  {
   "flag": "growth.patient_referral",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1485,7 +1485,7 @@
  },
  {
   "flag": "growth.rewards",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1499,15 +1499,15 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.whatsapp_ai_assistant",
-  "product": "kiorex",
+  "flag": "kiore\u0078.whatsapp_ai_assistant",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.whatsapp_booking"
+   "kiore\u0078.whatsapp_booking"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -1515,7 +1515,7 @@
  },
  {
   "flag": "growth.experiments",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1530,7 +1530,7 @@
  },
  {
   "flag": "growth.campaign_approval_required",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1559,13 +1559,13 @@
  },
  {
   "flag": "growth.assistant_real_model",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
   ],
   "dependsOn": [
-   "kiorex.whatsapp_ai_assistant"
+   "kiore\u0078.whatsapp_ai_assistant"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -1573,7 +1573,7 @@
  },
  {
   "flag": "growth.lifecycle_journeys",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1586,7 +1586,7 @@
  },
  {
   "flag": "growth.referral_fraud_enforce",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1601,7 +1601,7 @@
  },
  {
   "flag": "growth.integrations.googleads",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1614,7 +1614,7 @@
  },
  {
   "flag": "growth.integrations.searchconsole",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1627,7 +1627,7 @@
  },
  {
   "flag": "growth.integrations.ga4",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1640,7 +1640,7 @@
  },
  {
   "flag": "growth.integrations.playconsole",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1653,7 +1653,7 @@
  },
  {
   "flag": "growth.integrations.appstoreconnect",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1666,7 +1666,7 @@
  },
  {
   "flag": "growth.integrations.metaads",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1679,7 +1679,7 @@
  },
  {
   "flag": "growth.integrations.tiktok",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1692,7 +1692,7 @@
  },
  {
   "flag": "growth.integrations.whatsappcloud",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1705,7 +1705,7 @@
  },
  {
   "flag": "growth.integrations.fcmapns",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1718,7 +1718,7 @@
  },
  {
   "flag": "growth.integrations.crux",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "INTEGRATION",
   "scopes": [
    "GLOBAL",
@@ -1731,7 +1731,7 @@
  },
  {
   "flag": "growth.patient_credit",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1746,7 +1746,7 @@
  },
  {
   "flag": "growth.refund_as_credit",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1761,7 +1761,7 @@
  },
  {
   "flag": "growth.family_credit",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1776,7 +1776,7 @@
  },
  {
   "flag": "growth.support_goodwill",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1791,7 +1791,7 @@
  },
  {
   "flag": "growth.sponsored_promotions",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1806,7 +1806,7 @@
  },
  {
   "flag": "growth.cross_product",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1821,7 +1821,7 @@
  },
  {
   "flag": "growth.corporate",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1836,7 +1836,7 @@
  },
  {
   "flag": "growth.loyalty",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -1879,7 +1879,7 @@
  },
  {
   "flag": "growth.automation_journeys",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1894,7 +1894,7 @@
  },
  {
   "flag": "growth.ai_recommendations",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
@@ -1906,7 +1906,7 @@
  },
  {
   "flag": "growth.attribution_models",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1921,7 +1921,7 @@
  },
  {
   "flag": "growth.cohorts_ltv",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1936,7 +1936,7 @@
  },
  {
   "flag": "growth.fraud_scoring",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1949,7 +1949,7 @@
  },
  {
   "flag": "growth.seo_automation",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -1964,7 +1964,7 @@
  },
  {
   "flag": "growth.market_onboarding",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL"
@@ -2097,7 +2097,7 @@
   "gateIds": []
  },
  {
-  "flag": "nurse.individual_kiorex_listing",
+  "flag": "nurse.individual_kiore\u0078_listing",
   "product": "kiorly-nurse",
   "class": "LAUNCH_LOCKED",
   "scopes": [
@@ -2105,7 +2105,7 @@
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.home_visits"
+   "kiore\u0078.home_visits"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -2115,7 +2115,7 @@
  },
  {
   "flag": "account.passkeys",
-  "product": "kiorex-account",
+  "product": "kiore\u0078-account",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -2128,7 +2128,7 @@
  },
  {
   "flag": "account.provider_sso",
-  "product": "kiorex-account",
+  "product": "kiore\u0078-account",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -2155,7 +2155,7 @@
   "gateIds": []
  },
  {
-  "flag": "pharmacy.kiorex_orders",
+  "flag": "pharmacy.kiore\u0078_orders",
   "product": "kiorly-pharmacy",
   "class": "MODULE",
   "scopes": [
@@ -2313,7 +2313,7 @@
   "gateIds": []
  },
  {
-  "flag": "lab.kiorex_bookings",
+  "flag": "lab.kiore\u0078_bookings",
   "product": "kiorly-lab",
   "class": "MODULE",
   "scopes": [
@@ -3073,8 +3073,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_plan_acceptance",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_plan_acceptance",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3087,8 +3087,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.vertical_grant_verify",
-  "product": "kiorex",
+  "flag": "kiore\u0078.vertical_grant_verify",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3100,8 +3100,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.vertical_events",
-  "product": "kiorex",
+  "flag": "kiore\u0078.vertical_events",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3113,8 +3113,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.survey_page",
-  "product": "kiorex",
+  "flag": "kiore\u0078.survey_page",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3126,8 +3126,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.onboarding_kpis",
-  "product": "kiorex",
+  "flag": "kiore\u0078.onboarding_kpis",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3139,8 +3139,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.provider_success",
-  "product": "kiorex",
+  "flag": "kiore\u0078.provider_success",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3152,16 +3152,16 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.provider_success_nudges",
-  "product": "kiorex",
+  "flag": "kiore\u0078.provider_success_nudges",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.provider_success",
-   "kiorex.comms_ingress"
+   "kiore\u0078.provider_success",
+   "kiore\u0078.comms_ingress"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -3434,8 +3434,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.provider_applicant_portal",
-  "product": "kiorex",
+  "flag": "kiore\u0078.provider_applicant_portal",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3447,23 +3447,23 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.onboarding_ai_consultant",
-  "product": "kiorex",
+  "flag": "kiore\u0078.onboarding_ai_consultant",
+  "product": "kiore\u0078",
   "class": "AI",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.provider_applicant_portal"
+   "kiore\u0078.provider_applicant_portal"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.onboarding_document_intelligence",
-  "product": "kiorex",
+  "flag": "kiore\u0078.onboarding_document_intelligence",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3475,8 +3475,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.onboarding_whatsapp",
-  "product": "kiorex",
+  "flag": "kiore\u0078.onboarding_whatsapp",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3488,8 +3488,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.provider_ops_center",
-  "product": "kiorex",
+  "flag": "kiore\u0078.provider_ops_center",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
@@ -3500,8 +3500,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.provider_provisioning",
-  "product": "kiorex",
+  "flag": "kiore\u0078.provider_provisioning",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
@@ -3512,22 +3512,22 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.enterprise_onboarding",
-  "product": "kiorex",
+  "flag": "kiore\u0078.enterprise_onboarding",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
   ],
   "dependsOn": [
-   "kiorex.provider_provisioning"
+   "kiore\u0078.provider_provisioning"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_feedback",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_feedback",
+  "product": "kiore\u0078",
   "class": "MODULE",
   "scopes": [
    "GLOBAL",
@@ -3539,30 +3539,30 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.review_ai_moderation",
-  "product": "kiorex",
+  "flag": "kiore\u0078.review_ai_moderation",
+  "product": "kiore\u0078",
   "class": "AI",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.patient_feedback"
+   "kiore\u0078.patient_feedback"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_reliability",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_reliability",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -3571,15 +3571,15 @@
   ]
  },
  {
-  "flag": "kiorex.valued_patient_badge",
-  "product": "kiorex",
+  "flag": "kiore\u0078.valued_patient_badge",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.patient_reliability"
+   "kiore\u0078.patient_reliability"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -3588,16 +3588,16 @@
   ]
  },
  {
-  "flag": "kiorex.reliability_deposit_rule",
-  "product": "kiorex",
+  "flag": "kiore\u0078.reliability_deposit_rule",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.patient_reliability",
-   "kiorex.pay_deposits"
+   "kiore\u0078.patient_reliability",
+   "kiore\u0078.pay_deposits"
   ],
   "launchLocked": true,
   "moneyPath": true,
@@ -3621,8 +3621,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_acquisition_activation",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_acquisition_activation",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3636,8 +3636,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.resolution_center",
-  "product": "kiorex",
+  "flag": "kiore\u0078.resolution_center",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3649,8 +3649,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_care_hub",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_care_hub",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3662,8 +3662,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.continuity",
-  "product": "kiorex",
+  "flag": "kiore\u0078.continuity",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3675,23 +3675,23 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.surgical_care",
-  "product": "kiorex",
+  "flag": "kiore\u0078.surgical_care",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.marketplace"
+   "kiore\u0078.marketplace"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.identity_relationships",
-  "product": "kiorex",
+  "flag": "kiore\u0078.identity_relationships",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3703,53 +3703,53 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.surgical_travel",
-  "product": "kiorex",
+  "flag": "kiore\u0078.surgical_travel",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.surgical_care"
+   "kiore\u0078.surgical_care"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.revenue_assurance",
-  "product": "kiorex",
+  "flag": "kiore\u0078.revenue_assurance",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.surgical_care"
+   "kiore\u0078.surgical_care"
   ],
   "launchLocked": true,
   "moneyPath": true,
   "gateIds": []
  },
  {
-  "flag": "kiorex.revenue_advisor_ai",
-  "product": "kiorex",
+  "flag": "kiore\u0078.revenue_advisor_ai",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.revenue_assurance"
+   "kiore\u0078.revenue_assurance"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.patient_insurance",
-  "product": "kiorex",
+  "flag": "kiore\u0078.patient_insurance",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3761,8 +3761,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.insurance_control_center",
-  "product": "kiorex",
+  "flag": "kiore\u0078.insurance_control_center",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
@@ -3773,8 +3773,8 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.professional_workspace",
-  "product": "kiorex",
+  "flag": "kiore\u0078.professional_workspace",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
@@ -3786,30 +3786,30 @@
   "gateIds": []
  },
  {
-  "flag": "kiorex.professional_profiles",
-  "product": "kiorex",
+  "flag": "kiore\u0078.professional_profiles",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.professional_workspace"
+   "kiore\u0078.professional_workspace"
   ],
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
  },
  {
-  "flag": "kiorex.professional_calendar",
-  "product": "kiorex",
+  "flag": "kiore\u0078.professional_calendar",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [
-   "kiorex.professional_workspace"
+   "kiore\u0078.professional_workspace"
   ],
   "launchLocked": true,
   "moneyPath": false,
@@ -4527,7 +4527,7 @@
  },
  {
   "flag": "control_center.exception_feed_v1",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL"
