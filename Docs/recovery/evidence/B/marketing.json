@@ -1,0 +1,1170 @@
+{
+ "role": "marketing",
+ "base": "http://localhost:5193",
+ "startedAt": "2026-12-17T00:06:32.926Z",
+ "tokenRoles": [
+  "marketing"
+ ],
+ "plan": {
+  "allowed": 2,
+  "denyProbes": 8,
+  "crawled": 10
+ },
+ "results": [
+  {
+   "kind": "entry",
+   "url": "/",
+   "expectedEntry": "/marketplace",
+   "finalPath": "/marketplace",
+   "h1": "Marketplace workspace",
+   "stillLoading": false,
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/moderation",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/payments/held-for-review",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/safety/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/outbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/complaints",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     }
+    ]
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.marketplace",
+   "route": "/marketplace",
+   "url": "/marketplace",
+   "expect": "allow",
+   "workspace": "marketplace",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/marketplace",
+    "title": "Marketplace workspace - Kiorly Control Center (Marketplace)",
+    "h1": "Marketplace workspace",
+    "h2": "Moderation and complaints",
+    "textLen": 960,
+    "textHead": "Marketplace workspace Patient-side operations: trust and safety, bookings, deposits, growth and outbox. Figures come from the admin APIs with your own sign-in; a card that cannot load says so. Open my role dashboard Edit dashboard Your save",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Your saved layout did not load. The standard layout is shown.",
+     "This card is not part of your role's work.",
+     "This card is not part of your role's work.",
+     "This card is not part of your role's work."
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/safety/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/moderation",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/payments/held-for-review",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/outbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/complaints",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1090,
+   "screenshot": "marketing/marketplace.png",
+   "reload": {
+    "path": "/marketplace",
+    "h1": "Marketplace workspace",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/dashboard-layouts/ops-admin",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/moderation",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/payments/held-for-review",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/safety/summary",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/partners",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/outbox",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/complaints",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/leads/summary",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/leads",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.reviews",
+   "route": "/reviews",
+   "url": "/reviews",
+   "expect": "allow",
+   "workspace": "marketplace",
+   "surface": "sidebar",
+   "navKey": "reviews",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/reviews",
+    "title": "Patient reviews - Kiorly Control Center (Marketplace)",
+    "h1": "Patient reviews",
+    "h2": "Rating questions (1-5 stars)",
+    "textLen": 609,
+    "textHead": "Patient reviews Comments the filter held, reviews patients reported, the questions per provider type, the lexicon and the rules. Every decision needs a reason and is audited. Questions Provider type CLINIC_DOCTOR NURSE PHYSIO PHARMACY LAB R",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 1,
+    "tabLabels": [
+     "Questions"
+    ],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1053,
+   "screenshot": "marketing/reviews.png",
+   "reload": {
+    "path": "/reviews",
+    "h1": "Patient reviews",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Questions",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 609,
+     "lenAfter": 609,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.global",
+   "route": "/global",
+   "url": "/global",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/global",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 117,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /global Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./globalBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 658,
+   "screenshot": "marketing/global.png",
+   "reload": {
+    "path": "/global",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.control-center.health",
+   "route": "/control-center/health",
+   "url": "/control-center/health",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "ccHealth",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/health",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 132,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /control-center/health Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./control-center/healthBack to my das"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1019,
+   "screenshot": "marketing/control_center_health.png",
+   "reload": {
+    "path": "/control-center/health",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.moderation",
+   "route": "/moderation",
+   "url": "/moderation",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "sidebar",
+   "navKey": "moderation",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/moderation",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 121,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /moderation Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./moderationBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1004,
+   "screenshot": "marketing/moderation.png",
+   "reload": {
+    "path": "/moderation",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.commission-policy",
+   "route": "/commission-policy",
+   "url": "/commission-policy",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "commissionPolicy",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/commission-policy",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 128,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /commission-policy Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./commission-policyBack to my dashboa"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1017,
+   "screenshot": "marketing/commission_policy.png",
+   "reload": {
+    "path": "/commission-policy",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.onboarding",
+   "route": "/onboarding",
+   "url": "/onboarding",
+   "expect": "deny",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "onboarding",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/onboarding",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 121,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /onboarding Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./onboardingBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 776,
+   "screenshot": "marketing/onboarding.png",
+   "reload": {
+    "path": "/onboarding",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.lab-result-holds",
+   "route": "/lab-result-holds",
+   "url": "/lab-result-holds",
+   "expect": "deny",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "labHolds",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/lab-result-holds",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 127,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /lab-result-holds Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./lab-result-holdsBack to my dashboar"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1009,
+   "screenshot": "marketing/lab_result_holds.png",
+   "reload": {
+    "path": "/lab-result-holds",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.patients",
+   "route": "/growth/patients",
+   "url": "/growth/patients",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "growth-nav",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/patients",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 126,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/patients Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/patientsBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 996,
+   "screenshot": "marketing/growth_patients.png",
+   "reload": {
+    "path": "/growth/patients",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.approvals",
+   "route": "/growth/approvals",
+   "url": "/growth/approvals",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "growth-nav",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/approvals",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 127,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/approvals Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/approvalsBack to my dashboar"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/reviews",
+     "/control-center/content/marketplace"
+    ],
+    "workspace": "marketplace",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 999,
+   "screenshot": "marketing/growth_approvals.png",
+   "reload": {
+    "path": "/growth/approvals",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  }
+ ],
+ "backForward": [
+  {
+   "a": "/marketplace",
+   "b": "/reviews",
+   "backPath": "/marketplace",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/reviews",
+   "fwdOk": true
+  }
+ ],
+ "sidebar": [
+  {
+   "workspace": "global",
+   "offered": false
+  },
+  {
+   "workspace": "marketplace",
+   "offered": true,
+   "sidebarCount": 2,
+   "missingFromSidebar": [],
+   "unexpectedInSidebar": [
+    "/control-center/content/marketplace"
+   ],
+   "clicks": [
+    {
+     "href": "/reviews",
+     "finalPath": "/reviews",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Patient reviews",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/control-center/content/marketplace",
+     "finalPath": "/control-center/content/marketplace",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Marketplace content management",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/cms/catalogue",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "workspace": "business",
+   "offered": false
+  }
+ ]
+}

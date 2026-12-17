@@ -1,0 +1,401 @@
+{
+ "target": "https://admin.test.kiorly.com",
+ "probedAt": "2026-12-17T00:36:51.927Z",
+ "note": "unauthenticated GET only",
+ "routes": [
+  {
+   "path": "/executive",
+   "status": 200,
+   "contentType": "text/html",
+   "location": null,
+   "bytes": 3574
+  },
+  {
+   "path": "/control-center/providers",
+   "status": 200,
+   "contentType": "text/html",
+   "location": null,
+   "bytes": 3574
+  },
+  {
+   "path": "/flags",
+   "status": 200,
+   "contentType": "text/html",
+   "location": null,
+   "bytes": 3574
+  },
+  {
+   "path": "/growth",
+   "status": 200,
+   "contentType": "text/html",
+   "location": null,
+   "bytes": 3574
+  },
+  {
+   "path": "/definitely-not-a-route",
+   "status": 200,
+   "contentType": "text/html",
+   "location": null,
+   "bytes": 3574
+  },
+  {
+   "path": "/assets/does-not-exist.js",
+   "status": 403,
+   "contentType": "application/xml",
+   "location": null,
+   "bytes": 111
+  },
+  {
+   "path": "/robots.txt",
+   "status": 200,
+   "contentType": "text/plain",
+   "location": null,
+   "bytes": 26
+  },
+  {
+   "path": "/manifest.webmanifest",
+   "status": 200,
+   "contentType": "application/manifest+json",
+   "location": null,
+   "bytes": 632
+  },
+  {
+   "path": "/favicon.svg",
+   "status": 200,
+   "contentType": "image/svg+xml",
+   "location": null,
+   "bytes": 883
+  },
+  {
+   "path": "/pwa/icon-192.png",
+   "status": 200,
+   "contentType": "image/png",
+   "location": null,
+   "bytes": 4598
+  },
+  {
+   "path": "/og-image.png",
+   "status": 200,
+   "contentType": "image/png",
+   "location": null,
+   "bytes": 119631
+  },
+  {
+   "path": "/fonts/plus-jakarta-sans-600.woff2",
+   "status": 200,
+   "contentType": "font/woff2",
+   "location": null,
+   "bytes": 12188
+  }
+ ],
+ "headers": {
+  "status": 200,
+  "cache-control": "no-cache",
+  "content-security-policy-report-only": "default-src 'self'; script-src 'self' 'sha256-0x26hiqbe0HUCbOEFOuR6rMzACT+uZlbpOB+fxBWp1I=' 'sha256-UXdNpzP2j1/01bpwNUgq+jroK7XWgLlzvwvxlKbwj5E=' 'sha256-4fj90AIZL8gVuUTb+UCQbQaYOv+jzAx+ClISBOZzSdI=' 'sha256-Xgh8HXHt2VD5/DB6k0ZXEnT+t/9xTWzyJvjoLG9Yx9s=' 'sha256-MvaStFbYFJOwWKS0/8HF1GgV6TMAH6TLWH8ZuLRLh+I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://admin.test.kiorex.com https://api.test.kiorex.com https://test.kiorex.com https://passport.test.kiorly.com https://webhooks.test.kiorex.com https://admin.test.kiorly.com https://app.test.kiorly.com https://business.test.kiorly.com https://dental.test.kiorly.com https://labs.test.kiorly.com https://test.kiorly.com https://pharmacies.test.kiorly.com https://radiology.test.kiorly.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://admin.test.kiorex.com https://api.test.kiorex.com https://test.kiorex.com https://passport.test.kiorly.com https://webhooks.test.kiorex.com https://admin.test.kiorly.com https://app.test.kiorly.com https://business.test.kiorly.com https://dental.test.kiorly.com https://labs.test.kiorly.com https://test.kiorly.com https://pharmacies.test.kiorly.com https://radiology.test.kiorly.com",
+  "content-type": "text/html",
+  "etag": "W/\"7575cc663444d03062594b21ead0a2be\"",
+  "last-modified": "Thu, 17 Dec 2026 00:17:57 GMT",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "server": "AmazonS3",
+  "strict-transport-security": "max-age=31536000",
+  "via": "1.1 c67338b86b87ed23be45de4b04e2e544.cloudfront.net (CloudFront)",
+  "x-amz-version-id": "XyOi481kSbQ9N_c9ZehSoM6E3sUr1G3h",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "x-robots-tag": "noindex, nofollow"
+ },
+ "api": [
+  {
+   "method": "GET",
+   "path": "/api/v1/health/live",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": "{\"status\":\"ok\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/admin/internal/me",
+   "status": 401,
+   "contentType": "application/json; charset=utf-8",
+   "body": "{\"code\":\"UNAUTHENTICATED\",\"message\":\"Bearer token required\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/admin/flags",
+   "status": 401,
+   "contentType": "application/json; charset=utf-8",
+   "body": "{\"code\":\"UNAUTHENTICATED\",\"message\":\"Bearer token required\"}"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/admin/kiorly-plans",
+   "status": 401,
+   "contentType": "application/json; charset=utf-8",
+   "body": "{\"code\":\"UNAUTHENTICATED\",\"message\":\"Bearer token required\"}"
+  }
+ ],
+ "bundle": {
+  "chunksFetched": 329,
+  "bytes": 3960120,
+  "kiorexStrings": [
+   {
+    "text": "kiorexRevenue",
+    "chunks": [
+     "index",
+     "core"
+    ],
+    "class": "i18n-key-or-code-identifier"
+   },
+   {
+    "text": "growth.finance.kiorexRevenue",
+    "chunks": [
+     "GrowthFinancePage"
+    ],
+    "class": "i18n-key-or-code-identifier"
+   },
+   {
+    "text": ",owner:{kiorex:",
+    "chunks": [
+     "index",
+     "integrationsCenter"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": "},kiorex:{live:",
+    "chunks": [
+     "index",
+     "kiorlyMarkets"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": "},products:{KIOREX:",
+    "chunks": [
+     "index",
+     "opsCenter"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": "kiorex-fee-statement-${x}-${C}.csv",
+    "chunks": [
+     "FeesPage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": ")}):null]})}function fe({m:e}){let{t}=n(),r=e.kiorex,i=r.live?t(",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": "kiorex-${e.code}",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": "),value:(0,x.jsx)(y,{v:T.data.kiorexRevenueMinor,lang:r,money:!0}),tone:",
+    "chunks": [
+     "GrowthAnalyticsPage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": ")})}),E&&E.kiorexRevenueMinor!==void 0&&(0,b.jsx)(p,{title:e(",
+    "chunks": [
+     "GrowthFinancePage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": ",{amount:S(x.data.kiorexRevenueEffectMinor)}),",
+    "chunks": [
+     "RewardsFinancePage"
+    ],
+    "class": "minified-code-fragment"
+   },
+   {
+    "text": ",kiorex:",
+    "chunks": [
+     "index",
+     "kiorlyMarkets"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": ",kiorexTitle:",
+    "chunks": [
+     "index",
+     "kiorlyMarkets"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": ",kiorexHint:",
+    "chunks": [
+     "index",
+     "kiorlyMarkets"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": ",KIOREX_ACCOUNT:",
+    "chunks": [
+     "index",
+     "opsCenter"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.kiorex.waiting",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.kiorex.off",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.kiorex.none",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.kiorex.readonly",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.details.kiorexHint",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "details-kiorex",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorlyMarkets.details.kiorexTitle",
+    "chunks": [
+     "KiorlyMarketsPage"
+    ],
+    "class": "needs-review"
+   },
+   {
+    "text": "kiorex-marketplace",
+    "chunks": [
+     "index",
+     "SeoSettingsPage",
+     "internalRoles",
+     "seoSettings"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "kiorex-ops",
+    "chunks": [
+     "index",
+     "AuthProvider",
+     "edition"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "X-Kiorex-Market",
+    "chunks": [
+     "client"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "urn:kiorex:acr:mfa",
+    "chunks": [
+     "AuthProvider"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "kiorex",
+    "chunks": [
+     "edition",
+     "roleAccess",
+     "RoleHomePage",
+     "InternalPages"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "KIOREX_MARKETPLACE",
+    "chunks": [
+     "CommissionsPage",
+     "RevenueAssurancePage"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "kiorex-account",
+    "chunks": [
+     "FlagsPage"
+    ],
+    "class": "technical-identifier"
+   },
+   {
+    "text": "KIOREX_CURATED",
+    "chunks": [
+     "ReferenceCataloguesPage"
+    ],
+    "class": "technical-identifier"
+   }
+  ],
+  "kiorexHosts": {},
+  "bakedViteValues": [
+   "VITE_ADMIN_SINGLE_ORIGIN=1",
+   "VITE_BUILD_ID=d22df4fd0f6e4054d3219b4a4f2cff7351533f8a",
+   "VITE_CARD=Carte de parrainage (dans l’application)",
+   "VITE_CARD=Referral card (in app)",
+   "VITE_CARD=Tarjeta de recomendación (en la aplicación)",
+   "VITE_HEALTH_TWIN=1",
+   "VITE_HEALTH_TWIN_SPECIALTIES=brain",
+   "VITE_KIORLY_SITE_URL=https://business.test.kiorly.com",
+   "VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com",
+   "VITE_OIDC_CLIENT_ID=kiorex-ops",
+   "VITE_SITE_URL=https://test.kiorly.com"
+  ]
+ },
+ "title": "Kiorly Control Center",
+ "kiorexInHtml": [],
+ "buildId": {
+  "buildId": "d22df4fd0f6e4054d3219b4a4f2cff7351533f8a",
+  "builtAt": "2026-12-17T00:16:40.891Z"
+ },
+ "csp": {
+  "enforced": false,
+  "reportOnly": true,
+  "legacyKiorexHosts": [
+   "https://admin.test.kiorex.com",
+   "https://api.test.kiorex.com",
+   "https://test.kiorex.com",
+   "https://webhooks.test.kiorex.com"
+  ]
+ }
+}

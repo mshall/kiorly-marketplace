@@ -1,0 +1,2203 @@
+{
+ "role": "identity_org_steward",
+ "base": "http://localhost:5193",
+ "startedAt": "2026-12-17T00:07:33.741Z",
+ "tokenRoles": [
+  "identity_org_steward"
+ ],
+ "plan": {
+  "allowed": 9,
+  "denyProbes": 8,
+  "crawled": 17
+ },
+ "results": [
+  {
+   "kind": "entry",
+   "url": "/",
+   "expectedEntry": "/global",
+   "finalPath": "/global",
+   "h1": "Global workspace",
+   "stillLoading": false,
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/policy",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/flags/requests",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/rates/defaults",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/config",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-plans/proposals",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-log",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/outbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     }
+    ]
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.global",
+   "route": "/global",
+   "url": "/global",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/global",
+    "title": "Global workspace - Kiorly Control Center (Marketplace)",
+    "h1": "Global workspace",
+    "h2": "Approvals waiting",
+    "textLen": 837,
+    "textHead": "Global workspace Platform governance: approvals, money controls, identity, audit and system health. Figures come from the admin APIs with your own sign-in; a card that cannot load says so. Open my role dashboard Approvals waiting Changes pr",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "6 lists could not be read, their numbers show as unknown.",
+     "This card is not part of your role's work.",
+     "This card is not part of your role's work."
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/policy",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/rates/defaults",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/config",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/flags/requests",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-plans/proposals",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-log",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/outbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1074,
+   "screenshot": "identity_org_steward/global.png",
+   "reload": {
+    "path": "/global",
+    "h1": "Global workspace",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/commissions/policy",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/commissions/config",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/flags/requests",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/commissions/rates/defaults",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-markets",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/partners",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/kiorly-plans/proposals",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/audit-log",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/outbox",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.home",
+   "route": "/home",
+   "url": "/home",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "linked-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/identity-governance",
+    "title": "Identity governance - Kiorly Control Center (Marketplace)",
+    "h1": "Identity governance",
+    "h2": "Waiting for a second person",
+    "textLen": 1008,
+    "textHead": "Identity governance Practitioners, organisations, facilities, branches and workforce. Anything consequential needs a second person. Organization overview Merges are switched off on this deployment. You can scan and propose; approval will be",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 4,
+    "tabLabels": [
+     "Queues",
+     "Duplicates",
+     "Records",
+     "Migration"
+    ],
+    "rows": 0,
+    "zeroTokens": 9,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1026,
+   "screenshot": "identity_org_steward/home.png",
+   "reload": {
+    "path": "/identity-governance",
+    "h1": "Identity governance",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Queues",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1008,
+     "lenAfter": 1008,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Duplicates",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1008,
+     "lenAfter": 516,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Records",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 516,
+     "lenAfter": 505,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Migration",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 505,
+     "lenAfter": 476,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.executive",
+   "route": "/executive",
+   "url": "/executive",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "executive",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/executive",
+    "title": "Executive overview - Kiorly Control Center (Marketplace)",
+    "h1": "Executive overview",
+    "h2": "Marketplace",
+    "textLen": 7020,
+    "textHead": "Executive overview Authoritative aggregates for authorized product and country scopes. Missing sources stay unavailable — never invented. Marketplace GBV is not revenue. Subscription MRR/ARR: Pharmacy/Lab estimated contracted when CONTROL_C",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [
+     "null"
+    ],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 13,
+    "dashTokens": 23,
+    "overflowX": true,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1012,
+   "screenshot": "identity_org_steward/executive.png",
+   "reload": {
+    "path": "/executive",
+    "h1": "Executive overview",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.queues",
+   "route": "/queues",
+   "url": "/queues",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "queues",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/queues",
+    "title": "Operations work queues - Kiorly Control Center (Marketplace)",
+    "h1": "Operations work queues",
+    "h2": "Open items (known counts)",
+    "textLen": 229,
+    "textHead": "Operations work queues One landing for existing queues. Counts come from live modules; unavailable sources are labelled, not zeroed. Open items (known counts) Open items (known counts) 0 No queues are available for your roles.",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 1,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     },
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/queue-board",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/flags/requests",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/onboarding/partners",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/leads/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/outbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/safety/summary",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/lab/result-holds/count",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/approvals-inbox",
+      "status": 403,
+      "code": "FORBIDDEN_ROLE",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1005,
+   "screenshot": "identity_org_steward/queues.png",
+   "reload": {
+    "path": "/queues",
+    "h1": "Operations work queues",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/queue-board",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/onboarding/partners",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/leads/summary",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/outbox",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/flags/requests",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/safety/summary",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/lab/result-holds/count",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      },
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/approvals-inbox",
+       "status": 403,
+       "code": "FORBIDDEN_ROLE",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.control-center.permissions",
+   "route": "/control-center/permissions",
+   "url": "/control-center/permissions",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "ccPermissions",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/permissions",
+    "title": "Effective permissions - Kiorly Control Center (Marketplace)",
+    "h1": "Effective permissions",
+    "h2": "Identity",
+    "textLen": 580,
+    "textHead": "Effective permissions What this sign-in can open: workspaces, flag console and Control Center capabilities. Identity recovery-b-identity_org_steward identity_org_steward Step-up: stale Scopes Workspaces: global Product scopes: global Flag c",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [
+     "null"
+    ],
+    "kiorexText": [
+     "identity_org_steward · kiorex · global · operations"
+    ],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 990,
+   "screenshot": "identity_org_steward/control_center_permissions.png",
+   "reload": {
+    "path": "/control-center/permissions",
+    "h1": "Effective permissions",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.control-center.reporting",
+   "route": "/control-center/reporting",
+   "url": "/control-center/reporting",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "ccReporting",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/reporting",
+    "title": "Reporting Center - Kiorly Control Center (Marketplace)",
+    "h1": "Reporting Center",
+    "h2": "",
+    "textLen": 306,
+    "textHead": "Reporting Center Unified administrative reporting across authorized domains. Reuses existing systems of record — no warehouse. Secure exports expire, revoke, and re-check auth on download. Reporting Center is off (CONTROL_CENTER_REPORTING_E",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": true,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 1,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/reporting/catalogue",
+      "status": 403,
+      "code": "FEATURE_DISABLED",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 996,
+   "screenshot": "identity_org_steward/control_center_reporting.png",
+   "reload": {
+    "path": "/control-center/reporting",
+    "h1": "Reporting Center",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/admin/internal/control-center/reporting/catalogue",
+       "status": 403,
+       "code": "FEATURE_DISABLED",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.identity-governance",
+   "route": "/identity-governance",
+   "url": "/identity-governance",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "identityGovernance",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/identity-governance",
+    "title": "Identity governance - Kiorly Control Center (Marketplace)",
+    "h1": "Identity governance",
+    "h2": "Waiting for a second person",
+    "textLen": 1008,
+    "textHead": "Identity governance Practitioners, organisations, facilities, branches and workforce. Anything consequential needs a second person. Organization overview Merges are switched off on this deployment. You can scan and propose; approval will be",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 4,
+    "tabLabels": [
+     "Queues",
+     "Duplicates",
+     "Records",
+     "Migration"
+    ],
+    "rows": 0,
+    "zeroTokens": 9,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 984,
+   "screenshot": "identity_org_steward/identity_governance.png",
+   "reload": {
+    "path": "/identity-governance",
+    "h1": "Identity governance",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   },
+   "tabs": [
+    {
+     "label": "Queues",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1008,
+     "lenAfter": 1008,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Duplicates",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 1008,
+     "lenAfter": 516,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Records",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 516,
+     "lenAfter": 505,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "label": "Migration",
+     "clicked": true,
+     "selected": "true",
+     "lenBefore": 505,
+     "lenAfter": 476,
+     "errorState": false,
+     "stillLoading": false,
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.identity-governance.organizations",
+   "route": "/identity-governance/organizations",
+   "url": "/identity-governance/organizations",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/identity-governance/organizations",
+    "title": "Organization overview - Kiorly Control Center (Marketplace)",
+    "h1": "Organization overview",
+    "h2": "",
+    "textLen": 365,
+    "textHead": "Organization overview Identity, verification, structure, product mappings and marketplace participation of one organization. Read only; changes happen in Identity Governance or the owning product. Identity Governance Canonical id Open Marke",
+    "noAccess": false,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1002,
+   "screenshot": "identity_org_steward/identity_governance_organizations.png",
+   "reload": {
+    "path": "/identity-governance/organizations",
+    "h1": "Organization overview",
+    "noAccess": false,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.identity-governance.organizations.id",
+   "route": "/identity-governance/organizations/:id",
+   "url": "/identity-governance/organizations/recovery-nonexistent-id",
+   "expect": "allow",
+   "workspace": "global",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": true,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/identity-governance/organizations/recovery-nonexistent-id",
+    "title": "Organization overview - Kiorly Control Center (Marketplace)",
+    "h1": "Organization overview",
+    "h2": "",
+    "textLen": 430,
+    "textHead": "Organization overview Identity, verification, structure, product mappings and marketplace participation of one organization. Read only; changes happen in Identity Governance or the owning product. Identity Governance Canonical id Open Marke",
+    "noAccess": false,
+    "errorState": true,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "Something went wrongThe request failed. Try again.Try again"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [
+     {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     }
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": [
+     {
+      "method": "GET",
+      "path": "/api/v1/identity/organizations/recovery-nonexistent-id/overview",
+      "status": 404,
+      "code": "IDENTITY_NOT_FOUND",
+      "api": true
+     }
+    ]
+   },
+   "loadMs": 1009,
+   "screenshot": "identity_org_steward/identity_governance_organizations_recovery_nonexistent_id.png",
+   "reload": {
+    "path": "/identity-governance/organizations/recovery-nonexistent-id",
+    "h1": "Organization overview",
+    "noAccess": false,
+    "errorState": true,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+     ],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": [
+      {
+       "method": "GET",
+       "path": "/api/v1/identity/organizations/recovery-nonexistent-id/overview",
+       "status": 404,
+       "code": "IDENTITY_NOT_FOUND",
+       "api": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.marketplace",
+   "route": "/marketplace",
+   "url": "/marketplace",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/marketplace",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 122,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /marketplace Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./marketplaceBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 999,
+   "screenshot": "identity_org_steward/marketplace.png",
+   "reload": {
+    "path": "/marketplace",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.control-center.commercial-management",
+   "route": "/control-center/commercial-management",
+   "url": "/control-center/commercial-management",
+   "expect": "deny",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "ccComMgmt",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/control-center/commercial-management",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 147,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /control-center/commercial-management Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./control-center/commercial-managemen"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 987,
+   "screenshot": "identity_org_steward/control_center_commercial_management.png",
+   "reload": {
+    "path": "/control-center/commercial-management",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.liquidity",
+   "route": "/liquidity",
+   "url": "/liquidity",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "sidebar",
+   "navKey": "liquidity",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/liquidity",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 120,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /liquidity Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./liquidityBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1000,
+   "screenshot": "identity_org_steward/liquidity.png",
+   "reload": {
+    "path": "/liquidity",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.global.pay-ops",
+   "route": "/pay-ops",
+   "url": "/pay-ops",
+   "expect": "deny",
+   "workspace": "global",
+   "surface": "sidebar",
+   "navKey": "payOps",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/pay-ops",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 118,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /pay-ops Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./pay-opsBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 1026,
+   "screenshot": "identity_org_steward/pay_ops.png",
+   "reload": {
+    "path": "/pay-ops",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.onboarding",
+   "route": "/onboarding",
+   "url": "/onboarding",
+   "expect": "deny",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "onboarding",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/onboarding",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 121,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /onboarding Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./onboardingBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 988,
+   "screenshot": "identity_org_steward/onboarding.png",
+   "reload": {
+    "path": "/onboarding",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.business.imaging-links",
+   "route": "/imaging-links",
+   "url": "/imaging-links",
+   "expect": "deny",
+   "workspace": "business",
+   "surface": "sidebar",
+   "navKey": "imagingLinks",
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/imaging-links",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 124,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /imaging-links Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./imaging-linksBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 989,
+   "screenshot": "identity_org_steward/imaging_links.png",
+   "reload": {
+    "path": "/imaging-links",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.patients",
+   "route": "/growth/patients",
+   "url": "/growth/patients",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "growth-nav",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/patients",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 126,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/patients Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/patientsBack to my dashboard"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 995,
+   "screenshot": "identity_org_steward/growth_patients.png",
+   "reload": {
+    "path": "/growth/patients",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "featureId": "CC.marketplace.growth.campaigns.new",
+   "route": "/growth/campaigns/new",
+   "url": "/growth/campaigns/new",
+   "expect": "deny",
+   "workspace": "marketplace",
+   "surface": "deep-link-only",
+   "navKey": null,
+   "probeBogusId": false,
+   "docStatus": 200,
+   "stillLoading": false,
+   "loadingSignals": [],
+   "view": {
+    "path": "/growth/campaigns/new",
+    "title": "No access - Kiorly Control Center (Marketplace)",
+    "h1": "No access",
+    "h2": "",
+    "textLen": 131,
+    "textHead": "No access Your role cannot open this page. Use the menu for what is available to you. /growth/campaigns/new Back to my dashboard",
+    "noAccess": true,
+    "errorState": false,
+    "unavailable": false,
+    "emptyState": false,
+    "alerts": [
+     "No accessYour role cannot open this page. Use the menu for what is available to you./growth/campaigns/newBack to my dash"
+    ],
+    "rawKeys": [],
+    "badTokens": [],
+    "kiorexText": [],
+    "kiorexAttrs": [],
+    "brokenImages": [],
+    "tabCount": 0,
+    "tabLabels": [],
+    "rows": 0,
+    "zeroTokens": 0,
+    "dashTokens": 0,
+    "overflowX": false,
+    "sidebar": [
+     "/home",
+     "/executive",
+     "/queues",
+     "/control-center/reporting",
+     "/control-center/permissions",
+     "/identity-governance"
+    ],
+    "workspace": "global",
+    "envChip": "test",
+    "lang": "en",
+    "dir": "ltr"
+   },
+   "collected": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "badResponses": []
+   },
+   "loadMs": 990,
+   "screenshot": "identity_org_steward/growth_campaigns_new.png",
+   "reload": {
+    "path": "/growth/campaigns/new",
+    "h1": "No access",
+    "noAccess": true,
+    "errorState": false,
+    "stillLoading": false,
+    "sameIdentity": true,
+    "collected": {
+     "console": [],
+     "pageErrors": [],
+     "failed": [],
+     "badResponses": []
+    }
+   }
+  }
+ ],
+ "backForward": [
+  {
+   "a": "/global",
+   "b": "/home",
+   "backPath": "/global",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/identity-governance",
+   "fwdOk": false
+  },
+  {
+   "a": "/home",
+   "b": "/executive",
+   "backPath": "/identity-governance",
+   "backOk": false,
+   "backNoAccess": false,
+   "fwdPath": "/executive",
+   "fwdOk": true
+  },
+  {
+   "a": "/executive",
+   "b": "/queues",
+   "backPath": "/executive",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/queues",
+   "fwdOk": true
+  },
+  {
+   "a": "/queues",
+   "b": "/control-center/permissions",
+   "backPath": "/queues",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/permissions",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/permissions",
+   "b": "/control-center/reporting",
+   "backPath": "/control-center/permissions",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/control-center/reporting",
+   "fwdOk": true
+  },
+  {
+   "a": "/control-center/reporting",
+   "b": "/identity-governance",
+   "backPath": "/control-center/reporting",
+   "backOk": true,
+   "backNoAccess": false,
+   "fwdPath": "/identity-governance",
+   "fwdOk": true
+  }
+ ],
+ "sidebar": [
+  {
+   "workspace": "global",
+   "offered": true,
+   "sidebarCount": 5,
+   "missingFromSidebar": [],
+   "unexpectedInSidebar": [],
+   "clicks": [
+    {
+     "href": "/executive",
+     "finalPath": "/executive",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Executive overview",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/queues",
+     "finalPath": "/queues",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Operations work queues",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       },
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/queue-board",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/onboarding/partners",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/flags/requests",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/leads/summary",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/safety/summary",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/outbox",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/lab/result-holds/count",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       },
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/approvals-inbox",
+        "status": 403,
+        "code": "FORBIDDEN_ROLE",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/control-center/reporting",
+     "finalPath": "/control-center/reporting",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Reporting Center",
+     "collected": {
+      "console": [
+       {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+       }
+      ],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": [
+       {
+        "method": "GET",
+        "path": "/api/v1/admin/internal/control-center/reporting/catalogue",
+        "status": 403,
+        "code": "FEATURE_DISABLED",
+        "api": true
+       }
+      ]
+     }
+    },
+    {
+     "href": "/control-center/permissions",
+     "finalPath": "/control-center/permissions",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Effective permissions",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    },
+    {
+     "href": "/identity-governance",
+     "finalPath": "/identity-governance",
+     "arrived": true,
+     "noAccess": false,
+     "errorState": false,
+     "stillLoading": false,
+     "h1": "Identity governance",
+     "collected": {
+      "console": [],
+      "pageErrors": [],
+      "failed": [],
+      "badResponses": []
+     }
+    }
+   ]
+  },
+  {
+   "workspace": "marketplace",
+   "offered": false
+  },
+  {
+   "workspace": "business",
+   "offered": false
+  }
+ ]
+}
