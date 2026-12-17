@@ -88,3 +88,50 @@ export function applyNetworkFilter(providers: DirectoryProvider[], filter: Netwo
   const wanted = filter?.networkName.toLowerCase();
   return providers.map((p) => ({ providerId: p.id, inNetwork: !!wanted && p.networks.some((n) => n.toLowerCase() === wanted), reimbursementPromised: false as const }));
 }
+
+// ───────────── writers (ps-06 phase 2) ─────────────
+
+export type ProviderRecordInput = { insurerName: string; planName?: string | null; networkName?: string | null; validFrom?: Date | null; validUntil?: Date | null; benefits?: BenefitRule[]; approvals?: ApprovalRef[]; claimRefs?: string[] };
+export type WriteResult = Pick<CoverageRecord, 'insurerName' | 'planName' | 'networkName' | 'source' | 'verifiedAt' | 'validFrom' | 'validUntil' | 'benefits' | 'approvals' | 'claimRefs'> & { verificationReset: boolean };
+
+const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
+const sameDay = (a?: Date | null, b?: Date | null) => (a?.getTime() ?? null) === (b?.getTime() ?? null);
+const mergeApprovals = (old: ApprovalRef[], add: ApprovalRef[]) => { const m = new Map(old.map((a) => [a.ref, a])); for (const a of add) m.set(a.ref, a); return [...m.values()]; };
+const mergeRefs = (old: string[], add: string[]) => [...new Set([...old, ...add])];
+
+/**
+ * A provider records what it saw (front desk, claim). The row becomes PROVIDER_RECORDED, never VERIFIED. A VERIFIED row whose insurer, plan, network, dates or benefits
+ * the provider changes is no longer what the insurer confirmed: it drops back to PROVIDER_RECORDED and verifiedAt is cleared (verificationReset). Approvals and claim
+ * references only add (an approval of the same ref is replaced by the newer record); they never change the source.
+ */
+export function mergeProviderRecord(existing: CoverageRecord | null, input: ProviderRecordInput): WriteResult {
+  const next = {
+    insurerName: input.insurerName.trim(), planName: input.planName ?? existing?.planName ?? null, networkName: input.networkName ?? existing?.networkName ?? null,
+    validFrom: input.validFrom !== undefined ? input.validFrom : existing?.validFrom ?? null, validUntil: input.validUntil !== undefined ? input.validUntil : existing?.validUntil ?? null,
+    benefits: input.benefits ?? existing?.benefits ?? [],
+  };
+  const approvals = mergeApprovals(existing?.approvals ?? [], input.approvals ?? []); const claimRefs = mergeRefs(existing?.claimRefs ?? [], input.claimRefs ?? []);
+  const changed = !existing || norm(existing.insurerName) !== norm(next.insurerName) || norm(existing.planName) !== norm(next.planName) || norm(existing.networkName) !== norm(next.networkName)
+    || !sameDay(existing.validFrom, next.validFrom) || !sameDay(existing.validUntil, next.validUntil) || JSON.stringify(existing.benefits) !== JSON.stringify(next.benefits);
+  const keepVerified = existing?.source === 'VERIFIED' && !changed;
+  return { ...next, approvals, claimRefs, source: keepVerified ? 'VERIFIED' : 'PROVIDER_RECORDED', verifiedAt: keepVerified ? existing!.verifiedAt : null, verificationReset: existing?.source === 'VERIFIED' && changed };
+}
+
+/** An insurer's answer, as an adapter delivers it. */
+export type InsurerVerification = { insurerRef: string; verifiedAt: Date; insurerName: string; decision: 'ACTIVE' | 'INACTIVE'; planName?: string | null; networkName?: string | null; validFrom?: Date | null; validUntil?: Date | null; benefits?: BenefitRule[] };
+
+/**
+ * The only way a row becomes VERIFIED: an insurer's answer for the same insurer, not in the future, with a reference. ACTIVE replaces the stated terms with the insurer's.
+ * INACTIVE keeps the row but ends it the day before the answer, so it reads EXPIRED (a terminated policy is never treated as live).
+ */
+export function applyVerification(existing: CoverageRecord, v: InsurerVerification, now: Date): { ok: true; result: WriteResult } | { ok: false; code: string } {
+  if (!v.insurerRef?.trim()) return { ok: false, code: 'INSURER_REF_REQUIRED' };
+  if (norm(v.insurerName) !== norm(existing.insurerName)) return { ok: false, code: 'INSURER_MISMATCH' };
+  if (v.verifiedAt.getTime() > now.getTime()) return { ok: false, code: 'VERIFIED_IN_FUTURE' };
+  const base = { insurerName: existing.insurerName, approvals: existing.approvals, claimRefs: existing.claimRefs, source: 'VERIFIED' as const, verifiedAt: v.verifiedAt, verificationReset: false };
+  if (v.decision === 'INACTIVE') {
+    const dayBefore = new Date(Date.UTC(v.verifiedAt.getUTCFullYear(), v.verifiedAt.getUTCMonth(), v.verifiedAt.getUTCDate() - 1));
+    return { ok: true, result: { ...base, planName: existing.planName, networkName: existing.networkName, validFrom: existing.validFrom, validUntil: existing.validUntil && existing.validUntil < dayBefore ? existing.validUntil : dayBefore, benefits: existing.benefits } };
+  }
+  return { ok: true, result: { ...base, planName: v.planName ?? existing.planName, networkName: v.networkName ?? existing.networkName, validFrom: v.validFrom ?? existing.validFrom, validUntil: v.validUntil ?? existing.validUntil, benefits: v.benefits ?? existing.benefits } };
+}
