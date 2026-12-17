@@ -23,7 +23,7 @@
     "db:seed:commission-defaults": "ts-node --transpile-only prisma/commission-defaults-seed.ts",
     "demo-data:remove": "ts-node --transpile-only scripts/demo-data-remove.ts",
     "db:seed:demo": "DEMO_SEED_ALLOWED=true ts-node --transpile-only prisma/demo/seed-demo.ts",
-    "db:test:prepare": "DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5433/kiore\u0078_platform_test?schema=public prisma migrate deploy",
+    "db:test:prepare": "DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public prisma migrate deploy",
     "openapi:export": "nest build && node dist/openapi-export.js",
     "build:seed": "tsc -p tsconfig.seed.json && node scripts/copy-seed-assets.mjs",
     "db:seed:demo:dist": "node dist-seed/prisma/demo/seed-demo.js",

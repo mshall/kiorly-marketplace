@@ -7,7 +7,7 @@
     "hint": "Titres, descriptions, aperçus de liens, indexation, redirections, robots, vérification et analyses des sites publics. Chaque modification est une nouvelle version avec un motif ; les robots et les redirections nécessitent une seconde personne.",
     "surface": "Site",
     "surfaces": {
-      "kiore\u0078-marketplace": "Marketplace Kiorly",
+      "kiorex-marketplace": "Marketplace Kiorly",
       "kiorly-site": "Site Kiorly"
     },
     "safety": "Ces paramètres ne peuvent que restreindre ce que font les sites : les hôtes de test restent en noindex, et les pages que les règles de qualité écartent de la recherche le restent.",

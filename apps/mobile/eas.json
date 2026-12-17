@@ -48,11 +48,11 @@
       "env": {
         "APP_ENV": "preview",
         "EXPO_PUBLIC_ENV": "test",
-        "EXPO_PUBLIC_API_URL": "https://api.test.kiore\u0078.com/api/v1",
-        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.test.kiore\u0078.com",
-        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiore\u0078-mobile",
-        "APP_LINK_HOST": "test.kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "test.kiore\u0078.com"
+        "EXPO_PUBLIC_API_URL": "https://api.test.kiorex.com/api/v1",
+        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.test.kiorex.com",
+        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorex-mobile",
+        "APP_LINK_HOST": "test.kiorex.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "test.kiorex.com"
       }
     },
     "production": {
@@ -70,11 +70,11 @@
       "env": {
         "APP_ENV": "production",
         "EXPO_PUBLIC_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://api.kiore\u0078.com/api/v1",
-        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiore\u0078.com",
-        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiore\u0078-mobile",
-        "APP_LINK_HOST": "kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "kiore\u0078.com"
+        "EXPO_PUBLIC_API_URL": "https://api.kiorex.com/api/v1",
+        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiorex.com",
+        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorex-mobile",
+        "APP_LINK_HOST": "kiorex.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "kiorex.com"
       }
     },
     "kx-test": {
@@ -93,11 +93,11 @@
       "env": {
         "APP_ENV": "pilot",
         "EXPO_PUBLIC_ENV": "pilot",
-        "EXPO_PUBLIC_API_URL": "https://api.pilot.kiore\u0078.com/api/v1",
-        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiore\u0078.com",
-        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiore\u0078-mobile",
-        "APP_LINK_HOST": "pilot.kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "pilot.kiore\u0078.com"
+        "EXPO_PUBLIC_API_URL": "https://api.pilot.kiorex.com/api/v1",
+        "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiorex.com",
+        "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorex-mobile",
+        "APP_LINK_HOST": "pilot.kiorex.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "pilot.kiorex.com"
       }
     }
   },

@@ -1752,7 +1752,7 @@
       "noFacts": "Aún no hay datos de ingresos registrados.",
       "analyticsV1": "Analítica v1",
       "analyticsV1Hint": "Los grupos con menos de {{k}} se ocultan.",
-      "kiore\u0078Revenue": "Ingresos de Kiorly",
+      "kiorexRevenue": "Ingresos de Kiorly",
       "notGbv": "Solo comisiones, no el valor de las reservas",
       "pending": "Comisión pendiente",
       "spend": "Gasto aprobado",

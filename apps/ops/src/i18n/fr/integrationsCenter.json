@@ -67,7 +67,7 @@
     "runbook": "Procédure",
     "needsHuman": "En attente d’une personne",
     "owner": {
-      "kiore\u0078": "API Kiorly",
+      "kiorex": "API Kiorly",
       "clinic": "Déploiement Kiorly Clinic",
       "passport": "Kiorly Passport",
       "aws": "AWS"

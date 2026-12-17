@@ -1,5 +1,5 @@
 {
- "$comment": "DEV ONLY synthetic Kiore\u0078 marketplace bookings shared by the Kiorly Clinic demo seed (creates appointment demo_mk_<key>, externalReference demo_bk_<key>) and the Kiore\u0078 platform demo seed (creates BookingIntent demo_bk_<key> -> kiorlyAppointmentId demo_mk_<key>). dayOffset = days from today (UTC), hourUtc = start hour. Mirrored byte-identical in clinics-management/apps/api/prisma/demo and kiore\u0078-platform/apps/api/prisma/demo.",
+ "$comment": "DEV ONLY synthetic Kiorex marketplace bookings shared by the Kiorly Clinic demo seed (creates appointment demo_mk_<key>, externalReference demo_bk_<key>) and the Kiorex platform demo seed (creates BookingIntent demo_bk_<key> -> kiorlyAppointmentId demo_mk_<key>). dayOffset = days from today (UTC), hourUtc = start hour. Mirrored byte-identical in clinics-management/apps/api/prisma/demo and kiorex-platform/apps/api/prisma/demo.",
  "bookings": [
   {
    "key": "mk01",
@@ -7,7 +7,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -30,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -17,7 +17,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -3,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -27,7 +27,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": 5,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -37,7 +37,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": -21,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -47,7 +47,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 7,
    "hourUtc": 13,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -57,7 +57,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": -9,
    "hourUtc": 11,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -67,7 +67,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -14,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -77,7 +77,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 12,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -87,7 +87,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -97,7 +97,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": -18,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -107,7 +107,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 2,
    "hourUtc": 12,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -117,7 +117,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -6,
    "hourUtc": 8,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -127,7 +127,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -25,
    "hourUtc": 14,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -137,7 +137,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 3,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -147,7 +147,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 1,
    "hourUtc": 15,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -157,7 +157,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -12,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -167,7 +167,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -177,7 +177,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": -8,
    "hourUtc": 12,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -187,7 +187,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 9,
    "hourUtc": 12,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -197,7 +197,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -40,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -207,7 +207,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 4,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -217,7 +217,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 0,
    "hourUtc": 13,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -227,7 +227,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -5,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -237,7 +237,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 8,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -247,7 +247,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": -2,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -257,7 +257,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 10,
    "hourUtc": 10,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -267,7 +267,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -15,
    "hourUtc": 9,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -277,7 +277,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 15,
    "hourUtc": 10,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -287,7 +287,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -5,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -297,7 +297,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -308,7 +308,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -6,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -318,7 +318,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -328,7 +328,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -338,7 +338,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": -3,
    "hourUtc": 8,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -348,7 +348,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": -7,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -358,7 +358,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -369,7 +369,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -379,7 +379,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": -8,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -389,7 +389,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -399,7 +399,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 4,
    "hourUtc": 10,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -409,7 +409,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -9,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -419,7 +419,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -429,7 +429,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -439,7 +439,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": -10,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -449,7 +449,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -459,7 +459,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -469,7 +469,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -11,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -479,7 +479,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -490,7 +490,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -500,7 +500,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": -12,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -510,7 +510,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE",
    "tele": true
@@ -521,7 +521,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -7,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -531,7 +531,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": -13,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -541,7 +541,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -551,7 +551,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": -4,
    "hourUtc": 9,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -561,7 +561,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -5,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -571,7 +571,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -581,7 +581,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -4,
    "hourUtc": 10,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -591,7 +591,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -601,7 +601,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -612,7 +612,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": 5,
    "hourUtc": 8,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -622,7 +622,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": -7,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -632,7 +632,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -642,7 +642,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -652,7 +652,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -8,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -662,7 +662,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -672,7 +672,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -682,7 +682,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -9,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -692,7 +692,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE",
    "tele": true
@@ -703,7 +703,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -713,7 +713,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": -10,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -723,7 +723,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -733,7 +733,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": -8,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -743,7 +743,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": -11,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -753,7 +753,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE",
    "tele": true
@@ -764,7 +764,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -2,
    "hourUtc": 10,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -774,7 +774,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -12,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -784,7 +784,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -794,7 +794,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -5,
    "hourUtc": 8,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -804,7 +804,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": -13,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -814,7 +814,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -824,7 +824,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 6,
    "hourUtc": 9,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -834,7 +834,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -5,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -844,7 +844,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -854,7 +854,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -864,7 +864,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -874,7 +874,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -884,7 +884,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -894,7 +894,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": -7,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED",
    "teleEnded": true
@@ -905,7 +905,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -916,7 +916,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 8,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -926,7 +926,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -8,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -936,7 +936,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -946,7 +946,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -6,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -956,7 +956,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": -9,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -966,7 +966,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -976,7 +976,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": -3,
    "hourUtc": 8,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -986,7 +986,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": -10,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -996,7 +996,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1006,7 +1006,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -1016,7 +1016,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": -11,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1026,7 +1026,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -1036,7 +1036,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 4,
    "hourUtc": 10,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -1046,7 +1046,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -12,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -1056,7 +1056,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1066,7 +1066,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -1076,7 +1076,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": -13,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1086,7 +1086,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -1097,7 +1097,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -1107,7 +1107,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": -5,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -1117,7 +1117,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1127,7 +1127,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1137,7 +1137,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": -6,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1147,7 +1147,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -1157,7 +1157,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": -7,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1167,7 +1167,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": -7,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE",
    "teleEnded": true
@@ -1178,7 +1178,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE",
    "tele": true
@@ -1189,7 +1189,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": -4,
    "hourUtc": 9,
-   "kiore\u0078Status": "CANCELLED",
+   "kiorexStatus": "CANCELLED",
    "kiorlyStatus": "CANCELLED",
    "deposit": "REFUNDED"
   },
@@ -1199,7 +1199,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": -8,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1209,7 +1209,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": 2,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -1219,7 +1219,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": -4,
    "hourUtc": 10,
-   "kiore\u0078Status": "NO_SHOW",
+   "kiorexStatus": "NO_SHOW",
    "kiorlyStatus": "NO_SHOW",
    "deposit": "FORFEITED"
   },
@@ -1229,7 +1229,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": -9,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -1239,7 +1239,7 @@
    "patientPhone": "+201000001001",
    "dayOffset": 3,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1249,7 +1249,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 5,
    "hourUtc": 8,
-   "kiore\u0078Status": "PENDING_CLINIC",
+   "kiorexStatus": "PENDING_CLINIC",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "PAID"
   },
@@ -1259,7 +1259,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": -10,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1269,7 +1269,7 @@
    "patientPhone": "+201000001002",
    "dayOffset": 4,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID",
    "tele": true
@@ -1280,7 +1280,7 @@
    "patientPhone": "+201000001006",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "HELD",
+   "kiorexStatus": "HELD",
    "kiorlyStatus": "SCHEDULED",
    "deposit": "REQUIRED"
   },
@@ -1290,7 +1290,7 @@
    "patientPhone": "+201000001010",
    "dayOffset": -11,
    "hourUtc": 8,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -1300,7 +1300,7 @@
    "patientPhone": "+201000001003",
    "dayOffset": 5,
    "hourUtc": 9,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1310,7 +1310,7 @@
    "patientPhone": "+201000001007",
    "dayOffset": 0,
    "hourUtc": 11,
-   "kiore\u0078Status": "CHECKED_IN",
+   "kiorexStatus": "CHECKED_IN",
    "kiorlyStatus": "CHECKED_IN",
    "deposit": "PAID"
   },
@@ -1320,7 +1320,7 @@
    "patientPhone": "+201000001011",
    "dayOffset": -12,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   },
@@ -1330,7 +1330,7 @@
    "patientPhone": "+201000001004",
    "dayOffset": 6,
    "hourUtc": 10,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "PAID"
   },
@@ -1340,7 +1340,7 @@
    "patientPhone": "+201000001008",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1350,7 +1350,7 @@
    "patientPhone": "+201000001012",
    "dayOffset": -13,
    "hourUtc": 10,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "NONE"
   },
@@ -1360,7 +1360,7 @@
    "patientPhone": "+201000001005",
    "dayOffset": 7,
    "hourUtc": 8,
-   "kiore\u0078Status": "CONFIRMED",
+   "kiorexStatus": "CONFIRMED",
    "kiorlyStatus": "CONFIRMED",
    "deposit": "NONE"
   },
@@ -1370,7 +1370,7 @@
    "patientPhone": "+201000001009",
    "dayOffset": -8,
    "hourUtc": 9,
-   "kiore\u0078Status": "COMPLETED",
+   "kiorexStatus": "COMPLETED",
    "kiorlyStatus": "COMPLETED",
    "deposit": "RELEASED"
   }

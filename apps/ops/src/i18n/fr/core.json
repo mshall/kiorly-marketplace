@@ -1752,7 +1752,7 @@
       "noFacts": "Aucun fait de chiffre d’affaires enregistré pour le moment.",
       "analyticsV1": "Analyse v1",
       "analyticsV1Hint": "Les groupes de moins de {{k}} sont masqués.",
-      "kiore\u0078Revenue": "Chiffre d’affaires Kiorly",
+      "kiorexRevenue": "Chiffre d’affaires Kiorly",
       "notGbv": "Frais uniquement, pas la valeur des réservations",
       "pending": "Commission en attente",
       "spend": "Dépenses approuvées",

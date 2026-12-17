@@ -14,7 +14,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-04T11:41:08Z",
-    "Message": "feat(reference,e20): reference catalogue kinds RAD_LOINC_PLAYBOOK (LOINC/RSNA Radiology Playbook) and DENTAL_PROCEDURE_CURATED (Kiore\u0078-curated KXD- list) on contracts 1.70.0: platform-only maker-checker import (licences LOINC_RADLEX_LICENCE / KIOR\u0045X_CURATED, Playbook release required, CDT and SNOMED CT mappings refused), signed feed scoped to kiorly-radiology / kiorly-dental, catalogue rows empty and unexportable (founder items LG-REF-11/12), ops console EN/AR; additive migration widens the kind checks. Also: OpenAPI and API.md re-exported (onboarding routes were missing); survey spec beforeEach timeout for slow CI resets\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(reference,e20): reference catalogue kinds RAD_LOINC_PLAYBOOK (LOINC/RSNA Radiology Playbook) and DENTAL_PROCEDURE_CURATED (Kiorex-curated KXD- list) on contracts 1.70.0: platform-only maker-checker import (licences LOINC_RADLEX_LICENCE / KIOREX_CURATED, Playbook release required, CDT and SNOMED CT mappings refused), signed feed scoped to kiorly-radiology / kiorly-dental, catalogue rows empty and unexportable (founder items LG-REF-11/12), ops console EN/AR; additive migration widens the kind checks. Also: OpenAPI and API.md re-exported (onboarding routes were missing); survey spec beforeEach timeout for slow CI resets\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "452020b9573aaf893dd25303b1861472a95e3dba:apps/api/test/reference-catalogue.int.spec.ts:generic-api-key:271"
@@ -34,7 +34,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-04T11:41:08Z",
-    "Message": "feat(reference,e20): reference catalogue kinds RAD_LOINC_PLAYBOOK (LOINC/RSNA Radiology Playbook) and DENTAL_PROCEDURE_CURATED (Kiore\u0078-curated KXD- list) on contracts 1.70.0: platform-only maker-checker import (licences LOINC_RADLEX_LICENCE / KIOR\u0045X_CURATED, Playbook release required, CDT and SNOMED CT mappings refused), signed feed scoped to kiorly-radiology / kiorly-dental, catalogue rows empty and unexportable (founder items LG-REF-11/12), ops console EN/AR; additive migration widens the kind checks. Also: OpenAPI and API.md re-exported (onboarding routes were missing); survey spec beforeEach timeout for slow CI resets\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(reference,e20): reference catalogue kinds RAD_LOINC_PLAYBOOK (LOINC/RSNA Radiology Playbook) and DENTAL_PROCEDURE_CURATED (Kiorex-curated KXD- list) on contracts 1.70.0: platform-only maker-checker import (licences LOINC_RADLEX_LICENCE / KIOREX_CURATED, Playbook release required, CDT and SNOMED CT mappings refused), signed feed scoped to kiorly-radiology / kiorly-dental, catalogue rows empty and unexportable (founder items LG-REF-11/12), ops console EN/AR; additive migration widens the kind checks. Also: OpenAPI and API.md re-exported (onboarding routes were missing); survey spec beforeEach timeout for slow CI resets\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "452020b9573aaf893dd25303b1861472a95e3dba:apps/api/test/reference-catalogue.int.spec.ts:generic-api-key:271"
@@ -54,7 +54,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-04T07:57:27Z",
-    "Message": "feat(feedback,wc-patient): the patient feedback engine (ADR-108, contracts 1.67.0 pinned at 1.68.0, kiore\u0078.patient_feedback ON in kx-test): one review after any completed service (Kiore\u0078 booking, pharmacy/lab/imaging order, or a product's signed sv1 link: /survey/:token now opens the review form and the 0-10 answer still reaches the product), star dimensions and tags per provider type as AR/EN configuration, lexicon filter (EN, Arabic MSA/Egyptian/Gulf, Arabizi, obfuscation normalised) with personal data stripped and offensive or health-detail comments held for ops (approve, hide, edit-mask with a reason, audited), report-abuse, provider reply over the signed API, ProviderRatingUpdated to the products (POST /vertical/v1/ratings); profile summary, distribution, aspects and verified reviews; listing badge with the small-sample New rule and Bayesian top-rated sort; web, ops, mobile; sv1 links without orgName show the listing or registration name; the four 1.64.0 *.vertical_events flags registered; additive migration [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(feedback,wc-patient): the patient feedback engine (ADR-108, contracts 1.67.0 pinned at 1.68.0, kiorex.patient_feedback ON in kx-test): one review after any completed service (Kiorex booking, pharmacy/lab/imaging order, or a product's signed sv1 link: /survey/:token now opens the review form and the 0-10 answer still reaches the product), star dimensions and tags per provider type as AR/EN configuration, lexicon filter (EN, Arabic MSA/Egyptian/Gulf, Arabizi, obfuscation normalised) with personal data stripped and offensive or health-detail comments held for ops (approve, hide, edit-mask with a reason, audited), report-abuse, provider reply over the signed API, ProviderRatingUpdated to the products (POST /vertical/v1/ratings); profile summary, distribution, aspects and verified reviews; listing badge with the small-sample New rule and Bayesian top-rated sort; web, ops, mobile; sv1 links without orgName show the listing or registration name; the four 1.64.0 *.vertical_events flags registered; additive migration [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "3c397ccea62b20171b29f83637bc47d476a63862:apps/api/test/feedback.int.spec.ts:generic-api-key:17"
@@ -74,7 +74,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-04T07:57:27Z",
-    "Message": "feat(feedback,wc-patient): the patient feedback engine (ADR-108, contracts 1.67.0 pinned at 1.68.0, kiore\u0078.patient_feedback ON in kx-test): one review after any completed service (Kiore\u0078 booking, pharmacy/lab/imaging order, or a product's signed sv1 link: /survey/:token now opens the review form and the 0-10 answer still reaches the product), star dimensions and tags per provider type as AR/EN configuration, lexicon filter (EN, Arabic MSA/Egyptian/Gulf, Arabizi, obfuscation normalised) with personal data stripped and offensive or health-detail comments held for ops (approve, hide, edit-mask with a reason, audited), report-abuse, provider reply over the signed API, ProviderRatingUpdated to the products (POST /vertical/v1/ratings); profile summary, distribution, aspects and verified reviews; listing badge with the small-sample New rule and Bayesian top-rated sort; web, ops, mobile; sv1 links without orgName show the listing or registration name; the four 1.64.0 *.vertical_events flags registered; additive migration [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(feedback,wc-patient): the patient feedback engine (ADR-108, contracts 1.67.0 pinned at 1.68.0, kiorex.patient_feedback ON in kx-test): one review after any completed service (Kiorex booking, pharmacy/lab/imaging order, or a product's signed sv1 link: /survey/:token now opens the review form and the 0-10 answer still reaches the product), star dimensions and tags per provider type as AR/EN configuration, lexicon filter (EN, Arabic MSA/Egyptian/Gulf, Arabizi, obfuscation normalised) with personal data stripped and offensive or health-detail comments held for ops (approve, hide, edit-mask with a reason, audited), report-abuse, provider reply over the signed API, ProviderRatingUpdated to the products (POST /vertical/v1/ratings); profile summary, distribution, aspects and verified reviews; listing badge with the small-sample New rule and Bayesian top-rated sort; web, ops, mobile; sv1 links without orgName show the listing or registration name; the four 1.64.0 *.vertical_events flags registered; additive migration [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "3c397ccea62b20171b29f83637bc47d476a63862:apps/api/test/feedback.int.spec.ts:generic-api-key:18"
@@ -94,7 +94,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-04T06:41:48Z",
-    "Message": "feat(survey,wc-patient): the shared Kiore\u0078 survey page (contracts 1.63.0, kiore\u0078.survey_page): GET/POST /api/v1/surveys/:token verifies the product's signed sv1 link with its webhook secret, records one 0-10 score and optional comment, sends it to the product (signed POST /vertical/v1/surveys/{ref}/responses, retried every 10 minutes) and clears the comment once delivered; public web page /survey/:token (AR/EN, noindex, keyboard and screen-reader friendly); additive migration; contracts pin 1.63.0 [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(survey,wc-patient): the shared Kiorex survey page (contracts 1.63.0, kiorex.survey_page): GET/POST /api/v1/surveys/:token verifies the product's signed sv1 link with its webhook secret, records one 0-10 score and optional comment, sends it to the product (signed POST /vertical/v1/surveys/{ref}/responses, retried every 10 minutes) and clears the comment once delivered; public web page /survey/:token (AR/EN, noindex, keyboard and screen-reader friendly); additive migration; contracts pin 1.63.0 [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "674bacb1aca71c0c5cf6578129794054fa313613:apps/api/test/survey.int.spec.ts:generic-api-key:12"
@@ -234,7 +234,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-12-03T14:05:52Z",
-    "Message": "feat(comms,adr-101): real Web Push delivery (RFC 8291 aes128gcm encryption, RFC 8292 VAPID) behind kiore\u0078.comms_web_push (off) and the INTEGRATION_MODES real-mode gate; VAPID private key by secret reference only [skip ci]\n\n- web-push.crypto.ts: reproduces the RFC 8291 example body byte for byte; VAPID ES256 JWT (aud = push service origin, exp <= 24 h)\n- WEB_PUSH_MODE=real posts to the subscription endpoint; 410/404 = dead subscription, 429/5xx = temporary; fails closed without approval or VAPID configuration (no network); unknown modes refused\n- tests: 6 unit (RFC vector, VAPID verify, real sender against a local push-service stub that decrypts and verifies) and 7 integration\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(comms,adr-101): real Web Push delivery (RFC 8291 aes128gcm encryption, RFC 8292 VAPID) behind kiorex.comms_web_push (off) and the INTEGRATION_MODES real-mode gate; VAPID private key by secret reference only [skip ci]\n\n- web-push.crypto.ts: reproduces the RFC 8291 example body byte for byte; VAPID ES256 JWT (aud = push service origin, exp <= 24 h)\n- WEB_PUSH_MODE=real posts to the subscription endpoint; 410/404 = dead subscription, 429/5xx = temporary; fails closed without approval or VAPID configuration (no network); unknown modes refused\n- tests: 6 unit (RFC vector, VAPID verify, real sender against a local push-service stub that decrypts and verifies) and 7 integration\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "d340cfa3903bbc46c1e354b920a052d43a269f25:apps/api/src/comms/web-push.unit.spec.ts:generic-api-key:12"
@@ -294,7 +294,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/test/pay-stripe.int.spec.ts:generic-api-key:10"
@@ -314,7 +314,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/test/channel-config.int.spec.ts:generic-api-key:54"
@@ -334,7 +334,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/test/channel-config.int.spec.ts:generic-api-key:93"
@@ -354,7 +354,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "aws-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:aws-access-token:31"
@@ -374,7 +374,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "aws-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:aws-access-token:52"
@@ -394,7 +394,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "stripe-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:28"
@@ -414,7 +414,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "stripe-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:31"
@@ -434,7 +434,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "stripe-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:104"
@@ -454,7 +454,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "stripe-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:106"
@@ -474,7 +474,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:135"
@@ -494,7 +494,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:169"
@@ -514,7 +514,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:181"
@@ -534,7 +534,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:182"
@@ -554,7 +554,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:190"
@@ -574,7 +574,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:generic-api-key:191"
@@ -594,7 +594,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T19:08:11Z",
-    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiore\u0078 Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(channels): per-environment channel configuration layer (CHANNEL-CFG): Stripe test mode, Kiorex Pay and SMTP providers, secret references for AWS Secrets Manager and Huawei CSMS, fail-closed boot schema, sandbox test mode with allow-list, retry plus dead-letter ledger (additive migration), go-live checklist per provider, ops page /channels-config, contract tests against local provider mocks, docs with diagrams [skip ci]\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "aws-access-token",
     "Fingerprint": "fd3d15002077c0b392d590ec01d4d76d92b0b1cd:apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts:aws-access-token:79"
@@ -654,7 +654,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:4"
@@ -674,7 +674,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:4"
@@ -694,7 +694,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:32"
@@ -714,7 +714,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:52"
@@ -734,7 +734,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:52"
@@ -754,7 +754,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:53"
@@ -774,7 +774,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/api/src/passport/passport-core.unit.spec.ts:generic-api-key:53"
@@ -794,7 +794,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/mobile/src/__tests__/passport.test.tsx:generic-api-key:22"
@@ -814,7 +814,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-30T03:52:35Z",
-    "Message": "feat(identity): Kiore\u0078 Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiore\u0078PatientRef, revoke and revoke-all, flag kiore\u0078.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(identity): Kiorex Digital Health Passport: kxhp1 dynamic QR (120 s, single use, no demographics), patient approval and per-provider grants, signed partner redeem route with per-provider pseudonymous kiorexPatientRef, revoke and revoke-all, flag kiorex.health_passport (ON by default), additive migration, patient web and Expo screens EN/AR RTL, HealthPassportRedeemed minimal-PII event; vendors @kiorly/patient-identity 0.1.0 [skip ci]\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "26c819da68239cd99a919c10564654f64b0df9f1:apps/web/src/__tests__/passport.test.tsx:generic-api-key:15"
@@ -852,7 +852,7 @@
     "Commit": "32a97019ef8d1ac6576694f53d24623dd75bca92",
     "Entropy": 4.154222,
     "Author": "Mohamed Shall",
-    "Email": "shall@kiore\u0078.com",
+    "Email": "shall@kiorex.com",
     "Date": "2026-11-28T22:43:57Z",
     "Message": "feat(ref): dedicated per-product reference feed credentials (KIORLY_REFERENCE_FEED_CLIENTS), kind scoping 403, two active secrets, pull logging; no fallback to the plan-price pair\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
@@ -872,7 +872,7 @@
     "Commit": "32a97019ef8d1ac6576694f53d24623dd75bca92",
     "Entropy": 4.1143694,
     "Author": "Mohamed Shall",
-    "Email": "shall@kiore\u0078.com",
+    "Email": "shall@kiorex.com",
     "Date": "2026-11-28T22:43:57Z",
     "Message": "feat(ref): dedicated per-product reference feed credentials (KIORLY_REFERENCE_FEED_CLIENTS), kind scoping 403, two active secrets, pull logging; no fallback to the plan-price pair\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
@@ -892,7 +892,7 @@
     "Commit": "32a97019ef8d1ac6576694f53d24623dd75bca92",
     "Entropy": 4.2479277,
     "Author": "Mohamed Shall",
-    "Email": "shall@kiore\u0078.com",
+    "Email": "shall@kiorex.com",
     "Date": "2026-11-28T22:43:57Z",
     "Message": "feat(ref): dedicated per-product reference feed credentials (KIORLY_REFERENCE_FEED_CLIENTS), kind scoping 403, two active secrets, pull logging; no fallback to the plan-price pair\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
@@ -912,9 +912,9 @@
     "Commit": "30c87f6a2da3dc357f1a5c48d31564d5fd1cc7b8",
     "Entropy": 3.8521688,
     "Author": "Mohamed Shall",
-    "Email": "noreply@kiore\u0078.local",
+    "Email": "noreply@kiorex.local",
     "Date": "2026-11-27T13:50:48Z",
-    "Message": "feat(leads): Kiorly site join requests: public intake, leads module, ops inbox, detail and settings\n\nPublic POST /api/v1/public/leads (+ GET config): strict validation per provider type, honeypot, 16 KiB body, Postgres-shared rate limits per IP, phone and globally, required Idempotency-Key, field encryption of contact data and licence numbers, keyed blind index for duplicate detection, no PII in logs. Lifecycle NEW..WON/LOST, owner, notes, tags, trail and audit, test tagging with count-then-delete removal, CSV export, versioned settings editable in the console, mock notification hook. Ops pages for both the Kiore\u0078 super admin and the Kiorly admin edition. Additive migration (three tables).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+    "Message": "feat(leads): Kiorly site join requests: public intake, leads module, ops inbox, detail and settings\n\nPublic POST /api/v1/public/leads (+ GET config): strict validation per provider type, honeypot, 16 KiB body, Postgres-shared rate limits per IP, phone and globally, required Idempotency-Key, field encryption of contact data and licence numbers, keyed blind index for duplicate detection, no PII in logs. Lifecycle NEW..WON/LOST, owner, notes, tags, trail and audit, test tagging with count-then-delete removal, CSV export, versioned settings editable in the console, mock notification hook. Ops pages for both the Kiorex super admin and the Kiorly admin edition. Additive migration (three tables).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "30c87f6a2da3dc357f1a5c48d31564d5fd1cc7b8:apps/api/test/leads.int.spec.ts:generic-api-key:56"
@@ -2374,7 +2374,7 @@
     "Author": "Mohamed Shall",
     "Email": "shall@Shalls-MacBook-Pro.local",
     "Date": "2026-11-19T18:42:56Z",
-    "Message": "feat(api): KXM-AC KXM-DS KXM-BK KXM-PAY KXM-NT KXM-RV KXM-OP modular monolith skeleton\n\nNestJS 10 + Prisma 6 modules: auth (Passport JWKS), patient, catalog, booking\nstate machine, webhooks, kiore\u0078-pay ledger, engagement, trust, control-plane\nflags, ops, ai-gateway, outbox. OpenAPI exported.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Message": "feat(api): KXM-AC KXM-DS KXM-BK KXM-PAY KXM-NT KXM-RV KXM-OP modular monolith skeleton\n\nNestJS 10 + Prisma 6 modules: auth (Passport JWKS), patient, catalog, booking\nstate machine, webhooks, kiorex-pay ledger, engagement, trust, control-plane\nflags, ops, ai-gateway, outbox. OpenAPI exported.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
     "Tags": [],
     "RuleID": "generic-api-key",
     "Fingerprint": "abc1c1070f5925b4e4e7555ef8ca6248ee2eafd0:apps/api/.env.example:generic-api-key:14"

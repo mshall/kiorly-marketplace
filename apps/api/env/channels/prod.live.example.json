@@ -11,15 +11,15 @@
       ],
       "providers": {
         "paymob": {
-          "secretKey": "huawei-csms:/kiore\u0078/prod/paymob-secret-key",
-          "publicKey": "huawei-csms:/kiore\u0078/prod/paymob-public-key",
-          "hmacSecret": "huawei-csms:/kiore\u0078/prod/paymob-hmac-secret",
+          "secretKey": "huawei-csms:/kiorex/prod/paymob-secret-key",
+          "publicKey": "huawei-csms:/kiorex/prod/paymob-public-key",
+          "hmacSecret": "huawei-csms:/kiorex/prod/paymob-hmac-secret",
           "integrationIds": "1111111",
           "publicBaseUrl": "https://api.example.org"
         },
         "fawry": {
-          "merchantCode": "huawei-csms:/kiore\u0078/prod/fawry-merchant-code",
-          "secureKey": "huawei-csms:/kiore\u0078/prod/fawry-secure-key",
+          "merchantCode": "huawei-csms:/kiorex/prod/fawry-merchant-code",
+          "secureKey": "huawei-csms:/kiorex/prod/fawry-secure-key",
           "publicBaseUrl": "https://api.example.org"
         }
       }
@@ -31,10 +31,10 @@
       ],
       "providers": {
         "meta": {
-          "accessToken": "huawei-csms:/kiore\u0078/prod/whatsapp-access-token",
+          "accessToken": "huawei-csms:/kiorex/prod/whatsapp-access-token",
           "phoneNumberId": "100000000000001",
-          "appSecret": "huawei-csms:/kiore\u0078/prod/whatsapp-app-secret",
-          "verifyToken": "huawei-csms:/kiore\u0078/prod/whatsapp-verify-token",
+          "appSecret": "huawei-csms:/kiorex/prod/whatsapp-app-secret",
+          "verifyToken": "huawei-csms:/kiorex/prod/whatsapp-verify-token",
           "wabaId": "100000000000002"
         }
       }
@@ -50,9 +50,9 @@
       "providers": {
         "ses": {
           "apiUrl": "https://email.eu-central-1.amazonaws.com",
-          "accessKey": "huawei-csms:/kiore\u0078/prod/ses-smtp-credentials",
+          "accessKey": "huawei-csms:/kiorex/prod/ses-smtp-credentials",
           "senderId": "care@example.org",
-          "webhookSecret": "huawei-csms:/kiore\u0078/prod/ses-webhook-secret"
+          "webhookSecret": "huawei-csms:/kiorex/prod/ses-webhook-secret"
         }
       }
     },
@@ -64,9 +64,9 @@
       "providers": {
         "aggregator": {
           "apiUrl": "https://sms.example.org",
-          "apiKey": "huawei-csms:/kiore\u0078/prod/sms-api-key",
+          "apiKey": "huawei-csms:/kiorex/prod/sms-api-key",
           "senderId": "KIORLY",
-          "webhookSecret": "huawei-csms:/kiore\u0078/prod/sms-webhook-secret"
+          "webhookSecret": "huawei-csms:/kiorex/prod/sms-webhook-secret"
         }
       }
     }

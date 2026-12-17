@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "Kiorly",
-    "slug": "kiore\u0078",
+    "slug": "kiorex",
     "version": "0.1.0",
-    "scheme": "kiore\u0078",
+    "scheme": "kiorex",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
