@@ -24,9 +24,9 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `sales` | kiorex | marketplace | sales | yes | no | sales | 47 |
 | `legal` | kiorex | global | legal | yes | yes | legal | 98 |
 | `hr` | kiorex | global | hr | yes | yes | hr, access-review | 62 |
-| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 114 |
-| `identity_org_steward` | kiorex | global | operations | yes | no |  | 90 |
-| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 90 |
+| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 112 |
+| `identity_org_steward` | kiorex | global | operations | yes | no |  | 88 |
+| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 88 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 90 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 65 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 85 |

@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 6149,
- "files": 862,
+ "total": 6687,
+ "files": 868,
  "byClass": {
-  "HISTORICAL_DOCUMENTATION": 2699,
-  "TEST_FIXTURE": 1432,
+  "HISTORICAL_DOCUMENTATION": 3224,
+  "TEST_FIXTURE": 1445,
   "OWNED_CONTRACT": 1337,
   "INFRASTRUCTURE_RESOURCE": 360,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -2867,8 +2867,8 @@
    "token": "kiorex",
    "count": 2,
    "lines": [
-    351,
-    355
+    359,
+    363
    ],
    "why": "repository / workspace folder name"
   },
@@ -2878,7 +2878,7 @@
    "token": "acr=urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
-    490
+    498
    ],
    "why": "documentation / comment"
   },
@@ -2913,14 +2913,14 @@
     31,
     39,
     39,
-    341,
-    343,
-    344,
-    347,
-    348,
     349,
-    350,
-    353
+    351,
+    352,
+    355,
+    356,
+    357,
+    358,
+    361
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
@@ -2930,7 +2930,7 @@
    "token": "kiorex-brand",
    "count": 1,
    "lines": [
-    446
+    454
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -13388,6 +13388,91 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/test/recovery-authz/authz-matrix.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    59
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/security-regression.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex-api",
+   "count": 3,
+   "lines": [
+    106,
+    109,
+    111
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/security-regression.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 2,
+   "lines": [
+    69,
+    206
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex-api",
+   "count": 1,
+   "lines": [
+    101
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex-api-prod",
+   "count": 1,
+   "lines": [
+    101
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex:acr",
+   "count": 2,
+   "lines": [
+    43,
+    44
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex:amr",
+   "count": 2,
+   "lines": [
+    43,
+    44
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    23
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/api/test/reference-catalogue.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_CURATED",
@@ -22851,6 +22936,1606 @@
     3
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 3,
+   "lines": [
+    11,
+    12,
+    12
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 101,
+   "lines": [
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 20,
+   "lines": [
+    73,
+    80,
+    80,
+    90,
+    102,
+    163,
+    164,
+    169,
+    230,
+    230,
+    231,
+    231
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 3,
+   "lines": [
+    74,
+    156,
+    157
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-platform",
+   "count": 5,
+   "lines": [
+    14,
+    72,
+    81,
+    83,
+    167
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.ai_navigation",
+   "count": 2,
+   "lines": [
+    65,
+    65
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.category.nursing",
+   "count": 2,
+   "lines": [
+    68,
+    68
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.category.physiotherapy",
+   "count": 2,
+   "lines": [
+    67,
+    67
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_ingress",
+   "count": 2,
+   "lines": [
+    69,
+    69
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_web_push",
+   "count": 2,
+   "lines": [
+    75,
+    75
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.continuity",
+   "count": 2,
+   "lines": [
+    265,
+    265
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.diagnostic_wallet",
+   "count": 2,
+   "lines": [
+    59,
+    59
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.enterprise_onboarding",
+   "count": 2,
+   "lines": [
+    254,
+    254
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.family_accounts",
+   "count": 2,
+   "lines": [
+    50,
+    50
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.health_passport",
+   "count": 2,
+   "lines": [
+    51,
+    51
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.home_visits",
+   "count": 2,
+   "lines": [
+    66,
+    66
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.identity_relationships",
+   "count": 2,
+   "lines": [
+    267,
+    267
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.insurance_control_center",
+   "count": 2,
+   "lines": [
+    272,
+    272
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_bookings",
+   "count": 2,
+   "lines": [
+    56,
+    56
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_compare",
+   "count": 2,
+   "lines": [
+    60,
+    60
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_identity_events",
+   "count": 2,
+   "lines": [
+    73,
+    73
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_order_intake",
+   "count": 2,
+   "lines": [
+    62,
+    62
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_orders",
+   "count": 2,
+   "lines": [
+    61,
+    61
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.marketplace",
+   "count": 2,
+   "lines": [
+    47,
+    47
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_ai_consultant",
+   "count": 2,
+   "lines": [
+    249,
+    249
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_document_intelligence",
+   "count": 2,
+   "lines": [
+    250,
+    250
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_kpis",
+   "count": 2,
+   "lines": [
+    227,
+    227
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_whatsapp",
+   "count": 2,
+   "lines": [
+    251,
+    251
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_acquisition_activation",
+   "count": 2,
+   "lines": [
+    261,
+    261
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_care_hub",
+   "count": 2,
+   "lines": [
+    264,
+    264
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_feedback",
+   "count": 2,
+   "lines": [
+    255,
+    255
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_insurance",
+   "count": 2,
+   "lines": [
+    271,
+    271
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_plan_acceptance",
+   "count": 2,
+   "lines": [
+    223,
+    223
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_reliability",
+   "count": 2,
+   "lines": [
+    257,
+    257
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pay_deposits",
+   "count": 2,
+   "lines": [
+    48,
+    48
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pharmacy_orders",
+   "count": 2,
+   "lines": [
+    55,
+    55
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_calendar",
+   "count": 2,
+   "lines": [
+    275,
+    275
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_profiles",
+   "count": 2,
+   "lines": [
+    274,
+    274
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_workspace",
+   "count": 2,
+   "lines": [
+    273,
+    273
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_applicant_portal",
+   "count": 2,
+   "lines": [
+    248,
+    248
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_ops_center",
+   "count": 2,
+   "lines": [
+    252,
+    252
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_provisioning",
+   "count": 2,
+   "lines": [
+    253,
+    253
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success",
+   "count": 2,
+   "lines": [
+    228,
+    228
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success_nudges",
+   "count": 2,
+   "lines": [
+    229,
+    229
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.radiology_bookings",
+   "count": 2,
+   "lines": [
+    63,
+    63
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.record_vault",
+   "count": 2,
+   "lines": [
+    52,
+    52
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reliability_deposit_rule",
+   "count": 2,
+   "lines": [
+    259,
+    259
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.resolution_center",
+   "count": 2,
+   "lines": [
+    262,
+    262
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_advisor_ai",
+   "count": 2,
+   "lines": [
+    270,
+    270
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_assurance",
+   "count": 2,
+   "lines": [
+    269,
+    269
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.review_ai_moderation",
+   "count": 2,
+   "lines": [
+    256,
+    256
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reviews",
+   "count": 2,
+   "lines": [
+    49,
+    49
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.sponsored_listings",
+   "count": 2,
+   "lines": [
+    54,
+    54
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_care",
+   "count": 2,
+   "lines": [
+    266,
+    266
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_travel",
+   "count": 2,
+   "lines": [
+    268,
+    268
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.survey_page",
+   "count": 2,
+   "lines": [
+    226,
+    226
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.telemedicine",
+   "count": 2,
+   "lines": [
+    58,
+    58
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.valued_patient_badge",
+   "count": 2,
+   "lines": [
+    258,
+    258
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_events",
+   "count": 2,
+   "lines": [
+    225,
+    225
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_grant_verify",
+   "count": 2,
+   "lines": [
+    224,
+    224
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.visit_tracking",
+   "count": 2,
+   "lines": [
+    93,
+    93
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.wallet_ocr",
+   "count": 2,
+   "lines": [
+    64,
+    64
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_ai_assistant",
+   "count": 2,
+   "lines": [
+    113,
+    113
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_booking",
+   "count": 2,
+   "lines": [
+    53,
+    53
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.workflow_automation",
+   "count": 2,
+   "lines": [
+    57,
+    57
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 3,
+   "lines": [
+    56,
+    56,
+    169
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    155
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.csv",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 3,
+   "lines": [
+    55,
+    55,
+    159
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 3,
+   "lines": [
+    266,
+    298,
+    307
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 101,
+   "lines": [
+    1168,
+    1193,
+    1218,
+    1243,
+    1268,
+    1293,
+    1318,
+    1343,
+    1368,
+    1393,
+    1418,
+    1443
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 20,
+   "lines": [
+    1837,
+    2007,
+    2012,
+    2262,
+    2562,
+    4082,
+    4107,
+    4237,
+    5757,
+    5762,
+    5782,
+    5787
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 3,
+   "lines": [
+    1843,
+    3893,
+    3918
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-platform",
+   "count": 5,
+   "lines": [
+    357,
+    1807,
+    2032,
+    2082,
+    4182
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.ai_navigation",
+   "count": 2,
+   "lines": [
+    1617,
+    1636
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.category.nursing",
+   "count": 2,
+   "lines": [
+    1692,
+    1711
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.category.physiotherapy",
+   "count": 2,
+   "lines": [
+    1667,
+    1686
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_ingress",
+   "count": 2,
+   "lines": [
+    1717,
+    1736
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_web_push",
+   "count": 2,
+   "lines": [
+    1867,
+    1886
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.continuity",
+   "count": 2,
+   "lines": [
+    6617,
+    6636
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.diagnostic_wallet",
+   "count": 2,
+   "lines": [
+    1467,
+    1486
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.enterprise_onboarding",
+   "count": 2,
+   "lines": [
+    6342,
+    6361
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.family_accounts",
+   "count": 2,
+   "lines": [
+    1242,
+    1261
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.health_passport",
+   "count": 2,
+   "lines": [
+    1267,
+    1286
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.home_visits",
+   "count": 2,
+   "lines": [
+    1642,
+    1661
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.identity_relationships",
+   "count": 2,
+   "lines": [
+    6667,
+    6686
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.insurance_control_center",
+   "count": 2,
+   "lines": [
+    6792,
+    6811
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_bookings",
+   "count": 2,
+   "lines": [
+    1392,
+    1411
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_compare",
+   "count": 2,
+   "lines": [
+    1492,
+    1511
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_identity_events",
+   "count": 2,
+   "lines": [
+    1817,
+    1836
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_order_intake",
+   "count": 2,
+   "lines": [
+    1542,
+    1561
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_orders",
+   "count": 2,
+   "lines": [
+    1517,
+    1536
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.marketplace",
+   "count": 2,
+   "lines": [
+    1167,
+    1186
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_ai_consultant",
+   "count": 2,
+   "lines": [
+    6217,
+    6236
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_document_intelligence",
+   "count": 2,
+   "lines": [
+    6242,
+    6261
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_kpis",
+   "count": 2,
+   "lines": [
+    5667,
+    5686
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_whatsapp",
+   "count": 2,
+   "lines": [
+    6267,
+    6286
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_acquisition_activation",
+   "count": 2,
+   "lines": [
+    6517,
+    6536
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_care_hub",
+   "count": 2,
+   "lines": [
+    6592,
+    6611
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_feedback",
+   "count": 2,
+   "lines": [
+    6367,
+    6386
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_insurance",
+   "count": 2,
+   "lines": [
+    6767,
+    6786
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_plan_acceptance",
+   "count": 2,
+   "lines": [
+    5567,
+    5586
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_reliability",
+   "count": 2,
+   "lines": [
+    6417,
+    6436
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pay_deposits",
+   "count": 2,
+   "lines": [
+    1192,
+    1211
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pharmacy_orders",
+   "count": 2,
+   "lines": [
+    1367,
+    1386
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_calendar",
+   "count": 2,
+   "lines": [
+    6867,
+    6886
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_profiles",
+   "count": 2,
+   "lines": [
+    6842,
+    6861
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_workspace",
+   "count": 2,
+   "lines": [
+    6817,
+    6836
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_applicant_portal",
+   "count": 2,
+   "lines": [
+    6192,
+    6211
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_ops_center",
+   "count": 2,
+   "lines": [
+    6292,
+    6311
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_provisioning",
+   "count": 2,
+   "lines": [
+    6317,
+    6336
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success",
+   "count": 2,
+   "lines": [
+    5692,
+    5711
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success_nudges",
+   "count": 2,
+   "lines": [
+    5717,
+    5736
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.radiology_bookings",
+   "count": 2,
+   "lines": [
+    1567,
+    1586
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.record_vault",
+   "count": 2,
+   "lines": [
+    1292,
+    1311
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reliability_deposit_rule",
+   "count": 2,
+   "lines": [
+    6467,
+    6486
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.resolution_center",
+   "count": 2,
+   "lines": [
+    6542,
+    6561
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_advisor_ai",
+   "count": 2,
+   "lines": [
+    6742,
+    6761
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_assurance",
+   "count": 2,
+   "lines": [
+    6717,
+    6736
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.review_ai_moderation",
+   "count": 2,
+   "lines": [
+    6392,
+    6411
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reviews",
+   "count": 2,
+   "lines": [
+    1217,
+    1236
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.sponsored_listings",
+   "count": 2,
+   "lines": [
+    1342,
+    1361
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_care",
+   "count": 2,
+   "lines": [
+    6642,
+    6661
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_travel",
+   "count": 2,
+   "lines": [
+    6692,
+    6711
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.survey_page",
+   "count": 2,
+   "lines": [
+    5642,
+    5661
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.telemedicine",
+   "count": 2,
+   "lines": [
+    1442,
+    1461
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.valued_patient_badge",
+   "count": 2,
+   "lines": [
+    6442,
+    6461
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_events",
+   "count": 2,
+   "lines": [
+    5617,
+    5636
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_grant_verify",
+   "count": 2,
+   "lines": [
+    5592,
+    5611
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.visit_tracking",
+   "count": 2,
+   "lines": [
+    2317,
+    2336
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.wallet_ocr",
+   "count": 2,
+   "lines": [
+    1592,
+    1611
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_ai_assistant",
+   "count": 2,
+   "lines": [
+    2817,
+    2836
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_booking",
+   "count": 2,
+   "lines": [
+    1317,
+    1336
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.workflow_automation",
+   "count": 2,
+   "lines": [
+    1417,
+    1436
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 3,
+   "lines": [
+    1398,
+    1407,
+    4216
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    3866
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 3,
+   "lines": [
+    1373,
+    1382,
+    3966
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "**kiorex-account**",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "**kiorex**",
+   "count": 3,
+   "lines": [
+    46,
+    55,
+    60
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 1,
+   "lines": [
+    48
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    50
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/D_FLAG_INVENTORY.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    52
+   ],
+   "why": "ADR / rename log: records what was true when written"
   },
   {
    "file": "Docs/recovery/defects/E.md",
