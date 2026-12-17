@@ -5,6 +5,7 @@ import { cfg } from '../common/config';
 import { outboundFetch } from '../common/outbound-http';
 import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, forbidden, notFound, conflict } from '../common/errors';
+import { verifyGateTicket } from './approval-gate';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
@@ -296,22 +297,26 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
    * never records a gate (the dev seed may add DEV-ONLY-NOT-A-REAL-GATE rows). Flags whose definition lists gate ids (GHV1 + GHV2 ...) only
    * accept those ids, one evidence row per (flag, gate); the flag is effective once ALL required gates have evidence.
    */
-  async recordGate(actor: string, key: string, g: { gateId: string; approver: string; approvedOn: Date; documentUrl: string }) {
+  async recordGate(actor: string, key: string, g: { gateId: string; approver: string; approvedOn: Date; documentUrl?: string; approvalTicketId?: string }) {
     const d = await this.def(key);
     if (!d.launchLocked) throw badRequest('NOT_LAUNCH_LOCKED', `${key} is not launch-locked`);
-    if (!g.gateId?.trim() || !g.approver?.trim() || !g.documentUrl?.trim() || !g.approvedOn) throw badRequest('GATE_EVIDENCE_INCOMPLETE', 'gateId, approver, approvedOn and documentUrl are required (KXM-OP-09)');
-    if (!/^https?:\/\//i.test(g.documentUrl)) throw badRequest('GATE_DOCUMENT_URL_INVALID', 'documentUrl must be an http(s) link');
+    // Internal approval ticket (approval-gate.ts) is an alternative to documentUrl; the ticket's approver and date are authoritative. documentUrl-only callers are unchanged.
+    let ticket: Awaited<ReturnType<typeof verifyGateTicket>> | null = null;
+    if (g.approvalTicketId?.trim()) { ticket = await verifyGateTicket(this.prisma, g.approvalTicketId.trim(), d); g = { ...g, approver: ticket.approverName, approvedOn: ticket.approvedOn }; }
+    if (!g.gateId?.trim() || !g.approver?.trim() || (!ticket && !g.documentUrl?.trim()) || !g.approvedOn) throw badRequest('GATE_EVIDENCE_INCOMPLETE', 'gateId, approver, approvedOn and documentUrl (or an approvalTicketId) are required (KXM-OP-09)');
+    if (!ticket && !/^https?:\/\//i.test(g.documentUrl!)) throw badRequest('GATE_DOCUMENT_URL_INVALID', 'documentUrl must be an http(s) link');
     const gateId = g.gateId.trim();
     if (gateId.startsWith(DEV_GATE_PREFIX) && cfg().isProd) throw badRequest('DEV_GATE_IN_PRODUCTION', 'DEV-ONLY gate evidence is never accepted in production');
     if (d.gateIds.length && !d.gateIds.includes(baseGateId(gateId))) throw badRequest('GATE_ID_NOT_REQUIRED', `${key} is unlocked by gate(s) ${d.gateIds.join(' + ')}, not ${gateId}`, { required: d.gateIds });
     key = d.key; // a legacy (kiorex.*) name is stored under the canonical key
-    await this.prisma.flagGateEvidence.upsert({ where: { flagKey_gateId: { flagKey: key, gateId } }, create: { flagKey: key, ...g, gateId, recordedBy: actor }, update: { ...g, gateId, recordedBy: actor } });
-    await this.auditRow({ flagKey: key, scope: 'GLOBAL', newValue: 'GATE_SATISFIED', oldValue: 'AWAITING_GATE', actor, reason: `${gateId} approved by ${g.approver}`, event: 'GATE' });
+    const ev = { approver: g.approver, approvedOn: g.approvedOn, documentUrl: g.documentUrl?.trim() ?? '', approvalTicketId: ticket?.id ?? null };
+    await this.prisma.flagGateEvidence.upsert({ where: { flagKey_gateId: { flagKey: key, gateId } }, create: { flagKey: key, ...ev, gateId, recordedBy: actor }, update: { ...ev, gateId, recordedBy: actor } });
+    await this.auditRow({ flagKey: key, scope: 'GLOBAL', newValue: 'GATE_SATISFIED', oldValue: 'AWAITING_GATE', actor, reason: `${gateId} approved by ${g.approver}${ticket ? ` (ticket ${ticket.ticketNo})` : ''}`, event: 'GATE' });
     return { version: await this.bump([key], actor, `${key}:gate`) };
   }
 
   /** One human action for a gate shared by several flags (e.g. GHV1 unlocks clinic.home_visits and kiorly.home_visits): still one audited evidence row per flag. */
-  async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl: string }, owner?: (product: string) => boolean) {
+  async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl?: string }, owner?: (product: string) => boolean) {
     const all = await this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true, gateIds: { has: baseGateId(gateId) } } });
     const defs = owner ? all.filter((d) => owner(d.product)) : all; // each console records evidence only for flags it owns
     if (!defs.length) throw notFound('GATE_NOT_FOUND', `No launch-locked flag lists gate ${gateId}`);
@@ -337,7 +342,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         gateId,
         flags: defs.filter((d) => d.gateIds.includes(gateId)).map((d) => {
           const ev = gates.find((x) => canonicalFlagKey(x.flagKey) === d.key && baseGateId(x.gateId) === gateId);
-          return { key: d.key, product: d.product, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, recordedBy: ev.recordedBy } : null };
+          return { key: d.key, product: d.product, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, approvalTicketId: ev.approvalTicketId ?? null, recordedBy: ev.recordedBy } : null };
         }),
       })),
     };
@@ -486,9 +491,9 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         reason: marketEval.reason,
         source: src ? { scope: src.scope, scopeId: src.scopeId, reason: src.reason, ticket: src.ticket, setBy: src.setBy, expiresAt: src.expiresAt, at: src.updatedAt } : marketEval.reason === 'AWAITING_GATE' ? { scope: 'GATE' } : marketEval.reason === 'DEPENDENCY_OFF' ? { scope: 'DEPENDENCY', blockedBy: marketEval.blockedBy } : { scope: 'DEFAULT' },
         overrides: vals.map((v) => ({ scope: v.scope, scopeId: v.scopeId, reason: v.reason, ticket: v.ticket, expiresAt: v.expiresAt, startsAt: v.startsAt })),
-        gate: gate ? { gateId: gate.gateId, approver: gate.approver, approvedOn: gate.approvedOn, documentUrl: gate.documentUrl } : null,
+        gate: gate ? { gateId: gate.gateId, approver: gate.approver, approvedOn: gate.approvedOn, documentUrl: gate.documentUrl, approvalTicketId: gate.approvalTicketId ?? null } : null,
         gateIds: d.gateIds, edition: d.edition,
-        gates: ev.map((e) => ({ gateId: e.gateId, approver: e.approver, approvedOn: e.approvedOn, documentUrl: e.documentUrl })),
+        gates: ev.map((e) => ({ gateId: e.gateId, approver: e.approver, approvedOn: e.approvedOn, documentUrl: e.documentUrl, approvalTicketId: e.approvalTicketId ?? null })),
         missingGates: missing,
         lastChange: last ? { at: last.createdAt, actor: last.actor, event: last.event, newValue: last.newValue, reason: last.reason } : null,
       };

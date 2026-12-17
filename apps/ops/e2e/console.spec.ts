@@ -51,9 +51,9 @@ test("gate evidence form (human-only): launch-locked flags expose it, validation
   await page.getByTestId(`gate-${key}`).click();
   await expect(page.getByTestId("gate-dialog")).toBeVisible();
   await expect(page.getByTestId("gate-submit")).toBeDisabled();
-  await page.getByLabel(/Gate ID/).fill("X");
-  await page.getByLabel(/Document link/).fill("not-a-url");
-  await expect(page.getByTestId("gate-submit")).toBeDisabled(); // all four fields, incl. an http(s) document link, are required
+  await expect(page.getByTestId("g-id").locator("option")).not.toHaveCount(0); // gate id is a select, never typed
+  await expect(page.getByLabel(/Document link/)).toHaveCount(0); // evidence is an approval ticket, not a file link
+  await expect(page.getByTestId("gate-submit")).toBeDisabled(); // an approved ticket is required
   await page.keyboard.press("Escape");
   await expect(row.getByTestId("flag-state")).toContainText(/awaiting|بانتظار/i);
 });

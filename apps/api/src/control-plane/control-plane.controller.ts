@@ -25,7 +25,9 @@ class GateBody {
   @IsString() gateId!: string;
   @IsString() approver!: string;
   @IsDateString() approvedOn!: string;
-  @IsUrl({ require_tld: false }) documentUrl!: string;
+  /** Required unless approvalTicketId is given (internal approval ticket, see approvals.controller.ts). */
+  @IsOptional() @IsUrl({ require_tld: false }) documentUrl?: string;
+  @IsOptional() @IsString() approvalTicketId?: string;
 }
 class DefinitionBody {
   @IsString() key!: string;

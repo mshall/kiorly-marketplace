@@ -56,6 +56,7 @@ export class FlagOverrideDto {
 export class FlagGateDto {
   @ApiProperty() gateId!: string; @ApiProperty() approver!: string;
   @ApiProperty({ format: 'date-time' }) approvedOn!: string; @ApiProperty() documentUrl!: string;
+  @ApiProperty({ nullable: true, type: String, required: false, description: 'Internal approval ticket id when the evidence is a ticket (documentUrl is empty then)' }) approvalTicketId?: string | null;
 }
 export class FlagLastChangeDto {
   @ApiProperty({ format: 'date-time' }) at!: string; @ApiProperty() actor!: string;

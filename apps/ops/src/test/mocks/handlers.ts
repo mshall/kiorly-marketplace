@@ -17,6 +17,7 @@ const defs: Def[] = [
   { key: "clinic.kiorex_listing", product: "kiorly-clinic", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: ["kiorly.marketplace"], moneyPath: false, launchLocked: false, whenOff: "Listings PAUSED on Kiorly; confirmed bookings honoured" },
   { key: "clinic.commission_settlement", product: "kiorly-clinic", class: "COMMERCIAL", scopes: ["GLOBAL", "MARKET"], dependsOn: ["clinic.kiorex_listing"], moneyPath: true, launchLocked: false, whenOff: "New commission charges stop; confirmed charges still settle" },
   { key: "whatsapp_reminders", product: "kiorly-clinic", class: "INTEGRATION", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Reminders stop; manual call list shown" },
+  { key: "clinic.home_visits", product: "kiorly-clinic", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET", "ORG", "COHORT"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Home visit types hidden for new bookings" },
   { key: "account.passkeys", product: "kiorex-account", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "OTP only" },
   { key: "pharmacy.module", product: "kiorly-pharmacy", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "No new sign-ups; existing tenants read-only with export" },
   { key: "lab.module", product: "kiorly-lab", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "No new sign-ups; existing tenants read-only with export" },
@@ -26,14 +27,21 @@ interface Ov { key: string; scope: string; scopeId: string; reason: string; tick
 const S = {
   version: 7,
   overrides: [] as Ov[],
-  gates: new Map<string, { gateId: string; approver: string; approvedOn: string; documentUrl: string }>(),
+  gates: new Map<string, { gateId: string; approver: string; approvedOn: string; documentUrl: string; approvalTicketId?: string }>(),
   audit: [] as FlagAudit[],
   requests: [] as FlagRequest[],
+  tickets: [] as MockTicket[],
 };
+export interface MockTicket { id: string; ticketNo: string; kind: string; subjectKey: string; scope: string; scopeId: string; market: string | null; requestedBy: string; approverSub: string; approverName: string; approvedOn: string; justificationCategory: string; justificationNote: string; status: string; expiresAt: string | null; externalRef: string | null; revokedAt: string | null; revokedBy: string | null; revokeReason: string | null; createdBy: string; createdAt: string }
+const GATE_IDS: Record<string, string[]> = { "kiorly.telemedicine": ["GTEL1", "GTEL2"], "clinic.home_visits": ["GHV1", "GHV2"] };
+export const MOCK_ORGS = [
+  { id: "org_nile", name: "Nile Clinic", nameAr: "عيادة النيل", market: "EG", status: "VERIFIED", isSynthetic: false, products: [{ product: "kiorly-clinic", localId: "ten_nile" }] },
+  { id: "org_test", name: "Test Pharmacy", nameAr: "صيدلية تجريبية", market: "EG", status: "DRAFT", isSynthetic: true, products: [] },
+];
 export const ACTOR = "ops-1";
 
 export function resetOpsMock() {
-  S.version = 7; S.overrides = []; S.gates.clear(); S.audit = [];
+  S.version = 7; S.overrides = []; S.gates.clear(); S.audit = []; S.tickets = [];
   S.requests = [{ id: "req_seed", flagKey: "kiorly.pay_deposits", scope: "GLOBAL", scopeId: "", value: "OFF", reason: "PSP degraded — pausing new deposits", ticket: "OPS-412", expiresAt: null, requestedBy: "ops-2", status: "PENDING", approvedBy: null, emergency: false, reviewDueAt: null, reviewedBy: null, reviewedAt: null, createdAt: ago(25), decidedAt: null }];
 }
 resetOpsMock();
@@ -59,7 +67,7 @@ function row(d: Def, market: string): FlagRow {
     state: m.effective ? "ON" : m.reason === "AWAITING_GATE" ? "ON_AWAITING_GATE" : "OFF", reason: m.reason,
     source: src ? { scope: src.scope, scopeId: src.scopeId, reason: src.reason, ticket: src.ticket, setBy: src.setBy, expiresAt: src.expiresAt, at: src.at } : m.reason === "AWAITING_GATE" ? { scope: "GATE" } : m.reason === "DEPENDENCY_OFF" ? { scope: "DEPENDENCY" } : { scope: "DEFAULT" },
     overrides: ovs.map((o) => ({ scope: o.scope, scopeId: o.scopeId, reason: o.reason, ticket: o.ticket, expiresAt: o.expiresAt, startsAt: o.startsAt })),
-    gate: gate ?? null, gateIds: [], edition: null, gates: gate ? [gate] : [], missingGates: d.launchLocked && !gate ? ["GATE"] : [],
+    gate: gate ?? null, gateIds: GATE_IDS[d.key] ?? [], edition: null, gates: gate ? [gate] : [], missingGates: d.launchLocked && !gate ? (GATE_IDS[d.key] ?? ["ANY"]) : [],
     lastChange: last ? { at: last.createdAt, actor: last.actor, event: last.event ?? "TOGGLE", newValue: last.newValue, reason: last.reason } : null,
   };
 }
@@ -99,13 +107,45 @@ export const opsHandlers = [
   }),
   http.put("/api/v1/admin/flags/:key/gate", async ({ params, request }) => {
     const key = params.key as string; const d = defs.find((x) => x.key === key);
-    const b = (await request.json()) as { gateId: string; approver: string; approvedOn: string; documentUrl: string };
+    const b = (await request.json()) as { gateId: string; approver: string; approvedOn: string; documentUrl?: string; approvalTicketId?: string };
     if (!d?.launchLocked) return err(400, "NOT_LAUNCH_LOCKED", `${key} is not launch-locked`);
-    if (!b.gateId?.trim() || !b.approver?.trim() || !b.documentUrl?.trim() || !b.approvedOn) return err(400, "GATE_EVIDENCE_INCOMPLETE", "gateId, approver, approvedOn and documentUrl are required (KXM-OP-09)");
-    if (!/^https?:\/\//i.test(b.documentUrl)) return err(400, "GATE_DOCUMENT_URL_INVALID", "documentUrl must be an http(s) link");
-    S.gates.set(key, b); audit({ flagKey: key, newValue: "GATE_SATISFIED", oldValue: "AWAITING_GATE", reason: `${b.gateId} approved by ${b.approver}`, event: "GATE" });
+    let ticketNo = "";
+    if (b.approvalTicketId) {
+      const tk = S.tickets.find((x) => x.id === b.approvalTicketId);
+      if (!tk) return err(404, "APPROVAL_TICKET_NOT_FOUND", "No such approval ticket");
+      if (tk.status === "REVOKED") return err(400, "APPROVAL_TICKET_REVOKED", "revoked");
+      if (tk.subjectKey !== key || !d.scopes.includes(tk.scope)) return err(400, "APPROVAL_TICKET_MISMATCH", "mismatch");
+      ticketNo = tk.ticketNo; b.approver = tk.approverName; b.approvedOn = tk.approvedOn;
+    } else {
+      if (!b.gateId?.trim() || !b.approver?.trim() || !b.documentUrl?.trim() || !b.approvedOn) return err(400, "GATE_EVIDENCE_INCOMPLETE", "gateId, approver, approvedOn and documentUrl are required (KXM-OP-09)");
+      if (!/^https?:\/\//i.test(b.documentUrl)) return err(400, "GATE_DOCUMENT_URL_INVALID", "documentUrl must be an http(s) link");
+    }
+    S.gates.set(key, { gateId: b.gateId, approver: b.approver, approvedOn: b.approvedOn, documentUrl: b.documentUrl ?? "", ...(b.approvalTicketId ? { approvalTicketId: b.approvalTicketId } : {}) });
+    audit({ flagKey: key, newValue: "GATE_SATISFIED", oldValue: "AWAITING_GATE", reason: `${b.gateId} approved by ${b.approver}${ticketNo ? ` (ticket ${ticketNo})` : ""}`, event: "GATE" });
     return HttpResponse.json({ version: ++S.version });
   }),
+  http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true }])),
+  http.get("/api/v1/admin/gates", () => HttpResponse.json({ gates: ["GKN1", "GTEL1", "GTEL2"].map((gateId) => ({ gateId, flags: [] })) })),
+  http.get("/api/v1/admin/organisations/options", ({ request }) => {
+    const q = (new URL(request.url).searchParams.get("q") ?? "").toLowerCase();
+    return HttpResponse.json({ items: MOCK_ORGS.filter((o) => !q || o.name.toLowerCase().includes(q)), nextCursor: null });
+  }),
+  http.get("/api/v1/admin/organisations/release-cohorts", () => HttpResponse.json([{ orgRef: "ten_nile", releaseCohort: "pilot", updatedAt: ago(5) }, { orgRef: "ten_x", releaseCohort: "pilot", updatedAt: ago(5) }])),
+  http.get("/api/v1/admin/approvals", ({ request }) => {
+    const u = new URL(request.url); const flag = u.searchParams.get("flag"); const status = u.searchParams.get("status");
+    return HttpResponse.json(S.tickets.filter((t) => (!flag || t.subjectKey === flag) && (!status || t.status === status)));
+  }),
+  http.post("/api/v1/admin/approvals", async ({ request }) => {
+    const b = (await request.json()) as Partial<MockTicket> & { scopeId?: string };
+    if (!b.subjectKey || !b.justificationCategory) return err(400, "APPROVAL_JUSTIFICATION_INVALID", "bad");
+    const t: MockTicket = { id: `apr_${S.tickets.length + 1}`, ticketNo: `APR-2026-${String(S.tickets.length + 1).padStart(4, "0")}`, kind: b.kind ?? "LAUNCH_GATE", subjectKey: b.subjectKey, scope: b.scope ?? "GLOBAL", scopeId: b.scopeId ?? "", market: b.market ?? null, requestedBy: ACTOR, approverSub: ACTOR, approverName: "Ops Admin", approvedOn: b.approvedOn ?? new Date().toISOString(), justificationCategory: b.justificationCategory, justificationNote: b.justificationNote ?? "", status: "APPROVED", expiresAt: b.expiresAt ?? null, externalRef: b.externalRef ?? null, revokedAt: null, revokedBy: null, revokeReason: null, createdBy: ACTOR, createdAt: new Date().toISOString() };
+    S.tickets.unshift(t); return HttpResponse.json(t, { status: 201 });
+  }),
+  http.post("/api/v1/admin/approvals/:id/revoke", async ({ params, request }) => {
+    const t = S.tickets.find((x) => x.id === params.id); if (!t) return err(404, "APPROVAL_TICKET_NOT_FOUND", "none");
+    const b = (await request.json()) as { reason: string }; Object.assign(t, { status: "REVOKED", revokeReason: b.reason, revokedBy: ACTOR, revokedAt: new Date().toISOString() }); return HttpResponse.json(t);
+  }),
+  http.get("/api/v1/admin/approvals/:id/audit", ({ params }) => HttpResponse.json([{ id: "a1", event: "CREATED", actor: ACTOR, detail: String(params.id), createdAt: ago(3) }])),
   http.post("/api/v1/admin/flags/:key/gate/revoke", async ({ params, request }) => {
     const b = (await request.json()) as { reason: string };
     S.gates.delete(params.key as string); audit({ flagKey: params.key as string, newValue: "AWAITING_GATE", reason: b.reason, event: "GATE" });

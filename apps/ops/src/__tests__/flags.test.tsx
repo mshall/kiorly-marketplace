@@ -7,6 +7,12 @@ import { renderOps } from "@/test/utils";
 import FlagsPage from "@/pages/FlagsPage";
 import { OutboxPage } from "@/pages/SimplePages";
 
+/** The reason and ticket are now selects (reason preset, approved ticket or a typed tracker reference). */
+const fillReasonTicket = async (preset = "INCIDENT", ref = "OPS-1") => {
+  await userEvent.selectOptions(await screen.findByTestId("tg-reason"), preset);
+  await userEvent.selectOptions(screen.getByTestId("tg-ticket"), "OTHER");
+  await userEvent.type(await screen.findByLabelText(/Tracker reference/), ref);
+};
 const open = async () => { renderOps(<FlagsPage />); await screen.findByTestId("toggle-kiorly.marketplace"); };
 
 describe("Feature flags page (KXMOP07–11)", () => {
@@ -25,8 +31,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
     await userEvent.click(screen.getByTestId("toggle-kiorly.reviews"));
     const submit = await screen.findByTestId("toggle-submit");
     expect(submit).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Reason/), "Moderation backlog");
-    await userEvent.type(screen.getByLabelText(/Ticket/), "OPS-1");
+    await fillReasonTicket();
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
     await waitFor(() => expect(screen.queryByTestId("toggle-dialog")).not.toBeInTheDocument());
@@ -38,8 +43,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
     server.use(http.put("*/api/v1/admin/flags/kiorly.reviews/values", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
     await open();
     await userEvent.click(screen.getByTestId("toggle-kiorly.reviews"));
-    await userEvent.type(await screen.findByLabelText(/Reason/), "Moderation backlog");
-    await userEvent.type(screen.getByLabelText(/Ticket/), "OPS-1");
+    await fillReasonTicket();
     await userEvent.click(screen.getByTestId("toggle-submit"));
     await waitFor(() => expect(screen.getByTestId("toggle-submit")).toBeEnabled());
     expect(screen.getByTestId("toggle-dialog")).toBeInTheDocument(); // not applied: the operator confirms MFA and repeats the change
@@ -49,8 +53,7 @@ describe("Feature flags page (KXMOP07–11)", () => {
     await open();
     await userEvent.click(screen.getByTestId("toggle-kiorly.pay_deposits"));
     expect(await screen.findByTestId("two-person-note")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/Reason/), "PSP incident");
-    await userEvent.type(screen.getByLabelText(/Ticket/), "OPS-2");
+    await fillReasonTicket("INCIDENT", "OPS-2");
     expect(screen.getByTestId("toggle-submit")).toHaveTextContent("Request approval");
     await userEvent.click(screen.getByTestId("toggle-submit"));
     await waitFor(() => expect(screen.queryByTestId("toggle-dialog")).not.toBeInTheDocument());
@@ -58,15 +61,19 @@ describe("Feature flags page (KXMOP07–11)", () => {
     expect(within(screen.getByText("kiorly.pay_deposits").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("ON");
   });
 
-  it("launch-locked flag becomes effective only after gate evidence (OP-09)", async () => {
+  it("launch-locked flag becomes effective only after gate evidence from an approval ticket (OP-09)", async () => {
     await open();
+    expect(within(screen.getByText("kiorly.telemedicine").closest("tr")!).getByTestId("flag-state")).toHaveTextContent("awaiting gate");
     await userEvent.click(screen.getByTestId("gate-kiorly.telemedicine"));
     const submit = await screen.findByTestId("gate-submit");
     expect(submit).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Gate ID/), "G-TELE-1");
-    await userEvent.type(screen.getByLabelText(/Approver/), "Dr. Ahmed El Shall");
-    await userEvent.type(screen.getByLabelText(/Approved on/), "2026-11-19");
-    await userEvent.type(screen.getByLabelText(/Document link/), "https://example.com/gate.pdf");
+    expect(await screen.findByTestId("no-tickets-hint")).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("ticket-open"));
+    await userEvent.selectOptions(screen.getByTestId("tk-just"), "COUNSEL_MEMO");
+    expect(screen.getByTestId("tk-approver")).toHaveValue("Ops Admin"); // the signed-in principal, not typed
+    await userEvent.click(screen.getByTestId("ticket-create"));
+    await waitFor(() => expect(screen.getByTestId("ticket-summary")).toBeInTheDocument()); // created, then selected for the operator
+    expect(submit).toBeEnabled();
     await userEvent.click(submit);
     await waitFor(() => expect(within(screen.getByText("kiorly.telemedicine").closest("tr")!).getByTestId("flag-state")).toHaveTextContent(/^ON$/));
   });
