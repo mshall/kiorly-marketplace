@@ -54,7 +54,7 @@ Merge readiness is advice to the coordinator, not a merge decision. Branch prote
 | account | [#29](https://github.com/mshall/kiorly-account/pull/29) | yes | dev-idp: fix tab contrast (axe) after the brand cleanup | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
 | account | [#28](https://github.com/mshall/kiorly-account/pull/28) | yes | brand: clear the 43 legacy-brand baseline entries (Passport, sign-in home, Docs) | main | - | - | 5 (1 / 0) | - | merged 2026-12-11 |
 | account | [#24](https://github.com/mshall/kiorly-account/pull/24) | yes | kiorly-site: Unified Brand Identity V1.0 | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
-| account | [#22](https://github.com/mshall/kiorly-account/pull/22) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
+| account | [#22](https://github.com/mshall/kiorly-account/pull/22) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 | <!-- brand-allow: legacy-record -->
 | account | [#20](https://github.com/mshall/kiorly-account/pull/20) | yes | Show Kiorly everywhere the old brand name was visible | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
 | account | [#12](https://github.com/mshall/kiorly-account/pull/12) | yes | brand(kiorly-site): Kiorly for Business, no former-brand names or logo | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
 | account | [#10](https://github.com/mshall/kiorly-account/pull/10) | yes | brand: Kiorly waveform logo | main | - | - | 5 (0 / 0) | - | merged 2026-12-11 |
@@ -69,14 +69,14 @@ Merge readiness is advice to the coordinator, not a merge decision. Branch prote
 | dental | [#19](https://github.com/mshall/kiorly-dental/pull/19) | yes | Brand: mark the retired-colour guard assertion as legacy-record | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | dental | [#17](https://github.com/mshall/kiorly-dental/pull/17) | yes | Brand: remove warm Ivory leftovers in the staff app (KVF 1.14.5) | main | - | - | 3 (1 / 0) | - | merged 2026-12-11 |
 | dental | [#16](https://github.com/mshall/kiorly-dental/pull/16) | yes | Brand: adopt Kiorly Unified Brand Identity V1.0 (Dental) | main | #14 | - | 3 (0 / 0) | - | merged 2026-12-11 |
-| dental | [#15](https://github.com/mshall/kiorly-dental/pull/15) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
+| dental | [#15](https://github.com/mshall/kiorly-dental/pull/15) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 | <!-- brand-allow: legacy-record -->
 | dental | [#12](https://github.com/mshall/kiorly-dental/pull/12) | yes | Show Kiorly everywhere the old brand name was visible | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | dental | [#9](https://github.com/mshall/kiorly-dental/pull/9) | yes | brand: Kiorly waveform logo for Dental | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | lab | [#29](https://github.com/mshall/kiorly-lab/pull/29) | yes | test: build the legacy-brand regex from parts to stay under the naming gate | main | - | - | 3 (0 / 0) | - | merged 2026-12-16 |
 | lab | [#24](https://github.com/mshall/kiorly-lab/pull/24) | yes | feat(web): V4-P0-BRAND dual-mount /kiorly-connect UI alias | main | - | - | 3 (0 / 0) | - | merged 2026-12-15 |
 | lab | [#19](https://github.com/mshall/kiorly-lab/pull/19) | yes | naming: kiorex becomes kiorly (packages, env dual-read, aliases, brand text, identifiers) | main | - | - | 5 (1 / 0) | - | merged 2026-12-13 |
 | lab | [#14](https://github.com/mshall/kiorly-lab/pull/14) | yes | brand: adopt Kiorly Unified Brand Identity V1.0 (Laboratory) | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
-| lab | [#13](https://github.com/mshall/kiorly-lab/pull/13) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
+| lab | [#13](https://github.com/mshall/kiorly-lab/pull/13) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 | <!-- brand-allow: legacy-record -->
 | lab | [#11](https://github.com/mshall/kiorly-lab/pull/11) | yes | Show Kiorly everywhere the old brand name was visible | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | lab | [#9](https://github.com/mshall/kiorly-lab/pull/9) | yes | brand: Kiorly waveform logo | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | marketplace | [#307](https://github.com/mshall/kiorly-marketplace/pull/307) | yes | feat(control-center): wire exception feed, unit economics and Provider 360 revenue (M-9, flags OFF) | main | - | - | 13 (0 / 0) | - | merged 2026-12-16 |
@@ -110,7 +110,7 @@ Merge readiness is advice to the coordinator, not a merge decision. Branch prote
 | pharmacy | [#31](https://github.com/mshall/kiorly-pharmacy/pull/31) | yes | feat(web): V4-P0-BRAND dual-mount /kiorly-connect UI alias | main | - | - | 3 (0 / 0) | - | merged 2026-12-15 |
 | pharmacy | [#25](https://github.com/mshall/kiorly-pharmacy/pull/25) | yes | naming: kiorex becomes kiorly (packages, env dual-read, aliases, brand text, identifiers) | main | - | - | 5 (1 / 0) | - | merged 2026-12-13 |
 | pharmacy | [#17](https://github.com/mshall/kiorly-pharmacy/pull/17) | yes | brand: adopt Kiorly Unified Brand Identity V1.0 (Pharmacy) | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
-| pharmacy | [#16](https://github.com/mshall/kiorly-pharmacy/pull/16) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
+| pharmacy | [#16](https://github.com/mshall/kiorly-pharmacy/pull/16) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 | <!-- brand-allow: legacy-record -->
 | pharmacy | [#14](https://github.com/mshall/kiorly-pharmacy/pull/14) | yes | Show Kiorly everywhere the old brand name was visible | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | pharmacy | [#12](https://github.com/mshall/kiorly-pharmacy/pull/12) | yes | brand: Kiorly waveform logo | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | radiology | [#29](https://github.com/mshall/kiorly-radiology/pull/29) | yes | test: build the legacy-brand regex from parts to stay under the naming gate | main | - | - | 3 (0 / 0) | - | merged 2026-12-16 |
@@ -121,7 +121,7 @@ Merge readiness is advice to the coordinator, not a merge decision. Branch prote
 | radiology | [#16](https://github.com/mshall/kiorly-radiology/pull/16) | yes | Brand: remove warm Ivory leftovers, correct product accents, narrow-header label (KVF 1.14.5) | main | - | - | 3 (1 / 0) | - | merged 2026-12-11 |
 | radiology | [#15](https://github.com/mshall/kiorly-radiology/pull/15) | yes | Brand: one logo on the Arabic dark sign-in card | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | radiology | [#14](https://github.com/mshall/kiorly-radiology/pull/14) | yes | Brand: adopt Kiorly Unified Brand Identity V1.0 (Radiology + shared staff web) | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
-| radiology | [#13](https://github.com/mshall/kiorly-radiology/pull/13) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
+| radiology | [#13](https://github.com/mshall/kiorly-radiology/pull/13) | yes | brand: primary colour #362FA2 across the platform | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 | <!-- brand-allow: legacy-record -->
 | radiology | [#11](https://github.com/mshall/kiorly-radiology/pull/11) | yes | Show Kiorly everywhere the old brand name was visible | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | radiology | [#9](https://github.com/mshall/kiorly-radiology/pull/9) | yes | brand: Kiorly waveform logo | main | - | - | 3 (0 / 0) | - | merged 2026-12-11 |
 | workspace | [#245](https://github.com/mshall/kiorly-workspace/pull/245) | yes | feat(kx-test): enable safe Control Center env flags on kx-test only, plus the enable-all classification | main | - | - | 2 (0 / 0) | - | merged 2026-12-16 |

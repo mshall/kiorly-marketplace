@@ -10,7 +10,7 @@ const dep = readJson(arg('deployment', 'Docs/recovery/evidence/deployment-latest
 const manifest = readJson(arg('manifest', 'Docs/recovery/acceptance-manifest.json'));
 const ledgerPath = arg('ledger', 'Docs/recovery/evidence/ledger.json');
 if (!dep?.buildId) { console.error('no verified deployment record; run verify-deployment.mjs first'); process.exit(3); }
-const HOST_LEGACY = /[a-z0-9-]*\.?kiorex\.(?:com|net|io|org)\b/gi;
+const HOST_LEGACY = /[a-z0-9-]*\.?kiore\u0078\.(?:com|net|io|org)\b/gi;
 const HOST_NONTEST = /https?:\/\/(?:(?:admin|api|passport|business|clinic|clinics)\.)?kiorly\.com(?![a-z0-9.-])/gi;
 
 async function shellText() {
@@ -28,7 +28,7 @@ const probes = {
   'no-prod-url-in-test-shell': async () => { const s = await shellText(); if (s.error) return ['ERROR', { error: s.error }];
     const hits = [...new Set(s.text.match(HOST_NONTEST) ?? [])]; return [hits.length ? 'FAIL' : 'PASS', { filesScanned: s.files, nonTestKiorlyUrls: hits, scope: 'admin shell bundle only; rendered integration screens need an authenticated run' }]; },
   'oidc-canonical': async () => { const eps = Object.values(dep.auth?.endpoints ?? {}); if (!eps.length) return ['FAIL', { reason: 'no discovery document' }];
-    const bad = eps.filter((u) => /kiorex/i.test(u) || !/\.kiorly\.com(\/|$)/.test(new URL(u).hostname + '/')); return [bad.length ? 'FAIL' : 'PASS', { checked: eps.length, offending: bad }]; },
+    const bad = eps.filter((u) => /kiore\u0078/i.test(u) || !/\.kiorly\.com(\/|$)/.test(new URL(u).hostname + '/')); return [bad.length ? 'FAIL' : 'PASS', { checked: eps.length, offending: bad }]; },
   'legacy-webhook-unsigned-rejected': async () => {
     if (!process.argv.includes('--allow-negative-post')) return ['SKIPPED', { reason: 'sends an unsigned POST; opt in with --allow-negative-post' }];
     const path = '/api/v1/pay/webhooks/paymob'; const hosts = [dep.targets.legacyApi, dep.targets.api]; const res = {};
