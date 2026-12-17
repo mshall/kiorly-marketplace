@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4191,
- "files": 857,
+ "total": 4329,
+ "files": 866,
  "byClass": {
-  "OWNED_CONTRACT": 1577,
-  "TEST_FIXTURE": 1435,
-  "INFRASTRUCTURE_RESOURCE": 385,
-  "HISTORICAL_DOCUMENTATION": 315,
+  "OWNED_CONTRACT": 1578,
+  "TEST_FIXTURE": 1439,
+  "HISTORICAL_DOCUMENTATION": 445,
+  "INFRASTRUCTURE_RESOURCE": 386,
   "STORED_CONFIGURATION": 178,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "THIRD_PARTY_IDENTIFIER": 60,
@@ -15,7 +15,8 @@
   "TEMPORARY_COMPATIBILITY": 36,
   "EXTERNAL_INTEGRATION": 34,
   "USER_VISIBLE_DEFECT": 20,
-  "FALSE_POSITIVE": 3
+  "FALSE_POSITIVE": 3,
+  "PUBLIC_URL": 2
  },
  "rows": [
   {
@@ -1094,7 +1095,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    65155
+    65293
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -1104,10 +1105,10 @@
    "token": "KIOREX",
    "count": 4,
    "lines": [
-    68756,
-    68987,
-    81775,
-    81778
+    68894,
+    69125,
+    81913,
+    81916
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -1117,8 +1118,8 @@
    "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    68757,
-    68988
+    68895,
+    69126
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1128,10 +1129,10 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 4,
    "lines": [
-    69208,
-    69259,
-    69322,
-    78229
+    69346,
+    69397,
+    69460,
+    78367
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1141,8 +1142,8 @@
    "token": "kiorex_pay",
    "count": 2,
    "lines": [
-    70953,
-    70992
+    71091,
+    71130
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1152,7 +1153,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    87175
+    87313
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1162,7 +1163,7 @@
    "token": "kiorex-account",
    "count": 1,
    "lines": [
-    65156
+    65294
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1172,7 +1173,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    42417
+    42555
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1182,7 +1183,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    71475
+    71613
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -1195,7 +1196,7 @@
     13551,
     13580,
     13580,
-    70506
+    70644
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -1229,14 +1230,14 @@
    "token": "x-kiorex-market",
    "count": 8,
    "lines": [
-    49970,
-    50126,
-    50158,
-    52995,
-    55337,
-    55377,
-    55409,
-    55441
+    50108,
+    50264,
+    50296,
+    53133,
+    55475,
+    55515,
+    55547,
+    55579
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1256,7 +1257,7 @@
    "token": "x-kiorex-signature",
    "count": 1,
    "lines": [
-    45038
+    45176
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -15076,6 +15077,19 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/test/ws-c-data.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 4,
+   "lines": [
+    140,
+    143,
+    149,
+    158
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/api/test/ws5-late-success.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -22270,7 +22284,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    1968
+    1972
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -22280,8 +22294,8 @@
    "token": "kiorexPatientRef",
    "count": 2,
    "lines": [
-    1123,
-    1123
+    1127,
+    1127
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -24592,6 +24606,756 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "Docs/recovery/acceptance-manifest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.com",
+   "count": 1,
+   "lines": [
+    2274
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/defects/G.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "api.test.kiorex.com",
+   "count": 2,
+   "lines": [
+    5,
+    7
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    38
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "DNS:*.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    50
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "DNS:test.kiorex.com",
+   "count": 1,
+   "lines": [
+    50
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    8
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.ai_navigation",
+   "count": 2,
+   "lines": [
+    183,
+    375
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.category.physiotherapy",
+   "count": 2,
+   "lines": [
+    184,
+    376
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_ingress",
+   "count": 2,
+   "lines": [
+    185,
+    377
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.comms_web_push",
+   "count": 2,
+   "lines": [
+    186,
+    378
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.continuity",
+   "count": 2,
+   "lines": [
+    187,
+    379
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.diagnostic_wallet",
+   "count": 2,
+   "lines": [
+    188,
+    380
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.enterprise_onboarding",
+   "count": 2,
+   "lines": [
+    189,
+    381
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.family_accounts",
+   "count": 2,
+   "lines": [
+    106,
+    298
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.health_passport",
+   "count": 2,
+   "lines": [
+    107,
+    299
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.home_visits",
+   "count": 2,
+   "lines": [
+    190,
+    382
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.identity_relationships",
+   "count": 2,
+   "lines": [
+    191,
+    383
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.insurance_control_center",
+   "count": 2,
+   "lines": [
+    192,
+    384
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_bookings",
+   "count": 2,
+   "lines": [
+    193,
+    385
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_compare",
+   "count": 2,
+   "lines": [
+    194,
+    386
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_identity_events",
+   "count": 2,
+   "lines": [
+    195,
+    387
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_order_intake",
+   "count": 2,
+   "lines": [
+    196,
+    388
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.lab_orders",
+   "count": 2,
+   "lines": [
+    197,
+    389
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.marketplace",
+   "count": 2,
+   "lines": [
+    108,
+    300
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_ai_consultant",
+   "count": 2,
+   "lines": [
+    198,
+    390
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_document_intelligence",
+   "count": 2,
+   "lines": [
+    199,
+    391
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_kpis",
+   "count": 2,
+   "lines": [
+    109,
+    301
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.onboarding_whatsapp",
+   "count": 2,
+   "lines": [
+    200,
+    392
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_acquisition_activation",
+   "count": 2,
+   "lines": [
+    201,
+    393
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_care_hub",
+   "count": 2,
+   "lines": [
+    202,
+    394
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_feedback",
+   "count": 2,
+   "lines": [
+    110,
+    302
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_insurance",
+   "count": 2,
+   "lines": [
+    203,
+    395
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_plan_acceptance",
+   "count": 2,
+   "lines": [
+    111,
+    303
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.patient_reliability",
+   "count": 2,
+   "lines": [
+    204,
+    396
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pay_deposits",
+   "count": 2,
+   "lines": [
+    112,
+    304
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.pharmacy_orders",
+   "count": 2,
+   "lines": [
+    205,
+    397
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_calendar",
+   "count": 2,
+   "lines": [
+    206,
+    398
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_profiles",
+   "count": 2,
+   "lines": [
+    207,
+    399
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.professional_workspace",
+   "count": 2,
+   "lines": [
+    208,
+    400
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_applicant_portal",
+   "count": 2,
+   "lines": [
+    209,
+    401
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_ops_center",
+   "count": 2,
+   "lines": [
+    210,
+    402
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_provisioning",
+   "count": 2,
+   "lines": [
+    211,
+    403
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success",
+   "count": 2,
+   "lines": [
+    113,
+    305
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success_nudges",
+   "count": 2,
+   "lines": [
+    212,
+    404
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.radiology_bookings",
+   "count": 2,
+   "lines": [
+    213,
+    405
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.record_vault",
+   "count": 2,
+   "lines": [
+    114,
+    306
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reliability_deposit_rule",
+   "count": 2,
+   "lines": [
+    214,
+    406
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.resolution_center",
+   "count": 2,
+   "lines": [
+    215,
+    407
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_advisor_ai",
+   "count": 2,
+   "lines": [
+    216,
+    408
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.revenue_assurance",
+   "count": 2,
+   "lines": [
+    217,
+    409
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.review_ai_moderation",
+   "count": 2,
+   "lines": [
+    218,
+    410
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.reviews",
+   "count": 2,
+   "lines": [
+    115,
+    307
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.sponsored_listings",
+   "count": 2,
+   "lines": [
+    116,
+    308
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_care",
+   "count": 2,
+   "lines": [
+    219,
+    411
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.surgical_travel",
+   "count": 2,
+   "lines": [
+    220,
+    412
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.survey_page",
+   "count": 2,
+   "lines": [
+    117,
+    309
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.telemedicine",
+   "count": 2,
+   "lines": [
+    221,
+    413
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.valued_patient_badge",
+   "count": 2,
+   "lines": [
+    222,
+    414
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_events",
+   "count": 2,
+   "lines": [
+    118,
+    310
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.vertical_grant_verify",
+   "count": 2,
+   "lines": [
+    119,
+    311
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.wallet_ocr",
+   "count": 2,
+   "lines": [
+    223,
+    415
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_ai_assistant",
+   "count": 2,
+   "lines": [
+    224,
+    416
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.whatsapp_booking",
+   "count": 2,
+   "lines": [
+    120,
+    312
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.workflow_automation",
+   "count": 2,
+   "lines": [
+    225,
+    417
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "test.kiorex.com",
+   "count": 1,
+   "lines": [
+    49
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/G_PROGRESS.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    53
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/G_PROGRESS.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex*",
+   "count": 1,
+   "lines": [
+    58
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/pr-inventory.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    77,
+    111
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/pr-inventory.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    89
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
    "file": "Docs/RUNBOOK.md",
    "class": "OWNED_CONTRACT",
    "token": "DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform",
@@ -26651,6 +27415,56 @@
     16
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "tools/qualify/run-probes.mjs",
+   "class": "INFRASTRUCTURE_RESOURCE",
+   "token": "/kiorex/i.test",
+   "count": 1,
+   "lines": [
+    31
+   ],
+   "why": "secret store path / resource name"
+  },
+  {
+   "file": "tools/qualify/run-probes.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    13
+   ],
+   "why": "lowercase identifier"
+  },
+  {
+   "file": "tools/qualify/suites/branding.json",
+   "class": "PUBLIC_URL",
+   "token": "kiorex.com",
+   "count": 1,
+   "lines": [
+    9
+   ],
+   "why": "legacy public host in source"
+  },
+  {
+   "file": "tools/qualify/verify-deployment.mjs",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "https://api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    3
+   ],
+   "why": "code comment names a legacy host (reworded when the file is next edited)"
+  },
+  {
+   "file": "tools/qualify/verify-deployment.mjs",
+   "class": "PUBLIC_URL",
+   "token": "https://api.test.kiorex.com",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "legacy public host in source"
   }
  ]
 }
