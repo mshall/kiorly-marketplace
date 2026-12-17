@@ -33,3 +33,25 @@ da688548c327adf2aded825e99c02cdb9b6238ca:Docs/recovery/feature-inventory.json:ge
 5726c8d95a8d4a065a6f2c5ff62a421666804f2c:Docs/recovery/D_FLAG_INVENTORY.json:generic-api-key:3041
 # Reviewed false positive: flag key name in the generated flag inventory (squash-merge commit fingerprint), not a credential.
 4dd2504597f013cee729737e72eec4827cff3716:Docs/recovery/D_FLAG_INVENTORY.json:generic-api-key:3041
+# Reviewed false positives: generated recovery inventories (flag keys, legacy-name occurrences), squash-merge fingerprint; no credentials.
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/feature-inventory.json:generic-api-key:62123
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:10952
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:1119
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:16015
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:18339
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:18359
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:19027
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:19058
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:19344
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:20456
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:22372
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:2585
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:29558
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:29580
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:29700
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:29710
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:44
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:624
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:7149
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:7518
+8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:844
