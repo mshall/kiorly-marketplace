@@ -1713,6 +1713,10 @@
 | GET | `/api/v1/partner/continuity/shares/{id}` | The records named in one share, at their latest version, while it is active. Revoked, expired or another organisation's share is 404 SHARE_NOT_FOUND; every read is in the patient's access history |
 | POST | `/api/v1/partner/passport/redeem` | Redeem a scanned kxhp1 token: 200 with ONLY the granted demographics, or 202 PENDING_PATIENT_APPROVAL when this provider has no grant yet |
 | GET | `/api/v1/partner/passport/approvals/{id}` | Poll a pending request: 202 while waiting; 200 GRANTED with the data once (after approval), DENIED, EXPIRED or REVOKED |
+| POST | `/api/v1/partner/passport/finance/plans` | Issue a quote, deposit plan, instalment plan or invoice for a booking of this organisation (no charge is made; idempotent on idempotencyKey) |
+| GET | `/api/v1/partner/passport/finance/plans/{id}` | Own plan: schedule and totals (money only) |
+| POST | `/api/v1/partner/passport/finance/plans/{id}/cancel` | Cancel a plan with no payments |
+| POST | `/api/v1/partner/passport/coverage` | Record coverage seen for the patient of a booking of this organisation (PROVIDER_RECORDED, never VERIFIED) |
 | GET | `/api/v1/partner/commissions/settlement-statement` | Settlement statement of the signed partner's own organisation and period (same figures and shape as the ops route; Clinic: tenant in X-Kiorly-Org-Ref; Pharmacy and Lab: the partner registration) |
 | GET | `/api/v1/partner/commissions/settlement-statement/export` | CSV of the same statement (audited) |
 | GET | `/api/v1/vertical/reviews` | The calling organisation's reviews (newest first, 20 per page; unreplied=true filters) |
@@ -1761,6 +1765,7 @@
 |---|---|---|
 | GET | `/api/v1/me/passport/finance` | Own financial center: plans (patient or family payer view), receipts, refunds, disputes |
 | POST | `/api/v1/me/passport/finance/plans/{id}/refund-check` | Whether and how much of a payment on this plan can be refunded now (independent of marketplace discovery state) |
+| POST | `/api/v1/me/passport/finance/plans/{id}/installments/{seq}/pay-link` | Payment link for one instalment's unpaid remainder (patient or named payer); the same link is returned until that charge settles |
 | GET | `/api/v1/me/passport/finance/plans/{id}/invoice.pdf` | Co-branded invoice for one plan (payer copy omits the service) |
 | GET | `/api/v1/me/passport/coverage` | Own coverage rows with status and trust label (source and time) |
 | POST | `/api/v1/me/passport/coverage` | Enter coverage (always recorded as PATIENT_ENTERED) |

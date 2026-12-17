@@ -181,3 +181,30 @@ export function projectPlan(plan: PlanRecord, payments: PaymentFact[], sub: stri
   if (role === 'PATIENT') view.serviceLabel = plan.serviceLabel;
   return view;
 }
+
+// ───────────── provider-side plan issuing (ps-06 phase 2) ─────────────
+
+export type PlanRequest = { kind: PlanKind; currency: string; totalMinor: number; count: number; firstDueAt: Date; intervalDays: number };
+const DAY = 86_400_000;
+const startOfUtcDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+
+/** Whether a provider may issue this plan. A plan only states an obligation: it creates no charge. Returns the first reason it is refused. */
+export function validatePlanRequest(r: PlanRequest, now: Date): { ok: true } | { ok: false; code: string } {
+  if (!['QUOTE', 'DEPOSIT_PLAN', 'INSTALLMENTS', 'INVOICE'].includes(r.kind)) return { ok: false, code: 'INVALID_KIND' };
+  if (!/^[A-Z]{3}$/.test(r.currency)) return { ok: false, code: 'INVALID_CURRENCY' };
+  if (!Number.isSafeInteger(r.totalMinor) || r.totalMinor <= 0 || r.totalMinor > 2_147_483_647) return { ok: false, code: 'INVALID_TOTAL' };
+  if (!Number.isInteger(r.count) || r.count < 1 || r.count > 12) return { ok: false, code: 'INVALID_COUNT' };
+  if (r.kind === 'INSTALLMENTS' ? r.count < 2 : r.count !== 1) return { ok: false, code: 'COUNT_KIND_MISMATCH' };
+  if (r.count > 1 && (!Number.isInteger(r.intervalDays) || r.intervalDays < 1 || r.intervalDays > 90)) return { ok: false, code: 'INVALID_INTERVAL' };
+  if (r.totalMinor < r.count) return { ok: false, code: 'TOTAL_TOO_SMALL' }; // every instalment must be at least one minor unit
+  const t = r.firstDueAt.getTime();
+  if (!Number.isFinite(t) || t < startOfUtcDay(now).getTime()) return { ok: false, code: 'DUE_IN_PAST' };
+  if (t > now.getTime() + 365 * DAY) return { ok: false, code: 'DUE_TOO_FAR' };
+  return { ok: true };
+}
+
+/** What a payment link for one instalment is for: its unpaid remainder (the instalment amount less what the plan's net payments already cover). */
+export function remainingFor(installments: { seq: number; amountMinor: number; paidMinor: number }[], seq: number): number | null {
+  const i = installments.find((x) => x.seq === seq);
+  return i ? Math.max(0, i.amountMinor - i.paidMinor) : null;
+}

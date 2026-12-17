@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, notFound } from '../common/errors';
+import { badRequest, conflict, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PATIENT_INSURANCE_FLAG } from '../insurance/insurance-public';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  applyNetworkFilter, coverageStatus, eligibilityFor, networkFilterFor, trustLabel,
-  type ApprovalRef, type BenefitRule, type CoverageRecord, type CoverageSource, type DirectoryProvider,
+  applyNetworkFilter, applyVerification, coverageStatus, eligibilityFor, mergeProviderRecord, networkFilterFor, trustLabel,
+  type ApprovalRef, type BenefitRule, type CoverageRecord, type CoverageSource, type DirectoryProvider, type InsurerVerification, type WriteResult,
 } from './passport-coverage-core';
 
 type Row = {
@@ -77,5 +77,52 @@ export class PassportCoverageService {
     await this.on();
     const filter = networkFilterFor(toRecord(await this.own(sub, id)));
     return providers ? { filter, results: applyNetworkFilter(providers, filter) } : { filter };
+  }
+
+  // ───────────── writers: the only ways a row becomes PROVIDER_RECORDED or VERIFIED ─────────────
+
+  private toData(w: WriteResult) {
+    return {
+      insurerName: w.insurerName, planName: w.planName, networkName: w.networkName, source: w.source, verifiedAt: w.verifiedAt, validFrom: w.validFrom, validUntil: w.validUntil,
+      benefits: w.benefits as never, approvals: w.approvals.map((a) => ({ ...a, decidedAt: a.decidedAt ? a.decidedAt.toISOString() : null })) as never, claimRefs: w.claimRefs as never,
+    };
+  }
+
+  /**
+   * A provider records coverage it saw for the patient of one of ITS bookings (the authenticated organisation must own the booking). The row is PROVIDER_RECORDED, with the
+   * time it was recorded; it can never be written as VERIFIED here, and a change to the terms of a VERIFIED row drops it back (core: mergeProviderRecord).
+   */
+  async recordByProvider(orgRef: string, b: CoverageInput & { bookingId: string; benefits?: BenefitRule[]; approvals?: { ref: string; serviceCode: string; status: ApprovalRef['status']; decidedAt?: string | null }[]; claimRefs?: string[] }, now = new Date()) {
+    await this.on();
+    if (!b.insurerName?.trim()) throw badRequest('INSURER_REQUIRED', 'insurerName is required');
+    const bk = await this.prisma.bookingIntent.findUnique({ where: { id: b.bookingId }, select: { sub: true, dependantId: true, clinicId: true, tenantId: true } });
+    if (!bk || (bk.clinicId !== orgRef && bk.tenantId !== orgRef)) throw notFound('BOOKING_NOT_FOUND', 'Booking not found'); // another organisation's booking is the same 404
+    const candidates = (await this.prisma.passportCoverage.findMany({ where: { holderSub: bk.sub, dependantId: bk.dependantId }, take: 20 })) as unknown as Row[];
+    const found = candidates.find((r) => r.insurerName.trim().toLowerCase() === b.insurerName.trim().toLowerCase());
+    const w = mergeProviderRecord(found ? toRecord(found) : null, {
+      insurerName: b.insurerName, planName: b.planName, networkName: b.networkName,
+      validFrom: b.validFrom === undefined ? undefined : this.day(b.validFrom), validUntil: b.validUntil === undefined ? undefined : this.day(b.validUntil),
+      benefits: b.benefits, claimRefs: b.claimRefs,
+      approvals: b.approvals?.map((a) => ({ ref: a.ref, serviceCode: a.serviceCode, status: a.status, decidedAt: a.decidedAt ? new Date(a.decidedAt) : null })),
+    });
+    if (w.validFrom && w.validUntil && w.validUntil < w.validFrom) throw badRequest('INVALID_PERIOD', 'validUntil is before validFrom');
+    const r = found
+      ? await this.prisma.passportCoverage.update({ where: { id: found.id }, data: { ...this.toData(w), recordedAt: now, recordedBy: `org:${orgRef}` } })
+      : await this.prisma.passportCoverage.create({ data: { holderSub: bk.sub, dependantId: bk.dependantId, ...this.toData(w), recordedAt: now, recordedBy: `org:${orgRef}` } });
+    return { id: r.id, source: r.source, recordedAt: r.recordedAt, verificationReset: w.verificationReset };
+  }
+
+  /**
+   * An insurer's answer delivered by an insurer adapter (none is connected yet, so nothing calls this in a live path): the only way a row becomes VERIFIED. The caller names the
+   * row; the answer must be from the same insurer, carry its reference and not be dated in the future (core: applyVerification).
+   */
+  async applyInsurerVerification(coverageId: string, v: InsurerVerification, now = new Date()) {
+    await this.on();
+    const row = await this.prisma.passportCoverage.findUnique({ where: { id: coverageId } });
+    if (!row) throw notFound('COVERAGE_NOT_FOUND', 'Coverage not found');
+    const out = applyVerification(toRecord(row as unknown as Row), v, now);
+    if (!out.ok) throw conflict(out.code, `Verification refused: ${out.code}`);
+    const r = await this.prisma.passportCoverage.update({ where: { id: coverageId }, data: { ...this.toData(out.result), verifiedBy: `insurer:${v.insurerRef}` } });
+    return { id: r.id, source: r.source, verifiedAt: r.verifiedAt, validUntil: r.validUntil };
   }
 }

@@ -63,6 +63,15 @@ export class PassportFinanceService {
     return { plans: views, receipts, refunds: myRefunds, disputes };
   }
 
+  /** One plan the caller may pay on (patient or named payer): its instalments with what each already has covered, and the status of every payment bound to each. */
+  async payable(sub: string, planId: string) {
+    const { plans, intents } = await this.load(sub, planId);
+    const plan = plans[0];
+    if (!plan) throw notFound('PLAN_NOT_FOUND', 'Plan not found');
+    const byId = new Map(intents.map((x) => [x.id, x.status]));
+    return { plan, role: viewerRole(asRecord(plan), sub)!, installments: this.paidByInstallment(plan, this.facts(intents)), statusOf: (id: string) => byId.get(id) ?? null };
+  }
+
   async refundable(sub: string, planId: string, paymentId: string, amountMinor: number) {
     const { plans, intents, refunds } = await this.load(sub, planId);
     const plan = plans[0];

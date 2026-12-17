@@ -24050,6 +24050,46 @@
         ]
       }
     },
+    "/api/v1/me/passport/finance/plans/{id}/installments/{seq}/pay-link": {
+      "post": {
+        "operationId": "PassportFinanceController_payLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seq",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Payment link for one instalment's unpaid remainder (patient or named payer); the same link is returned until that charge settles",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
     "/api/v1/me/passport/finance/plans/{id}/invoice.pdf": {
       "get": {
         "operationId": "PassportFinanceController_invoice",
@@ -24217,6 +24257,298 @@
         "summary": "The approved network filter for directory search: the network name only",
         "tags": [
           "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/finance/plans": {
+      "post": {
+        "operationId": "PassportFinancePartnerController_issuePlan",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuePlanBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issue a quote, deposit plan, instalment plan or invoice for a booking of this organisation (no charge is made; idempotent on idempotencyKey)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/finance/plans/{id}": {
+      "get": {
+        "operationId": "PassportFinancePartnerController_plan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own plan: schedule and totals (money only)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/finance/plans/{id}/cancel": {
+      "post": {
+        "operationId": "PassportFinancePartnerController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a plan with no payments",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport/coverage": {
+      "post": {
+        "operationId": "PassportFinancePartnerController_recordCoverage",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordCoverageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record coverage seen for the patient of a booking of this organisation (PROVIDER_RECORDED, never VERIFIED)",
+        "tags": [
+          "partner"
         ]
       }
     },
@@ -76303,6 +76635,182 @@
           }
         },
         "required": [
+          "insurerName"
+        ]
+      },
+      "IssuePlanBody": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUOTE",
+              "DEPOSIT_PLAN",
+              "INSTALLMENTS",
+              "INVOICE"
+            ]
+          },
+          "totalMinor": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sellerName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "firstDueAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "intervalDays": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "serviceLabel": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "bookingId",
+          "idempotencyKey",
+          "kind",
+          "totalMinor",
+          "sellerName",
+          "firstDueAt"
+        ]
+      },
+      "BenefitBody": {
+        "type": "object",
+        "properties": {
+          "serviceCode": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "covered": {
+            "type": "boolean"
+          },
+          "copayMinor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "coinsuranceBps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "annualLimitMinor": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "serviceCode",
+          "covered"
+        ]
+      },
+      "ApprovalBody": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "serviceCode": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "DENIED",
+              "PENDING"
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "ref",
+          "serviceCode",
+          "status"
+        ]
+      },
+      "RecordCoverageBody": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "insurerName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "planName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "networkName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "validFrom": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "validUntil": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "benefits": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BenefitBody"
+            }
+          },
+          "approvals": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalBody"
+            }
+          },
+          "claimRefs": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "bookingId",
           "insurerName"
         ]
       },

@@ -5,6 +5,7 @@ import { AuthUser, CurrentUser } from '../common/auth';
 import { badRequest, forbidden } from '../common/errors';
 import { payOrchestrationOn } from '../patient-pay/patient-pay-public';
 import { PassportCoverageService, type CoverageInput } from './passport-coverage.service';
+import { PassportFinanceIssueService } from './passport-finance-issue.service';
 import { PassportFinanceService } from './passport-finance.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
@@ -16,7 +17,7 @@ class CoverageBody { @IsString() insurerName!: string; @IsOptional() @IsString()
 @ApiTags('passport-finance')
 @Controller('me/passport')
 export class PassportFinanceController {
-  constructor(private readonly fin: PassportFinanceService, private readonly cov: PassportCoverageService) {}
+  constructor(private readonly fin: PassportFinanceService, private readonly cov: PassportCoverageService, private readonly issue: PassportFinanceIssueService) {}
   private on() { if (!payOrchestrationOn()) throw forbidden('FEATURE_DISABLED', 'Kiorly Pay orchestration is not enabled', { key: 'KX_PAY_ORCHESTRATION' }); }
 
   @ApiOkResponse(OBJ) @Get('finance') @ApiOperation({ summary: 'Own financial center: plans (patient or family payer view), receipts, refunds, disputes' })
@@ -24,6 +25,9 @@ export class PassportFinanceController {
 
   @ApiOkResponse(OBJ) @Post('finance/plans/:id/refund-check') @ApiOperation({ summary: 'Whether and how much of a payment on this plan can be refunded now (independent of marketplace discovery state)' })
   refundCheck(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: RefundCheckBody) { this.on(); return this.fin.refundable(u.sub, id, b.paymentId, b.amountMinor); }
+
+  @ApiOkResponse(OBJ) @Post('finance/plans/:id/installments/:seq/pay-link') @ApiOperation({ summary: 'Payment link for one instalment\'s unpaid remainder (patient or named payer); the same link is returned until that charge settles' })
+  payLink(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('seq') seq: string) { this.on(); const n = Number(seq); if (!Number.isInteger(n) || n < 1 || n > 12) throw badRequest('INVALID_SEQ', 'seq must be 1 to 12'); return this.issue.payLink(u.sub, id, n); }
 
   @ApiQuery({ name: 'lang', required: false, enum: ['en', 'ar'] }) @ApiOkResponse(PDF) @Get('finance/plans/:id/invoice.pdf') @ApiOperation({ summary: 'Co-branded invoice for one plan (payer copy omits the service)' })
   async invoice(@CurrentUser() u: AuthUser, @Param('id') id: string, @Res({ passthrough: true }) res: { setHeader(k: string, v: string): void }, @Query('lang') lang?: string) {
