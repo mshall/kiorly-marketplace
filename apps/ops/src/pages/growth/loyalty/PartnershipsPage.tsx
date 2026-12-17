@@ -51,7 +51,7 @@ function CodesPanel({ p, canManage }: { p: Program; canManage: boolean }) {
           { key: "l", header: t("growth.loyalty.ptn.codeLabel"), cell: (r) => r.label },
           { key: "u", header: t("growth.loyalty.ptn.codeUsed"), cell: (r) => <span className="tabular-nums">{fmtN(r.redeemedCount)} / {fmtN(r.maxRedemptions)}</span> },
           { key: "s", header: t("growth.loyalty.ptn.colStatus"), cell: (r) => <StatusChip tone={r.status === "ACTIVE" ? "success" : "neutral"}>{t(`growth.loyalty.ptn.codeStatus.${r.status}`)}</StatusChip> },
-          { key: "a", header: "", cell: (r) => canManage && r.status === "ACTIVE" ? <button type="button" className="h-11 rounded-xl border px-3 text-sm" onClick={() => revoke.mutate({ id: p.id, codeId: r.id })} data-testid={`ptn-revoke-${r.id}`}>{t("growth.loyalty.ptn.revoke")}</button> : null },
+          { key: "a", header: "", cell: (r) => canManage && r.status === "ACTIVE" ? <button disabled={revoke.isPending} type="button" className="h-11 rounded-xl border px-3 text-sm" onClick={() => revoke.mutate({ id: p.id, codeId: r.id })} data-testid={`ptn-revoke-${r.id}`}>{t("growth.loyalty.ptn.revoke")}</button> : null },
         ]} />)}
     </Section>
   );

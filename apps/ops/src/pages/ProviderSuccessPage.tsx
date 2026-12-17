@@ -66,7 +66,7 @@ export default function ProviderSuccessPage() {
                 <div className="flex flex-wrap gap-1.5">{o.signals.map((s) => <StatusChip key={s.id} tone="warning" dot={false}>{t(`ps.sig.${s.signal}`)}{s.cohort === "HOLDOUT" ? ` · ${t("ps.holdout")}` : ""}{s.nudges ? ` · ${s.nudges}×` : ""}</StatusChip>)}</div>
                 <div className="flex flex-wrap gap-2">
                   {!o.consent && !o.optedOut && <Button size="sm" variant="outline" onClick={() => setConsentFor(o)}>{t("ps.recordConsent")}</Button>}
-                  {!o.optedOut && <Button size="sm" variant="ghost" onClick={() => pref.mutate({ orgRef: o.orgRef, optOut: true })}>{t("ps.optOut")}</Button>}
+                  {!o.optedOut && <Button disabled={pref.isPending} size="sm" variant="ghost" onClick={() => pref.mutate({ orgRef: o.orgRef, optOut: true })}>{t("ps.optOut")}</Button>}
                 </div>
               </li>))}</ul>
           )}

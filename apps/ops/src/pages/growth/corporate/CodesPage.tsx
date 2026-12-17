@@ -38,7 +38,7 @@ export default function CodesPage({ accountId, canManage }: { accountId: string;
           { key: "k", header: t("growth.corporate.codeKind"), cell: (r) => t(`growth.corporate.kind.${r.kind}`) },
           { key: "u", header: t("growth.corporate.codeUsed"), cell: (r) => <span className="tabular-nums">{fmtN(r.redeemedCount)} / {fmtN(r.maxRedemptions)}</span> },
           { key: "s", header: t("growth.corporate.colStatus"), cell: (r) => <StatusChip tone={r.status === "ACTIVE" ? "success" : "neutral"}>{t(`growth.corporate.codeStatus.${r.status}`)}</StatusChip> },
-          { key: "a", header: "", cell: (r) => canManage && r.status === "ACTIVE" ? <button type="button" className="h-11 rounded-xl border px-3 text-sm" onClick={() => revoke.mutate({ id: accountId, codeId: r.id })} data-testid={`corp-revoke-${r.id}`}>{t("growth.corporate.revoke")}</button> : null },
+          { key: "a", header: "", cell: (r) => canManage && r.status === "ACTIVE" ? <button disabled={revoke.isPending} type="button" className="h-11 rounded-xl border px-3 text-sm" onClick={() => revoke.mutate({ id: accountId, codeId: r.id })} data-testid={`corp-revoke-${r.id}`}>{t("growth.corporate.revoke")}</button> : null },
         ]} />)}
     </Section>
   );

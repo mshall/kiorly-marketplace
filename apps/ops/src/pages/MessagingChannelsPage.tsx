@@ -76,7 +76,7 @@ export default function MessagingChannelsPage() {
       )}
       <section className="mt-6" aria-label={t("messaging.channels.templates")}>
         <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold">{t("messaging.channels.templates")}</h2>
-          <div className="flex gap-2"><Button variant="outline" onClick={() => a.sync.mutate(undefined, { onSuccess: (r) => toast.success(t("messaging.channels.synced", { n: r.updated })), onError: err })} data-testid="templates-sync">{t("messaging.channels.sync")}</Button><Button variant="outline" onClick={() => void download()} data-testid="templates-export">{t("messaging.channels.export")}</Button></div></div>
+          <div className="flex gap-2"><Button disabled={a.sync.isPending} variant="outline" onClick={() => a.sync.mutate(undefined, { onSuccess: (r) => toast.success(t("messaging.channels.synced", { n: r.updated })), onError: err })} data-testid="templates-sync">{t("messaging.channels.sync")}</Button><Button variant="outline" onClick={() => void download()} data-testid="templates-export">{t("messaging.channels.export")}</Button></div></div>
         {tpl.isLoading ? <CardSkeleton rows={2} /> : tpl.error ? <ErrorState error={tpl.error} onRetry={() => void tpl.refetch()} /> : (
           <DataTable caption={t("messaging.channels.templates")} rows={tpl.data!} rowKey={(r) => `${r.key}:${r.language}`} empty="-" columns={[
             { key: "k", header: t("messaging.template"), cell: (r) => <code className="text-xs" dir="ltr">{r.key}</code> },
