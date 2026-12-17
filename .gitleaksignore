@@ -56,7 +56,7 @@ da688548c327adf2aded825e99c02cdb9b6238ca:Docs/recovery/feature-inventory.json:ge
 8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:7518
 8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:844
 
-# Reviewed false positives (ps-07, 17 Dec 2026): regenerated naming-inventory.json lists legacy identifiers (KIOREX_ENV=test, kiorex-growth.v1, com.kiorex.app and similar) as 'token' labels; no credentials. One entry per fingerprint, introduced by the ps-07 commit; merge with a merge commit so the SHA stays.
+# Reviewed false positives (ps-07, 17 Dec 2026): the regenerated naming inventory lists legacy identifiers as token labels; no credentials. One entry per fingerprint. Merge with a merge commit so the commit id stays.
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:43
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:481
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:701
