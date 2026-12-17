@@ -63,6 +63,8 @@ const ControlCenterQueuesPage = lazy(() => import("@/pages/ControlCenterQueuesPa
 const ControlCenterApprovalsInboxPage = lazy(() => import("@/pages/ControlCenterApprovalsInboxPage"));
 const ControlCenterAdminSearchPage = lazy(() => import("@/pages/ControlCenterAdminSearchPage"));
 const ControlCenterEffectivePermissionsPage = lazy(() => import("@/pages/ControlCenterEffectivePermissionsPage"));
+const HelpCenterPage = lazy(() => import("@/help/HelpCenterPage"));
+const HelpArticlePage = lazy(() => import("@/help/HelpArticlePage"));
 const ControlCenterSupportTicketsPage = lazy(() => import("@/pages/ControlCenterSupportTicketsPage"));
 const ControlCenterPatientAccountsPage = lazy(() => import("@/pages/ControlCenterPatientAccountsPage"));
 const ControlCenterCustomerSuccessPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessPage"));
@@ -197,6 +199,8 @@ export function AppRoutes() {
           <Route path="control-center/approvals" element={<ControlCenterApprovalsInboxPage />} />
           <Route path="control-center/search" element={<ControlCenterAdminSearchPage />} />
           <Route path="control-center/permissions" element={<ControlCenterEffectivePermissionsPage />} />
+          <Route path="help" element={<HelpCenterPage />} />
+          <Route path="help/articles/:articleId" element={<HelpArticlePage />} />
           <Route path="control-center/support" element={<ControlCenterSupportTicketsPage />} />
           <Route path="control-center/patient-accounts" element={<ControlCenterPatientAccountsPage />} />
           <Route path="control-center/customer-success" element={<ControlCenterCustomerSuccessPage />} />

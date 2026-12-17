@@ -1111,6 +1111,16 @@
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/config` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/business/overview` |  |
+| GET | `/api/v1/admin/internal/help/catalogue` | Help: the articles and role-family guides the caller may read (effective seats, not role names), with the caller's effective capabilities; language fallback ar|en|fr|es |
+| GET | `/api/v1/admin/internal/help/search` | Help: search across authorized articles only (ar, en, fr, es); results and snippets never include an article the caller may not read |
+| GET | `/api/v1/admin/internal/help/context` | Help: contextual articles for one console route (authorized only), used by the "Help" link on complex pages |
+| GET | `/api/v1/admin/internal/help/export` | Help: export of exactly the articles the caller may read (markdown in JSON); audited |
+| GET | `/api/v1/admin/internal/help/articles/{id}` | Help: one article; 404 when it does not exist OR the caller may not read it |
+| GET | `/api/v1/admin/internal/help/articles/{id}/media/{file}` | Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches |
+| POST | `/api/v1/admin/internal/help/feedback` | Help: article feedback routed to the existing support tickets (GENERAL queue) with feature id, article version, app version and language; a comment with personal or secret data is refused |
+| GET | `/api/v1/admin/internal/help/governance` | Help governance: lifecycle, archive state and history (help.govern capability) |
+| POST | `/api/v1/admin/internal/help/governance/articles/{id}/archive` | Help governance: archive an article (reason required; audited; reversible) |
+| POST | `/api/v1/admin/internal/help/governance/articles/{id}/restore` | Help governance: restore an archived article (reason required; audited) |
 
 ## kiorly-pay
 

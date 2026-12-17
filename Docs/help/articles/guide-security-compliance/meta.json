@@ -1,0 +1,45 @@
+{
+  "articleId": "guide-security-compliance",
+  "kind": "guide",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "security_compliance"
+  ],
+  "availability": {
+    "status": "available"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": null,
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "identity-providers",
+    "effective-permissions",
+    "reporting-exports"
+  ],
+  "media": [],
+  "featureId": "HELP.CENTER",
+  "workspace": "any",
+  "route": "/help",
+  "roleFamily": "security_compliance",
+  "requires": {
+    "capabilities": [
+      "help.guide.security_compliance"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

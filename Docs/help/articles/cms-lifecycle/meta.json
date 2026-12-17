@@ -1,0 +1,52 @@
+{
+  "articleId": "cms-lifecycle",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "marketplace_super_admin",
+    "business_super_admin",
+    "marketing",
+    "kiorly_marketing",
+    "growth_admin",
+    "legal",
+    "kiorly_legal",
+    "platform_owner"
+  ],
+  "availability": {
+    "status": "flagged",
+    "envFlag": "CONTROL_CENTER_CMS_PUBLISH_ENABLED"
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-CMS-001",
+  "domain": "ui",
+  "humanReviewRequired": false,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "glossary",
+    "help-center"
+  ],
+  "media": [],
+  "featureId": "CC.CMS",
+  "workspace": "any",
+  "route": "/control-center/content",
+  "requires": {
+    "capabilities": [
+      "cc.content.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

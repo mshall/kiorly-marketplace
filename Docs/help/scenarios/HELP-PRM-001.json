@@ -1,0 +1,38 @@
+{
+  "id": "HELP-PRM-001",
+  "article": "effective-permissions",
+  "status": "executable",
+  "title": "Read your effective permissions",
+  "user": {
+    "sub": "acc_marketing",
+    "roles": [
+      "marketing"
+    ]
+  },
+  "steps": [
+    {
+      "doc": "Open Effective permissions",
+      "request": {
+        "method": "GET",
+        "path": "/admin/internal/me"
+      },
+      "expect": {
+        "status": 200,
+        "json": [
+          {
+            "path": "sub",
+            "equals": "acc_marketing"
+          },
+          {
+            "path": "roles",
+            "nonEmpty": true
+          },
+          {
+            "path": "effectivePermissions",
+            "exists": true
+          }
+        ]
+      }
+    }
+  ]
+}

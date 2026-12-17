@@ -1,0 +1,24 @@
+{
+  "id": "HELP-FLG-001",
+  "article": "feature-flags",
+  "status": "skeleton",
+  "title": "Switch a flag off with a reason",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "platform_owner"
+    ]
+  },
+  "blocked": "needs MFA step-up from Passport in the local stack",
+  "steps": [
+    {
+      "doc": "Select Change on a synthetic flag and enter a reason"
+    },
+    {
+      "doc": "Confirm with MFA"
+    },
+    {
+      "doc": "Watch Propagation"
+    }
+  ]
+}

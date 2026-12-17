@@ -1,0 +1,47 @@
+{
+  "articleId": "identity-providers",
+  "kind": "feature",
+  "alsoFeatureIds": [],
+  "supportedRoles": [
+    "platform_owner",
+    "super_admin",
+    "identity_provider_steward"
+  ],
+  "availability": {
+    "status": "partial",
+    "note": "Migration wizard accepts synthetic identities only; real-user migration is blocked."
+  },
+  "version": "1.0.0",
+  "lastVerified": "2026-12-17",
+  "lastVerifiedAppVersion": "main@60bce35c",
+  "testScenarioId": "HELP-IDP-001",
+  "domain": "security",
+  "humanReviewRequired": true,
+  "status": "published",
+  "related": [
+    "approvals-inbox",
+    "effective-permissions",
+    "glossary"
+  ],
+  "media": [],
+  "featureId": "CC.IDENTITY-PROVIDERS",
+  "workspace": "global",
+  "route": "/control-center/identity-providers",
+  "requires": {
+    "capabilities": [
+      "cc.identity_providers.read"
+    ]
+  },
+  "languages": [
+    "ar",
+    "en",
+    "es",
+    "fr"
+  ],
+  "reviewStatus": {
+    "ar": "MACHINE_DRAFT",
+    "en": "SOURCE_UNREVIEWED",
+    "es": "MACHINE_DRAFT",
+    "fr": "MACHINE_DRAFT"
+  }
+}

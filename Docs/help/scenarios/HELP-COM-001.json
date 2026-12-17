@@ -1,0 +1,30 @@
+{
+  "id": "HELP-COM-001",
+  "article": "commercial-management",
+  "status": "skeleton",
+  "title": "Propose a price and have another person approve it",
+  "user": {
+    "sub": "acc_owner",
+    "roles": [
+      "business_super_admin"
+    ]
+  },
+  "blocked": "needs a seeded synthetic plan and two approvers; run in the hosted wave",
+  "steps": [
+    {
+      "doc": "On Plans choose the plan, select New price version, fill market, currency, period, unit and amount"
+    },
+    {
+      "doc": "Preview the impact"
+    },
+    {
+      "doc": "Propose this price"
+    },
+    {
+      "doc": "A different super admin approves in Approvals (MFA)"
+    },
+    {
+      "doc": "Check the proposal in Change history"
+    }
+  ]
+}
