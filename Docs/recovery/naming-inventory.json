@@ -1,10 +1,10 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4197,
- "files": 862,
+ "total": 4191,
+ "files": 857,
  "byClass": {
-  "OWNED_CONTRACT": 1583,
+  "OWNED_CONTRACT": 1577,
   "TEST_FIXTURE": 1435,
   "INFRASTRUCTURE_RESOURCE": 385,
   "HISTORICAL_DOCUMENTATION": 315,
@@ -21394,17 +21394,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/src/i18n/held-keys.fr-es.json",
-   "class": "OWNED_CONTRACT",
-   "token": "revenueAssurance:source.KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    1727,
-    3647
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "apps/web/src/i18n/langHead.test.ts",
    "class": "TEST_FIXTURE",
    "token": "https://test.kiorex.com/ar",
@@ -21506,26 +21495,6 @@
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
   {
-   "file": "apps/web/src/i18n/lp.es.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    268
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/web/src/i18n/lp.fr.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    268
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
    "file": "apps/web/src/i18n/revenueAssurance.ar.json",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
@@ -21537,26 +21506,6 @@
   },
   {
    "file": "apps/web/src/i18n/revenueAssurance.en.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    162
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/i18n/revenueAssurance.es.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    162
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/i18n/revenueAssurance.fr.json",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
    "count": 1,
