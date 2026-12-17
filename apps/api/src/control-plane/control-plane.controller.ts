@@ -10,7 +10,7 @@ import { FlagGuard } from './flag.guard';
 import { FlagDefinitionSyncService } from './flag-definition-sync.service';
 import { FlagsService } from './flags.service';
 import { ProductKeyGuard } from './product-key.guard';
-import { AdminFlagDto, GateBoardDto, GateRecordedDto, EffectiveFlagsDto, FlagAuditDto, FlagChangeRequestDto, FlagDefinitionDto, FlagSnapshotDto, RequestDecisionDto, PropagationDto, ProductRegistrationDto, ReleaseCohortDto, SetFlagResultDto, SweepResultDto, VersionDto } from './control-plane.dto';
+import { AdminFlagDto, FlagDefinitionDriftDto, GateBoardDto, GateRecordedDto, EffectiveFlagsDto, FlagAuditDto, FlagChangeRequestDto, FlagDefinitionDto, FlagSnapshotDto, RequestDecisionDto, PropagationDto, ProductRegistrationDto, ReleaseCohortDto, SetFlagResultDto, SweepResultDto, VersionDto } from './control-plane.dto';
 
 class SetFlagBody {
   @IsIn(['GLOBAL', 'MARKET', 'ORG', 'COHORT']) scope!: 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT';
@@ -107,13 +107,14 @@ export class ControlPlaneController {
     return rows.filter((r) => ownsFlagProduct(u.roles, r.product)).map((r) => ({ ...r, console: flagOwner(r.product) }));
   }
 
-  @ApiOkResponse({ type: ReleaseCohortDto, isArray: true })
+  @ApiOkResponse({ type: FlagDefinitionDriftDto })
   @SuperAdminOnly() @Get('admin/flags/definition-drift')
   @ApiOperation({ summary: 'Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only.' })
   definitionDrift() {
     return this.defSync.drift();
   }
 
+  @ApiOkResponse({ type: ReleaseCohortDto, isArray: true })
   @OpsOnly() @Get('admin/organisations/release-cohorts')
   @ApiOperation({ summary: 'Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter' })
   @ApiQuery({ name: 'cohort', required: false })

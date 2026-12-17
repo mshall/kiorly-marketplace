@@ -2041,10 +2041,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReleaseCohortDto"
-                  }
+                  "$ref": "#/components/schemas/FlagDefinitionDriftDto"
                 }
               }
             }
@@ -2071,7 +2068,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseCohortDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter",
@@ -71156,6 +71163,50 @@
           "moneyPath",
           "launchLocked",
           "reason"
+        ]
+      },
+      "FlagDefinitionDriftDto": {
+        "type": "object",
+        "properties": {
+          "catalogueKeys": {
+            "type": "number"
+          },
+          "databaseDefinitions": {
+            "type": "number"
+          },
+          "missingInDatabase": {
+            "description": "In code, no definition row: not listable in the Control Center",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changed": {
+            "description": "Row differs from the catalogue",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notInCode": {
+            "description": "In the database only (run-time registered); informational",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "drift": {
+            "type": "number",
+            "description": "missingInDatabase + changed; 0 when healthy"
+          }
+        },
+        "required": [
+          "catalogueKeys",
+          "databaseDefinitions",
+          "missingInDatabase",
+          "changed",
+          "notInCode",
+          "drift"
         ]
       },
       "ReleaseCohortDto": {
