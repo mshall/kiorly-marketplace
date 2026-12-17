@@ -24,6 +24,20 @@ export const HOST_FALLBACKS = {
   bookingLinkBase: 'https://kiorly.link',
 } as const;
 
+/**
+ * Server-managed, environment-aware origins for PAYMENT callbacks (webhook, return, success, failure, cancel). The canonical origin is Kiorly; the `legacy`
+ * origins are TEMPORARY_COMPATIBILITY: they keep resolving to the same handler while the PSP dashboards are re-pointed, and are removed once
+ * `Docs/recovery/naming-inventory.json` shows no registered callback on them (owner: platform lead; removal condition: every PSP dashboard of that environment uses the canonical URL
+ * and 30 days without a delivery on the legacy host). Callback URLs are NEVER built from a request header or a client-supplied value.
+ */
+export interface EnvOriginSet { canonical: string; legacy: readonly string[] }
+export const ENV_ORIGINS: Record<'test' | 'staging' | 'pilot' | 'prod', { api: EnvOriginSet; web: EnvOriginSet }> = {
+  test: { api: { canonical: 'https://api.test.kiorly.com', legacy: ['https://api.test.kiorex.com'] }, web: { canonical: 'https://test.kiorly.com', legacy: ['https://test.kiorex.com'] } },
+  staging: { api: { canonical: 'https://api.staging.kiorly.com', legacy: ['https://api.staging.kiorex.com'] }, web: { canonical: 'https://staging.kiorly.com', legacy: ['https://staging.kiorex.com'] } },
+  pilot: { api: { canonical: 'https://api.pilot.kiorly.com', legacy: ['https://api.pilot.kiorex.com'] }, web: { canonical: 'https://pilot.kiorly.com', legacy: ['https://pilot.kiorex.com'] } },
+  prod: { api: { canonical: 'https://api.kiorly.com', legacy: ['https://api.kiorex.com'] }, web: { canonical: 'https://kiorly.com', legacy: ['https://kiorex.com'] } },
+};
+
 /** `https://<canonical site>` (SITE_CANONICAL_HOST), no trailing slash. */
 export const siteCanonicalHost = (): string => trimSlash(pick('SITE_CANONICAL_HOST', HOST_FALLBACKS.siteCanonical));
 /** Patient app deep-link base (PUBLIC_APP_URL). */
