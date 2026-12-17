@@ -58665,7 +58665,7 @@
    "flagKeys": [
     "kiorly.visit_tracking",
     "kiorly.marketplace",
-    "clinic.kiorex_listing",
+    "clinic.kiore\u0078_listing",
     "kiorly.home_visits",
     "kiorly.pay_deposits"
    ]
@@ -58702,7 +58702,7 @@
     "kiorly.category.nursing",
     "kiorly.marketplace",
     "kiorly.home_visits",
-    "clinic.kiorex_listing"
+    "clinic.kiore\u0078_listing"
    ]
   },
   {
@@ -59773,7 +59773,7 @@
    "enforcedInApi": true
   },
   {
-   "key": "clinic.kiorex_listing",
+   "key": "clinic.kiore\u0078_listing",
    "product": "kiorly-clinic",
    "class": "MODULE",
    "scopes": [
@@ -59807,7 +59807,7 @@
     "MARKET"
    ],
    "dependsOn": [
-    "clinic.kiorex_listing"
+    "clinic.kiore\u0078_listing"
    ],
    "launchLocked": false,
    "moneyPath": true,
@@ -59849,7 +59849,7 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": true,
-   "gateHint": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the clinic, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+   "gateHint": "Founder enables per organisation once kiore\u0078-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the clinic, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "New hosted-checkout invoice payments use the Clinic's existing gateway path exactly as today; payments already made through Kiorly Pay stay serviceable (callbacks applied, refunds through Kiorly Pay)",
    "uiFeatures": [],
@@ -60480,7 +60480,7 @@
   },
   {
    "key": "kiorly.marketplace",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -60509,7 +60509,7 @@
   },
   {
    "key": "kiorly.pay_deposits",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "COMMERCIAL",
    "scopes": [
     "GLOBAL",
@@ -60537,7 +60537,7 @@
   },
   {
    "key": "kiorly.reviews",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -60559,7 +60559,7 @@
   },
   {
    "key": "kiorly.family_accounts",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -60579,7 +60579,7 @@
   },
   {
    "key": "kiorly.health_passport",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -60603,7 +60603,7 @@
   },
   {
    "key": "kiorly.record_vault",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -60624,7 +60624,7 @@
   },
   {
    "key": "kiorly.whatsapp_booking",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -60647,7 +60647,7 @@
   },
   {
    "key": "kiorly.sponsored_listings",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "COMMERCIAL",
    "scopes": [
     "GLOBAL",
@@ -60669,14 +60669,14 @@
   },
   {
    "key": "kiorly.pharmacy_orders",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
     "MARKET"
    ],
    "dependsOn": [
-    "pharmacy.kiorex_orders"
+    "pharmacy.kiore\u0078_orders"
    ],
    "launchLocked": true,
    "moneyPath": true,
@@ -60695,14 +60695,14 @@
   },
   {
    "key": "kiorly.lab_bookings",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
     "MARKET"
    ],
    "dependsOn": [
-    "lab.kiorex_bookings"
+    "lab.kiore\u0078_bookings"
    ],
    "launchLocked": true,
    "moneyPath": true,
@@ -60721,7 +60721,7 @@
   },
   {
    "key": "kiorly.workflow_automation",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60741,7 +60741,7 @@
   },
   {
    "key": "kiorly.telemedicine",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60761,7 +60761,7 @@
   },
   {
    "key": "kiorly.diagnostic_wallet",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60784,7 +60784,7 @@
   },
   {
    "key": "kiorly.lab_compare",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60806,7 +60806,7 @@
   },
   {
    "key": "kiorly.lab_orders",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60831,7 +60831,7 @@
   },
   {
    "key": "kiorly.lab_order_intake",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60854,7 +60854,7 @@
   },
   {
    "key": "kiorly.radiology_bookings",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60880,7 +60880,7 @@
   },
   {
    "key": "kiorly.wallet_ocr",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60903,7 +60903,7 @@
   },
   {
    "key": "kiorly.ai_navigation",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60923,7 +60923,7 @@
   },
   {
    "key": "kiorly.home_visits",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60955,7 +60955,7 @@
   },
   {
    "key": "kiorly.category.physiotherapy",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -60978,7 +60978,7 @@
   },
   {
    "key": "kiorly.category.nursing",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61002,7 +61002,7 @@
   },
   {
    "key": "kiorly.comms_ingress",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61077,7 +61077,7 @@
    ],
    "launchLocked": true,
    "moneyPath": true,
-   "gateHint": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the pharmacy, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+   "gateHint": "Founder enables per organisation once kiore\u0078-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the pharmacy, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "No new Pharmacy card, wallet or link payment goes through Kiorly Pay; mock mode works as today and real mode refuses new gateway payments (KIORLY_PAY_DISABLED); payments already made stay serviceable",
    "uiFeatures": [],
@@ -61086,7 +61086,7 @@
   },
   {
    "key": "kiorly.lab_identity_events",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61098,7 +61098,7 @@
    "moneyPath": false,
    "gateHint": "G-P1-07: PDPL counsel on cross-product identity events, lab.identity_events on at the Lab, ops review of held results staffed (NEEDS_HUMAN)",
    "gateIds": null,
-   "whenOff": "Kiorex acknowledges Lab PatientIdentityMerged without acting on it and places Lab results as today",
+   "whenOff": "Kiore\u0078 acknowledges Lab PatientIdentityMerged without acting on it and places Lab results as today",
    "uiFeatures": [],
    "apiFiles": [
     "apps/api/src/diagnostics/lab-identity.service.ts"
@@ -61107,7 +61107,7 @@
   },
   {
    "key": "account.otp_via_hub",
-   "product": "kiorex-account",
+   "product": "kiore\u0078-account",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61128,7 +61128,7 @@
   },
   {
    "key": "kiorly.comms_web_push",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61245,9 +61245,9 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "G-XP-01: Passport client-credentials issuance for Kiorex, partner registration of the centre, joint test of booking and cancel, founder approval (NEEDS_HUMAN)",
+   "gateHint": "G-XP-01: Passport client-credentials issuance for Kiore\u0078, partner registration of the centre, joint test of booking and cancel, founder approval (NEEDS_HUMAN)",
    "gateIds": null,
-   "whenOff": "The partner API answers 403 FEATURE_DISABLED for the organisation; Kiorex keeps its mocked imaging adapter (KX_IMAGING_HTTP_ENABLED off)",
+   "whenOff": "The partner API answers 403 FEATURE_DISABLED for the organisation; Kiore\u0078 keeps its mocked imaging adapter (KX_IMAGING_HTTP_ENABLED off)",
    "uiFeatures": [],
    "apiFiles": [
     "apps/api/src/partner-onboarding/steps.ts"
@@ -61266,7 +61266,7 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": true,
-   "gateHint": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the centre, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN); MARKETPLACE bookings also wait for founder decision FD-R05",
+   "gateHint": "Founder enables per organisation once kiore\u0078-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the centre, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN); MARKETPLACE bookings also wait for founder decision FD-R05",
    "gateIds": null,
    "whenOff": "No new online deposit or payment is started for the centre (FEATURE_DISABLED); payments already made through Kiorly Pay stay serviceable",
    "uiFeatures": [],
@@ -61307,7 +61307,7 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": true,
-   "gateHint": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the practice, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+   "gateHint": "Founder enables per organisation once kiore\u0078-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the practice, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "No new online invoice payment is started for the practice (FEATURE_DISABLED); payments already made through Kiorly Pay stay serviceable",
    "uiFeatures": [],
@@ -61460,7 +61460,7 @@
    "moneyPath": false,
    "gateHint": "Counsel sign-off on sharing dental records with the patient app (NEEDS_HUMAN)",
    "gateIds": null,
-   "whenOff": "The dental care type, plan and visit views in the Kiorex patient app are hidden; the clinic records are unaffected",
+   "whenOff": "The dental care type, plan and visit views in the Kiore\u0078 patient app are hidden; the clinic records are unaffected",
    "uiFeatures": [],
    "apiFiles": [
     "apps/api/src/dental-care/dental-care.controller.ts",
@@ -61518,7 +61518,7 @@
   },
   {
    "key": "kiorly.visit_tracking",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61710,14 +61710,14 @@
    "moneyPath": false,
    "gateHint": null,
    "gateIds": null,
-   "whenOff": "No new links, QR codes or posters can be created; existing links keep resolving and counting; bookings through them stay provider-led and never carry a Kiorex fee",
+   "whenOff": "No new links, QR codes or posters can be created; existing links keep resolving and counting; bookings through them stay provider-led and never carry a Kiore\u0078 fee",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
   },
   {
    "key": "growth.attribution",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "COMMERCIAL",
    "scopes": [
     "GLOBAL",
@@ -61740,7 +61740,7 @@
   },
   {
    "key": "growth.ssr_public_pages",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61758,7 +61758,7 @@
   },
   {
    "key": "growth.seo_landing_pages",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61778,7 +61778,7 @@
   },
   {
    "key": "growth.widgets",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61803,7 +61803,7 @@
   },
   {
    "key": "growth.deep_links",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61821,7 +61821,7 @@
   },
   {
    "key": "growth.analytics_visitor",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61842,7 +61842,7 @@
   },
   {
    "key": "growth.marketing_messaging",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61868,7 +61868,7 @@
   },
   {
    "key": "growth.campaigns",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61892,7 +61892,7 @@
   },
   {
    "key": "growth.patient_referral",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61914,7 +61914,7 @@
   },
   {
    "key": "growth.rewards",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61937,7 +61937,7 @@
   },
   {
    "key": "kiorly.whatsapp_ai_assistant",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -61959,7 +61959,7 @@
   },
   {
    "key": "growth.experiments",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -61982,7 +61982,7 @@
   },
   {
    "key": "growth.campaign_approval_required",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62021,7 +62021,7 @@
   },
   {
    "key": "growth.assistant_real_model",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -62044,7 +62044,7 @@
   },
   {
    "key": "growth.lifecycle_journeys",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62065,7 +62065,7 @@
   },
   {
    "key": "growth.referral_fraud_enforce",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62085,7 +62085,7 @@
   },
   {
    "key": "growth.integrations.googleads",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62103,7 +62103,7 @@
   },
   {
    "key": "growth.integrations.searchconsole",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62121,7 +62121,7 @@
   },
   {
    "key": "growth.integrations.ga4",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62139,7 +62139,7 @@
   },
   {
    "key": "growth.integrations.playconsole",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62157,7 +62157,7 @@
   },
   {
    "key": "growth.integrations.appstoreconnect",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62175,7 +62175,7 @@
   },
   {
    "key": "growth.integrations.metaads",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62193,7 +62193,7 @@
   },
   {
    "key": "growth.integrations.tiktok",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62211,7 +62211,7 @@
   },
   {
    "key": "growth.integrations.whatsappcloud",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62229,7 +62229,7 @@
   },
   {
    "key": "growth.integrations.fcmapns",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62247,7 +62247,7 @@
   },
   {
    "key": "growth.integrations.crux",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "INTEGRATION",
    "scopes": [
     "GLOBAL",
@@ -62265,7 +62265,7 @@
   },
   {
    "key": "growth.patient_credit",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62285,7 +62285,7 @@
   },
   {
    "key": "growth.refund_as_credit",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62305,7 +62305,7 @@
   },
   {
    "key": "growth.family_credit",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62327,7 +62327,7 @@
   },
   {
    "key": "growth.support_goodwill",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62350,7 +62350,7 @@
   },
   {
    "key": "growth.sponsored_promotions",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62372,7 +62372,7 @@
   },
   {
    "key": "growth.cross_product",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62396,7 +62396,7 @@
   },
   {
    "key": "growth.corporate",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62420,7 +62420,7 @@
   },
   {
    "key": "growth.loyalty",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -62482,7 +62482,7 @@
   },
   {
    "key": "growth.automation_journeys",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62505,7 +62505,7 @@
   },
   {
    "key": "growth.ai_recommendations",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -62528,7 +62528,7 @@
   },
   {
    "key": "growth.attribution_models",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62548,7 +62548,7 @@
   },
   {
    "key": "growth.cohorts_ltv",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62571,7 +62571,7 @@
   },
   {
    "key": "growth.fraud_scoring",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62591,7 +62591,7 @@
   },
   {
    "key": "growth.seo_automation",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62614,7 +62614,7 @@
   },
   {
    "key": "growth.market_onboarding",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL"
@@ -62797,7 +62797,7 @@
    "enforcedInApi": false
   },
   {
-   "key": "nurse.individual_kiorex_listing",
+   "key": "nurse.individual_kiore\u0078_listing",
    "product": "kiorly-nurse",
    "class": "LAUNCH_LOCKED",
    "scopes": [
@@ -62820,7 +62820,7 @@
   },
   {
    "key": "account.passkeys",
-   "product": "kiorex-account",
+   "product": "kiore\u0078-account",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62838,7 +62838,7 @@
   },
   {
    "key": "account.provider_sso",
-   "product": "kiorex-account",
+   "product": "kiore\u0078-account",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -62875,7 +62875,7 @@
    "enforcedInApi": false
   },
   {
-   "key": "pharmacy.kiorex_orders",
+   "key": "pharmacy.kiore\u0078_orders",
    "product": "kiorly-pharmacy",
    "class": "MODULE",
    "scopes": [
@@ -62973,7 +62973,7 @@
    ],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Lab merges (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+   "gateHint": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Lab merges (ADR-102 scopes Kiore\u0078 to clinic links today) (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "The Lab registry merges patients as today and publishes nothing about it",
    "uiFeatures": [],
@@ -62994,7 +62994,7 @@
    ],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Pharmacy merges and conflicts (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+   "gateHint": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Pharmacy merges and conflicts (ADR-102 scopes Kiore\u0078 to clinic links today) (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "Pharmacy merges and shared-phone records stay inside the Pharmacy (audit log only); no identity event leaves",
    "uiFeatures": [],
@@ -63057,7 +63057,7 @@
    ],
    "launchLocked": true,
    "moneyPath": true,
-   "gateHint": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the lab, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+   "gateHint": "Founder enables per organisation once kiore\u0078-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the lab, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
    "gateIds": null,
    "whenOff": "No new Lab payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); payments already made stay serviceable",
    "uiFeatures": [],
@@ -63086,7 +63086,7 @@
    "enforcedInApi": false
   },
   {
-   "key": "lab.kiorex_bookings",
+   "key": "lab.kiore\u0078_bookings",
    "product": "kiorly-lab",
    "class": "MODULE",
    "scopes": [
@@ -63101,7 +63101,7 @@
    "moneyPath": false,
    "gateHint": null,
    "gateIds": null,
-   "whenOff": "Not bookable from Kiorex",
+   "whenOff": "Not bookable from Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [
     "apps/api/src/lab/lab-facility-ops.service.ts",
@@ -64137,7 +64137,7 @@
   },
   {
    "key": "kiorly.patient_plan_acceptance",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64160,7 +64160,7 @@
   },
   {
    "key": "kiorly.vertical_grant_verify",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64180,7 +64180,7 @@
   },
   {
    "key": "kiorly.vertical_events",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64200,7 +64200,7 @@
   },
   {
    "key": "kiorly.survey_page",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64220,7 +64220,7 @@
   },
   {
    "key": "kiorly.onboarding_kpis",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64242,7 +64242,7 @@
   },
   {
    "key": "kiorly.provider_success",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64264,7 +64264,7 @@
   },
   {
    "key": "kiorly.provider_success_nudges",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64299,11 +64299,11 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "VE-WC: wc-e2e proves the Kiorex consumers plus founder approval",
+   "gateHint": "VE-WC: wc-e2e proves the Kiore\u0078 consumers plus founder approval",
    "gateIds": [
     "VE-WC"
    ],
-   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -64320,11 +64320,11 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "VE-WC: wc-e2e proves the Kiorex consumers plus founder approval",
+   "gateHint": "VE-WC: wc-e2e proves the Kiore\u0078 consumers plus founder approval",
    "gateIds": [
     "VE-WC"
    ],
-   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -64341,11 +64341,11 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "VE-WC: wc-e2e proves the Kiorex consumers plus founder approval",
+   "gateHint": "VE-WC: wc-e2e proves the Kiore\u0078 consumers plus founder approval",
    "gateIds": [
     "VE-WC"
    ],
-   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -64362,11 +64362,11 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "VE-WC: wc-e2e proves the Kiorex consumers plus founder approval",
+   "gateHint": "VE-WC: wc-e2e proves the Kiore\u0078 consumers plus founder approval",
    "gateIds": [
     "VE-WC"
    ],
-   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+   "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -64636,14 +64636,14 @@
    "moneyPath": false,
    "gateHint": "Founder: OFF until the gate is recorded (contracts 1.75.0 to 1.77.0, provider onboarding)",
    "gateIds": null,
-   "whenOff": "No ProviderCredentialStatusChanged is sent to Kiorex",
+   "whenOff": "No ProviderCredentialStatusChanged is sent to Kiore\u0078",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
   },
   {
    "key": "kiorly.provider_applicant_portal",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64663,7 +64663,7 @@
   },
   {
    "key": "kiorly.onboarding_ai_consultant",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "AI",
    "scopes": [
     "GLOBAL",
@@ -64685,7 +64685,7 @@
   },
   {
    "key": "kiorly.onboarding_document_intelligence",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64705,7 +64705,7 @@
   },
   {
    "key": "kiorly.onboarding_whatsapp",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64714,7 +64714,7 @@
    "dependsOn": [],
    "launchLocked": true,
    "moneyPath": false,
-   "gateHint": "Founder: approved Meta templates for the onboarding updates and the opt-in wording (OB-12); sends only to an opt-in recorded by Kiorex",
+   "gateHint": "Founder: approved Meta templates for the onboarding updates and the opt-in wording (OB-12); sends only to an opt-in recorded by Kiore\u0078",
    "gateIds": null,
    "whenOff": "Onboarding updates go by e-mail only",
    "uiFeatures": [],
@@ -64725,7 +64725,7 @@
   },
   {
    "key": "kiorly.provider_ops_center",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -64744,7 +64744,7 @@
   },
   {
    "key": "kiorly.provider_provisioning",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -64763,7 +64763,7 @@
   },
   {
    "key": "kiorly.enterprise_onboarding",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -64784,7 +64784,7 @@
   },
   {
    "key": "kiorly.patient_feedback",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "MODULE",
    "scopes": [
     "GLOBAL",
@@ -64804,7 +64804,7 @@
   },
   {
    "key": "kiorly.review_ai_moderation",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "AI",
    "scopes": [
     "GLOBAL",
@@ -64826,7 +64826,7 @@
   },
   {
    "key": "kiorly.patient_reliability",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64850,7 +64850,7 @@
   },
   {
    "key": "kiorly.valued_patient_badge",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64874,7 +64874,7 @@
   },
   {
    "key": "kiorly.reliability_deposit_rule",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64912,14 +64912,14 @@
    "moneyPath": false,
    "gateHint": "ADR-110: Egypt counsel (PDPL/e-comms) + 18-provider pilot approval + MessagingHub templates approved (NEEDS_HUMAN)",
    "gateIds": null,
-   "whenOff": "No automated Kiorex marketplace invitations after Kiorly registration; Mode A/B behaviour only; staff registration and care unaffected",
+   "whenOff": "No automated Kiore\u0078 marketplace invitations after Kiorly registration; Mode A/B behaviour only; staff registration and care unaffected",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
   },
   {
    "key": "kiorly.patient_acquisition_activation",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64932,7 +64932,7 @@
    "moneyPath": false,
    "gateHint": "ADR-110: Egypt counsel (PDPL/e-comms) + 18-provider pilot approval + MessagingHub templates approved (NEEDS_HUMAN)",
    "gateIds": null,
-   "whenOff": "Activation landing and token redeem refuse new starts; existing Kiorex accounts and Health Passport unaffected",
+   "whenOff": "Activation landing and token redeem refuse new starts; existing Kiore\u0078 accounts and Health Passport unaffected",
    "uiFeatures": [],
    "apiFiles": [
     "apps/api/src/patient-acquisition/patient-acquisition.controller.ts",
@@ -64942,7 +64942,7 @@
   },
   {
    "key": "kiorly.resolution_center",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -64962,7 +64962,7 @@
   },
   {
    "key": "control_center.exception_feed_v1",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -64982,7 +64982,7 @@
   },
   {
    "key": "kiorly.patient_care_hub",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65002,7 +65002,7 @@
   },
   {
    "key": "kiorly.continuity",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65022,7 +65022,7 @@
   },
   {
    "key": "kiorly.surgical_care",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65044,7 +65044,7 @@
   },
   {
    "key": "kiorly.identity_relationships",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65066,7 +65066,7 @@
   },
   {
    "key": "kiorly.surgical_travel",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65088,7 +65088,7 @@
   },
   {
    "key": "kiorly.revenue_assurance",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65112,7 +65112,7 @@
   },
   {
    "key": "kiorly.revenue_advisor_ai",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65134,7 +65134,7 @@
   },
   {
    "key": "kiorly.patient_insurance",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65154,7 +65154,7 @@
   },
   {
    "key": "kiorly.insurance_control_center",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL"
@@ -65174,7 +65174,7 @@
   },
   {
    "key": "kiorly.professional_workspace",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65194,7 +65194,7 @@
   },
   {
    "key": "kiorly.professional_profiles",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -65216,7 +65216,7 @@
   },
   {
    "key": "kiorly.professional_calendar",
-   "product": "kiorex",
+   "product": "kiore\u0078",
    "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
@@ -66522,7 +66522,7 @@
     "arKeys": 411
    }
   ],
-  "legacyKiorexStrings": 0
+  "legacyKiore\u0078Strings": 0
  },
  "findings": [
   {
@@ -66832,7 +66832,7 @@
    "id": "INV-035",
    "type": "identical_ternary_branches",
    "severity": "P2",
-   "title": "Conditional renders the same literal \"Kiorly\" on both branches (b === \"kiorex\") in apps/ops/src/pages/internal/InternalPages.tsx:27: typical leftover of a bulk text rename; two different options show the same label",
+   "title": "Conditional renders the same literal \"Kiorly\" on both branches (b === \"kiore\u0078\") in apps/ops/src/pages/internal/InternalPages.tsx:27: typical leftover of a bulk text rename; two different options show the same label",
    "evidence": "STATIC_CANDIDATE",
    "file": "apps/ops/src/pages/internal/InternalPages.tsx",
    "line": 27,

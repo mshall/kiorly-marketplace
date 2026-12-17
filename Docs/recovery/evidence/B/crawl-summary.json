@@ -17,10 +17,10 @@
   "api_forbidden_for_authorized_role": 107,
   "api_404_on_load": 18,
   "raw_i18n_key_rendered": 22,
-  "legacy_kiorex_visible": 20,
+  "legacy_kiore\u0078_visible": 20,
   "sidebar_unexpected_item": 2,
   "sidebar_item_opens_error": 7,
-  "legacy_kiorex_attribute": 7,
+  "legacy_kiore\u0078_attribute": 7,
   "bad_value_token_rendered": 2,
   "console_error": 5,
   "tab_api_error": 23,
@@ -1837,7 +1837,7 @@
   {
    "type": "api_forbidden_for_authorized_role",
    "route": "/seo",
-   "detail": "GET /api/v1/admin/seo-settings/kiorex-marketplace 403 SEO_FORBIDDEN",
+   "detail": "GET /api/v1/admin/seo-settings/kiore\u0078-marketplace 403 SEO_FORBIDDEN",
    "roles": [
     "platform_owner"
    ],
@@ -2370,63 +2370,63 @@
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=finance&dash=finance&brand=kiorex",
+   "detail": "a[href]=/home?role=finance&dash=finance&brand=kiore\u0078",
    "roles": [
     "finance"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=growth_admin&dash=marketing&brand=kiorex",
+   "detail": "a[href]=/home?role=growth_admin&dash=marketing&brand=kiore\u0078",
    "roles": [
     "growth_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=hr&dash=hr&brand=kiorex | a[href]=/home?role=hr&dash=access-review&brand=kiorex",
+   "detail": "a[href]=/home?role=hr&dash=hr&brand=kiore\u0078 | a[href]=/home?role=hr&dash=access-review&brand=kiore\u0078",
    "roles": [
     "hr"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=ops_admin&dash=operations&brand=kiorex",
+   "detail": "a[href]=/home?role=ops_admin&dash=operations&brand=kiore\u0078",
    "roles": [
     "ops_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=platform_owner&dash=operations&brand=kiorex | a[href]=/home?role=platform_owner&dash=marketing&brand=kiorex | a[href]=/home?role=platform_owner&dash=sales&brand=kiorex | a[href]=/ho",
+   "detail": "a[href]=/home?role=platform_owner&dash=operations&brand=kiore\u0078 | a[href]=/home?role=platform_owner&dash=marketing&brand=kiore\u0078 | a[href]=/home?role=platform_owner&dash=sales&brand=kiore\u0078 | a[href]=/ho",
    "roles": [
     "platform_owner"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/home",
-   "detail": "a[href]=/home?role=super_admin&dash=operations&brand=kiorex | a[href]=/home?role=super_admin&dash=marketing&brand=kiorex | a[href]=/home?role=super_admin&dash=sales&brand=kiorex | a[href]=/home?role=s",
+   "detail": "a[href]=/home?role=super_admin&dash=operations&brand=kiore\u0078 | a[href]=/home?role=super_admin&dash=marketing&brand=kiore\u0078 | a[href]=/home?role=super_admin&dash=sales&brand=kiore\u0078 | a[href]=/home?role=s",
    "roles": [
     "super_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_attribute",
+   "type": "legacy_kiore\u0078_attribute",
    "route": "/payments-connection",
-   "detail": "div[aria-label]=Secrets of payconn.names.kiorex_pay (references only)",
+   "detail": "div[aria-label]=Secrets of payconn.names.kiore\u0078_pay (references only)",
    "roles": [
     "ops_admin",
     "platform_owner",
@@ -2435,9 +2435,9 @@
    "roleCount": 3
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/comms",
-   "detail": "kiorex",
+   "detail": "kiore\u0078",
    "roles": [
     "ops_admin",
     "platform_owner",
@@ -2446,126 +2446,126 @@
    "roleCount": 3
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/audit",
-   "detail": "y-b-support\tinternal.dashboard_viewed\t—\tkiorex:support\t—",
+   "detail": "y-b-support\tinternal.dashboard_viewed\t—\tkiore\u0078:support\t—",
    "roles": [
     "support"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "finance · kiorex · global · finance · needs MFA step-up",
+   "detail": "finance · kiore\u0078 · global · finance · needs MFA step-up",
    "roles": [
     "finance"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "growth_admin · kiorex · marketplace · growth",
+   "detail": "growth_admin · kiore\u0078 · marketplace · growth",
    "roles": [
     "growth_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "hr · kiorex · global · hr · needs MFA step-up",
+   "detail": "hr · kiore\u0078 · global · hr · needs MFA step-up",
    "roles": [
     "hr"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "identity_org_steward · kiorex · global · operations",
+   "detail": "identity_org_steward · kiore\u0078 · global · operations",
    "roles": [
     "identity_org_steward"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "identity_provider_steward · kiorex · global · operations",
+   "detail": "identity_provider_steward · kiore\u0078 · global · operations",
    "roles": [
     "identity_provider_steward"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "identity_workforce_steward · kiorex · global · operations",
+   "detail": "identity_workforce_steward · kiore\u0078 · global · operations",
    "roles": [
     "identity_workforce_steward"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "legal · kiorex · global · legal · needs MFA step-up",
+   "detail": "legal · kiore\u0078 · global · legal · needs MFA step-up",
    "roles": [
     "legal"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "ops_admin · kiorex · marketplace · operations",
+   "detail": "ops_admin · kiore\u0078 · marketplace · operations",
    "roles": [
     "ops_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "platform_owner · kiorex · global · super · needs MFA step-up",
+   "detail": "platform_owner · kiore\u0078 · global · super · needs MFA step-up",
    "roles": [
     "platform_owner"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "super_admin · kiorex · global · super · deprecated",
+   "detail": "super_admin · kiore\u0078 · global · super · deprecated",
    "roles": [
     "super_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/control-center/permissions",
-   "detail": "support · kiorex · marketplace · support",
+   "detail": "support · kiore\u0078 · marketplace · support",
    "roles": [
     "support"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/flags",
-   "detail": "kiorex | kiorex-account | clinic.kiorex_listing\t— | clinic.kiorex_listing | lab.kiorex_bookings | nurse.individual_kiorex_listing",
+   "detail": "kiore\u0078 | kiore\u0078-account | clinic.kiore\u0078_listing\t— | clinic.kiore\u0078_listing | lab.kiore\u0078_bookings | nurse.individual_kiore\u0078_listing",
    "roles": [
     "business_super_admin"
    ],
    "roleCount": 1
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/flags",
-   "detail": "kiorex | kiorex-account | lab.kiorex_bookings | pharmacy.kiorex_orders",
+   "detail": "kiore\u0078 | kiore\u0078-account | lab.kiore\u0078_bookings | pharmacy.kiore\u0078_orders",
    "roles": [
     "marketplace_super_admin",
     "ops_admin"
@@ -2573,9 +2573,9 @@
    "roleCount": 2
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/flags",
-   "detail": "kiorex | kiorex-account | lab.kiorex_bookings | pharmacy.kiorex_orders | clinic.kiorex_listing\t— | clinic.kiorex_listing",
+   "detail": "kiore\u0078 | kiore\u0078-account | lab.kiore\u0078_bookings | pharmacy.kiore\u0078_orders | clinic.kiore\u0078_listing\t— | clinic.kiore\u0078_listing",
    "roles": [
     "platform_owner",
     "super_admin"
@@ -2583,9 +2583,9 @@
    "roleCount": 2
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/growth/widgets",
-   "detail": "https://book.kiorex.com",
+   "detail": "https://book.kiore\u0078.com",
    "roles": [
     "finance",
     "growth_admin",
@@ -2597,9 +2597,9 @@
    "roleCount": 6
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/integrations",
-   "detail": "/api/v1/pay/webhooks/kiorex_pay | Signing secret: KIOREXPAY_WEBHOOK_SECRET · not set | unbook: INTEGRATION_RUNBOOK_PAYMENTS.md#kiorex-pay",
+   "detail": "/api/v1/pay/webhooks/kiore\u0078_pay | Signing secret: KIOR\u0045XPAY_WEBHOOK_SECRET · not set | unbook: INTEGRATION_RUNBOOK_PAYMENTS.md#kiore\u0078-pay",
    "roles": [
     "ops_admin",
     "platform_owner",
@@ -2608,9 +2608,9 @@
    "roleCount": 3
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/payments-connection",
-   "detail": "payconn.names.kiorex_pay | tp://localhost:4000/api/v1/pay/webhooks/kiorex_pay | Secrets of payconn.names.kiorex_pay (references only) | env:KIOREXPAY_API_KEY\tKIOREXPAY_API_KEY\tMissing | env:KIOREXPAY_",
+   "detail": "payconn.names.kiore\u0078_pay | tp://localhost:4000/api/v1/pay/webhooks/kiore\u0078_pay | Secrets of payconn.names.kiore\u0078_pay (references only) | env:KIOR\u0045XPAY_API_KEY\tKIOR\u0045XPAY_API_KEY\tMissing | env:KIOR\u0045XPAY_",
    "roles": [
     "ops_admin",
     "platform_owner",
@@ -2619,9 +2619,9 @@
    "roleCount": 3
   },
   {
-   "type": "legacy_kiorex_visible",
+   "type": "legacy_kiore\u0078_visible",
    "route": "/reference-catalogues",
-   "detail": "Dental procedures (Kiorex curated list)",
+   "detail": "Dental procedures (Kiore\u0078 curated list)",
    "roles": [
     "business_super_admin",
     "kiorly_admin",
@@ -2968,7 +2968,7 @@
   {
    "type": "raw_i18n_key_rendered",
    "route": "/payments-connection",
-   "detail": "payconn.names.bank_ipn, payconn.names.stripe, payconn.names.kiorex_pay",
+   "detail": "payconn.names.bank_ipn, payconn.names.stripe, payconn.names.kiore\u0078_pay",
    "roles": [
     "ops_admin",
     "platform_owner",
