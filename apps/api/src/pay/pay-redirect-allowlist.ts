@@ -8,7 +8,7 @@
 import { apiOrigins, webOrigins } from "./pay-url-registry";
 export const PAY_REDIRECT_ENV_KEYS = ["PUBLIC_BASE_URL"] as const;
 
-const hostOf = (u: string | undefined) => { try { return u ? new URL(u).hostname.toLowerCase() : null; } catch { return null; } };
+const hostOf = (u: string | null | undefined) => { try { return u ? new URL(u).hostname.toLowerCase() : null; } catch { return null; } };
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/;
 
 export function payRedirectHosts(env: NodeJS.ProcessEnv = process.env): string[] {

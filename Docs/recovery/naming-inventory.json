@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4164,
+ "total": 4163,
  "files": 862,
  "byClass": {
   "OWNED_CONTRACT": 1582,
   "TEST_FIXTURE": 1435,
   "INFRASTRUCTURE_RESOURCE": 385,
-  "HISTORICAL_DOCUMENTATION": 303,
+  "HISTORICAL_DOCUMENTATION": 302,
   "STORED_CONFIGURATION": 178,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "THIRD_PARTY_IDENTIFIER": 60,
@@ -22250,16 +22250,6 @@
     10
    ],
    "why": "ADR / rename log: records what was true when written"
-  },
-  {
-   "file": "Docs/API.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex-owned",
-   "count": 1,
-   "lines": [
-    2213
-   ],
-   "why": "internal documentation prose"
   },
   {
    "file": "Docs/API.md",
