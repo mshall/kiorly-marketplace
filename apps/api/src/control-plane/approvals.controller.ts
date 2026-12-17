@@ -35,7 +35,7 @@ export class ApprovalsController {
 
   private async allow(u: AuthUser) {
     const owners = await this.flags.ownerMap();
-    return (key: string) => ownsFlagProduct(u.roles, owners.get(key) ?? 'kiorex');
+    return (key: string) => ownsFlagProduct(u.roles, owners.get(key) ?? 'all');
   }
 
   @ApiOkResponse(LIST) @OpsOnly() @Get()
