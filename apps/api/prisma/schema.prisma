@@ -9142,3 +9142,72 @@ model ControlCenterRevenueSnapshot {
   @@unique([period, subscriptionKey])
   @@index([canonicalOrgId, period])
 }
+
+/// PS-06 (PASSPORT_SCALE_01 s15): what a patient owes a seller (quote, deposit plan, instalments, invoice). Money truth stays in PaymentIntent / Refund / LedgerTx:
+/// this row only states the obligation, and instalments point at the payment that settled them. `payerSub` lets a family member pay without any clinical access.
+model PassportPaymentPlan {
+  id           String                    @id @default(cuid())
+  sellerOrgId  String
+  sellerName   String
+  patientSub   String
+  payerSub     String?
+  /// Display name of the person the care is for (a dependant), never a diagnosis.
+  forName      String?
+  currency     String                    @default("EGP")
+  totalMinor   Int
+  /// QUOTE | DEPOSIT_PLAN | INSTALLMENTS | INVOICE
+  kind         String
+  /// QUOTE | ISSUED | CANCELLED
+  status       String                    @default("ISSUED")
+  /// Shown to the patient only (never to a payer who is not the patient).
+  serviceLabel String?
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  installments PassportPlanInstallment[]
+
+  @@index([patientSub])
+  @@index([payerSub])
+  @@index([sellerOrgId])
+}
+
+model PassportPlanInstallment {
+  id               String              @id @default(cuid())
+  planId           String
+  plan             PassportPaymentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  seq              Int
+  dueAt            DateTime
+  amountMinor      Int
+  /// PaymentIntent ids that settled (part of) this instalment; a partial or split payment lists several.
+  paymentIntentIds Json                @default("[]")
+
+  @@unique([planId, seq])
+}
+
+/// PS-06 (s16): one coverage row per covered person (holder or dependant) with where it came from and when. Never the card number; `cardMediaKey` is an opaque key
+/// into protected storage (never a URL), absent until the OCR/vendor gate on the insurance profile is cleared.
+model PassportCoverage {
+  id           String    @id @default(cuid())
+  holderSub    String
+  dependantId  String?
+  membershipId String?
+  insurerName  String
+  planName     String?
+  networkName  String?
+  /// PATIENT_ENTERED | PROVIDER_RECORDED | VERIFIED
+  source       String    @default("PATIENT_ENTERED")
+  recordedAt   DateTime  @default(now())
+  recordedBy   String
+  verifiedAt   DateTime?
+  verifiedBy   String?
+  validFrom    DateTime?
+  validUntil   DateTime?
+  benefits     Json      @default("[]")
+  approvals    Json      @default("[]")
+  claimRefs    Json      @default("[]")
+  cardMediaKey String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([holderSub])
+  @@index([dependantId])
+}
