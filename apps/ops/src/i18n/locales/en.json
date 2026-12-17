@@ -181,6 +181,8 @@
     "count": "Count"
   },
   "flags": {
+    "actorSystem": "System",
+    "actorId": "ID",
     "form": {
       "stepUpSaved": "Your change is saved in this tab and can be resumed after the check.",
       "resumed": "The pending change was applied.",

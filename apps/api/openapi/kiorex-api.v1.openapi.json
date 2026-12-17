@@ -2809,6 +2809,39 @@
         ]
       }
     },
+    "/api/v1/admin/actors/resolve": {
+      "get": {
+        "operationId": "ActorDirectoryController_resolve",
+        "parameters": [
+          {
+            "name": "ids",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
     "/api/v1/admin/automation/status": {
       "get": {
         "operationId": "WorkflowAutomationController_status",

@@ -11,9 +11,10 @@ import { CardSkeleton, ErrorState } from "@/components/states";
 import { DataTable } from "@/components/DataTable";
 import { useAuth } from "@/auth/AuthProvider";
 import { useFlags } from "@/api/hooks";
-import { downloadApprovalsCsv, useRevokeTicket, useTicketAudit, useTickets, type Ticket, type TicketFilters } from "@/api/flagOptions";
+import { downloadApprovalsCsv, useActorNames, useRevokeTicket, useTicketAudit, useTickets, type Ticket, type TicketFilters } from "@/api/flagOptions";
 import { buildReason, reasonValid, REASON_PRESETS } from "@/lib/flagForm";
 import { formatDateTime } from "@/lib/format";
+import { ActorLabel } from "@/components/ActorLabel";
 import { DiscardPrompt, Field, sel, useFlagError, useGuardedClose, useSubmitLock } from "./shared";
 
 const STATUSES = ["APPROVED", "REVOKED", "EXPIRED"] as const;
@@ -40,12 +41,13 @@ function RevokeDialog({ ticket, onClose }: { ticket: Ticket; onClose: () => void
 
 function HistoryDialog({ ticket, onClose }: { ticket: Ticket; onClose: () => void }) {
   const { t, i18n } = useTranslation(); const a = useTicketAudit(ticket.id);
+  const names = useActorNames((a.data ?? []).map((r) => r.actor));
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent data-testid="history-dialog">
         <DialogHeader><DialogTitle>{t("flags.tickets.historyTitle", { no: ticket.ticketNo })}</DialogTitle><DialogDescription>{ticket.justificationNote || t("flags.tickets.noNote")}</DialogDescription></DialogHeader>
         {a.isLoading ? <CardSkeleton rows={1} /> : a.error ? <ErrorState error={a.error} onRetry={() => void a.refetch()} /> : (
-          <ul className="space-y-2 text-sm">{(a.data ?? []).map((r) => <li key={r.id}><b>{r.event}</b> · {r.actor} · {formatDateTime(r.createdAt, i18n.language)}<p className="text-xs text-muted-foreground">{r.detail}</p></li>)}</ul>)}
+          <ul className="space-y-2 text-sm">{(a.data ?? []).map((r) => <li key={r.id}><b>{r.event}</b> · <ActorLabel id={r.actor} names={names} stacked={false} /> · {formatDateTime(r.createdAt, i18n.language)}<p className="text-xs text-muted-foreground">{r.detail}</p></li>)}</ul>)}
         {ticket.externalRef && <p className="text-xs" dir="ltr">{t("flags.gateForm.externalRef")}: {ticket.externalRef}</p>}
       </DialogContent>
     </Dialog>
@@ -56,7 +58,8 @@ export function TicketsTab({ canAct }: { canAct: boolean }) {
   const { t, i18n } = useTranslation(); const { user } = useAuth();
   const [f, setF] = useState<TicketFilters>({});
   const set = (k: keyof TicketFilters, v: string) => setF((p) => ({ ...p, [k]: v || undefined }));
-  const list = useTickets(f); const all = useTickets({}); const flags = useFlags("EG", "");
+  const list = useTickets(f);
+  const names = useActorNames((list.data ?? []).flatMap((x) => [x.approverSub, x.requestedBy, x.revokedBy])); const all = useTickets({}); const flags = useFlags("EG", "");
   const [revoke, setRevoke] = useState<Ticket | null>(null); const [hist, setHist] = useState<Ticket | null>(null);
   const approvers = useMemo(() => [...new Map((all.data ?? []).map((x) => [x.approverSub, x.approverName])).entries()], [all.data]);
   const flagKeys = useMemo(() => (flags.data ?? []).filter((x) => x.launchLocked).map((x) => x.key).sort(), [flags.data]);
@@ -77,7 +80,7 @@ export function TicketsTab({ canAct }: { canAct: boolean }) {
           { key: "n", header: t("flags.tickets.no"), cell: (x) => <b data-testid={`ticket-${x.ticketNo}`}>{x.ticketNo}</b> },
           { key: "k", header: t("flags.key"), cell: (x) => <div><code className="text-xs" dir="ltr">{x.subjectKey}</code><p className="text-xs text-muted-foreground">{x.kind} · {x.scope}{x.scopeId ? `:${x.scopeId}` : ""}</p></div> },
           { key: "s", header: t("flags.state"), cell: (x) => <Badge variant={variant(x.status)}>{t(`flags.tickets.status.${x.status}`, { defaultValue: x.status })}</Badge> },
-          { key: "a", header: t("flags.approver"), cell: (x) => <div className="text-xs">{x.approverName}<br />{formatDateTime(x.approvedOn, i18n.language)}</div> },
+          { key: "a", header: t("flags.approver"), cell: (x) => <div className="text-xs"><ActorLabel id={x.approverSub} names={names} /><br />{formatDateTime(x.approvedOn, i18n.language)}</div> },
           { key: "j", header: t("flags.gateForm.justification"), cell: (x) => <span className="text-xs">{t(`flags.gateForm.justifications.${x.justificationCategory}`, { defaultValue: x.justificationCategory })}</span> },
           { key: "e", header: t("flags.tickets.expires"), cell: (x) => (x.expiresAt ? formatDateTime(x.expiresAt, i18n.language) : "—") },
           { key: "x", header: "", cell: (x) => <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setHist(x)} aria-label={t("flags.tickets.historyTitle", { no: x.ticketNo })}><History aria-hidden="true" />{t("flags.tickets.history")}</Button>{x.status === "APPROVED" && <Button size="sm" variant="outline" disabled={!canAct} onClick={() => setRevoke(x)} data-testid={`revoke-${x.ticketNo}`}>{t("flags.tickets.revoke")}</Button>}</div> },

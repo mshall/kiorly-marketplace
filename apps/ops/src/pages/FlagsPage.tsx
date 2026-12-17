@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGateBoard, useRecordGateAll } from "@/api/home";
-import { downloadAuditCsv, useDecideRequest, useFlagAudit, useFlagRequests, useFlags, useMarketList, usePropagation, type FlagRow } from "@/api/hooks";
+import { useDecideRequest, useFlagAudit, useFlagRequests, useFlags, useMarketList, usePropagation, type FlagRow } from "@/api/hooks";
 import { shouldShowMarketSelector } from "@/lib/marketVisibility";
 import { CardSkeleton, ErrorState } from "@/components/states";
 import { DataTable } from "@/components/DataTable";
@@ -21,7 +21,9 @@ import { GateDialog } from "./flags/GateDialog";
 import { ToggleDialog } from "./flags/ToggleDialog";
 import { TicketsTab } from "./flags/TicketsTab";
 import { MarketSelect, PendingBanner, useFlagError } from "./flags/shared";
-import { useTickets } from "@/api/flagOptions";
+import { useActorNames, useTickets } from "@/api/flagOptions";
+import { ActorLabel } from "@/components/ActorLabel";
+import { auditCsv } from "@/lib/actorNames";
 import { dateToIso, dateValid, todayLocal } from "@/lib/flagForm";
 
 const PRODUCTS = ["kiorex", "kiorly-clinic", "kiorex-account", "kiorly-pharmacy", "kiorly-lab", "all"];
@@ -40,6 +42,7 @@ function FlagsTab({ canAct }: { canAct: boolean }) {
   const flags = useFlags(market, product);
   const showMarkets = shouldShowMarketSelector(useMarketList().data);
   const [toggle, setToggle] = useState<FlagRow | null>(null); const [gate, setGate] = useState<FlagRow | null>(null);
+  const names = useActorNames((flags.data ?? []).map((f) => f.lastChange?.actor));
   const rows = useMemo(() => (flags.data ?? []).filter((f) => (!cls || f.class === cls) && (!state || f.state === state) && (!q || f.key.includes(q.toLowerCase()))), [flags.data, cls, state, q]);
   return (
     <div className="space-y-4">
@@ -59,7 +62,7 @@ function FlagsTab({ canAct }: { canAct: boolean }) {
           { key: "m", header: t("flags.effectiveMarket", { market }), cell: (f) => <div className="space-y-1"><StateBadge state={f.state} />{f.overrides.length > 0 && <p className="text-xs text-muted-foreground">{f.overrides.map((o) => `${o.scope}${o.scopeId ? `:${o.scopeId}` : ""}`).join(", ")}</p>}</div> },
           { key: "s", header: t("flags.source"), cell: (f) => <div className="text-xs"><b>{f.source?.scope}</b>{f.source?.ticket ? ` · ${f.source?.ticket}` : ""}{f.source?.expiresAt ? <p className="text-warning">{t("flags.expires", { at: formatDateTime(f.source?.expiresAt, i18n.language) })}</p> : null}</div> },
           { key: "d", header: t("flags.dependsOn"), cell: (f) => f.dependsOn.length ? <span className="text-xs" dir="ltr">{f.dependsOn.join(", ")}</span> : "—" },
-          { key: "l", header: t("flags.lastChange"), cell: (f) => f.lastChange ? <div className="whitespace-nowrap text-xs">{formatDateTime(f.lastChange.at, i18n.language)}<br />{f.lastChange.actor} · {f.lastChange.event}</div> : "—" },
+          { key: "l", header: t("flags.lastChange"), cell: (f) => f.lastChange ? <div className="whitespace-nowrap text-xs">{formatDateTime(f.lastChange.at, i18n.language)}<br /><ActorLabel id={f.lastChange.actor} names={names} stacked={false} /> · {f.lastChange.event}</div> : "—" },
           { key: "a", header: "", className: "sticky inset-e-0 whitespace-nowrap bg-card/95 backdrop-blur-sm", cell: (f) => (
             <div className="flex gap-2">
               <Button size="sm" variant="outline" disabled={!canAct} onClick={() => setToggle(f)} data-testid={`toggle-${f.key}`}><ToggleRight aria-hidden="true" />{t("flags.toggle")}</Button>
@@ -78,6 +81,7 @@ function ApprovalsTab({ canAct }: { canAct: boolean }) {
   const onErr = useFlagError();
   const { t, i18n } = useTranslation();
   const r = useFlagRequests(); const decide = useDecideRequest();
+  const names = useActorNames((r.data ?? []).flatMap((x) => [x.requestedBy, x.approvedBy, x.reviewedBy]));
   const act = (id: string, action: "approve" | "reject" | "review") => decide.mutate({ id, action }, { onSuccess: () => toast.success(t("flags.done")), onError: (e) => onErr(e, { method: "POST", path: `/admin/flags/requests/${id}/${action}`, summary: `${action} ${id}` }) });
   if (r.isLoading) return <CardSkeleton rows={1} />;
   if (r.error) return <ErrorState error={r.error} onRetry={() => void r.refetch()} />;
@@ -85,7 +89,7 @@ function ApprovalsTab({ canAct }: { canAct: boolean }) {
     <DataTable caption={t("flags.approvals")} rows={r.data!} rowKey={(x) => x.id} empty={t("flags.noRequests")} columns={[
       { key: "k", header: t("flags.key"), cell: (x) => <code className="text-xs" dir="ltr">{x.flagKey}</code> }, { key: "s", header: t("flags.scope"), cell: (x) => `${x.scope}${x.scopeId ? `:${x.scopeId}` : ""} → ${x.value}` },
       { key: "r", header: t("flags.reason"), cell: (x) => <div className="max-w-xs text-xs">{x.reason}<br /><span className="text-muted-foreground">{x.ticket}</span></div> },
-      { key: "b", header: t("flags.requestedBy"), cell: (x) => <div className="text-xs">{x.requestedBy}<br />{formatDateTime(x.createdAt, i18n.language)}</div> },
+      { key: "b", header: t("flags.requestedBy"), cell: (x) => <div className="text-xs"><ActorLabel id={x.requestedBy} names={names} /><br />{formatDateTime(x.createdAt, i18n.language)}</div> },
       { key: "t", header: t("flags.state"), cell: (x) => <div className="space-y-1"><Badge variant={x.status === "PENDING" ? "warning" : x.status === "APPROVED" ? "success" : "secondary"}>{x.status}</Badge>{x.emergency && <Badge variant="destructive" className="ms-1">{t("flags.emergencyBadge")}</Badge>}{x.emergency && !x.reviewedAt && x.reviewDueAt && <p className="text-xs text-warning">{t("flags.reviewDue", { at: formatDateTime(x.reviewDueAt, i18n.language) })}</p>}</div> },
       { key: "a", header: "", cell: (x) => (
         <div className="flex gap-2">
@@ -96,23 +100,29 @@ function ApprovalsTab({ canAct }: { canAct: boolean }) {
   );
 }
 
+/** Client-side download of text already on screen (no extra request, nothing in a URL). */
+function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a");
+  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function AuditTab() {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
   const [key, setKey] = useState("");
   const flagList = useFlags("EG", "");
   const r = useFlagAudit(key);
+  const names = useActorNames((r.data ?? []).map((a) => a.actor));
   return (
     <div className="space-y-4">
       <div className="flex items-end gap-3">
         <div className="space-y-1"><Label htmlFor="a-k">{t("flags.key")}</Label><select id="a-k" className={`${sel} w-72`} value={key} onChange={(e) => setKey(e.target.value)} data-testid="a-k"><option value="">{t("common.all")}</option>{(flagList.data ?? []).map((f) => f.key).sort().map((k) => <option key={k} value={k}>{k}</option>)}</select></div>
-        <Button variant="outline" onClick={() => void downloadAuditCsv(user?.token ?? null, key || undefined).catch(() => toast.error(t("states.errorTitle")))} data-testid="export-audit"><Download aria-hidden="true" />{t("flags.exportCsv")}</Button>
+        <Button variant="outline" disabled={!r.data} onClick={() => downloadText("flag-audit.csv", auditCsv(r.data ?? [], names, t("flags.actorSystem")))} data-testid="export-audit"><Download aria-hidden="true" />{t("flags.exportCsv")}</Button>
       </div>
       {r.isLoading ? <CardSkeleton rows={1} /> : r.error ? <ErrorState error={r.error} onRetry={() => void r.refetch()} /> : (
         <DataTable caption={t("flags.audit")} rows={r.data!} rowKey={(a) => a.id ?? `${a.createdAt}-${a.flagKey}-${a.event}`} empty={t("flags.noAudit")} columns={[
           { key: "t", header: t("flags.at"), className: "whitespace-nowrap", cell: (a) => formatDateTime(a.createdAt, i18n.language) }, { key: "k", header: t("flags.key"), cell: (a) => <code className="text-xs" dir="ltr">{a.flagKey}</code> },
           { key: "e", header: t("flags.event"), cell: (a) => a.event ?? "—" }, { key: "s", header: t("flags.scope"), cell: (a) => `${a.scope ?? ""}${a.scopeId ? `:${a.scopeId}` : ""}` },
-          { key: "v", header: t("flags.change"), cell: (a) => `${a.oldValue ?? "—"} → ${a.newValue ?? "—"}` }, { key: "a", header: t("flags.actor"), cell: (a) => a.actor },
+          { key: "v", header: t("flags.change"), cell: (a) => `${a.oldValue ?? "—"} → ${a.newValue ?? "—"}` }, { key: "a", header: t("flags.actor"), cell: (a) => <ActorLabel id={a.actor} names={names} /> },
           { key: "r", header: t("flags.reason"), cell: (a) => <span className="text-xs">{a.reason ?? ""} {a.ticket ? `(${a.ticket})` : ""}</span> },
         ]} />
       )}

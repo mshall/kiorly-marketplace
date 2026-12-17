@@ -101,7 +101,7 @@ export class ApprovalsService {
   }
 
   toCsv(rows: Record<string, unknown>[]): string {
-    const cols = ['ticketNo', 'kind', 'subjectKey', 'scope', 'scopeId', 'status', 'approverName', 'approverSub', 'approvedOn', 'justificationCategory', 'justificationNote', 'expiresAt', 'externalRef', 'requestedBy', 'createdAt', 'revokedAt', 'revokedBy', 'revokeReason'];
+    const cols = ['ticketNo', 'kind', 'subjectKey', 'scope', 'scopeId', 'status', 'approverName', 'approverSub', 'approvedOn', 'justificationCategory', 'justificationNote', 'expiresAt', 'externalRef', 'requestedByName', 'requestedBy', 'createdAt', 'revokedAt', 'revokedByName', 'revokedBy', 'revokeReason'];
     const esc = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
     return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
   }

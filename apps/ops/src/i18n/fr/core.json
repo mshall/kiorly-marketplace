@@ -181,6 +181,8 @@
     "count": "Nombre"
   },
   "flags": {
+    "actorSystem": "Système",
+    "actorId": "Identifiant",
     "form": {
       "stepUpSaved": "Votre modification est conservée dans cet onglet et pourra être reprise après la vérification.",
       "resumed": "La modification en attente a été appliquée.",

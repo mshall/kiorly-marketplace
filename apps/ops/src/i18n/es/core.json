@@ -181,6 +181,8 @@
     "count": "Cantidad"
   },
   "flags": {
+    "actorSystem": "Sistema",
+    "actorId": "Identificador",
     "form": {
       "stepUpSaved": "Su cambio se guardó en esta pestaña y se puede reanudar tras la verificación.",
       "resumed": "Se aplicó el cambio pendiente.",

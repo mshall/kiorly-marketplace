@@ -88,3 +88,17 @@ describe('gate on a launch-locked flag that lists no gate id', () => {
     expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'GPP1', approver: 'x', approvedOn: 'not-a-date', documentUrl: 'https://example.test/m' })).status).toBe(400);
   });
 });
+
+describe('actor names for audit screens', () => {
+  let c: TestCtx; let ops: { Authorization: string };
+  beforeAll(async () => { c = await createCtx(); });
+  afterAll(async () => { await c.close(); });
+  beforeEach(async () => { await c.reset(); ops = await c.as('ops1', { roles: ['ops_admin'] }); });
+  it('resolves names at read time from the staff directory, labels system actors, keeps unknown ids, and leaks no other field', async () => {
+    await c.prisma.internalStaffMember.create({ data: { brand: 'kiorly', department: 'Ops', displayName: 'Dr Founder', workEmail: 'founder@example.test', passportSub: 'u_founder', roles: ['super_admin'], onboardedBy: 'hr' } });
+    const r = (await c.http().get('/api/v1/admin/actors/resolve?ids=u_founder,system:sweeper,gone').set(ops).expect(200)).body;
+    expect(r).toEqual(expect.arrayContaining([{ id: 'u_founder', displayName: 'Dr Founder', kind: 'PERSON' }, { id: 'system:sweeper', displayName: 'system:sweeper', kind: 'SYSTEM' }, { id: 'gone', displayName: 'gone', kind: 'UNKNOWN' }]));
+    expect(JSON.stringify(r)).not.toContain('founder@example.test');
+    expect((await c.http().get('/api/v1/admin/actors/resolve?ids=u_founder').set(await c.as('p1', { roles: ['patient'] }))).status).toBe(403);
+  });
+});

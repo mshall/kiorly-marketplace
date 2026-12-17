@@ -50,6 +50,7 @@ const PUBLIC_PREFIXES = [
 export const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/flags', 'flagOwner console (marketplace vs business product families)'],
   ['admin/gates', 'flagOwner / launch-gate console'],
+  ['admin/actors/resolve', 'read-only display names for audit actors; ops-only, internal staff display name only'],
   ['admin/approvals', 'internal approval tickets for launch gates; flagOwner console ownership per flag, super admin + MFA step-up to create or revoke'],
   ['admin/organisations/options', 'read-only organisation picker for flag scope selects; ops-only, no contacts or registration numbers'],
   ['admin/feature-flags', 'flagOwner console'],

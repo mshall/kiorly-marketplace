@@ -124,6 +124,11 @@ export const opsHandlers = [
     audit({ flagKey: key, newValue: "GATE_SATISFIED", oldValue: "AWAITING_GATE", reason: `${b.gateId} approved by ${b.approver}${ticketNo ? ` (ticket ${ticketNo})` : ""}`, event: "GATE" });
     return HttpResponse.json({ version: ++S.version });
   }),
+  http.get("/api/v1/admin/actors/resolve", ({ request }) => {
+    const ids = (new URL(request.url).searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    const people: Record<string, string> = { "ops-1": "Ops Admin", "ops-2": "Second Admin" };
+    return HttpResponse.json(ids.map((id) => (people[id] ? { id, displayName: people[id], kind: "PERSON" } : /^system/.test(id) ? { id, displayName: id, kind: "SYSTEM" } : { id, displayName: id, kind: "UNKNOWN" })));
+  }),
   http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true }])),
   http.get("/api/v1/admin/gates", () => HttpResponse.json({ gates: ["GKN1", "GTEL1", "GTEL2"].map((gateId) => ({ gateId, flags: [] })) })),
   http.get("/api/v1/admin/organisations/options", ({ request }) => {

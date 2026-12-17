@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { rawApi } from "./client";
 import { flagKeys } from "./hooks";
 import type { TicketLite } from "@/lib/flagForm";
+import { uniqueIds, type ActorName } from "@/lib/actorNames";
 
 // Endpoints added for the flag selects and approval tickets; typed by hand until schema.d.ts is regenerated for the whole API.
 export interface OrgOption { id: string; name: string; nameAr: string; market: string; status: string; isSynthetic: boolean; products: { product: string; localId: string }[] }
@@ -40,3 +41,10 @@ export async function downloadApprovalsCsv(token: string | null, f: TicketFilter
   const url = URL.createObjectURL(await r.blob()); const a = document.createElement("a");
   a.href = url; a.download = "approvals.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Display names for audit actors (read-only directory lookup). Failure is not fatal: the screens fall back to the stored id. */
+export const useActorNames = (ids: ReadonlyArray<string | null | undefined>) => {
+  const list = uniqueIds(ids).slice(0, 100);
+  const q = useQuery({ queryKey: ["actors", list.join(",")], enabled: list.length > 0, retry: 0, staleTime: 300_000, queryFn: () => rawApi<ActorName[]>("GET", `/admin/actors/resolve?ids=${encodeURIComponent(list.join(","))}`) });
+  return new Map((q.data ?? []).map((a) => [a.id, a] as const));
+};

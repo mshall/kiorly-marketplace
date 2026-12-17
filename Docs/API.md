@@ -228,6 +228,7 @@
 | GET | `/api/v1/admin/approvals/{id}/audit` | Append-only audit rows of one approval ticket |
 | POST | `/api/v1/admin/approvals/{id}/revoke` | Revoke an approval ticket (reason required). The only change a ticket can ever receive. |
 | GET | `/api/v1/admin/organisations/options` | Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50) |
+| GET | `/api/v1/admin/actors/resolve` | Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles. |
 
 ## dental-care
 

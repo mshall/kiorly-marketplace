@@ -1,5 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { ActorDirectoryController } from './actor-directory.controller';
+import { ActorDirectoryService } from './actor-directory.service';
 import { AdminOptionsController } from './admin-options.controller';
 import { ApprovalsController } from './approvals.controller';
 import { ApprovalsService } from './approvals.service';
@@ -9,5 +11,5 @@ import { FlagsService } from './flags.service';
 import { ProductKeyGuard } from './product-key.guard';
 
 @Global()
-@Module({ controllers: [ControlPlaneController, ApprovalsController, AdminOptionsController], providers: [FlagsService, ApprovalsService, ProductKeyGuard, { provide: APP_GUARD, useClass: FlagGuard }], exports: [FlagsService] })
+@Module({ controllers: [ControlPlaneController, ApprovalsController, AdminOptionsController, ActorDirectoryController], providers: [FlagsService, ApprovalsService, ActorDirectoryService, ProductKeyGuard, { provide: APP_GUARD, useClass: FlagGuard }], exports: [FlagsService] })
 export class ControlPlaneModule {}
