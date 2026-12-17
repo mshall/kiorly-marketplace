@@ -533,7 +533,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const b = await this.owned(sub, id);
     const p = await this.provider(b);
     const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kiorex//Booking//EN', 'BEGIN:VEVENT', `UID:${b.id}@kiorex.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(b.startsAt)}`, `DTEND:${f(b.endsAt)}`, `SUMMARY:Kiorex visit ${p?.nameEn ?? ''}`.trim(), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kiorly//Booking//EN', 'BEGIN:VEVENT', `UID:${b.id}@kiorex.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(b.startsAt)}`, `DTEND:${f(b.endsAt)}`, `SUMMARY:Kiorly visit ${p?.nameEn ?? ''}`.trim(), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
 
   // ───────────── Kiorly events → transitions + side effects (KX-03 §05 table) ─────────────

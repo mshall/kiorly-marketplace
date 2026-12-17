@@ -13,6 +13,10 @@ import { keyModeProblem, PSP_NAMES, PSP_SECRETS, secretEnvSegment, secretRef, se
 import { PspConfigService } from './psp-config.service';
 import { pspAdapter } from './psp';
 import { PSP_VENDOR_MODE, vendorPspProblems } from './psp.vendors';
+import { apiOrigins, displayWebhook, webOrigins } from './pay-url-registry';
+import { deriveIntegrationState, type IntegrationState } from './pay-integration-state';
+import { realModeDecision } from '../common/providers/mode-guard';
+import { PSP_INTEGRATION_KEY } from './psp';
 
 type Env = Record<string, string | undefined>;
 export interface SecretStatus { purpose: string; ref: string; env: string; kind: string; present: boolean }
@@ -20,7 +24,8 @@ export interface PspConnection {
   psp: PspName; enabled: boolean; mode: 'sandbox' | 'live'; ready: boolean;
   /** Names of environment variables that are missing or invalid (never values). */
   missing: string[]; secrets: SecretStatus[];
-  webhook: { url: string; scheme: string; secretRef: string | null; secretEnv: string | null; register: string };
+  webhook: { url: string; /** temporary aliases that reach the same handler (no redirect) */ legacyUrls: string[]; canonicalRouting: 'ROUTABLE' | 'UNVERIFIED' | 'LOCAL'; configuredOriginKind: string; scheme: string; secretRef: string | null; secretEnv: string | null; register: string };
+  state: IntegrationState; stateEvidence: string;
   selfTest: { ok: boolean; detail: string }; problems: string[];
   breaker: { state: string; consecutiveFailures: number; openedAt: string | null } | null;
   live?: { ok: boolean; status: string; ms: number };
@@ -114,15 +119,20 @@ export class PayConnectionService {
       const whSecret = PSP_SECRETS.find((x) => x.psp === psp && x.kind === 'hmac');
       const problems = [...(enabled ? settingsProblems(psp, s, env) : []), ...(keyModeProblem(psp, s.mode, env) ? [keyModeProblem(psp, s.mode, env)!] : [])];
       if (real && !env.PAYMENT_FINGERPRINT_PEPPER && enabled) problems.push('PAYMENT_FINGERPRINT_PEPPER not set: no card fingerprint reaches the fraud signals (optional)');
-      if (real && enabled && !/^https:\/\//.test(cfg().publicBaseUrl) && s.mode === 'live') problems.push('PUBLIC_BASE_URL is not https: vendors cannot call back');
+      if (real && enabled && !/^https:\/\//.test(apiOrigins(env).display) && s.mode === 'live') problems.push('PUBLIC_BASE_URL is not https: vendors cannot call back');
+      const wh = displayWebhook(psp, env);
+      if (enabled) problems.push(...wh.problems);
       const c: PspConnection = {
         psp, enabled, mode: s.mode, ready: real ? enabled && missing.length === 0 && secrets.filter((x) => x.kind !== 'pepper' && x.kind !== 'public-key' ? true : false).every((x) => x.present || !enabled) : true,
         missing, secrets, problems,
-        webhook: { url: `${cfg().publicBaseUrl}/api/v1/pay/webhooks/${psp}`, ...SCHEME[psp], secretRef: whSecret ? payRefFor(whSecret, s.mode, env) : null, secretEnv: whSecret?.env ?? null },
+        webhook: { url: wh.url, legacyUrls: wh.legacyUrls, canonicalRouting: wh.canonicalRouting, configuredOriginKind: wh.configuredOriginKind, ...SCHEME[psp], secretRef: whSecret ? payRefFor(whSecret, s.mode, env) : null, secretEnv: whSecret?.env ?? null },
         selfTest: enabled || !real ? this.selfTest(psp, env) : { ok: true, detail: 'not enabled' },
         breaker: breakers[`${psp}:${s.mode}`] ?? null,
+        state: 'NOT_CONFIGURED', stateEvidence: '',
       };
       if (o.live && real && enabled) c.live = await this.probe(psp);
+      const st = deriveIntegrationState({ real, enabled, ready: c.ready, mode: s.mode, selfTestOk: c.selfTest.ok, breakerState: c.breaker?.state ?? null, liveProbe: c.live ?? null, liveApproved: realModeDecision(PSP_INTEGRATION_KEY[psp], env).allowed, hardProblems: problems.filter((x) => !/^PAYMENT_FINGERPRINT_PEPPER|still points to the legacy origin/.test(x)).length });
+      c.state = st.state; c.stateEvidence = st.evidence;
       psps.push(c);
     }
     const enabled = psps.filter((p) => p.enabled);
@@ -130,7 +140,7 @@ export class PayConnectionService {
     return {
       secretStore: secretStoreStatus(env), // scenario J: the bound store (never a value); NO_STORE_BOUND_REAL_MODE_REFUSED in pilot and production without one
       mode: real ? 'real' : 'mock', provider: !real ? 'mock' : vendor ? 'vendor' : 'gateway', environment: all.paymob.mode,
-      publicBaseUrl: cfg().publicBaseUrl, webBaseUrl: cfg().webBaseUrl, postToPayLedgerNote: 'REWARD_RULES.postToPayLedger is a finance decision (H-25), default false; both paths are tested',
+      publicBaseUrl: apiOrigins(env).display, webBaseUrl: webOrigins(env).display, originProblems: [...apiOrigins(env).problems, ...webOrigins(env).problems], postToPayLedgerNote: 'REWARD_RULES.postToPayLedger is a finance decision (H-25), default false; both paths are tested',
       overall: !real ? 'MOCK' : failing.length ? 'FAIL' : enabled.some((p) => p.problems.length) ? 'WARN' : 'OK',
       psps, startupProblems: missingAll, liveProbe: !!(o.live && real),
     };

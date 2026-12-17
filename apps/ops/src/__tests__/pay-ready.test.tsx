@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import axe from "axe-core";
 import { server } from "@/test/mocks/server";
@@ -63,5 +63,25 @@ describe("settlement reconciliation page (PAY-READY)", () => {
     await userEvent.click(await screen.findByTestId("import")); expect(await screen.findByText("Choose a file first")).toBeInTheDocument();
     await userEvent.upload(screen.getByTestId("file"), new File(["Order ID,Amount\n1,1.00"], "s.csv", { type: "text/csv" }));
     await userEvent.click(screen.getByTestId("import")); expect(await screen.findByText("This file was already imported")).toBeInTheDocument();
+  });
+});
+
+describe("payment integration states and canonical webhook URL (workstream A)", () => {
+  it("shows the lifecycle state with its evidence, the canonical Kiorly URL, the temporary legacy alias, and copies the server URL only", async () => {
+    const canonical = "https://api.test.kiorly.com/api/v1/pay/webhooks/paymob";
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const p = psp("paymob", { state: "CONFIGURED", stateEvidence: "Complete; no sandbox evidence in this check (run the live probe).", webhook: { url: canonical, legacyUrls: ["https://api.test.kiorex.com/api/v1/pay/webhooks/paymob"], canonicalRouting: "UNVERIFIED", scheme: "HMAC", secretRef: null, secretEnv: null, register: "dashboard" } });
+    server.use(http.get("/api/v1/admin/payments/connection-check", () => HttpResponse.json(check({ psps: [p], originProblems: ["PUBLIC_BASE_URL still points to the legacy origin"] }))), http.get("/api/v1/admin/payments/settings", () => HttpResponse.json(settings)));
+    renderOps(<PaymentsConnectionPage />);
+    expect(await screen.findByTestId("state-paymob")).toHaveTextContent("Configured (not yet tested)");
+    expect(screen.getByTestId("state-paymob")).not.toHaveTextContent(/available|tested$/i);
+    expect(screen.getByTestId("evidence-paymob")).toHaveTextContent("no sandbox evidence");
+    expect(screen.getByTestId("url-paymob")).toHaveTextContent(canonical);
+    expect(screen.getByTestId("routing-paymob")).toHaveTextContent("Not verified yet");
+    expect(screen.getByTestId("legacy-paymob")).toHaveTextContent("kiorex.com");
+    expect(screen.getByTestId("origin-problems")).toHaveTextContent("legacy origin");
+    await userEvent.click(screen.getByTestId("copy-paymob"));
+    expect(writeText).toHaveBeenCalledWith(canonical);
   });
 });

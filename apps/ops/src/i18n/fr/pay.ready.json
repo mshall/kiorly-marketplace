@@ -3,7 +3,7 @@
     "payConn": "Connexion aux paiements",
     "recon": "Rapprochement"
   },
-  "payconn": {
+  "payconn": {"state": "Statut", "stateEvidence": "Preuve", "states": {"NOT_CONFIGURED": "Non configuré", "CONFIGURED": "Configuré (pas encore testé)", "SANDBOX_TESTED": "Testé en bac à sable", "AVAILABLE": "Disponible", "DEGRADED": "Dégradé", "DISABLED": "Désactivé", "LIVE_APPROVAL_REQUIRED": "Approbation du mode réel requise"}, "copy": "Copier l'URL du webhook", "copied": "URL du webhook copiée", "legacyUrls": "Anciennes adresses temporaires (même point d'accès, sans redirection)", "routing": "Routage de l'adresse canonique", "routings": {"ROUTABLE": "Joignable", "UNVERIFIED": "Pas encore vérifié", "LOCAL": "Développement local"}, "originProblems": "Configuration des adresses", 
     "title": "Vérification de la connexion aux paiements",
     "hint": "Chaque prestataire de paiement est-il prêt ? Les secrets ne sont affichés que sous forme de références. La vérification n’effectue aucun appel au fournisseur sauf si vous lancez le test en direct.",
     "live": "Lancer le test en direct",

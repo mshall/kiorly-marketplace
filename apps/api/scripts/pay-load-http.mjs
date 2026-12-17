@@ -7,7 +7,7 @@
  * (must be refused 409 IDEMPOTENCY_KEY_REUSED), and replays the webhook (must not capture twice).
  *
  * Safety (fail closed, enforced in code, not only in the run plan):
- *  - hosts: localhost, 127.0.0.1, test.kiorex.com and *.test.kiorex.com only; anything else is refused (never production or the pilot);
+ *  - hosts: localhost, 127.0.0.1, test.kiorly.com and *.test.kiorly.com (plus the temporary legacy alias test.kiorex.com) only; anything else is refused (never production or the pilot);
  *  - tenant: PAY_LOAD_ORG must start with `loadtest-` (a tagged test organisation, never a real clinic); every subject is `loadtest:<runId>:<n>`;
  *  - ceilings: concurrency <= 10, payments per phase <= 200, total <= 400, rate <= 20 creates/s, wall time <= 180 s; abort when the error rate
  *    passes 5 % after 20 payments;
@@ -15,7 +15,7 @@
  *    provider, the script stops before any write and says what is missing. It never changes a flag or the control plane;
  *  - secrets come from the environment and are never printed or written.
  *
- * Env: PAY_LOAD_BASE_URL (API origin, e.g. https://api.test.kiorex.com), PAY_LOAD_WEBHOOK_BASE_URL (default: base), PAY_LOAD_PRODUCT (default kiorly-clinic),
+ * Env: PAY_LOAD_BASE_URL (API origin, e.g. https://api.test.kiorly.com), PAY_LOAD_WEBHOOK_BASE_URL (default: base), PAY_LOAD_PRODUCT (default kiorly-clinic),
  *      PAY_LOAD_PRODUCT_KEY_ID, PAY_LOAD_PRODUCT_SECRET, PAY_LOAD_SYNTHETIC_SECRET, PAY_LOAD_ORG, PAY_LOAD_ACCOUNT (synthetic provider account id,
  *      default acct_synth_eg), PAY_LOAD_PHASES (e.g. "smoke:1:10,baseline:5:100,peak:10:200"), PAY_LOAD_OUT (JSON results file), PAY_LOAD_DRY=1 (preflight only).
  * Usage: node apps/api/scripts/pay-load-http.mjs
@@ -31,11 +31,13 @@ const HOOK = '/api/v1/pay/webhooks/synth';
 const env = (k, d) => { const v = process.env[k]; if (v === undefined || v === '') { if (d === undefined) fail(`${k} is required`); return d; } return v; };
 function fail(msg, code = 2) { console.error(`PAY_LOAD STOP: ${msg}`); process.exit(code); }
 
-export function allowedHost(url) {
+export /** Test environment domains only: the canonical Kiorly one and the temporary legacy alias (never a pilot or production host). */
+const TEST_HOSTS = ['test.kiorly.com', 'test.kiorex.com'];
+function allowedHost(url) {
   let u; try { u = new URL(url); } catch { return false; }
   const h = u.hostname.toLowerCase();
   if (h === 'localhost' || h === '127.0.0.1') return true;
-  return u.protocol === 'https:' && (h === 'test.kiorex.com' || h.endsWith('.test.kiorex.com'));
+  return u.protocol === 'https:' && TEST_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
 }
 export function parsePhases(s) {
   const phases = s.split(',').map((p) => { const [name, c, n] = p.split(':'); return { name, concurrency: Number(c), payments: Number(n) }; });
@@ -52,7 +54,7 @@ export const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return 
 async function main() {
   const base = env('PAY_LOAD_BASE_URL').replace(/\/$/, '');
   const hookBase = env('PAY_LOAD_WEBHOOK_BASE_URL', base).replace(/\/$/, '');
-  for (const u of [base, hookBase]) if (!allowedHost(u)) fail(`host of ${u} is not allowed (localhost or https://*.test.kiorex.com only)`);
+  for (const u of [base, hookBase]) if (!allowedHost(u)) fail(`host of ${u} is not allowed (localhost or https://*.test.kiorly.com only; https://*.test.kiorex.com is a temporary legacy alias)`);
   const product = env('PAY_LOAD_PRODUCT', 'kiorly-clinic');
   const keyId = env('PAY_LOAD_PRODUCT_KEY_ID'); const secret = env('PAY_LOAD_PRODUCT_SECRET'); const synthSecret = env('PAY_LOAD_SYNTHETIC_SECRET');
   const org = env('PAY_LOAD_ORG'); if (!/^loadtest-[a-z0-9-]{1,60}$/.test(org)) fail('PAY_LOAD_ORG must look like loadtest-<tag> (a tagged test organisation, never a real clinic)');

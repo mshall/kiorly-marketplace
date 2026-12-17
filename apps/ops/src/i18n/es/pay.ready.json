@@ -3,7 +3,7 @@
     "payConn": "Conexión de pagos",
     "recon": "Conciliación"
   },
-  "payconn": {
+  "payconn": {"state": "Estado", "stateEvidence": "Evidencia", "states": {"NOT_CONFIGURED": "No configurado", "CONFIGURED": "Configurado (aún sin probar)", "SANDBOX_TESTED": "Probado en sandbox", "AVAILABLE": "Disponible", "DEGRADED": "Degradado", "DISABLED": "Desactivado", "LIVE_APPROVAL_REQUIRED": "Requiere aprobación del modo real"}, "copy": "Copiar la URL del webhook", "copied": "URL del webhook copiada", "legacyUrls": "Direcciones antiguas temporales (mismo punto de acceso, sin redirección)", "routing": "Enrutamiento de la dirección canónica", "routings": {"ROUTABLE": "Accesible", "UNVERIFIED": "Aún sin verificar", "LOCAL": "Desarrollo local"}, "originProblems": "Configuración de direcciones", 
     "title": "Comprobación de la conexión de pagos",
     "hint": "¿Está listo cada prestador de pagos? Los secretos se muestran solo como referencias. La comprobación no hace ninguna llamada al proveedor salvo que ejecute la prueba en vivo.",
     "live": "Ejecutar la prueba en vivo",

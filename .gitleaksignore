@@ -3,3 +3,20 @@ b1a8ba2c27bc96d980891995ce55719175a7ecd3:apps/api/test/care-hub.int.spec.ts:gene
 # One reviewed hit: a flag NAME in the pre-rename catalogue baseline (not a credential). The file now uses a "flag" field; the first commit stays in history.
 0741103ae11570bdaad88c0c0322321e6bb914da:apps/api/src/control-plane/flag-rename.baseline.json:generic-api-key:1629
 094a801d48f728c52cd83fb4c9e6a4c45eb9794d:apps/api/test/control-center-provider-revenue.int.spec.ts:generic-api-key:45
+# Reviewed false positives: naming-inventory.json lists legacy-name occurrences (class labels such as OWNED_CONTRACT), no credentials.
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:1073
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:12133
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:1500
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:17355
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:19870
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:19890
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:20558
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:20589
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:20875
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:22078
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:23994
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:2966
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:43
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:623
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8205
+3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8574
