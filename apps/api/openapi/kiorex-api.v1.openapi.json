@@ -38656,6 +38656,116 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/exceptions/records": {
+      "get": {
+        "operationId": "ControlCenterExceptionLifecycleController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exception lifecycle: live (not yet verified) durable records of the queues the caller may open",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/exceptions/records/{id}/events": {
+      "get": {
+        "operationId": "ControlCenterExceptionLifecycleController_events",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exception lifecycle: append-only event trail of one record (OPENED, ACKNOWLEDGED, ASSIGNED, RESOLVED, VERIFIED, DISMISSED)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/exceptions/queues/{queueId}/{action}": {
+      "post": {
+        "operationId": "ControlCenterExceptionLifecycleController_act",
+        "parameters": [
+          {
+            "name": "queueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exception lifecycle: acknowledge | assign | resolve | verify | dismiss the live exception of one queue (created on first touch only while the rules detect it). Critical-class items need verification evidence to resolve, a different verifier, and cannot be dismissed; dismissals are time-boxed with a written justification; assignment is backed by an idempotent workflow ops task",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/unit-economics/contribution": {
       "get": {
         "operationId": "ControlCenterUnitEconomicsController_contribution",
@@ -38687,7 +38797,35 @@
             "bearer": []
           }
         ],
-        "summary": "Unit economics: approved manual cost lines per currency for one period (YYYY-MM). Revenue feed not connected, so contribution and margin are UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; currencies never summed",
+        "summary": "Unit economics: contribution for one period (YYYY-MM) = authoritative revenue (signed product billing reads or captured history, plus net marketplace commission accruals) minus approved manual cost lines, per currency, never summed across currencies. Incomplete revenue is flagged as a lower bound and contribution is UNAVAILABLE (never zero); labelled CONTRIBUTION_MARGIN_NOT_NET_PROFIT; carries revenueFeed with source, as-of, freshness, coverage and definition",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/unit-economics/revenue-snapshots/capture": {
+      "post": {
+        "operationId": "ControlCenterUnitEconomicsController_capture",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unit economics: capture the current month per-subscription revenue facts from the signed product billing reads into history (idempotent per month and subscription; reads only, no ledger write, audited)",
         "tags": [
           "internal back office"
         ]
