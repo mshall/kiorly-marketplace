@@ -1,7 +1,8 @@
 /**
  * Campaign eligibility (GRW-P2-A, ARCH section 9): structured and NON-CLINICAL ONLY. The validator is an allowlist: a key outside it is an error, so no specialty, provider,
- * diagnosis, medication or health attribute can ever enter a campaign. Eligibility is evaluated at the moment of a touch or a send for one person; it never builds a list
- * of patients for an ad platform. PURE.
+ * diagnosis, medication or health attribute can ever enter a campaign. `validateEligibility` is enforced at runtime by CampaignService on create and update.
+ * `isEligible` is the pure per-person rule for a delivery path. In this phase a campaign is a PLAN only (there is no campaign send or audience runtime), so it has no
+ * runtime caller yet: call it for one person at the moment of a real touch or send before adding such a path. It never builds a list of patients for an ad platform. PURE.
  */
 export const ELIGIBILITY_KEYS = ['markets', 'cities', 'districts', 'platforms', 'patientType', 'registrationAgeDaysMax', 'registrationAgeDaysMin', 'lifecycleStages', 'careTypes', 'languages'] as const;
 export type EligibilityKey = (typeof ELIGIBILITY_KEYS)[number];
