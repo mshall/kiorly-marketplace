@@ -34,7 +34,7 @@ export class HelpController {
   @Get('articles/:id') @Header('Cache-Control', 'no-store') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Help: one article; 404 when it does not exist OR the caller may not read it' })
   article(@CurrentUser() u: AuthUser, @Param('id') id: string, @Query('lang') lang?: string) { return this.svc.article(u, id, lang); }
 
-  @Get('articles/:id/media/:file') @ApiOkResponse({ description: 'image/png' }) @ApiOperation({ summary: 'Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches' })
+  @Get('articles/:id/media/:file') @ApiOkResponse({ description: 'image/png', schema: { type: 'string', format: 'binary' } }) @ApiOperation({ summary: 'Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches' })
   async media(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('file') file: string, @Res({ passthrough: true }) res: Response) {
     const m = await this.svc.mediaFor(u, id, file);
     res.setHeader('Content-Type', m.contentType); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('ETag', m.etag);
