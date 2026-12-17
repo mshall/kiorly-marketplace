@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "note": "Gates authored by Workstream G on 2026-12-17. The previously preserved 60 release gates were NOT found in kiorly-marketplace, kiorly-workspace or sibling worktrees; these 42 are a replacement set to be merged with the originals when located. A gate is MET only with evidence; absent evidence is UNVERIFIED and counts as not met.",
+  "dimensions": [
+    "architecture",
+    "functional",
+    "ui",
+    "data",
+    "integration",
+    "business_value",
+    "security",
+    "financial_integrity",
+    "branding",
+    "localization",
+    "documentation",
+    "accessibility",
+    "performance",
+    "reliability",
+    "operational_readiness",
+    "production_qualification"
+  ],
+  "gates": [
+    {
+      "id": "RG-01",
+      "dimension": "operational_readiness",
+      "title": "The deployed Test build equals the release commit under test (no newer-release claim against an older deployment).",
+      "mandatory": true,
+      "check": "deployment-match"
+    },
+    {
+      "id": "RG-02",
+      "dimension": "operational_readiness",
+      "title": "Deployed build identity is verifiable (build id marker) and recorded in a deployment record before every run.",
+      "mandatory": true,
+      "check": "deployment-recorded"
+    },
+    {
+      "id": "RG-03",
+      "dimension": "operational_readiness",
+      "title": "API commit, image digest and migration state are recorded for the deployment (authenticated or ops endpoint).",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-04",
+      "dimension": "branding",
+      "title": "Canonical API host for the environment resolves, has valid TLS and answers health.",
+      "mandatory": true,
+      "check": "case:BRAND-AT01"
+    },
+    {
+      "id": "RG-05",
+      "dimension": "branding",
+      "title": "No legacy hostname or brand string in any rendered admin route (authenticated crawl, all workspaces).",
+      "mandatory": true,
+      "check": "case:BRAND-AT04"
+    },
+    {
+      "id": "RG-06",
+      "dimension": "operational_readiness",
+      "title": "TLS certificate valid for at least 14 days on every canonical host.",
+      "mandatory": true,
+      "check": "tls-valid"
+    },
+    {
+      "id": "RG-07",
+      "dimension": "security",
+      "title": "OIDC discovery, JWKS and redirect URIs use canonical hosts and PKCE S256.",
+      "mandatory": true,
+      "check": "case:BRAND-AT10"
+    },
+    {
+      "id": "RG-08",
+      "dimension": "architecture",
+      "title": "All 150 canonical case definitions are present with unmodified definition hashes.",
+      "mandatory": true,
+      "check": "manifest-integrity"
+    },
+    {
+      "id": "RG-09",
+      "dimension": "production_qualification",
+      "title": "No case is counted PASS without a ledger entry bound to the tested build.",
+      "mandatory": true,
+      "check": "ledger-integrity"
+    },
+    {
+      "id": "RG-10",
+      "dimension": "functional",
+      "title": "Canonical A-Z (26): all PASS.",
+      "mandatory": true,
+      "check": "suite:AZ"
+    },
+    {
+      "id": "RG-11",
+      "dimension": "security",
+      "title": "Identity Provider IDP-A..L (12): all PASS.",
+      "mandatory": true,
+      "check": "suite:IDP"
+    },
+    {
+      "id": "RG-12",
+      "dimension": "security",
+      "title": "Keycloak K01-K20 (20): all PASS.",
+      "mandatory": true,
+      "check": "suite:K"
+    },
+    {
+      "id": "RG-13",
+      "dimension": "functional",
+      "title": "CMS-AT (12): all PASS.",
+      "mandatory": true,
+      "check": "suite:CMS-AT"
+    },
+    {
+      "id": "RG-14",
+      "dimension": "functional",
+      "title": "COM-AT commercial (18): all PASS.",
+      "mandatory": true,
+      "check": "suite:COM-AT"
+    },
+    {
+      "id": "RG-15",
+      "dimension": "integration",
+      "title": "PROV-AT provider registry (16): all PASS.",
+      "mandatory": true,
+      "check": "suite:PROV-AT"
+    },
+    {
+      "id": "RG-16",
+      "dimension": "business_value",
+      "title": "BIZ-AT business integration (30): all PASS.",
+      "mandatory": true,
+      "check": "suite:BIZ-AT"
+    },
+    {
+      "id": "RG-17",
+      "dimension": "business_value",
+      "title": "VALUE-AT business value (16): all PASS.",
+      "mandatory": true,
+      "check": "suite:VALUE-AT"
+    },
+    {
+      "id": "RG-18",
+      "dimension": "branding",
+      "title": "Branding acceptance BRAND-AT (10): all PASS.",
+      "mandatory": true,
+      "check": "suite:BRAND-AT"
+    },
+    {
+      "id": "RG-19",
+      "dimension": "documentation",
+      "title": "User Guide acceptance GUIDE-AT (25): all PASS.",
+      "mandatory": true,
+      "check": "suite:GUIDE-AT"
+    },
+    {
+      "id": "RG-20",
+      "dimension": "functional",
+      "title": "43 supplementary strategic scenarios loaded from source and all PASS.",
+      "mandatory": true,
+      "check": "strategic"
+    },
+    {
+      "id": "RG-21",
+      "dimension": "functional",
+      "title": "The 7 preserved regression cases still hold on the release build.",
+      "mandatory": true,
+      "check": "regressions"
+    },
+    {
+      "id": "RG-22",
+      "dimension": "security",
+      "title": "Runtime flag state in Test matches the approved flag register; nothing enabled outside it.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-23",
+      "dimension": "financial_integrity",
+      "title": "Live money (Gate D) and live PSP are OFF; sandbox only, proven by effective flags and provider mode.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-24",
+      "dimension": "financial_integrity",
+      "title": "Ledger, settlement and refund reconciliation show zero unexplained variance on synthetic data.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-25",
+      "dimension": "security",
+      "title": "Authorization negative matrix passes: every role denied on every out-of-scope route, resource and asset; no cross-tenant or cross-country read.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-26",
+      "dimension": "security",
+      "title": "No real credential, secret or PHI in the repo, Test data, guide, screenshots or logs.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-27",
+      "dimension": "security",
+      "title": "Audit log records every privileged action and denial exercised in qualification.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-28",
+      "dimension": "localization",
+      "title": "ar, en, fr and es coverage is 100% on all mandatory screens; no untranslated key.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-29",
+      "dimension": "localization",
+      "title": "Arabic RTL workflows have functional parity with English (VALUE-AT12).",
+      "mandatory": true,
+      "check": "case:VALUE-AT12"
+    },
+    {
+      "id": "RG-30",
+      "dimension": "accessibility",
+      "title": "WCAG 2.2 AA: zero critical or serious findings on mandatory screens in all four languages.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-31",
+      "dimension": "performance",
+      "title": "Declared performance and concurrency budgets met on the deployed build.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-32",
+      "dimension": "reliability",
+      "title": "Core patient and healthcare operations survive an isolated Control Center outage (VALUE-AT15) and downstream failure (VALUE-AT14).",
+      "mandatory": true,
+      "check": "cases:VALUE-AT14,VALUE-AT15"
+    },
+    {
+      "id": "RG-33",
+      "dimension": "operational_readiness",
+      "title": "Rollback and restore rehearsed on Test with recorded result.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-34",
+      "dimension": "operational_readiness",
+      "title": "Monitoring and alerting exist for the Control Center and integrations, with a tested alert.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-35",
+      "dimension": "operational_readiness",
+      "title": "CI is green on the release commit for all required checks.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-36",
+      "dimension": "production_qualification",
+      "title": "No open P0 or P1 defect in Docs/recovery/defects/*.md.",
+      "mandatory": true,
+      "check": "defects-clear"
+    },
+    {
+      "id": "RG-37",
+      "dimension": "functional",
+      "title": "Feature inventory coverage: every inventoried feature has a qualification row and none is NOT_STARTED.",
+      "mandatory": true,
+      "check": "matrix-coverage"
+    },
+    {
+      "id": "RG-38",
+      "dimension": "documentation",
+      "title": "Help Center coverage is 100% of inventoried workspaces, routes and actions, or documented exemptions.",
+      "mandatory": true,
+      "check": "manual"
+    },
+    {
+      "id": "RG-39",
+      "dimension": "production_qualification",
+      "title": "No case or gate is BLOCKED_FOUNDER or BLOCKED_EXTERNAL.",
+      "mandatory": true,
+      "check": "no-blocked"
+    },
+    {
+      "id": "RG-40",
+      "dimension": "production_qualification",
+      "title": "Pilot evidence exists (PILOT_VERIFIED) before any PRODUCTION_QUALIFIED claim.",
+      "mandatory": true,
+      "check": "pilot"
+    },
+    {
+      "id": "RG-41",
+      "dimension": "data",
+      "title": "Data correctness: dashboards reconcile to source records on synthetic data (VALUE-AT10, AZ-G).",
+      "mandatory": true,
+      "check": "cases:VALUE-AT10,G"
+    },
+    {
+      "id": "RG-42",
+      "dimension": "ui",
+      "title": "UI quality review passed on every mandatory screen at desktop and mobile widths with no overflow, clipping or dead controls.",
+      "mandatory": true,
+      "check": "manual"
+    }
+  ]
+}
