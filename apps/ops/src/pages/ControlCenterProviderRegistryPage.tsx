@@ -87,7 +87,6 @@ export default function ControlCenterProviderRegistryPage() {
             className="block border rounded px-2 py-1 text-sm min-w-[12rem]"
             value={q}
             onChange={(e) => { setPage(1); setQ(e.target.value); }}
-            placeholder="orgRef / name"
           />
         </label>
         <label className="text-sm space-y-1">
@@ -161,7 +160,7 @@ export default function ControlCenterProviderRegistryPage() {
       ) : (
         <div className="overflow-x-auto border rounded">
           <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-left">
+            <thead className="bg-muted/40 text-start">
               <tr>
                 <th className="p-2">{t("controlCenter.prov.col.org")}</th>
                 <th className="p-2">{t("controlCenter.prov.col.health")}</th>

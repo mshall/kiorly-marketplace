@@ -94,7 +94,7 @@ function History({ surface, section, rows, canWrite }: { surface: SeoSurface; se
         <li key={r.id} className="flex flex-wrap items-center gap-2">
           <span className="font-mono">v{r.version}</span><StatusChip tone={r.status === "ACTIVE" ? "success" : r.status === "PENDING_APPROVAL" ? "warning" : "neutral"}>{t(`seoSet.status.${r.status}`)}</StatusChip>
           <span>{r.reason}</span><span className="text-xs text-muted-foreground">{formatDateTime(r.createdAt, i18n.language)}</span>
-          {canWrite && r.status !== "ACTIVE" && r.status !== "PENDING_APPROVAL" ? <Button size="sm" variant="outline" onClick={() => rb.mutate({ section, version: r.version, reason: t("seoSet.rollbackReason") }, { onSuccess: () => toast.success(t("seoSet.done.rollback")), onError: (e) => toast.error(errText(t, e)) })}>{t("seoSet.rollback")}</Button> : null}
+          {canWrite && r.status !== "ACTIVE" && r.status !== "PENDING_APPROVAL" ? <Button disabled={rb.isPending} size="sm" variant="outline" onClick={() => rb.mutate({ section, version: r.version, reason: t("seoSet.rollbackReason") }, { onSuccess: () => toast.success(t("seoSet.done.rollback")), onError: (e) => toast.error(errText(t, e)) })}>{t("seoSet.rollback")}</Button> : null}
         </li>))}
       </ul>
     </section>

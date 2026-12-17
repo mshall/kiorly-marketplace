@@ -194,7 +194,7 @@ export default function ControlCenterReportingPage() {
           </p>
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead>
-              <tr className="border-b text-left text-muted-foreground">
+              <tr className="border-b text-start text-muted-foreground">
                 {(selected?.columns ?? Object.keys(run.data.rows[0] ?? {})).slice(0, 8).map((c) => (
                   <th key={c} className="px-2 py-2 font-medium">
                     {c}
@@ -228,7 +228,7 @@ export default function ControlCenterReportingPage() {
       <div className="overflow-x-auto" data-testid="reporting-exports">
         <table className="w-full min-w-[36rem] border-collapse text-sm">
           <thead>
-            <tr className="border-b text-left text-muted-foreground">
+            <tr className="border-b text-start text-muted-foreground">
               <th className="px-2 py-2">{t("controlCenter.reporting.exportId")}</th>
               <th className="px-2 py-2">{t("controlCenter.reporting.domain")}</th>
               <th className="px-2 py-2">{t("controlCenter.reporting.status")}</th>

@@ -113,7 +113,7 @@ export function ModerationPage() {
         <DataTable caption={t("moderation.title")} rows={r.data!} rowKey={(x) => x.id} empty={t("common.empty")} columns={[
           { key: "k", header: t("finance.kind"), cell: (x) => <Badge variant="secondary">{x.kind}</Badge> }, { key: "x", header: t("moderation.excerpt"), cell: (x) => x.excerpt },
           { key: "f", header: t("moderation.flags"), cell: (x) => x.flags.map((f) => <Badge key={f} variant="warning" className="me-1">{f}</Badge>) }, { key: "s", header: t("moderation.sla"), className: "whitespace-nowrap", cell: (x) => formatDateTime(x.slaDueAt, i18n.language) },
-          { key: "d", header: "", cell: (x) => <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => m.mutate({ id: x.id, resolution: "RESTORED" })}>{t("moderation.approve")}</Button><Button size="sm" variant="outline" onClick={() => m.mutate({ id: x.id, resolution: "KEPT_HIDDEN" })}>{t("moderation.hide")}</Button></div> },
+          { key: "d", header: "", cell: (x) => <div className="flex gap-2"><Button disabled={m.isPending} size="sm" variant="outline" onClick={() => m.mutate({ id: x.id, resolution: "RESTORED" })}>{t("moderation.approve")}</Button><Button disabled={m.isPending} size="sm" variant="outline" onClick={() => m.mutate({ id: x.id, resolution: "KEPT_HIDDEN" })}>{t("moderation.hide")}</Button></div> },
         ]} />
       )}
     </div>

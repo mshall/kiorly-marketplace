@@ -107,7 +107,7 @@ export function MarketplaceRulesTab({ caps }: { caps: Caps }) {
           {caps.approveMarketplace && rule.status === "PENDING" && latestId && (
             <div className="mt-3 flex gap-2">
               <Button data-testid="mx-approve" onClick={() => decide.mutate({ id: latestId, approve: true })}>{t("commissions.marketplace.approve")}</Button>
-              <Button variant="outline" data-testid="mx-reject" onClick={() => decide.mutate({ id: latestId, approve: false })}>{t("commissions.marketplace.reject")}</Button>
+              <Button disabled={decide.isPending} variant="outline" data-testid="mx-reject" onClick={() => decide.mutate({ id: latestId, approve: false })}>{t("commissions.marketplace.reject")}</Button>
             </div>
           )}
           <p className="mt-2 text-xs text-muted-foreground">{t("commissions.marketplace.publishGate")}</p>

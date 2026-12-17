@@ -12,7 +12,7 @@ import { useLaunchNotice, usePolicyAction, useReadiness, useWaiting, type Mode, 
 
 const MODES: Mode[] = ["INTERNAL_TEST", "INVESTOR_DEMO", "PUBLIC_PRELAUNCH", "LIVE"];
 const box = "rounded-2xl border bg-card p-4";
-const selectCls = "h-11 rounded-xl border border-input bg-card px-3 text-sm";
+const selectCls = "h-11 w-full max-w-full rounded-xl border border-input bg-card px-3 text-sm";
 
 /** Where a market's availability is set: versions, a second approver, a date, rollback and the emergency pause. The decision shown here is the one every channel reads. */
 export default function AvailabilityPage() {
@@ -38,10 +38,10 @@ export default function AvailabilityPage() {
           </section>
           <section className={`${box} space-y-3`} aria-labelledby="av-draft"><h2 id="av-draft" className="text-lg">{t("avail.draft")}</h2>
             <div className="flex flex-wrap items-end gap-3">
-              <div><Label htmlFor="av-mode">{t("avail.mode")}</Label><select id="av-mode" className={selectCls} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>{MODES.map((m) => <option key={m} value={m}>{t(`avail.modes.${m}`)}</option>)}</select></div>
-              <div><Label htmlFor="av-when">{t("avail.effectiveFrom")}</Label><Input id="av-when" type="datetime-local" className="h-11" value={when} onChange={(e) => setWhen(e.target.value)} /></div>
+              <div className="min-w-0 max-w-full"><Label htmlFor="av-mode">{t("avail.mode")}</Label><select id="av-mode" className={selectCls} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>{MODES.map((m) => <option key={m} value={m}>{t(`avail.modes.${m}`)}</option>)}</select></div>
+              <div className="min-w-0 max-w-full"><Label htmlFor="av-when">{t("avail.effectiveFrom")}</Label><Input id="av-when" type="datetime-local" className="h-11" value={when} onChange={(e) => setWhen(e.target.value)} /></div>
             </div>
-            <div><Label htmlFor="av-note">{t("avail.reason")}</Label><Textarea id="av-note" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} /></div>
+            <div className="min-w-0 max-w-full"><Label htmlFor="av-note">{t("avail.reason")}</Label><Textarea id="av-note" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} /></div>
             <div className="flex flex-wrap gap-2">
               <Button disabled={needNote || act.isPending} data-testid="av-create" onClick={() => run("drafts", { mode, note, ...(when ? { effectiveFrom: new Date(when).toISOString() } : {}) }, t("avail.draftSaved"))}>{t("avail.createDraft")}</Button>
               <Button variant="destructive" disabled={needNote || act.isPending} data-testid="av-pause" onClick={() => run("pause", { note }, t("avail.paused"))}>{t("avail.pause")}</Button>
@@ -61,14 +61,14 @@ export default function AvailabilityPage() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-end gap-2"><div><Label htmlFor="av-to">{t("avail.rollbackTo")}</Label><Input id="av-to" className="h-11 w-28" inputMode="numeric" value={toVersion} onChange={(e) => setToVersion(e.target.value.replace(/\D/g, ""))} /></div>
+            <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 max-w-full"><Label htmlFor="av-to">{t("avail.rollbackTo")}</Label><Input id="av-to" className="h-11 w-28" inputMode="numeric" value={toVersion} onChange={(e) => setToVersion(e.target.value.replace(/\D/g, ""))} /></div>
               <Button variant="outline" disabled={!toVersion || needNote || act.isPending} data-testid="av-rollback" onClick={() => run("rollback", { toVersion: Number(toVersion), note }, t("avail.rolledBack"))}>{t("avail.rollback")}</Button></div>
           </section>
           <section className={`${box} space-y-3`} aria-labelledby="av-int"><h2 id="av-int" className="text-lg">{t("avail.interest")}</h2>
             <p className="text-sm text-muted-foreground">{t("avail.interestHint")}</p>
             <ul className="text-sm" data-testid="av-waiting">{(waiting.data ?? []).map((w, i) => <li key={i}>{w.kind} · {w.service}{w.district ? ` · ${w.district}` : ""}: <b>{w.waiting}</b></li>)}{waiting.data?.length === 0 && <li>{t("avail.none")}</li>}</ul>
             <div className="flex flex-wrap items-end gap-2">
-              <div><Label htmlFor="av-class">{t("avail.noticeClass")}</Label><select id="av-class" className={selectCls} value={noticeClass} onChange={(e) => setNoticeClass(e.target.value as "TRANSACTIONAL" | "MARKETING")}><option value="TRANSACTIONAL">{t("avail.transactional")}</option><option value="MARKETING">{t("avail.marketing")}</option></select></div>
+              <div className="min-w-0 max-w-full"><Label htmlFor="av-class">{t("avail.noticeClass")}</Label><select id="av-class" className={selectCls} value={noticeClass} onChange={(e) => setNoticeClass(e.target.value as "TRANSACTIONAL" | "MARKETING")}><option value="TRANSACTIONAL">{t("avail.transactional")}</option><option value="MARKETING">{t("avail.marketing")}</option></select></div>
               <Button variant="outline" data-testid="av-notice-dry" disabled={notice.isPending} onClick={() => notice.mutate({ dryRun: true, messageClass: noticeClass }, { onError: (e) => toast.error((e as Error).message) })}>{t("avail.dryRun")}</Button>
               <Button data-testid="av-notice-send" disabled={notice.isPending || !d?.bookingOpen || notice.data?.dryRun !== true} onClick={() => notice.mutate({ dryRun: false, messageClass: noticeClass }, { onSuccess: (r) => toast.success(`${r.sent ?? 0}`), onError: (e) => toast.error((e as Error).message) })}>{t("avail.send")}</Button>
             </div>

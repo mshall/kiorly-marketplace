@@ -328,7 +328,7 @@ export default function ControlCenterExecutivePage() {
           {showDefinitions && !!q.data.definitions?.length && (
             <div className="mt-4 overflow-x-auto" data-testid="exec-definitions">
               <h2 className="mb-2 text-sm font-medium">{t("controlCenter.exec.definitionsTitle")}</h2>
-              <table className="w-full min-w-[64rem] border-collapse text-left text-xs">
+              <table className="w-full min-w-[64rem] border-collapse text-start text-xs">
                 <thead>
                   <tr className="border-b">
                     <th className="p-2">{t("controlCenter.exec.def.key")}</th>

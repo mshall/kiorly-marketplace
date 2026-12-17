@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { ApiError } from "@/api/errors";
 import { useEvidence, useOverview } from "@/api/growth";
 import { StatusChip } from "@/components/kit";
-import { CardSkeleton } from "@/components/states";
+import { CardSkeleton, ErrorState } from "@/components/states";
 import { BarList } from "@/components/growth/BarList";
 import { DaysSelect, GrowthPage, MarketSelect, Section, useGrowthMarket } from "@/components/growth/GrowthPage";
 import { DataTable } from "@/components/DataTable";
@@ -47,7 +47,7 @@ export default function GrowthPatientsPage() {
   const q = useOverview(g.market, days);
   return (
     <GrowthPage section="patients" toolbar={<><MarketSelect g={g} /><DaysSelect value={days} onChange={setDays} /></>}>
-      {q.isLoading ? <CardSkeleton rows={2} /> : q.data && (
+      {q.isLoading ? <CardSkeleton rows={2} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : q.data && (
         <div className="grid gap-4 xl:grid-cols-2">
           <Section title={t("growth.overview.origins")} id="pt-origins" hint={t("growth.overview.originsHint")}>{q.data.origins.length === 0 ? <p className="text-sm text-muted-foreground">{t("growth.common.noData")}</p> : <BarList testid="pt-origins-list" tone="ocean" rows={q.data.origins.map((x) => ({ label: t(`growth.origin.${x.origin}`, x.origin), value: x.count }))} />}</Section>
           <Section title={t("growth.overview.sources")} id="pt-sources">{q.data.touchesBySource.length === 0 ? <p className="text-sm text-muted-foreground">{t("growth.common.noData")}</p> : <BarList testid="pt-sources-list" tone="pulse" rows={q.data.touchesBySource.map((x) => ({ label: t(`growth.sourceKind.${x.sourceKind}`, x.sourceKind), value: x.count }))} />}</Section>

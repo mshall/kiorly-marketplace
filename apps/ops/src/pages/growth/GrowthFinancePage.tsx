@@ -16,7 +16,7 @@ export default function GrowthFinancePage() {
   const money = (v: number | "<10" | null | undefined) => (typeof v === "number" ? formatMinor(v, i18n.language) : fmtMasked(v));
   return (
     <GrowthPage section="finance" toolbar={<><MarketSelect g={g} /><DaysSelect value={days} onChange={setDays} /></>} actions={<Link className="text-sm font-semibold text-primary hover:underline" to="/fees">{t("growth.finance.openFees")}</Link>}>
-      {access.isLoading ? <CardSkeleton rows={1} /> : !allowed ? <div role="status" className="kx-card p-6 text-sm" data-testid="finance-denied">{t("growth.finance.denied")}</div> : q.isLoading ? <CardSkeleton rows={2} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : q.data && (
+      {access.isLoading ? <CardSkeleton rows={1} /> : access.error ? <ErrorState error={access.error} onRetry={() => void access.refetch()} /> : !allowed ? <div role="status" className="kx-card p-6 text-sm" data-testid="finance-denied">{t("growth.finance.denied")}</div> : q.isLoading ? <CardSkeleton rows={2} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : q.data && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="finance-stats">
             <StatCard label={t("growth.origin.PROVIDER_LED")} value={fmtN(q.data.decisions.providerLed)} hint={t("growth.finance.providerLedHint")} />

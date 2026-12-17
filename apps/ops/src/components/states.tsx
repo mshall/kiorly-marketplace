@@ -48,15 +48,31 @@ export function UnavailableState({ featureKey }: { featureKey?: string }) {
   );
 }
 
+/** Which sentence tells the user what actually happened: permission, gone, throttled, offline, server, or the generic fallback. */
+export function errorBodyKey(error: unknown): "states.forbiddenBody" | "states.notFoundBody" | "states.rateLimitedBody" | "states.offlineBody" | "states.serverBody" | "states.errorBody" {
+  if (error instanceof ApiError) {
+    if (error.status === 403) return "states.forbiddenBody";
+    if (error.status === 404) return "states.notFoundBody";
+    if (error.status === 429) return "states.rateLimitedBody";
+    if (error.status >= 500) return "states.serverBody";
+    return "states.errorBody";
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "states.offlineBody";
+  // fetch rejects with a TypeError when the network is unreachable ("Failed to fetch", "Load failed", "NetworkError ..."); a render bug is also a TypeError and must not be called a network problem
+  if (error instanceof TypeError && /failed to fetch|load failed|network ?error|network request failed/i.test(error.message)) return "states.offlineBody";
+  return "states.errorBody";
+}
+
 export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () => void }) {
   const { t } = useTranslation();
   if (error instanceof ApiError && error.isFeatureDisabled) return <UnavailableState featureKey={error.featureKey} />;
+  const retryable = !(error instanceof ApiError && (error.status === 403 || error.status === 404));
   return (
     <div role="alert" className="kx-card flex flex-col items-center gap-3 border-destructive/40 px-6 py-10 text-center" data-testid="error-state">
       <StateArt kind="error" className="h-20 w-20" />
       <h3 className="text-lg">{t("states.errorTitle")}</h3>
-      <p className="max-w-md text-sm text-muted-foreground">{t("states.errorBody")}</p>
-      {onRetry && <Button variant="outline" onClick={onRetry}>{t("states.retry")}</Button>}
+      <p className="max-w-md text-sm text-muted-foreground">{t(errorBodyKey(error))}</p>
+      {onRetry && retryable && <Button variant="outline" onClick={onRetry}>{t("states.retry")}</Button>}
     </div>
   );
 }

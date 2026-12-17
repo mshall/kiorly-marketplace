@@ -1,5 +1,5 @@
 /* Shared layout primitives (Q11): PageHeader, StatCard, StatusChip, FormField, Stepper, StateArt. Keep screens thin: compose these. */
-import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CountUp } from "@/brand/cards/Cards";
@@ -31,10 +31,14 @@ const TONE: Record<Tone, string> = {
 };
 const DOT: Record<Tone, string> = { neutral: "bg-muted-foreground", success: "bg-success", warning: "bg-warning", danger: "bg-destructive", info: "bg-info", brand: "bg-primary" };
 
+/** Characters of plain text inside a node (icons and elements count as zero). */
+const textLength = (node: ReactNode): number => Children.toArray(node).reduce<number>((n, c) => n + (typeof c === "string" || typeof c === "number" ? String(c).length : 0), 0);
+
 /** Consistent semantic status pill. Coral is never used for errors; danger is red. Always pairs colour with a dot + text. */
 export function StatusChip({ tone = "neutral", children, className, dot = true, ...rest }: { tone?: Tone; children: ReactNode; className?: string; dot?: boolean } & React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span {...rest} className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", TONE[tone], className)}>
+    // short labels stay on one line; a long sentence (e.g. a launch-lock reason) wraps inside its container instead of pushing the page wider than the screen
+    <span {...rest} className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold", textLength(children) > 36 ? "whitespace-normal" : "whitespace-nowrap", TONE[tone], className)}>
       {dot && <span className={cn("h-1.5 w-1.5 rounded-full", DOT[tone])} aria-hidden="true" />}
       {children}
     </span>

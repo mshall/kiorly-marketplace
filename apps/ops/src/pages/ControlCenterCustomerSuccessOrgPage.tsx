@@ -244,7 +244,7 @@ export default function ControlCenterCustomerSuccessOrgPage() {
               <span className="text-muted-foreground">{row.kind} · {row.status} · {row.priority}</span>
               {row.overdue ? <span className="text-xs text-destructive">{t("controlCenter.cs.overdue")}</span> : null}
               {caps.writeTasks && (row.status === "OPEN" || row.status === "IN_PROGRESS") ? (
-                <Button size="sm" variant="outline" className="ms-auto" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, status: "DONE" })}>
+                <Button disabled={patchTask.isPending} size="sm" variant="outline" className="ms-auto" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, status: "DONE" })}>
                   {t("controlCenter.cs.markDone")}
                 </Button>
               ) : null}
