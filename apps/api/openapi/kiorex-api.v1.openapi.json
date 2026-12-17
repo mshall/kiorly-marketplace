@@ -29142,6 +29142,896 @@
         ]
       }
     },
+    "/api/v1/me/passport-v2/connectivity/policy": {
+      "get": {
+        "operationId": "PassportV2ConnectivityController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Safe action kinds, never-queued kinds, state labels in four languages and the never-assumed notice",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/connectivity/actions": {
+      "post": {
+        "operationId": "PassportV2ConnectivityController_admit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "On reconnect: re-check identity, assignment, permission, branch, consent and revision for one queued safe action; idempotent by key",
+        "tags": [
+          "passport-v2"
+        ]
+      },
+      "get": {
+        "operationId": "PassportV2ConnectivityController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your queued actions and their server-side outcomes",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/connectivity/actions/{id}/cancel": {
+      "post": {
+        "operationId": "PassportV2ConnectivityController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a conflicted or pending queued action",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/connectivity/targets/{contextRef}": {
+      "put": {
+        "operationId": "PassportV2ConnectivityAdminController_touch",
+        "parameters": [
+          {
+            "name": "contextRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a revision, closure or consent withdrawal for something queued actions may refer to (called by the owning product)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/meta": {
+      "get": {
+        "operationId": "PassportV2OpsConsoleController_meta",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Queues this seat covers, action list and reason codes",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/summary": {
+      "get": {
+        "operationId": "PassportV2OpsConsoleController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open, at-risk and breached counts per queue inside your scope",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/cases": {
+      "get": {
+        "operationId": "PassportV2OpsConsoleController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cases in your queues and scope, most urgent first (safe summaries only)",
+        "tags": [
+          "passport-v2"
+        ]
+      },
+      "post": {
+        "operationId": "PassportV2OpsConsoleController_open",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open a case from a coded reason and opaque references (idempotent by queue and sourceRef)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/cases/{id}": {
+      "get": {
+        "operationId": "PassportV2OpsConsoleController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One case with its history; out-of-scope cases answer 404",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/cases/{id}/actions/{action}": {
+      "post": {
+        "operationId": "PassportV2OpsConsoleController_act",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "CLAIM, RELEASE, REQUEST_EVIDENCE, EVIDENCE_RECEIVED, ESCALATE, RESOLVE, APPROVE_RESOLUTION or REOPEN; compare-and-set on expectedVersion",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/cases/{id}/exceptional-access": {
+      "post": {
+        "operationId": "PassportV2OpsConsoleController_request",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Request purpose-bound, expiring exceptional access (fresh MFA); a different person must review; nothing is served here",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/ops-console/exceptional-access/{accessId}/{decision}": {
+      "post": {
+        "operationId": "PassportV2OpsConsoleController_decide",
+        "parameters": [
+          {
+            "name": "accessId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "decision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a request (a different person, privacy or super seat, fresh MFA)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/events": {
+      "post": {
+        "operationId": "PassportV2AcquisitionController_ingest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ingest dimensioned acquisition events (pseudonymised on arrival; person mapping only when asserted verified)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/costs": {
+      "post": {
+        "operationId": "PassportV2AcquisitionController_cost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a cost attributed to a product and channel",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/funnel": {
+      "get": {
+        "operationId": "PassportV2AcquisitionController_funnel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invitations, unique eligible recipients, activated, verified, active and first marketplace bookings by product, facility, branch, channel and cohort, with overlap against the channel sum",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/attribution": {
+      "get": {
+        "operationId": "PassportV2AcquisitionController_attribution",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "First-touch, assist and conversion credit within a lag window",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/unit-costs": {
+      "get": {
+        "operationId": "PassportV2AcquisitionController_costs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invitation, activation, active-patient and first-booking unit costs; missing denominators are stated",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/usage": {
+      "get": {
+        "operationId": "PassportV2AcquisitionController_usage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retention and multi-product use, aggregate and suppressed below ten",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/acquisition/fixture": {
+      "get": {
+        "operationId": "PassportV2AcquisitionController_fixture",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fixture demonstration: channel counts, rates, injected overlap and why their sum is not unique growth (in memory, TEST only)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/metrics": {
+      "get": {
+        "operationId": "PassportV2ToolkitController_metrics",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tenant metrics, each labelled MEASURED, ESTIMATED (formula and baseline) or UNAVAILABLE (reason)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/records": {
+      "post": {
+        "operationId": "PassportV2ToolkitController_record",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a tenant counter or a timed sample (no patient identifiers)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/profile": {
+      "get": {
+        "operationId": "PassportV2ToolkitController_profile",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Branding and profile used by posters and the branded signup",
+        "tags": [
+          "passport-v2"
+        ]
+      },
+      "put": {
+        "operationId": "PassportV2ToolkitController_saveProfile",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save the organization display name, brand colour, languages and completeness fields",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/join-codes": {
+      "get": {
+        "operationId": "PassportV2ToolkitController_codes",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public join codes behind your posters",
+        "tags": [
+          "passport-v2"
+        ]
+      },
+      "post": {
+        "operationId": "PassportV2ToolkitController_createCode",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a public join code for a branch and language",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/join-codes/{code}": {
+      "delete": {
+        "operationId": "PassportV2ToolkitController_revoke",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke a join code; printed posters stop resolving",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/posters/{code}": {
+      "get": {
+        "operationId": "PassportV2ToolkitController_poster",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Print-ready SVG poster in physical millimetres (A4, A5, CARD, DISPLAY) with scan quality check",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/training": {
+      "get": {
+        "operationId": "PassportV2ToolkitController_training",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Staff training modules in the chosen language",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/provider/passport-v2/toolkit/{orgRef}/copy-check": {
+      "post": {
+        "operationId": "PassportV2ToolkitController_copy",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check invitation or poster copy for incentives or coercion",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/join/{code}": {
+      "get": {
+        "operationId": "PassportV2JoinPublicController_context",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Branded signup context behind a poster QR (public organization and branch context only; redeems nothing)",
+        "tags": [
+          "passport-v2"
+        ]
+      }
+    },
     "/api/v1/admin/commissions/capabilities": {
       "get": {
         "operationId": "CommissionOpsController_caps",

@@ -75,6 +75,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/policy', 'marketplace'],
   ['admin/waitlist', 'marketplace'],
   ['admin/passport-scale', 'marketplace'],
+  ['admin/passport-v2', 'marketplace'], // PASSPORT V2 (all groups share this one prefix line)
   ['admin/home-visits', 'marketplace'],
   ['admin/qualification', 'marketplace'],
   ['admin/complaints', 'marketplace'],
