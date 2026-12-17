@@ -270,7 +270,7 @@ export default function ControlCenterRenewalsPage() {
           {t("controlCenter.renewals.orgLookup")}
         </h2>
         <form className="flex flex-wrap gap-2" onSubmit={onLookup}>
-          <input
+          <input aria-label={t("controlCenter.renewals.orgRefPlaceholder")}
             value={orgRef}
             onChange={(e) => setOrgRef(e.target.value)}
             placeholder={t("controlCenter.renewals.orgRefPlaceholder")}
@@ -336,7 +336,7 @@ export default function ControlCenterRenewalsPage() {
                 }}
               >
                 <p className="text-xs font-medium">{t("controlCenter.renewals.addNote")}</p>
-                <select
+                <select aria-label={t("controlCenter.renewals.addNote")}
                   value={note.kind}
                   onChange={(e) => setNote((s) => ({ ...s, kind: e.target.value }))}
                   className="min-h-11 rounded-lg border bg-background px-3 text-sm"
@@ -349,7 +349,7 @@ export default function ControlCenterRenewalsPage() {
                   ))}
                 </select>
                 {REASON_KINDS.has(note.kind) ? (
-                  <select
+                  <select aria-label={t("controlCenter.renewals.fieldReason")}
                     value={note.reasonCode}
                     onChange={(e) => setNote((s) => ({ ...s, reasonCode: e.target.value }))}
                     className="min-h-11 rounded-lg border bg-background px-3 text-sm"
@@ -362,7 +362,7 @@ export default function ControlCenterRenewalsPage() {
                     ))}
                   </select>
                 ) : null}
-                <input
+                <input aria-label={t("controlCenter.renewals.noteTitle")}
                   value={note.title}
                   onChange={(e) => setNote((s) => ({ ...s, title: e.target.value }))}
                   placeholder={t("controlCenter.renewals.noteTitle")}
@@ -408,7 +408,7 @@ export default function ControlCenterRenewalsPage() {
             {t("controlCenter.renewals.reports")}
           </h2>
           <div className="flex flex-wrap gap-2">
-            <select
+            <select aria-label={t("controlCenter.renewals.reports")}
               value={reportKind}
               onChange={(e) => setReportKind(e.target.value as (typeof REPORTS)[number])}
               className="min-h-11 rounded-lg border bg-background px-3 text-sm"

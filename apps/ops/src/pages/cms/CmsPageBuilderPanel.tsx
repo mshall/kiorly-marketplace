@@ -391,16 +391,16 @@ function CmsDocumentEditor({
             <div className="flex flex-wrap items-center gap-2 justify-between">
               <span className="font-mono text-xs">{b.type}</span>
               <div className="flex gap-1">
-                <Button type="button" size="sm" variant="ghost" disabled={index === 0 || !selectedId} onClick={() => blocksMut.mutate([{ op: "reorder", from: index, to: index - 1 }])}>
+                <Button type="button" size="sm" variant="ghost" disabled={index === 0 || !selectedId || blocksMut.isPending} aria-label={t("controlCenter.content.builderMoveUp")} onClick={() => blocksMut.mutate([{ op: "reorder", from: index, to: index - 1 }])}>
                   ↑
                 </Button>
-                <Button type="button" size="sm" variant="ghost" disabled={index >= blocks.length - 1 || !selectedId} onClick={() => blocksMut.mutate([{ op: "reorder", from: index, to: index + 1 }])}>
+                <Button type="button" size="sm" variant="ghost" disabled={index >= blocks.length - 1 || !selectedId || blocksMut.isPending} aria-label={t("controlCenter.content.builderMoveDown")} onClick={() => blocksMut.mutate([{ op: "reorder", from: index, to: index + 1 }])}>
                   ↓
                 </Button>
-                <Button type="button" size="sm" variant="ghost" disabled={!selectedId} onClick={() => blocksMut.mutate([{ op: "duplicate", index }])}>
+                <Button type="button" size="sm" variant="ghost" disabled={!selectedId || blocksMut.isPending} onClick={() => blocksMut.mutate([{ op: "duplicate", index }])}>
                   {t("controlCenter.content.builderDuplicate")}
                 </Button>
-                <Button type="button" size="sm" variant="ghost" disabled={!selectedId} onClick={() => blocksMut.mutate([{ op: "remove", index }])}>
+                <Button type="button" size="sm" variant="ghost" disabled={!selectedId || blocksMut.isPending} onClick={() => blocksMut.mutate([{ op: "remove", index }])}>
                   {t("controlCenter.content.builderRemove")}
                 </Button>
               </div>
@@ -466,7 +466,7 @@ function CmsDocumentEditor({
       {previewHtml ? (
         <div className="border-t pt-3 space-y-2" data-testid="cc-cms-preview">
           <p className="text-xs font-medium text-muted-foreground">{t("controlCenter.content.builderPreview")}</p>
-          <iframe title="CMS preview" className="w-full h-64 rounded-md border bg-background" srcDoc={previewHtml} sandbox="" />
+          <iframe title={t("controlCenter.content.builderPreview")} className="w-full h-64 rounded-md border bg-background" srcDoc={previewHtml} sandbox="" />
           <p className="text-xs text-muted-foreground">{t("controlCenter.content.builderPreviewNote")}</p>
         </div>
       ) : null}

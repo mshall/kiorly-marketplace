@@ -94,6 +94,7 @@
     "all": "Todos",
     "empty": "No hay nada que mostrar",
     "cancel": "Cancelar",
+    "close": "Cerrar",
     "yes": "Sí",
     "no": "No"
   },
@@ -101,7 +102,12 @@
     "loading": "Cargando…",
     "errorTitle": "Algo salió mal",
     "errorBody": "La solicitud falló. Intente de nuevo.",
-    "retry": "Intentar de nuevo"
+    "retry": "Intentar de nuevo",
+    "forbiddenBody": "No tiene permiso para ver esto. Pida a un administrador del Centro de control que otorgue acceso a su rol.",
+    "notFoundBody": "Este elemento ya no existe o se movió.",
+    "rateLimitedBody": "Demasiadas solicitudes. Espere un momento y vuelva a intentarlo.",
+    "offlineBody": "No se puede conectar con el servidor. Revise su conexión y vuelva a intentarlo.",
+    "serverBody": "El servidor no pudo completar la solicitud. No se cambió nada. Intente de nuevo o contacte con soporte si el problema continúa."
   },
   "unavailable": {
     "title": "Temporalmente no disponible",
@@ -1836,7 +1842,8 @@
     "title": "Centro de control de seguros",
     "hint": "Descubrimiento de socios y estado de los adaptadores. Las credenciales nunca se muestran.",
     "partners": "Socios",
-    "adapters": "Adaptadores"
+    "adapters": "Adaptadores",
+    "authOk": "Autenticación de Curacel correcta"
   },
   "controlCenter": {
     "title": "Kiorly Control Center",
@@ -2217,6 +2224,8 @@
       "builderCreate": "Crear página en borrador",
       "builderReason": "Motivo del cambio",
       "builderSaveDraft": "Guardar borrador",
+      "builderMoveUp": "Subir el bloque",
+      "builderMoveDown": "Bajar el bloque",
       "builderDuplicate": "Duplicar",
       "builderRemove": "Quitar",
       "builderNoBlocks": "Aún no hay bloques: use la paleta para agregar componentes restringidos.",
@@ -2269,6 +2278,7 @@
       "none": "No hay pantallas de cumplimiento disponibles para sus roles."
     },
     "renewals": {
+      "fieldReason": "Motivo",
       "title": "Renovaciones y retención",
       "hint": "Ciclo de vida de las suscripciones para el éxito del cliente de Business. Las fechas y notas registradas por éxito del cliente se distinguen de la facturación del producto. La renovación de facturación, el período de gracia, el fallo de pago, la pérdida de clientes y la conversión siguen NO DISPONIBLES hasta que existan API firmadas del producto: nunca se inventan.",
       "legend": "Fuentes que prevalecen: registrado por éxito del cliente (manual) · Facturación prevalece (fuente de verdad del producto) · No disponible (null + motivo: nunca un cero inventado).",
@@ -2340,6 +2350,8 @@
       }
     },
     "commercial": {
+      "fieldFeeType": "Tipo de tarifa",
+      "fieldInterval": "Periodicidad de facturación",
       "title": "Simulación comercial",
       "hint": "Solo simulación (SIMULATED). No cambia precios, comisiones, suscripciones ni libros. El Pay en producción sigue sujeto a la puerta D.",
       "currency": "Moneda (ISO 4217, p. ej. EGP)",
@@ -2401,6 +2413,8 @@
       "colCorrelation": "Correlación"
     },
     "cs": {
+      "fieldPriority": "Prioridad",
+      "fieldCategory": "Categoría",
       "title": "Centro de éxito del cliente",
       "hint": "Cartera de organizaciones de Business con indicadores de salud deterministas, responsables, hitos de incorporación, renovaciones y tareas de éxito del cliente. Sin puntuaciones de IA: prevalece el peor indicador aplicable.",
       "loading": "Cargando éxito del cliente…",
@@ -2623,6 +2637,7 @@
       "scheduled": "Cambios programados",
       "offersPending": "Ofertas a la espera de decisión",
       "publicSync": "Los precios públicos se sincronizan desde el catálogo del producto.",
+      "dentalPlanPrice": "Precio del plan dental",
       "dentalResidual": "El PlanPrice de Dental sigue en NO_ACTIVE_PRICE hasta que el fundador publique los importes. No invente precios para Egipto.",
       "founderAmount": "Importe del fundador (EGP, borrador opcional)",
       "proposeDental": "Proponer borrador de Dental",

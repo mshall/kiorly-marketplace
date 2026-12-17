@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3676,
- "files": 824,
+ "total": 3686,
+ "files": 828,
  "byClass": {
-  "TEST_FIXTURE": 1418,
+  "TEST_FIXTURE": 1422,
   "OWNED_CONTRACT": 1263,
   "INFRASTRUCTURE_RESOURCE": 359,
-  "HISTORICAL_DOCUMENTATION": 317,
+  "HISTORICAL_DOCUMENTATION": 322,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "THIRD_PARTY_IDENTIFIER": 60,
   "TEMPORARY_COMPATIBILITY": 36,
@@ -15,7 +15,7 @@
   "EXTERNAL_INTEGRATION": 32,
   "ACTIVE_RUNTIME_DEPENDENCY": 28,
   "USER_VISIBLE_DEFECT": 20,
-  "FALSE_POSITIVE": 3
+  "FALSE_POSITIVE": 4
  },
  "rows": [
   {
@@ -16768,6 +16768,26 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/ops/e2e/ux/harness.ts",
+   "class": "TEST_FIXTURE",
+   "token": "/kiorex/i.test",
+   "count": 1,
+   "lines": [
+    103
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/ops/e2e/ux/harness.ts",
+   "class": "TEST_FIXTURE",
+   "token": "oidc.user:http://localhost:4400:kiorex-ops",
+   "count": 1,
+   "lines": [
+    33
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/ops/playwright.cfg.config.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_API_URL:",
@@ -17777,10 +17797,9 @@
    "file": "apps/ops/src/pages/internal/InternalPages.tsx",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
-   "count": 3,
+   "count": 2,
    "lines": [
     19,
-    27,
     27
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
@@ -22752,6 +22771,47 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "Docs/recovery/defects/E.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    39,
+    39
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/defects/E.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    48
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/defects/E.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 1,
+   "lines": [
+    39
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/defects/E.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 1,
+   "lines": [
+    39
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
    "file": "Docs/recovery/defects/G.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "api.test.kiorex.com",
@@ -24884,6 +24944,37 @@
     46
    ],
    "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "tools/i18n-gates/gates.mjs",
+   "class": "FALSE_POSITIVE",
+   "token": "Kiorex",
+   "count": 1,
+   "lines": [
+    128
+   ],
+   "why": "identifier fragment in code"
+  },
+  {
+   "file": "tools/i18n-gates/gates.mjs",
+   "class": "OWNED_CONTRACT",
+   "token": "/kiorex",
+   "count": 1,
+   "lines": [
+    132
+   ],
+   "why": "identifier / path segment containing the legacy name"
+  },
+  {
+   "file": "tools/i18n-gates/gates.test.mjs",
+   "class": "TEST_FIXTURE",
+   "token": "Kiorex",
+   "count": 2,
+   "lines": [
+    45,
+    46
+   ],
+   "why": "test data; assertions of legacy compatibility"
   }
  ]
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Shield } from "lucide-react";
 import { PageHeader, StatusChip } from "@/components/kit";
+import { ErrorState, LoadingState } from "@/components/states";
 import { useInsuranceAdapters, useInsuranceHealth, useInsurancePartners } from "@/api/insuranceControl";
 
 type Partner = { partnerRef: string; legalName: string; lifecycle: string };
@@ -29,14 +30,18 @@ export default function InsuranceControlPage() {
         badge={
           healthBody ? (
             <StatusChip tone={healthBody.curacelAuthenticated ? "brand" : "warning"} data-testid="ins-health">
-              {healthBody.curacelAuthenticated ? "Curacel auth OK" : String(healthBody.reason ?? "UNKNOWN")}
+              {healthBody.curacelAuthenticated ? t("insuranceControl.authOk") : String(healthBody.reason ?? "UNKNOWN")}
             </StatusChip>
           ) : undefined
         }
       />
-      <p className="mb-4 text-sm text-muted-foreground" data-testid="ins-disclaimer">
-        {disclaimer || (partners.isError || adapters.isError ? "Unavailable (flag off or forbidden)." : "Loading…")}
-      </p>
+      {disclaimer ? (
+        <p className="mb-4 text-sm text-muted-foreground" data-testid="ins-disclaimer">{disclaimer}</p>
+      ) : partners.error || adapters.error ? (
+        <div className="mb-4" data-testid="ins-disclaimer"><ErrorState error={partners.error ?? adapters.error} onRetry={() => { void partners.refetch(); void adapters.refetch(); }} /></div>
+      ) : (
+        <div className="mb-4" data-testid="ins-disclaimer"><LoadingState /></div>
+      )}
       <section className="mb-8" aria-labelledby="ins-partners-h">
         <h2 id="ins-partners-h" className="mb-2 text-base font-semibold">
           {t("insuranceControl.partners", { defaultValue: "Partners" })}

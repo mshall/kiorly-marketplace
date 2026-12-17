@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CardSkeleton, ErrorState } from "@/components/states";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAutomationStatus, useJourneys, type JourneyStatus } from "@/api/automation";
@@ -19,7 +20,7 @@ export default function JourneyListPage() {
         <select className={selectCls} value={status} onChange={(e) => setStatus(e.target.value)} data-testid="auto-status-filter"><option value="">{t("growth.automation.list.all")}</option>{STATUSES.map((s) => <option key={s} value={s}>{t(`growth.automation.status.${s}`)}</option>)}</select></label>}>
       <StatusBanner status={st.data} />
       <Section title={t("growth.automation.list.title")} id="auto-list">
-        {list.isLoading ? <p className="text-sm text-muted-foreground">…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="auto-empty">{t("growth.automation.list.empty")}</p> : (
+        {list.isLoading ? <CardSkeleton rows={2} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="auto-empty">{t("growth.automation.list.empty")}</p> : (
           <ul className="space-y-3" data-testid="auto-journeys">
             {rows.map((j) => {
               const trig = j.graph.nodes.find((n) => n.type === "TRIGGER")?.event ?? "";

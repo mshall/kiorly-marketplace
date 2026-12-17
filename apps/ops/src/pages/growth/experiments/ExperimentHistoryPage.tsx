@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useExperimentHistory } from "@/api/experiments";
+import { CardSkeleton, ErrorState } from "@/components/states";
 
 /** The append-only history of one experiment: who did what and when, with the stored change. Everything is rendered as text (never as markup). */
 export default function ExperimentHistoryPage({ id }: { id: string }) {
   const { t } = useTranslation(); const h = useExperimentHistory(id); const rows = h.data ?? [];
-  if (h.isLoading) return <p className="text-sm text-muted-foreground">…</p>;
+  if (h.isLoading) return <CardSkeleton rows={1} />;
+  if (h.error) return <ErrorState error={h.error} onRetry={() => void h.refetch()} />;
   if (!rows.length) return <p className="text-sm text-muted-foreground" data-testid="hist-empty">{t("growth.experiments.history.empty")}</p>;
   return (
     <ol className="space-y-3" data-testid="exp-history" aria-label={t("growth.experiments.history.title")}>

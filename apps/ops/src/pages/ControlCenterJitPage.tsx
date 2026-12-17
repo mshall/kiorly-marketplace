@@ -121,7 +121,7 @@ export default function ControlCenterJitPage() {
       <PageHeader title={t("controlCenter.jit.title")} hint={t("controlCenter.jit.hint")} />
 
       <form className="flex flex-col gap-2 md:flex-row md:flex-wrap" onSubmit={onSubmit}>
-        <input
+        <input aria-label={t("controlCenter.jit.grantee")}
           value={granteeSub}
           onChange={(e) => setGrantee(e.target.value)}
           placeholder={t("controlCenter.jit.grantee")}
@@ -139,7 +139,7 @@ export default function ControlCenterJitPage() {
             <option key={r} value={r}>{r}</option>
           ))}
         </select>
-        <input
+        <input aria-label={t("controlCenter.jit.reason")}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder={t("controlCenter.jit.reason")}
@@ -202,7 +202,7 @@ export default function ControlCenterJitPage() {
                       >
                         {t("controlCenter.jit.approve")}
                       </Button>
-                      <input
+                      <input aria-label={t("controlCenter.jit.rejectNote")}
                         value={rejectNote}
                         onChange={(e) => setRejectNotes((m) => ({ ...m, [row.id]: e.target.value }))}
                         placeholder={t("controlCenter.jit.rejectNote")}
