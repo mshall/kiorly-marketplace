@@ -358,6 +358,11 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     return st.version;
   }
 
+  /** Catalogue-to-database definition sync: moves the snapshot version and tells products once, only when a definition row was created or changed. Writes no value, gate or audit-of-value row. */
+  async bumpForDefinitions(keys: string[]): Promise<number> {
+    return this.bump(keys, 'system:definition-sync', 'definition');
+  }
+
   /** Expiry / scheduled-start sweep: expired OFFs revert to inherit (ON); transitions bump the snapshot version. */
   async sweep(): Promise<{ expired: number; started: number }> {
     const now = new Date();

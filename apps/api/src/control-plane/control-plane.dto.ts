@@ -177,3 +177,12 @@ export class ReleaseCohortDto {
   @ApiProperty({ nullable: true, type: String, description: 'Lower-case release cohort token, e.g. pilot or ga' }) releaseCohort!: string | null;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt!: string;
 }
+
+export class FlagDefinitionDriftDto {
+  @ApiProperty() catalogueKeys!: number;
+  @ApiProperty() databaseDefinitions!: number;
+  @ApiProperty({ type: [String], description: 'In code, no definition row: not listable in the Control Center' }) missingInDatabase!: string[];
+  @ApiProperty({ type: [String], description: 'Row differs from the catalogue' }) changed!: string[];
+  @ApiProperty({ type: [String], description: 'In the database only (run-time registered); informational' }) notInCode!: string[];
+  @ApiProperty({ description: 'missingInDatabase + changed; 0 when healthy' }) drift!: number;
+}
