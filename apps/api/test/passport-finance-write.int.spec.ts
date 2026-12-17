@@ -87,6 +87,13 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
     expect(prov.totals).toMatchObject({ paidMinor: 66667, outstandingMinor: 33333 });
   });
 
+  it('a seller with no active Kiorly Pay merchant cannot be paid: 409, no payment created', async () => {
+    const issued = (await signed('POST', `${PF}/finance/plans`, plan()).expect(201)).body;
+    await c.prisma.passportPaymentPlan.update({ where: { id: issued.id }, data: { sellerOrgId: 'org_no_merchant' } });
+    expect((await c.http().post(`${ME}/finance/plans/${issued.id}/installments/1/pay-link`).set(await tok('sub_patient')).expect(409)).body.code).toBe('SELLER_NOT_ENABLED_FOR_PAY');
+    expect(await c.prisma.paymentIntent.count()).toBe(0);
+  });
+
   it('a failed charge frees the instalment for a fresh link; a stranger and an unknown instalment get 404; a quote is not payable', async () => {
     const issued = (await signed('POST', `${PF}/finance/plans`, plan()).expect(201)).body;
     const me = await tok('sub_patient');

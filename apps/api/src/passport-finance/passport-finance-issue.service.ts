@@ -1,12 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { badRequest, conflict, notFound } from '../common/errors';
-import { PayOrchestratorService } from '../pay/pay-public';
+import { PayControlPlaneService, PayOrchestratorService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { PassportFinanceService } from './passport-finance.service';
 import { planTotals, remainingFor, splitInstallments, validatePlanRequest, type PaymentFact, type PlanKind } from './passport-finance-core';
-
-/** The Kiorly Pay product the marketplace payments are created under (as every other marketplace payment). */
-const PAY_PRODUCT = 'kiorex';
 
 export type IssuePlanInput = { bookingId: string; idempotencyKey: string; kind: PlanKind; totalMinor: number; sellerName: string; currency?: string; count?: number; firstDueAt: string; intervalDays?: number; serviceLabel?: string };
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
@@ -19,7 +16,7 @@ const PLAN_ID = /^[A-Za-z0-9_-]{8,64}$/;
  */
 @Injectable()
 export class PassportFinanceIssueService {
-  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService) {}
+  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService) {}
 
   async issue(orgRef: string, b: IssuePlanInput, now = new Date()): Promise<ReturnType<PassportFinanceIssueService['providerShape']>> {
     if (!b.idempotencyKey || b.idempotencyKey.length < 8 || b.idempotencyKey.length > 120) throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'idempotencyKey (8-120 characters) is required');
@@ -87,7 +84,10 @@ export class PassportFinanceIssueService {
     const inst = plan.installments.find((i) => i.seq === seq)!;
     const bound = ids(inst.paymentIntentIds);
     const settled = bound.filter((id) => statusOf(id) !== 'CREATED').length; // a charge that finished (paid, failed, refunded) starts a new link; one still open is reused
-    const link = await this.pay.createPaymentLink({ product: PAY_PRODUCT, tenantRef: plan.sellerOrgId, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}` });
+    // the seller's active marketplace merchant in the in-force Kiorly Pay control plane names the product and merchant; none means the seller cannot collect through Kiorly Pay yet
+    const merchant = (await this.cp.inForce()).doc.merchants.find((m) => m.tenantRef === plan.sellerOrgId && m.operatingModel === 'MARKETPLACE' && m.status === 'ACTIVE');
+    if (!merchant) throw conflict('SELLER_NOT_ENABLED_FOR_PAY', 'This provider cannot take payments through Kiorly Pay yet');
+    const link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}` });
     if (link.intentId && !bound.includes(link.intentId)) {
       await this.prisma.passportPlanInstallment.update({ where: { planId_seq: { planId: plan.id, seq } }, data: { paymentIntentIds: [...bound, link.intentId] } });
       await this.prisma.paymentIntent.updateMany({ where: { id: link.intentId, sub: null }, data: { sub } }); // the payer's own payments list, receipts and refunds
