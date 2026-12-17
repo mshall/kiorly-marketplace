@@ -7,6 +7,7 @@ import { flagConsoleOf, flagOwner, ownsFlagProduct } from '../auth/auth-public';
 import { badRequest, forbidden } from '../common/errors';
 import { FLAG_ALIASES, FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
 import { FlagGuard } from './flag.guard';
+import { FlagDefinitionSyncService } from './flag-definition-sync.service';
 import { FlagsService } from './flags.service';
 import { ProductKeyGuard } from './product-key.guard';
 import { AdminFlagDto, GateBoardDto, GateRecordedDto, EffectiveFlagsDto, FlagAuditDto, FlagChangeRequestDto, FlagDefinitionDto, FlagSnapshotDto, RequestDecisionDto, PropagationDto, ProductRegistrationDto, ReleaseCohortDto, SetFlagResultDto, SweepResultDto, VersionDto } from './control-plane.dto';
@@ -51,7 +52,7 @@ class ProductBody {
 @ApiTags('control-plane')
 @Controller()
 export class ControlPlaneController {
-  constructor(private readonly flags: FlagsService) {}
+  constructor(private readonly flags: FlagsService, private readonly defSync: FlagDefinitionSyncService) {}
 
   /** Console separation: platform_owner = all; marketplace_super ↔ marketplace flags; business_super ↔ business products. */
   private assertOwns(u: AuthUser, product: string): void {
@@ -107,6 +108,12 @@ export class ControlPlaneController {
   }
 
   @ApiOkResponse({ type: ReleaseCohortDto, isArray: true })
+  @SuperAdminOnly() @Get('admin/flags/definition-drift')
+  @ApiOperation({ summary: 'Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only.' })
+  definitionDrift() {
+    return this.defSync.drift();
+  }
+
   @OpsOnly() @Get('admin/organisations/release-cohorts')
   @ApiOperation({ summary: 'Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter' })
   @ApiQuery({ name: 'cohort', required: false })

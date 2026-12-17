@@ -207,6 +207,7 @@
 | GET | `/api/v1/control/v1/flags/snapshot` | Signed flag snapshot per product (ETag, poll every 30 s) |
 | GET | `/api/v1/flags/effective` | Effective state of every Kiorly flag (for web/mobile to hide entry points) |
 | GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07); filtered to the caller flag console |
+| GET | `/api/v1/admin/flags/definition-drift` | Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only. |
 | GET | `/api/v1/admin/organisations/release-cohorts` | Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter |
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |

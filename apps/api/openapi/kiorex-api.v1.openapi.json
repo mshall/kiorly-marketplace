@@ -2031,6 +2031,31 @@
         ]
       }
     },
+    "/api/v1/admin/flags/definition-drift": {
+      "get": {
+        "operationId": "ControlPlaneController_definitionDrift",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseCohortDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
     "/api/v1/admin/organisations/release-cohorts": {
       "get": {
         "operationId": "ControlPlaneController_releaseCohorts",
@@ -2046,17 +2071,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReleaseCohortDto"
-                  }
-                }
-              }
-            }
+            "description": ""
           }
         },
         "summary": "Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter",
