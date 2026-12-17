@@ -1949,6 +1949,33 @@
 | POST | `/api/v1/admin/passport-v2/shadow/runs` | Run the isolated synthetic exercise and record the zero-live-mutation proof |
 | GET | `/api/v1/admin/passport-v2/shadow/runs` | Earlier shadow runs |
 
+## passport-v2-g6
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/public/passport-v2/search` | Search approved public projections: Arabic, English, French, Spanish; transparent deterministic ranking; sponsorship labelled; zero-result alternatives |
+| GET | `/api/v1/public/passport-v2/geography/units` | Geography directory for a market (names and hierarchy only, never polygons) |
+| POST | `/api/v1/public/passport-v2/geography/eligibility` | Nearest eligible facility for a service and location (exact, approximate or manual unit). The location is used for this answer only and is never stored or echoed |
+| GET | `/api/v1/admin/passport-scale/v2/geography/units` | Geography units in force at a date (versioned) |
+| POST | `/api/v1/admin/passport-scale/v2/geography/units` | Create a unit or a new version of one (names, polygon, postal codes); the previous version stays answerable |
+| GET | `/api/v1/admin/passport-scale/v2/geography/zones` | Coverage zones in force and their overlaps |
+| POST | `/api/v1/admin/passport-scale/v2/geography/zones` | Create a coverage zone or a new version (dryRun true previews overlaps and the effect on existing bookings, writes nothing) |
+| POST | `/api/v1/admin/passport-scale/v2/geography/zones/{id}/retire` | Retire the zone version in force; existing bookings are honoured and listed for review |
+| POST | `/api/v1/admin/passport-scale/v2/geography/pins` | Pin the zone version, fee and eligibility a booking was confirmed under (synthetic in TEST; the booking module calls the same service method) |
+| GET | `/api/v1/admin/passport-scale/v2/geography/pins/{bookingRef}/recheck` | What a reschedule would mean under the zone version in force now (changes nothing) |
+| POST | `/api/v1/admin/passport-scale/v2/geography/pins/purge` | Remove the stored location cell of expired pins (retention) |
+| GET | `/api/v1/admin/passport-scale/v2/geography/dashboard` | Bookings by administrative unit and service: k-suppressed, no coordinates, no addresses |
+| GET | `/api/v1/admin/passport-scale/v2/search/projections` | Public projections by approval state |
+| POST | `/api/v1/admin/passport-scale/v2/search/projections` | Submit a public projection (allowlisted fields only); a second person approves |
+| POST | `/api/v1/admin/passport-scale/v2/search/projections/{id}/approve` | Approve pending content (never the submitter) |
+| POST | `/api/v1/admin/passport-scale/v2/search/projections/{id}/reject` | Reject pending content |
+| POST | `/api/v1/admin/passport-scale/v2/search/projections/{id}/withdraw` | Take a projection off search at once (one person) |
+| POST | `/api/v1/admin/passport-scale/v2/search/credentials` | Apply a credential withdrawal or expiry, or unpublish a listing, at once |
+| GET | `/api/v1/admin/passport-scale/v2/search/index` | Index version, size, excluded projections with reasons, invalidation log head |
+| POST | `/api/v1/admin/passport-scale/v2/search/index/rebuild` | Rebuild the index now |
+| POST | `/api/v1/admin/passport-scale/v2/search/evaluation` | Run the labeled-query evaluation: relevance, empty-result rate and latency by locale (fixtures, or a supplied reviewed set against the live index) |
+| GET | `/api/v1/admin/passport-scale/v2/search/evaluation/latest` | Latest stored evaluation run |
+
 ## patient
 
 | Method | Path | Summary |

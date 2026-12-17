@@ -30948,6 +30948,568 @@
         ]
       }
     },
+    "/api/v1/public/passport-v2/search": {
+      "post": {
+        "operationId": "PassportV2G6PublicController_query",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search approved public projections: Arabic, English, French, Spanish; transparent deterministic ranking; sponsorship labelled; zero-result alternatives",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/geography/units": {
+      "get": {
+        "operationId": "PassportV2G6PublicController_units",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Geography directory for a market (names and hierarchy only, never polygons)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/geography/eligibility": {
+      "post": {
+        "operationId": "PassportV2G6PublicController_eligibility",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nearest eligible facility for a service and location (exact, approximate or manual unit). The location is used for this answer only and is never stored or echoed",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/units": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_units",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Geography units in force at a date (versioned)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      },
+      "post": {
+        "operationId": "PassportV2G6AdminController_saveUnit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a unit or a new version of one (names, polygon, postal codes); the previous version stays answerable",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/zones": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_zones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Coverage zones in force and their overlaps",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      },
+      "post": {
+        "operationId": "PassportV2G6AdminController_saveZone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a coverage zone or a new version (dryRun true previews overlaps and the effect on existing bookings, writes nothing)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/zones/{id}/retire": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_retire",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retire the zone version in force; existing bookings are honoured and listed for review",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/pins": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_pin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pin the zone version, fee and eligibility a booking was confirmed under (synthetic in TEST; the booking module calls the same service method)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/pins/{bookingRef}/recheck": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_recheck",
+        "parameters": [
+          {
+            "name": "bookingRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "What a reschedule would mean under the zone version in force now (changes nothing)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/pins/purge": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_purge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove the stored location cell of expired pins (retention)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/geography/dashboard": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bookings by administrative unit and service: k-suppressed, no coordinates, no addresses",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/projections": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_projections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public projections by approval state",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      },
+      "post": {
+        "operationId": "PassportV2G6AdminController_submit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit a public projection (allowlisted fields only); a second person approves",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/projections/{id}/approve": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve pending content (never the submitter)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/projections/{id}/reject": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reject pending content",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/projections/{id}/withdraw": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take a projection off search at once (one person)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/credentials": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_credential",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Apply a credential withdrawal or expiry, or unpublish a listing, at once",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/index": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_indexStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Index version, size, excluded projections with reasons, invalidation log head",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/index/rebuild": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_rebuild",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rebuild the index now",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/evaluation": {
+      "post": {
+        "operationId": "PassportV2G6AdminController_evaluate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run the labeled-query evaluation: relevance, empty-result rate and latency by locale (fixtures, or a supplied reviewed set against the live index)",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v2/search/evaluation/latest": {
+      "get": {
+        "operationId": "PassportV2G6AdminController_latest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Latest stored evaluation run",
+        "tags": [
+          "passport-v2-g6"
+        ]
+      }
+    },
     "/api/v1/admin/commissions/capabilities": {
       "get": {
         "operationId": "CommissionOpsController_caps",
