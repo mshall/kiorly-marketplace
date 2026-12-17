@@ -23985,6 +23985,241 @@
         ]
       }
     },
+    "/api/v1/me/passport/finance": {
+      "get": {
+        "operationId": "PassportFinanceController_center",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own financial center: plans (patient or family payer view), receipts, refunds, disputes",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/me/passport/finance/plans/{id}/refund-check": {
+      "post": {
+        "operationId": "PassportFinanceController_refundCheck",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundCheckBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether and how much of a payment on this plan can be refunded now (independent of marketplace discovery state)",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/me/passport/finance/plans/{id}/invoice.pdf": {
+      "get": {
+        "operationId": "PassportFinanceController_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "ar"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF (English, then Arabic right-to-left; or one language with ?lang=)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Co-branded invoice for one plan (payer copy omits the service)",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/me/passport/coverage": {
+      "get": {
+        "operationId": "PassportFinanceController_coverage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own coverage rows with status and trust label (source and time)",
+        "tags": [
+          "passport-finance"
+        ]
+      },
+      "post": {
+        "operationId": "PassportFinanceController_addCoverage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enter coverage (always recorded as PATIENT_ENTERED)",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/me/passport/coverage/{id}/eligibility": {
+      "get": {
+        "operationId": "PassportFinanceController_eligibility",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "What this coverage row can be relied on for; never a reimbursement promise",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
+    "/api/v1/me/passport/coverage/{id}/network-filter": {
+      "get": {
+        "operationId": "PassportFinanceController_networkFilter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The approved network filter for directory search: the network name only",
+        "tags": [
+          "passport-finance"
+        ]
+      }
+    },
     "/api/v1/admin/commissions/capabilities": {
       "get": {
         "operationId": "CommissionOpsController_caps",
@@ -76027,6 +76262,48 @@
         },
         "required": [
           "method"
+        ]
+      },
+      "RefundCheckBody": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "paymentId",
+          "amountMinor"
+        ]
+      },
+      "CoverageBody": {
+        "type": "object",
+        "properties": {
+          "insurerName": {
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "networkName": {
+            "type": "string"
+          },
+          "dependantId": {
+            "type": "string"
+          },
+          "validFrom": {
+            "type": "string"
+          },
+          "validUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "insurerName"
         ]
       },
       "CommissionProposeBody": {

@@ -1755,6 +1755,18 @@
 | GET | `/api/v1/me/passport/pending-approvals` | Providers waiting for your decision after scanning an IDENTITY_SHARE QR |
 | POST | `/api/v1/me/passport/approvals/{id}` | Approve (optionally a subset of the fields) or deny a pending request |
 
+## passport-finance
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport/finance` | Own financial center: plans (patient or family payer view), receipts, refunds, disputes |
+| POST | `/api/v1/me/passport/finance/plans/{id}/refund-check` | Whether and how much of a payment on this plan can be refunded now (independent of marketplace discovery state) |
+| GET | `/api/v1/me/passport/finance/plans/{id}/invoice.pdf` | Co-branded invoice for one plan (payer copy omits the service) |
+| GET | `/api/v1/me/passport/coverage` | Own coverage rows with status and trust label (source and time) |
+| POST | `/api/v1/me/passport/coverage` | Enter coverage (always recorded as PATIENT_ENTERED) |
+| GET | `/api/v1/me/passport/coverage/{id}/eligibility` | What this coverage row can be relied on for; never a reimbursement promise |
+| GET | `/api/v1/me/passport/coverage/{id}/network-filter` | The approved network filter for directory search: the network name only |
+
 ## patient
 
 | Method | Path | Summary |
