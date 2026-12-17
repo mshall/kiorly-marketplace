@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "inventory": {
+    "present": false,
+    "count": 0
+  },
+  "deployedBuild": "148a63fbb0c913132921599973a9549543a45eb5",
+  "columns": [
+    "id",
+    "feature",
+    "workspace",
+    "roles",
+    "route",
+    "actions",
+    "api",
+    "integration",
+    "dataSource",
+    "flag",
+    "positiveTest",
+    "negativeTest",
+    "uiTest",
+    "businessOutcome",
+    "languages",
+    "a11y",
+    "guideArticle",
+    "screenshots",
+    "version",
+    "deployment",
+    "status"
+  ],
+  "summary": {
+    "total": 0,
+    "byStatus": {},
+    "notStarted": 0,
+    "noNegativeTest": 0,
+    "noGuideArticle": 0,
+    "flagged": 0,
+    "missingLanguage": 0
+  },
+  "rows": []
+}

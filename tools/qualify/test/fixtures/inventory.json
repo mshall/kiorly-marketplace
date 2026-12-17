@@ -1,0 +1,4 @@
+{ "features": [
+  { "id": "F1", "feature": "Provider list", "workspace": "marketplace", "roles": ["marketplace_super_admin"], "route": "/marketplace/providers", "actions": ["view"], "api": ["GET /api/v1/ops/providers"], "flag": "kiorly.provider_registry", "tests": { "positive": "t1", "negative": "t2", "ui": "t3" }, "businessOutcome": "find a provider", "languages": { "en": "OK", "ar": "OK" } },
+  { "id": "F2", "feature": "Refund", "workspace": "business", "route": "/business/refunds", "evidenceStatus": "BUILT", "owner": "x" }
+] }

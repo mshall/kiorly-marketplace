@@ -1,0 +1,2747 @@
+{
+  "manifestVersion": "G1-2026-12-17",
+  "derivedFrom": {
+    "file": "CANONICAL_ACCEPTANCE_MANIFEST_R10_2026-12-15.yaml",
+    "manifestVersion": "R10-2026-12-15",
+    "sha256": "75bc331ba5547317b9ff3a1350cdf92bff033cc00115e85c9effdf3c8b272f8c"
+  },
+  "evidenceModel": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BUILT",
+    "FIXTURE_TESTED",
+    "INTEGRATION_TESTED",
+    "LOCAL_E2E_TESTED",
+    "CI_VERIFIED",
+    "DEPLOYED_TEST",
+    "ENABLED_TEST",
+    "SIGNED_IN_VERIFIED",
+    "BUSINESS_JOURNEY_VERIFIED",
+    "PILOT_VERIFIED",
+    "PRODUCTION_QUALIFIED",
+    "BLOCKED_FOUNDER",
+    "BLOCKED_EXTERNAL"
+  ],
+  "passRule": "A case is PASS only when evidenceStatus >= SIGNED_IN_VERIFIED (BUSINESS_JOURNEY_VERIFIED for journey suites) AND its latest ledger entry binds to a deployment record whose build equals the release under test. Anything else is not PASS.",
+  "counts": {
+    "canonical": 150,
+    "bySuite": {
+      "AZ": 26,
+      "IDP": 12,
+      "K": 20,
+      "CMS-AT": 12,
+      "COM-AT": 18,
+      "PROV-AT": 16,
+      "BIZ-AT": 30,
+      "VALUE-AT": 16
+    },
+    "supplementary": 35,
+    "preservedRegressions": 7,
+    "strategicExpected": 43,
+    "strategicLoaded": 0
+  },
+  "cases": [
+    {
+      "id": "A",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Standalone Clinic operation.",
+      "definitionHash": "35112840d6274bf04ee19d76e3717830047c1126e8e8d8a3834d4c1208dd1b19",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (workspace isolation predicate) + Clinic tip-`DEPLOYED_TEST` — **not** letter-complete",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "B",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Connected Pharmacy registration, activation, order fulfillment, sandbox payment, commission, settlement and reporting.",
+      "definitionHash": "4e284400b5b41993b20daac0c390e88756008c0e9df8e7392d0b4c9a8dc445c1",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` (engines) — **not** integrated journey",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "C",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Marketplace suspension with independent Business continuity.",
+      "definitionHash": "a1a373c4ca65707c0596d9f01f1788697ce8a804afcee7be4572d30c7d571dff",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (suspension gate)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "D",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Scoped Operations Employee with legacy broad authorization disabled in isolated qualification.",
+      "definitionHash": "40cc9302dafb4609e2d9fba1d7638d96df9f24a59094f078117680dd3513d20a",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (partial ABAC)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "E",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Future pricing and historical contract preservation.",
+      "definitionHash": "564063f4e42d7805d9b6c616ee3e517348e2f1e114dd58d5878753aa04be7977",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED` (simulate)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "F",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Sandbox refund with MFA, approval, ledger and reconciliation.",
+      "definitionHash": "c9709b21f2ee46af7b947fe8b0e75efbddd7499c151d3f248a56019617ab1b3d",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (sandbox StepUp)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "G",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Authoritative Executive Intelligence.",
+      "definitionHash": "c6b9ef904e329926d9a3eac7699cb706d4a292b16fa3dd2852b8ddf102181780",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` + tip-`DEPLOYED` (R9-08 Dental SoR readable)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "H",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Healthcare data protection.",
+      "definitionHash": "3ec64581ad3dfb6d2573eab61f9bdb776f242259afad45c1dc97f36705207099",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (masked lookup)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "I",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Regional isolation.",
+      "definitionHash": "00947ad46e3b25cd2e5116969777afae169070c72006f32e5d5e9ded1dac3930",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (EG `FORBIDDEN_COUNTRY`)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "J",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Control Center failure without unnecessary product failure.",
+      "definitionHash": "96f2f4c48a289028111809d1baa66fa68513911b85829f7fde8e19dff56e381f",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` (kill switch only)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Credential expiry, restriction, reverification and restoration.",
+      "definitionHash": "27b80aea884c5cfe410c059ebd5fddd1a269ef65f2d2696197da1f72f201fed0",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (partial)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "L",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Multiple assignment isolation.",
+      "definitionHash": "5194f71fd34bcf140e08fefd9c0f659583a8b8bbae2490a0d159e79381ca362e",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "M",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Generalized administrative migration, revocation and recovery.",
+      "definitionHash": "ef84aa16308634aba340cbb11d728459adf5e9d3cedc4bfc9b7175bc12ab439c",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "N",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Configuration rollback.",
+      "definitionHash": "4f8ce4296d4d2ad8df2a0881547cc3ac916bcf2444089c8c392df08564161734",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`LOCAL_E2E_TESTED` (partial)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "O",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Secure export lifecycle.",
+      "definitionHash": "a35c7d1ddf81797108698da509eab1c8869cf37d57573e32c2a2b4fb4a566a00",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` (partial)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "P",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Customer Success from onboarding to renewal.",
+      "definitionHash": "4c74b9bc05237da013017e07b0631fde6c4eede7a0957212fcd6e3c51f2dff0f",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED`; flag OFF",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "Q",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "CMS publication, rendering and rollback.",
+      "definitionHash": "3909bc41733c6304770fb218a57dcf2961b3461a22af750c7652fc38c7ee15d1",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED`; flag OFF; hosted render `UNVERIFIED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "R",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Marketing campaign lifecycle.",
+      "definitionHash": "00b673b7dcd1651d5a0cb2e5c215b979238159287f30c81e7581800634c3d496",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT`; flag OFF",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "S",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Compliance case lifecycle.",
+      "definitionHash": "f83850956acf18cbd077d86151c57f28de1322596f6f407eb805a2d897f9e23b",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT`; flag OFF",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "T",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Support SLA lifecycle.",
+      "definitionHash": "7300485931cd2119cdb1ea85ebf48ee9fd6900c2d2dc27e4948f0508a488f794",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / tip-`DEPLOYED` (queue SLA)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "U",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Scheduled reporting lifecycle.",
+      "definitionHash": "03010ddf1fce50078575212811e8de7cf71d0aface186c0908f31a9fbec0d83b",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` (center)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "V",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Incident recovery.",
+      "definitionHash": "18add1f92c345db1f84387d9c0aedd5c909f6841b43f8a669144b07c362348ae",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT`; flag OFF",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "W",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Custom role creation, enforcement and revocation.",
+      "definitionHash": "4eae2a1c4b36a71ff4688e3ce27fddbd3b06f4db71e073713664c3fe61eab35c",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT`; flag OFF",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "X",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Subscription and entitlement lifecycle.",
+      "definitionHash": "f96f98f9d6346f390385d0e9481bed00d421ec9bf8fe45ac2f5bf3577093281e",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `PARTIAL`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "Y",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Actual identity-provider compatibility.",
+      "definitionHash": "ef8488389d62530a5b40c128d7afcc3951bc2f58539e33f185446570e58916f3",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`UNVERIFIED` as letter",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "Z",
+      "suite": "AZ",
+      "tier": "CANONICAL",
+      "definition": "Cross-vertical independence.",
+      "definitionHash": "aa7b5a03a81b2044ed6ce33570df39cdfb56decef2f58c03a8aa6b0883906d1c",
+      "owner": "WS6",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`DEPLOYED` (vertical tips) + drill `UNVERIFIED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-A",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Cognito continuation.",
+      "definitionHash": "51a247ea9fe71e7d24392fca06891ce0a5096ddc0a4adcf69a6d0f96ef32585a",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` + tip-`DEPLOYED` (default path continues)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-B",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Independent actual Keycloak operation.",
+      "definitionHash": "8d1fdffc4f2d06749e2f911cc211c20de517fb663900e67b061ccd27241f33a2",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (packaging / OTP bridge / SoR link) — **not** live K04 PASS",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-C",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Controlled coexistence.",
+      "definitionHash": "f0e1968aa969e62d95a2f765a667b01a2cb25aaea4209786cc0ee4df818c118b",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED` (revocation + assignment enforcement)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-D",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Cognito-to-Keycloak migration.",
+      "definitionHash": "1c2c14ae79381325b3a9c939692547b461e874b3cc23b2c99a94cb645b8618f3",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED` (synthetic engine + CC UI)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-E",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Keycloak-to-Cognito migration.",
+      "definitionHash": "4e079fa62c0bd9b77d2b9f9ddf6dd815e8cf40ffa2c08522f5b654947177cc53",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED` (engine path)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-F",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Privileged workforce migration and MFA.",
+      "definitionHash": "2a736ed0c4397fee25a4716f81d756021179861b28ba9a4264ca359e3fa53cfe",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (local MFA/step-up)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-G",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Controlled rollback.",
+      "definitionHash": "69399798016ce2548f011e2b3653b6510a72dc5518e6475ac28ab1a7a2c01c16",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-H",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Provider failure without insecure fallback.",
+      "definitionHash": "0bc58835c8d8ac94f85511238b819bbe011efbcf1366f78798002e1da102dcf2",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`UNVERIFIED` (canonical)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-I",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Token confusion prevention.",
+      "definitionHash": "b9385d20b882d980495b69184932e675e85885a40500219dbd503655610cbc38",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` / `INTEGRATION_TESTED` (issuer/audience denies)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-J",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Unauthorized provider-management denial.",
+      "definitionHash": "8eef7252f0881bfa81747dc89c1d4057b4eafd8d3a830bc23c4f2fc4dc4f6f1b",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-K",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Concurrent provider activation protection.",
+      "definitionHash": "22d46ed8ea6227691f08fb630853a5126354243d36f43b9635667aaa15670cd9",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / `FIXTURE_TESTED` (control plane)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "IDP-L",
+      "suite": "IDP",
+      "tier": "CANONICAL",
+      "definition": "Actual administrative recovery.",
+      "definitionHash": "7b83e727b6fc3fd45f616cd95db4adf1362f5db1f6934aba35456593770fb754",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (isolation + evidence binding)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K01",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K01 Keycloak realm/bootstrap isolation",
+      "definitionHash": "260f607f7db5a402f0ddf2cb620107c0ab3c0c61692e27684ced414e8d7ee62e",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K02",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K02 OIDC discovery + JWKS live",
+      "definitionHash": "689515157c059c1533557b2a419a3371f3aa4111fc40a8d1b2e893ab95760c8a",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K03",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K03 Client registration validity",
+      "definitionHash": "1379ff328ae8dfb1c40a638a3e3e1b46128641c98aa0858ebe5be7aa77bfcc64",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K04",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K04 Phone OTP path (synthetic delivery OK)",
+      "definitionHash": "db3c0267d368c8274215038d95eb27af4275428ce13bf0d5468a4fbb9bdb2616",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped; #82 SoR link)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K05",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K05 MFA enrollment/challenge path",
+      "definitionHash": "c954bb1916d2f1932b5383a028159ee75010b8dd1c7000b7ca7c9d9ad4a796a9",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K06",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K06 Privileged MFA assurance",
+      "definitionHash": "39215c561044ae7d704279e9652401df7f156b91703caa3ba6ff4e2ae139a57c",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K07",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K07 Passkey path where required",
+      "definitionHash": "650d55505d41e4fb91842246f9ed2f3067c7cf6d46196e470d8cc53848acb847",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K08",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K08 Session create/refresh",
+      "definitionHash": "aa3c05657d849041d71a3a006c74c5b80bd9c27c8bdf70aa0e70f941db483a1f",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped) + [#83](https://github.com/mshall/kiorly-account/pull/83) revoke hook",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K09",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K09 Logout + revocation",
+      "definitionHash": "b0cdfc1d8b288a719592783aafb2d45811088c3807b016ff96294a40b2c8ec51",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K10",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K10 Token audience/issuer binding",
+      "definitionHash": "265404ee1b2254f68ff960a3e9652f7681aaaeee4b06aa6cfd40258ab4178ad8",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K11",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K11 Canonical account mapping",
+      "definitionHash": "f01c44fc9981c01a879d790b471134a6359cf024a68e03c4e5f89114177fcec7",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K12",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K12 Cognito-only mode without Keycloak infra",
+      "definitionHash": "8f2551ec6fae62472055f3de5e8e30e06d92e7f1d781a909fe2647da32ca6a00",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K13",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K13 Keycloak-only mode",
+      "definitionHash": "18c68a9630470939a519a71552d247b5cfd1e0c91c0854f046f9d1cff2aab768",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K14",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K14 Controlled coexistence routing",
+      "definitionHash": "e26157a35fad94ab2e52087de93f0c20cac1a2ba0459d27818446c667c7c4852",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K15",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K15 Cognito→Keycloak synthetic migration",
+      "definitionHash": "0530c87c59a9bae3bb3fe7c479299f6541a0fcf8a778819599a7fdc7372c6bba",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K16",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K16 Keycloak→Cognito synthetic migration",
+      "definitionHash": "e1f40daba44be796ded4bcdf6ebb79707842bb846f37b35b478fe7fc0bba8052",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K17",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K17 Controlled rollback",
+      "definitionHash": "76f66f4e8fbd67ff352129c62b508ce3be82d9163cf5fa50c4bda8f6d545176f",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K18",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K18 Failure without insecure fallback",
+      "definitionHash": "c8d26d8d70b89eeb3c5987bdff30fc5713dfb5f921d56daa34df878c6fbd6e61",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (mapped)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K19",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K19 Admin recovery with evidence binding",
+      "definitionHash": "5e7b0a07005562def29e9ad3a0b1cab5da552df6928cf57379b2021f268f7567",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "K20",
+      "suite": "K",
+      "tier": "CANONICAL",
+      "definition": "K20 Hosted Keycloak qualification (not local JWT mock)",
+      "definitionHash": "fc314cf4984438bd2467d13dc1ff1dcab5bc9ece02980a5423967056e5c8858d",
+      "owner": "WS-IDP",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "note": "Preserve exact canonical Keycloak qualification manifest; titles here are stable IDs for R10 programme — refine against K-suite YAML if conflict.",
+      "priorClaim": {
+        "text": "N/A local",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT01",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Marketplace editor creates and previews an Arabic and English page.",
+      "definitionHash": "af919947ec66c030e81a5742606b7e9cd71ddb8ff93dbbf74a24e8648ad22eff",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT02",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Marketplace editor is denied Business content access.",
+      "definitionHash": "886974e35778db0d68cb832157b320d9418528c45c9c5e02e4e97c13d5ec0168",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT03",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Business editor creates and previews a vertical landing page.",
+      "definitionHash": "69ad55f5bb967501babe1dba76d3586dd9c65c045ce29cb00c3f98d8f332cdd5",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT04",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Business editor is denied Marketplace content mutation.",
+      "definitionHash": "bea0d27307c7af3304fe1feb05c82e7f6382ef3741ed2807e4dc25045f51899d",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT05",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Authorized reviewer approves a versioned content revision.",
+      "definitionHash": "bf86e47b4b0453f43a4b50bc5fac2b5f19a45fa408471b457e901a81222b14c4",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT06",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Scheduled publication executes automatically.",
+      "definitionHash": "9a3f1f9437e8647c67f153c469f6b95ff15cdfb0d1255662c6aba3a643dfe160",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`UNVERIFIED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT07",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Actual public website renders the approved revision.",
+      "definitionHash": "1fcc8b1a13cb36f8b19cb5447f313e0d7a313b8c1a1b67a7d0998f40180caa29",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / path unit `FIXTURE_TESTED`; hosted `UNVERIFIED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT08",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Rollback restores previous public rendering.",
+      "definitionHash": "d80d706e0a4247b215a16ec506f88a83e94f37c69d5a09a866c2c75deccd08a5",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`UNVERIFIED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT09",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Shared content publication obeys cross-product governance.",
+      "definitionHash": "9e1d35a0997746c7641bd2603a79ce2515548a7f93859e4de700597eee662914",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (ops vitest) + tip-`DEPLOYED` code",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT10",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Unsafe HTML, script injection and unauthorized media are denied.",
+      "definitionHash": "0bb919c8348a1a45fdbf3ace3014288d304d1fe7a5d92f372f74f71c505537fd",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` + `INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT11",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "Scheduler restart and concurrent execution preserve correctness.",
+      "definitionHash": "0f7b71c8777f061df467f9c1827f93be9df97e25d1d6d9095b9f9a41815e3b7c",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "CMS-AT12",
+      "suite": "CMS-AT",
+      "tier": "CANONICAL",
+      "definition": "SEO, localization, responsive rendering and accessibility are verified.",
+      "definitionHash": "32a72f1335576ea7331df03e9bb132a7ea903e2331f7d0c6225b1def5e46ab2a",
+      "owner": "WS-CMS",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT01",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Create a Business package draft.",
+      "definitionHash": "c84a0b4952dd8d52e1172346751ab13290479fb71741b4df3de4309443c6c9cf",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT02",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Configure valid package entitlements.",
+      "definitionHash": "907b6e2d5c358c9f5b16a9e91da9ee407d0d172fa863b1681b7fbf5708f8c556",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT03",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Create approved monthly and annual prices.",
+      "definitionHash": "52c0f424f80f1cb264d458f9f1c0472a3420c587187ba3e52b662bbd86ac6ec5",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT04",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Complete commercial impact simulation.",
+      "definitionHash": "5d03319cdcb42aed5facf7cbb95e8ced8c6cb236f03cfb18d991b44fea9d4ab3",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT05",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Obtain independent approval and schedule publication.",
+      "definitionHash": "10236e6303950d6264687977438b3be7d594ef7f9693a30b911def3ac9cc976c",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT06",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Public pricing page displays the authoritative price.",
+      "definitionHash": "e122d727883fe496590fb8de5543dec3c138f36cacac5c5e5d19439a6caa694b",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT07",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Quote, checkout and subscription contract use the same commercial revision.",
+      "definitionHash": "21830bacb5ebf61dddfe3a43937e7568c08acd33715b4332f788aa825bb15b83",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT08",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Pause a package for new sales while existing subscribers remain operational.",
+      "definitionHash": "9815786db1c38de4e6c6bb8c485d3888a3cce024d8d4fa1bdcf537f9b154995b",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT09",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Resume new sales.",
+      "definitionHash": "5146a9726526537f70673f3c2637f36d2ef58b9658674cccb386ab37ac28f2bc",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT10",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Retire a package without deleting historical contracts.",
+      "definitionHash": "e4631014df8693e136b19f856cf8cae07b04237aad79a929eb5df5c3fc0089bc",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT11",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Publish a future price without retroactively changing historical invoices.",
+      "definitionHash": "4f1513a47bfc4619405f45ee5f0c3b314601c9c78789d6d943ade9f5ce2ef6d5",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT12",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Apply an eligible percentage discount.",
+      "definitionHash": "303b89957305db2dc36c126c2f019dda31acbcc237923c7e8c38c416d63aeada",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT13",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Apply an eligible fixed-amount or annual discount.",
+      "definitionHash": "ee20733b1c9182410dd0bf220ce7ce3d99c94a30b6cd41573b1131d4ef1c1b7a",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT14",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Reject invalid or conflicting discount stacking.",
+      "definitionHash": "de10811d1bfba08be7c36ccc2c439702ea3d3f6eac79670c6a0f5e5969c48cea",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`BUILT` / catalogue `FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT15",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Complete trial activation, expiry and conversion.",
+      "definitionHash": "8e7aab50cd66ad2b6f8b6e0556513490c228e5f7fd6648a86ae9dd95cf414cd6",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` (`NO_ACTIVE_PRICE`)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT16",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Complete upgrade, downgrade, renewal and entitlement reconciliation.",
+      "definitionHash": "054f2aa346db2eef85001e8f81e91684ee28f3462920789e2de4bc6b41208635",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT17",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Reject unauthorized Marketplace or Business administrative commercial mutations.",
+      "definitionHash": "a461064213006a3b9855ea6086e1044e905dc69e345094a09c8b225ebcbaf5c2",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "COM-AT18",
+      "suite": "COM-AT",
+      "tier": "CANONICAL",
+      "definition": "Verify all six verticals, including Dental, contribute correctly to authorized commercial reporting.",
+      "definitionHash": "8d30e650a3d82e678710554c88360a79e5c76d8d4e73004b79f8ea8b9c1290aa",
+      "owner": "WS-COM",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED` surface + `BLOCKED_FOUNDER` publish",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT01",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Register an unconverted prospect.",
+      "definitionHash": "01893ee150715f9d19ea5e7c9057d6872fdc9f03e6efc90033b10acdb3575e99",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT02",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Convert a qualified lead into a canonical registered provider.",
+      "definitionHash": "84ab947ecea4b3a01e6e721d8896e9f0efdc62ae02e95aaaf5b01a267506896e",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT03",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Complete onboarding and initial product activation.",
+      "definitionHash": "eca81e69e8feddac850e12624743c1caf684a09aec7a0393aad644e99975563e",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT04",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Activate an eligible trial.",
+      "definitionHash": "2bd8ff02a4056ab7c31e312acb0bb3fe6596895442ea6c09b492f630223c8a46",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT05",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Convert a trial into a paid synthetic subscription.",
+      "definitionHash": "863c394df9227b2965891dff9ea4a64a7f010e7812386c4efcd46784aad72313",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT06",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Display a paying provider with no recent meaningful activity.",
+      "definitionHash": "bd051b241c1e380239c1f5797c4e7784093a47b6c90987d983586fce5e78947f",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT07",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Display an active free or trial provider separately from paid subscribers.",
+      "definitionHash": "d306e8b570bd3b30a6a3bbe317c01a7abbef62e06001fffe8e988ccf9379fede",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT08",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Distinguish last login from last meaningful operational usage.",
+      "definitionHash": "55fd7430ad3e5e32c58eaa0d92546c3f1d5ff69c8e2cd1128ecb07e7ffe5194c",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT09",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Correctly classify unavailable activity telemetry.",
+      "definitionHash": "6b8e1e4c919181a78a10de73691042452f4979a50b01886555a13c0ad16c3358",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT10",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Filter by country, vertical, package, subscription, activity and ownership.",
+      "definitionHash": "d661fc6dde94005d1ed6c108c26fff2bdd1929d04e9589a22cf50b2ecb1d7a8a",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`FIXTURE_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT11",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Save and reuse an authorized provider portfolio view.",
+      "definitionHash": "be4884c00ce029825b28531439849c21f1d7af95c0ddf20b5636d1e75a57cc21",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT12",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Verify all permitted Provider 360° profile tabs.",
+      "definitionHash": "20c673b4acc71ef9ce5664575ef1e8e536a01abab3bb946746298e1f79564fd5",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT13",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Create an automated inactive-customer follow-up task without duplication.",
+      "definitionHash": "2862f0fbfbb9142641f20362658ce5eef84a93765bd3fe4d7aa7ca64e55b1293",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`NOT_STARTED` (definition restored R10-07)",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT14",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Complete a renewal or retention workflow.",
+      "definitionHash": "284dd312c014a66274cd15c90db3836e97bf8436148048dbce4d0e418d2e7919",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT15",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Deny cross-country, cross-organization, cross-vertical and unauthorized export access.",
+      "definitionHash": "290a023468b40c65387b082a7f81b5e19dcf01e38ed2c9d617179d156e34662e",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "PROV-AT16",
+      "suite": "PROV-AT",
+      "tier": "CANONICAL",
+      "definition": "Verify unique organization aggregation across Marketplace, Business, branches, practitioners and subscriptions.",
+      "definitionHash": "e9a2bd3157bd39a77ca29d0fc500b219e3883c5c4a56017c4671068017398824",
+      "owner": "WS-PROV",
+      "definitionStatus": "RESTORED_DEFINITION",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": [],
+      "priorClaim": {
+        "text": "`INTEGRATION_TESTED`",
+        "authoritative": false,
+        "caveat": "scraped from the 15 Dec register; may describe a pre-directive meaning; not evidence under the recovery model"
+      }
+    },
+    {
+      "id": "BIZ-AT01",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Provider Acquisition to Paid Activation — prospect→qualify→register→onboard→trial/subscription→activate→entitlements→first meaningful workflow.",
+      "definitionHash": "a98f360fb6667c6d5743ae9de2a512c7ddde9124793647669e21ebafee49b48f",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT02",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Migration-Assisted Provider Acquisition with Migration Hub assessment and synthetic migration lifecycle.",
+      "definitionHash": "d7702c5be6bff70197fa5f5014c6c5160c681529c43c977b55dd5d8c4894aa8e",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT03",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Standalone to Marketplace-connected without duplicating organization identity or subscription.",
+      "definitionHash": "14598283831a81b749a535149ae1bd0762368ec7758cdbae045f3b06ce784545",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT04",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Marketplace Independence — restrict Marketplace participation while preserving standalone Business.",
+      "definitionHash": "8c473b91608fdcf9af3a208ea08eb18603b53d8dcf17a6540ed5eea0a9be0629",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT05",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Actual Paid but Inactive Segment — paid subscription, no recent meaningful activity, correct segmentation + follow-up.",
+      "definitionHash": "dc8a759db9b87bf73a49088c992fdc6a4a61ea51de7272b5340fb69f9907bf08",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT06",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Free-to-Paid Conversion with entitlement and revenue projection updates.",
+      "definitionHash": "45d2e200bc06da950cbaee558a5b5e0569458051dd7c12bab5031c2eef93eb26",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT07",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Trial Retention — detect inactivity, authorized follow-up, outcome, conversion reporting.",
+      "definitionHash": "c2ff5d80cd2db1fc3f5069456abc49456b3670edd5d926a49ba2325c523c247e",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT08",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Commercial Offer to Checkout — approve offer, public render, checkout apply, contract persist, billing reconcile.",
+      "definitionHash": "e7a2a85da7879b466374443c5946025d73138f7f2514cb46bd94baf4232ee4c3",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT09",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Price Change Impact — simulate/publish future price protecting grandfathered terms.",
+      "definitionHash": "3c65f8645cf15c7db8c7531bbe35b5011dc4a90cf6f6fa453cc6cf448883e4cc",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT10",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Package Pause — pause new sales; existing customers retain entitlements.",
+      "definitionHash": "7a4f07bac6cbc62e3561db0b498e87cfac43f2bdb1e74ab93d8da665613b1723",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT11",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Renewal Commercial Policy — renewal uses correct historical or updated approved revision.",
+      "definitionHash": "543988a8436b0615819c3530f9d353ddd4308e28a07040c80eb1180941eee605",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT12",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Cross-Product Subscription Expansion without duplicate customer counting.",
+      "definitionHash": "c58a1255c93778259687bba67f982f59ee5ac4c9d3520550850d89860dab3439",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT13",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Additional Branch Expansion — commercial terms, entitlements, activity classification.",
+      "definitionHash": "8fe235fa9db2794c1296a8ccc42bd17ff1df2bee25d4116f2897e8cb8b51cbd5",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT14",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Customer Churn and Reactivation — synthetic cancel, churn class, reactivation, financial reconcile.",
+      "definitionHash": "1f348d4b4d42868a8c9cd913749851b68787c92b809b4ea7dd434c1a009b4f6c",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT15",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Content to Provider Acquisition — publish Business CTA, synthetic lead, attribution.",
+      "definitionHash": "5483a1c57160f352b813b00d943fe5cb77793254411212f3ad76a0b4f99f716d",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT16",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Content to Patient Acquisition without exposing medical data.",
+      "definitionHash": "987da3e63492777edc61aa21326b4c93fc11dd8eda27031638ff489bb056b4a5",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT17",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Marketing Offer Governance — campaign+offer eligibility, attribution, prevent unauthorized price modification.",
+      "definitionHash": "f8703f880cbdf090e7d3ef5feb88e1615765e4f154e5028d5421a4b21b781b4b",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT18",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Provider Activity Attribution — multi-org workforce activity only for org/product used.",
+      "definitionHash": "a882de7bd2bf9cf0d58c120538418846c7bf151997c1dbe2f44bc7beec1ba4c0",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT19",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Activity Source Outage — unknown/stale without false inactivity.",
+      "definitionHash": "3d40faa48361f6e590dbb2fcfa03ae6d7641bfefaae7cc07a77f579091bd3a57",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT20",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Billing Source Outage — paid counts/MRR not incorrectly reported as zero.",
+      "definitionHash": "b15037da42d87bad3912c5103b3bda207e43340ac34970e011b79f8e34adadcc",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT21",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Automated Provider Follow-up — one intended task across scheduler executions.",
+      "definitionHash": "9011bc6f7cacc7bb3ee80b77e2325be2aa71a99bf57a8b80a52aa80561f3d15c",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT22",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Unified Calendar Consistency from authoritative sources.",
+      "definitionHash": "a866eefaa174ba554d20818e7a63ac727cf082dbe5120c591270f694d296e5d8",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT23",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Support to Customer Success escalation and follow-up.",
+      "definitionHash": "4ecf6a60a4cc3466f0791f4a3d5ac21260504bb2519ace3a0ddd615c55a44cdb",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT24",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Compliance to Operations — credential expiry, restrict, reverify, restore.",
+      "definitionHash": "76847547460d7aa32eedf204ffb6c1252aeaf19e2c20bf750c507a66b90bdda5",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT25",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Executive Drill-down reconcile aggregates to underlying orgs/subs/events.",
+      "definitionHash": "d74ba9348be86d437061000d62bdf5fc9419f95b2ae276dd9a8223ea2c70b78e",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT26",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Multi-Country Commercial Isolation for two markets.",
+      "definitionHash": "01455764814d60c532d6ec1131ad145dc15278a772d0c8dc5c42672184036b79",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT27",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Cross-Workspace Delegation without unauthorized scope combinations.",
+      "definitionHash": "612ea06f518b29bc826cbbec9cb9532f4208213ad3f0b2924134bbbe0aced4a7",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT28",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Provider Registry Scalability — filters/pagination/counts/exports on large synthetic set.",
+      "definitionHash": "6af773bbb63c3d3a713ab4a6c7a8840c46b381b9f1407eb0cbdcf6a5214f1207",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT29",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Identity Migration Business Continuity preserving memberships/subs/entitlements/assignments.",
+      "definitionHash": "1a0e25baa8775535190f279677fd8e46904c2efaff82320e92af46eadbe6a6fe",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BIZ-AT30",
+      "suite": "BIZ-AT",
+      "tier": "CANONICAL",
+      "definition": "Cross-Platform Incident Recovery without duplication.",
+      "definitionHash": "20862955e34fba1762e816b9c2abc6e78fd5aa79ec311fb423e8454da30ea01c",
+      "owner": "WS-BIZ",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT01",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Authorized content editor completes supported content change without engineering intervention.",
+      "definitionHash": "e5f38b9cb2c8b73f4269e3a72bac6291209758303bd5437d71ca6c9b8725f765",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT02",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Authorized commercial manager changes a synthetic package price without code changes.",
+      "definitionHash": "be3ac91b9ed994460e8b439128710558b32e6f11a384dee23de4670445dc6758",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT03",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Authorized commercial manager creates and manages a discount without code changes.",
+      "definitionHash": "3ee5d6323ceb0d91bd82e591132ecf7ea1e4ff8c63a429aadf2cc29bc43f6f82",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT04",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Sales staff locate qualified unsubscribed prospects and create follow-up actions.",
+      "definitionHash": "e9c37b9eba3a92afdc624782f2c1d2240600a1a59776cb6cf2f81f33a9033cdc",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT05",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Customer Success identifies correct inactive paying cohort from real domain signals.",
+      "definitionHash": "2cbecfaf22e5b03def04a3cd70c78a85ef75ea29a136692b89e969594502d694",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT06",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Commercial operator evaluates affected subscriptions and projected revenue before approving a change.",
+      "definitionHash": "d46e19e6e3b92948a843ecf071c8fc53652772557b0d5c3ec49e44d329f823c2",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT07",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Provider onboarding reuses existing information instead of unnecessary duplicate entry.",
+      "definitionHash": "2052426c232a5a9a2942183151d7b65d003bdffc576de0f048e1938771ee2c3c",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT08",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Migration assistance visible and actionable from provider operational journey.",
+      "definitionHash": "2be3bb6ae27efe466b06fbbfebb11138a47fe1f6518008e51edda11b8c0ed004",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT09",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Operations staff complete representative task using unified queues and correct domain execution.",
+      "definitionHash": "05f0a67a77ef0d3396540b6a49a9bfe44170f4c8a1605016fa3db20b8d5c760e",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT10",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Executives reconcile acquisition, subscriptions, activity and revenue metrics with source data.",
+      "definitionHash": "dc0c22c75bfeb4cac5d48425f6a509c971b7698d1aa374bab29eaa5f5eae6756",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT11",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Scheduled operational workflow reduces duplicate manual intervention without duplicate execution.",
+      "definitionHash": "37b753f31f66c149e326545fc625dfbdb792564cbcaa2f1a3b7d4560e1b75661",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT12",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Authorized operator completes Arabic RTL workflow with equivalent functionality to English.",
+      "definitionHash": "344102eaaa21023e20dc2cf0e47eacc642a75857cfdc5640e7e724da8301a05c",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT13",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Adding approved synthetic country configuration does not require rewriting shared product logic.",
+      "definitionHash": "240f2b885ce9c583c16dc6b7700dc37fecf8ef2f91d1c15635a4e936d185daf7",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT14",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Administrative data remains accurate when a downstream service is unavailable.",
+      "definitionHash": "700ff589f71dabbb85c8d6d8125346e12cfc6fd539e0c4773c25bf8b5381ac05",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT15",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Core patient and healthcare operations remain available during isolated Control Center outage.",
+      "definitionHash": "2ff92238ec82b296e04c7e18617515f572dbb6ca136bd131b7231de4ff5da16f",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "VALUE-AT16",
+      "suite": "VALUE-AT",
+      "tier": "CANONICAL",
+      "definition": "Representative operational workflows produce measurable productivity baseline, observed test results and post-launch success metrics.",
+      "definitionHash": "69b0546cc4a9721de4d1912ec64d8e26f07e00d2101dd9466d0ea10d6877bbed",
+      "owner": "WS6",
+      "definitionStatus": "NOT_STARTED",
+      "evidenceStatus": "NOT_STARTED",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT01",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "The canonical API host for the environment (api.test.kiorly.com for Test) resolves in DNS, presents a valid TLS certificate and answers /api/v1/health/live and /api/v1/health/ready.",
+      "definitionHash": "e317df146452cb86a8b7ad1f9d91a650099b0c1eef4f37f671f23cd794d60943",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "canonical-api-host-live",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT02",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "The Paymob webhook (callback) URL shown in the admin console and registered with the provider uses the canonical API host and the canonical webhook path.",
+      "definitionHash": "9fce0f42a61d92427a09734acf46140de2fbce0423308d82eecca3440ef0277a",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT03",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every other provider callback, redirect and webhook URL (messaging, identity provider, storage, KYC, email) shown in the admin console uses the canonical host for its service.",
+      "definitionHash": "b453d3712f798b2d34e0f30e0cfd0dbb2a0d0159ccc82002e29fe3024e319c56",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT04",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "No legacy hostname (kiorex.com or any retired host) and no legacy brand string appears in any rendered admin route, tooltip, copy action, error message or exported file.",
+      "definitionHash": "cab4ce6d62346b524ea94dc9ca43aead4c0d11de8214da791dc3d3fd818b705e",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "no-legacy-host-in-shell",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT05",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "The copy-URL action for every integration endpoint copies the canonical URL, not the legacy compatibility URL.",
+      "definitionHash": "8c4280d4286ff0c88ddcfbfdb52ed2909c37a778517918b39e672ff07fac0b69",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT06",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Links in transactional and operational messages (email, SMS, WhatsApp, push) use canonical hostnames only.",
+      "definitionHash": "08660932aca01f3de94aab0d6503d6b59ae61b42fa88dc14c99a75e8cfbce00c",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT07",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Test and Production endpoints are visibly distinct: no Test screen shows or copies a Production URL (or the reverse), and the environment label is correct on every integration screen.",
+      "definitionHash": "70179deefd2eafebb0636a8bc4fdc9239aab506fbdaf73df25f7a9f8e4a3e1bd",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "no-prod-url-in-test-shell",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT08",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Legacy compatibility hosts and paths never bypass signature, HMAC or token verification: a webhook sent to the legacy host without a valid signature is rejected exactly as on the canonical host.",
+      "definitionHash": "0584596e76c4ba41fad3536eb999daac65242f167b0f1d4b5689833286b715f0",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "legacy-webhook-unsigned-rejected",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT09",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "The legacy API host returns a documented compatibility response (redirect or identical behaviour) and is on a published sunset schedule; the canonical host is the only one advertised in OpenAPI, docs and SDK configuration.",
+      "definitionHash": "242398e79d29d5e187c5b77d361c76908f19a2ba03fbb4cbd777b48933a8ff23",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "legacy-host-compat-state",
+      "evidence": []
+    },
+    {
+      "id": "BRAND-AT10",
+      "suite": "BRAND-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "OIDC discovery, JWKS and redirect URIs for the environment use canonical Kiorly hostnames only.",
+      "definitionHash": "ea9e0f44bfffcad9156d5873383de6ccffaf57f2d54b5865946843a673142a9f",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": "oidc-canonical",
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT01",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A Help or User Guide entry is present in the Control Center sidebar for every role allowed to see it, in all four languages.",
+      "definitionHash": "ff3c3984cec6191d167655ee8dfe26562f8c50db0a2a2165e9d294475191e867",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT02",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Each article is visible only to the roles named in its audience; a role outside the audience sees neither the article nor its title in lists.",
+      "definitionHash": "d2fce9f6139307641ee10854c63211be23f06fb9f92f964977562c1fb94ee9a8",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT03",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A direct request for an article outside the caller's role returns 403 or 404 with an audited denial and no article body.",
+      "definitionHash": "1acc981e27ad5894a1bb261df9b955aeabbdccf1b171e0dbac7192ba4b2c6ae0",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT04",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A direct request for a screenshot or attachment belonging to an article the caller may not read is denied; asset URLs are not guessable and not public.",
+      "definitionHash": "f7f227e4f63e75652e6277243aba91608f5800e95637f7c58f5b6a98b590accf",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT05",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Search never returns titles, snippets, counts or suggestions from articles the caller may not read.",
+      "definitionHash": "a038dffcf9231e50ecd8f9d20734c2618f669bd37dc0945b0afb8b82f346aa27",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT06",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every published article and UI string of the guide exists in English with no placeholder or untranslated key.",
+      "definitionHash": "0f88c9ac43d537502ca7ffaae77b6a637c8f7362b8b8cac3205e32423c9ec21b",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT07",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every published article exists in Arabic, renders right-to-left, and screenshots are the Arabic UI where the UI differs.",
+      "definitionHash": "f1cd49486b7c1e07c4c52e14d156721c2571b53f1fda6b53e4675c6817348ac9",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT08",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every published article exists in French with no English fallback text in the body.",
+      "definitionHash": "298ce67570a2bdfbb0ee2b4e194e53cba15dc721c232d011d056d33626259022",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT09",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every published article exists in Spanish with no English fallback text in the body.",
+      "definitionHash": "1e14f9a32229ceb5f1dd551d600b85edcad3ca7333c266b9dc9036916f43e1a9",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT10",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A missing translation is reported by the coverage check and blocks release; it is never silently shown in another language.",
+      "definitionHash": "a69fa9d3fb946287abd6d0bb7efe5700ccb8381467dcdae4ba9492a4c9ac6f78",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT11",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every mapped screen offers a help link that opens the matching article for the caller's role and language.",
+      "definitionHash": "28773fe959293d9d256e5a51ce10e5dcd4115f9a29377f18a2a86efdb5d95854",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT12",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "The contextual help link on a screen never reveals an article the caller cannot open directly.",
+      "definitionHash": "c9cc15bc3a5aca101bb7d7ce8f8a8dc98a5ff65e4271ee3033d60d8af529e8e4",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT13",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "For every task article, each numbered step is executed against the environment by an automated or recorded run, with the run bound to the guide version.",
+      "definitionHash": "8bafa4a44c8c9a5572ad3d865f4e9cbb360cc573ae4502aada34956f4c53007b",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT14",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Labels, buttons and routes quoted in steps exist on the screen at the tested build; a drift check fails the release.",
+      "definitionHash": "7a9986978173438bab2ffe41ee40cbdb317d84adde02a83a4810784ce73a9567",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT15",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Articles, screenshots, search index and exports contain no secret, token, real credential, real patient data or production identifier.",
+      "definitionHash": "94a396ef5445384e72adbfc9579251635c5f87516404718bafaee5902b584e00",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT16",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "All screenshots and examples use synthetic data and the correct environment hostname.",
+      "definitionHash": "802d34cf58d7ad8b4587cc94a0763e5f42e5317de2773804fe1c80cc07f84d99",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT17",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every article has a version, a publish date and the product build it was verified against; superseded versions stay retrievable to authorised editors.",
+      "definitionHash": "59ae768bab625337e970866bb9656e762eddb2523561c5a62635e2047199e441",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT18",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Publishing requires an editor and a reviewer who are different people, recorded in the audit log.",
+      "definitionHash": "e0649c73dc50603bb18a88d0f987d0bd03c7927e6cd5817a558d92cd8287fa0b",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT19",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A reader can submit helpful/not-helpful and a comment; the record stores article, version, language, role and time, and no personal data beyond the account id.",
+      "definitionHash": "7063caacc373073eec556784d8b7535745534b60e714489b5ead75d62ff32582",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT20",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Negative feedback creates a triage item visible to the guide owner and is not visible to other readers.",
+      "definitionHash": "ddddc18559538f84fbb7f90cbcf96cdca2f470eb000fef2b5d1e88297bff2b10",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT21",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Guide pages meet WCAG 2.2 AA in all four languages: keyboard use, focus order, contrast, heading structure, alt text and RTL.",
+      "definitionHash": "084987a0997f3769bc711cf827a83338e4acb1fad1bd2370bbb1c562b992447c",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT22",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "When a person's role is removed or the account is disabled, access to role-restricted articles and assets ends at the next request and active sessions are revoked.",
+      "definitionHash": "d73d95baec5a5b1b76b7765ab5bd0723d9ea76637db4bbd6ab6860a5dd6494a3",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT23",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Every workspace, route and action in the feature inventory maps to at least one article, or to an explicit documented exemption.",
+      "definitionHash": "33759d91bbfe5c3c8f936843a600326e5604e07c313af820dc8ed9d6d44a0e1e",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT24",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "A reproducible coverage report is generated from the feature inventory and the article index and shows zero unmapped features at release.",
+      "definitionHash": "5e1e5acfac5340d88be5e769cffd470b1410cf2cb27a01a8c5dcace2607e7710",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    },
+    {
+      "id": "GUIDE-AT25",
+      "suite": "GUIDE-AT",
+      "tier": "SUPPLEMENTARY",
+      "definition": "Reads of restricted articles and denials are recorded in the audit log with actor, role, article id and outcome.",
+      "definitionHash": "405be9667d53ae514d228d1742f68b62efb75025b486075faabf779cd8c5e311",
+      "owner": "WS-G",
+      "definitionStatus": "AUTHORED_RECOVERY",
+      "evidenceStatus": "NOT_STARTED",
+      "probe": null,
+      "evidence": []
+    }
+  ],
+  "preservedRegressions": [
+    {
+      "id": "REG-CMS-AT12-FLAG-OFF",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "CONTROL_CENTER_CMS_PUBLISH_ENABLED defaults OFF (fixture).",
+      "definitionHash": "adc3c3ac6a6e4dfd404f01482c53158157cfb19736918072e6e91ef7bdcc77ea",
+      "mapsFormerClaim": "CMS-AT12",
+      "priorEvidence": "FIXTURE_TESTED on tip c292678e lineage #273",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-COM-AT08-PANEL-SUBSCRIPTIONS",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "COM catalogue panel Subscriptions (COM-08) exists.",
+      "definitionHash": "68ea6e7aede407b423975692492c28b413ebf7a32cdf53634591e9f33870a5e3",
+      "mapsFormerClaim": "COM-AT08",
+      "priorEvidence": "FIXTURE_TESTED #274",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-COM-AT09-PANEL-ENTERPRISE",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "COM catalogue panel Enterprise Contracts (COM-09) exists.",
+      "definitionHash": "8e834200a8b8e146993474eecb21b95c4290134d748b669b2c11ddc7073b0d2f",
+      "mapsFormerClaim": "COM-AT09",
+      "priorEvidence": "FIXTURE_TESTED #274",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-COM-AT10-PANEL-SIMULATOR",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "COM catalogue panel Simulator (COM-10) exists.",
+      "definitionHash": "98d7528aaed94d1e3e401e1a0ea307c710387a51e02d47bc579897fc1ba77223",
+      "mapsFormerClaim": "COM-AT10",
+      "priorEvidence": "FIXTURE_TESTED #274",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-PROV-AT01-FLAG-OFF",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "CONTROL_CENTER_PROVIDER_360_ENABLED defaults OFF.",
+      "definitionHash": "90b18e610e8fcc45b24091bf70da2ad40b6cd39a3ed4b0739d039dadddaca061",
+      "mapsFormerClaim": "PROV-AT01",
+      "priorEvidence": "FIXTURE_TESTED #275",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-PROV-AT05-SIX-DIMS",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "Six independent status dimensions present on registry row.",
+      "definitionHash": "d7bb398a20d8b2660786abf26fc04f5949cf34729b22658ce5973aac45715618",
+      "mapsFormerClaim": "PROV-AT05",
+      "priorEvidence": "FIXTURE_TESTED #275",
+      "evidenceStatus": "FIXTURE_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    },
+    {
+      "id": "REG-PROV-AT13-SCOPE-DENY",
+      "suite": "REGRESSION",
+      "tier": "PRESERVED_REGRESSION",
+      "definition": "Out-of-scope profile → 404 + audited deny.",
+      "definitionHash": "0dbd2a5b7290b794d74de86f4fbd5d840bb8adabbf8d56ab609d79d4689e6c4a",
+      "mapsFormerClaim": "PROV-AT13",
+      "priorEvidence": "INTEGRATION_TESTED #275",
+      "evidenceStatus": "INTEGRATION_TESTED",
+      "evidence": [],
+      "note": "carried from R10; evidence is fixture/integration on a historic tip, not hosted"
+    }
+  ],
+  "supplementaryStrategic": {
+    "expected": 43,
+    "sourceStatus": "NOT_FOUND_IN_REPOS",
+    "cases": [],
+    "note": "The 43 supplementary strategic scenarios were not found in kiorly-marketplace, kiorly-workspace or sibling worktrees. Nothing was invented. Supply the original file via --strategic."
+  }
+}

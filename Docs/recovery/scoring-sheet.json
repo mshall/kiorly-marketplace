@@ -1,0 +1,621 @@
+{
+  "generatedAt": "2026-12-16T23:52:58.759Z",
+  "verdict": "NOT_QUALIFIED",
+  "rule": "No overall score exists. A failed mandatory gate blocks the verdict regardless of any dimension score.",
+  "deployment": {
+    "id": "dep-148a63fbb0c9-20261216T2348",
+    "buildId": "148a63fbb0c913132921599973a9549543a45eb5",
+    "release": "60bce35c562319fcd0f085cc14960c03518635bb",
+    "releaseVerdict": "DEPLOYMENT_OLDER_THAN_RELEASE"
+  },
+  "gates": {
+    "total": 42,
+    "met": 4,
+    "unmet": 38
+  },
+  "cases": {
+    "total": 192,
+    "pass": 0,
+    "byStatus": {
+      "NOT_STARTED": 182,
+      "DEPLOYED_TEST": 3,
+      "FIXTURE_TESTED": 6,
+      "INTEGRATION_TESTED": 1
+    }
+  },
+  "dimensions": [
+    {
+      "dimension": "architecture",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 1,
+      "state": "GATES_MET",
+      "effective": "UNSCORED",
+      "blockers": []
+    },
+    {
+      "dimension": "functional",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 6,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-10",
+        "RG-13",
+        "RG-14",
+        "RG-20",
+        "RG-21",
+        "RG-37"
+      ]
+    },
+    {
+      "dimension": "ui",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-42"
+      ]
+    },
+    {
+      "dimension": "data",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-41"
+      ]
+    },
+    {
+      "dimension": "integration",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-15"
+      ]
+    },
+    {
+      "dimension": "business_value",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 2,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-16",
+        "RG-17"
+      ]
+    },
+    {
+      "dimension": "security",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 7,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-07",
+        "RG-11",
+        "RG-12",
+        "RG-22",
+        "RG-25",
+        "RG-26",
+        "RG-27"
+      ]
+    },
+    {
+      "dimension": "financial_integrity",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 2,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-23",
+        "RG-24"
+      ]
+    },
+    {
+      "dimension": "branding",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 3,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-04",
+        "RG-05",
+        "RG-18"
+      ]
+    },
+    {
+      "dimension": "localization",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 2,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-28",
+        "RG-29"
+      ]
+    },
+    {
+      "dimension": "documentation",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 2,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-19",
+        "RG-38"
+      ]
+    },
+    {
+      "dimension": "accessibility",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-30"
+      ]
+    },
+    {
+      "dimension": "performance",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-31"
+      ]
+    },
+    {
+      "dimension": "reliability",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 1,
+      "gatesMet": 0,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-32"
+      ]
+    },
+    {
+      "dimension": "operational_readiness",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 7,
+      "gatesMet": 1,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-01",
+        "RG-03",
+        "RG-06",
+        "RG-33",
+        "RG-34",
+        "RG-35"
+      ]
+    },
+    {
+      "dimension": "production_qualification",
+      "assessorScore": null,
+      "scoreRef": null,
+      "gates": 4,
+      "gatesMet": 2,
+      "state": "BLOCKED",
+      "effective": "NOT QUALIFIED",
+      "blockers": [
+        "RG-36",
+        "RG-40"
+      ]
+    }
+  ],
+  "gateResults": [
+    {
+      "id": "RG-01",
+      "dimension": "operational_readiness",
+      "title": "The deployed Test build equals the release commit under test (no newer-release claim against an older deployment).",
+      "mandatory": true,
+      "check": "deployment-match",
+      "met": false,
+      "detail": "DEPLOYMENT_OLDER_THAN_RELEASE; deployed 148a63fb vs release 60bce35c"
+    },
+    {
+      "id": "RG-02",
+      "dimension": "operational_readiness",
+      "title": "Deployed build identity is verifiable (build id marker) and recorded in a deployment record before every run.",
+      "mandatory": true,
+      "check": "deployment-recorded",
+      "met": true,
+      "detail": "record dep-148a63fbb0c9-20261216T2348"
+    },
+    {
+      "id": "RG-03",
+      "dimension": "operational_readiness",
+      "title": "API commit, image digest and migration state are recorded for the deployment (authenticated or ops endpoint).",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-04",
+      "dimension": "branding",
+      "title": "Canonical API host for the environment resolves, has valid TLS and answers health.",
+      "mandatory": true,
+      "check": "case:BRAND-AT01",
+      "met": false,
+      "detail": "BRAND-AT01: NOT_STARTED"
+    },
+    {
+      "id": "RG-05",
+      "dimension": "branding",
+      "title": "No legacy hostname or brand string in any rendered admin route (authenticated crawl, all workspaces).",
+      "mandatory": true,
+      "check": "case:BRAND-AT04",
+      "met": false,
+      "detail": "BRAND-AT04: DEPLOYED_TEST"
+    },
+    {
+      "id": "RG-06",
+      "dimension": "operational_readiness",
+      "title": "TLS certificate valid for at least 14 days on every canonical host.",
+      "mandatory": true,
+      "check": "tls-valid",
+      "met": false,
+      "detail": "not valid/absent: canonical-api"
+    },
+    {
+      "id": "RG-07",
+      "dimension": "security",
+      "title": "OIDC discovery, JWKS and redirect URIs use canonical hosts and PKCE S256.",
+      "mandatory": true,
+      "check": "case:BRAND-AT10",
+      "met": false,
+      "detail": "BRAND-AT10: DEPLOYED_TEST"
+    },
+    {
+      "id": "RG-08",
+      "dimension": "architecture",
+      "title": "All 150 canonical case definitions are present with unmodified definition hashes.",
+      "mandatory": true,
+      "check": "manifest-integrity",
+      "met": true,
+      "detail": "150 canonical, 0 hash mismatches"
+    },
+    {
+      "id": "RG-09",
+      "dimension": "production_qualification",
+      "title": "No case is counted PASS without a ledger entry bound to the tested build.",
+      "mandatory": true,
+      "check": "ledger-integrity",
+      "met": true,
+      "detail": "6 entries, 0 unbound PASS"
+    },
+    {
+      "id": "RG-10",
+      "dimension": "functional",
+      "title": "Canonical A-Z (26): all PASS.",
+      "mandatory": true,
+      "check": "suite:AZ",
+      "met": false,
+      "detail": "0/26 PASS"
+    },
+    {
+      "id": "RG-11",
+      "dimension": "security",
+      "title": "Identity Provider IDP-A..L (12): all PASS.",
+      "mandatory": true,
+      "check": "suite:IDP",
+      "met": false,
+      "detail": "0/12 PASS"
+    },
+    {
+      "id": "RG-12",
+      "dimension": "security",
+      "title": "Keycloak K01-K20 (20): all PASS.",
+      "mandatory": true,
+      "check": "suite:K",
+      "met": false,
+      "detail": "0/20 PASS"
+    },
+    {
+      "id": "RG-13",
+      "dimension": "functional",
+      "title": "CMS-AT (12): all PASS.",
+      "mandatory": true,
+      "check": "suite:CMS-AT",
+      "met": false,
+      "detail": "0/12 PASS"
+    },
+    {
+      "id": "RG-14",
+      "dimension": "functional",
+      "title": "COM-AT commercial (18): all PASS.",
+      "mandatory": true,
+      "check": "suite:COM-AT",
+      "met": false,
+      "detail": "0/18 PASS"
+    },
+    {
+      "id": "RG-15",
+      "dimension": "integration",
+      "title": "PROV-AT provider registry (16): all PASS.",
+      "mandatory": true,
+      "check": "suite:PROV-AT",
+      "met": false,
+      "detail": "0/16 PASS"
+    },
+    {
+      "id": "RG-16",
+      "dimension": "business_value",
+      "title": "BIZ-AT business integration (30): all PASS.",
+      "mandatory": true,
+      "check": "suite:BIZ-AT",
+      "met": false,
+      "detail": "0/30 PASS"
+    },
+    {
+      "id": "RG-17",
+      "dimension": "business_value",
+      "title": "VALUE-AT business value (16): all PASS.",
+      "mandatory": true,
+      "check": "suite:VALUE-AT",
+      "met": false,
+      "detail": "0/16 PASS"
+    },
+    {
+      "id": "RG-18",
+      "dimension": "branding",
+      "title": "Branding acceptance BRAND-AT (10): all PASS.",
+      "mandatory": true,
+      "check": "suite:BRAND-AT",
+      "met": false,
+      "detail": "0/10 PASS"
+    },
+    {
+      "id": "RG-19",
+      "dimension": "documentation",
+      "title": "User Guide acceptance GUIDE-AT (25): all PASS.",
+      "mandatory": true,
+      "check": "suite:GUIDE-AT",
+      "met": false,
+      "detail": "0/25 PASS"
+    },
+    {
+      "id": "RG-20",
+      "dimension": "functional",
+      "title": "43 supplementary strategic scenarios loaded from source and all PASS.",
+      "mandatory": true,
+      "check": "strategic",
+      "met": false,
+      "detail": "0/43 loaded (NOT_FOUND_IN_REPOS)"
+    },
+    {
+      "id": "RG-21",
+      "dimension": "functional",
+      "title": "The 7 preserved regression cases still hold on the release build.",
+      "mandatory": true,
+      "check": "regressions",
+      "met": false,
+      "detail": "0/7 PASS (historic fixture evidence is not release evidence)"
+    },
+    {
+      "id": "RG-22",
+      "dimension": "security",
+      "title": "Runtime flag state in Test matches the approved flag register; nothing enabled outside it.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-23",
+      "dimension": "financial_integrity",
+      "title": "Live money (Gate D) and live PSP are OFF; sandbox only, proven by effective flags and provider mode.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-24",
+      "dimension": "financial_integrity",
+      "title": "Ledger, settlement and refund reconciliation show zero unexplained variance on synthetic data.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-25",
+      "dimension": "security",
+      "title": "Authorization negative matrix passes: every role denied on every out-of-scope route, resource and asset; no cross-tenant or cross-country read.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-26",
+      "dimension": "security",
+      "title": "No real credential, secret or PHI in the repo, Test data, guide, screenshots or logs.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-27",
+      "dimension": "security",
+      "title": "Audit log records every privileged action and denial exercised in qualification.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-28",
+      "dimension": "localization",
+      "title": "ar, en, fr and es coverage is 100% on all mandatory screens; no untranslated key.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-29",
+      "dimension": "localization",
+      "title": "Arabic RTL workflows have functional parity with English (VALUE-AT12).",
+      "mandatory": true,
+      "check": "case:VALUE-AT12",
+      "met": false,
+      "detail": "VALUE-AT12: NOT_STARTED"
+    },
+    {
+      "id": "RG-30",
+      "dimension": "accessibility",
+      "title": "WCAG 2.2 AA: zero critical or serious findings on mandatory screens in all four languages.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-31",
+      "dimension": "performance",
+      "title": "Declared performance and concurrency budgets met on the deployed build.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-32",
+      "dimension": "reliability",
+      "title": "Core patient and healthcare operations survive an isolated Control Center outage (VALUE-AT15) and downstream failure (VALUE-AT14).",
+      "mandatory": true,
+      "check": "cases:VALUE-AT14,VALUE-AT15",
+      "met": false,
+      "detail": "VALUE-AT14: NOT_STARTED; VALUE-AT15: NOT_STARTED"
+    },
+    {
+      "id": "RG-33",
+      "dimension": "operational_readiness",
+      "title": "Rollback and restore rehearsed on Test with recorded result.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-34",
+      "dimension": "operational_readiness",
+      "title": "Monitoring and alerting exist for the Control Center and integrations, with a tested alert.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-35",
+      "dimension": "operational_readiness",
+      "title": "CI is green on the release commit for all required checks.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-36",
+      "dimension": "production_qualification",
+      "title": "No open P0 or P1 defect in Docs/recovery/defects/*.md.",
+      "mandatory": true,
+      "check": "defects-clear",
+      "met": false,
+      "detail": "2 open P0/P1 lines in defects/*.md"
+    },
+    {
+      "id": "RG-37",
+      "dimension": "functional",
+      "title": "Feature inventory coverage: every inventoried feature has a qualification row and none is NOT_STARTED.",
+      "mandatory": true,
+      "check": "matrix-coverage",
+      "met": false,
+      "detail": "feature inventory not available"
+    },
+    {
+      "id": "RG-38",
+      "dimension": "documentation",
+      "title": "Help Center coverage is 100% of inventoried workspaces, routes and actions, or documented exemptions.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    },
+    {
+      "id": "RG-39",
+      "dimension": "production_qualification",
+      "title": "No case or gate is BLOCKED_FOUNDER or BLOCKED_EXTERNAL.",
+      "mandatory": true,
+      "check": "no-blocked",
+      "met": true,
+      "detail": "0 blocked cases"
+    },
+    {
+      "id": "RG-40",
+      "dimension": "production_qualification",
+      "title": "Pilot evidence exists (PILOT_VERIFIED) before any PRODUCTION_QUALIFIED claim.",
+      "mandatory": true,
+      "check": "pilot",
+      "met": false,
+      "detail": "0/192 at PILOT_VERIFIED or above"
+    },
+    {
+      "id": "RG-41",
+      "dimension": "data",
+      "title": "Data correctness: dashboards reconcile to source records on synthetic data (VALUE-AT10, AZ-G).",
+      "mandatory": true,
+      "check": "cases:VALUE-AT10,G",
+      "met": false,
+      "detail": "VALUE-AT10: NOT_STARTED; G: NOT_STARTED"
+    },
+    {
+      "id": "RG-42",
+      "dimension": "ui",
+      "title": "UI quality review passed on every mandatory screen at desktop and mobile widths with no overflow, clipping or dead controls.",
+      "mandatory": true,
+      "check": "manual",
+      "met": false,
+      "detail": "UNVERIFIED: no evidence recorded"
+    }
+  ]
+}

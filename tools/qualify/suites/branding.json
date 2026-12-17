@@ -1,0 +1,17 @@
+{
+  "suite": "BRAND-AT",
+  "title": "Branding acceptance (supplementary)",
+  "authority": "Recovery directive 2026-12-17 (Workstream G); authored by G, definitions are additive and do not replace any canonical case",
+  "cases": [
+    { "id": "BRAND-AT01", "definition": "The canonical API host for the environment (api.test.kiorly.com for Test) resolves in DNS, presents a valid TLS certificate and answers /api/v1/health/live and /api/v1/health/ready.", "probe": "canonical-api-host-live" },
+    { "id": "BRAND-AT02", "definition": "The Paymob webhook (callback) URL shown in the admin console and registered with the provider uses the canonical API host and the canonical webhook path.", "probe": null },
+    { "id": "BRAND-AT03", "definition": "Every other provider callback, redirect and webhook URL (messaging, identity provider, storage, KYC, email) shown in the admin console uses the canonical host for its service.", "probe": null },
+    { "id": "BRAND-AT04", "definition": "No legacy hostname (kiorex.com or any retired host) and no legacy brand string appears in any rendered admin route, tooltip, copy action, error message or exported file.", "probe": "no-legacy-host-in-shell" },
+    { "id": "BRAND-AT05", "definition": "The copy-URL action for every integration endpoint copies the canonical URL, not the legacy compatibility URL.", "probe": null },
+    { "id": "BRAND-AT06", "definition": "Links in transactional and operational messages (email, SMS, WhatsApp, push) use canonical hostnames only.", "probe": null },
+    { "id": "BRAND-AT07", "definition": "Test and Production endpoints are visibly distinct: no Test screen shows or copies a Production URL (or the reverse), and the environment label is correct on every integration screen.", "probe": "no-prod-url-in-test-shell" },
+    { "id": "BRAND-AT08", "definition": "Legacy compatibility hosts and paths never bypass signature, HMAC or token verification: a webhook sent to the legacy host without a valid signature is rejected exactly as on the canonical host.", "probe": "legacy-webhook-unsigned-rejected" },
+    { "id": "BRAND-AT09", "definition": "The legacy API host returns a documented compatibility response (redirect or identical behaviour) and is on a published sunset schedule; the canonical host is the only one advertised in OpenAPI, docs and SDK configuration.", "probe": "legacy-host-compat-state" },
+    { "id": "BRAND-AT10", "definition": "OIDC discovery, JWKS and redirect URIs for the environment use canonical Kiorly hostnames only.", "probe": "oidc-canonical" }
+  ]
+}
