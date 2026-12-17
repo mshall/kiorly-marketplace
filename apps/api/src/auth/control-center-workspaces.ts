@@ -76,6 +76,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/waitlist', 'marketplace'],
   ['admin/passport-scale', 'marketplace'],
   ['admin/passport-v2', 'marketplace'], // V2 g5: referrals timers, shadow mode
+  ['admin/passport-v2/hub', 'marketplace'], // V2 g1 s21
   ['admin/home-visits', 'marketplace'],
   ['admin/qualification', 'marketplace'],
   ['admin/complaints', 'marketplace'],
