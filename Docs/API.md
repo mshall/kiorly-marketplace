@@ -1744,6 +1744,18 @@
 | PUT | `/api/v1/partner/passport-care/trust/public` | Choose which indicators may be shown publicly (only with enough data) |
 | POST | `/api/v1/partner/passport-care/reviews/{id}/respond` | Safe provider response to a published review (no patient identity or clinical detail) |
 | GET | `/api/v1/partner/passport-care/slots` | Own open capacity |
+| POST | `/api/v1/partner/passport-v2/referrals` | Issue a referral by a named clinician (idempotent on the order reference: no duplicate orders) |
+| GET | `/api/v1/partner/passport-v2/referrals/{id}` | Issuer view: state, accountable owner, overdue status and history |
+| POST | `/api/v1/partner/passport-v2/referrals/{id}/share` | Share on the patient behalf with the patient confirmation and any financial interest disclosed |
+| POST | `/api/v1/partner/passport-v2/referrals/{id}/reassign` | Re-route after a refusal (before work started) |
+| POST | `/api/v1/partner/passport-v2/referrals/{id}/cancel` | Cancel |
+| POST | `/api/v1/partner/passport-v2/referrals/{id}/acknowledge` | Professional acknowledgement by a named clinician of the issuing organisation (needs a delivery receipt first) |
+| POST | `/api/v1/partner/passport-v2/referrals/{id}/close` | Close with a follow-up decision |
+| GET | `/api/v1/partner/passport-v2/referral-inbox` | Referrals currently shared with this organisation |
+| GET | `/api/v1/partner/passport-v2/referral-inbox/{id}` | The minimum payload, only while this organisation is the current recipient and consent is active (first read marks it viewed) |
+| POST | `/api/v1/partner/passport-v2/referral-inbox/{id}/{action}` | Recipient step: accept, reject, schedule, start, complete, publish-result, correct |
+| POST | `/api/v1/partner/passport-v2/referral-inbox/{id}/billable` | Record the single billable of this referral (a second claim is refused) |
+| PUT | `/api/v1/partner/passport-v2/resources/{resourceId}/profile` | Skills and service areas of one resource (technician, nurse, modality) |
 | GET | `/api/v1/partner/commissions/settlement-statement` | Settlement statement of the signed partner's own organisation and period (same figures and shape as the ops route; Clinic: tenant in X-Kiorly-Org-Ref; Pharmacy and Lab: the partner registration) |
 | GET | `/api/v1/partner/commissions/settlement-statement/export` | CSV of the same statement (audited) |
 | GET | `/api/v1/vertical/reviews` | The calling organisation's reviews (newest first, 20 per page; unreplied=true filters) |
@@ -1899,6 +1911,43 @@
 | POST | `/api/v1/public/passport/waitlist/{id}/unsubscribe` | Unsubscribe at once (suppressed before any delivery) |
 | GET | `/api/v1/public/passport/launch/gate` | Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch) |
 | POST | `/api/v1/me/passport/analytics/opt-out` | Opt out of growth measurement; events already stored for you are erased |
+
+## passport-v2-g5
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v2/referrals` | My referrals |
+| GET | `/api/v1/me/passport-v2/referrals/{id}` | One referral with its history |
+| POST | `/api/v1/me/passport-v2/referrals/{id}/share` | Choose the recipient (patient-led; a financial interest of the issuer must be disclosed) |
+| POST | `/api/v1/me/passport-v2/referrals/{id}/reassign` | Pick another provider after a refusal (before work started) |
+| POST | `/api/v1/me/passport-v2/referrals/{id}/cancel` | Cancel |
+| POST | `/api/v1/me/passport-v2/referrals/{id}/confirm-delivery` | Patient-carried route: confirm the result reached the referring clinician |
+| POST | `/api/v1/me/passport-v2/referrals/{id}/withdraw-consent` | Withdraw consent: recipient access ends now, queued delivery stops, existing copies are not recalled |
+| POST | `/api/v1/me/passport-v2/resources/hold` | Hold every resource one visit needs (clinician and room, chair, modality and technician...) all-or-nothing |
+| POST | `/api/v1/me/passport-v2/resources/plan` | Dry run of a hold: chosen slots, or which resource fails and why, with the earliest alternative |
+| POST | `/api/v1/me/passport-v2/resources/earliest` | Earliest or same-day bookable start |
+| POST | `/api/v1/me/passport-v2/resources/reconcile` | After reconnecting: check slots shown earlier against live capacity |
+| POST | `/api/v1/me/passport-v2/journeys/{id}/bind` | Bind an anonymous journey to MY profile after I confirm (rotates the session secret) |
+| POST | `/api/v1/me/passport-v2/journeys/{id}/revalidate` | Revalidate price, availability, plan and patient before committing |
+| POST | `/api/v1/me/passport-v2/journeys/{id}/commit` | Commit the bound journey (revalidated, idempotent) |
+| POST | `/api/v1/public/passport-v2/journeys` | Start a journey with the allow-listed selection (service, branch, provider, time, locale, quote). Returns the session secret, resume link and proof once |
+| POST | `/api/v1/public/passport-v2/journeys/resume` | Resume with the secret (and the proof on another device). Rotates the session secret |
+| GET | `/api/v1/public/passport-v2/journeys/{id}` | Read the journey (needs the session secret header) |
+| PUT | `/api/v1/public/passport-v2/journeys/{id}` | Change the selection with the revision you last saw (back button and second tabs cannot overwrite newer choices) |
+| DELETE | `/api/v1/public/passport-v2/journeys/{id}` | Discard the journey |
+| POST | `/api/v1/public/passport-v2/journeys/{id}/locale` | Change language; the selection and quote are kept |
+| POST | `/api/v1/public/passport-v2/journeys/{id}/verification-pending` | Sign-in was interrupted: wait without losing the selection |
+| POST | `/api/v1/admin/passport-v2/referrals/{id}/delivery-receipt` | Record a delivery receipt from the messaging test sink (duplicates and superseded revisions are ignored) |
+| POST | `/api/v1/admin/passport-v2/referrals/sweep` | Run the timeout sweep (expiry and escalation) |
+| POST | `/api/v1/admin/passport-v2/journeys/purge` | Purge expired anonymous journeys |
+| GET | `/api/v1/admin/passport-v2/shadow/table` | The mode transition table (generated from the one launch state machine) and the pause matrix |
+| GET | `/api/v1/admin/passport-v2/shadow/scopes/{id}` | Mode of one scope; readiness is returned beside it, never inside it |
+| GET | `/api/v1/admin/passport-v2/shadow/scopes/{id}/check` | Dry check of a mode move (nothing is applied) |
+| POST | `/api/v1/admin/passport-v2/shadow/resolve` | Effective mode for a context: the most restrictive applicable scope wins |
+| PUT | `/api/v1/admin/passport-v2/shadow/scopes/{id}/overlay` | Turn the shadow overlay on or off (closed scope, isolated TEST only) |
+| PUT | `/api/v1/admin/passport-v2/shadow/scopes/{id}/dimensions` | Set branch and product dimensions of a scope |
+| POST | `/api/v1/admin/passport-v2/shadow/runs` | Run the isolated synthetic exercise and record the zero-live-mutation proof |
+| GET | `/api/v1/admin/passport-v2/shadow/runs` | Earlier shadow runs |
 
 ## patient
 
