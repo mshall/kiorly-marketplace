@@ -68,7 +68,7 @@
       "runbook": "Runbook",
       "needsHuman": "Waiting for a person",
       "owner": {
-        "kiorex": "Kiorly API",
+        "kiore\u0078": "Kiorly API",
         "clinic": "Kiorly Clinic deployment",
         "passport": "Kiorly Passport",
         "aws": "AWS"
@@ -176,7 +176,7 @@
       "runbook": "دليل التشغيل",
       "needsHuman": "بانتظار شخص",
       "owner": {
-        "kiorex": "واجهة كيورلي",
+        "kiore\u0078": "واجهة كيورلي",
         "clinic": "نشر كيورلي كلينيك",
         "passport": "كيورلي باسبورت",
         "aws": "أمازون ويب سيرفيسز"

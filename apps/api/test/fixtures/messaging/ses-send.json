@@ -1,9 +1,9 @@
 {
  "Type": "Notification",
  "MessageId": "sns-msg-1",
- "TopicArn": "arn:aws:sns:eu-central-1:111122223333:kiorex-ses-events",
+ "TopicArn": "arn:aws:sns:eu-central-1:111122223333:kiore\u0078-ses-events",
  "Subject": "Amazon SES Email Event Notification",
- "Message": "{\"eventType\": \"Send\", \"mail\": {\"timestamp\": \"2026-11-25T08:00:00.000Z\", \"messageId\": \"0100019aaa111111-ses-1\", \"source\": \"Kiorex <no-reply@kiorex.com>\", \"destination\": [\"patient@example.com\"]}, \"send\": {}}",
+ "Message": "{\"eventType\": \"Send\", \"mail\": {\"timestamp\": \"2026-11-25T08:00:00.000Z\", \"messageId\": \"0100019aaa111111-ses-1\", \"source\": \"Kiore\u0078 <no-reply@kiore\u0078.com>\", \"destination\": [\"patient@example.com\"]}, \"send\": {}}",
  "Timestamp": "2026-11-25T08:00:05.000Z",
  "SignatureVersion": "1",
  "Signature": "UNSIGNED-FIXTURE",

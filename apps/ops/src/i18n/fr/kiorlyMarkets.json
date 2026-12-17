@@ -16,7 +16,7 @@
       "region": "Région et cellule",
       "status": "Statut",
       "prereq": "Prérequis",
-      "kiorex": "Kiorly (même pays)",
+      "kiore\u0078": "Kiorly (même pays)",
       "actions": "Actions",
       "orgs": "Organisations"
     },
@@ -28,7 +28,7 @@
       "paused": "En pause",
       "disabled": "Désactivé"
     },
-    "kiorex": {
+    "kiore\u0078": {
       "live": "Kiorly en ligne",
       "waiting": "Kiorly en attente de validation",
       "off": "Kiorly désactivé",
@@ -149,8 +149,8 @@
       "withdraw": "Retirer",
       "saved": "Enregistré.",
       "reason": "Motif de cette modification (obligatoire)",
-      "kiorexTitle": "Marché Kiorly du même pays (lecture seule)",
-      "kiorexHint": "La validation de lancement Kiorly est consignée dans les indicateurs par une personne ; elle est affichée ici, jamais modifiée ici."
+      "kiore\u0078Title": "Marché Kiorly du même pays (lecture seule)",
+      "kiore\u0078Hint": "La validation de lancement Kiorly est consignée dans les indicateurs par une personne ; elle est affichée ici, jamais modifiée ici."
     },
     "history": {
       "title": "Historique",

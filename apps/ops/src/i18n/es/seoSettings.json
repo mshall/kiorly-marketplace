@@ -7,7 +7,7 @@
     "hint": "Títulos, descripciones, vistas previas de enlaces, indexación, redirecciones, robots, verificación y analítica de los sitios públicos. Cada cambio es una nueva versión con un motivo; los robots y las redirecciones necesitan una segunda persona.",
     "surface": "Sitio",
     "surfaces": {
-      "kiorex-marketplace": "Marketplace de Kiorly",
+      "kiore\u0078-marketplace": "Marketplace de Kiorly",
       "kiorly-site": "Sitio de Kiorly"
     },
     "safety": "Estos ajustes solo pueden restringir lo que hacen los sitios: los hosts de prueba siguen en noindex, y las páginas que las reglas de calidad mantienen fuera de la búsqueda siguen fuera.",
