@@ -519,7 +519,11 @@ export function feedQueues(feed: FeedId, viewer: Viewer): QueueDef[] {
  * Order of gates: flag, feed role, regional market, queue visibility, then facts. Counts, ranking and chart labels are computed after the visibility
  * filter, from the viewer's own facts only.
  */
-export function buildFeed(args: { feed: FeedId; viewer: Viewer; batch: FactBatch; store: ExceptionLifecycle; cfg?: RuleConfig; now: Date; enabled: boolean; env?: NodeJS.ProcessEnv }): FeedResult {
+/** Read side of a lifecycle store: the in-memory ExceptionLifecycle (simulation, tests) or the durable store (ControlCenterExceptionRecord). */
+export type FeedRecordView = NonNullable<ReturnType<ExceptionLifecycle['view']>>;
+export interface FeedStore { find(dedupeKey: string): { id: string } | undefined; view(id: string, at?: string): FeedRecordView | null }
+
+export function buildFeed(args: { feed: FeedId; viewer: Viewer; batch: FactBatch; store: FeedStore; cfg?: RuleConfig; now: Date; enabled: boolean; env?: NodeJS.ProcessEnv }): FeedResult {
   const { feed, viewer, batch, store, now, enabled } = args; const cfg = args.cfg ?? DEFAULT_RULES;
   const empty = (status: FeedResult['status']): FeedResult => ({ feed, generatedAt: now.toISOString(), status, simulation: !isAuthoritative(batch), items: [], suppressed: [], degraded: [], totals: { open: 0, critical: 0, overdue: 0, awaitingVerification: 0, complete: status !== 'DISABLED' }, chart: [], automaticActions: false });
   if (!enabled) return empty('DISABLED');

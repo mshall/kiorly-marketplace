@@ -54,8 +54,11 @@ import { ProviderFollowupController } from './provider-followup.controller';
 import { ProviderFollowupService } from './provider-followup.service';
 import { ControlCenterExceptionFeedController } from './control-center-exception-feed.controller';
 import { ControlCenterExceptionFeedService } from './control-center-exception-feed.service';
+import { ControlCenterExceptionLifecycleController } from './control-center-exception-lifecycle.controller';
+import { ControlCenterExceptionLifecycleService } from './control-center-exception-lifecycle.service';
 import { ControlCenterUnitEconomicsController } from './control-center-unit-economics.controller';
 import { ControlCenterCostLinesService } from './control-center-cost-lines.service';
+import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.service';
 
 @Module({
   imports: [AuthModule, SitePlansModule],
@@ -79,6 +82,7 @@ import { ControlCenterCostLinesService } from './control-center-cost-lines.servi
     ActivityPolicyController,
     ProviderFollowupController,
     ControlCenterExceptionFeedController,
+    ControlCenterExceptionLifecycleController,
     ControlCenterUnitEconomicsController,
   ],
   providers: [
@@ -114,7 +118,9 @@ import { ControlCenterCostLinesService } from './control-center-cost-lines.servi
     { provide: PASSPORT_MAPR_READER, useExisting: PassportMaprHttpReader },
     OpsQueueBoardService,
     ControlCenterExceptionFeedService,
+    ControlCenterExceptionLifecycleService,
     ControlCenterCostLinesService,
+    ControlCenterRevenueFeedService,
     ExecutiveDashboardService,
     BillingReadService,
     ProductPartnerReadClient,

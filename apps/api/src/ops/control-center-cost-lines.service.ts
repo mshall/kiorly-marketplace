@@ -23,6 +23,8 @@ export class ControlCenterCostLinesService {
     if (!unitEconomicsEnabled()) throw new ApiError(404, 'NOT_FOUND', 'Not found');
     if (!costLineAccess(actor.roles, action)) throw forbidden('FORBIDDEN_FINANCE_SCOPE', 'Insufficient financial permission scope', { financeScope: 'GLOBAL_FINANCIAL_GOVERNANCE', access: action === 'read' ? 'read' : 'write' });
   }
+  /** Same gate as every read (flag OFF is 404, then the finance read role) so the controller can refuse before it calls a revenue source. */
+  assertReadable(actor: Actor): void { this.gate(actor, 'read'); }
   private async audit(subjectId: string, action: string, actorSub: string, detail: Record<string, unknown> = {}): Promise<void> {
     await this.prisma.controlCenterCostEvent.create({ data: { subjectKind: 'COST_LINE', subjectId, action, actorSub, detail: detail as never } });
   }

@@ -343,7 +343,12 @@ export interface VerticalBillingSummary {
   fetchedAt: string | null;
   /** Σ monthly-equivalent contracted recurring for paid statuses; per currency. Null when unavailable. */
   contractedMrrMinorByCurrency: Record<string, number> | null;
+  /** Distinct PAYING organisations of this vertical (WS-C: not subscription rows, and a free plan is not paying). */
   paidCount: number | null;
+  /** Distinct organisations on a free plan (authoritative amount zero): active, but never counted as paying. */
+  freeCount?: number | null;
+  /** Of the paid-status MRR above, the part that is PAST_DUE / GRACE / READ_ONLY (at risk). The remainder is ACTIVE. */
+  atRiskMrrMinorByCurrency?: Record<string, number> | null;
   trialCount: number | null;
   cancelledCount: number | null;
   paidRowsMissingAmount: number | null;
@@ -386,6 +391,17 @@ const KIND_OF: Record<BillingVertical, PartnerReadKind> = {
   CLINIC: 'clinic', NURSING: 'clinic', PHARMACY: 'pharmacy', LAB: 'lab', DENTAL: 'dental', RADIOLOGY: 'radiology',
 };
 
+/** Distinct organisations with at least one paying row (paid status and a non-zero or unknown amount) in the given verticals. */
+function distinctPayingOrgs(rows: readonly BillingSubscriptionProjection[], verticals: ReadonlySet<BillingVertical>): number {
+  const orgs = new Set<string>();
+  rows.forEach((r, i) => {
+    if (!verticals.has(r.vertical) || !PAID_STATUSES.includes(r.subscriptionStatus)) return;
+    if (r.revenueKind === 'contracted_authoritative' && r.contractedRecurringMinor === 0) return;
+    orgs.add(r.canonicalOrgId ?? (r.subscriptionId ? `sub:${r.subscriptionId}` : `row:${i}`));
+  });
+  return orgs.size;
+}
+
 /**
  * Assemble authoritative contracted MRR / ARR / paid counts from validated product rows.
  * Total is `ok` only when every vertical that owns a billing SoR answered; partial coverage is
@@ -427,18 +443,26 @@ export function assembleAuthoritativeBilling(input: {
       continue;
     }
     const byCurrency: Record<string, number> = {};
-    let paid = 0, trial = 0, cancelled = 0, missing = 0;
-    for (const r of scoped) {
+    const atRiskByCurrency: Record<string, number> = {};
+    const payingOrgs = new Set<string>(); const freeOrgs = new Set<string>();
+    const orgKeyOf = (r: BillingSubscriptionProjection, i: number): string => r.canonicalOrgId ?? (r.subscriptionId ? `sub:${r.subscriptionId}` : `row:${i}`);
+    let trial = 0, cancelled = 0, missing = 0;
+    scoped.forEach((r, i) => {
       if (r.subscriptionStatus === 'TRIALING') trial += 1;
       if (r.subscriptionStatus === 'CANCELLED') cancelled += 1;
-      if (!PAID_STATUSES.includes(r.subscriptionStatus)) continue;
-      paid += 1;
+      if (!PAID_STATUSES.includes(r.subscriptionStatus)) return;
       if (r.revenueKind !== 'contracted_authoritative' || r.contractedRecurringMinor == null || !r.currency) {
+        payingOrgs.add(orgKeyOf(r, i)); // a paying customer whose amount is unknown stays counted, and makes the vertical's MRR unavailable below
         missing += 1;
-        continue;
+        return;
       }
+      // WS-C: an authoritative amount of zero is a free plan, active but not paying (it used to inflate "paying" and dilute ARPC).
+      if (r.contractedRecurringMinor === 0) { freeOrgs.add(orgKeyOf(r, i)); return; }
+      payingOrgs.add(orgKeyOf(r, i));
       byCurrency[r.currency] = (byCurrency[r.currency] ?? 0) + r.contractedRecurringMinor;
-    }
+      if (r.subscriptionStatus !== 'ACTIVE') atRiskByCurrency[r.currency] = (atRiskByCurrency[r.currency] ?? 0) + r.contractedRecurringMinor;
+    });
+    const paid = payingOrgs.size;
     verticals.push({
       vertical, kind,
       // Paid rows without an authoritative amount make the vertical's MRR incomplete → unavailable, not under-counted.
@@ -446,7 +470,8 @@ export function assembleAuthoritativeBilling(input: {
       reasonCode: missing > 0 ? 'PAID_SUBSCRIPTION_MISSING_AMOUNT' : snap.droppedRows > 0 ? 'ROWS_DROPPED_SCHEMA' : null,
       freshness: res.freshness, fetchedAt: res.fetchedAt,
       contractedMrrMinorByCurrency: missing > 0 ? null : byCurrency,
-      paidCount: paid, trialCount: trial, cancelledCount: cancelled, paidRowsMissingAmount: missing,
+      paidCount: paid, freeCount: freeOrgs.size, atRiskMrrMinorByCurrency: missing > 0 ? null : atRiskByCurrency,
+      trialCount: trial, cancelledCount: cancelled, paidRowsMissingAmount: missing,
       droppedRows: snap.droppedRows,
     });
   }
@@ -469,7 +494,7 @@ export function assembleAuthoritativeBilling(input: {
     totals = {
       state: 'unavailable', reasonCode: 'MIXED_CURRENCY', currency: null,
       contractedMrrMinor: null, contractedArrMinor: null,
-      paidCount: included.reduce((s, v) => s + (v.paidCount ?? 0), 0),
+      paidCount: distinctPayingOrgs(rows, new Set(included.map((v) => v.vertical))),
       trialCount: included.reduce((s, v) => s + (v.trialCount ?? 0), 0),
       arpcMinor: null,
       includedVerticals: included.map((v) => v.vertical), excludedVerticals: excluded,
@@ -477,7 +502,8 @@ export function assembleAuthoritativeBilling(input: {
   } else {
     const currency = [...currencies][0] ?? null;
     const mrr = included.reduce((s, v) => s + (currency ? (v.contractedMrrMinorByCurrency?.[currency] ?? 0) : 0), 0);
-    const paid = included.reduce((s, v) => s + (v.paidCount ?? 0), 0);
+    // WS-C: one customer with subscriptions in two verticals is ONE paying organisation (the per-vertical counts used to be added together).
+    const paid = distinctPayingOrgs(rows, new Set(included.map((v) => v.vertical)));
     totals = {
       state: 'ok', reasonCode: null, currency,
       contractedMrrMinor: mrr, contractedArrMinor: mrr * 12,
