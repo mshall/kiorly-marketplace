@@ -227,25 +227,25 @@ export default function ControlCenterCustomerSuccessPage() {
         <div className="space-y-3" data-testid="cc-cs-portfolio">
           {tab === "portfolio" ? (
             <div className="flex flex-wrap gap-2" data-testid="cc-cs-filters">
-              <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={health} onChange={(e) => setHealth(e.target.value)} data-testid="cc-cs-filter-health">
+              <select aria-label={t("controlCenter.cs.filters.health")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={health} onChange={(e) => setHealth(e.target.value)} data-testid="cc-cs-filter-health">
                 <option value="">{t("controlCenter.cs.filters.health")}</option>
                 {(["RED", "AMBER", "GREEN", "UNKNOWN"] as const).map((h) => (
                   <option key={h} value={h}>{t(`controlCenter.cs.health.${h}`)}</option>
                 ))}
               </select>
-              <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={owner} onChange={(e) => setOwner(e.target.value)} data-testid="cc-cs-filter-owner">
+              <select aria-label={t("controlCenter.cs.filters.owner")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={owner} onChange={(e) => setOwner(e.target.value)} data-testid="cc-cs-filter-owner">
                 <option value="">{t("controlCenter.cs.filters.owner")}</option>
                 <option value="me">{t("controlCenter.cs.filters.mine")}</option>
                 <option value="unassigned">{t("controlCenter.cs.filters.unassigned")}</option>
               </select>
-              <input
+              <input aria-label={t("controlCenter.cs.filters.product")}
                 className="min-h-11 min-w-[12rem] flex-1 rounded-lg border bg-background px-3 text-sm"
                 value={product}
                 onChange={(e) => setProduct(e.target.value)}
                 placeholder={t("controlCenter.cs.filters.product")}
                 data-testid="cc-cs-filter-product"
               />
-              <input
+              <input aria-label={t("controlCenter.cs.filters.search")}
                 className="min-h-11 min-w-[12rem] flex-1 rounded-lg border bg-background px-3 text-sm"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -308,15 +308,15 @@ export default function ControlCenterCustomerSuccessPage() {
       {tab === "tasks" ? (
         <div className="space-y-4" data-testid="cc-cs-tasks">
           <div className="flex flex-wrap gap-2">
-            <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskStatus} onChange={(e) => setTaskStatus(e.target.value)} data-testid="cc-cs-task-status">
+            <select aria-label={t("controlCenter.cs.tasksTitle")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskStatus} onChange={(e) => setTaskStatus(e.target.value)} data-testid="cc-cs-task-status">
               <option value="open">{t("controlCenter.cs.taskFilters.open")}</option>
               <option value="all">{t("controlCenter.cs.taskFilters.all")}</option>
             </select>
-            <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskKind} onChange={(e) => setTaskKind(e.target.value)} data-testid="cc-cs-task-kind">
+            <select aria-label={t("controlCenter.cs.taskFilters.kind")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskKind} onChange={(e) => setTaskKind(e.target.value)} data-testid="cc-cs-task-kind">
               <option value="">{t("controlCenter.cs.taskFilters.kind")}</option>
               {CS_TASK_KINDS.map((k) => <option key={k} value={k}>{t(`controlCenter.cs.kinds.${k}`)}</option>)}
             </select>
-            <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} data-testid="cc-cs-task-assignee">
+            <select aria-label={t("controlCenter.cs.taskFilters.assignee")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={taskAssignee} onChange={(e) => setTaskAssignee(e.target.value)} data-testid="cc-cs-task-assignee">
               <option value="">{t("controlCenter.cs.taskFilters.assignee")}</option>
               <option value="me">{t("controlCenter.cs.filters.mine")}</option>
               <option value="unassigned">{t("controlCenter.cs.filters.unassigned")}</option>
@@ -325,23 +325,23 @@ export default function ControlCenterCustomerSuccessPage() {
 
           {caps?.writeTasks ? (
             <form className="flex flex-wrap gap-2 rounded-xl border p-3" onSubmit={onCreateTask} data-testid="cc-cs-task-create">
-              <input className="min-h-11 w-40 rounded-lg border bg-background px-3 text-sm" value={newTask.orgRef} onChange={(e) => setNewTask((s) => ({ ...s, orgRef: e.target.value }))} placeholder={t("controlCenter.cs.orgRef")} data-testid="cc-cs-task-org" />
-              <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.kind} onChange={(e) => setNewTask((s) => ({ ...s, kind: e.target.value }))} data-testid="cc-cs-task-new-kind">
+              <input aria-label={t("controlCenter.cs.orgRef")} className="min-h-11 w-40 rounded-lg border bg-background px-3 text-sm" value={newTask.orgRef} onChange={(e) => setNewTask((s) => ({ ...s, orgRef: e.target.value }))} placeholder={t("controlCenter.cs.orgRef")} data-testid="cc-cs-task-org" />
+              <select aria-label={t("controlCenter.cs.taskFilters.kind")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.kind} onChange={(e) => setNewTask((s) => ({ ...s, kind: e.target.value }))} data-testid="cc-cs-task-new-kind">
                 {CS_TASK_KINDS.map((k) => <option key={k} value={k}>{t(`controlCenter.cs.kinds.${k}`)}</option>)}
               </select>
-              <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.category} onChange={(e) => setNewTask((s) => ({ ...s, category: e.target.value }))}>
+              <select aria-label={t("controlCenter.cs.fieldCategory")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.category} onChange={(e) => setNewTask((s) => ({ ...s, category: e.target.value }))}>
                 {CS_TASK_CATEGORIES.map((c) => <option key={c} value={c}>{t(`controlCenter.cs.categories.${c}`)}</option>)}
               </select>
-              <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.priority} onChange={(e) => setNewTask((s) => ({ ...s, priority: e.target.value }))}>
+              <select aria-label={t("controlCenter.cs.fieldPriority")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.priority} onChange={(e) => setNewTask((s) => ({ ...s, priority: e.target.value }))}>
                 {CS_PRIORITIES.map((p) => <option key={p} value={p}>{t(`controlCenter.cs.priorities.${p}`)}</option>)}
               </select>
               {newTask.kind === "ESCALATION" ? (
-                <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.escalationReason} onChange={(e) => setNewTask((s) => ({ ...s, escalationReason: e.target.value }))} data-testid="cc-cs-task-reason" required>
+                <select aria-label={t("controlCenter.cs.escalationReason")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={newTask.escalationReason} onChange={(e) => setNewTask((s) => ({ ...s, escalationReason: e.target.value }))} data-testid="cc-cs-task-reason" required>
                   <option value="">{t("controlCenter.cs.escalationReason")}</option>
                   {CS_ESCALATION_REASONS.map((r) => <option key={r} value={r}>{t(`controlCenter.cs.reasons.${r}`)}</option>)}
                 </select>
               ) : null}
-              <input className="min-h-11 min-w-[14rem] flex-1 rounded-lg border bg-background px-3 text-sm" value={newTask.title} onChange={(e) => setNewTask((s) => ({ ...s, title: e.target.value }))} placeholder={t("controlCenter.cs.taskTitle")} data-testid="cc-cs-task-title" />
+              <input aria-label={t("controlCenter.cs.taskTitle")} className="min-h-11 min-w-[14rem] flex-1 rounded-lg border bg-background px-3 text-sm" value={newTask.title} onChange={(e) => setNewTask((s) => ({ ...s, title: e.target.value }))} placeholder={t("controlCenter.cs.taskTitle")} data-testid="cc-cs-task-title" />
               <Button type="submit" disabled={createTask.isPending || titleBlocked || newTask.title.trim().length < 3 || !newTask.orgRef.trim()} data-testid="cc-cs-task-submit">
                 {t("controlCenter.cs.createTask")}
               </Button>
@@ -360,9 +360,9 @@ export default function ControlCenterCustomerSuccessPage() {
                 <Link className="text-xs underline-offset-2 hover:underline" to={`/control-center/customer-success/orgs/${encodeURIComponent(row.orgRef)}`}>{row.orgRef}</Link>
                 {caps?.writeTasks && (row.status === "OPEN" || row.status === "IN_PROGRESS") ? (
                   <span className="ms-auto flex flex-wrap gap-1">
-                    <Button size="sm" variant="outline" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, status: "DONE" })}>{t("controlCenter.cs.markDone")}</Button>
+                    <Button disabled={patchTask.isPending} size="sm" variant="outline" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, status: "DONE" })}>{t("controlCenter.cs.markDone")}</Button>
                     {row.kind === "TASK" ? (
-                      <Button size="sm" variant="outline" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, escalate: true, escalationReason: "CUSTOMER_AT_RISK" })}>{t("controlCenter.cs.escalate")}</Button>
+                      <Button disabled={patchTask.isPending} size="sm" variant="outline" onClick={() => patchTask.mutate({ id: row.id, revision: row.revision, escalate: true, escalationReason: "CUSTOMER_AT_RISK" })}>{t("controlCenter.cs.escalate")}</Button>
                     ) : null}
                   </span>
                 ) : null}
@@ -380,7 +380,7 @@ export default function ControlCenterCustomerSuccessPage() {
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
-                <select className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={reportKind} onChange={(e) => setReportKind(e.target.value as CsReportKind)} data-testid="cc-cs-report-kind">
+                <select aria-label={t("controlCenter.cs.tabs.reports")} className="min-h-11 rounded-lg border bg-background px-3 text-sm" value={reportKind} onChange={(e) => setReportKind(e.target.value as CsReportKind)} data-testid="cc-cs-report-kind">
                   {CS_REPORT_KINDS.map((k) => <option key={k} value={k}>{t(`controlCenter.cs.reportKinds.${k}`)}</option>)}
                 </select>
                 {caps.exportCsv ? (

@@ -41,7 +41,7 @@ export default function CommsPage() {
   return (
     <div data-testid="comms-page">
       <PageHeader title={t("comms.title")} hint={t("comms.hint")} icon={<MessagesSquare />} />
-      <div role="tablist" className="mb-4 flex gap-2">
+      <div role="tablist" className="mb-4 flex max-w-full gap-2 overflow-x-auto">
         {(["messages", "templates", "senders", "costs", "audit"] as const).map((k) => <Button key={k} role="tab" aria-selected={tab === k} variant={tab === k ? "default" : "outline"} onClick={() => setTab(k)} data-testid={`comms-tab-${k}`}>{t(`comms.tabs.${k}`)}</Button>)}
       </div>
       {tab === "messages" && (
@@ -117,7 +117,7 @@ export default function CommsPage() {
           <p className="mb-3 text-sm text-muted-foreground">{t("comms.audit.hint")}</p>
           <div className="mb-3 flex gap-2">
             <Button onClick={() => void audit.refetch()}>{t("comms.audit.verify")}</Button>
-            <Button variant="outline" onClick={() => seal.mutate(undefined, { onSuccess: () => { toast.success(t("comms.done")); void audit.refetch(); }, onError: fail })}>{t("comms.audit.seal")}</Button>
+            <Button disabled={seal.isPending} variant="outline" onClick={() => seal.mutate(undefined, { onSuccess: () => { toast.success(t("comms.done")); void audit.refetch(); }, onError: fail })}>{t("comms.audit.seal")}</Button>
           </div>
           {audit.isLoading ? <CardSkeleton rows={1} /> : audit.error ? <ErrorState error={audit.error} onRetry={() => void audit.refetch()} /> : (
             <pre dir="ltr" className="overflow-x-auto text-xs" data-testid="comms-audit-result">{JSON.stringify(audit.data, null, 2)}</pre>

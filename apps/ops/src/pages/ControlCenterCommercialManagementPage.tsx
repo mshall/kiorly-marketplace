@@ -280,10 +280,11 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 function DentalCard({ dental, ar }: { dental: DentalStatus; ar: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border p-4 sm:col-span-2 lg:col-span-3" data-testid="com-dental-status">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h3 className="font-semibold">Dental PlanPrice</h3>
+        <h3 className="font-semibold">{t("controlCenter.comMgmt.dentalPlanPrice")}</h3>
         <StatusChip tone={dental.priceStatus === "NO_ACTIVE_PRICE" ? "warning" : "success"} data-testid="com-dental-chip">
           {dental.priceStatus}
         </StatusChip>

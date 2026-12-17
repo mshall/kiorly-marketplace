@@ -122,7 +122,7 @@ export default function ControlCenterAuditPage() {
           {q.data.events.length === 0 ? (
             <p className="p-4 text-sm text-muted-foreground">{t("controlCenter.audit.empty")}</p>
           ) : (
-            <table className="w-full min-w-[48rem] text-left text-sm">
+            <table className="w-full min-w-[48rem] text-start text-sm">
               <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t("controlCenter.audit.colWhen")}</th>

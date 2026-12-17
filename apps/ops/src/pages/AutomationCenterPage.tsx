@@ -32,7 +32,7 @@ export default function AutomationCenterPage() {
             <StatusChip tone={s.enabled ? "success" : "warning"}>{s.enabled ? t("wfa.flagOn") : t("wfa.flagOff")}</StatusChip>
             <StatusChip tone="info">{t("wfa.taxBoundary")}</StatusChip><StatusChip tone="neutral">{t("wfa.valueNotMeasured")}</StatusChip>
             <StatusChip tone={s.switches.global ? "success" : "danger"}>{s.switches.global ? t("wfa.running") : t("wfa.killed")}</StatusChip>
-            <Button variant="outline" data-testid="auto-kill" onClick={() => sw.mutate({ scope: "global", paused: s.switches.global }, { onSuccess: () => toast.success(t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{s.switches.global ? t("wfa.killAll") : t("wfa.resumeAll")}</Button>
+            <Button disabled={sw.isPending} variant="outline" data-testid="auto-kill" onClick={() => sw.mutate({ scope: "global", paused: s.switches.global }, { onSuccess: () => toast.success(t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{s.switches.global ? t("wfa.killAll") : t("wfa.resumeAll")}</Button>
           </div>
           <Tabs defaultValue="studio">
             <TabsList><TabsTrigger value="studio">{t("wfa.studio")}</TabsTrigger><TabsTrigger value="platform">{t("wfa.platform")}</TabsTrigger><TabsTrigger value="org">{t("wfa.org")}</TabsTrigger></TabsList>
@@ -46,8 +46,8 @@ export default function AutomationCenterPage() {
                       <div className="mt-2 text-xs">{t("wfa.actions")}: {x.executableActions.join(", ")}</div>
                       <div className="mt-2 text-xs">{t("wfa.reviews")}: {x.requiredReviews.map((r) => `${r}${x.reviews.some((v) => v.role === r) ? " ✓" : ""}`).join(" · ")}</div>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {x.requiredReviews.filter((r) => !x.reviews.some((v) => v.role === r)).map((r) => <Button key={r} size="sm" variant="outline" onClick={() => review.mutate({ key, role: r }, { onSuccess: (res) => done(res, t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{t("wfa.review")} {r}</Button>)}
-                        {(NEXT[x.lifecycle] ?? []).map((to) => <Button key={to} size="sm" data-testid={`auto-move-${to}`} onClick={() => move.mutate({ key, to }, { onSuccess: (res) => done(res, t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{t("wfa.moveTo")} {to}</Button>)}
+                        {x.requiredReviews.filter((r) => !x.reviews.some((v) => v.role === r)).map((r) => <Button disabled={review.isPending} key={r} size="sm" variant="outline" onClick={() => review.mutate({ key, role: r }, { onSuccess: (res) => done(res, t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{t("wfa.review")} {r}</Button>)}
+                        {(NEXT[x.lifecycle] ?? []).map((to) => <Button disabled={move.isPending} key={to} size="sm" data-testid={`auto-move-${to}`} onClick={() => move.mutate({ key, to }, { onSuccess: (res) => done(res, t("wfa.done")), onError: (e) => toast.error(msg(e)) })}>{t("wfa.moveTo")} {to}</Button>)}
                       </div>
                     </li>); })}
                 </ul>)}
@@ -75,12 +75,12 @@ export default function AutomationCenterPage() {
               <form className="mb-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); start.mutate({ tenant, workflowId: "ops.stale_followup", eventId: `ui-${Date.now()}`, title: title || "Follow up", dryRun: false }, { onSuccess: (r) => done(r, t("wfa.started")), onError: (er) => toast.error(msg(er)) }); }}>
                 <label className="grow text-xs">{t("wfa.taskTitle")}<input className={input} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} data-testid="auto-title" /></label>
                 <Button type="submit" data-testid="auto-start">{t("wfa.start")}</Button>
-                <Button type="button" variant="outline" onClick={() => start.mutate({ tenant, workflowId: "ops.stale_followup", eventId: `dry-${Date.now()}`, title: title || "Follow up", dryRun: true }, { onSuccess: (r) => done(r, t("wfa.started")), onError: (er) => toast.error(msg(er)) })}>{t("wfa.dryRun")}</Button>
+                <Button disabled={start.isPending} type="button" variant="outline" onClick={() => start.mutate({ tenant, workflowId: "ops.stale_followup", eventId: `dry-${Date.now()}`, title: title || "Follow up", dryRun: true }, { onSuccess: (r) => done(r, t("wfa.started")), onError: (er) => toast.error(msg(er)) })}>{t("wfa.dryRun")}</Button>
               </form>
               <ul className="space-y-2" data-testid="auto-execs">
                 {execs.data?.map((x) => (
                   <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-sm"><span>{x.id} · {x.workflowId}@{x.workflowVersion}{x.dryRun ? ` · ${t("wfa.dryRun")}` : ""}</span>
-                    <span className="flex items-center gap-2"><StatusChip tone={tone(x.status)}>{x.status}</StatusChip>{x.status === "WAITING_APPROVAL" && <Button size="sm" onClick={() => approve.mutate({ tenant, id: x.id }, { onSuccess: (r) => done(r, t("wfa.done")), onError: (er) => toast.error(msg(er)) })}>{t("wfa.approve")}</Button>}</span></li>))}
+                    <span className="flex items-center gap-2"><StatusChip tone={tone(x.status)}>{x.status}</StatusChip>{x.status === "WAITING_APPROVAL" && <Button disabled={approve.isPending} size="sm" onClick={() => approve.mutate({ tenant, id: x.id }, { onSuccess: (r) => done(r, t("wfa.done")), onError: (er) => toast.error(msg(er)) })}>{t("wfa.approve")}</Button>}</span></li>))}
               </ul>
             </TabsContent>
           </Tabs>

@@ -94,6 +94,7 @@
     "all": "All",
     "empty": "Nothing to show",
     "cancel": "Cancel",
+    "close": "Close",
     "yes": "Yes",
     "no": "No"
   },
@@ -101,7 +102,12 @@
     "loading": "Loading…",
     "errorTitle": "Something went wrong",
     "errorBody": "The request failed. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "forbiddenBody": "You do not have permission to see this. Ask a Control Center admin to grant your role access.",
+    "notFoundBody": "This item no longer exists or was moved.",
+    "rateLimitedBody": "Too many requests. Wait a moment, then try again.",
+    "offlineBody": "Cannot reach the server. Check your connection, then try again.",
+    "serverBody": "The server could not complete the request. Nothing was changed. Try again, or contact support if it keeps happening."
   },
   "unavailable": {
     "title": "Temporarily unavailable",
@@ -1836,7 +1842,8 @@
     "title": "Insurance Control Center",
     "hint": "Partner discovery and adapter status. Credentials are never shown.",
     "partners": "Partners",
-    "adapters": "Adapters"
+    "adapters": "Adapters",
+    "authOk": "Curacel authentication OK"
   },
   "controlCenter": {
     "title": "Kiorly Control Center",
@@ -2208,6 +2215,8 @@
       "builderCreate": "Create draft page",
       "builderReason": "Change reason",
       "builderSaveDraft": "Save draft",
+      "builderMoveUp": "Move block up",
+      "builderMoveDown": "Move block down",
       "builderDuplicate": "Duplicate",
       "builderRemove": "Remove",
       "builderNoBlocks": "No blocks yet — use the palette to add constrained components.",
@@ -2260,6 +2269,7 @@
       "none": "No compliance surfaces are available for your roles."
     },
     "renewals": {
+      "fieldReason": "Reason",
       "title": "Renewals & retention",
       "hint": "Subscription lifecycle for Business CS. CS-recorded dates and notes are labelled separately from product billing. Billing renewal, grace, payment failure, churn and conversion stay UNAVAILABLE until signed product APIs exist — never invented.",
       "legend": "Authorities: CS recorded (manual) · Billing authoritative (product SoT) · Unavailable (null + reason — never a fabricated zero).",
@@ -2331,6 +2341,8 @@
       }
     },
     "commercial": {
+      "fieldFeeType": "Fee type",
+      "fieldInterval": "Billing interval",
       "title": "Commercial simulation",
       "hint": "Dry-run only (SIMULATED). Does not change prices, commissions, subscriptions or ledgers. Live Pay remains Gate D.",
       "currency": "Currency (ISO 4217, e.g. EGP)",
@@ -2392,6 +2404,8 @@
       "colCorrelation": "Correlation"
     },
     "cs": {
+      "fieldPriority": "Priority",
+      "fieldCategory": "Category",
       "title": "Customer Success Center",
       "hint": "Business organisation portfolio with deterministic health indicators, ownership, onboarding milestones, renewals and CS tasks. No AI scores — worst applicable indicator wins.",
       "loading": "Loading Customer Success…",
@@ -2614,6 +2628,7 @@
       "scheduled": "Scheduled changes",
       "offersPending": "Offers awaiting decision",
       "publicSync": "Public pricing syncs from the product catalogue.",
+      "dentalPlanPrice": "Dental plan price",
       "dentalResidual": "Dental PlanPrice stays NO_ACTIVE_PRICE until the founder publishes amounts. Do not invent Egypt prices.",
       "founderAmount": "Founder amount (EGP, optional draft)",
       "proposeDental": "Propose Dental draft",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CardSkeleton, ErrorState } from "@/components/states";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useExperiments, type ExperimentStatus } from "@/api/experiments";
@@ -20,7 +21,7 @@ export default function ExperimentsPage() {
         <select className={selectCls} value={status} onChange={(e) => setStatus(e.target.value)} data-testid="exp-status-filter"><option value="">{t("growth.experiments.filters.all")}</option>{STATUSES.map((s) => <option key={s} value={s}>{t(`growth.experiments.status.${s}`)}</option>)}</select></label>}>
       <p className="rounded-xl border bg-card p-3 text-sm" data-testid="exp-policy">{t("growth.experiments.policyLine")}</p>
       <Section title={t("growth.experiments.title")} id="exp-list">
-        {list.isLoading ? <p className="text-sm text-muted-foreground">…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="exp-empty">{t("growth.experiments.list.empty")}</p> : (
+        {list.isLoading ? <CardSkeleton rows={2} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : rows.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="exp-empty">{t("growth.experiments.list.empty")}</p> : (
           <ul className="space-y-3" data-testid="exp-list">
             {rows.map((e) => (
               <li key={e.id} className="rounded-xl border bg-card p-3" data-testid={`exp-row-${e.key}`}>
