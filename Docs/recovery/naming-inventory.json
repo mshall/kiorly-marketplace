@@ -1,19 +1,20 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4163,
+ "total": 4197,
  "files": 862,
  "byClass": {
-  "OWNED_CONTRACT": 1582,
+  "OWNED_CONTRACT": 1583,
   "TEST_FIXTURE": 1435,
   "INFRASTRUCTURE_RESOURCE": 385,
-  "HISTORICAL_DOCUMENTATION": 302,
+  "HISTORICAL_DOCUMENTATION": 315,
   "STORED_CONFIGURATION": 178,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "THIRD_PARTY_IDENTIFIER": 60,
   "ACTIVE_RUNTIME_DEPENDENCY": 43,
   "TEMPORARY_COMPATIBILITY": 36,
   "EXTERNAL_INTEGRATION": 34,
+  "USER_VISIBLE_DEFECT": 20,
   "FALSE_POSITIVE": 3
  },
  "rows": [
@@ -6255,6 +6256,27 @@
   },
   {
    "file": "apps/api/src/control-plane/flag-catalogue.ts",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "Kiorex",
+   "count": 13,
+   "lines": [
+    11,
+    84,
+    127,
+    132,
+    132,
+    139,
+    203,
+    222,
+    277,
+    277,
+    401,
+    402
+   ],
+   "why": "code comment prose; reworded when the file is next edited"
+  },
+  {
+   "file": "apps/api/src/control-plane/flag-catalogue.ts",
    "class": "OWNED_CONTRACT",
    "token": "clinic.kiorex_listing",
    "count": 2,
@@ -6375,6 +6397,27 @@
     208
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/control-plane/flag-catalogue.ts",
+   "class": "USER_VISIBLE_DEFECT",
+   "token": "Kiorex",
+   "count": 20,
+   "lines": [
+    116,
+    123,
+    123,
+    135,
+    149,
+    214,
+    215,
+    220,
+    285,
+    285,
+    286,
+    286
+   ],
+   "why": "string shown to a user or operator, or a published description"
   },
   {
    "file": "apps/api/src/control-plane/flag-evaluator.ts",
@@ -23425,6 +23468,16 @@
    "count": 1,
    "lines": [
     164
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "Docs/INTEGRATION_RUNBOOK_PAYMENTS.md",
+   "class": "OWNED_CONTRACT",
+   "token": "/pay/webhooks/kiorex_pay",
+   "count": 1,
+   "lines": [
+    168
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },

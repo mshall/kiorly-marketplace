@@ -21,6 +21,13 @@
       "owner": "growth / widget workstream",
       "reason": "Booking widget and creative CDN hosts keep dual-read legacy aliases (book.kiorex.com, cdn.kiorex.com): embedded snippets in clinic websites already point at them.",
       "removal": "book.kiorly.com / cdn.kiorly.com DNS cut-over done and 90 days without a request on the legacy widget host"
+    },
+    {
+      "file": "^apps/api/src/control-plane/flag-catalogue\\.ts$",
+      "class": "USER_VISIBLE_DEFECT",
+      "owner": "contracts / control-plane owner",
+      "reason": "Flag whenOff and description prose must stay byte-identical to the published @kiorly/contracts catalogue (guarded by growth-defaults.unit.spec.ts); rewording needs a contracts re-release first.",
+      "removal": "@kiorly/contracts is re-released with Kiorly wording, re-vendored, then this file is reworded in the same PR (request R6)"
     }
   ]
 }
