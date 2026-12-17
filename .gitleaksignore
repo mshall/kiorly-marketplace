@@ -20,3 +20,20 @@ b1a8ba2c27bc96d980891995ce55719175a7ecd3:apps/api/test/care-hub.int.spec.ts:gene
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:623
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8205
 3efb32cba2a4e75a49463b88a99415e985f18380:Docs/recovery/naming-inventory.json:generic-api-key:8574
+# Reviewed false positives: naming inventory lists legacy-name occurrences by class label, no credentials.
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:10952
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:1119
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:15910
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:18133
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:18153
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:18821
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:18852
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:19138
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:20250
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:22166
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:2585
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:44
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:624
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:7149
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:7518
+dd73d7d8ff017580222bae4eaf7eaf89f27ac95e:Docs/recovery/naming-inventory.json:generic-api-key:844
