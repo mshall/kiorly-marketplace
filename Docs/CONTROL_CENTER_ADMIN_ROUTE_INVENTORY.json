@@ -12673,7 +12673,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)",
+      "summary": "R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -12696,7 +12696,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "R10-17: duplicate investigation (commercial name match; no auto-merge)",
+      "summary": "R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge)",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
