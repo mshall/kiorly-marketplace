@@ -7,7 +7,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
-import { deploymentSupportedMarkets } from './control-center-p12';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
 import {
   CS_ACCOUNT_DB_FIELDS,
@@ -18,6 +17,7 @@ import {
   csPrefetchOrgRefIn,
   csRecordPrefetchWhere,
   csScopeFor,
+  deploymentSupportedMarkets,
   type CsPortfolioScopeMeta,
   type CsScope,
 } from './control-center-customer-success-scope';
