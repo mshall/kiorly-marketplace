@@ -174,6 +174,22 @@ export function okSource(id: CalendarSourceId, eventCount: number, limitation = 
   return { id, status: 'OK', reasonCode: null, limitation, eventCount };
 }
 
+/**
+ * Source counts must match the events the caller can see.
+ * A successful read that loaded out-of-tuple rows must not leak those rows as a count.
+ * UNAVAILABLE and DISABLED stay `eventCount: null`.
+ */
+export function recountVisibleSources(
+  sources: readonly CalendarSourceReport[],
+  visible: readonly Pick<CalendarEvent, 'source'>[],
+): CalendarSourceReport[] {
+  const counts = new Map<CalendarSourceId, number>();
+  for (const event of visible) counts.set(event.source, (counts.get(event.source) ?? 0) + 1);
+  return sources.map((source) =>
+    source.status === 'OK' ? { ...source, eventCount: counts.get(source.id) ?? 0 } : source,
+  );
+}
+
 export function isIanaTimeZone(tz: string): boolean {
   try {
     Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date());

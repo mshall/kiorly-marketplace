@@ -2772,6 +2772,7 @@
       "when": "Quand",
       "event": "Événement",
       "open": "Ouvrir",
+      "noOpenAccess": "Pas d’accès à la page propriétaire",
       "empty": "Aucun événement dans cette fenêtre pour le périmètre d’affectation actuel.",
       "views": { "day": "Jour", "week": "Semaine", "month": "Mois", "agenda": "Agenda" }
     },

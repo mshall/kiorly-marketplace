@@ -2763,6 +2763,7 @@
       "when": "When",
       "event": "Event",
       "open": "Open",
+      "noOpenAccess": "No access to the owning page",
       "empty": "No events in this window for the current assignment scope.",
       "views": { "day": "Day", "week": "Week", "month": "Month", "agenda": "Agenda" }
     },

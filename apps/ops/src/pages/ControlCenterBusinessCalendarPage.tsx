@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { rawApi } from "@/api/client";
 import { ErrorState } from "@/components/states";
+import { useAuth } from "@/auth/AuthProvider";
+import { canOpen } from "@/lib/roleAccess";
 
 type View = "day" | "week" | "month" | "agenda";
 
@@ -65,6 +67,8 @@ function todayIso(timeZone: string): string {
 /** R11-21 Unified Business Calendar — live aggregation, flag OFF by default. */
 export default function ControlCenterBusinessCalendarPage() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const roles = user?.roles ?? [];
   const ar = i18n.language?.startsWith("ar");
   const [view, setView] = useState<View>("week");
   const [timezone, setTimezone] = useState("Africa/Cairo");
@@ -293,9 +297,13 @@ export default function ControlCenterBusinessCalendarPage() {
                     <td className="px-2 py-2">{sourceLabel(ev.source)}</td>
                     <td className="px-2 py-2">{ev.market ?? "—"}</td>
                     <td className="px-2 py-2">
-                      <Link className="text-primary hover:underline" to={ev.href}>
-                        {t("controlCenter.calendar.open")}
-                      </Link>
+                      {canOpen(roles, ev.href) ? (
+                        <Link className="text-primary hover:underline" to={ev.href}>
+                          {t("controlCenter.calendar.open")}
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">{t("controlCenter.calendar.noOpenAccess")}</span>
+                      )}
                     </td>
                   </tr>
                 ))}

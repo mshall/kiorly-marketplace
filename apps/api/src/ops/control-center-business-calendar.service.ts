@@ -24,6 +24,7 @@ import {
   zonedLocalToUtc,
   okSource,
   parseCalendarQuery,
+  recountVisibleSources,
   resolveCalendarFilters,
   unavailableSource,
   type CalendarEvent,
@@ -119,6 +120,7 @@ export class ControlCenterBusinessCalendarService {
     const visible = events
       .filter((e) => eventVisible(e, { tuples: scoped.tuples, owner: parsed.query.owner, status: parsed.query.status, priority: parsed.query.priority }))
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
+    const scopedSources = recountVisibleSources(sources, visible);
 
     await this.prisma.auditLog.create({
       data: {
@@ -131,7 +133,7 @@ export class ControlCenterBusinessCalendarService {
           markets: scoped.markets,
           products: scoped.products,
           eventCount: visible.length,
-          unavailable: sources.filter((s) => s.status !== 'OK').map((s) => s.id),
+          unavailable: scopedSources.filter((s) => s.status !== 'OK').map((s) => s.id),
         },
       },
     }).catch(() => undefined);
@@ -144,7 +146,7 @@ export class ControlCenterBusinessCalendarService {
       to: window.to.toISOString(),
       markets: scoped.markets,
       products: scoped.products,
-      sources,
+      sources: scopedSources,
       events: visible,
       warehouse: false as const,
     };

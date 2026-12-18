@@ -2772,6 +2772,7 @@
       "when": "Cuándo",
       "event": "Evento",
       "open": "Abrir",
+      "noOpenAccess": "Sin acceso a la página propietaria",
       "empty": "No hay eventos en esta ventana para el alcance de asignación actual.",
       "views": { "day": "Día", "week": "Semana", "month": "Mes", "agenda": "Agenda" }
     },

@@ -11,6 +11,7 @@ import {
   eventVisible,
   okSource,
   parseCalendarQuery,
+  recountVisibleSources,
   resolveCalendarFilters,
   unavailableSource,
   zonedLocalToUtc,
@@ -88,7 +89,7 @@ describe('R11-21 filter scope (assignment-preserving)', () => {
   it('a legacy assignment cannot widen a Business seat to every workspace', () => {
     const principal = {
       roles: ['kiorly_sales'],
-      assignments: [{ ...egBusiness, source: 'legacy' as const, productScope: 'business' }],
+      assignments: [{ ...egBusiness, source: 'legacy' as const, productScope: 'business' as const }],
     };
     expect(calendarScopeFor(principal, { env }).products).toEqual(['business']);
   });
@@ -157,6 +158,19 @@ describe('R11-21 unavailable source', () => {
   it('OK source may report a real zero after a successful read', () => {
     expect(okSource('support_sla', 0).eventCount).toBe(0);
     expect(okSource('support_sla', 0).status).toBe('OK');
+  });
+
+  it('source counts follow visible events and do not leak filtered rows', () => {
+    const recounted = recountVisibleSources(
+      [
+        okSource('credential_expiry', 4),
+        unavailableSource('migration_milestones', 'MIGRATION_HUB_READ_UNAVAILABLE', 'no Migration Hub read'),
+      ],
+      [{ source: 'credential_expiry' }],
+    );
+    expect(recounted[0]?.eventCount).toBe(1);
+    expect(recounted[1]?.status).toBe('UNAVAILABLE');
+    expect(recounted[1]?.eventCount).toBeNull();
   });
 });
 
