@@ -21,7 +21,7 @@ Real slots from real clinics, deposits through Kiorly Pay, verified reviews, and
 ![Providers](https://img.shields.io/badge/providers-mocked-lightgrey)
 ![License](https://img.shields.io/badge/license-private-lightgrey)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Flows](#key-flows) · [Screens](#screens) · [Docs](#where-to-read-next) · [Ecosystem map](https://github.com/mshall/kiorex-workspace)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Flows](#key-flows) · [Screens](#screens) · [Docs](#where-to-read-next) · [Ecosystem map](https://github.com/mshall/kiorly-workspace)
 
 </div>
 
@@ -158,7 +158,7 @@ Captured from the running apps with synthetic data (light theme, English). Arabi
 
 ## Quick start
 
-Prerequisites: Node 26 LTS (`.nvmrc`) with npm 12+, Postgres on `:5433` (workspace cluster; see the [workspace README](https://github.com/mshall/kiorex-workspace)), a sibling `kiorly-contracts` (or the vendored tarball in `vendor/`).
+Prerequisites: Node 26 LTS (`.nvmrc`) with npm 12+, Postgres on `:5433` (workspace cluster; see the [workspace README](https://github.com/mshall/kiorly-workspace)), a sibling `kiorly-contracts` (or the vendored tarball in `vendor/`).
 
 ```bash
 nvm use                                       # Node 26 (.nvmrc)
@@ -281,7 +281,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 | **Kiorly Pay** | Kiorly's own deposit and payout ledger |
 | **Passport** | Kiorly Passport, the OIDC identity service (repo `kiorex-account`) |
 
-<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorex v2</a>.</sub></div>
+<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorly-workspace">Kiorly v2</a>.</sub></div>
 
 
 ---

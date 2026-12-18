@@ -25,4 +25,4 @@ gh api -X PUT repos/mshall/kiorex-platform/branches/main/protection --input - <<
 JSON
 ```
 
-To remove protection again: `gh api -X DELETE repos/mshall/kiorex-platform/branches/main/protection`
+To remove protection again: `gh api -X DELETE repos/mshall/kiorly-marketplace/branches/main/protection`

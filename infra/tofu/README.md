@@ -1,4 +1,4 @@
-# infra/tofu — OpenTofu for Kiorex Platform
+# infra/tofu — OpenTofu for Kiorly Platform
 
 Implements ADR-028 / KX-21 §01. OpenTofu **1.13.9** (`.opentofu-version`), `hashicorp/aws ~> 6.0`. **Nothing in this
 tree has been applied.** Do not deploy until the founder approves the first deploy.
@@ -39,7 +39,7 @@ Image first: an App Runner service needs its image, so the first apply is two-ph
 `tofu apply -target=<module>.module.container_service.aws_ecr_repository.this`, push the image tagged `$GIT_SHA`, then the full apply
 (the workflows do this).
 `prod` tfvars carry `aws_account_id = "REPLACE_WITH_PROD_ACCOUNT_ID"` on purpose: **NEEDS_HUMAN** decide the production
-account (HB05); the validation fails until then. Staging targets the Kiorex account 599243104052.
+account (HB05); the validation fails until then. Staging targets the Kiorly account 599243104052.
 
 ## 4. Adopting existing resources (migration path T4-alt)
 If real data already lives in the CDK stack: set CDK removal policies to RETAIN, then add `import` blocks, e.g.
@@ -65,13 +65,13 @@ approves the first deploy. Repository variables: `AWS_TOFU_PLAN_ROLE_ARN`, `AWS_
 - tflint is not installed locally; config is kept and runs in CI. App Runner log retention is set by the AWS CLI via a
   `terraform_data` provisioner (the service owns those log groups) — runners need the AWS CLI.
 - App Runner 2–25, RDS PG16 Multi-AZ, S3, EventBridge Scheduler jobs (`scheduled_jobs`: Lambda -> `POST /api/v1/internal/jobs/*` with `X-Internal-Job-Key`;
-  job names/paths are placeholders; settlement/reconciliation stay `enabled = false` until the Kiorex Pay gate is satisfied).
+  job names/paths are placeholders; settlement/reconciliation stay `enabled = false` until the Kiorly Pay gate is satisfied).
 - OpenSearch (`enable_opensearch`, from M9) and ElastiCache Redis (`enable_redis`) are disabled by default.
 - Secret containers (PSP keys, WhatsApp, HMAC clients, flag product keys) are created empty — humans fill them (NEEDS_HUMAN). Prod `PSP_MODE`/`MESSAGING_MODE`/`AI_PROVIDER` are `TODO_NEEDS_HUMAN`.
 - One SPA bucket/distribution: the ops console hostname/hosting (ops.kiorex.com?) is not decided (NEEDS_HUMAN).
 
 ## Rev 2.3 note: SAFETY_ALERT_RAISED alarms (KX-09, KX-23; nothing applied)
-Kiorex consumes `SAFETY_ALERT_RAISED` for ops (safety console, KXMOP12), so `safety_alerts` is enabled with `role = "consumer"` in both
+Kiorly consumes `SAFETY_ALERT_RAISED` for ops (safety console, KXMOP12), so `safety_alerts` is enabled with `role = "consumer"` in both
 stacks: alarms on end-to-end latency (> 60 s) and on consume failures (outbox DEAD), published to `<product>-<env>-safety-oncall`.
 They stay OK until the platform API emits `safety_alert.received` (+ `endToEndLatencyMs`) / `safety_alert.consume_failed` logs; the log
 contract, alarms and rota notes are in `clinics-management/infra/tofu/README.md` section 6. The on-call rota is NEEDS_HUMAN. `modules/` was re-copied

@@ -1,17 +1,17 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3724,
- "files": 834,
+ "total": 3699,
+ "files": 833,
  "byClass": {
   "TEST_FIXTURE": 1434,
   "OWNED_CONTRACT": 1334,
-  "INFRASTRUCTURE_RESOURCE": 360,
-  "HISTORICAL_DOCUMENTATION": 335,
+  "INFRASTRUCTURE_RESOURCE": 354,
+  "HISTORICAL_DOCUMENTATION": 318,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "TEMPORARY_COMPATIBILITY": 36,
   "STORED_CONFIGURATION": 35,
-  "EXTERNAL_INTEGRATION": 32,
+  "EXTERNAL_INTEGRATION": 30,
   "ACTIVE_RUNTIME_DEPENDENCY": 28,
   "USER_VISIBLE_DEFECT": 20,
   "FALSE_POSITIVE": 5
@@ -344,16 +344,6 @@
     67
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "AGENTS.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "mshall/kiorex-workspace",
-   "count": 1,
-   "lines": [
-    5
-   ],
-   "why": "documentation / comment"
   },
   {
    "file": "AGENTS.md",
@@ -14184,16 +14174,6 @@
   },
   {
    "file": "apps/mobile/README.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/mobile/README.md",
    "class": "OWNED_CONTRACT",
    "token": "kiorex-mobile",
    "count": 2,
@@ -20743,10 +20723,9 @@
    "file": "Docs/CI_MERGE_GATE.md",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "repos/mshall/kiorex-platform/branches/main/protection",
-   "count": 2,
+   "count": 1,
    "lines": [
-    16,
-    28
+    16
    ],
    "why": "secret store path / resource name"
   },
@@ -20762,30 +20741,11 @@
   },
   {
    "file": "Docs/CONFIGURATION_CATALOG.md",
-   "class": "EXTERNAL_INTEGRATION",
+   "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    255
-   ],
-   "why": "repository / workspace folder name"
-  },
-  {
-   "file": "Docs/CONFIGURATION_CATALOG.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 10,
-   "lines": [
-    218,
-    250,
-    257,
-    267,
-    268,
-    269,
-    272,
-    273,
-    274,
-    275
+    250
    ],
    "why": "internal documentation prose"
   },
@@ -22111,32 +22071,10 @@
   {
    "file": "Docs/OVERVIEW.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": ">Kiorex",
-   "count": 1,
-   "lines": [
-    284
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "Docs/OVERVIEW.md",
-   "class": "HISTORICAL_DOCUMENTATION",
    "token": "Docs/kiorex-cursor-build-sequence.md",
    "count": 1,
    "lines": [
     267
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "Docs/OVERVIEW.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "https://github.com/mshall/kiorex-workspace",
-   "count": 3,
-   "lines": [
-    24,
-    161,
-    284
    ],
    "why": "documentation / comment"
   },
@@ -22339,16 +22277,6 @@
    "count": 1,
    "lines": [
     784
-   ],
-   "why": "repository / workspace folder name"
-  },
-  {
-   "file": "Docs/PRODUCT_AREAS.md",
-   "class": "EXTERNAL_INTEGRATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    759
    ],
    "why": "repository / workspace folder name"
   },
@@ -23244,16 +23172,6 @@
   {
    "file": "Docs/WIDGET.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    51
-   ],
-   "why": "internal documentation prose"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "HISTORICAL_DOCUMENTATION",
    "token": "KiorexWidget.mount",
    "count": 1,
    "lines": [
@@ -23331,16 +23249,6 @@
    "count": 1,
    "lines": [
     5
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "infra/README.md",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    3
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -24392,19 +24300,6 @@
   {
    "file": "infra/tofu/README.md",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "Kiorex",
-   "count": 4,
-   "lines": [
-    1,
-    42,
-    68,
-    74
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "infra/tofu/README.md",
-   "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex-tofu-state-<env>-euc1",
    "count": 1,
    "lines": [
@@ -24441,16 +24336,6 @@
     11
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "README.md",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "https://github.com/mshall/kiorex-workspace/blob/main/_docs/README.md",
-   "count": 1,
-   "lines": [
-    72
-   ],
-   "why": "documentation / comment"
   },
   {
    "file": "README.md",
