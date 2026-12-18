@@ -2278,6 +2278,23 @@
 | POST | `/api/v1/partners/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | PARTNER (signed): attach evidence to a task; a Kiorly person verifies it |
 | GET | `/api/v1/partners/v1/provider-applications/{id}/activation-gates` | PARTNER (signed): the activation decision (risk, unmet requirements, gates with reason codes) |
 
+## provider-domains
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/admin/provider-domains/sites` | Provision an unpublished site with its included subdomain (idempotent per organisation and slug) |
+| GET | `/api/v1/admin/provider-domains/sites/{siteId}` | Site, its bindings and states |
+| GET | `/api/v1/admin/provider-domains/sites/{siteId}/audit` | Append-only audit of the site and its domains |
+| POST | `/api/v1/admin/provider-domains/sites/{siteId}/publication` | Publish, unpublish, suspend or withdraw; bumps the publication version and returns the cache tags purged |
+| POST | `/api/v1/admin/provider-domains/sites/{siteId}/entitlement` | Apply an entitlement decision from the commercial lane (grace and removal rules apply) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/tls-issued` | V5-D contract: record certificate issuance (opaque reference and expiry, never key material) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/probe` | V5-D contract: record the HTTPS probe result |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/suspend` | Suspend one binding (scoped pause) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/quarantine` | Quarantine one binding (keeps the hostname held so nobody else can claim it) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
+| POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+
 ## provider-ops
 
 | Method | Path | Summary |
