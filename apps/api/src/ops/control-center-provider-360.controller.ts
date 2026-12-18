@@ -28,7 +28,7 @@ export class ControlCenterProvider360Controller {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited',
+      'PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 ordinary pages filter and paginate the registry projection in the database; status filters still classify on the in-scope index; ABAC assignment-preserving; audited',
   })
   list(@CurrentUser() u: AuthUser, @Query() q: Record<string, string>) {
     return this.svc.list(u, q);
