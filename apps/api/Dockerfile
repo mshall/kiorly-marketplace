@@ -31,7 +31,11 @@ RUN npm run build -w apps/api && npm run build:site -w apps/web && npm run build
 
 FROM node:26-bookworm-slim AS runner
 WORKDIR /repo
-RUN apt-get update && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates clamav clamav-daemon clamav-freshclam \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /var/lib/clamav /var/log/clamav \
+ && (freshclam --stdout || echo "WARNING: ClamAV signatures were not downloaded at build; the entrypoint retries and DAM scans stay fail-closed until clamd is ready") \
+ && chown -R node:node /var/lib/clamav /var/log/clamav
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
@@ -45,6 +49,7 @@ RUN npm ci --omit=dev --workspace apps/api --include-workspace-root=false \
 COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
+COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
 COPY apps/api/env/channels ./apps/api/env/channels
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
 # the patient SPA shell (fallback and flag-OFF response) and the public site: hydration assets (/_p/*) plus the self-contained SSR bundle
@@ -58,6 +63,11 @@ COPY --from=build /repo/apps/widget/dist/sdk ./apps/widget/dist/sdk
 RUN chown -R node:node /repo
 ENV NODE_ENV=production
 ENV SITE_ROLE=all
+# R11-03: DAM scans use loopback clamd. Mock scanning is not the image default.
+ENV CMS_DAM_MALWARE_MODE=clamav \
+    CMS_DAM_CLAMD_HOST=127.0.0.1 \
+    CMS_DAM_CLAMD_PORT=3310 \
+    CMS_DAM_CLAMSCAN_BIN=clamscan
 # SITE_ENVIRONMENT must be set explicitly to `production` for robots.txt and sitemaps to allow indexing (staging and unset block everything).
 ENV SITE_SSR_BUNDLE=/repo/apps/web/dist-public/server/entry-server.cjs \
     SITE_PUBLIC_CLIENT_DIR=/repo/apps/web/dist-public/client \
