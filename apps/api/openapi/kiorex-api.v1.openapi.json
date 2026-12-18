@@ -77474,6 +77474,405 @@
           "passport-v3-g4-ops"
         ]
       }
+    },
+    "/api/v1/me/expenses/policy": {
+      "get": {
+        "operationId": "PatientExpensesController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Currencies, conversion policy, definitions and what these records are separate from",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses": {
+      "get": {
+        "operationId": "PatientExpensesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own private entries (filters: year, month, dependantId, kind, state)",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "post": {
+        "operationId": "PatientExpensesController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a private expense (or, with advanced on, a reimbursement, refund, insurance contribution or outstanding amount); possible duplicates are held out of totals for review",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/summary": {
+      "get": {
+        "operationId": "PatientExpensesController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monthly or yearly summary per currency, with an accessible sentence (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/family": {
+      "get": {
+        "operationId": "PatientExpensesController_family",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yearly breakdown per person the caller is guardian of (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/overview": {
+      "get": {
+        "operationId": "PatientExpensesController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Private ledger beside settled Kiorly payments; never combined (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/export.csv": {
+      "get": {
+        "operationId": "PatientExpensesController_exportCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "CSV, UTF-8 with BOM, localized headers (ar/en/fr/es), formula-safe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accessible export of own entries (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/installments": {
+      "post": {
+        "operationId": "PatientExpensesController_installments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an instalment plan: every instalment is outstanding and never counts as paid until marked paid (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}": {
+      "get": {
+        "operationId": "PatientExpensesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One own entry",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientExpensesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit category, provider, note, amount or date",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientExpensesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete an own entry and its receipt",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/receipt": {
+      "put": {
+        "operationId": "PatientExpensesController_putReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Attach an optional receipt (PDF, JPEG or PNG, up to 5 MB, base64); identical bytes on another entry raise a duplicate review",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "get": {
+        "operationId": "PatientExpensesController_getReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The receipt bytes (private, no-store)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download the receipt",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/duplicate-review": {
+      "post": {
+        "operationId": "PatientExpensesController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "KEEP_BOTH (distinct payment, now counted) or REMOVE_THIS",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/mark-paid": {
+      "post": {
+        "operationId": "PatientExpensesController_markPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an outstanding instalment paid (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
     }
   },
   "info": {
