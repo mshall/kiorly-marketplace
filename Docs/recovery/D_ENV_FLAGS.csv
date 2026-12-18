@@ -54,6 +54,7 @@ PASSPORT_V2_OPS_CONSOLE_ENABLED,true,see source (no simple literal default found
 PASSPORT_V2_PROVIDER_TOOLKIT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
 PASSPORT_V2_SEARCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
 PASSPORT_V3_APP_CONTROL_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g3/passport-v3-g3-flags.ts
+PASSPORT_V3_APP_GROWTH_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g5/passport-v3-g5-flags.ts
 PROVIDERS_BANK_FEED_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/pay/pay-reconcile.service.ts
 PROVIDERS_FLIP_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/control-center-emergency-gates.ts|apps/api/src/providers/providers.config.ts|apps/api/src/providers/providers.controller.ts|apps/api/src/providers/providers.service.ts
 PROVIDERS_IDENTITY_NID_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/patient/patient.service.ts
