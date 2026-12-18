@@ -2364,6 +2364,12 @@
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
 | POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+| GET | `/api/v1/admin/provider-domains/commercial/overview` | Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost |
+| GET | `/api/v1/admin/provider-domains/commercial/cost-sheet` | Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags |
+| GET | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Effective plan and entitlement of one site |
+| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Apply a plan choice (proposed matrix, isolated TEST only) |
+| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback` | Roll back to the previous plan (registry grace rules apply) |
+| POST | `/api/v1/admin/provider-domains/commercial/bindings/{id}/action` | Scoped operator action on one binding: PAUSE, RETRY or ESCALATE |
 
 ## provider-ops
 
