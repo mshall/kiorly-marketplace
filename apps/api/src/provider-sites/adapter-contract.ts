@@ -85,7 +85,7 @@ export interface IdempotencyStore {
   /** Atomic insert-if-absent. Returns false when another caller stored first. */
   put(scope: string, key: string, rec: { fingerprint: string; result: unknown }): Promise<boolean>;
 }
-export class MemoryIdempotencyStore implements IdempotencyStore {
+export class MemoryAdapterIdempotencyStore implements IdempotencyStore {
   private readonly m = new Map<string, { fingerprint: string; result: unknown }>();
   async get(scope: string, key: string) { return this.m.get(`${scope}|${key}`) ?? null; }
   async put(scope: string, key: string, rec: { fingerprint: string; result: unknown }) { const k = `${scope}|${key}`; if (this.m.has(k)) return false; this.m.set(k, rec); return true; }
@@ -114,7 +114,7 @@ export function checkAdapterDeclaration(a: VerticalAdapter): string[] {
  */
 export class AdapterGateway {
   private readonly adapters = new Map<ProductKey, VerticalAdapter>();
-  constructor(private readonly idem: IdempotencyStore = new MemoryIdempotencyStore(), private readonly newId: () => string = () => globalThis.crypto.randomUUID()) {}
+  constructor(private readonly idem: IdempotencyStore = new MemoryAdapterIdempotencyStore(), private readonly newId: () => string = () => globalThis.crypto.randomUUID()) {}
   register(a: VerticalAdapter): void {
     const issues = checkAdapterDeclaration(a);
     if (issues.length) throw new AdapterError('CONTRACT_VIOLATION', `adapter ${a.product} violates contract`, { issues });
