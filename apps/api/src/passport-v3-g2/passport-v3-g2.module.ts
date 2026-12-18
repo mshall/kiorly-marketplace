@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module';
-import { PassportScaleModule } from '../passport-scale/passport-scale.module';
+import { PassportScaleModule } from '../passport-scale/passport-scale-public';
 import { PassportV3G2AdminController, PassportV3G2PatientController } from './passport-v3-g2.controller';
 import { PassportV3G2Service } from './passport-v3-g2.service';
 

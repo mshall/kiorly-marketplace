@@ -2832,7 +2832,8 @@
         "marketplace": "السوق",
         "compliance": "الامتثال",
         "adoption": "التبني",
-        "support": "الدعم / نجاح العملاء"
+        "support": "الدعم / نجاح العملاء",
+        "migration": "الترحيل"
       },
       "lastLogin": "آخر تسجيل دخول",
       "lastMeaningful": "آخر استخدام ذي معنى",

@@ -34599,346 +34599,6 @@
         ]
       }
     },
-    "/api/v1/me/passport-v3/navigation": {
-      "get": {
-        "operationId": "PassportV3G2PatientController_navigation",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted)",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/home-card/dismiss": {
-      "post": {
-        "operationId": "PassportV3G2PatientController_dismiss",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Dismiss the Home coming-soon card (frequency limited)",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/coming-soon": {
-      "get": {
-        "operationId": "PassportV3G2PatientController_overview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Service areas with their honest availability here, and my own entries",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/coming-soon/subscriptions": {
-      "post": {
-        "operationId": "PassportV3G2PatientController_join",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Notify me / join early access for one place and service (one record per scope; repeat requests update it)",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}": {
-      "patch": {
-        "operationId": "PassportV3G2PatientController_edit",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Change interests, place, kind or the separate marketing choice",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      },
-      "delete": {
-        "operationId": "PassportV3G2PatientController_withdraw",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Withdraw: effective before the next delivery decision",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify": {
-      "post": {
-        "operationId": "PassportV3G2PatientController_verify",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Complete a pending verification once the contact is verified",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/me/passport-v3/coming-soon/withdraw-all": {
-      "post": {
-        "operationId": "PassportV3G2PatientController_withdrawAll",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Withdraw every entry and suppress all further notices",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/admin/passport-scale/v3/g2/settings": {
-      "get": {
-        "operationId": "PassportV3G2AdminController_settings",
-        "parameters": [
-          {
-            "name": "market",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Teaser and fifth-tab placement settings for a market",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      },
-      "put": {
-        "operationId": "PassportV3G2AdminController_setSetting",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Set the teaser shown while nothing is live, or the Discover tab placement (service \"*\"); versioned, reason required, audited",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats": {
-      "get": {
-        "operationId": "PassportV3G2AdminController_stats",
-        "parameters": [
-          {
-            "name": "market",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Entries per place, service and status (small counts suppressed)",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite": {
-      "post": {
-        "operationId": "PassportV3G2AdminController_invite",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Invite early-access entries of an invite-only or beta scope",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
-    "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch": {
-      "post": {
-        "operationId": "PassportV3G2AdminController_dispatch",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only",
-        "tags": [
-          "passport-v3-g2"
-        ]
-      }
-    },
     "/api/v1/admin/commissions/capabilities": {
       "get": {
         "operationId": "CommissionOpsController_caps",
@@ -45971,6 +45631,80 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/providers/{orgRef}/migration": {
+      "get": {
+        "operationId": "ControlCenterProvider360Controller_migration",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-20: Provider 360 migration tab — independent Migration Hub job stage, readiness and activation handoff. UNAVAILABLE stays UNKNOWN. No clinical extract.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/providers/{orgRef}/migration/jobs": {
+      "post": {
+        "operationId": "ControlCenterProvider360Controller_createMigrationJob",
+        "parameters": [
+          {
+            "name": "orgRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-20: request a synthetic Migration Hub job for an in-scope organisation. Idempotent. Hub remains the system of record. Does not import clinical files.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/providers/{orgRef}": {
       "get": {
         "operationId": "ControlCenterProvider360Controller_profile",
@@ -50535,6 +50269,197 @@
         "summary": "Take a published offer out now, with a reason. Prices and existing subscriptions are untouched",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ProviderAcquisitionController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import": {
+      "post": {
+        "operationId": "ProviderAcquisitionController_importLeads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17: prospect detail + stage history",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "patch": {
+        "operationId": "ProviderAcquisitionController_patch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_duplicates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge)",
+        "tags": [
+          "internal back office"
         ]
       }
     },
@@ -70046,197 +69971,6 @@
         ]
       }
     },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI",
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "post": {
-        "operationId": "ProviderAcquisitionController_create",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import": {
-      "post": {
-        "operationId": "ProviderAcquisitionController_importLeads",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_get",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: prospect detail + stage history",
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "patch": {
-        "operationId": "ProviderAcquisitionController_patch",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_duplicates",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: duplicate investigation (commercial name match; no auto-merge)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
     "/api/v1/admin/growth/loyalty/summary": {
       "get": {
         "operationId": "LoyaltyAdminController_summary",
@@ -75105,6 +74839,747 @@
         "summary": "Run due deliveries now (TEST)",
         "tags": [
           "passport-v2-hub"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/config": {
+      "get": {
+        "operationId": "AppControlMeController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Module visibility decisions for this person, platform and build, with config version, checksum and bounded cache age. Visibility is never entitlement",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/recheck": {
+      "post": {
+        "operationId": "AppControlMeController_recheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Server verdict for one sensitive action or link before it is rendered or executed; never performs the action",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/participation": {
+      "get": {
+        "operationId": "AppControlMeController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your own Marketplace choices per region and service",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/terms": {
+      "post": {
+        "operationId": "AppControlMeController_terms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Show the current terms for one region and service (records that they were shown)",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/opt-in": {
+      "post": {
+        "operationId": "AppControlMeController_optIn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose to participate: verified identity, current terms accepted, only missing fields supplied. Automatic enrolment is refused",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/decline": {
+      "post": {
+        "operationId": "AppControlMeController_decline",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decline; direct care is unaffected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/withdraw": {
+      "post": {
+        "operationId": "AppControlMeController_withdraw",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw; existing bookings, records and statements are unaffected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/decision-table": {
+      "get": {
+        "operationId": "AppControlAdminController_table",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The single documented table mapping module visibility to market modes, audience and commerce",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/versions": {
+      "get": {
+        "operationId": "AppControlAdminController_versions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Configuration versions of this environment, newest first",
+        "tags": [
+          "passport-v3"
+        ]
+      },
+      "post": {
+        "operationId": "AppControlAdminController_propose",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Propose a version (owner, reason, effective time, expiry). Widening needs a second person; narrowing is applied at once",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/audit": {
+      "get": {
+        "operationId": "AppControlAdminController_audit",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Append-only audit of configuration changes",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/preview": {
+      "post": {
+        "operationId": "AppControlAdminController_preview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry run on a synthetic population: impacted count, version diff, personas, approval need. Writes nothing but an audit line",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/versions/{id}/{decision}": {
+      "post": {
+        "operationId": "AppControlAdminController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "decision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a pending version (a different person than the maker)",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/kill": {
+      "post": {
+        "operationId": "AppControlAdminController_kill",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kill switch: stops new commerce and hides the named optional modules at once. Core care access and obligations stay open",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/rollback/{version}": {
+      "post": {
+        "operationId": "AppControlAdminController_rollback",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restore an earlier approved version as a new, higher version",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/marketplace/invite": {
+      "post": {
+        "operationId": "AppControlAdminController_invite",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite one account to an INVITE_ONLY region and service; it grants visibility only",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/navigation": {
+      "get": {
+        "operationId": "PassportV3G2PatientController_navigation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/home-card/dismiss": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_dismiss",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dismiss the Home coming-soon card (frequency limited)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon": {
+      "get": {
+        "operationId": "PassportV3G2PatientController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Service areas with their honest availability here, and my own entries",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_join",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Notify me / join early access for one place and service (one record per scope; repeat requests update it)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}": {
+      "patch": {
+        "operationId": "PassportV3G2PatientController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change interests, place, kind or the separate marketing choice",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      },
+      "delete": {
+        "operationId": "PassportV3G2PatientController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw: effective before the next delivery decision",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Complete a pending verification once the contact is verified",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/withdraw-all": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_withdrawAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw every entry and suppress all further notices",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/settings": {
+      "get": {
+        "operationId": "PassportV3G2AdminController_settings",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Teaser and fifth-tab placement settings for a market",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      },
+      "put": {
+        "operationId": "PassportV3G2AdminController_setSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set the teaser shown while nothing is live, or the Discover tab placement (service \"*\"); versioned, reason required, audited",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats": {
+      "get": {
+        "operationId": "PassportV3G2AdminController_stats",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Entries per place, service and status (small counts suppressed)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite": {
+      "post": {
+        "operationId": "PassportV3G2AdminController_invite",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite early-access entries of an invite-only or beta scope",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch": {
+      "post": {
+        "operationId": "PassportV3G2AdminController_dispatch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only",
+        "tags": [
+          "passport-v3-g2"
         ]
       }
     }

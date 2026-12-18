@@ -419,7 +419,7 @@ See [PROVIDER_ACQUISITION_CRM.md](PROVIDER_ACQUISITION_CRM.md). Flags default OF
 
 | # | Area | What is missing | Placeholder | Owner |
 |---|---|---|---|---|
-| R10-17-A | Provider 360 acquisition tab ↔ CRM prospect join | Thin UI/API wiring (deferred to avoid #279/#281/#282 conflicts) | `NO_PROV360_CRM_TAB_JOIN` | Marketplace ops |
+| R10-17-A | Provider 360 acquisition tab ↔ CRM prospect join | API join BUILT / FIXTURE_TESTED in R11-11; dedicated SPA chrome still residual | `NO_PROV360_CRM_TAB_JOIN` closed at API | Marketplace ops |
 | R10-19-A | Live ActivitySignalPort / Passport org auth | FA-18 signed read (same as R10-02-A) | `BLOCKED_FOUNDER_FA18` | Passport + founder |
 | R10-20-A | Live external messaging / financial automation | Explicit founder authorization | `NO_LIVE_MESSAGING_OR_FINANCIAL_AUTO` | Founder + counsel |
 | R10-*-B | Enablement | Business ops review before flipping env flags | Flags default OFF | Founder / Business ops |

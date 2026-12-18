@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { PassportLaunchService } from '../passport-scale/launch.service';
-import { simulationAllowed } from '../passport-scale/passport-scale-flags';
+import { PassportLaunchService, simulationAllowed } from '../passport-scale/passport-scale-public';
 import {
   ALLOWED_ACTIONS, AREAS, BROAD_INTERESTS, currentStatus, decideDispatch, decideJoin, describeArea, KINDS, NOTICE_VERSION, patientVisible, scopeKey, validateJoin,
   type Area, type DispatchFact, type Kind, type Status,

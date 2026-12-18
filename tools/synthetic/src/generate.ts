@@ -1,7 +1,7 @@
 import {
   TIER_SIZES, type Channel, type Currency, type Dataset, type Lifecycle, type Market, type SubStatus, type SynActivity, type SynBookingEvent, type SynCmsRevision,
   type SynCostLine, type SynInvoice, type SynLead, type SynMigrationJob, type SynOrg, type SynPaymentEvent, type SynProposal, type SynSubscription, type SynSupportCase,
-  type Tier, type Vertical,
+  type SynWorkforce, type Tier, type Vertical, type WorkforceRole,
 } from './types';
 
 /** mulberry32: small, fast, deterministic. Same seed, same dataset, on every machine. */
@@ -74,6 +74,12 @@ export function generate(tier: Tier, seed = 20261217): Dataset {
       id: `SYN-ORG-${pad(idx, 6)}`, synthetic: true, name: `SYN ${pick(NAME_A)} ${NAME_B[vertical]} ${idx}`, vertical, extraVerticals: multi, market, lifecycle, channel,
       branches: r() < 0.3 ? 2 + Math.floor(r() * 5) : 1, email: `syn-${pad(idx, 6)}@synthetic.invalid`, phone: `+999 0000 ${pad(idx, 6)}`,
       createdAt: iso(createdMs), lastLoginAt: null, meaningfulActiveDays30: 0,
+      verification: lifecycle === 'PROSPECT' || lifecycle === 'LEAD' ? 'UNREGISTERED' : lifecycle === 'REGISTERED' || lifecycle === 'ONBOARDING_INCOMPLETE' ? 'PENDING' : 'VERIFIED',
+      onboarding: lifecycle === 'PROSPECT' || lifecycle === 'LEAD' ? 'NOT_STARTED' : lifecycle === 'REGISTERED' || lifecycle === 'ONBOARDING_INCOMPLETE' ? 'INCOMPLETE' : 'COMPLETE',
+      migration: 'NONE',
+      activityCoverage: 'NEVER_OBSERVED',
+      trialOutcome: 'NONE',
+      grace: false,
     };
     orgs.push(org);
 
@@ -95,16 +101,30 @@ export function generate(tier: Tier, seed = 20261217): Dataset {
     if (everSignsIn && lastLoginAgeDays !== null) {
       org.lastLoginAt = iso(asOfMs - lastLoginAgeDays * DAY - Math.floor(r() * 80_000_000) % DAY);
       org.meaningfulActiveDays30 = meaningful;
+      org.activityCoverage = 'OBSERVED';
       activity.push({ orgId: org.id, at: org.lastLoginAt, kind: 'LOGIN' });
       for (let d = 0; d < meaningful; d++) activity.push({ orgId: org.id, at: iso(asOfMs - (d * 29 / Math.max(1, meaningful) + 0.2) * DAY), kind: 'MEANINGFUL' });
     }
+    // Coverage overlays do not erase a real last login and do not invent one.
+    if (idx % 17 === 0 && org.activityCoverage === 'OBSERVED') org.activityCoverage = 'STALE';
+    if (idx % 19 === 0) org.activityCoverage = 'UNAVAILABLE';
+    if (lifecycle === 'TRIAL') {
+      org.trialOutcome = idx % 2 === 0 ? 'EXPIRED' : 'ACTIVE';
+    }
+    if (lifecycle === 'PAYING' || lifecycle === 'REACTIVATED') org.trialOutcome = 'CONVERTED';
+    if (lifecycle === 'PAST_DUE') org.grace = true;
 
     // ---- subscriptions by lifecycle (valid state history: trial -> active -> past_due | cancelled -> reactivated) ----
     const verticals: Vertical[] = [vertical, ...multi];
     for (const v of verticals) {
       const started = createdMs + 3 * DAY;
       switch (lifecycle) {
-        case 'TRIAL': newSub(org, v, 'TRIALING', 'TRIAL', asOfMs - 3 * DAY); break;
+        case 'TRIAL': {
+          const started = org.trialOutcome === 'EXPIRED' ? asOfMs - 21 * DAY : asOfMs - 3 * DAY;
+          const sub = newSub(org, v, 'TRIALING', 'TRIAL', started);
+          if (org.trialOutcome === 'EXPIRED') sub.trialEndsAt = iso(asOfMs - 2 * DAY);
+          break;
+        }
         case 'FREE': newSub(org, v, 'ACTIVE', 'FREE', started); break;
         case 'PAYING': case 'PAYING_INACTIVE': newSub(org, v, 'ACTIVE', 'PAID', started); break;
         case 'PAST_DUE': newSub(org, v, 'PAST_DUE', 'PAID', started); break;
@@ -125,7 +145,11 @@ export function generate(tier: Tier, seed = 20261217): Dataset {
     leads.push({ id: `SYN-LEAD-${pad(idx, 6)}`, orgId: org.id, market, vertical, stage: stageOf[lifecycle], createdAt: iso(createdMs) });
 
     if (r() < 0.12 && everSignsIn) support.push({ id: `SYN-CASE-${pad(idx, 6)}`, orgId: org.id, kind: r() < 0.3 ? 'COMPLIANCE' : 'SUPPORT', status: r() < 0.6 ? 'RESOLVED' : 'OPEN', openedAt: iso(asOfMs - Math.floor(r() * 30) * DAY) });
-    if (r() < 0.08 && everSignsIn) migrations.push({ id: `SYN-MIG-${pad(idx, 6)}`, orgId: org.id, status: pick(['PLANNED', 'RUNNING', 'DONE', 'FAILED'] as const), rows: 100 + Math.floor(r() * 5000) });
+    if (r() < 0.08 && everSignsIn) {
+      const status = pick(['PLANNED', 'RUNNING', 'DONE', 'FAILED'] as const);
+      migrations.push({ id: `SYN-MIG-${pad(idx, 6)}`, orgId: org.id, status, rows: 100 + Math.floor(r() * 5000) });
+      org.migration = status === 'DONE' ? 'DONE' : status === 'FAILED' ? 'BLOCKED' : 'PENDING';
+    }
     if (['LEAD', 'REGISTERED', 'TRIAL', 'ONBOARDING_INCOMPLETE'].includes(lifecycle) && r() < 0.5) {
       proposals.push({ id: `SYN-PROP-${pad(idx, 6)}`, orgId: org.id, status: pick(['DRAFT', 'SENT', 'ACCEPTED', 'LOST'] as const), valueMonthlyMinor: Math.round(BASE_PRICE[vertical] * SCALE[CURRENCY[market]]), currency: CURRENCY[market] });
     }
@@ -188,8 +212,41 @@ export function generate(tier: Tier, seed = 20261217): Dataset {
   const cms: SynCmsRevision[] = [];
   for (const page of ['home', 'pricing', 'about']) for (const locale of ['en', 'ar', 'fr', 'es'] as const) for (let rev = 1; rev <= 3; rev++) cms.push({ id: `SYN-CMS-${page}-${locale}-${rev}`, page, revision: rev, status: rev === 3 ? 'PUBLISHED' : 'SUPERSEDED', locale });
 
+  if (!orgs.some((o) => o.migration === 'BLOCKED')) {
+    const target = orgs.find((o) => o.onboarding === 'COMPLETE');
+    if (target) {
+      target.migration = 'BLOCKED';
+      migrations.push({ id: `SYN-MIG-${pad(900001, 6)}`, orgId: target.id, status: 'FAILED', rows: 240 });
+    }
+  }
+
+  const workforce = syntheticWorkforce(orgs);
+
   return {
     marker: 'SYNTHETIC', tier, seed, asOf: AS_OF, period: periodOf(asOfMs), orgs, subscriptions: subs, invoices, payments, bookings, leads, activity,
-    costLines: costs, supportCases: support, migrationJobs: migrations, proposals, cmsRevisions: cms,
+    costLines: costs, supportCases: support, migrationJobs: migrations, proposals, cmsRevisions: cms, workforce,
   };
+}
+
+const WORKFORCE_ROLES: readonly WorkforceRole[] = [
+  'PLATFORM_OWNER', 'GLOBAL_ADMIN', 'SECURITY_ADMIN', 'MARKETPLACE_SUPER_ADMIN', 'BUSINESS_SUPER_ADMIN',
+  'MARKETPLACE_CONTENT_EDITOR', 'BUSINESS_CONTENT_EDITOR', 'CONTENT_PUBLISHER', 'COMMERCIAL_MANAGER', 'COMMERCIAL_APPROVER',
+  'SALES_MANAGER', 'SALES_EMPLOYEE', 'CS_MANAGER', 'CS_EMPLOYEE', 'FINANCE_MANAGER', 'FINANCE_REVIEWER',
+  'MARKETPLACE_OPERATIONS', 'BUSINESS_OPERATIONS', 'SUPPORT', 'COMPLIANCE', 'AUDITOR',
+  'RESTRICTED_COUNTRY', 'RESTRICTED_VERTICAL', 'RESTRICTED_ORGANIZATION', 'OFFBOARDED', 'EXPIRED_JIT', 'MULTI_ASSIGNMENT',
+];
+
+function syntheticWorkforce(orgs: SynOrg[]): SynWorkforce[] {
+  const anchor = orgs.find((o) => o.lifecycle === 'PAYING') ?? orgs[0]!;
+  return WORKFORCE_ROLES.map((role, i) => ({
+    id: `SYN-WF-${pad(i + 1, 3)}`,
+    synthetic: true as const,
+    role,
+    email: `syn-wf-${pad(i + 1, 3)}@synthetic.invalid`,
+    market: role === 'RESTRICTED_COUNTRY' ? 'EG' : 'ALL',
+    vertical: role === 'RESTRICTED_VERTICAL' ? 'PHARMACY' : 'ALL',
+    organizationId: role === 'RESTRICTED_ORGANIZATION' ? anchor.id : null,
+    status: role === 'OFFBOARDED' ? 'OFFBOARDED' : role === 'EXPIRED_JIT' ? 'JIT_EXPIRED' : 'ACTIVE',
+    assignments: role === 'MULTI_ASSIGNMENT' ? 2 : 1,
+  }));
 }
