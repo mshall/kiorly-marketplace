@@ -25,8 +25,9 @@ import mt from "./medicalTravel.es.json";
 import ra from "./revenueAssurance.es.json";
 import ob from "./ob.es.json";
 import lang from "./lang.es.json";
+import sd from "./siteDomains.es.json";
 
-const full = assemble({ main, sr, referral, sponsored, continuity, care, corporate, loyalty, dx, rxc, rxw, passport, lp, fb, apply, rel, careHub, pro, idn, mt, ra, ob, lang } as never) as Tree;
+const full = assemble({ main, sr, referral, sponsored, continuity, care, corporate, loyalty, dx, rxc, rxw, passport, lp, fb, apply, rel, careHub, pro, idn, mt, ra, ob, lang, sd } as never) as Tree;
 const split = splitHeld(full);
 
 /** Served tree (T3 keys removed). */
