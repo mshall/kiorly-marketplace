@@ -216,7 +216,7 @@ describe("gate dialog: approval tickets instead of a document link", () => {
   });
   it("a flag that lists no gate offers every known gate id from the gate board", async () => {
     await open(); await userEvent.click(screen.getByTestId("gate-kiorly.ai_navigation")); await screen.findByTestId("gate-dialog");
-    await waitFor(() => expect(optionTexts(screen.getByTestId("g-id"))).toEqual(["GKN1", "GTEL1", "GTEL2"]));
+    await waitFor(() => expect(optionTexts(screen.getByTestId("g-id"))).toEqual(["GHV1 · GHV1 name", "GHV2 · GHV2 name", "GKN1 · GKN1 name", "GTEL1 · GTEL1 name", "GTEL2 · GTEL2 name"]));
   });
 
   it("with no ticket: empty dropdown, an explicit hint and the helper text saying where tickets are created and what they are", async () => {

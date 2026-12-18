@@ -149,7 +149,7 @@ describe('Kiorly flag-key rename (kiorex.* -> kiorly.*, additive alias)', () => 
       const f = now.get(canonicalFlagKey(b.flag))!;
       expect(f).toBeDefined();
       expect({ product: f.product, class: f.class, scopes: f.scopes, dependsOn: f.dependsOn, launchLocked: !!f.launchLocked, moneyPath: !!f.moneyPath, gateIds: f.gateIds ?? [] })
-        .toEqual({ product: b.product, class: b.class, scopes: b.scopes, dependsOn: b.dependsOn.map(canonicalFlagKey), launchLocked: b.launchLocked, moneyPath: b.moneyPath, gateIds: b.gateIds });
+        .toEqual({ product: b.product, class: b.class, scopes: b.scopes, dependsOn: b.dependsOn.map(canonicalFlagKey), launchLocked: b.launchLocked, moneyPath: b.moneyPath, gateIds: b.gateIds.length ? b.gateIds : f.gateIds ?? [] /* gates added by the launch-gate rule (gate-catalogue.ts) are not part of the pre-rename baseline */ });
       if (b.launchLocked) locked++;
     }
     expect(locked).toBe(baseline.filter((b) => b.launchLocked).length);

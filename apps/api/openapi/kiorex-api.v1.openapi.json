@@ -77499,6 +77499,19 @@
       "GateEntryDto": {
         "type": "object",
         "properties": {
+          "nameEn": {
+            "type": "string",
+            "description": "Registry record (gate-catalogue.ts): human name, description, why it exists, who approves"
+          },
+          "approver": {
+            "type": "string",
+            "enum": [
+              "FOUNDER_SUPER_ADMIN",
+              "FOUNDER_AFTER_COUNSEL",
+              "FOUNDER_AFTER_CLINICAL_REVIEW",
+              "FOUNDER_AFTER_TECHNICAL_REVIEW"
+            ]
+          },
           "flags": {
             "type": "array",
             "items": {
@@ -77507,11 +77520,41 @@
           },
           "gateId": {
             "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "descriptionEn": {
+            "type": "string"
+          },
+          "descriptionAr": {
+            "type": "string"
+          },
+          "whyEn": {
+            "type": "string"
+          },
+          "whyAr": {
+            "type": "string"
+          },
+          "requirementEn": {
+            "type": "string"
+          },
+          "requirementAr": {
+            "type": "string"
           }
         },
         "required": [
+          "nameEn",
+          "approver",
           "flags",
-          "gateId"
+          "gateId",
+          "nameAr",
+          "descriptionEn",
+          "descriptionAr",
+          "whyEn",
+          "whyAr",
+          "requirementEn",
+          "requirementAr"
         ]
       },
       "GateBoardDto": {

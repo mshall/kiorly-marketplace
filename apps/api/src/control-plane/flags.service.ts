@@ -6,6 +6,7 @@ import { outboundFetch } from '../common/outbound-http';
 import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, forbidden, notFound, conflict } from '../common/errors';
 import { verifyGateTicket } from './approval-gate';
+import { gateById } from './gate-catalogue';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
@@ -25,6 +26,11 @@ export interface SetValueInput {
 }
 
 /** Dev/test evidence for flags that list gate ids is labelled `DEV-ONLY-NOT-A-REAL-GATE:<GATE>` (counts as that gate, never accepted in production). */
+/** Registry fields of a gate for the board and the info popup (one source: gate-catalogue.ts). An id the registry does not know gets empty text, which the unit test makes impossible for catalogue flags. */
+const gateInfo = (gateId: string) => {
+  const g = gateById(gateId);
+  return { nameEn: g?.nameEn ?? gateId, nameAr: g?.nameAr ?? gateId, descriptionEn: g?.descriptionEn ?? '', descriptionAr: g?.descriptionAr ?? '', whyEn: g?.whyEn ?? '', whyAr: g?.whyAr ?? '', approver: g?.approver ?? 'FOUNDER_SUPER_ADMIN', requirementEn: g?.requirementEn ?? '', requirementAr: g?.requirementAr ?? '' };
+};
 export const DEV_GATE_PREFIX = 'DEV-ONLY-NOT-A-REAL-GATE:';
 const baseGateId = (id: string) => (id.startsWith(DEV_GATE_PREFIX) ? id.slice(DEV_GATE_PREFIX.length) : id);
 const DEV_PRODUCT_SECRET = 'ff_dev_secret_change_me';
@@ -340,6 +346,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     return {
       gates: ids.map((gateId) => ({
         gateId,
+        ...gateInfo(gateId),
         flags: defs.filter((d) => d.gateIds.includes(gateId)).map((d) => {
           const ev = gates.find((x) => canonicalFlagKey(x.flagKey) === d.key && baseGateId(x.gateId) === gateId);
           return { key: d.key, product: d.product, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, approvalTicketId: ev.approvalTicketId ?? null, recordedBy: ev.recordedBy } : null };
