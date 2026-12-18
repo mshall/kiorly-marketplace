@@ -10623,12 +10623,24 @@ model ControlCenterProviderRegistryIndex {
   nameAr          String?
   canonicalOrgId  String?
   ownerSub        String?
+  /// Classification projection. Null until the registry classifier has written this row.
+  health               String?
+  acquisition          String?
+  onboarding           String?
+  commercialReadiness  String?
+  subscriptionStatus   String?
+  activityStatus       String?
+  marketplace          String?
+  compliance           String?
   updatedAt       DateTime @updatedAt
 
   @@index([market, orgRef])
   @@index([product, orgRef])
   @@index([ownerSub, orgRef])
   @@index([canonicalOrgId])
+  @@index([subscriptionStatus, orgRef])
+  @@index([activityStatus, orgRef])
+  @@index([health, orgRef])
 }
 
 model ControlCenterProviderRegistryIndexState {
@@ -10637,5 +10649,7 @@ model ControlCenterProviderRegistryIndexState {
   sourceWatermark    DateTime
   /// Markets + source counts + watermark. A delete or rename that does not raise the max timestamp still rebuilds.
   sourceFingerprint  String   @default("")
+  /// Classification inputs (facts, billing reachability, activity policy). Empty means status filters must reclassify.
+  classificationFingerprint String @default("")
   rowCount           Int
 }

@@ -677,7 +677,7 @@ export class ControlCenterCustomerSuccessService {
       await tx.controlCenterProviderRegistryIndexState.upsert({
         where: { id: 'provider-registry' },
         create: { id: 'provider-registry', refreshedAt: new Date(), sourceWatermark: source.watermark, sourceFingerprint: source.fingerprint, rowCount: orgRefs.length },
-        update: { refreshedAt: new Date(), sourceWatermark: source.watermark, sourceFingerprint: source.fingerprint, rowCount: orgRefs.length },
+        update: { refreshedAt: new Date(), sourceWatermark: source.watermark, sourceFingerprint: source.fingerprint, classificationFingerprint: '', rowCount: orgRefs.length },
       });
     });
   }
@@ -688,7 +688,11 @@ export class ControlCenterCustomerSuccessService {
    */
   async packageScopedOrgIndexPage(
     u: AuthUser,
-    filter: { q?: string; market?: string; product?: string; owner?: string; page?: number; pageSize?: number; cursor?: string },
+    filter: {
+      q?: string; market?: string; product?: string; owner?: string; page?: number; pageSize?: number; cursor?: string;
+      health?: string; acquisition?: string; onboarding?: string; commercialReadiness?: string; commercial?: string;
+      subscription?: string; activity?: string; marketplace?: string; compliance?: string;
+    },
     callerSub: string,
   ): Promise<{ organisations: CsOrgIndexRow[]; matchedOrgs: number; total: number; page: number; pageSize: number; nextCursor: string | null }> {
     await this.ensureProviderRegistryIndex();
@@ -711,6 +715,16 @@ export class ControlCenterCustomerSuccessService {
     if (filter.owner === 'me') filterAnd.push({ ownerSub: callerSub });
     else if (filter.owner === 'unassigned') filterAnd.push({ ownerSub: null });
     else if (filter.owner) filterAnd.push({ ownerSub: filter.owner });
+    // Status filters match only classified rows. Null means the classifier has not written the row.
+    if (filter.health) filterAnd.push({ health: filter.health.toUpperCase() });
+    if (filter.acquisition) filterAnd.push({ acquisition: filter.acquisition.toUpperCase() });
+    if (filter.onboarding) filterAnd.push({ onboarding: filter.onboarding.toUpperCase() });
+    const readiness = (filter.commercialReadiness ?? filter.commercial)?.toUpperCase();
+    if (readiness) filterAnd.push({ commercialReadiness: readiness });
+    if (filter.subscription) filterAnd.push({ subscriptionStatus: filter.subscription.toUpperCase() });
+    if (filter.activity) filterAnd.push({ activityStatus: filter.activity.toUpperCase() });
+    if (filter.marketplace) filterAnd.push({ marketplace: filter.marketplace.toUpperCase() });
+    if (filter.compliance) filterAnd.push({ compliance: filter.compliance.toUpperCase() });
     const q = filter.q?.trim();
     if (q) {
       filterAnd.push({
@@ -756,6 +770,126 @@ export class ControlCenterCustomerSuccessService {
       pageSize,
       nextCursor: organisations.length ? organisations[organisations.length - 1]!.orgRef : null,
     };
+  }
+
+  private platformRegistryScope(): CsScope {
+    const markets = deploymentSupportedMarkets();
+    return {
+      markets,
+      source: 'legacy-roles',
+      tuples: [{
+        role: 'platform_owner',
+        product: ['business'],
+        country: markets,
+        organization: null,
+        tenant: null,
+        source: 'legacy-role',
+      }],
+    };
+  }
+
+  /** Every projected organisation, including rows a later page query will still scope. */
+  async registryIndexOrgRefs(): Promise<string[]> {
+    await this.ensureProviderRegistryIndex();
+    const rows = await this.prisma.controlCenterProviderRegistryIndex.findMany({
+      select: { orgRef: true, market: true, product: true },
+      orderBy: { orgRef: 'asc' },
+    });
+    return rows.map((r) => r.orgRef);
+  }
+
+  async registryIndexProducts(): Promise<Array<{ market: string; product: string | null }>> {
+    await this.ensureProviderRegistryIndex();
+    return this.prisma.controlCenterProviderRegistryIndex.findMany({
+      select: { market: true, product: true },
+      distinct: ['market', 'product'],
+    });
+  }
+
+  /**
+   * Local classification inputs. Billing reachability is appended by Provider 360,
+   * because subscription status comes from the signed product billing read.
+   */
+  async localClassificationFingerprint(): Promise<string> {
+    const source = await this.providerRegistrySourceFingerprint();
+    const [policy, signal, signalResolved, ticket, task, booking, vertical, inbound, policyCount, signalCount, ticketCount, taskCount] = await Promise.all([
+      this.prisma.growthActivityPolicyVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.providerSuccessSignal.findFirst({ orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } }),
+      this.prisma.providerSuccessSignal.findFirst({ where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, select: { resolvedAt: true } }),
+      this.prisma.controlCenterSupportTicket.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.customerSuccessTask.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.bookingIntent.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.verticalBooking.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.inboundEventInbox.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.growthActivityPolicyVersion.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.providerSuccessSignal.count(),
+      this.prisma.controlCenterSupportTicket.count(),
+      this.prisma.customerSuccessTask.count(),
+    ]);
+    return [
+      source.fingerprint,
+      policyCount,
+      policy?.updatedAt.toISOString() ?? '',
+      signalCount,
+      signal?.lastSeenAt.toISOString() ?? '',
+      signalResolved?.resolvedAt?.toISOString() ?? '',
+      ticketCount,
+      ticket?.updatedAt.toISOString() ?? '',
+      taskCount,
+      task?.updatedAt.toISOString() ?? '',
+      booking?.updatedAt.toISOString() ?? '',
+      vertical?.updatedAt.toISOString() ?? '',
+      inbound?.updatedAt.toISOString() ?? '',
+    ].join('|');
+  }
+
+  async classificationProjectionCurrent(fingerprint: string): Promise<boolean> {
+    const state = await this.prisma.controlCenterProviderRegistryIndexState.findUnique({ where: { id: 'provider-registry' } });
+    if (!state || state.classificationFingerprint !== fingerprint) return false;
+    const missing = await this.prisma.controlCenterProviderRegistryIndex.count({ where: { subscriptionStatus: null } });
+    return missing === 0;
+  }
+
+  /** Facts for one classification batch. Batch size stays under the facts cap so no organisation is dropped. */
+  async registryFactsFor(orgRefs: readonly string[], now = new Date()): Promise<CsOrgFacts[]> {
+    if (!orgRefs.length) return [];
+    const { facts } = await this.loadFacts(this.platformRegistryScope(), now, orgRefs);
+    return facts;
+  }
+
+  async writeRegistryClassification(rows: ReadonlyArray<{
+    orgRef: string;
+    health: string;
+    acquisition: string;
+    onboarding: string;
+    commercialReadiness: string;
+    subscriptionStatus: string;
+    activityStatus: string;
+    marketplace: string;
+    compliance: string;
+  }>): Promise<void> {
+    for (const row of rows) {
+      await this.prisma.controlCenterProviderRegistryIndex.updateMany({
+        where: { orgRef: row.orgRef },
+        data: {
+          health: row.health,
+          acquisition: row.acquisition,
+          onboarding: row.onboarding,
+          commercialReadiness: row.commercialReadiness,
+          subscriptionStatus: row.subscriptionStatus,
+          activityStatus: row.activityStatus,
+          marketplace: row.marketplace,
+          compliance: row.compliance,
+        },
+      });
+    }
+  }
+
+  async markClassificationCurrent(fingerprint: string): Promise<void> {
+    await this.prisma.controlCenterProviderRegistryIndexState.updateMany({
+      where: { id: 'provider-registry' },
+      data: { classificationFingerprint: fingerprint },
+    });
   }
 
   /**

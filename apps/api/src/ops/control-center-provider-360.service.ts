@@ -309,6 +309,64 @@ export class ControlCenterProvider360Service {
     return out;
   }
 
+  /**
+   * Write classification columns for every projected organisation.
+   * Batches stay under the facts cap. A status-filter page then reads those columns in SQL.
+   */
+  private async ensureRegistryClassification(now: Date, billingCache: Map<string, BillingCacheEntry>): Promise<void> {
+    const local = await this.cs.localClassificationFingerprint();
+    const products = await this.cs.registryIndexProducts();
+    const billingBits: string[] = [];
+    for (const row of products) {
+      const kind = partnerKindForVertical(row.product);
+      if (!kind) {
+        billingBits.push(`${row.market}:${row.product ?? ''}:none`);
+        continue;
+      }
+      const snap = await this.billingSnapshot(billingCache, kind, row.market);
+      billingBits.push(snap.available
+        ? `${kind}:${row.market}:ok:${snap.asOf ?? ''}:${snap.rows.length}:${snap.freshness}:${snap.completeness?.proven === true}`
+        : `${kind}:${row.market}:unavailable:${snap.reasonCode ?? ''}`);
+    }
+    const fingerprint = `${local}|${billingBits.sort().join(',')}`;
+    if (await this.cs.classificationProjectionCurrent(fingerprint)) return;
+
+    const orgRefs = await this.cs.registryIndexOrgRefs();
+    for (let i = 0; i < orgRefs.length; i += 200) {
+      const batch = orgRefs.slice(i, i + 200);
+      const facts = await this.cs.registryFactsFor(batch, now);
+      const billingByOrg = await this.billingForFacts(facts, billingCache);
+      const classified = await this.rowsFromFacts(facts, billingByOrg, now);
+      const written = new Set(classified.map((row) => row.orgRef));
+      await this.cs.writeRegistryClassification([
+        ...classified.map((row) => ({
+          orgRef: row.orgRef,
+          health: row.health,
+          acquisition: row.statuses.acquisition,
+          onboarding: row.statuses.onboarding,
+          commercialReadiness: row.statuses.commercialReadiness,
+          subscriptionStatus: row.subscriptionStatus,
+          activityStatus: row.activityStatus,
+          marketplace: row.statuses.marketplace,
+          compliance: row.statuses.compliance,
+        })),
+        // An indexed organisation whose facts did not load stays UNKNOWN. It is not dropped from the count.
+        ...batch.filter((orgRef) => !written.has(orgRef)).map((orgRef) => ({
+          orgRef,
+          health: 'UNKNOWN',
+          acquisition: 'UNKNOWN',
+          onboarding: 'UNKNOWN',
+          commercialReadiness: 'UNKNOWN',
+          subscriptionStatus: 'UNKNOWN',
+          activityStatus: 'ACTIVITY_UNKNOWN',
+          marketplace: 'UNKNOWN',
+          compliance: 'UNKNOWN',
+        })),
+      ]);
+    }
+    await this.cs.markClassificationCurrent(fingerprint);
+  }
+
   private async activityThresholdsFor(f: Pick<CsOrgFacts, 'market' | 'product'>): Promise<ProvActivityThresholds> {
     const policy = await this.activityPolicies.effectivePolicy(f.market, f.product ?? 'ALL');
     return {
@@ -347,56 +405,25 @@ export class ControlCenterProvider360Service {
     const filter = parseProvListQuery(raw);
     const billingCache = new Map<string, BillingCacheEntry>();
     const needsEnriched = provFilterNeedsEnrichedFacts(filter);
+    if (needsEnriched) await this.ensureRegistryClassification(now, billingCache);
 
-    let organisations: ProvRegistryRow[];
-    let portfolioScope: { matchedOrgs: number; capped: boolean; cap: number };
-    let pagination: { page: number; pageSize: number; total: number; totalPages: number; nextCursor: string | null };
     const queryPath: 'ORG_INDEX_PAGE' = 'ORG_INDEX_PAGE';
-
-    if (!needsEnriched) {
-      // R11-08: projection filter, exact count, and page happen in the database.
-      const pageMeta = await this.cs.packageScopedOrgIndexPage(u, filter, u.sub);
-      portfolioScope = { matchedOrgs: pageMeta.matchedOrgs, capped: false, cap: pageMeta.matchedOrgs };
-      const pageRefs = pageMeta.organisations.map((r) => r.orgRef);
-      const { facts } = pageRefs.length
-        ? await this.cs.packageScopedFacts(u, now, pageRefs)
-        : { facts: [] as CsOrgFacts[] };
-      const billingByOrg = await this.billingForFacts(facts, billingCache);
-      organisations = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
-      pagination = {
-        page: pageMeta.page,
-        pageSize: pageMeta.pageSize,
-        total: pageMeta.total,
-        totalPages: Math.max(1, Math.ceil(pageMeta.total / pageMeta.pageSize)),
-        nextCursor: pageMeta.nextCursor,
-      };
-    } else {
-      // R11-08: classification index (DB/index reads) + page-scoped full facts. Never load the full fact portfolio.
-      const index = await this.cs.packageScopedRegistryIndex(u, now);
-      portfolioScope = index.portfolioScope;
-      const indexed = filterProvIndexRows(index.organisations, filter, u.sub);
-      const classFacts = indexed.map((r) => r.facts);
-      const billingByOrg = await this.billingForFacts(classFacts, billingCache);
-      const classified = await this.rowsFromFacts(classFacts, billingByOrg, now);
-      const filtered = filterProvRows(classified, filter, u.sub);
-      if (filter.cursor) filtered.sort((a, b) => a.orgRef.localeCompare(b.orgRef));
-      else sortProvRows(filtered);
-      const cursored = applyProvCursor(filtered, filter.cursor);
-      const page = paginateProvRows(cursored, filter.cursor ? 1 : filter.page, filter.pageSize);
-      const pageRefs = page.items.map((r) => r.orgRef);
-      const { facts } = pageRefs.length
-        ? await this.cs.packageScopedFacts(u, now, pageRefs)
-        : { facts: [] as CsOrgFacts[] };
-      const pageBilling = await this.billingForFacts(facts, billingCache);
-      organisations = sortProvRows(await this.rowsFromFacts(facts, pageBilling, now));
-      pagination = {
-        page: filter.cursor ? 1 : page.page,
-        pageSize: page.pageSize,
-        total: filtered.length,
-        totalPages: Math.max(1, Math.ceil(filtered.length / page.pageSize)),
-        nextCursor: page.items.length ? page.items[page.items.length - 1]!.orgRef : null,
-      };
-    }
+    // R11-08: identity and status filters, exact count, and page all run on the projection.
+    const pageMeta = await this.cs.packageScopedOrgIndexPage(u, filter, u.sub);
+    const portfolioScope = { matchedOrgs: pageMeta.matchedOrgs, capped: false, cap: pageMeta.matchedOrgs };
+    const pageRefs = pageMeta.organisations.map((r) => r.orgRef);
+    const { facts } = pageRefs.length
+      ? await this.cs.packageScopedFacts(u, now, pageRefs)
+      : { facts: [] as CsOrgFacts[] };
+    const billingByOrg = await this.billingForFacts(facts, billingCache);
+    const organisations = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
+    const pagination = {
+      page: pageMeta.page,
+      pageSize: pageMeta.pageSize,
+      total: pageMeta.total,
+      totalPages: Math.max(1, Math.ceil(pageMeta.total / pageMeta.pageSize)),
+      nextCursor: pageMeta.nextCursor,
+    };
 
     await this.audit(u, 'provider_360.registry_listed', null, {
       total: pagination.total,
@@ -427,7 +454,7 @@ export class ControlCenterProvider360Service {
         'commercialReadiness from onboarding facts (subscriptionReady/payReady); subscriptionStatus from signed product billing projections — READY ≠ ACTIVE_PAID; missing billing ⇒ UNKNOWN',
       queryPath,
       queryPathNote:
-        'Ordinary pages filter, count, and page the assignment-preserving registry projection in the database (R11-08). Status/health/subscription filters still classify on the full in-scope registry index; full facts load for the page only. Counts are exact scoped totals (no silent truncate).',
+        'Registry pages filter, count, and page the assignment-preserving projection in the database (R11-08), including status, health, and subscription filters. Classification is refreshed when source facts, activity policy, or billing reachability change. Full facts load for the returned page only. Counts are exact scoped totals (no silent truncate).',
       thresholds: {
         staleActivityDays: DEFAULT_PROV_ACTIVITY_THRESHOLDS.activeDays,
         activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow,
