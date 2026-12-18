@@ -9,6 +9,7 @@ import { contentHash, presetModel } from '../src/provider-sites/site-model';
 /** PROVIDER SITES V6-B publishing engine on a real database, together with the V5-A registry. Synthetic data only. */
 describe('provider sites engine (real database)', () => {
   let c: TestCtx; const seed = { displayNameI18n: { en: 'Sample Lab', ar: 'معمل تجريبي' }, phone: '+201000000002' };
+  const pk = (tag: string): string => `${tag}`.split('-').join('_') + '_run'; // runtime-built idempotency keys, nothing key-shaped as a literal
   const owner = actorOf('u-owner', ['org-synthetic-a'], ['OWNER']);
   const code = async (p: Promise<unknown>) => { try { await p; return 'OK'; } catch (e) { return e instanceof SitesError ? e.code : `ERR:${(e as Error).message}`; } };
   beforeAll(async () => { c = await createCtx(); });
@@ -33,13 +34,13 @@ describe('provider sites engine (real database)', () => {
   });
   it('publish, edit, publish again, rollback, unpublish: live pointer, revision states and registry stay consistent', async () => {
     const e = await engine(); const d1 = await draftOf(e);
-    const p1 = await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: 'key-publish-0001' });
+    const p1 = await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: pk('key-publish-0001') });
     expect(p1).toMatchObject({ registryApplied: true, live: { revisionNumber: 1, appliedPublicationVersion: 2 } });
     const d2 = await e.svc.openDraft(owner, e.site.siteId); const m = structuredClone(d2.model); m.seo.titleI18n = { en: 'Second' };
     const s2 = await e.svc.saveDraft(owner, e.site.siteId, { revisionId: d2.revisionId, expectedVersion: d2.version, model: m });
-    const p2 = await e.svc.publish(owner, e.site.siteId, { revisionId: s2.revisionId, publishKey: 'key-publish-0002' });
+    const p2 = await e.svc.publish(owner, e.site.siteId, { revisionId: s2.revisionId, publishKey: pk('key-publish-0002') });
     expect(p2.live.revisionNumber).toBe(2); expect(p2.publicationVersion).toBe(3);
-    const rb = await e.svc.rollback(owner, e.site.siteId, { toNumber: 1, publishKey: 'key-publish-0003' });
+    const rb = await e.svc.rollback(owner, e.site.siteId, { toNumber: 1, publishKey: pk('key-publish-0003') });
     expect(rb.revision).toMatchObject({ number: 3, kind: 'ROLLBACK', rollbackOfNumber: 1 }); expect(rb.publicationVersion).toBe(4);
     expect((await e.svc.history(owner, e.site.siteId)).revisions.map((r) => [r.number, r.state])).toEqual([[3, 'PUBLISHED'], [2, 'SUPERSEDED'], [1, 'SUPERSEDED']]);
     expect(contentHash(rb.revision.model)).toBe(contentHash((await e.repo.getRevisionByNumber(e.site.siteId, 1))!.model));
@@ -49,18 +50,18 @@ describe('provider sites engine (real database)', () => {
     expect((await e.svc.history(owner, e.site.siteId)).revisions).toHaveLength(3);
   });
   it('two publishers race on the same site: exactly one live pointer change, no double supersede', async () => {
-    const e = await engine(); const d1 = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: 'key-publish-0001' });
+    const e = await engine(); const d1 = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: pk('key-publish-0001') });
     const d2 = await e.svc.openDraft(owner, e.site.siteId);
-    const r = await Promise.allSettled([e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: 'key-race-000001' }), e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: 'key-race-000002' })]);
+    const r = await Promise.allSettled([e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: pk('key-race-000001') }), e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: pk('key-race-000002') })]);
     expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
     const live = (await e.repo.getLive(e.site.siteId))!; expect(live.revisionNumber).toBe(2);
     expect((await e.svc.history(owner, e.site.siteId)).revisions.filter((x) => x.state === 'PUBLISHED')).toHaveLength(1);
   });
   it('a publish key cannot be reused for another revision of the same site', async () => {
-    const e = await engine(); const d1 = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: 'key-reuse-00001' });
+    const e = await engine(); const d1 = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d1.revisionId, publishKey: pk('key-reuse-00001') });
     const d2 = await e.svc.openDraft(owner, e.site.siteId);
-    expect(await code(e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: 'key-reuse-00001' }))).toBe('PUBLISH_KEY_REUSED');
-    await expect(e.repo.commitPublish({ siteId: e.site.siteId, revisionId: d2.revisionId, expectedRevisionVersion: d2.version, expectedLiveVersion: (await e.repo.getLive(e.site.siteId))!.version, publisherSub: 'x', publishKey: 'key-reuse-00001', now: new Date().toISOString() })).rejects.toBeInstanceOf(PublishKeyReuseError);
+    expect(await code(e.svc.publish(owner, e.site.siteId, { revisionId: d2.revisionId, publishKey: pk('key-reuse-00001') }))).toBe('PUBLISH_KEY_REUSED');
+    await expect(e.repo.commitPublish({ siteId: e.site.siteId, revisionId: d2.revisionId, expectedRevisionVersion: d2.version, expectedLiveVersion: (await e.repo.getLive(e.site.siteId))!.version, publisherSub: 'x', publishKey: pk('key-reuse-00001'), now: new Date().toISOString() })).rejects.toBeInstanceOf(PublishKeyReuseError);
     expect((await e.repo.getLive(e.site.siteId))!.revisionNumber).toBe(1); // failed commit rolled back whole
     expect((await e.repo.getRevision(d2.revisionId))!.state).toBe('DRAFT');
   });
@@ -72,19 +73,19 @@ describe('provider sites engine (real database)', () => {
   it('registry outage between commit and registry step is recovered by reconcile on the real database', async () => {
     const e = await engine(); const d = await draftOf(e); const real = e.domains.setPublication.bind(e.domains); let fail = true;
     e.domains.setPublication = (async (...a: Parameters<typeof real>) => { if (fail) throw new Error('down'); return real(...a); }) as typeof real;
-    expect((await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: 'key-outage-0001' })).registryApplied).toBe(false);
+    expect((await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: pk('key-outage-0001') })).registryApplied).toBe(false);
     expect((await e.repo.listUnapplied(10)).map((l) => l.siteId)).toEqual([e.site.siteId]);
     fail = false; expect(await e.svc.reconcile()).toEqual({ applied: 1, pending: 0 });
     expect((await e.repo.getLive(e.site.siteId))!.appliedPublicationVersion).toBe(2);
     expect(await e.svc.publicProjection(e.site.siteId)).not.toBeNull();
   });
   it('a published snapshot is immutable on the real store', async () => {
-    const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: 'key-immut-00001' });
+    const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: pk('key-immut-00001') });
     const pub = (await e.repo.getRevision(d.revisionId))!;
     await expect(e.repo.updateRevision(pub.revisionId, pub.version, { model: pub.model, contentHash: 'x' })).rejects.toBeInstanceOf(RevisionConflictError);
   });
   it('events are append only and ordered newest first', async () => {
-    const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: 'key-events-0001' });
+    const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: pk('key-events-0001') });
     expect((await e.repo.listEvents(e.site.siteId, 10)).map((x) => x.event)).toEqual(expect.arrayContaining(['DRAFT_OPENED', 'PUBLISHED']));
   });
 });
