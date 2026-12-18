@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
-import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
+import { ApiError, badRequest, forbidden, notFound, unavailable } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { loginOptsFromActivitySignal } from './activity-signal-contract';
@@ -62,6 +62,14 @@ import {
 } from './control-center-provider-360';
 import { revenueBlockForProfile } from './control-center-provider-revenue.service';
 import { ProviderAcquisitionService } from '../growth/provider-acquisition-public';
+import { createHash } from 'node:crypto';
+import {
+  jobBelongsToOrg,
+  migrationViewFromJobs,
+  migrationViewUnavailable,
+  parseMigrationJobCreate,
+} from './control-center-migration-hub';
+import { MigrationHubClient } from './control-center-migration-hub.client';
 import {
   assertNoClinicalColumns,
   authorizeExportDownload,
@@ -114,6 +122,7 @@ export class ControlCenterProvider360Service {
     private readonly partners: ProductPartnerReadClient,
     private readonly activityPolicies: ActivityPolicyService,
     @Optional() private readonly acquisitionCrm?: ProviderAcquisitionService,
+    @Optional() private readonly migrationHub?: MigrationHubClient,
   ) {}
 
   private assertEnabled() {
@@ -556,6 +565,9 @@ export class ControlCenterProvider360Service {
     if (tabs.includes('adoption')) {
       tabPayload.adoption = adoptionOf(f);
     }
+    if (tabs.includes('migration')) {
+      tabPayload.migration = await this.migrationForFacts(f);
+    }
     if (tabs.includes('support')) {
       const tasks = await this.prisma.customerSuccessTask.findMany({
         where: { orgRef: f.orgRef },
@@ -584,6 +596,63 @@ export class ControlCenterProvider360Service {
       clinical: 'DENIED' as const,
       ...tabPayload,
     };
+  }
+
+  async migration(u: AuthUser, orgRef: string) {
+    this.assertEnabled();
+    this.caps(u, 'read');
+    const f = await this.factsForOrg(u, orgRef, new Date());
+    const view = await this.migrationForFacts(f);
+    await this.audit(u, 'provider_360.migration_viewed', f.orgRef, { market: f.market, availability: view.availability });
+    return { orgRef: f.orgRef, market: f.market, product: f.product, ...view };
+  }
+
+  async createMigrationJob(u: AuthUser, orgRef: string, body: Record<string, unknown>) {
+    this.assertEnabled();
+    this.caps(u, 'manageAccounts');
+    const f = await this.factsForOrg(u, orgRef, new Date());
+    let parsed: ReturnType<typeof parseMigrationJobCreate>;
+    try {
+      parsed = parseMigrationJobCreate(body ?? {}, { orgRef: f.orgRef, canonicalOrgId: f.canonicalOrgId, market: f.market });
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'INVALID_INPUT';
+      throw badRequest(code, 'Migration job request is not valid for this organisation');
+    }
+    const hub = this.migrationHub ?? new MigrationHubClient();
+    const tenantId = f.canonicalOrgId ?? f.orgRef;
+    const id = `mhjob_cc_${createHash('sha256').update(`${f.orgRef}:${parsed.idempotencyKey}`).digest('hex').slice(0, 24)}`;
+    const created = await hub.createJob({
+      id,
+      projectId: parsed.projectId,
+      residencyCell: parsed.residencyCell,
+      tenantId,
+    });
+    const confirmed = created.ok ? created : await hub.getJob(id);
+    if (!confirmed.ok) {
+      await this.audit(u, 'provider_360.migration_job_refused', f.orgRef, { reasonCode: created.ok ? confirmed.reasonCode : created.reasonCode });
+      throw unavailable('MIGRATION_HUB_UNAVAILABLE', 'Migration Hub did not create the job', {
+        reasonCode: created.ok ? confirmed.reasonCode : created.reasonCode,
+      });
+    }
+    const job = confirmed.data;
+    if (!jobBelongsToOrg(job, { orgRef: f.orgRef, canonicalOrgId: f.canonicalOrgId })) {
+      throw unavailable('MIGRATION_HUB_UNAVAILABLE', 'Migration Hub job could not be confirmed for this organisation');
+    }
+    await this.audit(u, 'provider_360.migration_job_requested', f.orgRef, {
+      jobId: job.id,
+      stage: job.stage,
+      residencyCell: job.residencyCell,
+    });
+    return { orgRef: f.orgRef, job, clinical: 'DENIED' as const, sor: 'kiorly-migration-hub' as const };
+  }
+
+  private async migrationForFacts(f: { orgRef: string; canonicalOrgId: string | null }) {
+    const hub = this.migrationHub ?? new MigrationHubClient();
+    if (!hub.credential()) return migrationViewUnavailable('HUB_NOT_CONFIGURED');
+    const listed = await hub.listJobs();
+    if (!listed.ok) return migrationViewUnavailable(listed.reasonCode);
+    const scoped = listed.data.filter((job) => jobBelongsToOrg(job, { orgRef: f.orgRef, canonicalOrgId: f.canonicalOrgId }));
+    return migrationViewFromJobs(scoped);
   }
 
   async listSavedViews(u: AuthUser) {

@@ -173,6 +173,7 @@ export const PROV_TABS = [
   'compliance',
   'adoption',
   'support',
+  'migration',
 ] as const;
 export type ProvTab = (typeof PROV_TABS)[number];
 
@@ -180,7 +181,7 @@ export type ProvTab = (typeof PROV_TABS)[number];
 export function allowedProvTabs(roles: readonly string[]): ProvTab[] {
   const c = provCapabilities(roles);
   if (!c.read) return [];
-  const tabs: ProvTab[] = ['overview', 'onboarding', 'activity', 'marketplace', 'adoption', 'support'];
+  const tabs: ProvTab[] = ['overview', 'onboarding', 'activity', 'marketplace', 'adoption', 'support', 'migration'];
   if (c.crm) tabs.push('acquisition');
   if (c.commercial) tabs.push('commercial');
   if (c.compliance) tabs.push('compliance');
