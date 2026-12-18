@@ -33836,8 +33836,19 @@ export interface components {
             key: string;
         };
         GateEntryDto: {
+            /** @description Registry record (gate-catalogue.ts): human name, description, why it exists, who approves */
+            nameEn: string;
+            /** @enum {string} */
+            approver: "FOUNDER_SUPER_ADMIN" | "FOUNDER_AFTER_COUNSEL" | "FOUNDER_AFTER_CLINICAL_REVIEW" | "FOUNDER_AFTER_TECHNICAL_REVIEW";
             flags: components["schemas"]["GateFlagDto"][];
             gateId: string;
+            nameAr: string;
+            descriptionEn: string;
+            descriptionAr: string;
+            whyEn: string;
+            whyAr: string;
+            requirementEn: string;
+            requirementAr: string;
         };
         GateBoardDto: {
             gates: components["schemas"]["GateEntryDto"][];

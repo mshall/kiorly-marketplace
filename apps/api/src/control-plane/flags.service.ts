@@ -6,6 +6,7 @@ import { outboundFetch } from '../common/outbound-http';
 import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, forbidden, notFound, conflict } from '../common/errors';
 import { verifyGateTicket } from './approval-gate';
+import { effectiveGateIds, gateById } from './gate-catalogue';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
@@ -25,6 +26,11 @@ export interface SetValueInput {
 }
 
 /** Dev/test evidence for flags that list gate ids is labelled `DEV-ONLY-NOT-A-REAL-GATE:<GATE>` (counts as that gate, never accepted in production). */
+/** Registry fields of a gate for the board and the info popup (one source: gate-catalogue.ts). An id the registry does not know gets empty text, which the unit test makes impossible for catalogue flags. */
+const gateInfo = (gateId: string) => {
+  const g = gateById(gateId);
+  return { nameEn: g?.nameEn ?? gateId, nameAr: g?.nameAr ?? gateId, descriptionEn: g?.descriptionEn ?? '', descriptionAr: g?.descriptionAr ?? '', whyEn: g?.whyEn ?? '', whyAr: g?.whyAr ?? '', approver: g?.approver ?? 'FOUNDER_SUPER_ADMIN', requirementEn: g?.requirementEn ?? '', requirementAr: g?.requirementAr ?? '' };
+};
 export const DEV_GATE_PREFIX = 'DEV-ONLY-NOT-A-REAL-GATE:';
 const baseGateId = (id: string) => (id.startsWith(DEV_GATE_PREFIX) ? id.slice(DEV_GATE_PREFIX.length) : id);
 const DEV_PRODUCT_SECRET = 'ff_dev_secret_change_me';
@@ -317,7 +323,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** One human action for a gate shared by several flags (e.g. GHV1 unlocks clinic.home_visits and kiorly.home_visits): still one audited evidence row per flag. */
   async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl?: string }, owner?: (product: string) => boolean) {
-    const all = await this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true, gateIds: { has: baseGateId(gateId) } } });
+    const all = (await this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true } })).filter((d) => effectiveGateIds(d.key, d.gateIds).includes(baseGateId(gateId)));
     const defs = owner ? all.filter((d) => owner(d.product)) : all; // each console records evidence only for flags it owns
     if (!defs.length) throw notFound('GATE_NOT_FOUND', `No launch-locked flag lists gate ${gateId}`);
     let version = 0;
@@ -336,13 +342,15 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   /** Gate board for the super admin: every gate id, the flags it unlocks and who recorded what (no gate is ever implied). */
   async gateBoard() {
     const [defs, gates] = await Promise.all([this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true }, orderBy: { key: 'asc' } }), this.prisma.flagGateEvidence.findMany()]);
-    const ids = [...new Set(defs.flatMap((d) => d.gateIds))].sort();
+    const gidsOf = (d: { key: string; gateIds: string[] }) => effectiveGateIds(d.key, d.gateIds);
+    const ids = [...new Set(defs.flatMap(gidsOf))].sort();
     return {
       gates: ids.map((gateId) => ({
         gateId,
-        flags: defs.filter((d) => d.gateIds.includes(gateId)).map((d) => {
+        ...gateInfo(gateId),
+        flags: defs.filter((d) => gidsOf(d).includes(gateId)).map((d) => {
           const ev = gates.find((x) => canonicalFlagKey(x.flagKey) === d.key && baseGateId(x.gateId) === gateId);
-          return { key: d.key, product: d.product, requiredGates: d.gateIds, evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, approvalTicketId: ev.approvalTicketId ?? null, recordedBy: ev.recordedBy } : null };
+          return { key: d.key, product: d.product, requiredGates: gidsOf(d), evidence: ev ? { approver: ev.approver, approvedOn: ev.approvedOn, documentUrl: ev.documentUrl, approvalTicketId: ev.approvalTicketId ?? null, recordedBy: ev.recordedBy } : null };
         }),
       })),
     };
@@ -488,7 +496,8 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       const last = audits.find((a) => canonicalFlagKey(a.flagKey) === d.key);
       const ev = gates.filter((g) => canonicalFlagKey(g.flagKey) === d.key);
       const gate = ev[0];
-      const missing = d.launchLocked ? (d.gateIds.length ? d.gateIds.filter((id) => !ev.some((e) => baseGateId(e.gateId) === id)) : ev.length ? [] : ['ANY']) : [];
+      const shown = effectiveGateIds(d.key, d.gateIds);
+      const missing = d.launchLocked ? (d.gateIds.length ? d.gateIds.filter((id) => !ev.some((e) => baseGateId(e.gateId) === id)) : ev.length ? [] : shown.length ? shown : ['ANY']) : [];
       return {
         key: d.key, product: d.product, class: d.class, scopes: d.scopes, dependsOn: d.dependsOn, moneyPath: d.moneyPath, launchLocked: d.launchLocked, whenOff: d.whenOff, gateHint: d.gateHint,
         effective: { global: global.effective, market: { [market]: marketEval.effective } },
@@ -497,7 +506,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         source: src ? { scope: src.scope, scopeId: src.scopeId, reason: src.reason, ticket: src.ticket, setBy: src.setBy, expiresAt: src.expiresAt, at: src.updatedAt } : marketEval.reason === 'AWAITING_GATE' ? { scope: 'GATE' } : marketEval.reason === 'DEPENDENCY_OFF' ? { scope: 'DEPENDENCY', blockedBy: marketEval.blockedBy } : { scope: 'DEFAULT' },
         overrides: vals.map((v) => ({ scope: v.scope, scopeId: v.scopeId, reason: v.reason, ticket: v.ticket, expiresAt: v.expiresAt, startsAt: v.startsAt })),
         gate: gate ? { gateId: gate.gateId, approver: gate.approver, approvedOn: gate.approvedOn, documentUrl: gate.documentUrl, approvalTicketId: gate.approvalTicketId ?? null } : null,
-        gateIds: d.gateIds, edition: d.edition,
+        gateIds: shown, edition: d.edition,
         gates: ev.map((e) => ({ gateId: e.gateId, approver: e.approver, approvedOn: e.approvedOn, documentUrl: e.documentUrl, approvalTicketId: e.approvalTicketId ?? null })),
         missingGates: missing,
         lastChange: last ? { at: last.createdAt, actor: last.actor, event: last.event, newValue: last.newValue, reason: last.reason } : null,

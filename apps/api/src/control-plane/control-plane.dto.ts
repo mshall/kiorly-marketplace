@@ -164,6 +164,15 @@ export class GateFlagDto {
 }
 export class GateEntryDto {
   gateId!: string;
+  @ApiProperty({ description: 'Registry record (gate-catalogue.ts): human name, description, why it exists, who approves' }) nameEn!: string;
+  nameAr!: string;
+  descriptionEn!: string;
+  descriptionAr!: string;
+  whyEn!: string;
+  whyAr!: string;
+  @ApiProperty({ enum: ['FOUNDER_SUPER_ADMIN', 'FOUNDER_AFTER_COUNSEL', 'FOUNDER_AFTER_CLINICAL_REVIEW', 'FOUNDER_AFTER_TECHNICAL_REVIEW'] }) approver!: string;
+  requirementEn!: string;
+  requirementAr!: string;
   @ApiProperty({ type: [GateFlagDto] }) flags!: GateFlagDto[];
 }
 export class GateBoardDto { @ApiProperty({ type: [GateEntryDto] }) gates!: GateEntryDto[] }

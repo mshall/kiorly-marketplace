@@ -18,6 +18,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { isSuperAdmin } from "@/auth/RequireOps";
 import { formatAge, formatDateTime } from "@/lib/format";
 import { GateDialog } from "./flags/GateDialog";
+import { GateInfoButton, gateText, type GateRecord } from "./flags/GateInfo";
 import { ToggleDialog } from "./flags/ToggleDialog";
 import { TicketsTab } from "./flags/TicketsTab";
 import { MarketSelect, PendingBanner, useFlagError } from "./flags/shared";
@@ -165,7 +166,8 @@ function GatesTab({ canAct }: { canAct: boolean }) {
     <div className="space-y-3" data-testid="gate-board">
       <p className="text-sm text-muted-foreground">{t("flags.gatesHint")}</p>
       <DataTable caption={t("flags.tabs.gates")} rows={board.data!.gates} rowKey={(g) => g.gateId} empty={t("common.empty")} columns={[
-        { key: "g", header: t("flags.gateId"), cell: (g) => <b data-testid={`board-${g.gateId}`}>{g.gateId}</b> },
+        { key: "g", header: t("flags.gateId"), cell: (g) => <span className="flex items-center gap-1"><b data-testid={`board-${g.gateId}`}>{g.gateId}</b><GateInfoButton gate={g as unknown as GateRecord} /></span> },
+        { key: "n", header: t("flags.gateName"), cell: (g) => { const x = gateText(g as unknown as GateRecord, i18n.language); return <div className="max-w-md text-xs"><b data-testid={`board-name-${g.gateId}`}>{x.name}</b><p className="text-muted-foreground">{x.description}</p></div>; } },
         { key: "f", header: t("flags.unlocks"), cell: (g) => <ul className="space-y-1 text-xs">{g.flags.map((x) => <li key={x.key} className="flex items-center gap-2"><code dir="ltr">{x.key}</code>{x.evidence ? <Badge variant="success">{t("flags.gateEvidence")}</Badge> : <Badge variant="warning">{t("flags.gateMissing")}</Badge>}</li>)}</ul> },
         { key: "e", header: t("flags.evidence"), cell: (g) => { const e = g.flags.find((x) => x.evidence)?.evidence as { approver?: string; approvedOn?: string; approvalTicketId?: string | null } | null | undefined; const tk = e?.approvalTicketId ? (tickets.data ?? []).find((x) => x.id === e.approvalTicketId) : undefined; return e ? <span className="text-xs" data-testid={`board-evidence-${g.gateId}`}>{tk ? <b>{tk.ticketNo} · </b> : null}{e.approver} · {formatDateTime(e.approvedOn ?? null, i18n.language)}{tk ? ` · ${tk.scope}${tk.scopeId ? `:${tk.scopeId}` : ""}` : ""}</span> : "—"; } },
         { key: "a", header: "", cell: (g) => <Button size="sm" variant="outline" disabled={!canAct} onClick={() => setGate(g.gateId)} data-testid={`record-${g.gateId}`}><KeyRound aria-hidden="true" />{t("flags.gateRecord")}</Button> },

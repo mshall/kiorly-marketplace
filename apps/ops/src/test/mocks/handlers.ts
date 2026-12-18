@@ -130,7 +130,7 @@ export const opsHandlers = [
     return HttpResponse.json(ids.map((id) => (people[id] ? { id, displayName: people[id], kind: "PERSON" } : /^system/.test(id) ? { id, displayName: id, kind: "SYSTEM" } : { id, displayName: id, kind: "UNKNOWN" })));
   }),
   http.get("/api/v1/markets", () => HttpResponse.json([{ code: "EG", live: true }])),
-  http.get("/api/v1/admin/gates", () => HttpResponse.json({ gates: ["GKN1", "GTEL1", "GTEL2"].map((gateId) => ({ gateId, flags: [] })) })),
+  http.get("/api/v1/admin/gates", () => HttpResponse.json({ gates: ["GKN1", "GTEL1", "GTEL2", "GHV1", "GHV2"].map((gateId) => ({ gateId, nameEn: `${gateId} name`, nameAr: `${gateId} الاسم`, descriptionEn: `${gateId} description`, descriptionAr: `${gateId} الوصف`, whyEn: `${gateId} why`, whyAr: `${gateId} السبب`, approver: "FOUNDER_AFTER_COUNSEL", requirementEn: `${gateId} requirement`, requirementAr: `${gateId} المتطلب`, flags: gateId.startsWith("GHV") ? [{ key: "clinic.home_visits", requiredGates: ["GHV1", "GHV2"], evidence: null }] : [] })) })),
   http.get("/api/v1/admin/organisations/options", ({ request }) => {
     const q = (new URL(request.url).searchParams.get("q") ?? "").toLowerCase();
     return HttpResponse.json({ items: MOCK_ORGS.filter((o) => !q || o.name.toLowerCase().includes(q)), nextCursor: null });
