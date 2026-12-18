@@ -142,6 +142,7 @@ export default function ControlCenterProviderRegistryPage() {
             <option value="">{t("controlCenter.prov.any")}</option>
             <option value="UNKNOWN">UNKNOWN</option>
             <option value="NEVER_SUBSCRIBED">NEVER_SUBSCRIBED</option>
+            <option value="PREVIOUSLY_SUBSCRIBED">PREVIOUSLY_SUBSCRIBED</option>
             <option value="ACTIVE_TRIAL">ACTIVE_TRIAL</option>
             <option value="ACTIVE_PAID">ACTIVE_PAID</option>
             <option value="FREE">FREE</option>

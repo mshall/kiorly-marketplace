@@ -55,6 +55,7 @@ const SHARED_PREFIXES = [
   ['admin/internal/control-center/audit-events', 'Audit Center search; scoped by product/country; allow-list redaction'],
   ['admin/internal/control-center/admin-search', 'permission-aware admin search; categories gated by role; ticketScope ABAC; no PHI'],
   ['admin/internal/control-center/reporting', 'Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse'],
+  ['admin/internal/control-center/calendar', 'R11-21 Unified Business Calendar; live aggregation; assignment-preserving ABAC; flag OFF by default; no second calendar SoR'],
   ['admin/internal/control-center/enterprise-ops', 'WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker'],  ['admin/internal/control-center/cms', 'Enterprise CMS content hub; SHARED shell; marketplace/business/shared surface ABAC; flag OFF by default; not a second CMS'],
   ['admin/internal/control-center/exceptions', 'Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default'],
 ];

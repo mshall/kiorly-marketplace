@@ -36,6 +36,7 @@ export const ROLE_PRODUCT_SCOPE: Record<string, ControlWorkspace> = {
 
 /** Path prefix → workspace (keep in sync with API OPS_PATH_WORKSPACE). */
 export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspace]> = [
+  // /control-center/calendar untagged — SHARED; assignment ABAC; product seats open it from their workspace (mirror API)
   ["/pay-control", "global"], ["/integrations", "global"], ["/identity-governance", "global"], ["/identity", "global"],
   ["/comms", "global"], ["/staff", "global"], ["/access-review", "global"], ["/insurance-control", "global"], ["/channels-config", "global"],
   ["/operations", "global"], ["/automation", "global"], ["/outbox", "global"], ["/seo", "global"], ["/finance", "global"],

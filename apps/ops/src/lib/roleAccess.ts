@@ -100,6 +100,7 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/control-center/customer-success/adoption", [...SUPERS, "business_super_admin", "kiorly_admin", "kiorly_ops", "kiorly_support", "kiorly_sales"]],
   ["/control-center/audit", [...SUPERS, "ops_admin", "legal", "finance", "support", "kiorly_legal", "kiorly_support"]],
   ["/control-center/reporting", ALL],
+  ["/control-center/calendar", CONSOLE_ROLES.filter((r) => !r.startsWith("passport_ops_"))],
   // Unit economics + manual cost lines: mirrors UNIT_ECONOMICS_READ_ROLES. Global workspace and GLOBAL_FINANCIAL_GOVERNANCE, like the Pay rails: product supers are not offered it
   ["/control-center/unit-economics", ["platform_owner", "super_admin", "ops_admin", "finance"]],
   ["/identity-governance", [...SUPERS, ...STEWARDS]],

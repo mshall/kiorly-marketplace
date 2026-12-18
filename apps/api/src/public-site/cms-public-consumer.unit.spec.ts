@@ -97,7 +97,14 @@ describe('CMS public consumer helpers (WS5)', () => {
     expect(html).toContain('<h2>Hello</h2>');
     expect(html).toContain('href="/en/eg"');
     expect(html).toContain('data-asset="cmsa_x"');
+    expect(html).not.toContain('<img ');
     expect(html).not.toMatch(/<script/i);
+
+    const withSrc = renderCmsBlocksHtml(
+      [{ type: 'image', props: { assetId: 'cmsa_x', alt: 'Hero', src: '/api/v1/public/cms-dam/cmsa_x/v/1' } }],
+      'en',
+    );
+    expect(withSrc).toContain('<img src="/api/v1/public/cms-dam/cmsa_x/v/1" alt="Hero"/>');
 
     const page = renderCmsPublicHtml({
       locale: 'en',

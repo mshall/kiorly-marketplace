@@ -70,6 +70,15 @@ export {
 } from './control-center-reporting';
 export type { ReportDomain, ReportDomainDef } from './control-center-reporting';
 export {
+  BUSINESS_CALENDAR_ENABLE_ENV,
+  businessCalendarDenial,
+  businessCalendarEnabled,
+  calendarScopeFor,
+  calendarWindow,
+  parseCalendarQuery,
+  resolveCalendarFilters,
+} from './control-center-business-calendar';
+export {
   CONTROL_CENTER_EXPORT_RETENTION_HOURS,
   authorizeExportDownload,
   csvCell,
@@ -78,6 +87,11 @@ export {
   sealGeneratedExport,
   toCsv,
 } from './control-center-secure-export';
+export {
+  damPublicDeliveryEligible,
+  damPublicImageSrcAllowed,
+  damResolvePublicDeliveryUrl,
+} from './control-center-cms-dam-delivery';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';

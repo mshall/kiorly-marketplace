@@ -27,6 +27,7 @@ import { ControlCenterRenewalRetentionService } from './control-center-renewal-r
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
 import { ControlCenterCmsPublishService } from './control-center-cms-publish.service';
 import { ControlCenterCmsDamController } from './control-center-cms-dam.controller';
+import { ControlCenterCmsDamPublicController } from './control-center-cms-dam-public.controller';
 import { ControlCenterCmsDamService } from './control-center-cms-dam.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
@@ -46,6 +47,8 @@ import { BillingReadService } from './billing-read.service';
 import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
+import { ControlCenterBusinessCalendarController } from './control-center-business-calendar.controller';
+import { ControlCenterBusinessCalendarService } from './control-center-business-calendar.service';
 import { ControlCenterReportingJob } from './control-center-reporting.job';
 import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
 import { ControlCenterCommercialManagementController } from './control-center-commercial-management.controller';
@@ -74,12 +77,14 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ControlCenterRenewalRetentionController,
     ControlCenterCmsPublishController,
     ControlCenterCmsDamController,
+    ControlCenterCmsDamPublicController,
     DashboardLayoutController,
     PatientDashboardLayoutController,
     OpsQueueBoardController,
     ExecutiveDashboardController,
     BillingReadController,
     ControlCenterReportingController,
+    ControlCenterBusinessCalendarController,
     ControlCenterCommercialManagementController,
     ActivityPolicyController,
     ProviderFollowupController,
@@ -128,6 +133,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     BillingReadService,
     ProductPartnerReadClient,
     ControlCenterReportingService,
+    ControlCenterBusinessCalendarService,
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
     ControlCenterCommercialManagementService,
@@ -146,6 +152,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ProductPartnerReadClient,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
+    ControlCenterBusinessCalendarService,
   ],
 })
 export class OpsModule {}
