@@ -179,6 +179,10 @@ export function mapProspectToFollowupFacts(input: AuthoritativeProspectFactInput
     'CONVERTING',
     'CONVERTED',
     'ONBOARDING_HANDOFF',
+    'REGISTERING',
+    'REGISTERED',
+    'ONBOARDING',
+    'ACTIVATED',
   ]);
   const demoCompleted = AFTER_DEMO.has(stage);
 

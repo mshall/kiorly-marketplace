@@ -10561,3 +10561,72 @@ model Pv2G6SearchEvalRun {
   createdBy      String
   createdAt      DateTime @default(now())
 }
+
+// ═══════════════ PASSPORT V3 g3, s07 app control (module visibility config) and s08 marketplace participation (begin; owner: Claude V3 g3; additive; migration 20271219300000) ═══════════════
+/// One immutable, versioned, checksummed module-visibility configuration per environment. Rollback and kill create a NEW higher version. Never edited after creation except approval fields.
+model PassportV3ConfigVersion {
+  id           String    @id @default(cuid())
+  env          String
+  version      Int
+  status       String    @default("PENDING_APPROVAL")
+  body         Json
+  checksum     String
+  owner        String
+  reason       String
+  kind         String    @default("PUBLISH")
+  rollbackOf   Int?
+  makerSub     String
+  approverSub  String?
+  approvedAt   DateTime?
+  rejectedNote String?
+  effectiveAt  DateTime
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+
+  @@unique([env, version])
+  @@index([env, status, effectiveAt])
+}
+
+/// Append-only audit of configuration and participation decisions. Ids, versions and reason codes only.
+model PassportV3Audit {
+  id          String   @id @default(cuid())
+  domain      String
+  subjectKind String
+  subjectId   String
+  action      String
+  actor       String
+  detail      Json?
+  createdAt   DateTime @default(now())
+
+  @@index([domain, subjectKind, subjectId, createdAt])
+}
+
+/// A person's own Marketplace choice per region and service. accountKey is a pseudonym (HMAC), never the account id. INVITED is set by an operator; everything else by the person.
+model PassportV3Participation {
+  id               String    @id @default(cuid())
+  accountKey       String
+  region           String
+  service          String
+  state            String    @default("NOT_ASKED")
+  termsVersion     String?
+  agreementVersion String?
+  optedInAt        DateTime?
+  withdrawnAt      DateTime?
+  invited          Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([accountKey, region, service])
+  @@index([region, service, state])
+}
+
+/// Where a reservation came from and under which agreement, written once when a booking is created.
+model PassportV3ReservationSource {
+  id               String   @id @default(cuid())
+  bookingRef       String   @unique
+  source           String
+  agreementVersion String?
+  configVersion    Int?
+  createdAt        DateTime @default(now())
+}
+// ═══════════════ PASSPORT V3 g3 (end) ═══════════════
