@@ -2,16 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
-import { assignmentsFromLegacyRoles, type RoleAssignment } from '../auth/assignments-public';
+import { assignmentFromJitScope, assignmentsFromLegacyRoles, isAssignmentEffective, type RoleAssignment } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
-import { allowedMarketsForAssignmentsEnv } from './ops-public';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
 import {
   CS_ACCOUNT_DB_FIELDS,
   CS_APPLICATION_DB_FIELDS,
   CS_CONNECTION_DB_FIELDS,
+  csAssigneeOrgInScope,
   CS_REGISTRY_INDEX_DB_FIELDS,
   csOrgRowInScope,
   csPrefetchOrgRefIn,
@@ -461,12 +461,16 @@ export class ControlCenterCustomerSuccessService {
   }
 
   /**
-   * The assignee / owner must be the caller (delegation to self) or an active, not-offboarded
-   * workforce/contact principal whose roles + assignment markets cover Business / this org market.
-   * Structured roleAssignments (when present) are authoritative over flat legacy roles for country/product.
+   * Resolve a CS assignee / owner from workforce directory, Passport contact snapshot,
+   * active JIT grants, and unexpired ENT-07 delegations. Self-assignment uses the same
+   * checks; the live session is only a fallback when the caller has no directory projection.
    */
-  private async assertCsStaff(u: AuthUser, sub: string, market: string, code: 'ASSIGNEE_OUT_OF_SCOPE' | 'OWNER_OUT_OF_SCOPE') {
-    if (sub === u.sub) return;
+  private async resolveCsStaffAuthority(
+    u: AuthUser,
+    sub: string,
+    now: Date,
+    code: 'ASSIGNEE_OUT_OF_SCOPE' | 'OWNER_OUT_OF_SCOPE',
+  ): Promise<{ roles: string[]; assignments: RoleAssignment[] }> {
     const staff = await this.prisma.internalStaffMember.findFirst({
       where: { passportSub: sub },
       select: { roles: true, status: true },
@@ -481,18 +485,120 @@ export class ControlCenterCustomerSuccessService {
       where: { sub },
       select: { roles: true, roleAssignments: true },
     });
-    const roles = (staff?.status === 'ACTIVE' ? staff.roles : null) ?? contact?.roles ?? [];
     const snapshot = Array.isArray(contact?.roleAssignments)
       ? (contact!.roleAssignments as unknown as RoleAssignment[])
       : null;
-    // Prefer structured assignment snapshot when present; else derive from directory roles.
-    const assignments = snapshot?.length ? snapshot : assignmentsFromLegacyRoles(roles);
-    const markets = allowedMarketsForAssignmentsEnv(assignments, { product: 'business' });
-    if (!roles.some((r) => CS_TASK_WRITE_ROLES.includes(r)) || !markets.includes(market)) {
-      throw badRequest(code, 'This person does not hold a Customer Success role for this organisation\'s market', {
+
+    let roles = (staff?.status === 'ACTIVE' ? staff.roles : null) ?? contact?.roles ?? [];
+    let assignments: RoleAssignment[] = snapshot?.length
+      ? snapshot
+      : (roles.length ? assignmentsFromLegacyRoles(roles) : []);
+
+    // Self-assignment still uses the caller's live Passport seats (current, not a stale snapshot).
+    if (sub === u.sub) {
+      if (u.roles?.length) roles = [...u.roles];
+      assignments = u.assignments?.length ? [...u.assignments] : (assignments.length ? assignments : assignmentsFromLegacyRoles(roles));
+    }
+
+    if (staff?.status === 'ACTIVE') {
+      const jit = await this.prisma.controlCenterJitGrant.findMany({
+        where: { granteeSub: sub, status: 'ACTIVE', revokedAt: null, expiresAt: { gt: now } },
+        select: {
+          grantedRoles: true, expiresAt: true, grantedBy: true,
+          scopeProduct: true, scopeMarket: true, scopeVertical: true, scopeOrgId: true,
+        },
+        take: 20,
+      }).catch(() => []);
+      for (const g of jit) {
+        for (const role of g.grantedRoles ?? []) {
+          if (!roles.includes(role)) roles = [...roles, role];
+          assignments = [...assignments, assignmentFromJitScope({
+            role,
+            product: g.scopeProduct ?? 'business',
+            market: g.scopeMarket ?? '',
+            vertical: g.scopeVertical,
+            orgId: g.scopeOrgId,
+            effectiveUntil: g.expiresAt,
+            grantedBy: g.grantedBy,
+          })];
+        }
+      }
+    }
+
+    const delegations = await this.prisma.controlCenterRoleDelegation.findMany({
+      where: {
+        delegateSub: sub,
+        status: 'ACTIVE',
+        revokedAt: null,
+        effectiveFrom: { lte: now },
+        effectiveUntil: { gt: now },
+      },
+      select: {
+        role: true, productScope: true, countries: true, verticals: true,
+        organizations: true, tenants: true, effectiveFrom: true, effectiveUntil: true,
+      },
+      take: 20,
+    }).catch(() => []);
+    for (const d of delegations) {
+      if (d.role && !roles.includes(d.role)) roles = [...roles, d.role];
+      assignments = [...assignments, {
+        role: d.role,
+        productScope: d.productScope as RoleAssignment['productScope'],
+        countries: d.countries,
+        verticals: d.verticals,
+        organizations: d.organizations?.length ? d.organizations : undefined,
+        tenants: d.tenants?.length ? d.tenants : undefined,
+        effectiveFrom: d.effectiveFrom,
+        effectiveUntil: d.effectiveUntil,
+        status: 'ACTIVE',
+        source: 'claim',
+      }];
+    }
+
+    const effective = assignments.filter((a) => isAssignmentEffective(a, now));
+    if (assignments.length > 0 && effective.length === 0) {
+      throw badRequest(code, 'This person has no effective assignment remaining', { sub, reason: 'ASSIGNMENT_EXPIRED' });
+    }
+    return { roles, assignments: effective.length ? effective : assignments };
+  }
+
+  /** Workforce + CS write role must hold before any organisation is assigned. */
+  private async assertCsStaffEligible(
+    u: AuthUser,
+    sub: string,
+    now: Date,
+    code: 'ASSIGNEE_OUT_OF_SCOPE' | 'OWNER_OUT_OF_SCOPE',
+  ): Promise<{ roles: string[]; assignments: RoleAssignment[] }> {
+    const auth = await this.resolveCsStaffAuthority(u, sub, now, code);
+    if (!auth.roles.some((r) => CS_TASK_WRITE_ROLES.includes(r))) {
+      throw badRequest(code, 'This person does not hold a Customer Success role', {
         sub,
         reason: 'INELIGIBLE_ASSIGNMENT',
-        market,
+      });
+    }
+    return auth;
+  }
+
+  /**
+   * Assignee / owner must be an active workforce principal whose current product, country,
+   * vertical, organisation/tenant and effective seats cover this organisation.
+   * Self-assignment does not skip these checks.
+   */
+  private async assertCsStaff(
+    u: AuthUser,
+    sub: string,
+    org: Pick<CsOrgFacts, 'orgRef' | 'market' | 'product' | 'canonicalOrgId'>,
+    code: 'ASSIGNEE_OUT_OF_SCOPE' | 'OWNER_OUT_OF_SCOPE',
+    now = new Date(),
+  ) {
+    const auth = await this.assertCsStaffEligible(u, sub, now, code);
+    const scope = csScopeFor({ roles: auth.roles, assignments: auth.assignments });
+    if (!csAssigneeOrgInScope(scope, org)) {
+      throw badRequest(code, 'This person is not authorized for this organisation\'s assignment scope', {
+        sub,
+        reason: 'ORG_OUT_OF_SCOPE',
+        market: org.market,
+        orgRef: org.orgRef,
       });
     }
   }
@@ -527,7 +633,7 @@ export class ControlCenterCustomerSuccessService {
     const parsed = parseAccountPatch(patchBody, current ? current.revision : null);
     if ('code' in parsed) throw new ApiError(parsed.status ?? 400, parsed.code, parsed.message, { revision: current?.revision ?? null });
     const p = parsed.patch;
-    if (p.ownerSub) await this.assertCsStaff(u, p.ownerSub, f.market, 'OWNER_OUT_OF_SCOPE');
+    if (p.ownerSub) await this.assertCsStaff(u, p.ownerSub, f, 'OWNER_OUT_OF_SCOPE', now);
     const ownerChange = p.ownerSub !== undefined && p.ownerSub !== (current?.ownerSub ?? null)
       ? { ownerSub: p.ownerSub, ownerAssignedBy: p.ownerSub ? u.sub : null, ownerAssignedAt: p.ownerSub ? now : null } : {};
     let saved;
@@ -1211,7 +1317,7 @@ export class ControlCenterCustomerSuccessService {
       const t = await this.prisma.controlCenterSupportTicket.findUnique({ where: { id: parsed.supportTicketId }, select: { productScope: true, market: true, organizationId: true, tenantId: true } });
       if (!t || t.productScope !== 'business' || !assertTicketInScope(ticketScopeFor(u), t)) throw badRequest('SUPPORT_TICKET_UNKNOWN', 'No Business support ticket with this id in your scope');
     }
-    if (parsed.assigneeSub) await this.assertCsStaff(u, parsed.assigneeSub, f.market, 'ASSIGNEE_OUT_OF_SCOPE');
+    if (parsed.assigneeSub) await this.assertCsStaff(u, parsed.assigneeSub, f, 'ASSIGNEE_OUT_OF_SCOPE', now);
     const row = await this.prisma.customerSuccessTask.create({
       data: {
         id: newId('kx_cst'), orgRef: f.orgRef, market: f.market, kind: parsed.kind, category: parsed.category, title: parsed.title, priority: parsed.priority,
@@ -1238,7 +1344,11 @@ export class ControlCenterCustomerSuccessService {
     }
     const plan = planTaskPatch(row, body ?? {}, now);
     if ('code' in plan) throw new ApiError(plan.status ?? 400, plan.code, plan.message, { revision: row.revision });
-    if (plan.patch.assigneeSub) await this.assertCsStaff(u, plan.patch.assigneeSub, row.market, 'ASSIGNEE_OUT_OF_SCOPE');
+    if (plan.patch.assigneeSub) {
+      const assigneeOrg = (await this.loadFacts(scope, now, row.orgRef)).facts[0];
+      if (!assigneeOrg) throw notFound('TASK_NOT_FOUND', 'No Customer Success task with this id in your scope');
+      await this.assertCsStaff(u, plan.patch.assigneeSub, assigneeOrg, 'ASSIGNEE_OUT_OF_SCOPE', now);
+    }
     const res = await this.prisma.customerSuccessTask.updateMany({ where: { id, revision: row.revision }, data: { ...plan.patch, updatedBy: u.sub, revision: { increment: 1 } } });
     if (res.count !== 1) throw new ApiError(409, 'REVISION_CONFLICT', 'The task changed since you loaded it; reload and retry');
     const out = await this.prisma.customerSuccessTask.findUniqueOrThrow({ where: { id } });
@@ -1255,7 +1365,7 @@ export class ControlCenterCustomerSuccessService {
     const parsed = parseAccountPatch(body ?? {}, current ? current.revision : null);
     if ('code' in parsed) throw new ApiError(parsed.status ?? 400, parsed.code, parsed.message, { revision: current?.revision ?? null });
     const p = parsed.patch;
-    if (p.ownerSub) await this.assertCsStaff(u, p.ownerSub, f.market, 'OWNER_OUT_OF_SCOPE');
+    if (p.ownerSub) await this.assertCsStaff(u, p.ownerSub, f, 'OWNER_OUT_OF_SCOPE', now);
     const ownerChange = p.ownerSub !== undefined && p.ownerSub !== (current?.ownerSub ?? null)
       ? { ownerSub: p.ownerSub, ownerAssignedBy: p.ownerSub ? u.sub : null, ownerAssignedAt: p.ownerSub ? now : null } : {};
     const dates = { ...(p.renewalDueAt !== undefined ? { renewalDueAt: p.renewalDueAt } : {}), ...(p.trialEndsAt !== undefined ? { trialEndsAt: p.trialEndsAt } : {}) };
@@ -1279,6 +1389,11 @@ export class ControlCenterCustomerSuccessService {
   async assignOwnerGoverned(u: AuthUser, orgRef: string, ownerSub: string, revision?: number, now = new Date()) {
     this.assertEnabled();
     return this.packageAssignOwner(u, orgRef, { ownerSub, revision }, now);
+  }
+
+  /** Bulk ASSIGN_OWNER: fail the whole request when the owner is globally ineligible (offboard / role / expired seats). */
+  async packageAssertOwnerEligible(u: AuthUser, ownerSub: string, now = new Date()) {
+    await this.assertCsStaffEligible(u, ownerSub, now, 'OWNER_OUT_OF_SCOPE');
   }
 
   private async reportData(u: AuthUser, kind: string, now: Date) {

@@ -8,6 +8,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { AuthRoleAssignment } from '../common/auth';
 import {
   assertCsOrgInScope,
+  csAssigneeOrgInScope,
   csOrgRowInScope,
   csScopeFor,
   CS_PRODUCT,
@@ -108,5 +109,15 @@ describe('FINAL-012 customer success assignment-tuple isolation', () => {
     );
     expect(csOrgRowInScope(scope, { orgRef: 'tn_a', market: 'EG', canonicalOrgId: null })).toBe(false);
     expect(csOrgRowInScope(scope, { orgRef: 'tn_a', market: 'EG', canonicalOrgId: 'org_a' })).toBe(true);
+  });
+
+  it('R11-19: assignee vertical / tenant restrictions fail closed on the organisation row', () => {
+    const dental = csScopeFor(
+      { roles: ['kiorly_support'], assignments: [seat(['EG'], { verticals: ['dental'], tenants: ['tn_a'] })] },
+      env,
+    );
+    expect(csAssigneeOrgInScope(dental, { orgRef: 'tn_a', market: 'EG', product: 'DENTAL' })).toBe(true);
+    expect(csAssigneeOrgInScope(dental, { orgRef: 'tn_a', market: 'EG', product: 'LAB' })).toBe(false);
+    expect(csAssigneeOrgInScope(dental, { orgRef: 'tn_b', market: 'EG', product: 'DENTAL' })).toBe(false);
   });
 });

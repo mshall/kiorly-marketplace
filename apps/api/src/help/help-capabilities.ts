@@ -42,6 +42,7 @@ export const HELP_CAPABILITIES: readonly HelpCapability[] = [
   cap('cc.home.open', 'Open the workspace home and executive view', '/home', ALL),
   cap('cc.permissions.read', 'Open Effective permissions', '/control-center/permissions', ALL),
   cap('cc.reporting.read', 'Open Unified reporting (domains are re-checked per request)', '/control-center/reporting', ALL),
+  cap('cc.calendar.read', 'Open the Unified Business Calendar (events re-checked per assignment)', '/control-center/calendar', INTERNAL_ROLE_NAMES.filter((r) => !r.startsWith('passport_ops_'))),
   cap('cc.approvals.read', 'Open the Approvals inbox', '/control-center/approvals', [...BG, 'marketplace_super_admin', 'business_super_admin', 'ops_admin']),
   cap('cc.provider_registry.read', 'Open the Provider Registry and Provider 360', '/control-center/providers', [...BG, 'business_super_admin', 'kiorly_admin', 'kiorly_ops', 'kiorly_sales', 'kiorly_finance', 'kiorly_legal', 'kiorly_support']),
   cap('cc.commercial_management.read', 'Open Commercial management', '/control-center/commercial-management', [...BG, 'business_super_admin', 'ops_admin', 'finance', 'marketing', 'pricing_publisher', 'kiorly_admin', 'kiorly_ops', 'kiorly_finance', 'kiorly_marketing']),

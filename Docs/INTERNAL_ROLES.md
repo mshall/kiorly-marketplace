@@ -22,22 +22,22 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 124 |
-| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 78 |
-| `sales` | kiorex | marketplace | sales | yes | no | sales | 47 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 98 |
-| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 62 |
-| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 112 |
-| `identity_org_steward` | kiorex | global | operations | yes | no |  | 88 |
-| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 88 |
-| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 109 |
-| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 75 |
-| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 104 |
-| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 70 |
-| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 68 |
-| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 86 |
-| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 46 |
-| `kiorly_support` | kiorly | business | support | yes | no | support | 86 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 126 |
+| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 80 |
+| `sales` | kiorex | marketplace | sales | yes | no | sales | 49 |
+| `legal` | kiorex | global | legal | yes | yes | legal | 100 |
+| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 64 |
+| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 114 |
+| `identity_org_steward` | kiorex | global | operations | yes | no |  | 90 |
+| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 90 |
+| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 111 |
+| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 77 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 106 |
+| `kiorly_sales` | kiorly | business | sales | yes | no | sales | 72 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 70 |
+| `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 88 |
+| `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 48 |
+| `kiorly_support` | kiorly | business | support | yes | no | support | 88 |
 <!-- role-matrix:end -->
 
 Regenerate it with `npx tsx -e "import('./src/auth/internal-roles.ts').then(m=>console.log(m.roleMatrixTable()))"` in `apps/api`.

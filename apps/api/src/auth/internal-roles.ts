@@ -137,6 +137,9 @@ const BASE: readonly AllowRoute[] = [
   g('admin/internal/control-center/admin-search'),
   // ENT-03/04 reporting reads (domain ABAC + export capability re-checked in the service; flag OFF by default).
   ...CC_REPORTING_READ,
+  // R11-21 Unified Business Calendar reads (assignment ABAC in the service; flag OFF by default).
+  g('admin/internal/control-center/calendar'),
+  g('admin/internal/control-center/calendar/catalogue'),
   ...CC_ENTERPRISE_OPS_READ,
 ];
 /** FIN-01 Business SaaS billing read contracts (registry + projections; per-org rows unavailable until product APIs). */

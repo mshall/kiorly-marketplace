@@ -14,6 +14,7 @@ import {
   reportMarketsToQuery,
   reportingDenial,
   reportingEnabled,
+  reportingOwnsExportDomain,
   revalidateReportAuth,
   scheduleIdsOwnedBy,
   shouldDiscloseScheduled,
@@ -57,6 +58,7 @@ describe('ENT-03 Unified Reporting Center', () => {
       'finance',
       'subscription',
       'cs',
+      'provider_registry',
       'adoption',
       'retention',
       'marketing',
@@ -271,6 +273,27 @@ describe('ENT-04 Secure Export framework', () => {
       );
       expect(dl.ok).toBe(true);
 
+      const scoped = {
+        ...ready,
+        domain: 'provider_registry' as const,
+        resourceScope: { product: 'business', organizations: ['org_a'], tenants: ['org_a'] },
+        filters: { ...ready.filters, domain: 'provider_registry' as const },
+      };
+      const stillInScope = await authorizeExportDownload(
+        { sub: 'a', roles: ['platform_owner'] },
+        scoped,
+        sealed.token,
+        { verifyToken: verifyExportDownloadToken, currentOrganizations: ['org_a'], currentTenants: ['org_a'] },
+      );
+      expect(stillInScope.ok).toBe(true);
+      const reduced = await authorizeExportDownload(
+        { sub: 'a', roles: ['platform_owner'] },
+        scoped,
+        sealed.token,
+        { verifyToken: verifyExportDownloadToken, currentOrganizations: ['org_b'], currentTenants: ['org_b'] },
+      );
+      expect(reduced).toMatchObject({ ok: false, code: 'FORBIDDEN_SCOPE' });
+
       const revoked = planRevokeExport(ready, 'a', 'left company');
       expect(revoked).toMatchObject({ artifactId: sealed.artifact.id });
       if ('artifactId' in revoked) await revokeExportArtifact(revoked.artifactId!);
@@ -283,6 +306,25 @@ describe('ENT-04 Secure Export framework', () => {
         { verifyToken: verifyExportDownloadToken },
       );
       expect(afterRevoke).toMatchObject({ ok: false, code: 'EXPORT_REVOKED' });
+    } finally {
+      if (prev === undefined) delete process.env.CONTROL_CENTER_REPORTING_ENABLED;
+      else process.env.CONTROL_CENTER_REPORTING_ENABLED = prev;
+    }
+  });
+
+  it('R11-18: provider_registry is a dedicated export domain (not cs)', () => {
+    const prev = process.env.CONTROL_CENTER_REPORTING_ENABLED;
+    process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
+    try {
+      expect(reportDomainOf('provider_registry')?.exportRoles).toEqual(expect.arrayContaining(['kiorly_admin', 'business_super_admin']));
+      expect(reportDomainOf('provider_registry')?.columns).not.toEqual(expect.arrayContaining(['phone', 'email', 'amountMinor']));
+      const csSeat = planExportRequest({ sub: 'a', roles: ['kiorly_ops'] }, { domain: 'provider_registry' });
+      expect(csSeat).toMatchObject({ code: 'FORBIDDEN_ROLE' });
+      const ok = planExportRequest({ sub: 'a', roles: ['kiorly_admin'] }, { domain: 'provider_registry', columns: ['orgRef', 'market'] });
+      expect(ok).toMatchObject({ ok: true, status: 'QUEUED' });
+      if ('ok' in ok && ok.ok) expect(ok.input.domain).toBe('provider_registry');
+      expect(reportingOwnsExportDomain('provider_registry')).toBe(false);
+      expect(reportingOwnsExportDomain('cs')).toBe(true);
     } finally {
       if (prev === undefined) delete process.env.CONTROL_CENTER_REPORTING_ENABLED;
       else process.env.CONTROL_CENTER_REPORTING_ENABLED = prev;
