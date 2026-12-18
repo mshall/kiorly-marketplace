@@ -1005,6 +1005,21 @@ export class ProviderFollowupService {
         results.push({ runId: row.id, outcome: 'SKIPPED_TERMINAL' });
         continue;
       }
+      const market = String((row.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET).toUpperCase();
+      try {
+        await this.authorizeTarget(
+          actor,
+          {
+            targetRef: row.targetRef,
+            targetKind: row.targetKind === 'PROSPECT' ? 'PROSPECT' : 'ORG',
+            requestedMarket: market,
+          },
+          now,
+        );
+      } catch {
+        results.push({ runId: row.id, outcome: 'SKIPPED_OUT_OF_SCOPE' });
+        continue;
+      }
       const claimed = await this.prisma.growthProviderFollowUpRun.updateMany({
         where: {
           id: row.id,
@@ -1036,7 +1051,6 @@ export class ProviderFollowupService {
         results.push({ runId: row.id, outcome: 'RULE_INACTIVE' });
         continue;
       }
-      const market = String((row.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET).toUpperCase();
       try {
         if (row.status === 'FAILED') {
           await this.prisma.growthProviderFollowUpRun.update({

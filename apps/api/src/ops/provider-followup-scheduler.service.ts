@@ -14,6 +14,7 @@ import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { deploymentSupportedMarkets } from './control-center-p12';
+import { RESOURCE_PRODUCT, resolveResourceMarkets } from './control-center-resource-scope';
 import { providerFollowupAutomationDenial } from './provider-followup';
 import {
   FOLLOWUP_SCHEDULER_ACTOR_SUB,
@@ -37,7 +38,7 @@ export class ProviderFollowupSchedulerService {
     private readonly cs: ControlCenterCustomerSuccessService,
   ) {}
 
-  async runDue(instanceId: string, now = new Date()): Promise<{
+  async runDue(instanceId: string, now = new Date(), operator?: AuthUser): Promise<{
     processed: number;
     evaluated: number;
     enabledRules?: number;
@@ -53,6 +54,11 @@ export class ProviderFollowupSchedulerService {
         skipped: 'FEATURE_DISABLED',
       };
     }
+
+    // Manual ticks stay inside the caller's assignment. They do not take the
+    // global lease or advance the system cursor, so a scoped operator cannot
+    // evaluate or execute another market's follow-ups.
+    if (operator) return this.runScopedTick(operator, instanceId, now);
 
     await this.prisma.growthProviderFollowUpSchedulerLease.upsert({
       where: { id: FOLLOWUP_SCHEDULER_LEASE_ID },
@@ -195,19 +201,89 @@ export class ProviderFollowupSchedulerService {
     }
   }
 
-  private async nextOrgBatch(cursor: string | null) {
-    const { organisations } = await this.cs.packageScopedOrgIndex(SCHEDULER_ACTOR);
+  private async runScopedTick(operator: AuthUser, instanceId: string, now: Date) {
+    const enabledRules = await this.prisma.growthProviderFollowUpRule.count({
+      where: { enabled: true, paused: false },
+    });
+    const evalOutcomes: Array<{ targetRef: string; targetKind: string; outcome: string }> = [];
+    let evaluated = 0;
+    if (enabledRules > 0) {
+      const orgs = await this.nextOrgBatch(null, operator);
+      for (const org of orgs) {
+        try {
+          await this.followups.evaluateTarget(
+            operator,
+            { targetRef: org.orgRef, targetKind: 'ORG', market: org.market, mode: 'execution' },
+            now,
+          );
+          evaluated += 1;
+          evalOutcomes.push({ targetRef: org.orgRef, targetKind: 'ORG', outcome: 'EVALUATED' });
+        } catch (e) {
+          evalOutcomes.push({
+            targetRef: org.orgRef,
+            targetKind: 'ORG',
+            outcome: ((e as { code?: string }).code ?? (e as Error).message ?? 'EVAL_FAILED').slice(0, 80),
+          });
+        }
+      }
+      const prospects = await this.nextProspectBatch(null, operator);
+      for (const p of prospects) {
+        try {
+          await this.followups.evaluateTarget(
+            operator,
+            { targetRef: p.id, targetKind: 'PROSPECT', market: p.market, mode: 'execution' },
+            now,
+          );
+          evaluated += 1;
+          evalOutcomes.push({ targetRef: p.id, targetKind: 'PROSPECT', outcome: 'EVALUATED' });
+        } catch (e) {
+          evalOutcomes.push({
+            targetRef: p.id,
+            targetKind: 'PROSPECT',
+            outcome: ((e as { code?: string }).code ?? (e as Error).message ?? 'EVAL_FAILED').slice(0, 80),
+          });
+        }
+      }
+    }
+    const runs = await this.followups.processDueFollowupRuns(operator, instanceId, now);
+    await this.prisma.auditLog.create({
+      data: {
+        actor: operator.sub,
+        action: 'provider_followup.scheduler_tick',
+        resource: 'provider-followup',
+        metadata: {
+          instanceId,
+          scoped: true,
+          evaluated,
+          enabledRules,
+          processedRuns: runs.length,
+          failedRuns: runs.filter((r) => r.outcome === 'FAILED').length,
+        } as object,
+      },
+    });
+    return { processed: runs.length, evaluated, enabledRules, evalOutcomes, runs };
+  }
+
+  private async nextOrgBatch(cursor: string | null, actor: AuthUser = SCHEDULER_ACTOR) {
+    const { organisations } = await this.cs.packageScopedOrgIndex(actor);
     const sorted = [...organisations].sort((a, b) => a.orgRef.localeCompare(b.orgRef));
     const start = cursor ? sorted.findIndex((o) => o.orgRef > cursor) : 0;
     const from = start < 0 ? 0 : start;
     return sorted.slice(from, from + FOLLOWUP_TARGET_BATCH);
   }
 
-  private async nextProspectBatch(cursor: string | null) {
-    const markets = deploymentSupportedMarkets();
+  private async nextProspectBatch(cursor: string | null, actor: AuthUser = SCHEDULER_ACTOR) {
+    const markets = actor === SCHEDULER_ACTOR
+      ? deploymentSupportedMarkets()
+      : resolveResourceMarkets({
+          roles: actor.roles,
+          assignments: actor.assignments,
+          product: RESOURCE_PRODUCT.providers,
+        });
+    if (!markets.length) return [];
     return this.prisma.growthProviderProspect.findMany({
       where: {
-        market: { in: markets },
+        market: { in: [...markets] },
         ...(cursor ? { id: { gt: cursor } } : {}),
       },
       select: { id: true, market: true },

@@ -159,6 +159,6 @@ export class ProviderFollowupController {
       'R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation.',
   })
   runDue(@CurrentUser() u: AuthUser) {
-    return this.scheduler.runDue(`manual:${u.sub}`);
+    return this.scheduler.runDue(`manual:${u.sub}`, new Date(), u);
   }
 }

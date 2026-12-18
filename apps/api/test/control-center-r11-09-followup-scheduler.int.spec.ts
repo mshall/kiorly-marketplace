@@ -122,6 +122,49 @@ describe('R11-09 provider follow-up durable scheduler', () => {
     expect(await c.prisma.customerSuccessTask.count({ where: { orgRef: 'fu_r11_09_eg' } })).toBe(1);
   });
 
+  it('manual run-due stays inside the caller assignment and does not execute another market', async () => {
+    await enableRule({ requiresApproval: false });
+    await c.prisma.partnerConnection.create({
+      data: {
+        id: 'pc_r11_09_sa',
+        kind: 'CLINIC',
+        orgRef: 'fu_r11_09_sa',
+        name: 'Synthetic FU R11-09 SA',
+        nameAr: 'عيادة',
+        market: 'SA',
+        statusTokenHash: 'h',
+        status: 'LIVE',
+        liveAt: new Date(Date.now() - 10 * 86_400_000),
+        readiness: { steps: [{ key: 'a', status: 'done' }] },
+      },
+    });
+    const saSeat = {
+      Authorization: `Bearer ${await c.token({
+        sub: 'fu_r11_09_sa_ops',
+        roles: ['business_super_admin'],
+        claims: {
+          kx_role_assignments: [{
+            role: 'business_super_admin',
+            productScope: 'business',
+            countries: ['SA'],
+            verticals: ['*'],
+            status: 'ACTIVE',
+          }],
+        },
+      })}`,
+    };
+    const manual = await c.http()
+      .post('/api/v1/admin/internal/control-center/provider-followups/run-due')
+      .set({ ...saSeat, 'x-kiorly-market': 'SA' });
+    expect([manual.status, manual.body?.code ?? null]).toEqual([201, null]);
+    expect(await c.prisma.growthProviderFollowUpRun.count({ where: { targetRef: 'fu_r11_09_eg' } })).toBe(0);
+    expect(await c.prisma.customerSuccessTask.count({ where: { orgRef: 'fu_r11_09_eg' } })).toBe(0);
+    expect(await c.prisma.growthProviderFollowUpRun.count({ where: { targetRef: 'fu_r11_09_sa' } })).toBe(1);
+
+    await scheduler().runDue('inst-system', new Date());
+    expect(await c.prisma.growthProviderFollowUpRun.count({ where: { targetRef: 'fu_r11_09_eg' } })).toBe(1);
+  });
+
   it('unavailable credential facts do not create tasks', async () => {
     await enableRule({
       key: 'r11-09-cred',
