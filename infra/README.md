@@ -1,6 +1,6 @@
 # infra
 
-Infrastructure as code for Kiorex Platform. **OpenTofu only** (ADR-028). **Nothing has been applied**; do not deploy until the founder approves. Back to the [platform README](../README.md).
+Infrastructure as code for Kiorly Platform. **OpenTofu only** (ADR-028). **Nothing has been applied**; do not deploy until the founder approves. Back to the [platform README](../README.md).
 
 | Path | What |
 |---|---|
