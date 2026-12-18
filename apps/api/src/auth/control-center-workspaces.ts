@@ -137,6 +137,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
 /** Ops console path prefixes → workspace (mirrors NAV). */
 export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   // /flags untagged — product supers open it from Marketplace or Business (ownership is flagOwner)
+  // /control-center/calendar untagged — SHARED shell; assignment ABAC filters events; product supers must open it from their workspace
   ['/pay-control', 'global'],
   ['/integrations', 'global'],
   ['/identity-governance', 'global'],

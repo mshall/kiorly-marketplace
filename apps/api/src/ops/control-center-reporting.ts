@@ -44,6 +44,7 @@ export const REPORT_DOMAINS = [
   'finance',
   'subscription',
   'cs',
+  'provider_registry',
   'adoption',
   'retention',
   'marketing',
@@ -192,6 +193,35 @@ export const REPORT_DOMAIN_CATALOGUE: readonly ReportDomainDef[] = [
     descriptionAr: 'تقارير نجاح العملاء (المحفظة / التجديد / التصعيد / التفعيل).',
   },
   {
+    domain: 'provider_registry',
+    workspace: 'business',
+    sourcePath: 'admin/internal/control-center/providers',
+    sensitivity: 'OPERATIONAL',
+    columns: [
+      'orgRef',
+      'market',
+      'product',
+      'ownerSub',
+      'health',
+      'healthScore',
+      'activityStatus',
+      'acquisition',
+      'onboarding',
+      'commercial',
+      'marketplace',
+      'compliance',
+      'openSignals',
+      'openTasks',
+      'openEscalations',
+    ],
+    readRoles: [...BIZ_SUPERS, 'kiorly_ops', 'kiorly_sales', 'kiorly_finance', 'kiorly_legal', 'kiorly_support'],
+    exportRoles: [...BIZ_SUPERS],
+    exportRequiresApproval: false,
+    clinicalForbidden: true,
+    descriptionEn: 'Provider Registry operational export (assignment-preserving; no contact, financial, or clinical fields).',
+    descriptionAr: 'تصدير تشغيلي لسجل مقدمي الخدمة (يحافظ على نطاق التكليف؛ بلا حقول اتصال أو مالية أو سريرية).',
+  },
+  {
     domain: 'adoption',
     workspace: 'business',
     sourcePath: 'admin/internal/control-center/customer-success/reports/onboarding',
@@ -327,6 +357,15 @@ const DOMAIN_BY_ID = new Map(REPORT_DOMAIN_CATALOGUE.map((d) => [d.domain, d]));
 
 export function reportDomainOf(domain: string): ReportDomainDef | null {
   return DOMAIN_BY_ID.get(domain as ReportDomain) ?? null;
+}
+
+/**
+ * Provider Registry exports stay on the dedicated Provider 360 route.
+ * The reporting download path does not re-check organisation scope or offboarding,
+ * so it must not serve `provider_registry` artifacts.
+ */
+export function reportingOwnsExportDomain(domain: string): boolean {
+  return domain !== 'provider_registry';
 }
 
 export const REPORT_GROUP_BY = ['none', 'market', 'product', 'vertical', 'day', 'week', 'month'] as const;

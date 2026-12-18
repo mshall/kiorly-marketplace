@@ -74,6 +74,7 @@ export const SHARED_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['admin/internal/control-center/admin-search', 'permission-aware admin search; categories gated by role; ticketScope ABAC; no PHI'],
   // ENT-03/04 Unified Reporting + Secure Export: SHARED shell; per-domain workspace + export auth in the service
   ['admin/internal/control-center/reporting', 'Unified Reporting Center + Secure Export; domain ABAC; flag OFF by default; no warehouse'],
+  ['admin/internal/control-center/calendar', 'R11-21 Unified Business Calendar; live aggregation; assignment-preserving ABAC; flag OFF by default; no second calendar SoR'],
   ['admin/internal/control-center/enterprise-ops', 'WS4 enterprise operations (CLOSE-028..036); per-domain env flags + service ABAC; governed-action maker-checker'],
   ['admin/internal/control-center/exceptions', 'Executive exception feed; SHARED shell so marketplace/business leadership seats reach their own feed; per-feed role, queue visibility (canSeeQueue incl. workspace) and market seats are enforced in the service; read-only; flag control_center.exception_feed_v1 OFF by default'],
   // CMS-01..11 Enterprise CMS: SHARED shell so Marketplace/Business seats reach the hub; surface ABAC (CMS-10) in control-center-cms-publish
