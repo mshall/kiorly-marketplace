@@ -83,7 +83,7 @@ describe('passport v3 g5 app growth', () => {
     expect(out.stored).toBe(55);
     const t = (await http().get(`${adm}/view?view=TEST_SYNTHETIC`).set(ops).expect(200)).body;
     expect(t.label).toBe('TEST_SYNTHETIC_NOT_COMMERCIAL');
-    const m = Object.fromEntries((t.metrics as { id: string }[]).map((x) => [x.id, x]));
+    const m = Object.fromEntries((t.metrics as { id: string; status: string }[]).map((x) => [x.id, x]));
     expect(m.first_open_installations).toMatchObject({ status: 'MEASURED', value: 25 });
     expect(m.web_to_app_conversion).toMatchObject({ status: 'MEASURED', numerator: 20, denominator: 30 });
     expect(m.attributed_first_opens).toMatchObject({ status: 'MEASURED', value: 20 });
