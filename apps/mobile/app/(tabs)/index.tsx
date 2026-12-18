@@ -27,6 +27,7 @@ import { space, useTheme } from "@/theme";
 import { usePatient } from "@/hooks/usePatient";
 import { SignOutSheet } from "@/components/SignOutSheet";
 import { LayoutEditor } from "@/components/LayoutEditor";
+import { DiscoverTeaser } from "@/components/DiscoverTeaser";
 import { useHomeLayout, type HomeSection } from "@/lib/homeLayout";
 import { useUnreadCount } from "@/modules/inbox/api";
 import { Attention } from "@/modules/care-hub/Attention";
@@ -185,6 +186,7 @@ export default function Home() {
       <MarketGateBanner />
       {signedIn ? <ContinuityCards /> : null}
       <Attention signedIn={signedIn} />
+      <DiscoverTeaser />
       {home.visible.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
       <LayoutEditor layout={home} nameOf={(id) => t(SECTION_TITLE[id])} />
       <T variant="caption" muted style={{ textAlign: "center" }}>{t("footer.emergency")}</T>
