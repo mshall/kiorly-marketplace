@@ -10540,6 +10540,29 @@ model Pv2G6SearchEvalRun {
   createdAt      DateTime @default(now())
 }
 
+// ───────── PASSPORT V3 g5 (s11 Patient App & Marketplace Growth). Additive only. ─────────
+/// Pseudonymous, dictionary-typed app growth events. No contact, clinical, document, search or location data can be stored (validated before write, see app-growth-core.ts).
+model PassportV3AppGrowthEvent {
+  id          String   @id // the emitter's eventId
+  type        String
+  version     Int
+  subjectKind String
+  subjectRef  String
+  occurredAt  DateTime
+  receivedAt  DateTime @default(now())
+  channel     String
+  market      String
+  synthetic   Boolean
+  staff       Boolean
+  props       Json     @default("{}")
+  fingerprint String
+  dedupeKey   String?
+
+  @@unique([type, dedupeKey])
+  @@index([type, occurredAt])
+  @@index([subjectRef])
+}
+
 // ═══════════════ PASSPORT V3 g3, s07 app control (module visibility config) and s08 marketplace participation (begin; owner: Claude V3 g3; additive; migration 20271219300000) ═══════════════
 /// One immutable, versioned, checksummed module-visibility configuration per environment. Rollback and kill create a NEW higher version. Never edited after creation except approval fields.
 model PassportV3ConfigVersion {

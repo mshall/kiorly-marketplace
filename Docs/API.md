@@ -2110,6 +2110,11 @@
 | POST | `/api/v1/admin/passport-v2/app-control/kill` | Kill switch: stops new commerce and hides the named optional modules at once. Core care access and obligations stay open |
 | POST | `/api/v1/admin/passport-v2/app-control/rollback/{version}` | Restore an earlier approved version as a new, higher version |
 | POST | `/api/v1/admin/passport-v2/app-control/marketplace/invite` | Invite one account to an INVITE_ONLY region and service; it grants visibility only |
+| POST | `/api/v1/me/passport-v3/app-growth/events` | Report safe app growth events (dictionary-typed, consent GRANTED only, pseudonymised, replay safe) |
+| POST | `/api/v1/me/passport-v3/app-growth/opt-out` | Leave app growth measurement; what was stored for you is erased and direct care is unaffected |
+| GET | `/api/v1/admin/passport-v3/app-growth/dictionary` | The app growth event dictionary: allowed events, properties, origins and what is never collected |
+| GET | `/api/v1/admin/passport-v3/app-growth/view` | Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated |
+| POST | `/api/v1/admin/passport-v3/app-growth/events` | Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them |
 
 ## patient
 

@@ -39,3 +39,7 @@ Kiorly is not an emergency service. In an emergency in Egypt, call 123.
 ## Still needed before submission
 
 Screenshots from a signed-in build with synthetic data, a privacy policy and support address on live domains, the data-safety and privacy-label answers, an account deletion path check, and the reviewer sign-in instructions.
+
+## V3 preview metadata (unreleased)
+
+Prelaunch and launch copy, update notes and platform limits for ar/en/fr/es are in `store/preview-metadata.json` and checked by `src/__tests__/storeMetadata.test.ts`. fr and es are machine drafts (REVIEW_PENDING), ar needs a native reviewer. Nothing is submitted; screenshots need a signed-in build with synthetic data and are not included (no fabricated captures).

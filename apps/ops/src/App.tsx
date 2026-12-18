@@ -157,6 +157,7 @@ const GrowthSponsoredPage = lazy(() => import("@/pages/growth/sponsored-promotio
 const GrowthSponsoredReviewPage = lazy(() => import("@/pages/growth/promotions/PromotionReviewPage"));
 const GrowthSponsoredLedgerPage = lazy(() => import("@/pages/growth/promotions/PromotionLedgerPage"));
 const GrowthCohortsPage = lazy(() => import("@/pages/growth/cohorts/Page"));
+const GrowthPatientAppPage = lazy(() => import("@/pages/growth/GrowthPatientAppPage"));
 const GrowthCrossProductPage = lazy(() => import("@/pages/growth/cross-product/Page")); // GRW-P4-A
 const GrowthReviewQueuePage = lazy(() => import("@/pages/growth/review-queue/Page"));
 const GrowthOnboardingPage = lazy(() => import("@/pages/growth/onboarding/Page"));
@@ -334,6 +335,7 @@ export function AppRoutes() {
           <Route path="growth/sponsored-promotions/:id" element={<GrowthSponsoredReviewPage />} />
           <Route path="growth/sponsored-promotions/:id/ledger" element={<GrowthSponsoredLedgerPage />} />
           <Route path="growth/cohorts" element={<GrowthCohortsPage />} />
+          <Route path="growth/patient-app" element={<GrowthPatientAppPage />} />
           <Route path="growth/cross-product" element={<GrowthCrossProductPage />} />
           <Route path="growth/review-queue" element={<GrowthReviewQueuePage />} />
           <Route path="growth/onboarding" element={<GrowthOnboardingPage />} />

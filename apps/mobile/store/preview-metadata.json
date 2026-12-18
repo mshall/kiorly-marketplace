@@ -1,0 +1,101 @@
+{
+  "$comment": "PREVIEW ONLY. Not submitted anywhere; no store account or listing was touched. fr and es are MACHINE_DRAFT and REVIEW_PENDING; ar needs a native reviewer. Prelaunch copy describes available care features only (no Marketplace, prices or booking claims). Launch copy applies only after the Control Center rollout shows Discover ACTIVE for the market. Edit nothing here into a store without founder approval.",
+  "status": "PREVIEW_UNRELEASED",
+  "limits": {
+    "$source": "Apple App Store Connect platform version reference (promo 170, description 4000, keywords 100 BYTES, what is new 4000) read 18 Dec 2026; Google Play listing answer 9859152 (title 30, short 80, full 4000) read 18 Dec 2026. Name and subtitle 30 come from the existing STORE_LISTING.md. Play release notes 500 is UNVERIFIED against the live page.",
+    "name": 30,
+    "subtitle": 30,
+    "short": 80,
+    "keywordsBytes": 100,
+    "promo": 170,
+    "description": 4000,
+    "whatsNewApple": 4000,
+    "whatsNewPlay": 500
+  },
+  "locales": {
+    "en": {
+      "reviewStatus": "SOURCE_DRAFT_EN",
+      "name": "Kiorly",
+      "tagline": "Your Health. One App.",
+      "prelaunch": {
+        "subtitle": "Your health passport",
+        "short": "Your appointments, records and family care in one place.",
+        "keywords": "health,passport,appointment,records,family,clinic,pharmacy,lab,dental,check-in",
+        "promo": "Your Kiorly Passport brings your visits and records from your clinics into one place.",
+        "description": "Kiorly keeps your care in one place.\n\n- Your Kiorly Passport: one secure identity across the clinics, labs, pharmacies and dental practices that use Kiorly\n- Appointments from your providers, with reminders and check-in\n- Results and records your providers release to you\n- Add family members and manage care for them\n- Choose what you share, and see who looked\n- Use the app in Arabic, English, French or Spanish\n\nKiorly is not an emergency service. In an emergency in Egypt, call 123.",
+        "whatsNew": "Your Passport, appointments and released records in one app. Improvements to sign-in and reminders."
+      },
+      "launch": {
+        "subtitle": "Your health, one app",
+        "short": "Your Passport, appointments and records, plus nearby care where available.",
+        "keywords": "health,passport,doctor,appointment,booking,records,family,pharmacy,lab,dental",
+        "promo": "Now discover nearby care and book from the same app where it is available.",
+        "description": "Your health. One app.\n\n- Your Kiorly Passport: appointments, released results and records from your providers\n- Discover nearby doctors and dental care, see prices and available times, and book in the same app where available in your area\n- Rebook your own providers directly at any time\n- Family profiles, sharing you control and an access history\n- Arabic, English, French and Spanish\n\nDiscovery is optional: your care and records never depend on it.\n\nKiorly is not an emergency service. In an emergency in Egypt, call 123.",
+        "whatsNew": "Discover nearby care and book from the same app where available. Your Passport and direct appointments work as before."
+      }
+    },
+    "ar": {
+      "reviewStatus": "NEEDS_NATIVE_REVIEW",
+      "name": "كيورلي",
+      "tagline": "صحتك كلها في مكان واحد",
+      "prelaunch": {
+        "subtitle": "جواز صحتك في مكان واحد",
+        "short": "مواعيدك وسجلاتك ورعاية أسرتك في مكان واحد، وتشارك فقط ما تختاره.",
+        "keywords": "صحة,جواز,موعد,سجلات,عائلة,عيادة,صيدلية,معمل",
+        "promo": "جواز كيورلي يجمع زياراتك وسجلاتك من عياداتك في مكان واحد.",
+        "description": "كيورلي يجمع رعايتك الصحية في مكان واحد.\n\n- جواز كيورلي: هوية واحدة آمنة مع العيادات والمعامل والصيدليات وعيادات الأسنان التي تستخدم كيورلي\n- مواعيدك من مقدمي الخدمة، مع التذكيرات وتسجيل الوصول\n- النتائج والسجلات التي يتيحها لك مقدمو الخدمة\n- أضف أفراد أسرتك وتابع رعايتهم\n- اختر ما تشاركه وشاهد من اطّلع عليه\n- استخدم التطبيق بالعربية أو الإنجليزية أو الفرنسية أو الإسبانية\n\nكيورلي ليس خدمة طوارئ. في حالات الطوارئ في مصر اتصل بـ 123.",
+        "whatsNew": "جوازك ومواعيدك والسجلات المتاحة لك في تطبيق واحد. تحسينات على تسجيل الدخول والتذكيرات."
+      },
+      "launch": {
+        "subtitle": "صحتك كلها في مكان واحد",
+        "short": "جوازك ومواعيدك وسجلاتك، مع اكتشاف الرعاية القريبة والحجز حيث تتوفر.",
+        "keywords": "صحة,جواز,طبيب,موعد,حجز,سجلات,عائلة,صيدلية,معمل",
+        "promo": "اكتشف الرعاية القريبة منك واحجز من نفس التطبيق حيث تتوفر.",
+        "description": "صحتك كلها في مكان واحد.\n\n- جواز كيورلي: مواعيدك ونتائجك وسجلاتك من مقدمي الخدمة\n- اكتشف الأطباء ورعاية الأسنان القريبة، واعرف الأسعار والمواعيد المتاحة، واحجز من نفس التطبيق حيث تتوفر في منطقتك\n- أعد الحجز عند مقدمي خدمتك مباشرة في أي وقت\n- ملفات الأسرة ومشاركة تتحكم فيها وسجل للاطّلاع\n- بالعربية والإنجليزية والفرنسية والإسبانية\n\nالاكتشاف اختياري: رعايتك وسجلاتك لا تعتمد عليه.\n\nكيورلي ليس خدمة طوارئ. في حالات الطوارئ في مصر اتصل بـ 123.",
+        "whatsNew": "اكتشف الرعاية القريبة واحجز من نفس التطبيق حيث تتوفر. جوازك ومواعيدك المباشرة كما هي."
+      }
+    },
+    "fr": {
+      "reviewStatus": "MACHINE_DRAFT_REVIEW_PENDING",
+      "name": "Kiorly",
+      "tagline": "Votre santé. Une seule appli.",
+      "prelaunch": {
+        "subtitle": "Votre passeport santé",
+        "short": "Rendez-vous, dossiers et soins de la famille au même endroit.",
+        "keywords": "santé,passeport,rendez-vous,dossier,famille,clinique,pharmacie,laboratoire,dentaire,enregistrement",
+        "promo": "Votre Passeport Kiorly réunit vos visites et dossiers de vos cabinets au même endroit.",
+        "description": "Kiorly réunit vos soins au même endroit.\n\n- Votre Passeport Kiorly : une identité sécurisée pour les cliniques, laboratoires, pharmacies et cabinets dentaires qui utilisent Kiorly\n- Les rendez-vous de vos prestataires, avec rappels et enregistrement à l’arrivée\n- Les résultats et dossiers que vos prestataires vous communiquent\n- Ajoutez vos proches et gérez leurs soins\n- Choisissez ce que vous partagez et voyez qui a consulté\n- Appli disponible en arabe, anglais, français et espagnol\n\nKiorly n’est pas un service d’urgence. En cas d’urgence en Égypte, appelez le 123.",
+        "whatsNew": "Votre Passeport, vos rendez-vous et vos dossiers communiqués dans une seule appli. Connexion et rappels améliorés."
+      },
+      "launch": {
+        "subtitle": "Votre santé, une appli",
+        "short": "Passeport, rendez-vous, dossiers et soins proches là où c’est disponible.",
+        "keywords": "santé,passeport,médecin,rendez-vous,réservation,dossier,famille,pharmacie,laboratoire,dentaire",
+        "promo": "Découvrez des soins proches et réservez depuis la même appli là où c’est disponible.",
+        "description": "Votre santé. Une seule appli.\n\n- Votre Passeport Kiorly : rendez-vous, résultats communiqués et dossiers de vos prestataires\n- Découvrez des médecins et soins dentaires proches, voyez les tarifs et créneaux, et réservez dans la même appli là où c’est disponible\n- Reprenez rendez-vous directement avec vos prestataires à tout moment\n- Profils familiaux, partage sous votre contrôle et historique d’accès\n- Arabe, anglais, français et espagnol\n\nLa découverte est facultative : vos soins et dossiers n’en dépendent jamais.\n\nKiorly n’est pas un service d’urgence. En cas d’urgence en Égypte, appelez le 123.",
+        "whatsNew": "Découvrez des soins proches et réservez depuis la même appli là où c’est disponible. Votre Passeport et vos rendez-vous directs restent inchangés."
+      }
+    },
+    "es": {
+      "reviewStatus": "MACHINE_DRAFT_REVIEW_PENDING",
+      "name": "Kiorly",
+      "tagline": "Tu salud. Una sola app.",
+      "prelaunch": {
+        "subtitle": "Tu pasaporte de salud",
+        "short": "Citas, historial y atención familiar en un solo lugar.",
+        "keywords": "salud,pasaporte,cita,historial,familia,clínica,farmacia,laboratorio,dental,registro",
+        "promo": "Tu Pasaporte Kiorly reúne tus visitas e historial de tus centros en un solo lugar.",
+        "description": "Kiorly reúne tu atención en un solo lugar.\n\n- Tu Pasaporte Kiorly: una identidad segura para las clínicas, laboratorios, farmacias y consultas dentales que usan Kiorly\n- Las citas de tus prestadores, con recordatorios y registro de llegada\n- Resultados e historial que tus prestadores ponen a tu disposición\n- Añade a tus familiares y gestiona su atención\n- Elige qué compartes y consulta quién ha accedido\n- App en árabe, inglés, francés y español\n\nKiorly no es un servicio de emergencias. En una emergencia en Egipto, llama al 123.",
+        "whatsNew": "Tu Pasaporte, tus citas y el historial que te comparten, en una sola app. Mejoras en el inicio de sesión y los recordatorios."
+      },
+      "launch": {
+        "subtitle": "Tu salud, una app",
+        "short": "Pasaporte, citas, historial y atención cercana donde esté disponible.",
+        "keywords": "salud,pasaporte,médico,cita,reserva,historial,familia,farmacia,laboratorio,dental",
+        "promo": "Descubre atención cercana y reserva desde la misma app donde esté disponible.",
+        "description": "Tu salud. Una sola app.\n\n- Tu Pasaporte Kiorly: citas, resultados compartidos e historial de tus prestadores\n- Descubre médicos y atención dental cercanos, consulta precios y horarios, y reserva en la misma app donde esté disponible en tu zona\n- Vuelve a reservar directamente con tus prestadores cuando quieras\n- Perfiles familiares, uso compartido bajo tu control e historial de accesos\n- Árabe, inglés, francés y español\n\nDescubrir es opcional: tu atención e historial nunca dependen de ello.\n\nKiorly no es un servicio de emergencias. En una emergencia en Egipto, llama al 123.",
+        "whatsNew": "Descubre atención cercana y reserva desde la misma app donde esté disponible. Tu Pasaporte y tus citas directas siguen igual."
+      }
+    }
+  }
+}
