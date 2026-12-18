@@ -30,7 +30,12 @@ describe('growth touch, events and visitor consent', () => {
       const ok = issueLinkToken(linkTokenKey()!, { orgRef: 'org_A', linkCode: '7K2M9X4Q' });
       expect((await touch({ landingKind: 'PROVIDER_LINK', lt: ok }).expect(202)).body.visitorKeySet).toBe(false);
       expect(await c.prisma.growthTouchpoint.count()).toBe(0);
-      expect((await touch({ landingKind: 'PROVIDER_LINK', lt: ok.slice(0, -2) + 'xx' }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_INVALID');
+      const [prefix, payload, signature] = ok.split('.');
+      const signatureBytes = Buffer.from(signature!, 'base64url');
+      signatureBytes[0] ^= 0xff;
+      const forged = `${prefix}.${payload}.${signatureBytes.toString('base64url')}`;
+      expect(forged).not.toBe(ok);
+      expect((await touch({ landingKind: 'PROVIDER_LINK', lt: forged }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_INVALID');
       const old = issueLinkToken(linkTokenKey()!, { orgRef: 'org_A', linkCode: 'x', now: Date.now() - 2 * 3600_000 });
       expect((await touch({ landingKind: 'PROVIDER_LINK', lt: old }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_EXPIRED');
     });
