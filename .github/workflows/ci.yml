@@ -98,15 +98,43 @@ jobs:
         run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorex-api.v1.openapi.json --config .redocly.yaml
         working-directory: kiorex-platform
 
-  # Every integration suite, split over four runners with one Postgres each (the harness empties the database before each suite, so suites do not depend
-  # on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit with every test passing.
-  api-integration:
+  # PR runs only: decide whether the api-integration shards can be skipped. Default is FULL. They are skipped only when every changed file is under
+  # apps/mobile/ (its own lockfile, not an npm workspace, no integration suite reads it; the `mobile` job still runs). Any doubt (API error, >=3000 files,
+  # push to main, workflow_dispatch) means full. Docs and apps/ops are NOT skipped: integration suites read Docs/ and the ops route files.
+  changes:
     needs: [gate]
+    name: changed paths (PR only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      integration: ${{ steps.f.outputs.integration }}
+    steps:
+      - id: f
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          run=true
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if files="$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')" && [ -n "$files" ] && [ "$(printf '%s\n' "$files" | wc -l)" -lt 3000 ]; then
+              if ! printf '%s\n' "$files" | grep -qvE '^apps/mobile/'; then run=false; fi
+            fi
+          fi
+          echo "integration=$run" >> "$GITHUB_OUTPUT"
+          echo "api-integration shards run: $run"
+
+  # Every integration suite, split over EIGHT runners with one Postgres each (the harness empties the database before each suite and every runner has its own
+  # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
+  # with every test passing. Shards are balanced by recorded suite duration (.github/ci/shard-integration.mjs + integration-durations.json) instead of jest's
+  # file-count --shard (shards used to take 28/31/33/38 min). The plan is verified on every shard to be a disjoint partition of jest's own --listTests output.
+  api-integration:
+    needs: [gate, changes]
+    if: needs.changes.outputs.integration == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { shard: [1, 2, 3, 4] }
+      matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8] }
     services:
       postgres:
         image: postgres:16
@@ -123,15 +151,39 @@ jobs:
         with: { path: kiorex-platform }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+      # ts-jest transform cache (content-addressed by jest, so a stale entry can never be used for changed code). Saved from main only; PRs restore it.
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        id: jestcache
+        with:
+          path: ${{ runner.temp }}/jest-cache
+          key: jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-
+            jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
       - run: npm ci
         working-directory: kiorex-platform
       - name: prisma client
         run: npm run prisma:generate -w apps/api
         working-directory: kiorex-platform
-      - name: integration shard ${{ matrix.shard }}/4 (supertest against kiorex_platform_test, fake Kiorly)
-        run: npm run test:integration -w apps/api -- --shard=${{ matrix.shard }}/4
+      - name: shard plan is a complete, disjoint partition of every integration suite
+        run: |
+          set -euo pipefail
+          node .github/ci/shard-integration.mjs --verify 8
+          (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests | sed "s#^$PWD/##" | sort) > /tmp/jest-list.txt
+          (for i in 1 2 3 4 5 6 7 8; do node .github/ci/shard-integration.mjs $i 8; done) | sort > /tmp/plan-list.txt
+          diff /tmp/jest-list.txt /tmp/plan-list.txt && echo "plan == jest --listTests ($(wc -l < /tmp/plan-list.txt) suites)"
+          node .github/ci/shard-integration.mjs ${{ matrix.shard }} 8 > "$RUNNER_TEMP/shard-files.txt"
+          echo "shard ${{ matrix.shard }}/8: $(wc -l < "$RUNNER_TEMP/shard-files.txt") suites"
         working-directory: kiorex-platform
+      - name: integration shard ${{ matrix.shard }}/8 (supertest against kiorex_platform_test, fake Kiorly)
+        run: npm run test:integration -w apps/api -- --cacheDirectory="$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard-files.txt")
+        working-directory: kiorex-platform
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/jest-cache
+          key: jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
 
   workspaces:
     needs: [gate]
