@@ -1,0 +1,200 @@
+{
+  "en": {
+    "growth": {
+      "patientApp": {
+        "view": {
+          "label": "Data view",
+          "COMMERCIAL": "Commercial (real people only)",
+          "TEST_SYNTHETIC": "Test (synthetic traffic only, not commercial)"
+        },
+        "attribution": {
+          "title": "Attribution confidence",
+          "HIGH": "High: every first open has a deterministic route",
+          "PARTIAL": "Partial: some first opens could not be attributed",
+          "NONE": "None: no attributable first opens in this period",
+          "attributed": "Attributed first opens",
+          "unattributed": "Unattributed first opens",
+          "note": "Only deterministic routes are used. There is no fingerprinting, and a store click is never counted as an install."
+        },
+        "funnel": {
+          "title": "Funnel (separate units, not additive)",
+          "step": "Step",
+          "value": "Count"
+        },
+        "metrics": {
+          "title": "Metrics",
+          "metric": "Metric",
+          "value": "Value",
+          "basis": "Denominator and formula",
+          "suppressed": "Hidden (fewer than {{k}})",
+          "unavailable": "Unavailable",
+          "ci": "95% interval {{low}} to {{high}}"
+        },
+        "exclusions": {
+          "title": "Exclusions",
+          "synthetic": "Synthetic events",
+          "staff": "Staff events",
+          "duplicates": "Duplicates dropped",
+          "cancelled": "Cancelled bookings",
+          "consent": "Dropped without consent"
+        },
+        "comparator": {
+          "title": "Comparator for incremental cost",
+          "state": "Treated {{t}}, holdout {{h}}",
+          "AVAILABLE": "A comparator exists",
+          "UNAVAILABLE": "No defensible comparator yet: cost per acquired patient is not stated"
+        },
+        "footer": {
+          "forecast": "No forecast is included. Every figure is measured or marked unavailable."
+        },
+        "error": "The view could not be loaded.",
+        "disabled": "Growth measurement is not enabled in this environment.",
+        "metric": {
+          "web_to_app_conversion": "Web-to-app conversion",
+          "first_open_installations": "Installations with a first open",
+          "attributed_first_opens": "First opens with attribution",
+          "unattributed_first_opens": "First opens, attribution unavailable",
+          "installations_from_historic_downloads": "Installations inferred from historic downloads",
+          "passport_activations": "Passport activations",
+          "mau_accounts": "Monthly active accounts",
+          "mau_people": "Monthly active people",
+          "mau_devices": "Monthly active devices",
+          "mau_installations": "Monthly active installations",
+          "meaningful_use_accounts": "Accounts with a meaningful use",
+          "retention_d7": "Day 7 retention",
+          "retention_d30": "Day 30 retention",
+          "retention_d90": "Day 90 retention",
+          "active_provider_connections": "Active provider connections",
+          "multi_provider_people": "People with two or more providers",
+          "early_access_entries": "Early access entries",
+          "marketplace_opt_in_rate": "Marketplace opt-in rate",
+          "marketplace_opt_ins": "Marketplace opt-ins",
+          "discovery_activations": "Discovery activations",
+          "first_confirmed_marketplace_bookings": "First confirmed Marketplace bookings",
+          "first_completed_marketplace_bookings": "First completed Marketplace bookings",
+          "direct_rebooking": "Direct rebookings",
+          "repeat_marketplace_bookings": "Repeat Marketplace bookings",
+          "repeat_use": "Repeat use",
+          "incremental_cost_per_acquired_patient": "Incremental cost per acquired patient"
+        },
+        "step": {
+          "web_landing_visitors": "Web landing visitors",
+          "store_click_visitors": "Store click visitors (not installs)",
+          "first_open_installations": "First opens (installations)",
+          "passport_activated_accounts": "Passport activated (accounts)",
+          "meaningful_use_accounts": "Meaningful use (accounts)",
+          "marketplace_opt_in_people": "Marketplace opt-in (people)",
+          "discovery_activated_people": "Discovery activated (people)",
+          "first_confirmed_marketplace_people": "First confirmed booking (people)",
+          "first_completed_marketplace_people": "First completed booking (people)"
+        }
+      },
+      "sections": {
+        "patient-app": {
+          "nav": "Patient App & Marketplace",
+          "title": "Patient App & Marketplace Growth",
+          "hint": "Web-to-app, activation, retention, provider connections, early access, opt-in and first bookings. Small cells are hidden and nothing here is a forecast."
+        }
+      }
+    }
+  },
+  "ar": {
+    "growth": {
+      "patientApp": {
+        "view": {
+          "label": "عرض البيانات",
+          "COMMERCIAL": "تجاري (أشخاص حقيقيون فقط)",
+          "TEST_SYNTHETIC": "اختبار (بيانات تجريبية فقط، غير تجارية)"
+        },
+        "attribution": {
+          "title": "موثوقية الإسناد",
+          "HIGH": "عالية: كل فتح أول له مسار محدد",
+          "PARTIAL": "جزئية: بعض عمليات الفتح الأول لم يمكن إسنادها",
+          "NONE": "لا يوجد: لا فتح أول قابل للإسناد في هذه الفترة",
+          "attributed": "عمليات فتح أول مُسندة",
+          "unattributed": "عمليات فتح أول غير مُسندة",
+          "note": "تُستخدم المسارات المحددة فقط. لا بصمة للأجهزة، ولا يُحتسب النقر على المتجر تثبيتًا."
+        },
+        "funnel": {
+          "title": "القمع (وحدات منفصلة لا تُجمع)",
+          "step": "الخطوة",
+          "value": "العدد"
+        },
+        "metrics": {
+          "title": "المؤشرات",
+          "metric": "المؤشر",
+          "value": "القيمة",
+          "basis": "المقام والمعادلة",
+          "suppressed": "مخفي (أقل من {{k}})",
+          "unavailable": "غير متاح",
+          "ci": "فاصل 95٪ من {{low}} إلى {{high}}"
+        },
+        "exclusions": {
+          "title": "الاستبعادات",
+          "synthetic": "أحداث تجريبية",
+          "staff": "أحداث الموظفين",
+          "duplicates": "مكررات محذوفة",
+          "cancelled": "حجوزات ملغاة",
+          "consent": "أحداث أُسقطت لعدم الموافقة"
+        },
+        "comparator": {
+          "title": "مجموعة المقارنة للتكلفة الإضافية",
+          "state": "المعالَجون {{t}}، مجموعة الحجب {{h}}",
+          "AVAILABLE": "توجد مجموعة مقارنة",
+          "UNAVAILABLE": "لا توجد مجموعة مقارنة معتمدة بعد: لا تُذكر تكلفة اكتساب المريض"
+        },
+        "footer": {
+          "forecast": "لا توجد توقعات. كل رقم مقيس أو مُعلَّم بأنه غير متاح."
+        },
+        "error": "تعذّر تحميل العرض.",
+        "disabled": "قياس النمو غير مفعّل في هذه البيئة.",
+        "metric": {
+          "web_to_app_conversion": "التحويل من الويب إلى التطبيق",
+          "first_open_installations": "تثبيتات بفتح أول",
+          "attributed_first_opens": "فتح أول مع إسناد",
+          "unattributed_first_opens": "فتح أول بدون إسناد",
+          "installations_from_historic_downloads": "تثبيتات مستنتجة من التنزيلات السابقة",
+          "passport_activations": "تفعيلات جواز كيورلي",
+          "mau_accounts": "حسابات نشطة شهريًا",
+          "mau_people": "أشخاص نشطون شهريًا",
+          "mau_devices": "أجهزة نشطة شهريًا",
+          "mau_installations": "تثبيتات نشطة شهريًا",
+          "meaningful_use_accounts": "حسابات باستخدام ذي معنى",
+          "retention_d7": "الاستمرار في اليوم 7",
+          "retention_d30": "الاستمرار في اليوم 30",
+          "retention_d90": "الاستمرار في اليوم 90",
+          "active_provider_connections": "روابط مقدمي الخدمة النشطة",
+          "multi_provider_people": "أشخاص مع مقدّمَي خدمة أو أكثر",
+          "early_access_entries": "طلبات الوصول المبكر",
+          "marketplace_opt_in_rate": "معدل الاشتراك في السوق",
+          "marketplace_opt_ins": "الاشتراكات في السوق",
+          "discovery_activations": "تفعيلات الاستكشاف",
+          "first_confirmed_marketplace_bookings": "أول حجوزات مؤكدة في السوق",
+          "first_completed_marketplace_bookings": "أول حجوزات مكتملة في السوق",
+          "direct_rebooking": "إعادة حجز مباشر",
+          "repeat_marketplace_bookings": "حجوزات متكررة في السوق",
+          "repeat_use": "الاستخدام المتكرر",
+          "incremental_cost_per_acquired_patient": "التكلفة الإضافية لكل مريض مكتسب"
+        },
+        "step": {
+          "web_landing_visitors": "زوار صفحة الويب",
+          "store_click_visitors": "زوار نقروا على المتجر (ليسوا تثبيتات)",
+          "first_open_installations": "أول فتح (تثبيتات)",
+          "passport_activated_accounts": "تفعيل الجواز (حسابات)",
+          "meaningful_use_accounts": "استخدام ذو معنى (حسابات)",
+          "marketplace_opt_in_people": "اشتراك في السوق (أشخاص)",
+          "discovery_activated_people": "تفعيل الاستكشاف (أشخاص)",
+          "first_confirmed_marketplace_people": "أول حجز مؤكد (أشخاص)",
+          "first_completed_marketplace_people": "أول حجز مكتمل (أشخاص)"
+        }
+      },
+      "sections": {
+        "patient-app": {
+          "nav": "التطبيق والسوق",
+          "title": "نمو تطبيق المريض والسوق",
+          "hint": "من الويب إلى التطبيق والتفعيل والاستمرار وروابط مقدمي الخدمة والوصول المبكر والاشتراك وأول الحجوزات. الخلايا الصغيرة مخفية ولا شيء هنا توقّع."
+        }
+      }
+    }
+  }
+}
