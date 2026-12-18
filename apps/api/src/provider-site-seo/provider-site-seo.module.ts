@@ -1,8 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ProviderDomainsModule } from '../provider-domains/provider-domains-public';
-import { ProviderDomainsService } from '../provider-domains/provider-domains.service';
-import { ProviderDomainsRepoToken } from '../provider-domains/provider-domains.tokens';
-import type { RegistryRepo } from '../provider-domains/registry.port';
+import { ProviderDomainsModule, ProviderDomainsService, ProviderDomainsRepoToken, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteSeoController } from './provider-site-seo.controller';
 import { ProviderSiteSeoGuard, loadSeoServiceConfig } from './provider-site-seo.config';
 import { MinimalProjectionPort, ProviderSiteSeoService } from './provider-site-seo.service';

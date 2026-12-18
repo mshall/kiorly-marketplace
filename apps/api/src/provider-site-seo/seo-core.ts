@@ -1,6 +1,5 @@
-import { LOCALES, type Locale, isLocale } from '../public-site/url-policy';
-import { buildUrlset } from '../public-site/sitemap.xml';
-import { safeRedirectQuery, type Resolution } from '../provider-domains/resolver-core';
+import { LOCALES, type Locale, isLocale, buildUrlset } from '../public-site/public-site-public';
+import { safeRedirectQuery, type Resolution } from '../provider-domains/provider-domains-public';
 
 /**
  * V5-B: SEO and rendering rules of provider direct sites (V5 section 08). Pure, no I/O, no host literals.

@@ -1,7 +1,6 @@
 import { CanActivate, Injectable } from '@nestjs/common';
 import { forbidden } from '../common/errors';
-import { parseLocaleList } from '../public-site/site.config';
-import { DEFAULT_LOCALE } from '../public-site/url-policy';
+import { parseLocaleList, DEFAULT_LOCALE } from '../public-site/public-site-public';
 import type { SeoServiceConfig } from './provider-site-seo.service';
 
 /** Environment switch (code default OFF). Separate from PROVIDER_DOMAINS_ENABLED: the registry can be on while the public SEO surface is still dark. */

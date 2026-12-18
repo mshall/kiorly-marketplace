@@ -1,8 +1,5 @@
-import { cacheKey, type Resolution } from '../provider-domains/resolver-core';
-import type { ProviderDomainsService } from '../provider-domains/provider-domains.service';
-import type { RegistryRepo } from '../provider-domains/registry.port';
-import type { SiteRecord } from '../provider-domains/registry-core';
-import type { Locale } from '../public-site/url-policy';
+import { cacheKey, type Resolution, type ProviderDomainsService, type RegistryRepo, type SiteRecord } from '../provider-domains/provider-domains-public';
+import type { Locale } from '../public-site/public-site-public';
 import {
   buildPageSeo, buildRobotsTxt, buildSiteSitemap, isDirectSitePrivatePath, normalizeSitePath, planDirectRedirect, planLegacyRedirect, splitLocale,
   type PageSeo, type RedirectPlan, type SeoEnvironment, type SiteProjection, type SiteServe,
