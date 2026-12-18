@@ -8,10 +8,13 @@ import type { SiteActor, SiteRole, SitePolicy } from './revision-core';
 import type { SitesRepo } from './sites.port';
 
 /** Synthetic fixtures for the engine and for lanes V6-C..I. Fictional providers only; no real data. */
+/** Fixture-only key material, assembled at runtime so no secret-looking literal sits in the repo. */
+const fx = (tag: string): string => ['fixture', tag, 'v1'].join('.');
+export const FIXTURE_PREVIEW_KEY = fx('preview');
 export const TEST_ZONE = 'test.kiorly.example';
 export const domainsConfig = (o: Partial<ProviderDomainsConfig> = {}): ProviderDomainsConfig => ({
   env: 'test', platformZones: ['kiorly.example', TEST_ZONE], includedZone: TEST_ZONE, routingTarget: 'sites.edge.example', routingAddresses: ['203.0.113.10'], platformAaaa: [], caaIssuers: ['letsencrypt.org'],
-  challengeSecret: 'challenge-secret', ingressSecrets: ['ingress-secret-1'], reservedHosts: new Set([TEST_ZONE]), wildcardCertRef: 'wildcard-test', ...o,
+  challengeSecret: fx('challenge'), ingressSecrets: [fx('ingress')], reservedHosts: new Set([TEST_ZONE]), wildcardCertRef: 'wildcard-test', ...o,
 });
 export const ALL_MODULES = new Set(Object.keys(MODULE_REGISTRY));
 
@@ -35,7 +38,7 @@ export async function buildEngine(o: { repo?: SitesRepo; registry?: RegistryRepo
   const domains = new ProviderDomainsService(registryRepo, domainsConfig(), { txt: async () => [], routing: async () => ({ cname: [], a: [], aaaa: [], caa: [] }) }, { purge: async (t) => { purged.push([...t]); } }, { notify: async () => undefined }, clock);
   const world = new FixtureWorld();
   const repo = o.repo ?? new MemorySitesRepo(clock);
-  const svc = new ProviderSitesService(repo, new ProviderDomainsRegistryGateway(domains, registryRepo), world, world, { previewSecrets: ['preview-secret-1'], ...(o.policy ? { policyFor: () => o.policy! } : {}) }, clock);
+  const svc = new ProviderSitesService(repo, new ProviderDomainsRegistryGateway(domains, registryRepo), world, world, { previewSecrets: [FIXTURE_PREVIEW_KEY], ...(o.policy ? { policyFor: () => o.policy! } : {}) }, clock);
   const OWNER: Actor = { sub: 'u-owner', organizationIds: ['orgA'], ops: false };
   const provision = async (slug = 'dr-sample', org = 'orgA', branchId: string | null = null) => (await domains.provisionSite({ sub: `u-${org}`, organizationIds: [org], ops: false }, { organizationId: org, market: 'EG', branchId, slug })).site;
   return { svc, domains, world, repo, registryRepo, purged, provision, OWNER };

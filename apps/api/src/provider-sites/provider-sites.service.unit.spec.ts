@@ -1,5 +1,5 @@
 import { SitesError } from './provider-sites.service';
-import { buildEngine, actorOf } from './testkit';
+import { buildEngine, actorOf, FIXTURE_PREVIEW_KEY } from './testkit';
 import { contentHash, presetModel, type SiteModel } from './site-model';
 import { verifyPreview } from './revision-core';
 import { MemorySitesRepo } from './memory-sites-repo';
@@ -180,7 +180,7 @@ describe('V6-B publishing engine', () => {
     expect((await t.svc.previewProjection(token, 'u-reviewer')).siteId).toBe(t.site.siteId);
     expect(await code(t.svc.previewProjection(token, 'someone-else'))).toBe('PREVIEW_INVALID');
     expect(await code(t.svc.previewProjection(token.slice(0, -2) + 'xx', 'u-reviewer'))).toBe('PREVIEW_INVALID');
-    expect(verifyPreview(['preview-secret-1'], token, 'u-reviewer', Math.floor(Date.now() / 1000) + 10_000_000)).toMatchObject({ ok: false, reason: 'EXPIRED' });
+    expect(verifyPreview([FIXTURE_PREVIEW_KEY], token, 'u-reviewer', Math.floor(Date.now() / 1000) + 10_000_000)).toMatchObject({ ok: false, reason: 'EXPIRED' });
     expect(await code(t.svc.issuePreview(actorOf('u-bill', ['orgA'], ['BILLING']), t.site.siteId, { revisionId: t.draft.revisionId, viewerSub: 'x' }))).toBe('FORBIDDEN');
   });
   it('scheduled publish is declared unsupported, not faked', async () => { const t = await setup(); expect(t.svc.capabilities.scheduledPublish.supported).toBe(false); });
