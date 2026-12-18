@@ -108,6 +108,7 @@ const NAV = [
   { to: "/control-center/customer-success/adoption", icon: BarChart3, key: "ccProductAdoption" },
   { to: "/control-center/audit", icon: ClipboardCheck, key: "ccAudit" },
   { to: "/control-center/reporting", icon: LayoutDashboard, key: "ccReporting" },
+  { to: "/control-center/calendar", icon: CalendarRange, key: "ccCalendar" },
   { to: "/control-center/unit-economics", icon: Banknote, key: "ccUnitEconomics" },
   { to: "/control-center/migration", icon: ClipboardCheck, key: "ccMigration" },
   { to: "/control-center/identity-providers", icon: ShieldCheck, key: "identityProviders" },
@@ -124,7 +125,7 @@ const NAV_GROUP: Record<string, "Operate" | "Money" | "Growth" | "People" | "Ide
   identity: "Identity", identityGovernance: "Identity", identityProviders: "Identity",
   flags: "System", integrationsCenter: "System", automation: "System", operations: "System", growthAnalytics: "Growth",
   executive: "Operate", queues: "Operate", ccApprovals: "Operate", ccSearch: "Operate", ccSupport: "Operate", ccPatientAccounts: "Operate", ccCustomerSuccess: "Operate", ccProvider360: "Operate", ccProductAdoption: "Operate", ccHealth: "Operate", ccCommercial: "Money", ccComMgmt: "Money", ccRenewals: "Money",
-  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccContentMx: "Growth", ccContentBiz: "Growth", ccAudit: "People", ccReporting: "Operate", ccUnitEconomics: "Money",
+  ccPermissions: "People", ccJit: "People", ccMigration: "People", ccCompliance: "People", ccContent: "Growth", ccContentMx: "Growth", ccContentBiz: "Growth", ccAudit: "People", ccReporting: "Operate", ccCalendar: "Operate", ccUnitEconomics: "Money",
 };
 const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "Identity", "System", "More"] as const;
 

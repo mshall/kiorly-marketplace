@@ -37,6 +37,12 @@ export const CS_SCOPE_FIELDS: ScopeFieldMap = {
   tenant: 'tenantId',
 };
 
+/** Assignee / owner checks also enforce vertical when the seat is vertical-bound (R11-19). */
+export const CS_ASSIGNEE_SCOPE_FIELDS: ScopeFieldMap = {
+  ...CS_SCOPE_FIELDS,
+  vertical: 'vertical',
+};
+
 /** Prisma row columns for coarse CS SoR prefetch (tuple OR + optional orgRef intersection). */
 export const CS_APPLICATION_DB_FIELDS: ScopeFieldMap = { country: 'countryCode', tenant: 'orgRef' };
 export const CS_CONNECTION_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
@@ -218,4 +224,21 @@ export function csOrgRowInScope(
     organizationId: org.canonicalOrgId ?? null,
     tenantId: org.orgRef,
   });
+}
+
+/**
+ * Assignee / owner eligibility for one organisation: product × country × org × tenant × vertical
+ * on ONE tuple. Vertical is matched against the org product (DENTAL / LAB / …).
+ */
+export function csAssigneeOrgInScope(
+  scope: CsScope,
+  org: { orgRef: string; market: string; canonicalOrgId?: string | null; product?: string | null },
+): boolean {
+  return matchScopeTuple(scope.tuples, CS_ASSIGNEE_SCOPE_FIELDS, {
+    productScope: CS_PRODUCT,
+    market: org.market,
+    organizationId: org.canonicalOrgId ?? null,
+    tenantId: org.orgRef,
+    vertical: org.product ? String(org.product).trim().toLowerCase() : '',
+  }) !== null;
 }

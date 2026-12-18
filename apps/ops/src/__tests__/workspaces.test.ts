@@ -21,6 +21,8 @@ describe("Control Center workspaces (ops)", () => {
     expect(workspaceForOpsPath("/providers")).toBe("business");
     // /flags intentionally untagged — flagOwner console, not Global workspace
     expect(workspaceForOpsPath("/flags")).toBeUndefined();
+    // R11-21 calendar untagged — product seats open it from their workspace
+    expect(workspaceForOpsPath("/control-center/calendar")).toBeUndefined();
     expect(workspaceForOpsPath("/executive")).toBe("global");
     expect(workspaceForOpsPath("/control-center/support")).toBe("global");
     expect(workspaceForOpsPath("/control-center/customer-success")).toBe("business");

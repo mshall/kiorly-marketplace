@@ -47,6 +47,8 @@ import { BillingReadService } from './billing-read.service';
 import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { ControlCenterReportingController } from './control-center-reporting.controller';
 import { ControlCenterReportingService } from './control-center-reporting.service';
+import { ControlCenterBusinessCalendarController } from './control-center-business-calendar.controller';
+import { ControlCenterBusinessCalendarService } from './control-center-business-calendar.service';
 import { ControlCenterReportingJob } from './control-center-reporting.job';
 import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
 import { ControlCenterProviderFollowupJob } from './control-center-provider-followup.job';
@@ -84,6 +86,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ExecutiveDashboardController,
     BillingReadController,
     ControlCenterReportingController,
+    ControlCenterBusinessCalendarController,
     ControlCenterCommercialManagementController,
     ActivityPolicyController,
     ProviderFollowupController,
@@ -132,6 +135,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     BillingReadService,
     ProductPartnerReadClient,
     ControlCenterReportingService,
+    ControlCenterBusinessCalendarService,
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
     ControlCenterProviderFollowupJob,
@@ -152,6 +156,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ProductPartnerReadClient,
     ControlCenterRenewalRetentionService,
     ControlCenterReportingService,
+    ControlCenterBusinessCalendarService,
   ],
 })
 export class OpsModule {}

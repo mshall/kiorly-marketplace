@@ -551,7 +551,7 @@
    "token": "DB_SECRET_ARN=secretref:/kiorex-platform/test/database",
    "count": 1,
    "lines": [
-    61
+    63
    ],
    "why": "secret store path / resource name"
   },
@@ -561,7 +561,7 @@
    "token": "FIELD_ENCRYPTION_KEY=secretref:/kiorex-platform/test/field-encryption-key",
    "count": 1,
    "lines": [
-    103
+    105
    ],
    "why": "secret store path / resource name"
   },
@@ -571,7 +571,7 @@
    "token": "GROWTH_LINK_TOKEN_SECRET=secretref:/kiorex-platform/test/growth-link-token",
    "count": 1,
    "lines": [
-    109
+    111
    ],
    "why": "secret store path / resource name"
   },
@@ -581,7 +581,7 @@
    "token": "KIOREX_RECORD_SHARE_HMAC_SECRET=secretref:/kiorex-platform/test/record-share-hmac",
    "count": 1,
    "lines": [
-    106
+    108
    ],
    "why": "secret store path / resource name"
   },
@@ -591,7 +591,7 @@
    "token": "KIORLY_CLIENT_KEY=secretref:/kiorex-platform/test/kiorly-client-key",
    "count": 1,
    "lines": [
-    98
+    100
    ],
    "why": "secret store path / resource name"
   },
@@ -601,7 +601,7 @@
    "token": "KIORLY_CLIENT_SECRET=secretref:/kiorex-platform/test/kiorly-client-secret",
    "count": 1,
    "lines": [
-    99
+    101
    ],
    "why": "secret store path / resource name"
   },
@@ -611,7 +611,7 @@
    "token": "KIORLY_WEBHOOK_SECRET=secretref:/kiorex-platform/test/kiorly-webhook-secret",
    "count": 1,
    "lines": [
-    100
+    102
    ],
    "why": "secret store path / resource name"
   },
@@ -621,7 +621,7 @@
    "token": "LINK_TOUCH_SIGNING_SECRET=secretref:/kiorex-platform/test/link-touch-signing",
    "count": 1,
    "lines": [
-    110
+    112
    ],
    "why": "secret store path / resource name"
   },
@@ -631,7 +631,7 @@
    "token": "PARTNER_LEAD_SIGNING_SECRET=secretref:/kiorex-platform/test/partner-lead-signing",
    "count": 1,
    "lines": [
-    108
+    110
    ],
    "why": "secret store path / resource name"
   },
@@ -641,7 +641,7 @@
    "token": "PAY_LINK_SECRET=secretref:/kiorex-platform/test/pay-link",
    "count": 1,
    "lines": [
-    111
+    113
    ],
    "why": "secret store path / resource name"
   },
@@ -651,7 +651,7 @@
    "token": "PAYMENT_FINGERPRINT_PEPPER=secretref:/kiorex-platform/test/payment-fingerprint-pepper",
    "count": 1,
    "lines": [
-    112
+    114
    ],
    "why": "secret store path / resource name"
   },
@@ -661,7 +661,7 @@
    "token": "PSP_FAKE_WEBHOOK_SECRET=secretref:/kiorex-platform/test/psp-fake-webhook-secret",
    "count": 1,
    "lines": [
-    104
+    106
    ],
    "why": "secret store path / resource name"
   },
@@ -671,7 +671,7 @@
    "token": "RX_VERIFY_HMAC_SECRET=secretref:/kiorex-platform/test/rx-verify-hmac",
    "count": 1,
    "lines": [
-    107
+    109
    ],
    "why": "secret store path / resource name"
   },
@@ -681,7 +681,7 @@
    "token": "WHATSAPP_WEBHOOK_SECRET=secretref:/kiorex-platform/test/whatsapp-webhook-secret",
    "count": 1,
    "lines": [
-    105
+    107
    ],
    "why": "secret store path / resource name"
   },
@@ -691,7 +691,7 @@
    "token": "OIDC_AUDIENCE=kiorex-api",
    "count": 1,
    "lines": [
-    81
+    83
    ],
    "why": "OIDC audience / client id registered at the identity provider"
   },
@@ -711,7 +711,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    77542
+    77626
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -721,10 +721,10 @@
    "token": "KIOREX",
    "count": 4,
    "lines": [
-    81221,
-    81452,
-    94867,
-    94870
+    81305,
+    81536,
+    94951,
+    94954
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -734,8 +734,8 @@
    "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    81222,
-    81453
+    81306,
+    81537
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -745,10 +745,10 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 4,
    "lines": [
-    81673,
-    81724,
-    81787,
-    91321
+    81757,
+    81808,
+    81871,
+    91405
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -758,8 +758,8 @@
    "token": "kiorex_pay",
    "count": 2,
    "lines": [
-    83418,
-    83457
+    83502,
+    83541
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -769,7 +769,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    100267
+    100351
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -779,7 +779,7 @@
    "token": "kiorex-account",
    "count": 1,
    "lines": [
-    77543
+    77627
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -789,7 +789,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    53586
+    53670
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -799,7 +799,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    83940
+    84024
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -812,7 +812,7 @@
     13845,
     13874,
     13874,
-    82971
+    83055
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -846,14 +846,14 @@
    "token": "x-kiorex-market",
    "count": 8,
    "lines": [
-    61139,
-    61295,
-    61327,
-    64164,
-    66506,
-    66546,
-    66578,
-    66610
+    61223,
+    61379,
+    61411,
+    64248,
+    66590,
+    66630,
+    66662,
+    66694
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -873,7 +873,7 @@
    "token": "x-kiorex-signature",
    "count": 1,
    "lines": [
-    56207
+    56291
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -2361,7 +2361,7 @@
    "token": "apps/api/openapi/kiorex-api.v1.openapi.json",
    "count": 1,
    "lines": [
-    208
+    209
    ],
    "why": "OIDC audience / client id registered at the identity provider"
   },
@@ -2704,8 +2704,8 @@
    "token": "kiorex",
    "count": 2,
    "lines": [
-    365,
-    369
+    368,
+    372
    ],
    "why": "repository / workspace folder name"
   },
@@ -2715,7 +2715,7 @@
    "token": "acr=urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
-    504
+    507
    ],
    "why": "documentation / comment"
   },
@@ -2750,14 +2750,14 @@
     31,
     39,
     39,
-    351,
-    353,
     354,
+    356,
     357,
-    359,
     360,
-    361,
-    362
+    362,
+    363,
+    364,
+    365
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
@@ -2767,7 +2767,7 @@
    "token": "kiorex-brand",
    "count": 1,
    "lines": [
-    460
+    463
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -2777,7 +2777,7 @@
    "token": "kiorex-marketplace:",
    "count": 1,
    "lines": [
-    145
+    148
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -17599,7 +17599,7 @@
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    133
+    134
    ],
    "why": "code comment prose; reworded when the file is next edited"
   },
@@ -17622,7 +17622,7 @@
     9,
     14,
     15,
-    46
+    47
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
@@ -17688,7 +17688,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    101
+    102
    ],
    "why": "repository / workspace folder name"
   },
@@ -20430,7 +20430,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    2356
+    2359
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -20440,8 +20440,8 @@
    "token": "kiorexPatientRef",
    "count": 2,
    "lines": [
-    1146,
-    1146
+    1149,
+    1149
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -20967,7 +20967,7 @@
    "token": "kiorex:*",
    "count": 1,
    "lines": [
-    651
+    652
    ],
    "why": "documentation / comment"
   },
