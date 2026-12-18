@@ -1,12 +1,12 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3704,
- "files": 835,
+ "total": 3710,
+ "files": 836,
  "byClass": {
-  "TEST_FIXTURE": 1437,
+  "TEST_FIXTURE": 1438,
   "OWNED_CONTRACT": 1336,
-  "INFRASTRUCTURE_RESOURCE": 354,
+  "INFRASTRUCTURE_RESOURCE": 359,
   "HISTORICAL_DOCUMENTATION": 318,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
   "TEMPORARY_COMPATIBILITY": 36,
@@ -43,7 +43,7 @@
    "token": "KIOREX_ENV=test",
    "count": 1,
    "lines": [
-    321
+    373
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -53,7 +53,7 @@
    "token": "kiorex_platform",
    "count": 1,
    "lines": [
-    309
+    361
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -64,9 +64,9 @@
    "count": 4,
    "lines": [
     76,
-    126,
-    132,
-    189
+    163,
+    179,
+    241
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -74,7 +74,7 @@
    "file": ".github/workflows/ci.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex-platform",
-   "count": 36,
+   "count": 37,
    "lines": [
     71,
     78,
@@ -84,10 +84,10 @@
     93,
     96,
     99,
-    123,
-    128,
-    131,
-    134
+    151,
+    165,
+    168,
+    178
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -97,7 +97,7 @@
    "token": "kiorex-platform/apps/*/test-results",
    "count": 1,
    "lines": [
-    278
+    330
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -108,9 +108,9 @@
    "count": 4,
    "lines": [
     90,
-    197,
-    200,
-    328
+    249,
+    252,
+    380
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -120,7 +120,7 @@
    "token": "kiorex-platform/apps/api/.env.example",
    "count": 1,
    "lines": [
-    326
+    378
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -130,10 +130,10 @@
    "token": "kiorex-platform/apps/web",
    "count": 4,
    "lines": [
-    257,
-    263,
-    266,
-    269
+    309,
+    315,
+    318,
+    321
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -143,7 +143,7 @@
    "token": "kiorex-platform/apps/web/.lighthouseci",
    "count": 1,
    "lines": [
-    341
+    393
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -153,7 +153,7 @@
    "token": "kiorex-platform/apps/widget",
    "count": 1,
    "lines": [
-    275
+    327
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -161,15 +161,19 @@
    "file": ".github/workflows/ci.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex-platform/package-lock.json",
-   "count": 7,
+   "count": 11,
    "lines": [
     75,
-    125,
-    143,
-    188,
-    212,
-    253,
-    308
+    153,
+    159,
+    161,
+    162,
+    186,
+    195,
+    240,
+    264,
+    305,
+    360
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -179,7 +183,7 @@
    "token": "postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform",
    "count": 1,
    "lines": [
-    296
+    348
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -190,8 +194,8 @@
    "count": 3,
    "lines": [
     68,
-    118,
-    183
+    146,
+    235
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -11376,13 +11380,23 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/test/family-hub.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/api/test/flag-off.contract.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
    "count": 2,
    "lines": [
-    133,
-    214
+    134,
+    215
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11392,7 +11406,7 @@
    "token": "kiorex.reviews",
    "count": 1,
    "lines": [
-    215
+    216
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11402,7 +11416,7 @@
    "token": "product=kiorex",
    "count": 1,
    "lines": [
-    214
+    215
    ],
    "why": "test data; assertions of legacy compatibility"
   },
