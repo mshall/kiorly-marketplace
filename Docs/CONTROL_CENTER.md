@@ -788,7 +788,8 @@ Reusable administrative reporting and hardened secure exports over **existing** 
 | Scheduled reports | `GET\|POST …/reporting/schedules`; `POST …/schedules/run-due` (async). Auth revalidated on run and before delivery |
 | Generation status | `IDLE` / `QUEUED` / `RUNNING` / `READY` / `FAILED` / `REVOKED` / `EXPIRED` on schedule rows |
 | Authorized sharing | `ControlCenterReportShare`; revoked on offboard / assignment revoke |
-| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download |
+| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download. When structured assignments are attached, one effective assignment must carry the domain role and workspace; markets come only from those authorizing assignments. A finance seat in EG plus a support seat in SA cannot read or export the SA subscription report. |
+| Market scope | An omitted market queries every market authorized for that report domain by the assignments that independently allow the domain. It does not default to EG and does not union countries from unrelated seats. Rows with a missing or out-of-scope market are dropped. An empty authorized set returns no rows. |
 | Assignment revoke | Offboard / seat end calls `revokeDisclosureForPrincipal` — schedules + shares + ready exports stop disclosing |
 | Classification | Route **SHARED** (`admin/internal/control-center/reporting`); per-domain workspace checked in service |
 | Ops UI | `/control-center/reporting` (EN+AR) |

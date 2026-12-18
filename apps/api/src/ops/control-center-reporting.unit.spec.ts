@@ -8,7 +8,10 @@ import {
   parseReportFilters,
   parseSavedView,
   parseSchedule,
+  filterReportRowsToMarkets,
   reportDomainOf,
+  reportGovernorMayRevoke,
+  reportMarketsToQuery,
   reportingDenial,
   reportingEnabled,
   reportingOwnsExportDomain,
@@ -77,6 +80,57 @@ describe('ENT-03 Unified Reporting Center', () => {
     }
   });
 
+  it('R11-02: one assignment must authorize the report domain and its markets', () => {
+    const env = { CONTROL_CENTER_REPORTING_ENABLED: 'true', CONTROL_CENTER_MARKETS: 'EG,SA' };
+    const financeEg: RoleAssignment = {
+      role: 'kiorly_finance',
+      productScope: 'business',
+      countries: ['EG'],
+      verticals: ['*'],
+      status: 'ACTIVE',
+      source: 'claim',
+    };
+    const supportSa: RoleAssignment = {
+      role: 'kiorly_support',
+      productScope: 'business',
+      countries: ['SA'],
+      verticals: ['*'],
+      status: 'ACTIVE',
+      source: 'claim',
+    };
+    const principal = { sub: 'mix', roles: ['kiorly_finance', 'kiorly_support'], assignments: [financeEg, supportSa] };
+    expect(revalidateReportAuth(principal, 'subscription', { env, market: 'EG' })).toMatchObject({ ok: true, markets: ['EG'] });
+    expect(revalidateReportAuth(principal, 'subscription', { env, market: 'SA' })).toMatchObject({
+      ok: false,
+      code: 'FORBIDDEN_COUNTRY',
+    });
+    expect(revalidateReportAuth(principal, 'subscription', { env })).toMatchObject({ ok: true, markets: ['EG'], canExport: true });
+    expect(revalidateReportAuth(principal, 'cs', { env, needExport: true })).toMatchObject({ ok: false, code: 'FORBIDDEN_ROLE' });
+    const opsEg: RoleAssignment = { ...financeEg, role: 'kiorly_ops' };
+    expect(revalidateReportAuth({ sub: 'ops', roles: ['kiorly_ops'], assignments: [opsEg] }, 'cs', { env, market: 'EG' })).toMatchObject({
+      ok: true,
+      markets: ['EG'],
+      canExport: false,
+    });
+    expect(
+      revalidateReportAuth({ sub: 'ops', roles: ['kiorly_ops'], assignments: [opsEg] }, 'cs', { env, market: 'EG', needExport: true }),
+    ).toMatchObject({ ok: false, code: 'FORBIDDEN_ROLE' });
+    expect(reportGovernorMayRevoke(principal, 'subscription', 'SA')).toBe(false);
+    const ownerSa: RoleAssignment = { ...owner, countries: ['SA'] };
+    expect(reportGovernorMayRevoke({ sub: 'gov', roles: ['platform_owner'], assignments: [ownerSa] }, 'subscription', 'SA')).toBe(true);
+  });
+
+  it('R11-02: omitted market queries every authorized market and never defaults to EG', () => {
+    expect(reportMarketsToQuery(['AE', 'SA'])).toEqual(['AE', 'SA']);
+    expect(reportMarketsToQuery(['AE', 'SA'], 'EG')).toEqual([]);
+    expect(reportMarketsToQuery([], null)).toEqual([]);
+    expect(reportMarketsToQuery(['AE'], 'ae')).toEqual(['AE']);
+    const kept = filterReportRowsToMarkets(
+      [{ market: 'AE', orgRef: 'a' }, { market: 'EG', orgRef: 'b' }, { market: null, orgRef: 'c' }],
+      ['AE'],
+    );
+    expect(kept).toEqual([{ market: 'AE', orgRef: 'a' }]);
+  });
   it('flag is OFF by default', () => {
     expect(reportingEnabled({})).toBe(false);
     expect(reportingDenial({})).toMatchObject({ code: 'FEATURE_DISABLED', key: 'CONTROL_CENTER_REPORTING_ENABLED' });

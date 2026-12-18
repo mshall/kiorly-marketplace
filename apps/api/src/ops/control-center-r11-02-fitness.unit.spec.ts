@@ -47,6 +47,11 @@ const CALL_SITES: ReadonlyArray<{
     helpers: ['assertComResourceAccess', 'comScopeFor'],
     note: 'Commercial Management (R10-04 retained)',
   },
+  {
+    rel: 'ops/control-center-reporting.service.ts',
+    helpers: ['reportMarketsToQuery', 'filterReportRowsToMarkets', 'reportGovernorMayRevoke'],
+    note: 'Reporting loads only authorized markets; omitted filters do not default to EG; revoke uses one covering assignment',
+  },
 ];
 
 describe('R11-02 architecture fitness (universal ABAC call sites)', () => {

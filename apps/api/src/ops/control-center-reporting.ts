@@ -10,10 +10,11 @@
  * (3) on download — via `revalidateReportAuth`. Assignment revoke / offboard stops
  * scheduled disclosure (`shouldDiscloseScheduled` / `revokeSchedulesForPrincipal` plan).
  */
-import type { RoleAssignment } from '../auth/assignments-public';
+import { assignmentCoversProduct, type RoleAssignment } from '../auth/assignments-public';
 import { canAccessWorkspace, type ProductScope } from '../auth/auth-public';
 import { isAssignmentEffective } from '../common/assignment-scoped-query';
 import { resolveResourceMarkets } from './control-center-resource-scope';
+import { deploymentSupportedMarkets } from './control-center-p12';
 
 export const REPORTING_ENABLE_ENV = 'CONTROL_CENTER_REPORTING_ENABLED';
 
@@ -423,6 +424,50 @@ export function revalidateReportAuth(
   }
 
   const roles = principal.roles ?? [];
+  const assignments = principal.assignments ?? null;
+  const now = opts.now ?? new Date();
+
+  // Structured seats: one effective assignment must carry the domain role and workspace.
+  // A role on one seat must not borrow countries from another seat.
+  if (assignments) {
+    const effective = assignments.filter((a) => isAssignmentEffective(a, now));
+    if (opts.requireEffectiveAssignment !== false && assignments.length > 0 && effective.length === 0) {
+      return { ok: false, code: 'ASSIGNMENT_REVOKED', message: 'No effective role assignment remains; disclosure stopped' };
+    }
+    const readers = effective.filter((a) => reportAssignmentAllows(a, domain, 'read'));
+    if (!readers.length) {
+      return { ok: false, code: 'FORBIDDEN_ROLE', message: 'No single assignment authorizes this report domain' };
+    }
+    const exporters = effective.filter((a) => reportAssignmentAllows(a, domain, 'export'));
+    const env = opts.env ?? process.env;
+    const readMarkets = marketsFromReportAssignments(readers, env);
+    const exportMarkets = marketsFromReportAssignments(exporters, env);
+    if (opts.needExport && !exporters.length) {
+      return { ok: false, code: 'FORBIDDEN_ROLE', message: 'No single assignment authorizes export of this report domain' };
+    }
+    const markets = opts.needExport ? exportMarkets.filter((m) => readMarkets.includes(m)) : readMarkets;
+    if (opts.market) {
+      const m = opts.market.trim().toUpperCase();
+      if (!markets.includes(m)) {
+        return { ok: false, code: 'FORBIDDEN_COUNTRY', message: `Market ${m} is outside the caller's scope` };
+      }
+      return {
+        ok: true,
+        domain,
+        markets: [m],
+        canExport: exportMarkets.includes(m),
+        exportRequiresApproval: domain.exportRequiresApproval,
+      };
+    }
+    return {
+      ok: true,
+      domain,
+      markets,
+      canExport: exportMarkets.some((m) => readMarkets.includes(m)),
+      exportRequiresApproval: domain.exportRequiresApproval,
+    };
+  }
+
   const hasRead = roles.some((r) => domain.readRoles.includes(r));
   if (!hasRead) return { ok: false, code: 'FORBIDDEN_ROLE', message: 'Insufficient role for this report domain' };
   if (opts.needExport && !roles.some((r) => domain.exportRoles.includes(r))) {
@@ -432,14 +477,6 @@ export function revalidateReportAuth(
   if (domain.workspace !== 'shared') {
     if (!canAccessWorkspace(roles as string[], domain.workspace as ProductScope)) {
       return { ok: false, code: 'FORBIDDEN_WORKSPACE', message: `Workspace ${domain.workspace} denied for this token` };
-    }
-  }
-
-  const assignments = principal.assignments ?? null;
-  if (assignments && opts.requireEffectiveAssignment !== false) {
-    const effective = assignments.filter((a) => isAssignmentEffective(a, opts.now ?? new Date()));
-    if (assignments.length > 0 && effective.length === 0) {
-      return { ok: false, code: 'ASSIGNMENT_REVOKED', message: 'No effective role assignment remains; disclosure stopped' };
     }
   }
 
@@ -466,9 +503,98 @@ export function revalidateReportAuth(
   };
 }
 
+/** One assignment independently authorizes a report read or export. */
+export function reportAssignmentAllows(
+  assignment: RoleAssignment,
+  domain: ReportDomainDef,
+  need: 'read' | 'export',
+): boolean {
+  const roles = need === 'export' ? domain.exportRoles : domain.readRoles;
+  if (!roles.includes(assignment.role)) return false;
+  if (domain.workspace === 'shared') return true;
+  return assignmentCoversProduct(assignment, domain.workspace);
+}
+
+function assignmentCoversMarket(assignment: RoleAssignment, market: string): boolean {
+  const countries = assignment.countries ?? [];
+  if (!countries.length) return false;
+  if (countries.some((c) => c === '*')) return true;
+  const want = market.trim().toUpperCase();
+  return countries.some((c) => c.trim().toUpperCase() === want);
+}
+
+function marketsFromReportAssignments(assignments: readonly RoleAssignment[], env: NodeJS.ProcessEnv): string[] {
+  const deployment = deploymentSupportedMarkets(env);
+  const deploySet = new Set(deployment);
+  const out = new Set<string>();
+  for (const a of assignments) {
+    const countries = a.countries ?? [];
+    if (countries.some((c) => c === '*')) {
+      for (const m of deployment) out.add(m);
+      continue;
+    }
+    for (const c of countries) {
+      const m = c.trim().toUpperCase();
+      if (deploySet.has(m)) out.add(m);
+    }
+  }
+  return [...out];
+}
+
+const REPORT_REVOKE_GOVERNORS = ['platform_owner', 'super_admin', 'ops_admin'] as const;
+
+/** Requester may revoke their own export. A governor needs one covering assignment. */
+export function reportGovernorMayRevoke(
+  principal: ReportAuthPrincipal,
+  domainId: string,
+  market?: string | null,
+  opts: { now?: Date } = {},
+): boolean {
+  const domain = reportDomainOf(domainId);
+  if (!domain) return false;
+  const assignments = principal.assignments ?? null;
+  if (assignments) {
+    const now = opts.now ?? new Date();
+    return assignments.some((a) => {
+      if (!isAssignmentEffective(a, now)) return false;
+      if (!(REPORT_REVOKE_GOVERNORS as readonly string[]).includes(a.role)) return false;
+      if (domain.workspace !== 'shared' && !assignmentCoversProduct(a, domain.workspace)) return false;
+      if (market && !assignmentCoversMarket(a, market)) return false;
+      return true;
+    });
+  }
+  return (principal.roles ?? []).some((r) => (REPORT_REVOKE_GOVERNORS as readonly string[]).includes(r));
+}
+
 /** Domains the principal may see (catalogue filtered by auth). */
 export function catalogueForPrincipal(principal: ReportAuthPrincipal, env?: NodeJS.ProcessEnv): ReportDomainDef[] {
   return REPORT_DOMAIN_CATALOGUE.filter((d) => revalidateReportAuth(principal, d.domain, { env }).ok);
+}
+
+/**
+ * Markets a report may query. The authorized set comes from revalidateReportAuth.
+ * An omitted filter returns every authorized market. It never defaults to EG,
+ * and it never substitutes a market outside that set.
+ */
+export function reportMarketsToQuery(authorized: readonly string[], requested?: string | null): string[] {
+  const allowed = [...new Set(authorized.map((m) => m.trim().toUpperCase()).filter((m) => m && m !== '*'))];
+  if (!allowed.length) return [];
+  const want = (requested ?? '').trim().toUpperCase();
+  if (!want) return allowed;
+  return allowed.includes(want) ? [want] : [];
+}
+
+/** Operational rows with a missing or out-of-scope market are dropped. */
+export function filterReportRowsToMarkets(
+  rows: readonly Record<string, unknown>[],
+  authorized: readonly string[],
+): Record<string, unknown>[] {
+  const allowed = new Set(reportMarketsToQuery(authorized));
+  if (!allowed.size) return [];
+  return rows.filter((row) => {
+    const market = typeof row.market === 'string' ? row.market.trim().toUpperCase() : '';
+    return market.length > 0 && allowed.has(market);
+  });
 }
 
 export type ReportFilters = {
