@@ -98,23 +98,30 @@ export class ControlCenterReportingService {
   /** Catalogue of report domains the caller may see. */
   async catalogue(u: AuthUser) {
     this.assertEnabled();
-    const domains = catalogueForPrincipal(this.principal(u));
+    const principal = this.principal(u);
+    const domains = catalogueForPrincipal(principal);
     await this.audit(u, 'internal.reporting_catalogue', null, { count: domains.length });
     return {
       enabled: true,
       warehouse: false,
-      domains: domains.map((d) => ({
-        domain: d.domain,
-        workspace: d.workspace,
-        sourcePath: d.sourcePath,
-        sensitivity: d.sensitivity,
-        columns: d.columns,
-        exportRequiresApproval: d.exportRequiresApproval,
-        clinicalForbidden: true,
-        descriptionEn: d.descriptionEn,
-        descriptionAr: d.descriptionAr,
-        canExport: revalidateReportAuth(this.principal(u), d.domain, { needExport: false, requireEffectiveAssignment: true }).canExport === true,
-      })),
+      domains: domains.map((d) => {
+        const exportAuth = revalidateReportAuth(principal, d.domain, {
+          needExport: false,
+          requireEffectiveAssignment: true,
+        });
+        return {
+          domain: d.domain,
+          workspace: d.workspace,
+          sourcePath: d.sourcePath,
+          sensitivity: d.sensitivity,
+          columns: d.columns,
+          exportRequiresApproval: d.exportRequiresApproval,
+          clinicalForbidden: true,
+          descriptionEn: d.descriptionEn,
+          descriptionAr: d.descriptionAr,
+          canExport: exportAuth.ok && exportAuth.canExport,
+        };
+      }),
     };
   }
 
