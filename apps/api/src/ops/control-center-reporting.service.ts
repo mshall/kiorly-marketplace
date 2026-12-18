@@ -18,6 +18,7 @@ import {
   parseSchedule,
   reportMarketsToQuery,
   reportingDenial,
+  reportGovernorMayRevoke,
   revalidateReportAuth,
   scheduleIdsOwnedBy,
   shouldDiscloseScheduled,
@@ -112,7 +113,7 @@ export class ControlCenterReportingService {
         clinicalForbidden: true,
         descriptionEn: d.descriptionEn,
         descriptionAr: d.descriptionAr,
-        canExport: u.roles.some((r) => d.exportRoles.includes(r)),
+        canExport: revalidateReportAuth(this.principal(u), d.domain, { needExport: false, requireEffectiveAssignment: true }).canExport === true,
       })),
     };
   }
@@ -742,7 +743,10 @@ export class ControlCenterReportingService {
     assertControlCenterCapability('adminWrites');
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
-    if (existing.actorSub !== u.sub && !u.roles.some((r) => ['platform_owner', 'super_admin', 'ops_admin'].includes(r))) {
+    const exportMarket = typeof (existing.filters as { market?: unknown } | null)?.market === 'string'
+      ? String((existing.filters as { market?: string }).market)
+      : null;
+    if (existing.actorSub !== u.sub && !reportGovernorMayRevoke(this.principal(u), existing.domain, exportMarket)) {
       throw forbidden('FORBIDDEN_ROLE', 'Only the requester or an ops governor may revoke this export');
     }
     const planned = planRevokeExport(

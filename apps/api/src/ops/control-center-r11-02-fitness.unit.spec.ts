@@ -49,8 +49,8 @@ const CALL_SITES: ReadonlyArray<{
   },
   {
     rel: 'ops/control-center-reporting.service.ts',
-    helpers: ['reportMarketsToQuery', 'filterReportRowsToMarkets'],
-    note: 'Reporting loads only authorized markets; omitted filters do not default to EG',
+    helpers: ['reportMarketsToQuery', 'filterReportRowsToMarkets', 'reportGovernorMayRevoke'],
+    note: 'Reporting loads only authorized markets; omitted filters do not default to EG; revoke uses one covering assignment',
   },
 ];
 
