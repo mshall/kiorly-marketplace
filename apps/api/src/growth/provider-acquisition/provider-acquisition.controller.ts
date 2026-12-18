@@ -58,7 +58,7 @@ export class ProviderAcquisitionController {
   @ApiOkResponse(OBJ)
   @ApiOperation({
     summary:
-      'R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)',
+      'R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs',
   })
   patch(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() body: Record<string, unknown>) {
     return this.svc.patch(u, id, body);
@@ -67,7 +67,7 @@ export class ProviderAcquisitionController {
   @Roles(...PAC_READ_ROLES)
   @Get('prospects/:id/duplicates')
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R10-17: duplicate investigation (commercial name match; no auto-merge)' })
+  @ApiOperation({ summary: 'R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge)' })
   duplicates(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.svc.investigateDuplicates(u, id);
   }

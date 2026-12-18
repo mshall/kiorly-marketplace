@@ -1,10 +1,12 @@
 import {
   PAC_ENABLE_ENV,
   canTransition,
+  lifecyclePhaseOf,
   planCreate,
   planPatch,
   providerAcquisitionCrmDenial,
   providerAcquisitionCrmEnabled,
+  rankDuplicateCandidates,
   registrationStateForStage,
 } from './provider-acquisition';
 
@@ -62,5 +64,37 @@ describe('R10-17 provider acquisition CRM pure rules', () => {
     expect(ok.ok).toBe(true);
     if (!ok.ok) return;
     expect(ok.patch.registrationState).toBe('PENDING_VERIFICATION');
+  });
+
+  it('R11-11 lifecycle covers registration → onboarding → activation and keeps conversion history stages', () => {
+    expect(canTransition('CONVERTED', 'REGISTERING')).toBe(true);
+    expect(canTransition('REGISTERING', 'REGISTERED')).toBe(true);
+    expect(canTransition('REGISTERED', 'ONBOARDING')).toBe(true);
+    expect(canTransition('ONBOARDING', 'ACTIVATED')).toBe(true);
+    expect(canTransition('PROSPECT', 'ACTIVATED')).toBe(false);
+    expect(lifecyclePhaseOf('QUALIFIED')).toBe('QUALIFICATION');
+    expect(lifecyclePhaseOf('DEMO_SCHEDULED')).toBe('DEMO');
+    expect(lifecyclePhaseOf('PROPOSAL')).toBe('PROPOSAL');
+    expect(lifecyclePhaseOf('CONVERTED')).toBe('CONVERSION');
+    expect(lifecyclePhaseOf('REGISTERED')).toBe('REGISTRATION');
+    expect(lifecyclePhaseOf('ONBOARDING')).toBe('ONBOARDING');
+    expect(lifecyclePhaseOf('ACTIVATED')).toBe('ACTIVATION');
+    expect(registrationStateForStage('ACTIVATED', 'org-1')).toBe('PENDING_VERIFICATION');
+  });
+
+  it('R11-11 duplicate ranking returns reason codes and never implies a merge', () => {
+    const ranked = rankDuplicateCandidates({
+      displayName: 'Nile Care Clinic',
+      linkedOrgRef: 'org-eg-1',
+      rows: [
+        { id: 'a', displayName: 'Nile Care Clinic', stage: 'QUALIFYING', registrationState: 'UNREGISTERED', linkedOrgRef: null },
+        { id: 'b', displayName: 'Other Clinic', stage: 'CONVERTED', registrationState: 'PENDING_VERIFICATION', linkedOrgRef: 'org-eg-1' },
+        { id: 'c', displayName: 'Unrelated', stage: 'PROSPECT', registrationState: 'UNREGISTERED', linkedOrgRef: null },
+      ],
+    });
+    expect(ranked.map((r) => r.id).sort()).toEqual(['a', 'b']);
+    expect(ranked.find((r) => r.id === 'a')?.reasonCodes).toContain('NAME_NORMALIZED_MATCH');
+    expect(ranked.find((r) => r.id === 'b')?.reasonCodes).toContain('LINKED_ORG_MATCH');
+    expect(ranked.every((r) => r.reasonCodes.length > 0)).toBe(true);
   });
 });
