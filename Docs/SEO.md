@@ -11,8 +11,11 @@ Status: **As-built** for infrastructure (E, 24 Nov 2026) and for templates, slug
 | GET | `/api/v1/public/cms/:surface/:type/:market/:slug?locale=en\|ar` | JSON payload (sanitized) |
 | GET | `/api/v1/public/cms/:surface/:type/:market/:slug/pair` | EN+AR pair (`complete` when both live) |
 | GET | `/api/v1/public/cms/:surface/:type/:market/:slug/html?locale=…` | Minimal HTML document (`dir=rtl` for AR) |
+| GET | `/api/v1/public/cms-dam/:id` | CLEAN ACTIVE DAM metadata (alt text, version-aware URL) |
+| GET | `/api/v1/public/cms-dam/:id/file` | CLEAN ACTIVE DAM bytes for the current version |
+| GET | `/api/v1/public/cms-dam/:id/v/:version` | CLEAN ACTIVE DAM bytes (`Cache-Control` immutable; non-CLEAN 404) |
 
-Helpers: `apps/api/src/public-site/cms-public-consumer.ts` (R10-08: staging payloads may include constrained `blocks`; `renderCmsBlocksHtml` emits safe HTML — image blocks are alt/metadata placeholders until R10-10 CDN URLs). Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02 / R10-08/09). Expired staging rows are omitted. Hosted CDN verification (CMS-AT06–AT08) remains **UNVERIFIED**. No second CMS.
+Helpers: `apps/api/src/public-site/cms-public-consumer.ts` (R10-08: staging payloads may include constrained `blocks`; `renderCmsBlocksHtml` emits safe HTML). **R11-12:** CLEAN ACTIVE DAM image blocks resolve a version-aware public `src` (`/api/v1/public/cms-dam/:id/v/:version`) and DAM alt text; non-CLEAN assets stay alt-only placeholders. Public DAM routes are class **PUBLIC** and refuse non-CLEAN. Authoring remains behind `CONTROL_CENTER_CMS_PUBLISH_ENABLED` (ENT-02 / R10-08/09). Expired staging rows are omitted. Hosted CDN verification (CMS-AT06–AT08) remains **UNVERIFIED**. No second CMS.
 
 **CLOSE-023 (patient SPA):** trust/legal info routes (`/privacy`, `/terms`, …) overlay published `shared/LEGAL` CMS bodies via `apps/web/src/info/useCmsInfoPage.ts` when staging exists; static `content.{en,ar}.json` remains the fallback.
 

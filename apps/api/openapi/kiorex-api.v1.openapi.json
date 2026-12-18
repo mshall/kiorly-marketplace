@@ -47818,7 +47818,7 @@
             "bearer": []
           }
         ],
-        "summary": "Authenticated download of DAM bytes (base64); no public CDN URL",
+        "summary": "Authenticated download of DAM bytes (base64); CLEAN only",
         "tags": [
           "internal back office"
         ]
@@ -47932,6 +47932,158 @@
         "summary": "Restore an archived DAM asset to ACTIVE",
         "tags": [
           "internal back office"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_metadata",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public metadata for a CLEAN ACTIVE CMS DAM asset (alt text, version-aware URL)",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}/file": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_currentFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CLEAN ACTIVE DAM bytes (image/png, image/jpeg, image/webp, application/pdf)",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public bytes for the current CLEAN ACTIVE DAM version",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}/v/{version}": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_versionedFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CLEAN ACTIVE DAM bytes (image/png, image/jpeg, image/webp, application/pdf)",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key)",
+        "tags": [
+          "public-cms"
         ]
       }
     },
