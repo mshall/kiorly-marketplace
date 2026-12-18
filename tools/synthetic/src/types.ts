@@ -14,6 +14,17 @@ export type Lifecycle =
 export type Channel = 'MARKETPLACE_CONNECTED' | 'BUSINESS_ONLY' | 'MARKETPLACE_ONLY';
 export type SubStatus = 'ACTIVE' | 'TRIALING' | 'PAST_DUE' | 'CANCELLED';
 export type Tier = 'functional' | 'operational' | 'scale';
+export type Verification = 'UNREGISTERED' | 'PENDING' | 'VERIFIED';
+export type Onboarding = 'NOT_STARTED' | 'INCOMPLETE' | 'COMPLETE';
+export type MigrationState = 'NONE' | 'PENDING' | 'BLOCKED' | 'DONE';
+export type ActivityCoverage = 'OBSERVED' | 'NEVER_OBSERVED' | 'UNAVAILABLE' | 'STALE';
+export type TrialOutcome = 'NONE' | 'ACTIVE' | 'EXPIRED' | 'CONVERTED';
+export type WorkforceRole =
+  | 'PLATFORM_OWNER' | 'GLOBAL_ADMIN' | 'SECURITY_ADMIN' | 'MARKETPLACE_SUPER_ADMIN' | 'BUSINESS_SUPER_ADMIN'
+  | 'MARKETPLACE_CONTENT_EDITOR' | 'BUSINESS_CONTENT_EDITOR' | 'CONTENT_PUBLISHER' | 'COMMERCIAL_MANAGER' | 'COMMERCIAL_APPROVER'
+  | 'SALES_MANAGER' | 'SALES_EMPLOYEE' | 'CS_MANAGER' | 'CS_EMPLOYEE' | 'FINANCE_MANAGER' | 'FINANCE_REVIEWER'
+  | 'MARKETPLACE_OPERATIONS' | 'BUSINESS_OPERATIONS' | 'SUPPORT' | 'COMPLIANCE' | 'AUDITOR'
+  | 'RESTRICTED_COUNTRY' | 'RESTRICTED_VERTICAL' | 'RESTRICTED_ORGANIZATION' | 'OFFBOARDED' | 'EXPIRED_JIT' | 'MULTI_ASSIGNMENT';
 
 export interface SynOrg {
   id: string; // SYN-ORG-000001
@@ -32,6 +43,26 @@ export interface SynOrg {
   lastLoginAt: string | null;
   /** Days with at least one meaningful (non-login) action in the trailing 30 days. */
   meaningfulActiveDays30: number;
+  verification: Verification;
+  onboarding: Onboarding;
+  migration: MigrationState;
+  /** UNAVAILABLE and STALE are coverage facts. They are not a zero login and not NEVER_SUBSCRIBED. */
+  activityCoverage: ActivityCoverage;
+  trialOutcome: TrialOutcome;
+  /** Grace is a payment overlay on a past-due subscription. It is not a separate subscription status. */
+  grace: boolean;
+}
+
+export interface SynWorkforce {
+  id: string; // SYN-WF-001
+  synthetic: true;
+  role: WorkforceRole;
+  email: string;
+  market: Market | 'ALL';
+  vertical: Vertical | 'ALL';
+  organizationId: string | null;
+  status: 'ACTIVE' | 'OFFBOARDED' | 'JIT_EXPIRED';
+  assignments: number;
 }
 
 export interface SynSubscription {
@@ -97,6 +128,7 @@ export interface Dataset {
   migrationJobs: SynMigrationJob[];
   proposals: SynProposal[];
   cmsRevisions: SynCmsRevision[];
+  workforce: SynWorkforce[];
 }
 
 export const TIER_SIZES: Record<Tier, number> = { functional: 96, operational: 1000, scale: 10000 };
