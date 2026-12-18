@@ -123,7 +123,10 @@ describe('CC-SUP-007 emergency gates: decisions (CC-SUP-SEC-021..028)', () => {
   });
 
   it('CC-SUP-SEC-022: financialMutations OFF refuses pricing + commission publication, refunds, settlement initiation and adjustments', () => {
-    for (const k of ['POST admin/kiorly-plans/proposals/:id/approve', 'POST admin/kiorly-plans/proposals/:id/reject', 'POST admin/commissions/rates/:id/decide',
+    for (const k of ['POST admin/kiorly-plans/proposals/:id/approve', 'POST admin/kiorly-plans/proposals/:id/reject',
+      'POST admin/internal/control-center/commercial-management/proposals/:id/approve',
+      'POST admin/internal/control-center/commercial-management/offers/:id/approve',
+      'POST admin/commissions/rates/:id/decide',
       'POST admin/commissions/policy/versions/:id/decide', 'POST admin/commissions/marketplace/:id/decide', 'POST admin/commissions/config/:id/decide',
       'POST admin/payments/refund', 'POST admin/payments/refunds/:refundId/retry', 'POST admin/payouts/run', 'POST admin/payments/payouts/:id/approve',
       'POST admin/commissions/runs/trigger', 'POST revenue-assurance/fees/:id/adjustments/approve', 'POST admin/growth/credit/goodwill']) {

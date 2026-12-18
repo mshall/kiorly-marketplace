@@ -33,7 +33,10 @@ describe('Kiorly site plans: public API and Kiorly admin (Clinic owns plans and 
     expect(r.headers['cache-control']).toMatch(/public, max-age=60/);
     expect(r.body.contract).toBe('kiorly.public-plans.v1');
     expect(r.body.market).toEqual({ code: 'EG', currency: 'EGP' });
-    expect(r.body.modules.map((m: any) => m.id)).toEqual(['clinic', 'pharmacy', 'lab']);
+    expect(r.body.modules.map((m: any) => m.id)).toEqual(['clinic', 'pharmacy', 'lab', 'dental', 'radiology', 'nurse']);
+    expect(r.body.modules.find((m: any) => m.id === 'dental')).toMatchObject({ status: 'UNAVAILABLE', plans: [] });
+    expect(r.body.modules.find((m: any) => m.id === 'radiology')).toMatchObject({ status: 'UNAVAILABLE', plans: [] });
+    expect(r.body.modules.find((m: any) => m.id === 'nurse')).toMatchObject({ status: 'UNAVAILABLE', plans: [] });
     const clinic = r.body.modules[0];
     expect(clinic.plans.map((p: any) => p.id)).toEqual(['lite', 'pro']); // ordered by the Clinic's sortOrder
     const pro = clinic.plans[1];

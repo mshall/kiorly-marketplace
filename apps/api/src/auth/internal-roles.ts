@@ -287,9 +287,35 @@ const CC_COM_READ: readonly AllowRoute[] = [
   g('admin/internal/control-center/commercial-management/overview'),
   g('admin/internal/control-center/commercial-management/dental'),
   g('admin/internal/control-center/commercial-management/change-history'),
+  g('admin/internal/control-center/commercial-management/lifecycle'),
+  g('admin/internal/control-center/commercial-management/packages'),
+  g('admin/internal/control-center/commercial-management/entitlements'),
+  g('admin/internal/control-center/commercial-management/offers'),
+  g('admin/internal/control-center/commercial-management/checkout-authority'),
+  p('admin/internal/control-center/commercial-management/prices/simulate'),
+  p('admin/internal/control-center/commercial-management/offers/preview'),
+  p('admin/internal/control-center/commercial-management/offers/:id/expire'),
+  p('admin/internal/control-center/commercial-management/eligibility'),
+  p('admin/internal/control-center/commercial-management/checkout-quote'),
 ];
 const CC_COM_WRITE: readonly AllowRoute[] = [
   p('admin/internal/control-center/commercial-management/proposals'),
+  p('admin/internal/control-center/commercial-management/packages/actions'),
+  p('admin/internal/control-center/commercial-management/prices/validate'),
+  p('admin/internal/control-center/commercial-management/proposals/:id/withdraw'),
+  p('admin/internal/control-center/commercial-management/offers/validate'),
+  p('admin/internal/control-center/commercial-management/offers'),
+  { m: 'PATCH', path: 'admin/internal/control-center/commercial-management/offers/:id' },
+  p('admin/internal/control-center/commercial-management/offers/:id/submit'),
+  p('admin/internal/control-center/commercial-management/offers/:id/withdraw'),
+  p('admin/internal/control-center/commercial-management/subscription-transition'),
+];
+const CC_COM_APPROVE: readonly AllowRoute[] = [
+  p('admin/internal/control-center/commercial-management/proposals/:id/approve'),
+  p('admin/internal/control-center/commercial-management/proposals/:id/reject'),
+  p('admin/internal/control-center/commercial-management/offers/:id/approve'),
+  p('admin/internal/control-center/commercial-management/offers/:id/reject'),
+  p('admin/internal/control-center/commercial-management/offers/:id/pause'),
 ];
 /** Marketplace commission drafts (money ledger stays finance/super_admin). */
 const MX_COMMISSION_DRAFT: readonly AllowRoute[] = [
@@ -362,7 +388,7 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'growth_admin', brand: 'kiorex', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
   { role: 'marketing', brand: 'kiorex', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT, ...CMS_WRITE, ...CC_REPORTING_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
   /** Delegated publisher for plan prices (maker-checker): may approve/reject proposals; never edits site content alone. */
-  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ, ...CC_COM_READ, ...CC_COM_WRITE] },
+  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ, ...CC_COM_READ, ...CC_COM_WRITE, ...CC_COM_APPROVE] },
   { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
   { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
   { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF, ...CC_ENTERPRISE_OPS_WRITE] },
