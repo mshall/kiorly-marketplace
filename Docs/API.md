@@ -1107,8 +1107,8 @@
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider) |
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/import` | R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers |
 | GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: prospect detail + stage history |
-| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff) |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17: duplicate investigation (commercial name match; no auto-merge) |
+| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue` | ENT-08: governed action catalogue (maker-checker for enterprise ops mutations) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
 | POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |

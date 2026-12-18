@@ -1,6 +1,7 @@
 /**
  * R10-17 — Provider acquisition CRM write lifecycle (Growth SoR).
  * R11-02 — assignment-preserving Business × market × vertical ABAC on list/get/write.
+ * R11-11 — conversion links existing org identity; 360 reads CRM timeline via this SoR.
  */
 import { Injectable } from '@nestjs/common';
 import { AuthUser } from '../../common/auth';
@@ -10,13 +11,16 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { looksPersonal } from '../corporate/corporate-privacy';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import {
-  PAC_IMPORT_ROLES,
-  PAC_READ_ROLES,
-  PAC_WRITE_ROLES,
+  PAC_LINKED_STAGES,
+  allowedActionsFor,
+  lifecyclePhaseOf,
   normalizeDisplayName,
   planCreate,
   planPatch,
   providerAcquisitionCrmDenial,
+  providerAcquisitionCrmEnabled,
+  rankDuplicateCandidates,
+  type PacDupCandidate,
   type PacStage,
 } from './provider-acquisition';
 import {
@@ -38,12 +42,7 @@ export class ProviderAcquisitionService {
     if (d) throw forbidden(d.code, d.message, { key: d.key, scope: d.scope });
   }
 
-  private caps(u: AuthUser, roles: readonly string[], capability: string) {
-    if (!u.roles.some((r) => roles.includes(r))) {
-      throw forbidden('FORBIDDEN_ROLE', 'Insufficient role for provider acquisition CRM', { capability });
-    }
-  }
-
+  /** Coarse role + assignment-preserving ABAC. Flat `roles.some` is not authority on its own. */
   private assertScope(
     u: AuthUser,
     action: PacAction,
@@ -154,12 +153,14 @@ export class ProviderAcquisitionService {
       lostAt: row.lostAt?.toISOString() ?? null,
       reEngagedAt: row.reEngagedAt?.toISOString() ?? null,
       onboardingHandoffAt: row.onboardingHandoffAt?.toISOString() ?? null,
+      lifecyclePhase: lifecyclePhaseOf(row.stage),
+      allowedActions: allowedActionsFor(row.stage),
     };
   }
 
   async list(u: AuthUser, q: Record<string, string> = {}) {
     this.assertEnabled();
-    this.caps(u, PAC_READ_ROLES, 'read');
+    this.assertScope(u, 'read');
     const scope = pacScopeFor(u, { action: 'read' });
     const markets = resolvePacMarkets({
       principal: u,
@@ -218,7 +219,7 @@ export class ProviderAcquisitionService {
 
   async get(u: AuthUser, id: string) {
     this.assertEnabled();
-    this.caps(u, PAC_READ_ROLES, 'read');
+    this.assertScope(u, 'read');
     const row = await this.prisma.growthProviderProspect.findUnique({
       where: { id },
       include: { history: { orderBy: { at: 'asc' } } },
@@ -239,7 +240,7 @@ export class ProviderAcquisitionService {
 
   async create(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
-    this.caps(u, PAC_WRITE_ROLES, 'write');
+    this.assertScope(u, 'write');
     const planned = planCreate({
       displayName: String(body.displayName ?? ''),
       market: typeof body.market === 'string' && body.market.trim() ? body.market : GROWTH_DEFAULT_MARKET,
@@ -256,7 +257,10 @@ export class ProviderAcquisitionService {
     this.assertScope(u, 'write', { market: planned.row.market, vertical: planned.row.vertical });
     this.assertNoPhi(planned.row.displayName, planned.row.sourceDetail, planned.row.notes);
 
-    const dupes = await this.findDuplicateCandidates(planned.row.displayName, planned.row.market);
+    const dupes = await this.findDuplicateCandidates({
+      displayName: planned.row.displayName,
+      market: planned.row.market,
+    });
     const stage = dupes.length ? 'DUPLICATE_INVESTIGATION' : planned.row.stage;
     const id = newId('kx_gpp');
     const row = await this.prisma.$transaction(async (tx) => {
@@ -293,7 +297,6 @@ export class ProviderAcquisitionService {
   /** Authorized lead import (batch). Creates LEAD_IMPORTED rows; never auto-verifies providers. */
   async importLeads(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
-    this.caps(u, PAC_IMPORT_ROLES, 'import');
     this.assertScope(u, 'import');
     const batchRef = typeof body.importBatchRef === 'string' && body.importBatchRef.trim()
       ? body.importBatchRef.trim().slice(0, 80)
@@ -334,7 +337,7 @@ export class ProviderAcquisitionService {
 
   async patch(u: AuthUser, id: string, body: Record<string, unknown>, now = new Date()) {
     this.assertEnabled();
-    this.caps(u, PAC_WRITE_ROLES, 'write');
+    this.assertScope(u, 'write');
     const current = await this.prisma.growthProviderProspect.findUnique({ where: { id } });
     if (!current) throw notFound('PROSPECT_NOT_FOUND', 'Prospect not found');
     this.assertScope(u, 'write', { market: current.market, vertical: current.vertical, resourceId: id });
@@ -349,6 +352,18 @@ export class ProviderAcquisitionService {
       planned.note,
       typeof body.displayName === 'string' ? body.displayName : null,
     );
+
+    const linking =
+      typeof planned.patch.linkedOrgRef === 'string'
+        ? planned.patch.linkedOrgRef
+        : planned.historyTo && (PAC_LINKED_STAGES as readonly string[]).includes(planned.historyTo)
+          ? current.linkedOrgRef
+          : undefined;
+    if (typeof linking === 'string' && linking) {
+      const identity = await this.assertExistingOrgIdentity(linking, current.market, u);
+      planned.patch.linkedOrgRef = identity.orgRef;
+      await this.assertOrgNotAlreadyLinked(identity, id);
+    }
 
     const data: Record<string, unknown> = { ...planned.patch, updatedBy: u.sub, revision: { increment: 1 } };
     for (const k of ['lostAt', 'convertedAt', 'reEngagedAt', 'onboardingHandoffAt'] as const) {
@@ -397,41 +412,285 @@ export class ProviderAcquisitionService {
 
   async investigateDuplicates(u: AuthUser, id: string) {
     this.assertEnabled();
-    this.caps(u, PAC_READ_ROLES, 'read');
+    this.assertScope(u, 'read');
     const row = await this.prisma.growthProviderProspect.findUnique({ where: { id } });
     if (!row) throw notFound('PROSPECT_NOT_FOUND', 'Prospect not found');
     this.assertScope(u, 'read', { market: row.market, vertical: row.vertical, resourceId: id });
-    const candidates = await this.findDuplicateCandidates(row.displayName, row.market, id);
-    await this.audit(u, 'provider_acquisition.duplicate_investigated', id, { candidates: candidates.length });
+    const canonicalOrgId = row.linkedOrgRef
+      ? (await this.lookupOrgIdentity(row.linkedOrgRef))?.canonicalOrgId ?? null
+      : null;
+    const candidates = await this.findDuplicateCandidates({
+      displayName: row.displayName,
+      market: row.market,
+      excludeId: id,
+      linkedOrgRef: row.linkedOrgRef,
+      canonicalOrgId,
+      includeLinkedStages: true,
+    });
+    const orgCandidates = await this.findOrgInvestigationCandidates(row.displayName, row.market);
+    await this.audit(u, 'provider_acquisition.duplicate_investigated', id, {
+      candidates: candidates.length,
+      orgCandidates: orgCandidates.length,
+      merged: false,
+    });
     return {
       prospectId: id,
       displayName: row.displayName,
       registrationState: row.registrationState,
       candidates,
-      note: 'Duplicate investigation is commercial name match only — never merges verified providers automatically',
+      orgCandidates,
+      merged: false,
+      note: 'Duplicate investigation returns candidates and reason codes only — never merges on name, phone, email, or org identity',
     };
   }
 
-  private async findDuplicateCandidates(displayName: string, market: string, excludeId?: string) {
-    const norm = normalizeDisplayName(displayName);
-    if (!norm) return [];
+  /**
+   * R11-11 public read for Provider 360 acquisition tab.
+   * Flag OFF / unlinked / ABAC deny stay explicit — never invent a CRM timeline.
+   */
+  async readForProvider360(
+    u: AuthUser,
+    input: {
+      orgRef: string;
+      canonicalOrgId?: string | null;
+      market: string;
+      vertical?: string | null;
+      applicationId?: string | null;
+    },
+  ) {
+    const navigation = this.navigationFor(input);
+    if (!providerAcquisitionCrmEnabled()) {
+      return {
+        crmEnabled: false,
+        availability: 'CRM_DISABLED' as const,
+        linkStatus: 'UNAVAILABLE' as const,
+        prospect: null,
+        timeline: [] as Array<Record<string, unknown>>,
+        actions: [] as string[],
+        navigation,
+        honesty: this.crmHonesty(),
+      };
+    }
+
+    const access = assertPacResourceAccess({
+      principal: u,
+      action: 'read',
+      market: input.market,
+      vertical: input.vertical ?? undefined,
+      resourceId: input.orgRef,
+    });
+    if (!access.ok) {
+      return {
+        crmEnabled: true,
+        availability: 'FORBIDDEN_SCOPE' as const,
+        linkStatus: 'UNAVAILABLE' as const,
+        prospect: null,
+        timeline: [],
+        actions: [],
+        navigation,
+        honesty: this.crmHonesty(),
+      };
+    }
+
+    const refs = [...new Set([input.orgRef, input.canonicalOrgId].filter((x): x is string => !!x && !!x.trim()))];
+    const prospect = refs.length
+      ? await this.prisma.growthProviderProspect.findFirst({
+          where: { linkedOrgRef: { in: refs }, market: input.market.toUpperCase() },
+          include: { history: { orderBy: { at: 'asc' } } },
+          orderBy: { updatedAt: 'desc' },
+        })
+      : null;
+
+    if (!prospect) {
+      return {
+        crmEnabled: true,
+        availability: 'AVAILABLE' as const,
+        linkStatus: 'UNLINKED' as const,
+        prospect: null,
+        timeline: [],
+        actions: [],
+        navigation,
+        honesty: this.crmHonesty(),
+      };
+    }
+
+    return {
+      crmEnabled: true,
+      availability: 'AVAILABLE' as const,
+      linkStatus: 'LINKED' as const,
+      prospect: this.view(prospect),
+      timeline: prospect.history.map((h) => ({
+        from: h.fromStage,
+        to: h.toStage,
+        actor: h.actor,
+        note: h.note,
+        at: h.at.toISOString(),
+      })),
+      actions: allowedActionsFor(prospect.stage),
+      navigation: {
+        ...navigation,
+        prospectId: prospect.id,
+        crmPath: `/control-center/provider-acquisition`,
+      },
+      honesty: this.crmHonesty(),
+    };
+  }
+
+  private crmHonesty() {
+    return {
+      historyPreservedAfterConversion: true,
+      unregisteredProspectIsNotVerifiedProvider: true,
+      noSilentMerge: true,
+      sor: 'growth.provider-acquisition',
+    };
+  }
+
+  private navigationFor(input: { orgRef: string; applicationId?: string | null }) {
+    return {
+      prospectId: null as string | null,
+      crmPath: '/control-center/provider-acquisition',
+      commercial: {
+        surface: 'commercial-management',
+        opsPath: '/control-center/commercial-management',
+        simulatePath: '/control-center/commercial',
+        orgRef: input.orgRef,
+      },
+      onboarding: {
+        surface: 'partner-onboarding',
+        opsPath: input.applicationId
+          ? `/partner-onboarding/${encodeURIComponent(input.applicationId)}`
+          : '/partner-onboarding',
+        applicationId: input.applicationId ?? null,
+        orgRef: input.orgRef,
+      },
+    };
+  }
+
+  private async findDuplicateCandidates(opts: {
+    displayName: string;
+    market: string;
+    excludeId?: string;
+    linkedOrgRef?: string | null;
+    canonicalOrgId?: string | null;
+    includeLinkedStages?: boolean;
+  }): Promise<PacDupCandidate[]> {
     const rows = await this.prisma.growthProviderProspect.findMany({
       where: {
-        market,
-        stage: { notIn: ['LOST', 'CONVERTED', 'ONBOARDING_HANDOFF'] },
-        ...(excludeId ? { id: { not: excludeId } } : {}),
+        market: opts.market,
+        ...(opts.includeLinkedStages
+          ? { stage: { not: 'LOST' } }
+          : { stage: { notIn: ['LOST', ...PAC_LINKED_STAGES] } }),
+        ...(opts.excludeId ? { id: { not: opts.excludeId } } : {}),
       },
       select: { id: true, displayName: true, stage: true, registrationState: true, linkedOrgRef: true },
       take: 500,
     });
-    return rows
-      .filter((r) => normalizeDisplayName(r.displayName) === norm)
-      .map((r) => ({
-        id: r.id,
-        displayName: r.displayName,
-        stage: r.stage,
-        registrationState: r.registrationState,
-        linkedOrgRef: r.linkedOrgRef,
+    return rankDuplicateCandidates({
+      displayName: opts.displayName,
+      linkedOrgRef: opts.linkedOrgRef,
+      canonicalOrgId: opts.canonicalOrgId,
+      rows,
+    });
+  }
+
+  private async findOrgInvestigationCandidates(displayName: string, market: string) {
+    const norm = normalizeDisplayName(displayName);
+    if (!norm) return [];
+    const conns = await this.prisma.partnerConnection.findMany({
+      where: { market },
+      select: { orgRef: true, name: true, status: true, market: true },
+      take: 200,
+    });
+    return conns
+      .filter((c) => normalizeDisplayName(c.name) === norm)
+      .map((c) => ({
+        orgRef: c.orgRef,
+        displayName: c.name,
+        market: c.market,
+        status: c.status,
+        reasonCodes: ['NAME_NORMALIZED_MATCH'] as const,
+        merge: false,
       }));
+  }
+
+  private async lookupOrgIdentity(ref: string): Promise<{
+    orgRef: string;
+    market: string;
+    canonicalOrgId: string | null;
+  } | null> {
+    const maps = await this.prisma.identityMapping.findMany({
+      where: {
+        entityType: 'ORGANIZATION',
+        status: 'ACTIVE',
+        OR: [{ localId: ref }, { canonicalId: ref }],
+      },
+      select: { localId: true, canonicalId: true },
+    });
+    const asCanonical = maps.filter((m) => m.canonicalId === ref);
+    const uniqueLocals = [...new Set(asCanonical.map((m) => m.localId))];
+    if (asCanonical.length && uniqueLocals.length > 1 && !maps.some((m) => m.localId === ref)) {
+      throw conflict('AMBIGUOUS_ORG_IDENTITY', 'Canonical org maps to more than one local orgRef — link an explicit org identity', {
+        localIds: uniqueLocals,
+      });
+    }
+    const orgRef = maps.some((m) => m.localId === ref) ? ref : uniqueLocals[0] ?? ref;
+    const canonicalOrgId =
+      maps.find((m) => m.localId === orgRef)?.canonicalId ?? (asCanonical[0]?.canonicalId ?? null);
+
+    const [conn, app, cs] = await Promise.all([
+      this.prisma.partnerConnection.findFirst({
+        where: { orgRef },
+        select: { orgRef: true, market: true },
+      }),
+      this.prisma.providerApplication.findFirst({
+        where: { orgRef },
+        select: { orgRef: true, countryCode: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.customerSuccessAccount.findUnique({
+        where: { orgRef },
+        select: { orgRef: true, market: true },
+      }),
+    ]);
+    if (!conn && !app && !cs) return null;
+    const market = (conn?.market ?? app?.countryCode ?? cs?.market ?? '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(market)) return null;
+    return { orgRef, market, canonicalOrgId };
+  }
+
+  private async assertExistingOrgIdentity(ref: string, prospectMarket: string, u: AuthUser) {
+    const identity = await this.lookupOrgIdentity(ref);
+    if (!identity) {
+      throw badRequest(
+        'LINKED_ORG_NOT_FOUND',
+        'linkedOrgRef must be an existing provider organisation identity — conversion never creates an organisation',
+      );
+    }
+    if (identity.market !== prospectMarket.toUpperCase()) {
+      throw forbidden('FORBIDDEN_SCOPE', 'Linked organisation market is outside this prospect market', {
+        reason: 'COUNTRY_MISMATCH',
+        markets: [prospectMarket],
+      });
+    }
+    this.assertScope(u, 'write', { market: identity.market, resourceId: identity.orgRef });
+    return identity;
+  }
+
+  private async assertOrgNotAlreadyLinked(
+    identity: { orgRef: string; canonicalOrgId: string | null },
+    prospectId: string,
+  ) {
+    const refs = [...new Set([identity.orgRef, identity.canonicalOrgId].filter((x): x is string => !!x))];
+    const existing = await this.prisma.growthProviderProspect.findFirst({
+      where: { id: { not: prospectId }, linkedOrgRef: { in: refs } },
+      select: { id: true, linkedOrgRef: true, stage: true },
+    });
+    if (existing) {
+      throw conflict(
+        'ORG_ALREADY_LINKED',
+        'Another CRM prospect is already linked to this organisation — investigate duplicates; conversion does not merge',
+        { prospectId: existing.id, linkedOrgRef: existing.linkedOrgRef, merged: false },
+      );
+    }
   }
 }
