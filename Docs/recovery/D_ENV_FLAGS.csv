@@ -50,3 +50,7 @@ PROVIDERS_PUSH_ENABLED,(not in template: code default applies),see source (no si
 PSP_MODE,(not in template: code default applies),see source (no simple literal default found),apps/api/src/common/config.ts|apps/api/src/common/providers/env.ts|apps/api/src/openapi-export.ts|apps/api/src/ops/control-center-ao.ts
 SANDBOX_PAYMENTS_ALLOWED,true,OFF unless explicitly true (apps/api/src/common/config.ts),apps/api/src/common/config.ts
 SWAGGER_ENABLED,false,see source (no simple literal default found),apps/api/src/common/security.ts|apps/api/src/main.ts
+PASSPORT_V2_G5_REFERRALS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_RESOURCES_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_JOURNEY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_SHADOW_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts

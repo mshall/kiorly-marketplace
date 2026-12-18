@@ -9767,6 +9767,122 @@ model PassportRelationshipEvent {
   @@index([patientSub, providerOrgId])
 }
 
+// ═══════════════════════════ PASSPORT V2 g5 (sections 13, 16, 17, 18): additive block ═══════════════════════════
+
+/// V2 s13: closed-loop referral. Extends (does not replace) PassportServiceRequest: `parentRequestId` links a request when one exists. History is PassportV2ReferralEvent.
+model PassportV2Referral {
+  id                    String                    @id @default(cuid())
+  patientSub            String
+  issuerOrgId           String
+  kind                  String
+  /// patient|issuer|kind|orderRef, unique: a retried order returns the original (no duplicate orders)
+  orderKey              String                    @unique
+  state                 String                    @default("CREATED")
+  payload               Json                      @default("{}")
+  route                 String                    @default("PARTICIPATING")
+  currentRecipientOrgId String?
+  priorRecipients       Json                      @default("[]")
+  selection             Json?
+  started               Boolean                   @default(false)
+  resultRevision        Int                       @default(0)
+  deliveredRevision     Int                       @default(0)
+  consentActive         Boolean                   @default(true)
+  withdrawnAt           DateTime?
+  closeReason           String?
+  followUpDecision      String?
+  appliedCallbacks      Json                      @default("[]")
+  /// [{ key, voided, recipientOrgId }]: at most one unvoided entry
+  billables             Json                      @default("[]")
+  parentRequestId       String?
+  stateEnteredAt        DateTime                  @default(now())
+  version               Int                       @default(0)
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+  events                PassportV2ReferralEvent[]
+
+  @@index([patientSub, state])
+  @@index([issuerOrgId, state])
+  @@index([currentRecipientOrgId, state])
+}
+
+model PassportV2ReferralEvent {
+  id         String             @id @default(cuid())
+  referralId String
+  referral   PassportV2Referral @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  fromState  String?
+  toState    String
+  actor      String
+  orgId      String?
+  detail     Json?
+  createdAt  DateTime           @default(now())
+
+  @@index([referralId, createdAt])
+}
+
+/// V2 s16: skill and area of one bookable resource (a technician, a nurse, a modality). Slots stay in PassportCapacitySlot: no second calendar.
+model PassportV2ResourceProfile {
+  resourceId String   @id
+  orgId      String
+  skills     Json     @default("[]")
+  areas      Json     @default("[]")
+  updatedAt  DateTime @updatedAt
+
+  @@index([orgId])
+}
+
+/// V2 s16: which resources one booking holds together (all-or-nothing); the reservation itself is the existing PassportReservation.
+model PassportV2HoldGroup {
+  id            String   @id @default(cuid())
+  reservationId String   @unique
+  orgId         String
+  vertical      String
+  picks         Json
+  createdAt     DateTime @default(now())
+}
+
+/// V2 s17: anonymous journey. Only an allow-listed selection is stored (no identity, no form data). Secrets are stored as hashes.
+model PassportV2Journey {
+  id            String    @id @default(cuid())
+  secretHash    String    @unique
+  proofHash     String?
+  sessionHash   String
+  state         String    @default("OPEN")
+  snapshot      Json
+  rev           Int       @default(1)
+  attempts      Int       @default(0)
+  boundSub      String?
+  boundAt       DateTime?
+  reservationId String?
+  expiresAt     DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([state, expiresAt])
+}
+
+/// V2 s18: shadow overlay on a launch scope (only meaningful while the scope is NOT_READY) and optional branch/product dimensions for most-restrictive resolution.
+model PassportV2ScopeExt {
+  scopeId       String   @id
+  shadowOverlay Boolean  @default(false)
+  branch        String?
+  product       String?
+  changedBy     String
+  updatedAt     DateTime @updatedAt
+}
+
+/// V2 s18: proof record of one shadow run. The synthetic world itself is in memory and has no tables; only its counters and proof are kept.
+model PassportV2ShadowRun {
+  id          String   @id @default(cuid())
+  seed        Int
+  providers   Int
+  load        Int
+  maxBookings Int
+  steps       Json
+  proof       Json
+  zeroLive    Boolean
+  createdBy   String
+  createdAt   DateTime @default(now())
+}
 // ───────────────────────── PASSPORT V2 group g4 (sections 09 to 12). Additive only. ─────────────────────────
 /// s09: stable master concept. `id` is `kx_svc_<uuid>` and never changes; merges set mergedIntoId, they never delete.
 model Pv2ServiceConcept {
