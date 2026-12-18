@@ -16,6 +16,9 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `marketplace_super_admin` | kiorex | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
 | `business_super_admin` | kiorly | business | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
 | `ops_admin` | kiorex | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_identity` | kiorex | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_privacy` | kiorex | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_integration` | kiorex | marketplace | operations | no | no | operations | 0 |
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |

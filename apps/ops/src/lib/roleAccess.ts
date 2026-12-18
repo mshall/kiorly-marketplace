@@ -12,6 +12,8 @@ export const CONSOLE_ROLES = [
   "kiorly_admin", "kiorly_ops", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support",
   "pricing_publisher",
   "identity_provider_steward", "identity_org_steward", "identity_workforce_steward",
+  // PASSPORT V2 g7 s23: narrow Passport operations queue seats (no clinical access; the API enforces queue, market, organization and branch)
+  "passport_ops_identity", "passport_ops_privacy", "passport_ops_integration",
 ] as const;
 export type ConsoleRole = (typeof CONSOLE_ROLES)[number];
 export const KIORLY_ONLY_ROLES: readonly string[] = CONSOLE_ROLES.filter((r) => r.startsWith("kiorly_") || r === "business_super_admin");
@@ -42,6 +44,8 @@ export const DASHBOARDS_BY_ROLE: Record<string, readonly string[]> = {
   pricing_publisher: ["marketing"],
   // Stewards have no dashboard: home opens the Identity Governance Center.
   identity_provider_steward: [], identity_org_steward: [], identity_workforce_steward: [],
+  // PASSPORT V2 g7: queue seats use the operations dashboard, as in internal-roles.ts
+  passport_ops_identity: ["operations"], passport_ops_privacy: ["operations"], passport_ops_integration: ["operations"],
 };
 export const isConsoleRole = (r: string): r is ConsoleRole => (CONSOLE_ROLES as readonly string[]).includes(r);
 export const hasConsoleRole = (roles: readonly string[]): boolean => roles.some(isConsoleRole);

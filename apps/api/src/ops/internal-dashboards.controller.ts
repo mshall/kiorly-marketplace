@@ -11,7 +11,7 @@ import { ControlCenterSeatAssignmentApplyService } from './control-center-seat-a
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } };
 /** Every internal role reaches `me` and its own dashboards (scoped roles through their allow-list, auth/internal-roles.ts); the service decides which dashboard. */
-const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin'];
+const ANY_INTERNAL = [...SUPER_ADMIN_ROLES, 'ops_admin', 'finance', 'support', 'growth_admin', 'passport_ops_identity', 'passport_ops_privacy', 'passport_ops_integration'];
 const HR = [...SUPER_ADMIN_ROLES]; // hr / kiorly_hr reach these through their allow-lists (deny by default)
 /**
  * Support tickets: every product's support seat reaches the routes; isolation is row ABAC on ticket.productScope + market (control-center-tickets.ts).

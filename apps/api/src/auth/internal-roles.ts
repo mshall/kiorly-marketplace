@@ -353,6 +353,10 @@ export const INTERNAL_ROLES: readonly InternalRole[] = [
   { role: 'business_super_admin', brand: 'kiorly', productScope: 'business', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
   // ── Marketplace department roles ──
   { role: 'ops_admin', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  // PASSPORT V2 g7 s23: narrow queue seats for the Passport operations console. Unscoped like ops_admin; the console itself enforces queue, market, organization and branch. They hold NO clinical access.
+  { role: 'passport_ops_identity', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'passport_ops_privacy', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'passport_ops_integration', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
   { role: 'finance', brand: 'kiorex', productScope: 'global', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
   { role: 'support', brand: 'kiorex', productScope: 'marketplace', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
   { role: 'growth_admin', brand: 'kiorex', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
