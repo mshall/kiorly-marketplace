@@ -157,6 +157,51 @@ export class SitePlansService {
     }
   }
 
+  /** Missing Clinic route (not yet deployed) fails closed. A real PLAN_NOT_FOUND stays 404. */
+  private clinicDoor<T>(run: () => Promise<T>): Promise<T> {
+    return run().catch((e) => {
+      if (e instanceof ApiError && e.getStatus() === 404 && e.code !== 'PLAN_NOT_FOUND') {
+        throw unavailable('DOMAIN_COMMAND_UNAVAILABLE', 'The Clinic signed plan door is not available; nothing was changed.', { faked: false });
+      }
+      throw e;
+    });
+  }
+
+  createClinicPlan(u: AuthUser, body: unknown) {
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const key = typeof b.key === 'string' ? b.key.trim() : '';
+    const nameEn = typeof b.nameEn === 'string' ? b.nameEn.trim() : '';
+    if (!key || !nameEn) throw badRequest('INVALID_PLAN', 'key and nameEn are required');
+    const payload: Record<string, unknown> = { key, nameEn, actor: this.actor(u) };
+    if (typeof b.nameAr === 'string') payload.nameAr = b.nameAr;
+    if (typeof b.sortOrder === 'number' && Number.isInteger(b.sortOrder)) payload.sortOrder = b.sortOrder;
+    return this.audit(u, 'clinic_plan_create', key, { key }, () => this.clinicDoor(() => this.call('POST', '/plans', payload)));
+  }
+
+  cloneClinicPlan(u: AuthUser, rawId: string, body: unknown) {
+    const id = this.id(rawId);
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const targetKey = typeof b.targetKey === 'string' ? b.targetKey.trim() : '';
+    if (!targetKey) throw badRequest('INVALID_PLAN', 'targetKey is required');
+    const payload: Record<string, unknown> = { targetKey, actor: this.actor(u) };
+    if (typeof b.nameEn === 'string') payload.nameEn = b.nameEn;
+    if (typeof b.nameAr === 'string') payload.nameAr = b.nameAr;
+    return this.audit(u, 'clinic_plan_clone', id, { targetKey }, () => this.clinicDoor(() => this.call('POST', `/plans/${id}/clone`, payload)));
+  }
+
+  replaceClinicEntitlements(u: AuthUser, rawId: string, body: unknown) {
+    const id = this.id(rawId);
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    if (!Array.isArray(b.entitlements) || b.entitlements.length === 0) throw badRequest('INVALID_ENTITLEMENTS', 'entitlements are required');
+    const entitlements = b.entitlements.map((row) => {
+      const item = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>;
+      return { key: item.key, value: item.value };
+    });
+    return this.audit(u, 'clinic_plan_entitlements', id, { keys: entitlements.map((e) => e.key) }, () =>
+      this.clinicDoor(() => this.call('PUT', `/plans/${id}/entitlements`, { entitlements, actor: this.actor(u) })),
+    );
+  }
+
   patchClinicPlan(u: AuthUser, rawId: string, body: unknown) {
     const id = this.id(rawId);
     const clean = this.pick(body, PLAN_FIELDS);

@@ -21,15 +21,16 @@ describe('R11-14..17 commercial lifecycle helpers', () => {
     expect(JSON.stringify(doors).toLowerCase()).not.toMatch(/\d+\s*egp/);
   });
 
-  it('marks create/clone/entitlements residual and hide/pause real; pause does not interrupt subscribers', () => {
+  it('marks Clinic create/clone/entitlements real and hide/pause real; pause does not interrupt subscribers', () => {
     const cat = lifecycleCatalogue();
     expect(cat.competingCatalogue).toBe(false);
     expect(cat.pauseDoesNotInterruptSubscribers).toBe(true);
     expect(cat.frontendPriceAuthority).toBe(false);
     const by = Object.fromEntries(cat.packageVerbs.map((v) => [v.verb, v.support]));
-    expect(by.create).toBe('RESIDUAL');
-    expect(by.clone).toBe('RESIDUAL');
-    expect(by.configureEntitlements).toBe('RESIDUAL');
+    expect(by.create).toBe('REAL');
+    expect(by.clone).toBe('REAL');
+    expect(by.configureEntitlements).toBe('REAL');
+    expect(cat.packageVerbs.find((v) => v.verb === 'create')?.residual).toMatch(/DOMAIN_COMMAND_UNAVAILABLE/);
     expect(by.edit).toBe('REAL');
     expect(by.pauseNewSales).toBe('REAL');
     expect(by.approve).toBe('REAL');

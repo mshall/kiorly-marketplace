@@ -72,7 +72,7 @@ export function verticalDoors(): VerticalDoor[] {
       priceLifecycle: 'REAL',
       packageLifecycle: 'REAL',
       subscriptionMutation: 'RESIDUAL',
-      residual: 'Clinic signed plans door has no POST create / entitlements write / subscription mutation. Hide/pause/resume map to isPublic. Existing subscribers keep their PlanPrice version.',
+      residual: 'Clinic create/clone/entitlements use the signed plans door when it is deployed; a missing door fails closed. Subscription mutation stays residual. Hide/pause/resume map to isPublic. Existing subscribers keep their PlanPrice version.',
     },
     {
       product: 'PHARMACY',
@@ -137,11 +137,11 @@ export function lifecycleCatalogue(): {
     products: COM_HISTORY_PRODUCTS,
     verticals: verticalDoors(),
     packageVerbs: [
-      { verb: 'create', support: 'RESIDUAL', domain: 'Clinic POST /plans is not on the signed marketplace door', residual: 'DOMAIN_COMMAND_UNAVAILABLE' },
+      { verb: 'create', support: 'REAL', domain: 'Clinic signed POST /marketplace/v1/plans creates a missing PlanKey as DRAFT with no price. Other verticals stay DOMAIN_COMMAND_UNAVAILABLE. An undeployed Clinic door fails closed.', residual: 'Non-Clinic create and an undeployed Clinic door stay DOMAIN_COMMAND_UNAVAILABLE' },
       { verb: 'edit', support: 'REAL', domain: 'PATCH admin/kiorly-plans/clinic/:planId → Clinic PATCH /plans/:id (name/isPublic/sortOrder)' },
-      { verb: 'clone', support: 'RESIDUAL', domain: 'No signed clone command', residual: 'DOMAIN_COMMAND_UNAVAILABLE' },
+      { verb: 'clone', support: 'REAL', domain: 'Clinic signed POST /marketplace/v1/plans/:id/clone copies metadata and entitlements onto an unused PlanKey. Prices are not copied.', residual: 'Non-Clinic clone and an undeployed Clinic door stay DOMAIN_COMMAND_UNAVAILABLE' },
       { verb: 'version', support: 'REAL', domain: 'PlanPrice proposals (effective-dated append-only versions)' },
-      { verb: 'configureEntitlements', support: 'RESIDUAL', domain: 'Clinic entitlements stay on the Clinic platform console; signed GET lists them', residual: 'DOMAIN_COMMAND_UNAVAILABLE' },
+      { verb: 'configureEntitlements', support: 'REAL', domain: 'Clinic signed PUT /marketplace/v1/plans/:id/entitlements. Existing subscribers read the plan; prices stay unchanged.', residual: 'Non-Clinic entitlement writes and an undeployed Clinic door stay DOMAIN_COMMAND_UNAVAILABLE' },
       { verb: 'validate', support: 'REAL', domain: 'parsePriceInput + catalogue resolve' },
       { verb: 'simulate', support: 'REAL', domain: 'plan-price preview + commercial-simulate (SIMULATED, no writes)' },
       { verb: 'approve', support: 'REAL', domain: 'PlanPriceProposalService.approve (two-person + financialMutations gate)' },

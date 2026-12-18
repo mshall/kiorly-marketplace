@@ -98,11 +98,29 @@ describe('R11-14..17 Commercial lifecycle (HTTP)', () => {
     expect(dental.body.priceStatus).toBe('NO_ACTIVE_PRICE');
 
     const createClinic = await c.http().post(`${COM}/packages/actions`).set(biz).send({
-      verb: 'create', product: 'CLINIC', marketCode: 'EG',
+      verb: 'create', product: 'CLINIC', marketCode: 'EG', key: 'PRO', nameEn: 'Pro synthetic', amount: '1.00',
     });
-    expect(createClinic.status).toBe(503);
-    expect(createClinic.body.code).toBe('DOMAIN_COMMAND_UNAVAILABLE');
-    expect(createClinic.body.faked).toBe(false);
+    expect(createClinic.status).toBe(200);
+    expect(createClinic.body.key).toBe('PRO');
+    expect(createClinic.body.isPublic).toBe(false);
+    expect(createClinic.body.visibility).toBe('DRAFT');
+    expect(c.kiorly.plansAdmin.plans.find((p) => p.key === 'PRO')?.prices ?? []).toEqual([]);
+    expect(c.kiorly.planWrites.some((w) => w.method === 'POST' && w.path === '/plans' && w.body?.amount === undefined)).toBe(true);
+
+    const publisher = await auth('r11_com_pub', ['pricing_publisher'], [bizEg({ role: 'pricing_publisher' })]);
+    const publisherCreate = await c.http().post(`${COM}/packages/actions`).set(publisher).send({
+      verb: 'create', product: 'CLINIC', marketCode: 'EG', key: 'CLINIC', nameEn: 'Clinic synthetic',
+    });
+    expect(publisherCreate.status).toBe(403);
+
+    c.kiorly.plansMode = 'legacy-door';
+    const missingDoor = await c.http().post(`${COM}/packages/actions`).set(biz).send({
+      verb: 'create', product: 'CLINIC', marketCode: 'EG', key: 'ENTERPRISE', nameEn: 'Enterprise synthetic',
+    });
+    expect(missingDoor.status).toBe(503);
+    expect(missingDoor.body.code).toBe('DOMAIN_COMMAND_UNAVAILABLE');
+    expect(missingDoor.body.faked).toBe(false);
+    c.kiorly.plansMode = undefined;
 
     const offerOk = await c.http().post(`${COM}/offers/validate`).set(biz).send({
       kind: 'PERCENT_OFF', value: 1000,

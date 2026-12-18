@@ -55,7 +55,7 @@ export class FakeKiorly {
   marketsMode: undefined | 'scope' | '5xx';
   /** Kiorly admin plans: the Clinic's public catalogue (GET /api/v1/public/plans, unsigned) and its signed /plans routes, simulated in memory. 'down' = the Clinic answers 503 to both. */
   plansPublic: any = { market: { code: 'EG', currency: 'EGP' }, plans: [] }; planWrites: { method: string; path: string; body: any }[] = []; publicPlanHits = 0;
-  plansAdmin: { markets: any[]; plans: any[] } = { markets: [], plans: [] }; plansMode: undefined | 'down' | 'scope';
+  plansAdmin: { markets: any[]; plans: any[] } = { markets: [], plans: [] }; plansMode: undefined | 'down' | 'scope' | 'legacy-door';
   /** G-P0-03: answer of POST /waitlist/offers/:offerId/accept|decline. undefined = BOOKED (appointment apt_wl_<offerId>), 'unavailable' = outcome UNAVAILABLE, '5xx' = the Clinic is down. */
   waitlistOfferMode: undefined | 'unavailable' | '5xx';
   getBookingMode: Mode;
@@ -142,11 +142,30 @@ export class FakeKiorly {
       if (this.plansMode === 'down') return send(503, { message: 'down' });
       if (this.plansMode === 'scope') return send(403, { code: 'MARKET_ADMIN_SCOPE_REQUIRED', message: 'This client may not manage plans' });
       if (m === 'GET' && path === '/plans') return send(200, this.plansAdmin);
+      if (this.plansMode === 'legacy-door' && !(m === 'PATCH' || (m === 'POST' && path.endsWith('/prices')))) {
+        return send(404, { statusCode: 404, message: `Cannot ${m} ${path}` });
+      }
       if (!body?.actor?.id) return send(403, { code: 'ACTOR_REQUIRED', message: 'actor' });
       this.planWrites.push({ method: m, path, body });
+      if (m === 'POST' && path === '/plans') {
+        if (this.plansAdmin.plans.some((x) => x.key === body.key)) return send(409, { code: 'PLAN_KEY_EXISTS', message: 'PlanKey exists' });
+        const created = { id: `pl_${String(body.key).toLowerCase()}`, key: body.key, nameEn: body.nameEn, nameAr: body.nameAr ?? '', isPublic: false, visibility: 'DRAFT', sortOrder: body.sortOrder ?? 0, entitlements: [], prices: [] };
+        this.plansAdmin.plans.push(created);
+        return send(200, created);
+      }
       const parts = path.split('/').filter(Boolean);
       const plan = this.plansAdmin.plans.find((x) => x.id === parts[1]);
       if (!plan) return send(404, { code: 'PLAN_NOT_FOUND', message: 'Plan not found' });
+      if (m === 'POST' && parts[2] === 'clone') {
+        if (this.plansAdmin.plans.some((x) => x.key === body.targetKey)) return send(409, { code: 'PLAN_KEY_EXISTS', message: 'PlanKey exists' });
+        const cloned = { ...plan, id: `pl_${String(body.targetKey).toLowerCase()}`, key: body.targetKey, nameEn: body.nameEn ?? `${plan.nameEn} copy`, isPublic: false, visibility: 'DRAFT', prices: [], entitlements: [...(plan.entitlements ?? [])] };
+        this.plansAdmin.plans.push(cloned);
+        return send(200, { ...cloned, pricesCopied: false });
+      }
+      if (m === 'PUT' && parts[2] === 'entitlements') {
+        plan.entitlements = body.entitlements;
+        return send(200, { planId: plan.id, entitlements: plan.entitlements, appliesToExistingSubscribers: true });
+      }
       if (m === 'PATCH') { Object.assign(plan, Object.fromEntries(Object.entries(body).filter(([k]) => k !== 'actor'))); return send(200, plan); }
       if (m === 'POST' && parts[2] === 'prices') {
         if (!body.marketId || !this.plansAdmin.markets.some((x) => x.id === body.marketId)) return send(400, { code: 'UNKNOWN_MARKET', message: 'Unknown marketId' });

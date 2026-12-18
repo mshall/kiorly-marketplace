@@ -98,7 +98,7 @@ export class ControlCenterCommercialManagementController {
   @Roles(...COM_READ_ROLES)
   @Get('entitlements')
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R11-14 read Clinic entitlements from the signed plans door. Write stays DOMAIN_COMMAND_UNAVAILABLE (Clinic platform console owns entitlements).' })
+  @ApiOperation({ summary: 'R11-14 read Clinic entitlements from the signed plans door. Writes use PUT on the same door and fail closed when it is not deployed.' })
   entitlements(
     @CurrentUser() u: AuthUser,
     @Query('product') product?: string,
@@ -112,7 +112,7 @@ export class ControlCenterCommercialManagementController {
   @Post('packages/actions')
   @HttpCode(200)
   @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'R11-14 package lifecycle: edit/hide/pauseNewSales/resume/retire/archive/restore via existing Clinic PATCH or Pharmacy/Lab content; create/clone/entitlements fail-closed UNAVAILABLE. Pause does not interrupt existing subscribers.' })
+  @ApiOperation({ summary: 'R11-14 package lifecycle: Clinic create/clone/entitlements use the signed plans door and fail closed when it is absent; edit/hide/pause use Clinic PATCH or Pharmacy/Lab content. Pause does not interrupt existing subscribers.' })
   packageAction(@CurrentUser() u: AuthUser, @Body() body: unknown) {
     return this.svc.packageAction(u, body);
   }

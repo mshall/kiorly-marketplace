@@ -327,7 +327,12 @@ export class ControlCenterCommercialManagementService {
     try {
       const clinic = await this.sitePlans.call<{ plans: Array<{ id: string; key: string; entitlements?: unknown }> }>('GET', '/plans');
       const plans = q.planRef ? clinic.plans.filter((p) => p.id === q.planRef || p.key === q.planRef) : clinic.plans;
-      return { product: 'CLINIC', writable: false, residual: 'DOMAIN_COMMAND_UNAVAILABLE', plans: plans.map((p) => ({ id: p.id, key: p.key, entitlements: p.entitlements ?? [] })) };
+      return {
+        product: 'CLINIC',
+        writable: true,
+        residual: 'Write uses the signed Clinic entitlements door and fails closed when that door is not deployed.',
+        plans: plans.map((p) => ({ id: p.id, key: p.key, entitlements: p.entitlements ?? [] })),
+      };
     } catch (e) {
       throw unavailable('CLINIC_UNAVAILABLE', e instanceof ApiError ? e.message : 'Clinic plans unavailable');
     }
@@ -353,7 +358,17 @@ export class ControlCenterCommercialManagementService {
     });
 
     if (verb === 'create' || verb === 'clone' || verb === 'configureEntitlements') {
-      throw unavailable('DOMAIN_COMMAND_UNAVAILABLE', `${verb} is not exposed on a signed product door; nothing was changed.`, { product, verb, faked: false });
+      if (product !== 'CLINIC') {
+        throw unavailable('DOMAIN_COMMAND_UNAVAILABLE', `${product} ${verb} is not exposed on a signed product door; nothing was changed.`, { product, verb, faked: false });
+      }
+      if (!canMutatePackageMetadata(u.roles)) {
+        throw forbidden('FORBIDDEN_ROLE', 'Package metadata changes need a Business commercial admin');
+      }
+      if (verb === 'create') return this.sitePlans.createClinicPlan(u, b);
+      const planRef = typeof b.planRef === 'string' ? b.planRef : typeof b.planId === 'string' ? b.planId : '';
+      if (!planRef) throw badRequest('INVALID_PLAN', 'planRef is required');
+      if (verb === 'clone') return this.sitePlans.cloneClinicPlan(u, planRef, b);
+      return this.sitePlans.replaceClinicEntitlements(u, planRef, b);
     }
     if (verb === 'approve' || verb === 'activate') {
       throw badRequest('STEP_UP_ROUTE_REQUIRED', 'Independent approve/activate uses POST …/proposals/:id/approve (StepUp + two-person). packages/actions does not publish prices.', { product, verb, next: 'POST admin/internal/control-center/commercial-management/proposals/:id/approve' });

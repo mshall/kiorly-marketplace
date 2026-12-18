@@ -48818,7 +48818,7 @@
             "bearer": []
           }
         ],
-        "summary": "R11-14 read Clinic entitlements from the signed plans door. Write stays DOMAIN_COMMAND_UNAVAILABLE (Clinic platform console owns entitlements).",
+        "summary": "R11-14 read Clinic entitlements from the signed plans door. Writes use PUT on the same door and fail closed when it is not deployed.",
         "tags": [
           "internal back office"
         ]
@@ -48846,7 +48846,7 @@
             "bearer": []
           }
         ],
-        "summary": "R11-14 package lifecycle: edit/hide/pauseNewSales/resume/retire/archive/restore via existing Clinic PATCH or Pharmacy/Lab content; create/clone/entitlements fail-closed UNAVAILABLE. Pause does not interrupt existing subscribers.",
+        "summary": "R11-14 package lifecycle: Clinic create/clone/entitlements use the signed plans door and fail closed when it is absent; edit/hide/pause use Clinic PATCH or Pharmacy/Lab content. Pause does not interrupt existing subscribers.",
         "tags": [
           "internal back office"
         ]
