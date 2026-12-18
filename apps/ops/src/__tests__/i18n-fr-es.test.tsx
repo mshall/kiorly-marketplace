@@ -25,7 +25,7 @@ beforeAll(async () => { setLocaleSupport("fr", true); setLocaleSupport("es", tru
 afterEach(async () => { await act(async () => { await i18n.changeLanguage("en"); }); });
 
 describe("coverage matrix: every ops namespace in fr and es", () => {
-  it("covers all 53 namespace files", () => { expect(names.length).toBe(53); expect(readdirSync(path.join(dir, "es")).filter((f) => f.endsWith(".json")).sort()).toEqual(names); });
+  it("covers all 54 namespace files", () => { expect(names.length).toBe(54); expect(readdirSync(path.join(dir, "es")).filter((f) => f.endsWith(".json")).sort()).toEqual(names); });
   const rows: string[] = [];
   for (const name of names) {
     for (const lang of LANGS) {

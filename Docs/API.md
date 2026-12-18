@@ -2086,6 +2086,16 @@
 | POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
 | POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
 
+## passport-v3
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/me/passport-v3/app-growth/events` | Report safe app growth events (dictionary-typed, consent GRANTED only, pseudonymised, replay safe) |
+| POST | `/api/v1/me/passport-v3/app-growth/opt-out` | Leave app growth measurement; what was stored for you is erased and direct care is unaffected |
+| GET | `/api/v1/admin/passport-v3/app-growth/dictionary` | The app growth event dictionary: allowed events, properties, origins and what is never collected |
+| GET | `/api/v1/admin/passport-v3/app-growth/view` | Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated |
+| POST | `/api/v1/admin/passport-v3/app-growth/events` | Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them |
+
 ## patient
 
 | Method | Path | Summary |
