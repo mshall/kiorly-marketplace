@@ -227,6 +227,11 @@ export class ActivityPolicyService {
       });
     });
     const out = await this.prisma.growthActivityPolicyVersion.findUniqueOrThrow({ where: { id } });
+    // R11-10: a policy change must reclassify Provider Registry activity before the next status filter.
+    await this.prisma.controlCenterProviderRegistryIndexState.updateMany({
+      where: { id: 'provider-registry' },
+      data: { classificationFingerprint: '' },
+    }).catch(() => undefined);
     await this.audit(u, 'activity_policy.activated', id, {
       market: out.market,
       vertical: out.vertical,

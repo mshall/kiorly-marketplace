@@ -114,9 +114,11 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(profile.body.commercial.billingAuthority).toBe('UNAVAILABLE');
     expect(profile.body.commercial.contractedRecurringMinor).toBeNull();
 
-    const filtered = await c.http().get(`${B}?subscription=UNKNOWN`).set(h);
+    const filtered = await c.http().get(`${B}?subscription=UNKNOWN&pageSize=1`).set(h);
     expect(filtered.status).toBe(200);
     expect(filtered.body.queryPath).toBe('ORG_INDEX_PAGE');
+    expect(filtered.body.organisations).toHaveLength(1);
+    expect(filtered.body.pagination).toEqual(expect.objectContaining({ page: 1, pageSize: 1 }));
     expect(filtered.body.pagination.total).toBeGreaterThanOrEqual(1);
     expect(filtered.body.organisations.every((o: { subscriptionStatus: string }) => o.subscriptionStatus === 'UNKNOWN')).toBe(true);
     expect(filtered.body.portfolioScope?.capped).toBe(false);
