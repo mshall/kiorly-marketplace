@@ -45394,7 +45394,7 @@
             "bearer": []
           }
         ],
-        "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited",
+        "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 identity and status filters paginate the registry projection in the database after classification refresh; ABAC assignment-preserving; audited",
         "tags": [
           "internal back office"
         ]
@@ -47818,7 +47818,7 @@
             "bearer": []
           }
         ],
-        "summary": "Authenticated download of DAM bytes (base64); no public CDN URL",
+        "summary": "Authenticated download of DAM bytes (base64); CLEAN only",
         "tags": [
           "internal back office"
         ]
@@ -47932,6 +47932,158 @@
         "summary": "Restore an archived DAM asset to ACTIVE",
         "tags": [
           "internal back office"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_metadata",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public metadata for a CLEAN ACTIVE CMS DAM asset (alt text, version-aware URL)",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}/file": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_currentFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CLEAN ACTIVE DAM bytes (image/png, image/jpeg, image/webp, application/pdf)",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public bytes for the current CLEAN ACTIVE DAM version",
+        "tags": [
+          "public-cms"
+        ]
+      }
+    },
+    "/api/v1/public/cms-dam/{id}/v/{version}": {
+      "get": {
+        "operationId": "ControlCenterCmsDamPublicController_versionedFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CLEAN ACTIVE DAM bytes (image/png, image/jpeg, image/webp, application/pdf)",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key)",
+        "tags": [
+          "public-cms"
         ]
       }
     },
@@ -75296,6 +75448,380 @@
         "summary": "Invite one account to an INVITE_ONLY region and service; it grants visibility only",
         "tags": [
           "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sites": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_provision",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provision an unpublished site with its included subdomain (idempotent per organisation and slug)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sites/{siteId}": {
+      "get": {
+        "operationId": "ProviderDomainsAdminController_site",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Site, its bindings and states",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sites/{siteId}/audit": {
+      "get": {
+        "operationId": "ProviderDomainsAdminController_audit",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Append-only audit of the site and its domains",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sites/{siteId}/publication": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_publication",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish, unpublish, suspend or withdraw; bumps the publication version and returns the cache tags purged",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sites/{siteId}/entitlement": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_entitlement",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Apply an entitlement decision from the commercial lane (grace and removal rules apply)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/tls-issued": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_tls",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V5-D contract: record certificate issuance (opaque reference and expiry, never key material)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/probe": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_probe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V5-D contract: record the HTTPS probe result",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/suspend": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Suspend one binding (scoped pause)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/quarantine": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_quarantine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Quarantine one binding (keeps the hostname held so nobody else can claim it)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/release": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Release a quarantined binding to DETACHED",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/bindings/{id}/transfer": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/sweep": {
+      "post": {
+        "operationId": "ProviderDomainsAdminController_sweep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run the grace and retry sweeper once (idempotent)",
+        "tags": [
+          "provider-domains"
         ]
       }
     }

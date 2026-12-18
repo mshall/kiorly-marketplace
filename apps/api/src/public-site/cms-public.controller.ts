@@ -1,6 +1,7 @@
 import { Controller, Get, Header, NotFoundException, Param, Query, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Public } from '../common/auth';
 import { CmsPublicService } from './cms-public.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
@@ -10,6 +11,7 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
  * written by ENT-02 publish. Returns JSON and HTML for CDN / Test-host verification.
  */
 @ApiTags('public-cms')
+@Public()
 @Controller('public/cms')
 export class CmsPublicController {
   constructor(private readonly cms: CmsPublicService) {}

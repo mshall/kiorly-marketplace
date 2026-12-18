@@ -8,7 +8,8 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } };
 
 /**
  * R10-09 Digital Asset Management — under the CMS content hub (same flag).
- * Public marketing assets only; authenticated download (no CDN URL minting).
+ * Public marketing assets only. Authenticated download remains; R11-12 mints
+ * version-aware public URLs only for CLEAN ACTIVE assets (see public/cms-dam).
  */
 @ApiTags('internal back office')
 @ApiBearerAuth()
@@ -29,7 +30,7 @@ export class ControlCenterCmsDamController {
   get(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.get(u, id); }
 
   @Roles(...CMS_READ_ROLES) @Get('assets/:id/content') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'Authenticated download of DAM bytes (base64); no public CDN URL' })
+  @ApiOperation({ summary: 'Authenticated download of DAM bytes (base64); CLEAN only' })
   download(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.download(u, id); }
 
   @Roles(...CMS_WRITE_ROLES) @Post('assets') @HttpCode(201) @ApiOkResponse(OBJ)

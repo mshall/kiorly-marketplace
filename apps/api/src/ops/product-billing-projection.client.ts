@@ -15,6 +15,7 @@ import {
   VERTICALS_OF_KIND,
   validateAdoptionSnapshot,
   validateBillingSnapshot,
+  withClientFreshness,
   type PartnerReadFailure,
   type PartnerReadKind,
   type ValidatedAdoptionSnapshot,
@@ -66,6 +67,36 @@ export function partnerKindForVertical(vertical: string | null | undefined): Par
   return null;
 }
 
+function snapshotRows(snapshot: unknown): BillingSubscriptionProjection[] {
+  if (!snapshot || typeof snapshot !== 'object') return [];
+  const subs = (snapshot as { subscriptions?: unknown; rows?: unknown }).subscriptions ?? (snapshot as { rows?: unknown }).rows;
+  if (!Array.isArray(subs)) return [];
+  return subs.filter((row): row is BillingSubscriptionProjection => {
+    return !!row && typeof row === 'object' && (row as BillingSubscriptionProjection).schema === 'kiorly.billing-subscription-projection.v1';
+  });
+}
+
+function rowMatchesOrg(
+  r: BillingSubscriptionProjection,
+  want: Set<string>,
+  verticalHint?: BillingVertical,
+): boolean {
+  if (!want.has(r.canonicalOrgId ?? '') && !want.has(r.subscriptionId ?? '')) return false;
+  if (verticalHint && r.vertical !== verticalHint && !(verticalHint === 'CLINIC' && r.vertical === 'NURSING')) return false;
+  return true;
+}
+
+/** All matching subscription rows for an org — concurrent products are not collapsed. */
+export function listOrgSubscriptionProjections(
+  snapshot: unknown,
+  canonicalOrgId: string,
+  verticalHint?: BillingVertical,
+  alsoMatch: readonly string[] = [],
+): BillingSubscriptionProjection[] {
+  const want = new Set([canonicalOrgId.trim(), ...alsoMatch.map((x) => x.trim())].filter(Boolean));
+  return snapshotRows(snapshot).filter((r) => rowMatchesOrg(r, want, verticalHint));
+}
+
 /** Pick an org's subscription row by canonical org id / product org id / subscription id. */
 export function pickOrgSubscriptionProjection(
   snapshot: unknown,
@@ -73,19 +104,18 @@ export function pickOrgSubscriptionProjection(
   verticalHint?: BillingVertical,
   alsoMatch: readonly string[] = [],
 ): BillingSubscriptionProjection | null {
-  if (!snapshot || typeof snapshot !== 'object') return null;
-  const subs = (snapshot as { subscriptions?: unknown; rows?: unknown }).subscriptions ?? (snapshot as { rows?: unknown }).rows;
-  if (!Array.isArray(subs)) return null;
-  const want = new Set([canonicalOrgId.trim(), ...alsoMatch.map((x) => x.trim())].filter(Boolean));
-  for (const row of subs) {
-    if (!row || typeof row !== 'object') continue;
-    const r = row as BillingSubscriptionProjection;
-    if (r.schema !== 'kiorly.billing-subscription-projection.v1') continue;
-    if (!want.has(r.canonicalOrgId ?? '') && !want.has(r.subscriptionId ?? '')) continue;
-    if (verticalHint && r.vertical !== verticalHint && !(verticalHint === 'CLINIC' && r.vertical === 'NURSING')) continue;
-    return r;
-  }
-  return null;
+  const matches = listOrgSubscriptionProjections(snapshot, canonicalOrgId, verticalHint, alsoMatch);
+  if (matches.length === 1) return matches[0]!;
+  if (matches.length === 0) return null;
+  // Multiple concurrent rows: only collapse when they agree on lifecycle + contracted amount.
+  const first = matches[0]!;
+  const same = matches.every(
+    (r) =>
+      r.subscriptionStatus === first.subscriptionStatus
+      && r.contractedRecurringMinor === first.contractedRecurringMinor
+      && r.vertical === first.vertical,
+  );
+  return same ? first : null;
 }
 
 export interface IngressCatalogueRow {
@@ -242,8 +272,15 @@ export class PartnerReadRuntime {
     return stale(failure.code, failure.msg, attempts);
   }
 
-  billing(kind: PartnerReadKind, market: string): Promise<PartnerReadOutcome<ValidatedBillingSnapshot>> {
-    return this.read(kind, BILLING_SUBSCRIPTIONS_PATH, { market: market.toUpperCase() }, (raw) => validateBillingSnapshot(raw, kind));
+  async billing(kind: PartnerReadKind, market: string): Promise<PartnerReadOutcome<ValidatedBillingSnapshot>> {
+    const outcome = await this.read(kind, BILLING_SUBSCRIPTIONS_PATH, { market: market.toUpperCase() }, (raw) =>
+      validateBillingSnapshot(raw, kind),
+    );
+    if (!outcome.ok) return outcome;
+    return {
+      ...outcome,
+      data: withClientFreshness(outcome.data, outcome.freshness),
+    };
   }
 
   adoption(kind: PartnerReadKind, market: string, windowDays: number): Promise<PartnerReadOutcome<ValidatedAdoptionSnapshot>> {

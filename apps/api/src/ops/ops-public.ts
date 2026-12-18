@@ -87,6 +87,11 @@ export {
   sealGeneratedExport,
   toCsv,
 } from './control-center-secure-export';
+export {
+  damPublicDeliveryEligible,
+  damPublicImageSrcAllowed,
+  damResolvePublicDeliveryUrl,
+} from './control-center-cms-dam-delivery';
 export { controlCenterEnabled } from './control-center-enablement';
 export { assertControlCenterCapability } from './control-center-enablement-guard';
 export { isControlCenterKillSwitchPath } from './control-center-ao';
