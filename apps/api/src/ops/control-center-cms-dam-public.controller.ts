@@ -10,6 +10,15 @@ import {
 } from './control-center-cms-dam-delivery';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
+const BYTES = {
+  description: 'CLEAN ACTIVE DAM bytes',
+  content: {
+    'application/octet-stream': { schema: { type: 'string', format: 'binary' } },
+    'image/png': { schema: { type: 'string', format: 'binary' } },
+    'image/jpeg': { schema: { type: 'string', format: 'binary' } },
+    'image/webp': { schema: { type: 'string', format: 'binary' } },
+  },
+};
 
 /**
  * R11-12 — unauthenticated public delivery of approved CLEAN marketing DAM assets.
@@ -42,6 +51,7 @@ export class ControlCenterCmsDamPublicController {
 
   @Public()
   @Get(':id/file')
+  @ApiOkResponse(BYTES)
   @ApiOperation({ summary: 'Public bytes for the current CLEAN ACTIVE DAM version' })
   async currentFile(@Param('id') id: string, @Res() res: Response) {
     await this.sendBytes(id, undefined, res);
@@ -49,6 +59,7 @@ export class ControlCenterCmsDamPublicController {
 
   @Public()
   @Get(':id/v/:version')
+  @ApiOkResponse(BYTES)
   @ApiOperation({ summary: 'Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key)' })
   async versionedFile(@Param('id') id: string, @Param('version') version: string, @Res() res: Response) {
     await this.sendBytes(id, version, res);
