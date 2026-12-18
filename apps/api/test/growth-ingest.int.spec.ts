@@ -30,7 +30,11 @@ describe('growth touch, events and visitor consent', () => {
       const ok = issueLinkToken(linkTokenKey()!, { orgRef: 'org_A', linkCode: '7K2M9X4Q' });
       expect((await touch({ landingKind: 'PROVIDER_LINK', lt: ok }).expect(202)).body.visitorKeySet).toBe(false);
       expect(await c.prisma.growthTouchpoint.count()).toBe(0);
-      expect((await touch({ landingKind: 'PROVIDER_LINK', lt: ok.slice(0, -2) + 'xx' }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_INVALID');
+      // SHA-256 base64url signatures are 43 chars; the last char has unused bits, so replacing the
+      // trailing two characters can still decode to the same HMAC (~1/1024). Flip a fully significant char.
+      const [ltPrefix, ltPayload, ltSig] = ok.split('.');
+      const forged = `${ltPrefix}.${ltPayload}.${ltSig![0] === 'A' ? 'B' : 'A'}${ltSig!.slice(1)}`;
+      expect((await touch({ landingKind: 'PROVIDER_LINK', lt: forged }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_INVALID');
       const old = issueLinkToken(linkTokenKey()!, { orgRef: 'org_A', linkCode: 'x', now: Date.now() - 2 * 3600_000 });
       expect((await touch({ landingKind: 'PROVIDER_LINK', lt: old }).expect(400)).body.code).toBe('GROWTH_LINK_TOKEN_EXPIRED');
     });
