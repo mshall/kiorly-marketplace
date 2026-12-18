@@ -8911,7 +8911,7 @@ model GrowthActivityPolicyVersion {
 model GrowthProviderFollowUpRule {
   id                 String   @id // kx_gpf_<id>
   key                String   @unique
-  /// REGISTRATION_INCOMPLETE | TRIAL_NEARING | TRIAL_EXPIRED | NO_FIRST_USAGE | PAYING_INACTIVE | RENEWAL_UPCOMING | FAILED_PAYMENT | DEMO_NO_SHOW | PROSPECT_STALE
+  /// REGISTRATION_INCOMPLETE | ONBOARDING_INCOMPLETE | NEW_PROVIDER | TRIAL_NEARING | TRIAL_EXPIRED | NO_FIRST_USAGE | PAYING_INACTIVE | RENEWAL_UPCOMING | FAILED_PAYMENT | DEMO_NO_SHOW | PROSPECT_STALE | MIGRATION_BLOCKED | CREDENTIAL_EXPIRING | SUPPORT_SLA_BREACH | CUSTOMER_REACTIVATED
   triggerKind        String
   title              String
   enabled            Boolean  @default(false)
@@ -8955,6 +8955,13 @@ model GrowthProviderFollowUpRun {
   approvedAt      DateTime?
   executedAt      DateTime?
   metadata        Json     @default("{}")
+  /// R11-09 durable scheduler: CMS-style lease so two instances cannot execute the same run.
+  leaseHolder     String?
+  leaseUntil      DateTime?
+  attemptCount    Int      @default(0)
+  lastError       String?
+  nextRetryAt     DateTime?
+  scheduledFor    DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -8963,6 +8970,21 @@ model GrowthProviderFollowUpRun {
   @@index([ruleId, status])
   @@index([targetRef, triggerKind, status])
   @@index([status, createdAt])
+  @@index([status, nextRetryAt])
+  @@index([status, leaseUntil])
+}
+
+/// R11-09 — singleton lease for the provider follow-up scheduler tick (multi-instance safe).
+model GrowthProviderFollowUpSchedulerLease {
+  id          String    @id // provider-followup
+  leaseHolder String?
+  leaseUntil  DateTime?
+  lastTickAt  DateTime?
+  lastError   String?
+  lastResult  Json      @default("{}")
+  cursorOrg   String?
+  cursorProspect String?
+  updatedAt   DateTime  @updatedAt
 }
 
 /// Depth J 03.3: a request from someone who cannot sign in (locked out) or has a complaint or refund question. Closed vocabulary, no free text, no health data.
