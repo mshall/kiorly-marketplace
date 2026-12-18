@@ -5,6 +5,7 @@
  * them into public EN/AR HTML documents for the SEO/CDN pipeline.
  * No second CMS; no admin auth; no AI. Scripts/tracking stay stripped.
  */
+import { damPublicImageSrcAllowed } from '../ops/ops-public';
 
 export const CMS_PUBLIC_LOCALES = ['en', 'ar'] as const;
 export type CmsPublicLocale = (typeof CMS_PUBLIC_LOCALES)[number];
@@ -121,7 +122,7 @@ function localePick(v: unknown, locale: CmsPublicLocale): string {
   return '';
 }
 
-/** Render constrained page-builder blocks to safe HTML (no scripts; images as alt text placeholders without public CDN URLs). */
+/** Render constrained page-builder blocks to safe HTML (no scripts). CLEAN DAM images use a version-aware public src when the service resolved one. */
 export function renderCmsBlocksHtml(blocks: unknown, locale: CmsPublicLocale): string {
   if (!Array.isArray(blocks) || !blocks.length) return '';
   const parts: string[] = [];
@@ -147,10 +148,15 @@ export function renderCmsBlocksHtml(blocks: unknown, locale: CmsPublicLocale): s
       const href = localePick(props.href, locale);
       if (label && href && /^(https:\/\/|\/)/i.test(href)) parts.push(`<p class="cms-cta"><a href="${escapeText(href)}">${label}</a></p>`);
     } else if (type === 'image') {
-      const alt = escapeText(localePick(props.alt, locale) || 'Image');
-      // No CDN URL invent (R10-10): emit accessible placeholder with asset id metadata only.
+      const alt = escapeText(localePick(props.alt, locale) || (typeof props.altText === 'string' ? props.altText : '') || 'Image');
       const assetId = typeof props.assetId === 'string' ? escapeText(props.assetId) : '';
-      parts.push(`<figure class="cms-image" data-asset="${assetId}"><figcaption>${alt}</figcaption></figure>`);
+      const src = damPublicImageSrcAllowed(props.src) ? escapeText(props.src) : '';
+      if (src) {
+        parts.push(`<figure class="cms-image" data-asset="${assetId}"><img src="${src}" alt="${alt}"/><figcaption>${alt}</figcaption></figure>`);
+      } else {
+        // Non-CLEAN / unresolved assets stay alt-only placeholders (never invent a URL).
+        parts.push(`<figure class="cms-image" data-asset="${assetId}"><figcaption>${alt}</figcaption></figure>`);
+      }
     } else if (type === 'faqList' && Array.isArray(props.items)) {
       const items = props.items.slice(0, 30).map((it) => {
         if (!it || typeof it !== 'object') return '';
