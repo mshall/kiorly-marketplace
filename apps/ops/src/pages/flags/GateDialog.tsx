@@ -11,6 +11,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useCreateTicket, useRecordGateWithTicket, useTickets, type Ticket } from "@/api/flagOptions";
 import { allowedScopes, dateToIso, dateValid, defaultScope, externalRefValid, gateOptions, JUSTIFICATIONS, TICKET_EXPIRY_PRESETS, TICKET_KINDS, ticketExpiry, todayLocal, usableTickets } from "@/lib/flagForm";
 import { formatDateTime } from "@/lib/format";
+import { GateInfoButton, gateText, type GateRecord } from "./GateInfo";
 import { CohortSelect, DiscardPrompt, Field, MarketSelect, OrgPicker, sel, useFlagError, useGuardedClose, useSubmitLock, type OrgPick } from "./shared";
 
 const noEnter = (e: KeyboardEvent) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") e.preventDefault(); };
@@ -62,7 +63,7 @@ export function GateDialog({ flag, onClose }: { flag: FlagRow | null; onClose: (
 function GateForm({ flag, onClose }: { flag: FlagRow; onClose: () => void }) {
   const onErr = useFlagError(); const { t, i18n } = useTranslation(); const lock = useSubmitLock();
   const rec = useRecordGateWithTicket(); const rev = useRevokeGate(); const board = useGateBoard(); const tickets = useTickets({ flag: flag.key, status: "APPROVED" });
-  const options = gateOptions(flag, (board.data?.gates ?? []).map((g) => g.gateId));
+  const options = gateOptions(flag, board.data?.gates ?? []);
   const [gateId, setGateId] = useState<string>(""); const [ticketId, setTicketId] = useState(""); const [creating, setCreating] = useState(false);
   const gid = gateId || options.find((o) => o.missing)?.id || options[0]?.id || "";
   const usable = usableTickets(tickets.data ?? [], flag);
@@ -84,10 +85,13 @@ function GateForm({ flag, onClose }: { flag: FlagRow; onClose: () => void }) {
           {flag.gate && <p className="rounded-lg bg-success-soft p-3 text-sm text-success">{t("flags.gateCurrent", { id: flag.gate.gateId, approver: flag.gate.approver })}</p>}
           <Field id="g-id" label={t("flags.gateId")} required hint={flag.gateIds.length ? t("flags.gateForm.gateRequired") : t("flags.gateForm.gateAny")}>
             {board.isLoading && !flag.gateIds.length ? <p role="status" className="text-sm text-muted-foreground">{t("states.loading")}</p> : board.error && !flag.gateIds.length ? <p role="alert" className="text-sm text-destructive">{t("flags.form.loadFailed")} <Button type="button" size="sm" variant="outline" onClick={() => void board.refetch()}>{t("states.retry")}</Button></p> : (
-              <select id="g-id" className={sel} value={gid} onChange={(e) => setGateId(e.target.value)} data-testid="g-id">
-                {options.length === 0 && <option value="">{t("flags.gateForm.noGates")}</option>}
-                {options.map((o) => <option key={o.id} value={o.id}>{o.missing ? `${o.id} · ${t("flags.gateMissing")}` : o.id}</option>)}
-              </select>)}
+              <div className="flex items-center gap-1">
+                <select id="g-id" className={`${sel} flex-1`} value={gid} onChange={(e) => setGateId(e.target.value)} data-testid="g-id">
+                  {options.length === 0 && <option value="">{t("flags.gateForm.noGates")}</option>}
+                  {options.map((o) => { const nm = o.gate ? gateText(o.gate as GateRecord, i18n.language).name : ""; const label = nm && nm !== o.id ? `${o.id} · ${nm}` : o.id; return <option key={o.id} value={o.id}>{o.missing ? `${label} · ${t("flags.gateMissing")}` : label}</option>; })}
+                </select>
+                {options.find((o) => o.id === gid)?.gate && <GateInfoButton gate={options.find((o) => o.id === gid)!.gate as GateRecord} />}
+              </div>)}
           </Field>
           <Field id="g-ticket" label={t("flags.gateForm.ticket")} required hint={t("flags.gateForm.ticketHelper")}>
             {tickets.isLoading ? <p role="status" className="text-sm text-muted-foreground">{t("states.loading")}</p> : tickets.error ? <p role="alert" className="text-sm text-destructive">{t("flags.form.loadFailed")} <Button type="button" size="sm" variant="outline" onClick={() => void tickets.refetch()}>{t("states.retry")}</Button></p> : (

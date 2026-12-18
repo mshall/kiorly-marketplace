@@ -27486,6 +27486,17 @@ export interface components {
         GateEntryDto: {
             flags: components["schemas"]["GateFlagDto"][];
             gateId: string;
+            /** @description Registry record (gate-catalogue.ts): human name, description, why it exists, who approves */
+            nameEn: string;
+            nameAr: string;
+            descriptionEn: string;
+            descriptionAr: string;
+            whyEn: string;
+            whyAr: string;
+            /** @enum {string} */
+            approver: "FOUNDER_SUPER_ADMIN" | "FOUNDER_AFTER_COUNSEL" | "FOUNDER_AFTER_CLINICAL_REVIEW" | "FOUNDER_AFTER_TECHNICAL_REVIEW";
+            requirementEn: string;
+            requirementAr: string;
         };
         GateBoardDto: {
             gates: components["schemas"]["GateEntryDto"][];

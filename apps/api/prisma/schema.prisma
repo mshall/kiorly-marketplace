@@ -1149,6 +1149,22 @@ model FlagDefinition {
   createdAt    DateTime @default(now())
 }
 
+/// Launch-gate registry (founder rule 18 Dec 2026): one row per gate id, seeded by an additive migration from apps/api/src/control-plane/gate-catalogue.ts (the code
+/// registry is the source of truth; gate-catalogue.unit.spec.ts fails on drift). Holds labels only: gate EVIDENCE lives in FlagGateEvidence and is recorded by a human.
+model LaunchGate {
+  id            String   @id
+  nameEn        String
+  nameAr        String
+  descriptionEn String
+  descriptionAr String
+  whyEn         String
+  whyAr         String
+  approver      String
+  requirementEn String
+  requirementAr String
+  createdAt     DateTime @default(now())
+}
+
 model FlagValue {
   id        String    @id @default(cuid())
   flagKey   String

@@ -65,7 +65,7 @@ describe('approval tickets for launch gates', () => {
 });
 
 /** Founder report (18 Dec 2026): clinic.passport_portal_v1 (LAUNCH_LOCKED, no gate ids) stayed 'ON · awaiting gate' after the gate dialog. The API half of that path. */
-describe('gate on a launch-locked flag that lists no gate id', () => {
+describe('gate on a launch-locked flag (its own gate PASSPORT_SCALE_01, formerly no gate id)', () => {
   let c: TestCtx; let admin: { Authorization: string }; let noMfa: { Authorization: string };
   const KEY = 'clinic.passport_portal_v1';
   beforeAll(async () => { c = await createCtx(); });
@@ -73,19 +73,25 @@ describe('gate on a launch-locked flag that lists no gate id', () => {
   beforeEach(async () => { await c.reset(); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] }); noMfa = await c.as('adm2', { roles: ['super_admin', 'ops_admin'], noStepUp: true }); });
   const row = async () => (await c.http().get('/api/v1/admin/flags').set(admin).expect(200)).body.find((f: { key: string }) => f.key === KEY);
   it('is awaiting the gate until evidence exists, then ON on the very next read (no stale cache), via a document link or an approval ticket', async () => {
-    expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE', gateIds: [], missingGates: ['ANY'] });
-    expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(noMfa).send({ gateId: 'GPP1', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' })).body.code).toBe('STEP_UP_REQUIRED');
+    expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE', gateIds: ['PASSPORT_SCALE_01'], missingGates: ['PASSPORT_SCALE_01'] });
+
+    expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(noMfa).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' })).body.code).toBe('STEP_UP_REQUIRED');
     expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE' }); // a step-up-blocked gate stores nothing
-    await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'GPP1', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' }).expect(200);
+    await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' }).expect(200);
     expect(await row()).toMatchObject({ state: 'ON', missingGates: [] });
     await c.http().post(`/api/v1/admin/flags/${KEY}/gate/revoke`).set(admin).send({ reason: 'fixture' }).expect(200);
     expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE' });
     const t = (await c.http().post('/api/v1/admin/approvals').set(admin).send({ kind: 'LAUNCH_GATE', subjectKey: KEY, scope: 'GLOBAL', approvedOn: '2026-12-17', justificationCategory: 'COUNSEL_MEMO' }).expect(201)).body;
-    await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'GPP1', approver: 'x', approvedOn: '2026-12-01', approvalTicketId: t.id }).expect(200);
+    await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: '2026-12-01', approvalTicketId: t.id }).expect(200);
     expect(await row()).toMatchObject({ state: 'ON' });
   });
+  it('the gate board lists PASSPORT_SCALE_01 with its registry name, description and every passport flag it unlocks', async () => {
+    const b = (await c.http().get('/api/v1/admin/gates').set(admin).expect(200)).body.gates.find((g: { gateId: string }) => g.gateId === 'PASSPORT_SCALE_01');
+    expect(b).toMatchObject({ nameEn: expect.any(String), nameAr: expect.any(String), descriptionEn: expect.any(String), whyEn: expect.any(String), approver: 'FOUNDER_SUPER_ADMIN' });
+    expect(b.flags.map((f: { key: string }) => f.key)).toEqual(expect.arrayContaining(['clinic.passport_portal_v1', 'lab.passport_portal', 'pharmacy.passport_portal', 'radiology.passport_portal_v1']));
+  });
   it('an invalid approval date is refused by the API', async () => {
-    expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'GPP1', approver: 'x', approvedOn: 'not-a-date', documentUrl: 'https://example.test/m' })).status).toBe(400);
+    expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: 'not-a-date', documentUrl: 'https://example.test/m' })).status).toBe(400);
   });
 });
 
