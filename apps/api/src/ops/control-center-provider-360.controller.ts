@@ -111,6 +111,28 @@ export class ControlCenterProvider360Controller {
   }
 
   @Roles(...PROV_READ_ROLES)
+  @Get(':orgRef/migration')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'R11-20: Provider 360 migration tab — independent Migration Hub job stage, readiness and activation handoff. UNAVAILABLE stays UNKNOWN. No clinical extract.',
+  })
+  migration(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string) {
+    return this.svc.migration(u, orgRef);
+  }
+
+  @Roles(...PROV_BULK_ROLES)
+  @Post(':orgRef/migration/jobs')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'R11-20: request a synthetic Migration Hub job for an in-scope organisation. Idempotent. Hub remains the system of record. Does not import clinical files.',
+  })
+  createMigrationJob(@CurrentUser() u: AuthUser, @Param('orgRef') orgRef: string, @Body() body: Record<string, unknown>) {
+    return this.svc.createMigrationJob(u, orgRef, body ?? {});
+  }
+
+  @Roles(...PROV_READ_ROLES)
   @Get(':orgRef')
   @ApiOkResponse(OBJ)
   @ApiOperation({

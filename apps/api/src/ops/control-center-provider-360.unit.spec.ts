@@ -293,6 +293,8 @@ describe('PROV Provider 360 (pure)', () => {
     expect(allowedProvTabs(['kiorly_finance'])).not.toContain('acquisition');
     expect(allowedProvTabs(['marketplace_super_admin'])).toEqual([]);
     expect(PROV_TABS).toContain('compliance');
+    expect(allowedProvTabs(['kiorly_sales'])).toContain('migration');
+    expect(PROV_TABS).toContain('migration');
   });
 
   it('PROV-AT09: bulk actions forbid financial verbs; only governed allow-list', () => {
