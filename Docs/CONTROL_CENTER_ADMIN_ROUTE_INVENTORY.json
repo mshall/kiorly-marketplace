@@ -89,9 +89,9 @@
       }
     ],
     "domainCounts": {
+      "other_ops": 218,
       "audit": 4,
       "configuration": 81,
-      "other_ops": 213,
       "bookings": 2,
       "finance": 117,
       "exports": 4,
@@ -113,23 +113,138 @@
       "support": 5,
       "workforce": 5,
       "subscriptions": 10,
-      "orgs": 27,
+      "orgs": 28,
       "orders": 3,
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1081
+    "operationCount": 1087
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 324,
     "BUSINESS": 236,
-    "SHARED": 131,
+    "SHARED": 136,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 109,
   "opsPathEntries": 85,
   "routes": [
+    {
+      "method": "GET",
+      "route": "admin/actors/resolve",
+      "openapiPath": "/api/v1/admin/actors/resolve",
+      "operationId": "ActorDirectoryController_resolve",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles.",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "read-only display names for audit actors; ops-only, internal staff display name only",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/approvals",
+      "openapiPath": "/api/v1/admin/approvals",
+      "operationId": "ApprovalsController_list",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Approval tickets, filtered by flag, status (APPROVED, REVOKED, EXPIRED), approver, kind and date; ?format=csv exports for auditors",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "internal approval tickets for launch gates; flagOwner console ownership per flag, super admin + MFA step-up to create or revoke",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/approvals",
+      "openapiPath": "/api/v1/admin/approvals",
+      "operationId": "ApprovalsController_create",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Create an approval ticket. Records an approval only; it never records a gate or changes a flag value. The approver is the signed-in principal.",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "internal approval tickets for launch gates; flagOwner console ownership per flag, super admin + MFA step-up to create or revoke",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/approvals/{id}/audit",
+      "openapiPath": "/api/v1/admin/approvals/{id}/audit",
+      "operationId": "ApprovalsController_audit",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Append-only audit rows of one approval ticket",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "internal approval tickets for launch gates; flagOwner console ownership per flag, super admin + MFA step-up to create or revoke",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/approvals/{id}/revoke",
+      "openapiPath": "/api/v1/admin/approvals/{id}/revoke",
+      "operationId": "ApprovalsController_revoke",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Revoke an approval ticket (reason required). The only change a ticket can ever receive.",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "internal approval tickets for launch gates; flagOwner console ownership per flag, super admin + MFA step-up to create or revoke",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
     {
       "method": "POST",
       "route": "admin/audit-integrity/seal",
@@ -17152,6 +17267,29 @@
     },
     {
       "method": "GET",
+      "route": "admin/organisations/options",
+      "openapiPath": "/api/v1/admin/organisations/options",
+      "operationId": "AdminOptionsController_options",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50)",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "read-only organisation picker for flag scope selects; ops-only, no contacts or registration numbers",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/organisations/release-cohorts",
       "openapiPath": "/api/v1/admin/organisations/release-cohorts",
       "operationId": "ControlPlaneController_releaseCohorts",
@@ -24995,6 +25133,161 @@
     }
   ],
   "operations": [
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ActorDirectoryController",
+      "handler": "resolve",
+      "method": "GET",
+      "route": "admin/actors/resolve",
+      "resource": "actors/resolve",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/actors/resolve",
+      "operationId": "ActorDirectoryController_resolve"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ApprovalsController",
+      "handler": "list",
+      "method": "GET",
+      "route": "admin/approvals",
+      "resource": "approvals",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/approvals",
+      "operationId": "ApprovalsController_list"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ApprovalsController",
+      "handler": "create",
+      "method": "POST",
+      "route": "admin/approvals",
+      "resource": "approvals",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/approvals",
+      "operationId": "ApprovalsController_create"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ApprovalsController",
+      "handler": "audit",
+      "method": "GET",
+      "route": "admin/approvals/{id}/audit",
+      "resource": "approvals/:id/audit",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/approvals/{id}/audit",
+      "operationId": "ApprovalsController_audit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ApprovalsController",
+      "handler": "revoke",
+      "method": "POST",
+      "route": "admin/approvals/{id}/revoke",
+      "resource": "approvals/:id/revoke",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/approvals/{id}/revoke",
+      "operationId": "ApprovalsController_revoke"
+    },
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "audit",
@@ -48871,6 +49164,39 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/onboarding/verification-updates/{ref}/decide",
       "operationId": "VerificationUpdateController_decide"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "orgs",
+      "controller": "AdminOptionsController",
+      "handler": "options",
+      "method": "GET",
+      "route": "admin/organisations/options",
+      "resource": "organisations/options",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/organisations/options",
+      "operationId": "AdminOptionsController_options"
     },
     {
       "repository": "mshall/kiorly-marketplace",

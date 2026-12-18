@@ -2592,6 +2592,278 @@
         ]
       }
     },
+    "/api/v1/admin/approvals": {
+      "get": {
+        "operationId": "ApprovalsController_list",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "approver",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "flag",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approval tickets, filtered by flag, status (APPROVED, REVOKED, EXPIRED), approver, kind and date; ?format=csv exports for auditors",
+        "tags": [
+          "control-plane"
+        ]
+      },
+      "post": {
+        "operationId": "ApprovalsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApprovalBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an approval ticket. Records an approval only; it never records a gate or changes a flag value. The approver is the signed-in principal.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
+    "/api/v1/admin/approvals/{id}/audit": {
+      "get": {
+        "operationId": "ApprovalsController_audit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Append-only audit rows of one approval ticket",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
+    "/api/v1/admin/approvals/{id}/revoke": {
+      "post": {
+        "operationId": "ApprovalsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeApprovalBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke an approval ticket (reason required). The only change a ticket can ever receive.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
+    "/api/v1/admin/organisations/options": {
+      "get": {
+        "operationId": "AdminOptionsController_options",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50)",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
+    "/api/v1/admin/actors/resolve": {
+      "get": {
+        "operationId": "ActorDirectoryController_resolve",
+        "parameters": [
+          {
+            "name": "ids",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
     "/api/v1/admin/automation/status": {
       "get": {
         "operationId": "WorkflowAutomationController_status",
@@ -75789,6 +76061,11 @@
           },
           "documentUrl": {
             "type": "string"
+          },
+          "approvalTicketId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Internal approval ticket id when the evidence is a ticket (documentUrl is empty then)"
           }
         },
         "required": [
@@ -76115,13 +76392,15 @@
           "documentUrl": {
             "type": "string",
             "format": "uri"
+          },
+          "approvalTicketId": {
+            "type": "string"
           }
         },
         "required": [
           "gateId",
           "approver",
-          "approvedOn",
-          "documentUrl"
+          "approvedOn"
         ]
       },
       "VersionDto": {
@@ -76653,6 +76932,84 @@
         "required": [
           "expired",
           "started"
+        ]
+      },
+      "CreateApprovalBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LAUNCH_GATE",
+              "FLAG_CHANGE",
+              "OTHER"
+            ]
+          },
+          "subjectKey": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "GLOBAL",
+              "MARKET",
+              "ORG",
+              "COHORT"
+            ]
+          },
+          "scopeId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 2
+          },
+          "approvedOn": {
+            "type": "string"
+          },
+          "justificationCategory": {
+            "type": "string",
+            "enum": [
+              "COUNSEL_MEMO",
+              "CLINICAL_SAFETY_REVIEW",
+              "SECURITY_REVIEW",
+              "FOUNDER_DECISION",
+              "PILOT_READINESS",
+              "OTHER"
+            ]
+          },
+          "justificationNote": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "externalRef": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "kind",
+          "subjectKey",
+          "scope",
+          "approvedOn",
+          "justificationCategory"
+        ]
+      },
+      "RevokeApprovalBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "ReviewBody": {

@@ -224,6 +224,12 @@
 | GET | `/api/v1/admin/flags/propagation` | Snapshot version and age per product (OP-11) |
 | PUT | `/api/v1/admin/flags/products/{product}` |  |
 | POST | `/api/v1/admin/flags/sweep` |  |
+| GET | `/api/v1/admin/approvals` | Approval tickets, filtered by flag, status (APPROVED, REVOKED, EXPIRED), approver, kind and date; ?format=csv exports for auditors |
+| POST | `/api/v1/admin/approvals` | Create an approval ticket. Records an approval only; it never records a gate or changes a flag value. The approver is the signed-in principal. |
+| GET | `/api/v1/admin/approvals/{id}/audit` | Append-only audit rows of one approval ticket |
+| POST | `/api/v1/admin/approvals/{id}/revoke` | Revoke an approval ticket (reason required). The only change a ticket can ever receive. |
+| GET | `/api/v1/admin/organisations/options` | Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50) |
+| GET | `/api/v1/admin/actors/resolve` | Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles. |
 
 ## dental-care
 

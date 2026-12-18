@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -120,10 +120,12 @@ describe("flag catalogue shows launch gates (ADR-024)", () => {
     expect(await screen.findByTestId("board-GHV1")).toBeInTheDocument();
     expect(screen.getByTestId("board-GKN1")).toBeInTheDocument();
     await userEvent.click(screen.getByTestId("record-GKN1"));
-    await userEvent.type(await screen.findByLabelText(/Approver/), "CMO");
-    await userEvent.type(screen.getByLabelText(/Approved on/), "2026-11-01");
+    expect(await screen.findByLabelText(/Approver/)).toHaveValue("Ops Admin"); // the signed-in principal, read-only, not typed
+    expect(screen.getByLabelText(/Approver/)).toHaveAttribute("readonly");
+    expect((screen.getByLabelText(/Approved on/) as HTMLInputElement).value).toMatch(/^\d{4}-\d{2}-\d{2}$/); // defaults to today
+    fireEvent.change(screen.getByLabelText(/Approved on/), { target: { value: "2026-11-01" } });
     await userEvent.type(screen.getByLabelText(/Document link/), "https://docs.example/gkn1");
     await userEvent.click(screen.getByTestId("gate-all-submit"));
-    await waitFor(() => expect(put).toMatchObject({ approver: "CMO", documentUrl: "https://docs.example/gkn1" }));
+    await waitFor(() => expect(put).toMatchObject({ approver: "Ops Admin", documentUrl: "https://docs.example/gkn1" }));
   });
 });

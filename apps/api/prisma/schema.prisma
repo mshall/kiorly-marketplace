@@ -1172,10 +1172,53 @@ model FlagGateEvidence {
   approver    String
   approvedOn  DateTime
   documentUrl String
+  /// Internal approval ticket (ApprovalRecord.id) when the evidence is a ticket instead of a document link; documentUrl is '' then.
+  approvalTicketId String?
   recordedBy  String
   createdAt   DateTime @default(now())
 
   @@id([flagKey, gateId])
+}
+
+/// Internal, auditable approval record (ticket). Immutable after creation except the REVOKED transition. EXPIRED is derived from expiresAt, never written.
+model ApprovalRecord {
+  id                    String    @id @default(cuid())
+  ticketNo              String    @unique // APR-<year>-<0001>
+  kind                  String // LAUNCH_GATE | FLAG_CHANGE | OTHER
+  subjectKey            String // flag key
+  scope                 String    @default("GLOBAL") // GLOBAL | MARKET | ORG | COHORT
+  scopeId               String    @default("")
+  market                String?
+  requestedBy           String
+  approverSub           String
+  approverName          String
+  approvedOn            DateTime
+  justificationCategory String
+  justificationNote     String    @default("")
+  status                String    @default("APPROVED") // APPROVED | REVOKED
+  expiresAt             DateTime?
+  externalRef           String?
+  revokedAt             DateTime?
+  revokedBy             String?
+  revokeReason          String?
+  createdBy             String
+  createdAt             DateTime  @default(now())
+
+  @@index([subjectKey, status])
+  @@index([approvedOn])
+}
+
+/// Append-only: one row per create or revoke of an ApprovalRecord.
+model ApprovalAudit {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticketNo  String
+  event     String // CREATED | REVOKED
+  actor     String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
 }
 
 model FlagChangeRequest {
