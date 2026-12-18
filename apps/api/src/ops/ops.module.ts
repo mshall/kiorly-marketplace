@@ -13,6 +13,7 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { ControlCenterProvider360Controller } from './control-center-provider-360.controller';
 import { ControlCenterProvider360Service } from './control-center-provider-360.service';
+import { MigrationHubClient } from './control-center-migration-hub.client';
 import { ACTIVITY_SIGNAL_PORT } from './activity-signal.port';
 import { UnavailableActivitySignalAdapter } from './unavailable-activity-signal.adapter';
 import { PassportActivitySignalAdapter } from './passport-activity-signal.adapter';
@@ -94,6 +95,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     ControlCenterProvider360Service,
+    MigrationHubClient,
     UnavailableActivitySignalAdapter,
     PassportActivityClient,
     PassportActivitySignalAdapter,

@@ -51,7 +51,9 @@ export function validate({ template, containers, generated, known }) {
     if (isSecret && REF.test(v) && !v.includes('/test/')) errors.push(`${k}: reference must point at the test environment path`);
     if (HOST_NAMES.includes(k) && v !== '@registry') errors.push(`${k}: host and identity values must be @registry (generated), never typed`);
     if (!isSecret && v !== '@registry' && /https?:\/\/|\b[a-z0-9-]+\.(com|link|net|org|io)\b|localhost|\b\d{1,3}(\.\d{1,3}){3}\b/i.test(v)) errors.push(`${k}: contains a host literal (use @registry)`);
-    if (/_MODE$/.test(k) && !MOCK_MODE.has(v) && k !== 'SITE_SEARCH_ENGINE_MODE') errors.push(`${k}: kx-test stays on mock providers (value is "${v}")`);
+    // Malware scanning is a safety control, not a mock-provider integration. kx-test must run ClamAV.
+    if (k === 'CMS_DAM_MALWARE_MODE' && v !== 'clamav') errors.push('CMS_DAM_MALWARE_MODE must be clamav on kx-test (mock is isolated-test only)');
+    else if (/_MODE$/.test(k) && !MOCK_MODE.has(v) && k !== 'SITE_SEARCH_ENGINE_MODE' && k !== 'CMS_DAM_MALWARE_MODE') errors.push(`${k}: kx-test stays on mock providers (value is "${v}")`);
     if (k === 'AI_PROVIDER' && v !== 'fake') errors.push('AI_PROVIDER must be fake in kx-test');
   }
   for (const n of REQUIRED) if (!vars.has(n)) errors.push(`${n}: required name missing`);

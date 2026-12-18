@@ -107,7 +107,7 @@
       "shell": 148,
       "search": 1,
       "approvals": 1,
-      "cs": 26,
+      "cs": 28,
       "jit": 8,
       "patient_admin": 1,
       "support": 5,
@@ -118,12 +118,12 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1098
+    "operationCount": 1100
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 332,
-    "BUSINESS": 236,
+    "BUSINESS": 238,
     "SHARED": 138,
     "PUBLIC": 17
   },
@@ -13051,6 +13051,52 @@
       "audit": {
         "required": true,
         "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/providers/{orgRef}/migration",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/{orgRef}/migration",
+      "operationId": "ControlCenterProvider360Controller_migration",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-20: Provider 360 migration tab — independent Migration Hub job stage, readiness and activation handoff. UNAVAILABLE stays UNKNOWN. No clinical extract.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/providers/{orgRef}/migration/jobs",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/{orgRef}/migration/jobs",
+      "operationId": "ControlCenterProvider360Controller_createMigrationJob",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-20: request a synthetic Migration Hub job for an in-scope organisation. Idempotent. Hub remains the system of record. Does not import clinical files.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
@@ -43494,6 +43540,74 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/providers/{orgRef}",
       "operationId": "ControlCenterProvider360Controller_profile"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterProvider360Controller",
+      "handler": "migration",
+      "method": "GET",
+      "route": "admin/internal/control-center/providers/{orgRef}/migration",
+      "resource": "providers/:id/migration",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/{orgRef}/migration",
+      "operationId": "ControlCenterProvider360Controller_migration"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "cs",
+      "controller": "ControlCenterProvider360Controller",
+      "handler": "createMigrationJob",
+      "method": "POST",
+      "route": "admin/internal/control-center/providers/{orgRef}/migration/jobs",
+      "resource": "providers/:id/migration/jobs",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country",
+        "organization",
+        "tenant"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "resource_scope_tuples",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-customer-success.unit.spec.ts",
+        "apps/api/src/ops/control-center-provider-360.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/providers/{orgRef}/migration/jobs",
+      "operationId": "ControlCenterProvider360Controller_createMigrationJob"
     },
     {
       "repository": "mshall/kiorly-marketplace",

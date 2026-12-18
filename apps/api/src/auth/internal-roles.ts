@@ -188,10 +188,12 @@ const PROV_READ: readonly AllowRoute[] = [
   g('admin/internal/control-center/providers/saved-views'),
   g('admin/internal/control-center/providers/saved-views/:id/results'),
   g('admin/internal/control-center/providers/analytics'),
+  g('admin/internal/control-center/providers/:orgRef/migration'),
   g('admin/internal/control-center/providers/:orgRef'),
 ];
 const PROV_WORK: readonly AllowRoute[] = [
   ...PROV_READ,
+  p('admin/internal/control-center/providers/:orgRef/migration/jobs'),
   p('admin/internal/control-center/providers/saved-views'),
   { m: 'DELETE', path: 'admin/internal/control-center/providers/saved-views/:id' },
 ];
