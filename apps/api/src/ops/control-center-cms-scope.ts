@@ -15,6 +15,7 @@ import { evaluateAbacAccess } from '../common/abac-dimensions';
 import {
   SCOPE_ANY,
   buildScopeTuples,
+  isAssignmentEffective,
   narrowScopeTuples,
   scopeDimensionUnion,
   scopeTuplesWhere,
@@ -25,6 +26,7 @@ import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-ce
 import {
   CMS_LOCALES,
   CMS_SURFACE_ACCESS,
+  cmsCapabilities,
   type CmsCapabilities,
   type CmsLocale,
   type CmsSurface,
@@ -66,6 +68,12 @@ function assignmentsOf(principal: CmsPrincipal): readonly AuthRoleAssignment[] {
   return principal.assignments?.length ? principal.assignments : [];
 }
 
+/** Structured seats are attached. An empty list is not a legacy flat-role token. */
+function attachedAssignments(principal: CmsPrincipal): readonly AuthRoleAssignment[] | null {
+  if (!isPrincipalObject(principal) || principal.assignments == null) return null;
+  return principal.assignments;
+}
+
 /** Control Center product workspace for a CMS surface. */
 export function cmsProductForSurface(surface: CmsSurface): 'marketplace' | 'business' | 'global' {
   return workspaceForCmsSurface(surface);
@@ -85,6 +93,49 @@ export function cmsContentTypeResourceType(type: string): string {
 export function cmsSurfacesForRole(role: string, need: CmsResourceAction = 'read'): CmsSurface[] {
   return (Object.keys(CMS_SURFACE_ACCESS) as CmsSurface[]).filter((s) =>
     (CMS_SURFACE_ACCESS[s][need] as readonly string[]).includes(role),
+  );
+}
+
+/**
+ * One effective assignment must carry the CMS surface role and product.
+ * A marketing seat in SA plus a support seat in EG cannot edit marketplace EG content.
+ */
+export function cmsPrincipalCanAccessSurface(
+  principal: CmsPrincipal,
+  surface: CmsSurface,
+  need: CmsResourceAction,
+  now: Date = new Date(),
+): boolean {
+  const attached = attachedAssignments(principal);
+  if (!attached) {
+    return (CMS_SURFACE_ACCESS[surface][need] as readonly string[]).some((role) => rolesOf(principal).includes(role));
+  }
+  return attached.some((a) => {
+    if (!isAssignmentEffective(a, now)) return false;
+    if (!cmsSurfacesForRole(a.role, need).includes(surface)) return false;
+    return productsForAssignment(a, need).includes(cmsProductForSurface(surface));
+  });
+}
+
+/** CMS capabilities from the same assignments that may touch a surface. Legacy tokens keep flat roles. */
+export function cmsPrincipalCapabilities(principal: CmsPrincipal, now: Date = new Date()): CmsCapabilities {
+  const attached = attachedAssignments(principal);
+  if (!attached) return cmsCapabilities(rolesOf(principal));
+  const surfaces: CmsSurface[] = ['marketplace', 'business', 'shared'];
+  return {
+    read: surfaces.some((s) => cmsPrincipalCanAccessSurface(principal, s, 'read', now)),
+    write: surfaces.some((s) => cmsPrincipalCanAccessSurface(principal, s, 'write', now)),
+    approve: surfaces.some((s) => cmsPrincipalCanAccessSurface(principal, s, 'approve', now)),
+  };
+}
+
+export function cmsPrincipalSurfaces(
+  principal: CmsPrincipal,
+  need: CmsResourceAction = 'read',
+  now: Date = new Date(),
+): CmsSurface[] {
+  return (['marketplace', 'business', 'shared'] as CmsSurface[]).filter((s) =>
+    cmsPrincipalCanAccessSurface(principal, s, need, now),
   );
 }
 
@@ -257,7 +308,6 @@ export function assertCmsResourceAccess(opts: {
 }): CmsAccessDecision {
   const need = opts.need ?? 'read';
   const roles = rolesOf(opts.principal);
-  const assignments = assignmentsOf(opts.principal);
   const product = cmsProductForSurface(opts.surface);
   const market = String(opts.market ?? '').trim().toUpperCase();
   const scope = cmsScopeFor(opts.principal, { need, now: opts.now, env: opts.env });
@@ -266,9 +316,8 @@ export function assertCmsResourceAccess(opts: {
     return { ok: false, reason: 'COUNTRY_MISMATCH', detail: 'CMS market must be an ISO country code', markets: scope.markets };
   }
 
-  // Surface role gate first (CMS-10) — mirrors service assertSurfaceAccess.
-  const surfaceRoles = CMS_SURFACE_ACCESS[opts.surface][need];
-  if (!roles.some((r) => (surfaceRoles as readonly string[]).includes(r))) {
+  // Surface role must sit on one effective assignment (CMS-10 + R11-02). Flat role union is legacy-only.
+  if (!cmsPrincipalCanAccessSurface(opts.principal, opts.surface, need, opts.now ?? new Date())) {
     return { ok: false, reason: 'FORBIDDEN_SURFACE', detail: `CMS ${need} denied for surface ${opts.surface}`, markets: scope.markets };
   }
 
@@ -280,8 +329,9 @@ export function assertCmsResourceAccess(opts: {
   }
 
   // Prefer structured / attached seats via evaluateAbacAccess (assignment-preserving).
-  const seats = assignments.length
-    ? assignments
+  const attached = attachedAssignments(opts.principal);
+  const seats = attached
+    ? attached.filter((a) => cmsSurfacesForRole(a.role, need).includes(opts.surface))
     : roles.map((role): AuthRoleAssignment => ({
       role,
       productScope: '*',
@@ -290,6 +340,9 @@ export function assertCmsResourceAccess(opts: {
       status: 'ACTIVE',
       source: 'legacy',
     }));
+  if (attached && !seats.length) {
+    return { ok: false, reason: 'FORBIDDEN_SURFACE', detail: `CMS ${need} denied for surface ${opts.surface}`, markets: scope.markets };
+  }
 
   const baseCtx = {
     product,
