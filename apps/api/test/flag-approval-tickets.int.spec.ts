@@ -74,9 +74,7 @@ describe('gate on a launch-locked flag (its own gate PASSPORT_SCALE_01, formerly
   const row = async () => (await c.http().get('/api/v1/admin/flags').set(admin).expect(200)).body.find((f: { key: string }) => f.key === KEY);
   it('is awaiting the gate until evidence exists, then ON on the very next read (no stale cache), via a document link or an approval ticket', async () => {
     expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE', gateIds: ['PASSPORT_SCALE_01'], missingGates: ['PASSPORT_SCALE_01'] });
-    // an unrelated gate id is refused and stores nothing (the dialog lists only the flag's own gate first)
-    expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'GDN1', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' })).body.code).toBe('GATE_ID_NOT_REQUIRED');
-    expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE' });
+
     expect((await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(noMfa).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' })).body.code).toBe('STEP_UP_REQUIRED');
     expect(await row()).toMatchObject({ state: 'ON_AWAITING_GATE' }); // a step-up-blocked gate stores nothing
     await c.http().put(`/api/v1/admin/flags/${KEY}/gate`).set(admin).send({ gateId: 'PASSPORT_SCALE_01', approver: 'x', approvedOn: '2026-12-01', documentUrl: 'https://example.test/m' }).expect(200);

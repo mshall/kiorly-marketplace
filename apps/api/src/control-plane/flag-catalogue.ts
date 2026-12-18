@@ -3,7 +3,6 @@
  * effective only with gate evidence (ADR-024). Safety controls are NEVER flags (ADR-025, see safety-controls.ts).
  */
 import { FLAG_CATALOGUE as CONTRACT_FLAGS } from '@kiorly/contracts';
-import { assignedGateIds } from './gate-catalogue';
 
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
 export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
@@ -515,12 +514,4 @@ export const flagKeyNames = (key: string): string[] => {
     });
     have.add(canonicalFlagKey(c.key));
   }
-}
-
-/**
- * Launch-gate rule (founder, 18 Dec 2026): a launch-locked flag that names no gate id of its own gets the gate assigned in gate-catalogue.ts, so every
- * launch-locked flag has at least one defined gate. Labels only; no evidence is recorded. A flag with no assignment stays gate-less and fails gate-catalogue.unit.spec.ts.
- */
-for (const d of FLAG_CATALOGUE) {
-  if (d.launchLocked && !d.gateIds?.length) { const ids = assignedGateIds(d.key); if (ids.length) d.gateIds = ids; }
 }

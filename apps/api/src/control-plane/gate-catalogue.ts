@@ -131,3 +131,10 @@ export function assignedGateIds(key: string): string[] {
   const p = PREFIX_ASSIGNMENT.find(([pre]) => key.startsWith(pre));
   return p ? [p[1]] : [];
 }
+
+/**
+ * The gates shown for a flag: its own `gateIds` from the catalogue (STRICT: all must have evidence, only those ids are accepted), otherwise the gate assigned above.
+ * An assigned gate is the registry label of a flag whose lock predates gate ids: it keeps its existing rule (any single evidence row satisfies, so no live flag
+ * changes state), while the Control Center lists and preselects the assigned gate. Moving a flag to a strict gate is a later, evidence-aware step.
+ */
+export const effectiveGateIds = (key: string, own: readonly string[] | undefined): string[] => (own?.length ? [...own] : assignedGateIds(key));
