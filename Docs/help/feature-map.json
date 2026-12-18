@@ -172,6 +172,14 @@
       ]
     },
     {
+      "featureId": "CC.CALENDAR",
+      "title": "Unified Business Calendar",
+      "routes": [
+        "/control-center/calendar"
+      ],
+      "status": "planned"
+    },
+    {
       "featureId": "CC.MIGRATION",
       "title": "Seat migration",
       "routes": [

@@ -131,7 +131,8 @@ describe('PROV Provider 360 (pure)', () => {
     expect(PROV_SUBSCRIPTION_STATUSES).toEqual(expect.arrayContaining([
       'NEVER_SUBSCRIBED', 'FREE', 'ACTIVE_TRIAL', 'EXPIRED_TRIAL', 'ACTIVE_PAID',
       'PENDING_ACTIVATION', 'PENDING_PAYMENT', 'PAST_DUE', 'GRACE', 'SUSPENDED',
-      'CANCEL_SCHEDULED', 'CANCELLED', 'EXPIRED', 'CHURNED', 'REACTIVATED', 'UNKNOWN',
+      'CANCEL_SCHEDULED', 'CANCELLED', 'EXPIRED', 'CHURNED', 'REACTIVATED',
+      'PREVIOUSLY_SUBSCRIBED', 'UNKNOWN',
     ]));
     const f = facts({
       connection: {
@@ -169,7 +170,38 @@ describe('PROV Provider 360 (pure)', () => {
     expect(rowUnknown.statuses.subscription).toBe('UNKNOWN');
 
     expect(subscriptionStatusOf({ available: false })).toBe('UNKNOWN');
-    expect(subscriptionStatusOf({ available: true, projection: null, orgAbsentFromSnapshot: true })).toBe('NEVER_SUBSCRIBED');
+    // Successful door + no org row is incomplete evidence until completeness is proven.
+    expect(subscriptionStatusOf({ available: true, projection: null, orgAbsentFromSnapshot: true })).toBe('UNKNOWN');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: null,
+      orgAbsentFromSnapshot: true,
+      snapshotCompletenessProven: false,
+    })).toBe('UNKNOWN');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: null,
+      orgAbsentFromSnapshot: true,
+      snapshotCompletenessProven: true,
+    })).toBe('NEVER_SUBSCRIBED');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: null,
+      concurrentConflict: true,
+    })).toBe('UNKNOWN');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: null,
+      orgAbsentFromSnapshot: true,
+      previouslySubscribed: true,
+    })).toBe('PREVIOUSLY_SUBSCRIBED');
+    expect(subscriptionStatusOf({
+      available: true,
+      projection: null,
+      orgAbsentFromSnapshot: true,
+      previouslySubscribed: true,
+      snapshotCompletenessProven: true,
+    })).toBe('PREVIOUSLY_SUBSCRIBED');
     expect(subscriptionStatusOf({
       available: true,
       projection: { subscriptionStatus: 'ACTIVE', contractedRecurringMinor: 15_000 },
@@ -250,8 +282,8 @@ describe('PROV Provider 360 (pure)', () => {
     expect(page.items).toHaveLength(1);
     expect(page.total).toBe(2);
     expect(page.totalPages).toBe(2);
-    const q = parseProvListQuery({ page: '2', pageSize: '25', activity: 'stale' });
-    expect(q).toEqual(expect.objectContaining({ page: 2, pageSize: 25, activity: 'STALE' }));
+    const q = parseProvListQuery({ page: '2', pageSize: '25', activity: 'stale', cursor: 'org-a' });
+    expect(q).toEqual(expect.objectContaining({ page: 2, pageSize: 25, activity: 'STALE', cursor: 'org-a' }));
   });
 
   it('PROV-AT08: permission-gated tabs; sales gets acquisition, not commercial', () => {
@@ -283,6 +315,23 @@ describe('PROV Provider 360 (pure)', () => {
     expect(row).not.toHaveProperty('name');
     expect(row).not.toHaveProperty('nameAr');
     expect(row).not.toHaveProperty('canonicalOrgId');
+  });
+
+  it('R11-10: activity buckets follow activity-policy thresholds, not hardcoded CS stale×4', () => {
+    const tight = { activeDays: 3, atRiskDays: 10, inactiveDays: 20 };
+    const recent = activityOf(
+      facts({
+        application: {
+          id: 'pap', status: 'ACTIVATED', createdAt: ago(40), lastActivityAt: ago(5),
+          mandatoryTotal: 1, mandatoryVerified: 1, facts: {}, submittedAt: ago(40), activatedAt: ago(30),
+        },
+      }),
+      { loginSourceAvailable: false },
+      NOW,
+      tight,
+    );
+    expect(recent.activityStatus).toBe('STALE');
+    expect(recent.staleAfterDays).toBe(3);
   });
 
   it('PROV-AT10: stale meaningful usage maps to STALE / INACTIVE using CS thresholds', () => {

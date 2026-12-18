@@ -28,6 +28,9 @@ describe('lt link token', () => {
     const [p, body, s] = t.split('.');
     const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body!, 'base64url').toString()), org: 'org_B' })).toString('base64url');
     expect(verifyLinkToken(key, `${p}.${forged}.${s}`, NOW)).toEqual({ ok: false, reason: 'INVALID' });
+    const mutated = Buffer.from(s!, 'base64url');
+    mutated[0] ^= 0xff;
+    expect(verifyLinkToken(key, `${p}.${body}.${mutated.toString('base64url')}`, NOW)).toEqual({ ok: false, reason: 'INVALID' });
     expect(verifyLinkToken(Buffer.from('another-key-0123456789'), t, NOW)).toEqual({ ok: false, reason: 'INVALID' });
     for (const bad of ['', 'abc', 'kxl1.a', 'kxl1.a.b.c', 'x'.repeat(600), 42, null, undefined]) expect(verifyLinkToken(key, bad, NOW)).toEqual({ ok: false, reason: 'INVALID' });
   });

@@ -227,6 +227,11 @@ export class ActivityPolicyService {
       });
     });
     const out = await this.prisma.growthActivityPolicyVersion.findUniqueOrThrow({ where: { id } });
+    // R11-10: a policy change must reclassify Provider Registry activity before the next status filter.
+    await this.prisma.controlCenterProviderRegistryIndexState.updateMany({
+      where: { id: 'provider-registry' },
+      data: { classificationFingerprint: '' },
+    }).catch(() => undefined);
     await this.audit(u, 'activity_policy.activated', id, {
       market: out.market,
       vertical: out.vertical,
@@ -247,6 +252,32 @@ export class ActivityPolicyService {
       where: { market: m, vertical: 'ALL', status: 'ACTIVE' },
       orderBy: { version: 'desc' },
     });
+  }
+
+  /**
+   * Effective policy for registry / 360 / follow-up consumers.
+   * Does not require the activity-policy UI flag — consumers classify with the
+   * authorized ACTIVE version, or the proposed default when none is active.
+   */
+  async effectivePolicy(market: string, vertical: string) {
+    const v = (vertical || 'ALL').toUpperCase();
+    const m = (market || 'EG').toUpperCase();
+    const active = await this.activeFor(m, v);
+    const defaults = proposedDefaultPolicyPayload(v);
+    const thresholds = validateThresholds(
+      (active?.thresholds as Partial<ActivityPolicyThresholds>) ?? defaults.thresholds,
+    );
+    const kinds = (active?.meaningfulActivityKinds as string[] | undefined) ?? defaults.meaningfulActivityKinds;
+    return {
+      market: m,
+      vertical: v,
+      thresholds: 'error' in thresholds ? { ...defaults.thresholds } : thresholds,
+      meaningfulActivityKinds: kinds,
+      version: active?.version ?? null,
+      marker: active?.marker ?? PROPOSED_DEFAULT_MARKER,
+      status: active?.status ?? 'FALLBACK_PROPOSED_DEFAULT',
+      policyId: active?.id ?? null,
+    };
   }
 
   /**

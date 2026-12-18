@@ -52,7 +52,9 @@ const INTERVALS: readonly BillingInterval[] = ['MONTHLY', 'ANNUAL', 'UNKNOWN'];
 /** Statuses that count as paying (Clinic PA-05 vocabulary shared by every product projection). */
 export const PAID_STATUSES: readonly BillingSubscriptionStatus[] = ['ACTIVE', 'PAST_DUE', 'GRACE', 'READ_ONLY'];
 
-const MAX_ROWS = 20_000;
+/** Hard cap on a partner billing / adoption snapshot. Hitting the cap is incomplete coverage. */
+export const BILLING_SNAPSHOT_MAX_ROWS = 20_000;
+const MAX_ROWS = BILLING_SNAPSHOT_MAX_ROWS;
 const MAX_MINOR = 1_000_000_000_000;
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -141,16 +143,51 @@ export interface PartnerUnavailableSlot {
   value: null;
 }
 
+/**
+ * Completeness evidence taken from fields the partner billing door already returns
+ * (or may return). A successful HTTP read is not completeness.
+ *
+ * Current Clinic / Dental / Radiology envelopes expose `asOf` and per-row
+ * `sourceFreshness`. They do **not** declare pagination completion, snapshot
+ * version, or history coverage — so NEVER_SUBSCRIBED cannot be proven today.
+ */
+export interface BillingSnapshotCompleteness {
+  proven: boolean;
+  sourceComplete: boolean | null;
+  paginationComplete: boolean | null;
+  historyCoverage: boolean | null;
+  freshness: string | null;
+  snapshotVersion: string | null;
+  asOf: string;
+  droppedRows: number;
+  inboundRowCount: number;
+  hitMaxRows: boolean;
+  reasonCode: string;
+}
+
 export interface ValidatedBillingSnapshot {
   kind: PartnerReadKind;
   market: string;
   asOf: string;
   rows: BillingSubscriptionProjection[];
   droppedRows: number;
+  /**
+   * Optional additive history rows. Current Clinic / Dental / Radiology doors omit this.
+   * Absence of a current row plus no history cannot prove NEVER_SUBSCRIBED.
+   */
+  history: BillingSubscriptionProjection[];
+  historyDroppedRows: number;
+  inboundRowCount: number;
+  hitMaxRows: boolean;
   /** Product-declared unavailable slots (null-bound fields; never fabricated zeros). */
   unavailable: PartnerUnavailableSlot[];
   /** True when the product declares it has no SaaS billing SoR (nothing to sum — not a zero). */
   noBillingSor: boolean;
+  /**
+   * Completeness evidence. Optional so older in-process fixtures stay valid;
+   * missing / unproven completeness must never map absence to NEVER_SUBSCRIBED.
+   */
+  completeness?: BillingSnapshotCompleteness;
 }
 
 function validateUnavailable(raw: unknown, allowed: readonly BillingVertical[]): PartnerUnavailableSlot[] {
@@ -191,7 +228,201 @@ export function validateBillingSnapshot(raw: unknown, kind: PartnerReadKind): Va
   }
   const unavailable = validateUnavailable(raw.unavailable, allowed);
   const noBillingSor = guards.noSaasBillingSor === true;
-  return { kind, market: raw.market.toUpperCase(), asOf: raw.asOf, rows, droppedRows: dropped, unavailable, noBillingSor };
+  const inboundRowCount = raw.subscriptions.length;
+  const hitMaxRows = inboundRowCount >= MAX_ROWS;
+  const historyRaw = Array.isArray(raw.history)
+    ? raw.history
+    : Array.isArray(raw.subscriptionHistory)
+      ? raw.subscriptionHistory
+      : Array.isArray(raw.historicalSubscriptions)
+        ? raw.historicalSubscriptions
+        : [];
+  const history: BillingSubscriptionProjection[] = [];
+  let historyDropped = 0;
+  if (historyRaw.length > MAX_ROWS) {
+    historyDropped = historyRaw.length;
+  } else {
+    for (const r of historyRaw) {
+      const v = validateSubscriptionRow(r, allowed);
+      if (v) history.push(v);
+      else historyDropped += 1;
+    }
+  }
+  const completeness = inspectBillingSnapshotCompleteness(raw, {
+    asOf: raw.asOf,
+    droppedRows: dropped,
+    noBillingSor,
+    rows,
+    inboundRowCount,
+    historyDroppedRows: historyDropped,
+  });
+  return {
+    kind,
+    market: raw.market.toUpperCase(),
+    asOf: raw.asOf,
+    rows,
+    droppedRows: dropped,
+    history,
+    historyDroppedRows: historyDropped,
+    inboundRowCount,
+    hitMaxRows,
+    unavailable,
+    noBillingSor,
+    completeness,
+  };
+}
+
+const declaredTrue = (v: unknown): boolean =>
+  v === true || v === 'true' || v === 'COMPLETE' || v === 'FULL' || v === 'complete' || v === 'HISTORY_INCLUDED';
+
+function optionalBool(v: unknown): boolean | null {
+  if (v === undefined || v === null) return null;
+  if (declaredTrue(v) || v === false || v === 'false') return declaredTrue(v);
+  return null;
+}
+
+function cursorPresent(v: unknown): boolean {
+  return typeof v === 'string' ? v.trim().length > 0 : v != null && v !== false;
+}
+
+/**
+ * Inspect existing envelope / pagination / freshness fields. Unknown keys are ignored.
+ * Does not invent completeness when the door omits those fields.
+ */
+export function inspectBillingSnapshotCompleteness(
+  raw: unknown,
+  meta: {
+    asOf: string;
+    droppedRows: number;
+    noBillingSor: boolean;
+    rows: readonly BillingSubscriptionProjection[];
+    inboundRowCount?: number;
+    historyDroppedRows?: number;
+    clientFreshness?: string | null;
+  },
+): BillingSnapshotCompleteness {
+  const env = isObj(raw) ? raw : {};
+  const pag = isObj(env.pagination) ? env.pagination : null;
+  const snapshotVersion =
+    typeof env.snapshotVersion === 'string' ? env.snapshotVersion.slice(0, 80)
+      : typeof env.version === 'string' || typeof env.version === 'number' ? String(env.version).slice(0, 80)
+        : null;
+
+  const sourceFlag = optionalBool(env.complete ?? env.snapshotComplete ?? env.sourceComplete ?? env.completeness);
+  let sourceComplete: boolean | null = sourceFlag;
+  const inboundRowCount = meta.inboundRowCount ?? meta.rows.length + meta.droppedRows;
+  const hitMaxRows = inboundRowCount >= MAX_ROWS;
+  const historyDropped = meta.historyDroppedRows ?? 0;
+  if (meta.droppedRows > 0 || historyDropped > 0 || meta.noBillingSor || hitMaxRows) sourceComplete = false;
+
+  const next = env.nextCursor ?? env.cursor ?? pag?.nextCursor ?? pag?.cursor;
+  const hasMore = env.hasMore ?? pag?.hasMore;
+  const pagFlag = optionalBool(env.paginationComplete ?? pag?.complete ?? pag?.paginationComplete);
+  let paginationComplete: boolean | null = pagFlag;
+  if (hasMore === true || cursorPresent(next) || hitMaxRows) paginationComplete = false;
+  else if (pagFlag === true && (next == null || next === '') && hasMore !== true) paginationComplete = true;
+
+  const historyCoverage = optionalBool(
+    env.historyIncluded ?? env.includesHistory ?? env.historyCoverage ?? env.historyComplete,
+  );
+
+  const rowFresh = meta.rows.map((r) => r.sourceFreshness);
+  const envelopeFresh =
+    typeof env.sourceFreshness === 'string' ? env.sourceFreshness
+      : typeof env.freshness === 'string' ? env.freshness
+        : null;
+  const clientFresh = meta.clientFreshness ?? null;
+  const freshness = clientFresh ?? envelopeFresh ?? (rowFresh[0] ?? null);
+
+  const asOfMs = Date.parse(meta.asOf);
+  const asOfOk = Number.isFinite(asOfMs);
+  const clientFreshOk = clientFresh == null || clientFresh === 'request_time';
+  const envelopeFreshOk = envelopeFresh == null || envelopeFresh === 'request_time';
+  const rowsFreshOk = rowFresh.every((f) => f === 'request_time');
+  const freshnessOk = asOfOk && clientFreshOk && envelopeFreshOk && (meta.rows.length === 0 || rowsFreshOk);
+
+  let reasonCode = 'COMPLETENESS_UNPROVEN';
+  if (meta.noBillingSor) reasonCode = 'NO_BILLING_SOR';
+  else if (meta.droppedRows > 0 || historyDropped > 0) reasonCode = 'SNAPSHOT_ROWS_DROPPED';
+  else if (hitMaxRows) reasonCode = 'SNAPSHOT_HIT_MAX_ROWS';
+  else if (paginationComplete === false) reasonCode = 'PAGINATION_INCOMPLETE';
+  else if (sourceComplete === false) reasonCode = 'SOURCE_INCOMPLETE';
+  else if (historyCoverage === false) reasonCode = 'HISTORY_INCOMPLETE';
+  else if (!freshnessOk) reasonCode = 'FRESHNESS_UNPROVEN';
+  else if (sourceComplete !== true || paginationComplete !== true || historyCoverage !== true) {
+    reasonCode = 'COMPLETENESS_FIELDS_ABSENT';
+  }
+
+  const proven =
+    sourceComplete === true
+    && paginationComplete === true
+    && historyCoverage === true
+    && freshnessOk
+    && meta.droppedRows === 0
+    && historyDropped === 0
+    && !hitMaxRows
+    && !meta.noBillingSor;
+
+  if (proven) reasonCode = 'COMPLETENESS_PROVEN';
+
+  return {
+    proven,
+    sourceComplete,
+    paginationComplete,
+    historyCoverage,
+    freshness,
+    snapshotVersion,
+    asOf: meta.asOf,
+    droppedRows: meta.droppedRows,
+    inboundRowCount,
+    hitMaxRows,
+    reasonCode,
+  };
+}
+
+/** Re-evaluate completeness after the partner client attaches request freshness. Envelope flags are preserved. */
+export function withClientFreshness(
+  snap: ValidatedBillingSnapshot,
+  clientFreshness: string | null | undefined,
+): ValidatedBillingSnapshot {
+  const prev = snap.completeness ?? inspectBillingSnapshotCompleteness(snap, {
+    asOf: snap.asOf,
+    droppedRows: snap.droppedRows,
+    noBillingSor: snap.noBillingSor,
+    rows: snap.rows,
+    inboundRowCount: snap.inboundRowCount,
+    historyDroppedRows: snap.historyDroppedRows,
+  });
+  const clientFresh = clientFreshness ?? null;
+  const asOfOk = Number.isFinite(Date.parse(snap.asOf));
+  const clientFreshOk = clientFresh == null || clientFresh === 'request_time';
+  const rowsFreshOk = snap.rows.every((r) => r.sourceFreshness === 'request_time');
+  // Envelope / row freshness already judged at validate time. Client request_time
+  // must not upgrade a door that reported eventual / stale / unknown freshness.
+  const envelopeAlreadyUnproven = prev.reasonCode === 'FRESHNESS_UNPROVEN';
+  const freshnessOk = asOfOk && clientFreshOk && (snap.rows.length === 0 || rowsFreshOk) && !envelopeAlreadyUnproven;
+  const proven =
+    prev.sourceComplete === true
+    && prev.paginationComplete === true
+    && prev.historyCoverage === true
+    && freshnessOk
+    && snap.droppedRows === 0
+    && (snap.historyDroppedRows ?? 0) === 0
+    && snap.hitMaxRows !== true
+    && !snap.noBillingSor;
+  let reasonCode = prev.reasonCode;
+  if (!clientFreshOk) reasonCode = 'FRESHNESS_UNPROVEN';
+  else if (proven) reasonCode = 'COMPLETENESS_PROVEN';
+  else if (reasonCode === 'COMPLETENESS_PROVEN') reasonCode = 'COMPLETENESS_UNPROVEN';
+  return {
+    ...snap,
+    completeness: {
+      ...prev,
+      proven,
+      freshness: clientFresh ?? prev.freshness,
+      reasonCode,
+    },
+  };
 }
 
 // ───────────── adoption signals (CLOSE-020) ─────────────

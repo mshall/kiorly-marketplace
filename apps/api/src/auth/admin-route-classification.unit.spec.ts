@@ -33,6 +33,7 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('identity/me')?.class).toBe('PUBLIC');
     expect(classifyAdminRoute('identity/claims')?.class).toBe('PUBLIC');
     expect(classifyAdminRoute('identity/authorize/product')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('public/cms/shared/announcement/EG/pilot-notice/html')?.class).toBe('PUBLIC');
   });
 
   it('keeps identity steward surfaces GLOBAL and shell bootstrap SHARED', () => {
@@ -55,9 +56,15 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('admin/internal/control-center/reporting')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/reporting/exports')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/reporting')?.policy).toMatch(/Reporting Center/i);
+    expect(classifyAdminRoute('admin/internal/control-center/calendar')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/calendar/catalogue')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/calendar')?.policy).toMatch(/Business Calendar/i);
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms/documents')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.policy).toMatch(/surface ABAC/i);
+    expect(classifyAdminRoute('public/cms-dam/cmsa_1')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('public/cms-dam/cmsa_1/v/2')?.class).toBe('PUBLIC');
+    expect(isAdministrativeSurface('public/cms-dam/cmsa_1')).toBe(false);
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {

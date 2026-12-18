@@ -954,7 +954,7 @@
 | PATCH | `/api/v1/admin/internal/control-center/customer-success/tasks/{id}` | Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}` | Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
-| GET | `/api/v1/admin/internal/control-center/providers` | PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited |
+| GET | `/api/v1/admin/internal/control-center/providers` | PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 identity and status filters paginate the registry projection in the database after classification refresh; ABAC assignment-preserving; audited |
 | GET | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: list operator saved registry views (server-side filters) |
 | POST | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: create a saved registry view (filters applied server-side) |
 | DELETE | `/api/v1/admin/internal/control-center/providers/saved-views/{id}` | PROV: delete own saved registry view |
@@ -1027,7 +1027,7 @@
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |
 | PATCH | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Patch DAM metadata: folder, tags, alt text, title |
 | DELETE | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Safe delete: blocked when referenced by CMS page-builder blocks or staging |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content` | Authenticated download of DAM bytes (base64); no public CDN URL |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content` | Authenticated download of DAM bytes (base64); CLEAN only |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/versions` | Upload a new version of an existing DAM asset |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/archive` | Archive a DAM asset (soft retire) |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/restore` | Restore an archived DAM asset to ACTIVE |
@@ -1049,6 +1049,8 @@
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/approve` | Approve a pending export (second person; then async generation) |
 | POST | `/api/v1/admin/internal/control-center/reporting/exports/{id}/revoke` | Revoke an export (drops artifact; download denied thereafter; audited) |
 | GET | `/api/v1/admin/internal/control-center/reporting/exports/{id}/download` | Secure download: revalidates auth + token + expiry + revoke. Denied after offboard/assignment revoke. Download audited. |
+| GET | `/api/v1/admin/internal/control-center/calendar/catalogue` | R11-21 Unified Business Calendar catalogue of authoritative sources. No second calendar SoR. OFF unless CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED=true. Unavailable sources stay UNAVAILABLE. |
+| GET | `/api/v1/admin/internal/control-center/calendar` | R11-21 live calendar aggregation (day/week/month/agenda, timezone, product/market/owner/status/priority). Invalid filters do not expand access. Deep-links return to the owning domain. |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/catalogue` | COM-01..15 Business Commercial Management: panel catalogue (Overview…Dental PlanPrice). Reuses Commerce Kernel / site-plans — no competing catalogue. OFF unless CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=true. R10-04 assignment-preserving ABAC. |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/overview` | COM-01 Overview: packages, pending proposals, offers, Dental NO_ACTIVE_PRICE residual, deep-links to existing commercial surfaces. |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC). |
@@ -2296,6 +2298,23 @@
 | POST | `/api/v1/partners/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | PARTNER (signed): attach evidence to a task; a Kiorly person verifies it |
 | GET | `/api/v1/partners/v1/provider-applications/{id}/activation-gates` | PARTNER (signed): the activation decision (risk, unmet requirements, gates with reason codes) |
 
+## provider-domains
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/admin/provider-domains/sites` | Provision an unpublished site with its included subdomain (idempotent per organisation and slug) |
+| GET | `/api/v1/admin/provider-domains/sites/{siteId}` | Site, its bindings and states |
+| GET | `/api/v1/admin/provider-domains/sites/{siteId}/audit` | Append-only audit of the site and its domains |
+| POST | `/api/v1/admin/provider-domains/sites/{siteId}/publication` | Publish, unpublish, suspend or withdraw; bumps the publication version and returns the cache tags purged |
+| POST | `/api/v1/admin/provider-domains/sites/{siteId}/entitlement` | Apply an entitlement decision from the commercial lane (grace and removal rules apply) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/tls-issued` | V5-D contract: record certificate issuance (opaque reference and expiry, never key material) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/probe` | V5-D contract: record the HTTPS probe result |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/suspend` | Suspend one binding (scoped pause) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/quarantine` | Quarantine one binding (keeps the hostname held so nobody else can claim it) |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
+| POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
+| POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+
 ## provider-ops
 
 | Method | Path | Summary |
@@ -2345,6 +2364,9 @@
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair` | Public CMS document pair (en + ar) for bilingual verification |
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html` | Public CMS HTML document (EN or AR) for CDN / Lighthouse |
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}` | Public CMS document JSON (single locale, default en) |
+| GET | `/api/v1/public/cms-dam/{id}` | Public metadata for a CLEAN ACTIVE CMS DAM asset (alt text, version-aware URL) |
+| GET | `/api/v1/public/cms-dam/{id}/file` | Public bytes for the current CLEAN ACTIVE DAM version |
+| GET | `/api/v1/public/cms-dam/{id}/v/{version}` | Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key) |
 
 ## public-site
 

@@ -3,7 +3,8 @@
  * Flag-gated by CONTROL_CENTER_CMS_PUBLISH_ENABLED. Surface ABAC via CMS-10;
  * R11-02 assignment-preserving product x market resource ABAC on every path.
  * R11-03: ClamAV Test malware adapter (fail-closed); durable scan states; only CLEAN may be public.
- * Residual: CDN/hosted public asset URLs (R10-10); GuardDuty S3 NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY).
+ * R11-12: CLEAN ACTIVE marketing assets mint version-aware public URLs and origin delivery.
+ * Residual: hosted CDN PASS UNVERIFIED; GuardDuty S3 NEEDS_HUMAN (NH-CMS-DAM-GUARDDUTY).
  */
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
@@ -41,13 +42,21 @@ import {
 import {
   createCmsDamMalwareScanner,
   cmsDamMalwareCapability,
-  damAuthorizedPublicUrl,
   damIsPubliclyAuthorized,
   MalwareScannerUnavailableError,
   resolveCmsDamMalwareMode,
   type CmsDamScanStatus,
 } from './control-center-cms-dam-malware';
 import { deleteCmsDamObject, getCmsDamObject, putCmsDamObject } from './control-center-cms-dam-storage';
+import { createCdnPurgePort } from '../platform/platform-public';
+import { siteCfg } from '../public-site/public-site-public';
+import {
+  CMS_DAM_DELIVERY_RESIDUAL,
+  cmsDamCdnCapability,
+  damPublicDeliveryEligible,
+  damPublicPurgePaths,
+  damResolvePublicDeliveryUrl,
+} from './control-center-cms-dam-delivery';
 
 type DamRow = {
   id: string; product: string; market: string; folder: string; filename: string; mimeType: string;
@@ -119,7 +128,7 @@ export class ControlCenterCmsDamService {
   }
 
   private view(a: DamRow) {
-    const publiclyAuthorized = damIsPubliclyAuthorized(a.scanStatus) && a.status === 'ACTIVE';
+    const publiclyAuthorized = damPublicDeliveryEligible({ scanStatus: a.scanStatus, status: a.status });
     return {
       id: a.id,
       product: a.product,
@@ -136,14 +145,13 @@ export class ControlCenterCmsDamService {
       scanEngineVersion: a.scanEngineVersion,
       scannedAt: a.scannedAt?.toISOString() ?? null,
       publiclyAuthorized,
-      // Never mint a public URL for non-CLEAN / non-ACTIVE assets (R11-03 / R10-10).
-      publicUrl: publiclyAuthorized
-        ? damAuthorizedPublicUrl({
-          scanStatus: a.scanStatus,
-          assetId: a.id,
-          publicBaseUrl: process.env.PUBLIC_BASE_URL ?? null,
-        })
-        : null,
+      // Never mint a public URL for non-CLEAN / non-ACTIVE / clinical assets (R11-03 / R11-12).
+      publicUrl: damResolvePublicDeliveryUrl({
+        scanStatus: a.scanStatus,
+        status: a.status,
+        assetId: a.id,
+        version: a.currentVersion,
+      }),
       currentVersion: a.currentVersion,
       ownerSub: a.ownerSub,
       altText: { en: a.altTextEn, ar: a.altTextAr },
@@ -180,7 +188,14 @@ export class ControlCenterCmsDamService {
         mode: 'assignment-preserving',
         note: 'R11-02 product x market resource ABAC (control-center-cms-dam-scope); CMS-10 surface roles remain coarse gates.',
       },
-      note: 'Public marketing assets only — clinical attachments refused. Only CLEAN scanStatus may become publicly available. No CDN/public URL minting beyond the CLEAN gate (R10-10).',
+      delivery: {
+        publicPathPrefix: '/api/v1/public/cms-dam',
+        versionAware: true,
+        cacheControlBytes: 'public, max-age=31536000, immutable',
+        cdn: cmsDamCdnCapability(),
+        residual: CMS_DAM_DELIVERY_RESIDUAL,
+      },
+      note: 'Public marketing assets only — clinical attachments refused. Only CLEAN ACTIVE assets mint a version-aware public URL and origin bytes. Hosted CDN PASS is UNVERIFIED.',
     };
   }
 
@@ -439,8 +454,11 @@ export class ControlCenterCmsDamService {
       });
     });
     await this.audit(u, 'version', id, { version: nextVersion, sha256: validated.sha256, scanStatus: 'UPLOADED' });
+    // Safe replacement: previous CLEAN bytes leave the public path as soon as the asset is quarantined.
+    await this.purgePublicCache(id, [asset.currentVersion, nextVersion]);
 
     updated = await this.runScanAndFinalize(u, updated as DamRow, decoded.bytes, 'version');
+    await this.purgePublicCache(id, [asset.currentVersion, nextVersion]);
     if (!damIsPubliclyAuthorized((updated as DamRow).scanStatus)) {
       this.throwScanRefusal(updated as DamRow);
     }
@@ -574,6 +592,7 @@ export class ControlCenterCmsDamService {
 
     const updated = await this.prisma.cmsDamAsset.update({ where: { id }, data });
     await this.audit(u, 'patch', id, { fields: Object.keys(data) });
+    await this.purgePublicCache(id, [asset.currentVersion]);
     return { asset: this.view(updated as DamRow) };
   }
 
@@ -590,6 +609,7 @@ export class ControlCenterCmsDamService {
       data: { status: 'ARCHIVED', archivedAt: new Date() },
     });
     await this.audit(u, 'archive', id, {});
+    await this.purgePublicCache(id, [asset.currentVersion]);
     return { asset: this.view(updated as DamRow) };
   }
 
@@ -611,6 +631,7 @@ export class ControlCenterCmsDamService {
       data: { status: 'ACTIVE', archivedAt: null },
     });
     await this.audit(u, 'restore', id, {});
+    await this.purgePublicCache(id, [asset.currentVersion]);
     return { asset: this.view(updated as DamRow) };
   }
 
@@ -637,7 +658,86 @@ export class ControlCenterCmsDamService {
       await deleteCmsDamObject(v.storageKey).catch(() => undefined);
     }
     await this.audit(u, 'delete', id, { versions: versions.length });
+    await this.purgePublicCache(id, versions.map((v) => v.version));
     return { ok: true, id };
+  }
+
+  /** Unauthenticated public metadata — CLEAN ACTIVE only; otherwise null (caller 404 + no-store). */
+  async publicMetadata(id: string) {
+    const asset = await this.loadPublicAsset(id, undefined, true);
+    if (!asset) return null;
+    return {
+      contract: 'kiorly.cms-dam-public.v1',
+      id: asset.id,
+      version: asset.currentVersion,
+      mimeType: asset.mimeType,
+      byteSize: asset.byteSize,
+      sha256: asset.sha256,
+      filename: asset.filename,
+      title: asset.title,
+      altText: { en: asset.altTextEn, ar: asset.altTextAr },
+      publicUrl: damResolvePublicDeliveryUrl({
+        scanStatus: asset.scanStatus,
+        status: asset.status,
+        assetId: asset.id,
+        version: asset.currentVersion,
+      }),
+      cacheControl: 'public, max-age=60, stale-while-revalidate=300',
+    };
+  }
+
+  /** Unauthenticated public bytes — CLEAN ACTIVE current version only. */
+  async publicBytes(id: string, versionRaw?: string) {
+    const asset = await this.loadPublicAsset(id, versionRaw, true);
+    if (!asset) return null;
+    const bytes = await getCmsDamObject(asset.storageKey);
+    if (!bytes) return null;
+    return {
+      filename: asset.filename,
+      mimeType: asset.mimeType,
+      sha256: asset.sha256,
+      bytes,
+    };
+  }
+
+  private async loadPublicAsset(id: string, versionRaw?: string, soft = false): Promise<DamRow | null> {
+    const asset = await this.prisma.cmsDamAsset.findUnique({ where: { id } }) as DamRow | null;
+    const eligible = !!asset && damPublicDeliveryEligible({ scanStatus: asset.scanStatus, status: asset.status });
+    const versionOk = versionRaw == null || versionRaw === ''
+      ? true
+      : Number(versionRaw) === asset?.currentVersion;
+    if (!asset || !eligible || !versionOk) {
+      if (soft) return null;
+      throw notFound('DAM_NOT_PUBLIC', 'asset is not publicly available');
+    }
+    return asset;
+  }
+
+  private async purgePublicCache(assetId: string, versions: readonly number[]) {
+    const site = siteCfg();
+    const cdn = createCdnPurgePort(site.cdnPurgeMode, {
+      distributionId: process.env.SITE_CDN_DISTRIBUTION_ID ?? null,
+      region: process.env.SITE_CDN_REGION,
+    });
+    const paths = damPublicPurgePaths(assetId, versions.length ? versions : [1]);
+    const result = await cdn.purge(paths);
+    if (result.status === 'NOT_CONFIGURED' || result.status === 'FAILED') {
+      await this.prisma.auditLog.create({
+        data: {
+          actor: 'system',
+          action: 'cms.dam.cdn.purge_residual',
+          resource: 'CmsDamAsset',
+          resourceId: assetId,
+          metadata: {
+            status: result.status,
+            reason: result.reason ?? 'CDN purge fail-closed',
+            paths: paths.length,
+            residual: cmsDamCdnCapability().residual,
+          },
+        },
+      }).catch(() => undefined);
+    }
+    return result;
   }
 
   async download(u: AuthUser, id: string) {
