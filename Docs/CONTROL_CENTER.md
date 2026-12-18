@@ -403,6 +403,7 @@ Distinguish **built** (code shipped), **deployed** (present on a host image/conf
 | `CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED` | `productAdoptionEnabled` | **OFF** | Adoption analytics enrichment | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_RENEWAL_RETENTION_ENABLED` | `renewalRetentionEnabled` | **OFF** | Renewal/retention workflows | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_REPORTING_ENABLED` | `reportingEnabled` | **OFF** | Unified reporting + export create/download | BUILT / FIXTURE_TESTED; kx-test template `false`; **not ENABLED** |
+| `CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED` | `businessCalendarEnabled` | **OFF** | Unified Business Calendar live aggregation | BUILT / FIXTURE_TESTED; kx-test template `false`; **not ENABLED** |
 | `CONTROL_CENTER_IDENTITY_PROVIDERS_ENABLED` | `identityProviderOpsEnabled` | **OFF** | IdP / migration management | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_EXEC_INTELLIGENCE_ENABLED` | `execIntelligenceEnabled` | **OFF** | Extra executive KPI materialisation | BUILT / FIXTURE_TESTED; **not ENABLED** |
 | `CONTROL_CENTER_EXEC_BILLING_PROJECTION_ENABLED` | `execBillingProjectionEnabled` | **OFF** | Pharmacy/Lab estimated contracted MRR | BUILT / FIXTURE_TESTED; **not ENABLED** |
@@ -772,6 +773,27 @@ Governed expansion of masked support lookup — **no clinical 360**, **no unrest
 | Tests | `apps/api/src/ops/control-center-patient-admin.unit.spec.ts` (masking + unauthorized / Business denial) |
 
 Audit action: `internal.patient_account_lookup`.
+
+## Unified Business Calendar (R11-21 — BUILT / FIXTURE_TESTED)
+
+Orchestration read model over existing SoRs. **No second calendar table.** Flag `CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED` defaults **OFF** (`403 FEATURE_DISABLED`). Window is bounded (day/week/month/agenda in a requested IANA timezone). Invalid or omitted filters never expand past the assignment allow-list. Unavailable or disabled sources report `UNAVAILABLE` / `DISABLED` with `eventCount: null` (never empty-as-zero).
+
+| Source | Read |
+|---|---|
+| Sales demos / provider follow-ups | `GrowthProviderProspect.demoAt` / `followUpAt` when CRM flag is on |
+| Onboarding | CS `ONBOARDING` tasks when CS is on; ProviderOpsCase SLA due |
+| Migration milestones | **UNAVAILABLE** — no Migration Hub read; IdP migration jobs are a different SoR |
+| Trial / renewal | CS-recorded dates plus signed product billing `trialEndsAt` / `renewalAt` |
+| Contract expiry | `RaAgreement.effectiveTo`, travel supplier `validTo` (operational only) |
+| Package / price / discount windows | Plan price proposal `effectiveFrom`; sponsored promotions and campaigns |
+| CMS publication | `scheduledPublishAt` / `expiresAt` when CMS publish is on |
+| Credential expiry | `IdentityCredential.expiresAt` |
+| Support SLA | Derived `supportDueAt` (tickets have no stored deadline) |
+| Scheduled reports | Reporting Center schedules when reporting is on |
+| Access reviews | Open campaign `dueAt` |
+| Privileged assignment expiry | JIT `expiresAt` and seat `effectiveUntil` |
+
+Classification: **SHARED** (`admin/internal/control-center/calendar`). Ops UI `/control-center/calendar` (EN+AR). Residual: Migration Hub, and any source whose programme flag is OFF stays DISABLED rather than OK/zero.
 
 ## Unified Reporting Center + Secure Export (ENT-03 / ENT-04 — BUILT / FIXTURE_TESTED)
 

@@ -48521,6 +48521,62 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/calendar/catalogue": {
+      "get": {
+        "operationId": "ControlCenterBusinessCalendarController_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-21 Unified Business Calendar catalogue of authoritative sources. No second calendar SoR. OFF unless CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED=true. Unavailable sources stay UNAVAILABLE.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/calendar": {
+      "get": {
+        "operationId": "ControlCenterBusinessCalendarController_query",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-21 live calendar aggregation (day/week/month/agenda, timezone, product/market/owner/status/priority). Invalid filters do not expand access. Deep-links return to the owning domain.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/commercial-management/catalogue": {
       "get": {
         "operationId": "ControlCenterCommercialManagementController_catalogue",

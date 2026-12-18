@@ -39,6 +39,7 @@ export const KIORLY_ROUTES = [
   "/staff", "/access-review", "/support-lookup", // internal back office of the Kiorly brand (HR, access review, support lookup)
   "/control-center/customer-success", // OPS-01 Customer Success Center (Business workspace)
   "/control-center/providers", // PROV Provider 360 Registry (Business workspace)
+  "/control-center/calendar", // R11-21 Unified Business Calendar (SHARED; assignment ABAC)
 ] as const;
 export const KIORLY_HOME_ROUTE = "/home";
 

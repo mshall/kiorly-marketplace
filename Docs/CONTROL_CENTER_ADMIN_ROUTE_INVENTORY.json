@@ -104,7 +104,7 @@
       "marketing": 52,
       "cms": 16,
       "facilities": 5,
-      "shell": 146,
+      "shell": 148,
       "search": 1,
       "approvals": 1,
       "cs": 26,
@@ -118,13 +118,13 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1087
+    "operationCount": 1089
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 324,
     "BUSINESS": 236,
-    "SHARED": 136,
+    "SHARED": 138,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 109,
@@ -9391,6 +9391,52 @@
       "policy": null,
       "productScope": "global",
       "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/calendar",
+      "openapiPath": "/api/v1/admin/internal/control-center/calendar",
+      "operationId": "ControlCenterBusinessCalendarController_query",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-21 live calendar aggregation (day/week/month/agenda, timezone, product/market/owner/status/priority). Invalid filters do not expand access. Deep-links return to the owning domain.",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "R11-21 Unified Business Calendar; live aggregation; assignment-preserving ABAC; flag OFF by default; no second calendar SoR",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/calendar/catalogue",
+      "openapiPath": "/api/v1/admin/internal/control-center/calendar/catalogue",
+      "operationId": "ControlCenterBusinessCalendarController_catalogue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-21 Unified Business Calendar catalogue of authoritative sources. No second calendar SoR. OFF unless CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED=true. Unavailable sources stay UNAVAILABLE.",
+      "controllerHint": "internal back office",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "R11-21 Unified Business Calendar; live aggregation; assignment-preserving ABAC; flag OFF by default; no second calendar SoR",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
       "audit": {
         "required": true,
         "level": "read"
@@ -38001,6 +38047,70 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/internal/control-center/billing-subscriptions",
       "operationId": "BillingReadController_snapshot"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterBusinessCalendarController",
+      "handler": "query",
+      "method": "GET",
+      "route": "admin/internal/control-center/calendar",
+      "resource": "calendar",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/calendar",
+      "operationId": "ControlCenterBusinessCalendarController_query"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterBusinessCalendarController",
+      "handler": "catalogue",
+      "method": "GET",
+      "route": "admin/internal/control-center/calendar/catalogue",
+      "resource": "calendar/catalogue",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/internal/control-center/calendar/catalogue",
+      "operationId": "ControlCenterBusinessCalendarController_catalogue"
     },
     {
       "repository": "mshall/kiorly-marketplace",

@@ -55,6 +55,9 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('admin/internal/control-center/reporting')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/reporting/exports')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/reporting')?.policy).toMatch(/Reporting Center/i);
+    expect(classifyAdminRoute('admin/internal/control-center/calendar')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/calendar/catalogue')?.class).toBe('SHARED');
+    expect(classifyAdminRoute('admin/internal/control-center/calendar')?.policy).toMatch(/Business Calendar/i);
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms/documents')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.policy).toMatch(/surface ABAC/i);
