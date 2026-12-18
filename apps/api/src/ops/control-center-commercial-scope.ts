@@ -18,6 +18,7 @@ import { evaluateAbacAccess } from '../common/abac-dimensions';
 import {
   SCOPE_ANY,
   buildScopeTuples,
+  isAssignmentEffective,
   narrowScopeTuples,
   scopeDimensionUnion,
   type ScopeTuple,
@@ -84,6 +85,22 @@ function rolesOf(principal: ComPrincipal): readonly string[] {
 function assignmentsOf(principal: ComPrincipal): readonly AuthRoleAssignment[] {
   if (!isPrincipalObject(principal)) return [];
   return principal.assignments?.length ? principal.assignments : [];
+}
+
+function attachedAssignments(principal: ComPrincipal): readonly AuthRoleAssignment[] | null {
+  if (!isPrincipalObject(principal) || principal.assignments == null) return null;
+  return principal.assignments;
+}
+
+/** Roles that independently authorize this commercial action. Attached seats ignore the flat role union. */
+export function comActionRoles(
+  principal: ComPrincipal,
+  action: ComResourceAction,
+  now: Date = new Date(),
+): string[] {
+  const attached = attachedAssignments(principal);
+  if (!attached) return [...new Set(rolesOf(principal).filter((role) => roleCanCom(role, action)))];
+  return [...new Set(attached.filter((a) => isAssignmentEffective(a, now) && roleCanCom(a.role, action)).map((a) => a.role))];
 }
 
 function roleCanCom(role: string, action: ComResourceAction): boolean {
@@ -214,11 +231,19 @@ export function assertComResourceAccess(opts: {
   env?: NodeJS.ProcessEnv;
 }): ComAccessDecision {
   const roles = rolesOf(opts.principal);
-  const caps = comCapabilities(roles);
-  if (opts.action === 'read' && !caps.canRead) {
+  const actionRoles = comActionRoles(opts.principal, opts.action, opts.now ?? new Date());
+  const capabilityRoles = attachedAssignments(opts.principal)
+    ? [...new Set([
+      ...comActionRoles(opts.principal, 'read', opts.now ?? new Date()),
+      ...comActionRoles(opts.principal, 'propose', opts.now ?? new Date()),
+      ...comActionRoles(opts.principal, 'approve', opts.now ?? new Date()),
+    ])]
+    : [...roles];
+  const caps = comCapabilities(capabilityRoles);
+  if (opts.action === 'read' && !actionRoles.length) {
     return { ok: false, reason: 'FORBIDDEN_ROLE', detail: 'Commercial Management Center is not in your role allow-list', markets: [] };
   }
-  if (opts.action === 'propose' && !caps.canPropose) {
+  if (opts.action === 'propose' && !actionRoles.length) {
     const denied = denyMarketplaceCommercialMutation(roles);
     return {
       ok: false,
@@ -227,7 +252,7 @@ export function assertComResourceAccess(opts: {
       markets: [],
     };
   }
-  if (opts.action === 'approve' && !caps.canApprove) {
+  if (opts.action === 'approve' && !actionRoles.length) {
     return { ok: false, reason: 'FORBIDDEN_ROLE', detail: 'Not allowed to approve commercial changes', markets: [] };
   }
 
@@ -279,9 +304,9 @@ export function assertComResourceAccess(opts: {
     return { ok: true, markets: scope.markets, capabilities: caps };
   }
 
-  const assignments = assignmentsOf(opts.principal);
-  const seats = assignments.length
-    ? assignments
+  const attached = attachedAssignments(opts.principal);
+  const seats = attached
+    ? attached.filter((a) => roleCanCom(a.role, opts.action))
     : roles.filter((r) => roleCanCom(r, opts.action)).map((role): AuthRoleAssignment => ({
       role,
       productScope: COM_PRODUCT,
