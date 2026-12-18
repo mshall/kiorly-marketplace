@@ -334,11 +334,8 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
         lines, await c.prisma.analyticsEvent.findMany(), await c.prisma.webhookReceipt.findMany(), await c.prisma.auditLog.findMany(), await c.prisma.bookingEvent.findMany(), await c.prisma.messageLog.findMany(), await c.prisma.message.findMany(),
         await c.prisma.outboxEvent.findMany(), await c.prisma.safetyAlert.findMany(), await c.prisma.complaint.findMany(), await c.prisma.provider.findMany({ select: { raw: true, coverageDistricts: true } }),
       ]);
-      // generated ids and bodyHash digests are random hex and can spell the house number
-      // (mock_push_817788673773, bodyHash 9ae671ff6867788eaac1ce47); they carry no address, so they are blanked before the scan
-      const all = (await dump())
-        .replace(/mock_[a-z]+_[0-9a-f]{12}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'generated-id')
-        .replace(/"bodyHash":"[0-9a-f]+"/g, '"bodyHash":"generated-id"');
+      // generated ids and message body hashes are random hex and can spell the house number (mock_push_817788673773, bodyHash 9ae671ff6867788eaac1ce47); they carry no address, so they are blanked before the scan
+      const all = (await dump()).replace(/mock_[a-z]+_[0-9a-f]{12}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|"bodyHash":"[0-9a-f]+"|\bc[a-z0-9]{24}\b/g, 'generated-id');
       for (const n of needles) expect(all).not.toContain(n);
       // the encrypted columns hold ciphertext only
       for (const r of await c.prisma.patientAddress.findMany()) expect(r.addressEnc).not.toContain('Secret');
