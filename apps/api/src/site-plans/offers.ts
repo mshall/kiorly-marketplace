@@ -128,13 +128,14 @@ export function overlaps(a: Offer, b: Offer): boolean {
 
 // ───────────── who may do what ─────────────
 export type OfferAction = 'read' | 'draft' | 'submit' | 'withdraw' | 'approve' | 'reject' | 'rollback';
-const PROPOSERS = ['ops_admin', 'kiorly_ops', 'marketing', 'kiorly_marketing', 'super_admin', 'kiorly_admin'];
-const PUBLISHERS = ['super_admin', 'pricing_publisher'];
-/** Marketing drafts and submits; operations drafts, submits and withdraws; only a super admin or an explicit pricing publisher decides or rolls back. Nobody decides their own proposal. */
+const PROPOSERS = ['ops_admin', 'kiorly_ops', 'marketing', 'kiorly_marketing', 'super_admin', 'platform_owner', 'business_super_admin', 'kiorly_admin'];
+const PUBLISHERS = ['super_admin', 'platform_owner', 'pricing_publisher'];
+const READERS = [...PROPOSERS, ...PUBLISHERS, 'finance', 'kiorly_finance'];
+/** Marketing drafts and submits; operations drafts, submits and withdraws; only a super admin or an explicit pricing publisher decides or rolls back. Nobody decides their own proposal. Business commercial staff (business_super_admin) draft; they do not publish. */
 export function allowed(roles: string[], action: OfferAction, o?: Pick<Offer, 'proposedBy' | 'createdBy'>, actor?: string): boolean {
   const has = (set: string[]) => roles.some((r) => set.includes(r));
   switch (action) {
-    case 'read': return has(PROPOSERS) || has(PUBLISHERS);
+    case 'read': return has(READERS);
     case 'draft': case 'submit': case 'withdraw': return has(PROPOSERS);
     case 'approve': case 'reject': return has(PUBLISHERS) && !!actor && o?.proposedBy !== actor && o?.createdBy !== actor;
     case 'rollback': return has(PUBLISHERS);

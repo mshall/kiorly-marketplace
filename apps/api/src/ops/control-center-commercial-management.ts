@@ -51,6 +51,12 @@ export const COM_WRITE_ROLES: readonly string[] = [
   'kiorly_marketing',
 ];
 
+/** Independent approve / activate / pause of published prices and offers (two-person + StepUp on the route). */
+export const COM_APPROVE_ROLES: readonly string[] = [
+  ...BREAK_GLASS,
+  'pricing_publisher',
+];
+
 export type ComPanelId =
   | 'overview'
   | 'products'
@@ -92,7 +98,7 @@ export const COM_PANELS: readonly ComPanel[] = [
     comId: 'COM-02',
     titleEn: 'Products / Packages',
     titleAr: 'المنتجات والحزم',
-    binds: ['GET admin/kiorly-plans', 'PATCH admin/kiorly-plans/clinic/:planId'],
+    binds: ['GET admin/kiorly-plans', 'PATCH admin/kiorly-plans/clinic/:planId', 'POST admin/internal/control-center/commercial-management/packages/actions'],
     opsPath: '/kiorly-plans',
   },
   {

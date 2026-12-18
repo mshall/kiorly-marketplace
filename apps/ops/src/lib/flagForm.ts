@@ -57,11 +57,13 @@ export const dateValid = (d: string, now = new Date()): boolean => /^\d{4}-\d{2}
 /** A date-only value becomes noon UTC of that day so every timezone keeps the same calendar date. */
 export const dateToIso = (d: string): string => new Date(`${d}T12:00:00Z`).toISOString();
 
-/** Gate ids to offer: the gates the flag requires (still missing first); when it lists none, every known id from the gate board. */
-export function gateOptions(flag: Pick<FlagRow, "gateIds" | "missingGates">, boardIds: readonly string[]): { id: string; missing: boolean }[] {
-  const base = flag.gateIds.length ? flag.gateIds : boardIds;
+/** Gate ids to offer: the gates the flag requires (still missing first, so its own gate is preselected); only when it lists none, every known id from the gate board. */
+export function gateOptions<G extends { gateId: string }>(flag: Pick<FlagRow, "gateIds" | "missingGates">, board: readonly (string | G)[]): { id: string; missing: boolean; gate?: G }[] {
+  const records = new Map<string, G>(); const ids: string[] = [];
+  for (const b of board) { if (typeof b === "string") ids.push(b); else { ids.push(b.gateId); records.set(b.gateId, b); } }
+  const base = flag.gateIds.length ? flag.gateIds : ids;
   const missing = new Set(flag.missingGates);
-  return [...base].sort((a, b) => Number(missing.has(b)) - Number(missing.has(a)) || a.localeCompare(b)).map((id) => ({ id, missing: missing.has(id) }));
+  return [...base].sort((a, b) => Number(missing.has(b)) - Number(missing.has(a)) || a.localeCompare(b)).map((id) => ({ id, missing: missing.has(id), gate: records.get(id) }));
 }
 
 export interface TicketLite { id: string; ticketNo: string; kind: string; subjectKey: string; scope: string; scopeId: string; status: string; approverName: string; approvedOn: string; justificationCategory: string; expiresAt: string | null }

@@ -8,22 +8,27 @@ import {
 } from './provider-followup';
 import { parseFollowupEvalMode } from './provider-followup-facts';
 import { ProviderFollowupService } from './provider-followup.service';
+import { ProviderFollowupSchedulerService } from './provider-followup-scheduler.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };
 
 /**
- * R10-20 / R11-05 — Automated provider follow-up workflows.
+ * R10-20 / R11-05 / R11-09 — Automated provider follow-up workflows.
  * OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true.
  * Internal CS tasks + approved notification drafts only — no live external messaging / financial mutations.
  *
  * R11-05: execution ignores client `facts` and loads authoritative SoR facts.
  * Simulation may accept synthetic facts and never creates durable tasks.
+ * R11-09: POST run-due fires the durable scheduler (also the periodic job when JOBS_ENABLED).
  */
 @ApiTags('internal back office')
 @ApiBearerAuth()
 @Controller('admin/internal/control-center/provider-followups')
 export class ProviderFollowupController {
-  constructor(private readonly svc: ProviderFollowupService) {}
+  constructor(
+    private readonly svc: ProviderFollowupService,
+    private readonly scheduler: ProviderFollowupSchedulerService,
+  ) {}
 
   @Roles(...FOLLOWUP_READ_ROLES)
   @Get('rules')
@@ -144,5 +149,16 @@ export class ProviderFollowupController {
   @ApiOperation({ summary: 'R10-20: cancel a pending/approved run' })
   cancel(@CurrentUser() u: AuthUser, @Param('id') id: string) {
     return this.svc.cancel(u, id);
+  }
+
+  @Roles(...FOLLOWUP_WRITE_ROLES)
+  @Post('run-due')
+  @ApiOkResponse(OBJ)
+  @ApiOperation({
+    summary:
+      'R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation.',
+  })
+  runDue(@CurrentUser() u: AuthUser) {
+    return this.scheduler.runDue(`manual:${u.sub}`, new Date(), u);
   }
 }

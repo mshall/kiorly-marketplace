@@ -22,19 +22,19 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 | `finance` | kiorex | global | finance | no | yes | finance | 0 |
 | `support` | kiorex | marketplace | support | no | no | support | 0 |
 | `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 107 |
-| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 56 |
+| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 126 |
+| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 80 |
 | `sales` | kiorex | marketplace | sales | yes | no | sales | 49 |
 | `legal` | kiorex | global | legal | yes | yes | legal | 100 |
 | `hr` | kiorex | global | hr | yes | yes | hr, access-review | 64 |
 | `identity_provider_steward` | kiorex | global | operations | yes | no |  | 114 |
 | `identity_org_steward` | kiorex | global | operations | yes | no |  | 90 |
 | `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 90 |
-| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 92 |
-| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 67 |
-| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 87 |
+| `kiorly_admin` | kiorly | business | operations | yes | no | operations | 111 |
+| `kiorly_ops` | kiorly | business | operations | yes | no | operations | 77 |
+| `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 106 |
 | `kiorly_sales` | kiorly | business | sales | yes | no | sales | 72 |
-| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 60 |
+| `kiorly_finance` | kiorly | business | finance | yes | yes | finance | 70 |
 | `kiorly_legal` | kiorly | business | legal | yes | yes | legal | 88 |
 | `kiorly_hr` | kiorly | business | hr | yes | yes | hr, access-review | 48 |
 | `kiorly_support` | kiorly | business | support | yes | no | support | 88 |

@@ -7,7 +7,7 @@ describe('plan price proposals: who reads/proposes and who publishes', () => {
   });
 
   it('publishing stays super_admin or the explicit pricing_publisher', () => {
-    for (const r of ['super_admin', 'pricing_publisher']) expect(canPublish({ roles: [r] })).toBe(true);
+    for (const r of ['super_admin', 'platform_owner', 'pricing_publisher']) expect(canPublish({ roles: [r] })).toBe(true);
     for (const r of ['business_super_admin', 'ops_admin', 'marketing']) expect(canPublish({ roles: [r] })).toBe(false);
   });
 });

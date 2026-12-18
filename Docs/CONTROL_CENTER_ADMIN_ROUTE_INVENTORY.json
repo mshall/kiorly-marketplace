@@ -89,7 +89,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 242,
+      "other_ops": 247,
       "audit": 4,
       "configuration": 81,
       "bookings": 2,
@@ -104,7 +104,7 @@
       "marketing": 52,
       "cms": 16,
       "facilities": 5,
-      "shell": 148,
+      "shell": 173,
       "search": 1,
       "approvals": 1,
       "cs": 28,
@@ -118,12 +118,12 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1115
+    "operationCount": 1145
   },
   "counts": {
     "GLOBAL": 285,
-    "MARKETPLACE": 335,
-    "BUSINESS": 250,
+    "MARKETPLACE": 339,
+    "BUSINESS": 274,
     "SHARED": 138,
     "PUBLIC": 17
   },
@@ -10367,6 +10367,52 @@
     },
     {
       "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/checkout-authority",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/checkout-authority",
+      "operationId": "ControlCenterCommercialManagementController_checkoutAuthority",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-17 price-to-checkout: public catalogue revision is the authority. Frontend is never the price authority. Existing contracts stay grandfathered on their PlanPrice version.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/checkout-quote",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/checkout-quote",
+      "operationId": "ControlCenterCommercialManagementController_checkoutQuote",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-17 quote / subscription preview: resolveCommercial recalculates from the live public catalogue. Client amounts are discarded. No charge.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
       "route": "admin/internal/control-center/commercial-management/dental",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/dental",
       "operationId": "ControlCenterCommercialManagementController_dental",
@@ -10383,6 +10429,328 @@
       "audit": {
         "required": true,
         "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/eligibility",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/eligibility",
+      "operationId": "ControlCenterCommercialManagementController_eligibility",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 deterministic offer eligibility: market+product scope, effective dates, no stacking, mutual exclusion at publish. Amounts come from the public catalogue, never the client.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/entitlements",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/entitlements",
+      "operationId": "ControlCenterCommercialManagementController_entitlements",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-14 read Clinic entitlements from the signed plans door. Writes use PUT on the same door and fail closed when it is not deployed.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/lifecycle",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/lifecycle",
+      "operationId": "ControlCenterCommercialManagementController_lifecycle",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-14..17 lifecycle verb matrix: REAL domain commands vs residual UNAVAILABLE. No competing catalogue. Pause does not interrupt existing subscribers.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/offers",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers",
+      "operationId": "ControlCenterCommercialManagementController_offers",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 list offers from the existing offers SoR (never mutates PlanPrice).",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers",
+      "operationId": "ControlCenterCommercialManagementController_offerDraft",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 draft an offer through OffersService.create. Nothing is published.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}",
+      "operationId": "ControlCenterCommercialManagementController_offerEdit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 edit a draft offer.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/approve",
+      "operationId": "ControlCenterCommercialManagementController_offerApprove",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 independent approve + activate an offer (two-person; future start; no overlap). Applies to NEW_SUBSCRIPTIONS only.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/expire",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/expire",
+      "operationId": "ControlCenterCommercialManagementController_offerExpire",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 expire check: liveOffers / effectiveTo. A still-live offer is not silently expired.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/pause",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/pause",
+      "operationId": "ControlCenterCommercialManagementController_offerPause",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 pause a published offer (rollback). New sales stop; prices and existing subscriptions untouched.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/reject",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/reject",
+      "operationId": "ControlCenterCommercialManagementController_offerReject",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 independent reject of a pending offer.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/submit",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/submit",
+      "operationId": "ControlCenterCommercialManagementController_offerSubmit",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 submit / schedule a draft offer for independent approval.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/withdraw",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/withdraw",
+      "operationId": "ControlCenterCommercialManagementController_offerWithdraw",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 withdraw a draft or pending offer.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/preview",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/preview",
+      "operationId": "ControlCenterCommercialManagementController_offerPreviewBody",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 simulate an offer against the live public catalogue. Writes nothing.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/validate",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/validate",
+      "operationId": "ControlCenterCommercialManagementController_offerValidate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-16 validate a fixed or percentage offer body (parseOfferInput). Writes nothing.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
@@ -10412,6 +10780,98 @@
       "source": "openapi"
     },
     {
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/packages",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/packages",
+      "operationId": "ControlCenterCommercialManagementController_packages",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-14 list packages from existing SoRs (Clinic / Pharmacy / Lab / Dental). Radiology and Nursing stay UNAVAILABLE without a signed plans door. Never invents amounts.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/packages/actions",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/packages/actions",
+      "operationId": "ControlCenterCommercialManagementController_packageAction",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-14 package lifecycle: Clinic create/clone/entitlements use the signed plans door and fail closed when it is absent; edit/hide/pause use Clinic PATCH or Pharmacy/Lab content. Pause does not interrupt existing subscribers.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/prices/simulate",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/prices/simulate",
+      "operationId": "ControlCenterCommercialManagementController_priceSimulate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-15 simulate a price change: plan-price preview + commercial-simulate. Mode SIMULATED; no writes; no live charges.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/prices/validate",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/prices/validate",
+      "operationId": "ControlCenterCommercialManagementController_priceValidate",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-15 validate a monthly/annual PlanPrice draft (parsePriceInput). Writes nothing. Synthetic test amounts only — never invent Egypt prices.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
       "method": "POST",
       "route": "admin/internal/control-center/commercial-management/proposals",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals",
@@ -10420,6 +10880,98 @@
         "internal back office"
       ],
       "summary": "COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person).",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/approve",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/approve",
+      "operationId": "ControlCenterCommercialManagementController_approveProposal",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-15 independent approve + activate: proxies PlanPriceProposalService.approve (two-person, financialMutations gate, product publish).",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": "review",
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/reject",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/reject",
+      "operationId": "ControlCenterCommercialManagementController_rejectProposal",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-15 independent reject of a pending PlanPrice proposal (two-person).",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/withdraw",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/withdraw",
+      "operationId": "ControlCenterCommercialManagementController_withdrawProposal",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-15 proposer withdraws a pending PlanPrice proposal.",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/subscription-transition",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/subscription-transition",
+      "operationId": "ControlCenterCommercialManagementController_subscriptionTransition",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-17 trial/renewal/subscription transitions must call product Commerce Kernel commands. Marketplace has a billing READ door only — fail-closed UNAVAILABLE, never a Control Center row as SoR, never a live charge.",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -12904,6 +13456,29 @@
         "internal back office"
       ],
       "summary": "R10-20: seed default disabled rules (registration/trial/usage/renewal/payment)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/run-due",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/run-due",
+      "operationId": "ProviderFollowupController_runDue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation.",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -18747,6 +19322,121 @@
       ],
       "summary": "Take a projection off search at once (one person)",
       "controllerHint": "passport-v2-g6",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "operationId": "PassportV3G2AdminController_dispatch",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/invite",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite",
+      "operationId": "PassportV3G2AdminController_invite",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Invite early-access entries of an invite-only or beta scope",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/coming-soon/stats",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats",
+      "operationId": "PassportV3G2AdminController_stats",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Entries per place, service and status (small counts suppressed)",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_settings",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Teaser and fifth-tab placement settings for a market",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_setSetting",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Set the teaser shown while nothing is live, or the Discover tab placement (service \"*\"); versioned, reason required, audited",
+      "controllerHint": "passport-v3-g2",
       "class": "MARKETPLACE",
       "workspace": "marketplace",
       "policy": null,
@@ -39994,6 +40684,70 @@
       "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
       "controller": "ControlCenterCommercialManagementController",
+      "handler": "checkoutAuthority",
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/checkout-authority",
+      "resource": "commercial-management/checkout-authority",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/checkout-authority",
+      "operationId": "ControlCenterCommercialManagementController_checkoutAuthority"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "checkoutQuote",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/checkout-quote",
+      "resource": "commercial-management/checkout-quote",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/checkout-quote",
+      "operationId": "ControlCenterCommercialManagementController_checkoutQuote"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
       "handler": "dental",
       "method": "GET",
       "route": "admin/internal/control-center/commercial-management/dental",
@@ -40021,6 +40775,460 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/dental",
       "operationId": "ControlCenterCommercialManagementController_dental"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "eligibility",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/eligibility",
+      "resource": "commercial-management/eligibility",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/eligibility",
+      "operationId": "ControlCenterCommercialManagementController_eligibility"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "entitlements",
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/entitlements",
+      "resource": "commercial-management/entitlements",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/entitlements",
+      "operationId": "ControlCenterCommercialManagementController_entitlements"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "lifecycle",
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/lifecycle",
+      "resource": "commercial-management/lifecycle",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/lifecycle",
+      "operationId": "ControlCenterCommercialManagementController_lifecycle"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offers",
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/offers",
+      "resource": "commercial-management/offers",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers",
+      "operationId": "ControlCenterCommercialManagementController_offers"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerDraft",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers",
+      "resource": "commercial-management/offers",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers",
+      "operationId": "ControlCenterCommercialManagementController_offerDraft"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerEdit",
+      "method": "PATCH",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}",
+      "resource": "commercial-management/offers/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}",
+      "operationId": "ControlCenterCommercialManagementController_offerEdit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerApprove",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/approve",
+      "resource": "commercial-management/offers/:id/approve",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "financialMutations",
+        "category": "pricing_publication"
+      },
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/approve",
+      "operationId": "ControlCenterCommercialManagementController_offerApprove"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerExpire",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/expire",
+      "resource": "commercial-management/offers/:id/expire",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/expire",
+      "operationId": "ControlCenterCommercialManagementController_offerExpire"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerPause",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/pause",
+      "resource": "commercial-management/offers/:id/pause",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "financialMutations",
+        "category": "pricing_publication"
+      },
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/pause",
+      "operationId": "ControlCenterCommercialManagementController_offerPause"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerReject",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/reject",
+      "resource": "commercial-management/offers/:id/reject",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "maker_checker",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/reject",
+      "operationId": "ControlCenterCommercialManagementController_offerReject"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerSubmit",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/submit",
+      "resource": "commercial-management/offers/:id/submit",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/submit",
+      "operationId": "ControlCenterCommercialManagementController_offerSubmit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerWithdraw",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/{id}/withdraw",
+      "resource": "commercial-management/offers/:id/withdraw",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/{id}/withdraw",
+      "operationId": "ControlCenterCommercialManagementController_offerWithdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerPreviewBody",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/preview",
+      "resource": "commercial-management/offers/preview",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/preview",
+      "operationId": "ControlCenterCommercialManagementController_offerPreviewBody"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "offerValidate",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/offers/validate",
+      "resource": "commercial-management/offers/validate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/offers/validate",
+      "operationId": "ControlCenterCommercialManagementController_offerValidate"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -40058,6 +41266,134 @@
       "repository": "mshall/kiorly-marketplace",
       "domain": "shell",
       "controller": "ControlCenterCommercialManagementController",
+      "handler": "packages",
+      "method": "GET",
+      "route": "admin/internal/control-center/commercial-management/packages",
+      "resource": "commercial-management/packages",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/packages",
+      "operationId": "ControlCenterCommercialManagementController_packages"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "packageAction",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/packages/actions",
+      "resource": "commercial-management/packages/actions",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/packages/actions",
+      "operationId": "ControlCenterCommercialManagementController_packageAction"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "priceSimulate",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/prices/simulate",
+      "resource": "commercial-management/prices/simulate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/prices/simulate",
+      "operationId": "ControlCenterCommercialManagementController_priceSimulate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "priceValidate",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/prices/validate",
+      "resource": "commercial-management/prices/validate",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/prices/validate",
+      "operationId": "ControlCenterCommercialManagementController_priceValidate"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
       "handler": "propose",
       "method": "POST",
       "route": "admin/internal/control-center/commercial-management/proposals",
@@ -40085,6 +41421,140 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals",
       "operationId": "ControlCenterCommercialManagementController_propose"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "approveProposal",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/approve",
+      "resource": "commercial-management/proposals/:id/approve",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "financialMutations",
+        "category": "pricing_publication"
+      },
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/approve",
+      "operationId": "ControlCenterCommercialManagementController_approveProposal"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "rejectProposal",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/reject",
+      "resource": "commercial-management/proposals/:id/reject",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "emergency_gate",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "required",
+      "approvalRequirement": "required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": {
+        "capability": "financialMutations",
+        "category": "pricing_publication"
+      },
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/reject",
+      "operationId": "ControlCenterCommercialManagementController_rejectProposal"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "withdrawProposal",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/proposals/{id}/withdraw",
+      "resource": "commercial-management/proposals/:id/withdraw",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/withdraw",
+      "operationId": "ControlCenterCommercialManagementController_withdrawProposal"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ControlCenterCommercialManagementController",
+      "handler": "subscriptionTransition",
+      "method": "POST",
+      "route": "admin/internal/control-center/commercial-management/subscription-transition",
+      "resource": "commercial-management/subscription-transition",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/commercial-management/subscription-transition",
+      "operationId": "ControlCenterCommercialManagementController_subscriptionTransition"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -43689,6 +45159,38 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/seed",
       "operationId": "ProviderFollowupController_seed"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "runDue",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/run-due",
+      "resource": "provider-followups/run-due",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/run-due",
+      "operationId": "ProviderFollowupController_runDue"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -51850,6 +53352,161 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/passport-scale/v2/search/projections/{id}/withdraw",
       "operationId": "PassportV2G6AdminController_withdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "dispatch",
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "resource": "passport-scale/v3/g2/coming-soon/dispatch",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "operationId": "PassportV3G2AdminController_dispatch"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "invite",
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/invite",
+      "resource": "passport-scale/v3/g2/coming-soon/invite",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite",
+      "operationId": "PassportV3G2AdminController_invite"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "stats",
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/coming-soon/stats",
+      "resource": "passport-scale/v3/g2/coming-soon/stats",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats",
+      "operationId": "PassportV3G2AdminController_stats"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "settings",
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "resource": "passport-scale/v3/g2/settings",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_settings"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "setSetting",
+      "method": "PUT",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "resource": "passport-scale/v3/g2/settings",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_setSetting"
     },
     {
       "repository": "mshall/kiorly-marketplace",

@@ -11,7 +11,8 @@
 import { ASSISTANTS, BRANCHES, CLINICIANS, plural } from './plural';
 
 export type L10n<T = string> = { en: T; ar: T };
-export const MODULES = ['clinic', 'pharmacy', 'lab'] as const;
+/** Public catalogue modules. Dental / Radiology / Nursing are additive; missing partner doors stay UNAVAILABLE with no invented prices. */
+export const MODULES = ['clinic', 'pharmacy', 'lab', 'dental', 'radiology', 'nurse'] as const;
 export type ModuleId = (typeof MODULES)[number];
 export const CONTENT_MODULES = ['pharmacy', 'lab'] as const;
 export type ContentModule = (typeof CONTENT_MODULES)[number];
@@ -212,6 +213,29 @@ export function productPublicPrices(o: { prices: Array<{ edition: string; market
 
 /** Display ids (basic/advanced) → product PlanPrice edition keys (LITE/PRO). */
 const CONTENT_PRICE_ALIAS: Record<string, string> = { basic: 'lite', advanced: 'pro' };
+
+const DENTAL_PUBLIC_NAMES: Record<string, L10n> = {
+  lite: { en: 'Lite', ar: 'لايت' },
+  dental_pro: { en: 'Dental Pro', ar: 'دينتال برو' },
+};
+
+/** Dental public editions from the signed product overview. No amount is invented when the product holds none. */
+export function dentalEditionsToPublic(editions: string[], prices: Map<string, PublicPrice[]>): PublicPlan[] {
+  return editions.map((edition) => {
+    const id = edition.toLowerCase();
+    const mine = prices.get(id) ?? [];
+    const name = DENTAL_PUBLIC_NAMES[id] ?? { en: edition, ar: edition };
+    return {
+      id,
+      name,
+      summary: null,
+      limits: { en: [], ar: [] },
+      features: { en: [], ar: [] },
+      priceStatus: mine.length ? 'SET' : 'TO_BE_ANNOUNCED',
+      prices: mine,
+    };
+  });
+}
 
 /** The public plans of a Pharmacy or Lab edition list. A price shows only when the product has published one that is in force now; otherwise the plan says so (the tables start empty, LG-SUB-1/6/7). */
 export function contentToPublic(module: ContentModule, c: ContentConfig, prices: Map<string, PublicPrice[]> = new Map()): PublicPlan[] {

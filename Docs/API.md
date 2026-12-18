@@ -1056,6 +1056,30 @@
 | GET | `/api/v1/admin/internal/control-center/commercial-management/dental` | COM-15 Dental PlanPrice status (R10-15). Reads signed Dental /api/v1/marketplace/v1/plans when host is configured; otherwise NO_ACTIVE_PRICE — never invents Egypt prices (FA-11). Default market EG does not imply authorization (R10-04 ABAC). |
 | GET | `/api/v1/admin/internal/control-center/commercial-management/change-history` | COM-14 Change History: append-only KiorlyPlanPriceProposal rows (optional ?product=&status=&market=). Invalid product ⇒ 400; Radiology+Nursing allowed; assignment-preserving ABAC (R10-04). |
 | POST | `/api/v1/admin/internal/control-center/commercial-management/proposals` | COM-AT draft propose: proxies to existing plan-price maker path. Marketplace-only seats → 403 FORBIDDEN_WORKSPACE. Approve/reject stay on admin/kiorly-plans/proposals (StepUp + two-person). |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/lifecycle` | R11-14..17 lifecycle verb matrix: REAL domain commands vs residual UNAVAILABLE. No competing catalogue. Pause does not interrupt existing subscribers. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/packages` | R11-14 list packages from existing SoRs (Clinic / Pharmacy / Lab / Dental). Radiology and Nursing stay UNAVAILABLE without a signed plans door. Never invents amounts. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/entitlements` | R11-14 read Clinic entitlements from the signed plans door. Writes use PUT on the same door and fail closed when it is not deployed. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/packages/actions` | R11-14 package lifecycle: Clinic create/clone/entitlements use the signed plans door and fail closed when it is absent; edit/hide/pause use Clinic PATCH or Pharmacy/Lab content. Pause does not interrupt existing subscribers. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/prices/validate` | R11-15 validate a monthly/annual PlanPrice draft (parsePriceInput). Writes nothing. Synthetic test amounts only — never invent Egypt prices. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/prices/simulate` | R11-15 simulate a price change: plan-price preview + commercial-simulate. Mode SIMULATED; no writes; no live charges. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/approve` | R11-15 independent approve + activate: proxies PlanPriceProposalService.approve (two-person, financialMutations gate, product publish). |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/reject` | R11-15 independent reject of a pending PlanPrice proposal (two-person). |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/proposals/{id}/withdraw` | R11-15 proposer withdraws a pending PlanPrice proposal. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/offers` | R11-16 list offers from the existing offers SoR (never mutates PlanPrice). |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers` | R11-16 draft an offer through OffersService.create. Nothing is published. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/validate` | R11-16 validate a fixed or percentage offer body (parseOfferInput). Writes nothing. |
+| PATCH | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}` | R11-16 edit a draft offer. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/preview` | R11-16 simulate an offer against the live public catalogue. Writes nothing. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/submit` | R11-16 submit / schedule a draft offer for independent approval. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/approve` | R11-16 independent approve + activate an offer (two-person; future start; no overlap). Applies to NEW_SUBSCRIPTIONS only. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/reject` | R11-16 independent reject of a pending offer. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/withdraw` | R11-16 withdraw a draft or pending offer. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/pause` | R11-16 pause a published offer (rollback). New sales stop; prices and existing subscriptions untouched. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/offers/{id}/expire` | R11-16 expire check: liveOffers / effectiveTo. A still-live offer is not silently expired. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/eligibility` | R11-16 deterministic offer eligibility: market+product scope, effective dates, no stacking, mutual exclusion at publish. Amounts come from the public catalogue, never the client. |
+| GET | `/api/v1/admin/internal/control-center/commercial-management/checkout-authority` | R11-17 price-to-checkout: public catalogue revision is the authority. Frontend is never the price authority. Existing contracts stay grandfathered on their PlanPrice version. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/checkout-quote` | R11-17 quote / subscription preview: resolveCommercial recalculates from the live public catalogue. Client amounts are discarded. No charge. |
+| POST | `/api/v1/admin/internal/control-center/commercial-management/subscription-transition` | R11-17 trial/renewal/subscription transitions must call product Commerce Kernel commands. Marketplace has a billing READ door only — fail-closed UNAVAILABLE, never a Control Center row as SoR, never a live charge. |
 | GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
 | POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
@@ -1073,6 +1097,7 @@
 | POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/run-due` | R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation. |
 | GET | `/api/v1/admin/internal/control-center/exceptions/feed` | Management by exception: ranked top-N exceptions for one role feed (platform_owner, marketplace_leadership, business_leadership, finance, operations, security, regional), built only from Operations Center queues the caller may open; read-only, advisory next action, no automatic action; flag control_center.exception_feed_v1 OFF answers status DISABLED with no items |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records` | Exception lifecycle: live (not yet verified) durable records of the queues the caller may open |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records/{id}/events` | Exception lifecycle: append-only event trail of one record (OPENED, ACKNOWLEDGED, ASSIGNED, RESOLVED, VERIFIED, DISMISSED) |
@@ -2117,6 +2142,24 @@
 | GET | `/api/v1/admin/passport-v3/app-growth/dictionary` | The app growth event dictionary: allowed events, properties, origins and what is never collected |
 | GET | `/api/v1/admin/passport-v3/app-growth/view` | Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated |
 | POST | `/api/v1/admin/passport-v3/app-growth/events` | Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them |
+
+## passport-v3-g2
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v3/navigation` | Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted) |
+| POST | `/api/v1/me/passport-v3/home-card/dismiss` | Dismiss the Home coming-soon card (frequency limited) |
+| GET | `/api/v1/me/passport-v3/coming-soon` | Service areas with their honest availability here, and my own entries |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions` | Notify me / join early access for one place and service (one record per scope; repeat requests update it) |
+| PATCH | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Change interests, place, kind or the separate marketing choice |
+| DELETE | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Withdraw: effective before the next delivery decision |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify` | Complete a pending verification once the contact is verified |
+| POST | `/api/v1/me/passport-v3/coming-soon/withdraw-all` | Withdraw every entry and suppress all further notices |
+| GET | `/api/v1/admin/passport-scale/v3/g2/settings` | Teaser and fifth-tab placement settings for a market |
+| PUT | `/api/v1/admin/passport-scale/v3/g2/settings` | Set the teaser shown while nothing is live, or the Discover tab placement (service "*"); versioned, reason required, audited |
+| GET | `/api/v1/admin/passport-scale/v3/g2/coming-soon/stats` | Entries per place, service and status (small counts suppressed) |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/invite` | Invite early-access entries of an invite-only or beta scope |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch` | Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only |
 
 ## passport-v3-g4
 
