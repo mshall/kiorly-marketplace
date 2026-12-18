@@ -358,6 +358,15 @@ export function reportDomainOf(domain: string): ReportDomainDef | null {
   return DOMAIN_BY_ID.get(domain as ReportDomain) ?? null;
 }
 
+/**
+ * Provider Registry exports stay on the dedicated Provider 360 route.
+ * The reporting download path does not re-check organisation scope or offboarding,
+ * so it must not serve `provider_registry` artifacts.
+ */
+export function reportingOwnsExportDomain(domain: string): boolean {
+  return domain !== 'provider_registry';
+}
+
 export const REPORT_GROUP_BY = ['none', 'market', 'product', 'vertical', 'day', 'week', 'month'] as const;
 export const REPORT_SCHEDULE_CRONS = ['daily', 'weekly', 'monthly'] as const;
 export type ReportScheduleCron = (typeof REPORT_SCHEDULE_CRONS)[number];

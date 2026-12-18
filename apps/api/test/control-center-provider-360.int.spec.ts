@@ -318,6 +318,27 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(denied.status).toBe(403);
     expect(['FORBIDDEN_SCOPE', 'FORBIDDEN_COUNTRY', 'ORG_NOT_FOUND']).toContain(deniedBody.code);
 
+    // The generic reporting download does not re-check organisation scope. It must not serve this artifact.
+    const prevReporting = process.env.CONTROL_CENTER_REPORTING_ENABLED;
+    process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
+    try {
+      const viaReporting = await c.http()
+        .get(`/api/v1/admin/internal/control-center/reporting/exports/${id}/download`)
+        .query({ token })
+        .set(reduced);
+      const reportingBody = viaReporting.body?.code ? viaReporting.body : JSON.parse(viaReporting.text || '{}');
+      expect([viaReporting.status, reportingBody.code]).toEqual([403, 'PROVIDER_EXPORT_ROUTE_REQUIRED']);
+      const reportingCreate = await c.http()
+        .post('/api/v1/admin/internal/control-center/reporting/exports')
+        .set(exporter)
+        .send({ domain: 'provider_registry', columns: ['orgRef', 'market'] });
+      const createBody = reportingCreate.body?.code ? reportingCreate.body : JSON.parse(reportingCreate.text || '{}');
+      expect([reportingCreate.status, createBody.code]).toEqual([403, 'PROVIDER_EXPORT_ROUTE_REQUIRED']);
+    } finally {
+      if (prevReporting === undefined) delete process.env.CONTROL_CENTER_REPORTING_ENABLED;
+      else process.env.CONTROL_CENTER_REPORTING_ENABLED = prevReporting;
+    }
+
     await c.prisma.internalStaffMember.create({
       data: {
         brand: 'kiorly', department: 'cs', displayName: 'Export Admin', workEmail: 'export-admin@example.test',

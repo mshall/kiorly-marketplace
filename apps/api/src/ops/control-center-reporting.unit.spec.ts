@@ -11,6 +11,7 @@ import {
   reportDomainOf,
   reportingDenial,
   reportingEnabled,
+  reportingOwnsExportDomain,
   revalidateReportAuth,
   scheduleIdsOwnedBy,
   shouldDiscloseScheduled,
@@ -268,6 +269,8 @@ describe('ENT-04 Secure Export framework', () => {
       const ok = planExportRequest({ sub: 'a', roles: ['kiorly_admin'] }, { domain: 'provider_registry', columns: ['orgRef', 'market'] });
       expect(ok).toMatchObject({ ok: true, status: 'QUEUED' });
       if ('ok' in ok && ok.ok) expect(ok.input.domain).toBe('provider_registry');
+      expect(reportingOwnsExportDomain('provider_registry')).toBe(false);
+      expect(reportingOwnsExportDomain('cs')).toBe(true);
     } finally {
       if (prev === undefined) delete process.env.CONTROL_CENTER_REPORTING_ENABLED;
       else process.env.CONTROL_CENTER_REPORTING_ENABLED = prev;

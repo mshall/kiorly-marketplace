@@ -16,6 +16,7 @@ import {
   parseSavedView,
   parseSchedule,
   reportingDenial,
+  reportingOwnsExportDomain,
   revalidateReportAuth,
   scheduleIdsOwnedBy,
   shouldDiscloseScheduled,
@@ -532,7 +533,18 @@ export class ControlCenterReportingService {
   async requestExport(u: AuthUser, body: Record<string, unknown>) {
     this.assertEnabled();
     assertControlCenterCapability('adminWrites');
+    this.assertReportingExportDomain(typeof body.domain === 'string' ? body.domain : '');
     return this.generateExportFor(u, body, {});
+  }
+
+  /** Provider Registry artifacts are downloaded only through the Provider 360 export route. */
+  private assertReportingExportDomain(domain: string) {
+    if (!reportingOwnsExportDomain(domain)) {
+      throw forbidden(
+        'PROVIDER_EXPORT_ROUTE_REQUIRED',
+        'Provider Registry exports are requested and downloaded through the Provider Registry export route',
+      );
+    }
   }
 
   private async generateExportFor(
@@ -540,6 +552,7 @@ export class ControlCenterReportingService {
     body: Record<string, unknown>,
     opts: { scheduleId?: string; skipApproval?: boolean },
   ) {
+    this.assertReportingExportDomain(typeof body.domain === 'string' ? body.domain : '');
     const planned = planExportRequest(this.principal(u), body, {});
     if (!('ok' in planned)) {
       throw new ApiError(planned.status ?? 400, planned.code, planned.message);
@@ -586,6 +599,7 @@ export class ControlCenterReportingService {
     assertControlCenterCapability('adminWrites');
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
+    this.assertReportingExportDomain(existing.domain);
     const auth = revalidateReportAuth(this.principal(u), existing.domain, {
       needExport: true,
       requireEffectiveAssignment: true,
@@ -626,6 +640,7 @@ export class ControlCenterReportingService {
   private async finishGeneration(u: AuthUser, id: string) {
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
+    this.assertReportingExportDomain(existing.domain);
 
     // Revalidate auth at generation time (ENT-03/04).
     const auth = revalidateReportAuth(
@@ -731,6 +746,7 @@ export class ControlCenterReportingService {
     assertControlCenterCapability('adminWrites');
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
+    this.assertReportingExportDomain(existing.domain);
     if (existing.actorSub !== u.sub && !u.roles.some((r) => ['platform_owner', 'super_admin', 'ops_admin'].includes(r))) {
       throw forbidden('FORBIDDEN_ROLE', 'Only the requester or an ops governor may revoke this export');
     }
@@ -764,6 +780,7 @@ export class ControlCenterReportingService {
     this.assertEnabled();
     const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
     if (!existing) throw notFound('EXPORT_NOT_FOUND', 'Export request not found');
+    this.assertReportingExportDomain(existing.domain);
 
     const result = await authorizeExportDownload(
       this.principal(u),

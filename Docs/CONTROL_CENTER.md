@@ -781,7 +781,7 @@ Reusable administrative reporting and hardened secure exports over **existing** 
 
 | Item | Evidence |
 |---|---|
-| Domains | `executive`, `marketplace`, `business`, `finance`, `subscription`, `cs`, `provider_registry`, `adoption`, `retention`, `marketing`, `support`, `compliance`, `ops`, `identity_security`, `audit`, `country`, `vertical` — each points at an existing source path |
+| Domains | `executive`, `marketplace`, `business`, `finance`, `subscription`, `cs`, `provider_registry`, `adoption`, `retention`, `marketing`, `support`, `compliance`, `ops`, `identity_security`, `audit`, `country`, `vertical`. `provider_registry` is the dedicated Provider 360 export policy; reporting request, approval, revoke, and download refuse that domain (`PROVIDER_EXPORT_ROUTE_REQUIRED`) so organisation-scope and offboarding rechecks cannot be skipped |
 | Filtering / grouping | `GET …/reporting/run?domain=&market=&product=&vertical=&groupBy=&period=` |
 | Saved views | `GET\|POST …/reporting/saved` (filters + authorized columns; optional share) |
 | Scheduled reports | `GET\|POST …/reporting/schedules`; `POST …/schedules/run-due` (async). Auth revalidated on run and before delivery |
