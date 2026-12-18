@@ -74767,6 +74767,407 @@
           "passport-v2-hub"
         ]
       }
+    },
+    "/api/v1/me/passport-v2/app-control/config": {
+      "get": {
+        "operationId": "AppControlMeController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Module visibility decisions for this person, platform and build, with config version, checksum and bounded cache age. Visibility is never entitlement",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/recheck": {
+      "post": {
+        "operationId": "AppControlMeController_recheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Server verdict for one sensitive action or link before it is rendered or executed; never performs the action",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/participation": {
+      "get": {
+        "operationId": "AppControlMeController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your own Marketplace choices per region and service",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/terms": {
+      "post": {
+        "operationId": "AppControlMeController_terms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Show the current terms for one region and service (records that they were shown)",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/opt-in": {
+      "post": {
+        "operationId": "AppControlMeController_optIn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose to participate: verified identity, current terms accepted, only missing fields supplied. Automatic enrolment is refused",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/decline": {
+      "post": {
+        "operationId": "AppControlMeController_decline",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decline; direct care is unaffected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/app-control/marketplace/withdraw": {
+      "post": {
+        "operationId": "AppControlMeController_withdraw",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw; existing bookings, records and statements are unaffected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/decision-table": {
+      "get": {
+        "operationId": "AppControlAdminController_table",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The single documented table mapping module visibility to market modes, audience and commerce",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/versions": {
+      "get": {
+        "operationId": "AppControlAdminController_versions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Configuration versions of this environment, newest first",
+        "tags": [
+          "passport-v3"
+        ]
+      },
+      "post": {
+        "operationId": "AppControlAdminController_propose",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Propose a version (owner, reason, effective time, expiry). Widening needs a second person; narrowing is applied at once",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/audit": {
+      "get": {
+        "operationId": "AppControlAdminController_audit",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Append-only audit of configuration changes",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/preview": {
+      "post": {
+        "operationId": "AppControlAdminController_preview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry run on a synthetic population: impacted count, version diff, personas, approval need. Writes nothing but an audit line",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/versions/{id}/{decision}": {
+      "post": {
+        "operationId": "AppControlAdminController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "decision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a pending version (a different person than the maker)",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/kill": {
+      "post": {
+        "operationId": "AppControlAdminController_kill",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kill switch: stops new commerce and hides the named optional modules at once. Core care access and obligations stay open",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/rollback/{version}": {
+      "post": {
+        "operationId": "AppControlAdminController_rollback",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restore an earlier approved version as a new, higher version",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/app-control/marketplace/invite": {
+      "post": {
+        "operationId": "AppControlAdminController_invite",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite one account to an INVITE_ONLY region and service; it grants visibility only",
+        "tags": [
+          "passport-v3"
+        ]
+      }
     }
   },
   "info": {
