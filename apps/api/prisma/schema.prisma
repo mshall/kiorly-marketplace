@@ -8911,7 +8911,7 @@ model GrowthActivityPolicyVersion {
 model GrowthProviderFollowUpRule {
   id                 String   @id // kx_gpf_<id>
   key                String   @unique
-  /// REGISTRATION_INCOMPLETE | TRIAL_NEARING | TRIAL_EXPIRED | NO_FIRST_USAGE | PAYING_INACTIVE | RENEWAL_UPCOMING | FAILED_PAYMENT | DEMO_NO_SHOW | PROSPECT_STALE
+  /// REGISTRATION_INCOMPLETE | ONBOARDING_INCOMPLETE | NEW_PROVIDER | TRIAL_NEARING | TRIAL_EXPIRED | NO_FIRST_USAGE | PAYING_INACTIVE | RENEWAL_UPCOMING | FAILED_PAYMENT | DEMO_NO_SHOW | PROSPECT_STALE | MIGRATION_BLOCKED | CREDENTIAL_EXPIRING | SUPPORT_SLA_BREACH | CUSTOMER_REACTIVATED
   triggerKind        String
   title              String
   enabled            Boolean  @default(false)
@@ -8955,6 +8955,13 @@ model GrowthProviderFollowUpRun {
   approvedAt      DateTime?
   executedAt      DateTime?
   metadata        Json     @default("{}")
+  /// R11-09 durable scheduler: CMS-style lease so two instances cannot execute the same run.
+  leaseHolder     String?
+  leaseUntil      DateTime?
+  attemptCount    Int      @default(0)
+  lastError       String?
+  nextRetryAt     DateTime?
+  scheduledFor    DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -8963,6 +8970,21 @@ model GrowthProviderFollowUpRun {
   @@index([ruleId, status])
   @@index([targetRef, triggerKind, status])
   @@index([status, createdAt])
+  @@index([status, nextRetryAt])
+  @@index([status, leaseUntil])
+}
+
+/// R11-09 — singleton lease for the provider follow-up scheduler tick (multi-instance safe).
+model GrowthProviderFollowUpSchedulerLease {
+  id          String    @id // provider-followup
+  leaseHolder String?
+  leaseUntil  DateTime?
+  lastTickAt  DateTime?
+  lastError   String?
+  lastResult  Json      @default("{}")
+  cursorOrg   String?
+  cursorProspect String?
+  updatedAt   DateTime  @updatedAt
 }
 
 /// Depth J 03.3: a request from someone who cannot sign in (locked out) or has a complaint or refund question. Closed vocabulary, no free text, no health data.
@@ -10538,6 +10560,84 @@ model Pv2G6SearchEvalRun {
   report         Json
   createdBy      String
   createdAt      DateTime @default(now())
+}
+
+// ───────────────────────── PASSPORT V3 g2 (sections 05 and 06): stage navigation settings, Coming Soon / early access subscriptions. Additive Pv3G2* tables only. ─────────────────────────
+
+/// One account-bound record per (person, scope). Interests are broad service types only. No contact is stored here: delivery resolves the person's verified contact through the messaging hub.
+model Pv3G2Subscription {
+  id               String    @id @default(cuid())
+  sub              String
+  market           String
+  city             String
+  district         String    @default("")
+  area             String // DOCTOR_VISIT | DENTAL | LAB_TESTS | IMAGING | PHARMACY | HOME_NURSING
+  scopeKey         String
+  kind             String // NOTIFY_ME | EARLY_ACCESS
+  status           String    @default("JOINED") // JOINED | PENDING_VERIFICATION | INVITED | WITHDRAWN (ELIGIBLE and UNAVAILABLE are derived from the current scope state)
+  interests        String[]  @default([])
+  marketingConsent Boolean   @default(false)
+  noticeVersion    String
+  joinedAt         DateTime  @default(now())
+  verifiedAt       DateTime?
+  invitedAt        DateTime?
+  withdrawnAt      DateTime?
+  notifiedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([sub, scopeKey])
+  @@index([scopeKey, status])
+  @@index([sub])
+}
+
+/// Person-level suppression (withdraw from everything). Checked immediately before every delivery.
+model Pv3G2Suppression {
+  sub       String   @id
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+/// Control Center setting per market (and optionally city): what the teaser shows while nothing is live, and whether the fifth Discover tab may appear. service '*' carries the tab placement.
+model Pv3G2AreaSetting {
+  id          String   @id @default(cuid())
+  market      String
+  city        String   @default("")
+  district    String   @default("")
+  service     String // an area key or '*'
+  teaser      String   @default("HIDDEN") // HIDDEN | COMING_SOON | WAITLIST | MAINTENANCE
+  discoverTab Boolean  @default(false)
+  version     Int      @default(1)
+  reason      String
+  updatedBy   String
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@unique([market, city, district, service])
+}
+
+/// Dismissal state of the Home coming-soon card, per person and market.
+model Pv3G2CardState {
+  sub             String
+  market          String
+  dismissCount    Int       @default(0)
+  lastDismissedAt DateTime?
+  lastShownKind   String?
+  updatedAt       DateTime  @updatedAt
+
+  @@id([sub, market])
+}
+
+/// Test sink: the only place a V3 g2 notification can land. Proof that nothing real was sent.
+model Pv3G2TestSinkMessage {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  sub            String
+  scopeKey       String
+  purpose        String // ONE_TIME_NOTICE | MARKETING
+  createdAt      DateTime @default(now())
+
+  @@index([scopeKey])
 }
 
 // ───────── PASSPORT V3 g5 (s11 Patient App & Marketplace Growth). Additive only. ─────────

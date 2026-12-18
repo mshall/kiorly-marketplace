@@ -48,6 +48,8 @@ describe('R10-20 provider follow-up pure rules', () => {
   it('matches deterministic triggers and refuses inventing activity for PAYING_INACTIVE', () => {
     const now = new Date('2026-12-15T00:00:00Z');
     expect(triggerMatches('REGISTRATION_INCOMPLETE', { registrationComplete: false }, now).match).toBe(true);
+    expect(triggerMatches('ONBOARDING_INCOMPLETE', { registrationComplete: false }, now).match).toBe(true);
+    expect(triggerMatches('NEW_PROVIDER', {}, now).reason).toBe('NEW_PROVIDER_UNAVAILABLE');
     expect(triggerMatches('TRIAL_EXPIRED', { trialEndsAt: '2026-12-01T00:00:00Z' }, now).match).toBe(true);
     expect(triggerMatches('NO_FIRST_USAGE', { registrationComplete: true, firstUsageAt: null }, now).match).toBe(true);
     expect(

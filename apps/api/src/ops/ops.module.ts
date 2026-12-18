@@ -51,6 +51,8 @@ import { ControlCenterBusinessCalendarController } from './control-center-busine
 import { ControlCenterBusinessCalendarService } from './control-center-business-calendar.service';
 import { ControlCenterReportingJob } from './control-center-reporting.job';
 import { ControlCenterCmsPublishJob } from './control-center-cms-publish.job';
+import { ControlCenterProviderFollowupJob } from './control-center-provider-followup.job';
+import { ProviderFollowupSchedulerService } from './provider-followup-scheduler.service';
 import { ControlCenterCommercialManagementController } from './control-center-commercial-management.controller';
 import { ControlCenterCommercialManagementService } from './control-center-commercial-management.service';
 import { ActivityPolicyController } from './activity-policy.controller';
@@ -136,9 +138,11 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ControlCenterBusinessCalendarService,
     ControlCenterReportingJob,
     ControlCenterCmsPublishJob,
+    ControlCenterProviderFollowupJob,
     ControlCenterCommercialManagementService,
     ActivityPolicyService,
     ProviderFollowupService,
+    ProviderFollowupSchedulerService,
     { provide: APP_GUARD, useClass: ControlCenterEmergencyGuard },
   ],
   exports: [

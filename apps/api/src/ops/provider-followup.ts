@@ -53,6 +53,8 @@ export const FOLLOWUP_APPROVE_ROLES: readonly string[] = [
 
 export const FOLLOWUP_TRIGGERS = [
   'REGISTRATION_INCOMPLETE',
+  'ONBOARDING_INCOMPLETE',
+  'NEW_PROVIDER',
   'TRIAL_NEARING',
   'TRIAL_EXPIRED',
   'NO_FIRST_USAGE',
@@ -61,6 +63,10 @@ export const FOLLOWUP_TRIGGERS = [
   'FAILED_PAYMENT',
   'DEMO_NO_SHOW',
   'PROSPECT_STALE',
+  'MIGRATION_BLOCKED',
+  'CREDENTIAL_EXPIRING',
+  'SUPPORT_SLA_BREACH',
+  'CUSTOMER_REACTIVATED',
 ] as const;
 export type FollowupTriggerKind = (typeof FOLLOWUP_TRIGGERS)[number];
 
@@ -186,6 +192,16 @@ export interface FollowupEvalFacts {
   prospectStage?: string | null;
   prospectUpdatedAt?: string | null;
   activityAvailable?: boolean;
+  /** CS application activatedAt or connection liveAt — never invented. */
+  activatedAt?: string | null;
+  liveAt?: string | null;
+  createdAt?: string | null;
+  credentialExpiresOn?: string | null;
+  credentialFactsAvailable?: boolean;
+  supportSlaBreached?: boolean;
+  supportSlaAvailable?: boolean;
+  migrationAssessmentStatus?: string | null;
+  reEngagedAt?: string | null;
 }
 
 export function triggerMatches(
@@ -201,9 +217,19 @@ export function triggerMatches(
 
   switch (triggerKind) {
     case 'REGISTRATION_INCOMPLETE':
+    case 'ONBOARDING_INCOMPLETE':
       return facts.registrationComplete === false
-        ? { match: true, reason: 'REGISTRATION_INCOMPLETE' }
+        ? { match: true, reason: triggerKind }
         : { match: false, reason: 'REGISTRATION_COMPLETE_OR_UNKNOWN' };
+    case 'NEW_PROVIDER': {
+      const at = facts.activatedAt ?? facts.liveAt ?? null;
+      if (!at) return { match: false, reason: 'NEW_PROVIDER_UNAVAILABLE' };
+      const days = Math.floor((now.getTime() - Date.parse(at)) / dayMs);
+      const windowDays = Number(conditions.newProviderDays ?? 14);
+      return days >= 0 && days <= windowDays
+        ? { match: true, reason: `NEW_PROVIDER_${days}D` }
+        : { match: false, reason: 'NOT_NEW_PROVIDER' };
+    }
     case 'TRIAL_NEARING': {
       if (!facts.trialEndsAt) return { match: false, reason: 'TRIAL_END_UNAVAILABLE' };
       const days = Math.floor((Date.parse(facts.trialEndsAt) - now.getTime()) / dayMs);
@@ -252,6 +278,53 @@ export function triggerMatches(
       }
       const days = Math.floor((now.getTime() - Date.parse(facts.prospectUpdatedAt)) / dayMs);
       return days >= staleDays ? { match: true, reason: `PROSPECT_STALE_${days}D` } : { match: false, reason: 'PROSPECT_FRESH' };
+    }
+    case 'MIGRATION_BLOCKED': {
+      if (facts.migrationAssessmentStatus == null && facts.prospectStage == null) {
+        return { match: false, reason: 'MIGRATION_FACTS_UNAVAILABLE' };
+      }
+      if (facts.prospectStage !== 'MIGRATION_ASSESSMENT') {
+        return { match: false, reason: 'NOT_IN_MIGRATION_ASSESSMENT' };
+      }
+      if (facts.migrationAssessmentStatus !== 'IN_PROGRESS') {
+        return { match: false, reason: 'MIGRATION_NOT_IN_PROGRESS' };
+      }
+      if (!facts.prospectUpdatedAt) return { match: false, reason: 'MIGRATION_FACTS_UNAVAILABLE' };
+      const days = Math.floor((now.getTime() - Date.parse(facts.prospectUpdatedAt)) / dayMs);
+      return days >= staleDays
+        ? { match: true, reason: `MIGRATION_BLOCKED_${days}D` }
+        : { match: false, reason: 'MIGRATION_STILL_FRESH' };
+    }
+    case 'CREDENTIAL_EXPIRING': {
+      if (facts.credentialFactsAvailable !== true) {
+        return { match: false, reason: 'CREDENTIAL_FACTS_UNAVAILABLE' };
+      }
+      if (!facts.credentialExpiresOn) return { match: false, reason: 'NO_EXPIRING_CREDENTIAL' };
+      const days = Math.floor((Date.parse(facts.credentialExpiresOn) - now.getTime()) / dayMs);
+      return days <= nearingDays
+        ? { match: true, reason: days < 0 ? 'CREDENTIAL_EXPIRED' : `CREDENTIAL_EXPIRING_${days}D` }
+        : { match: false, reason: 'CREDENTIAL_NOT_NEARING' };
+    }
+    case 'SUPPORT_SLA_BREACH': {
+      if (facts.supportSlaAvailable !== true) {
+        return { match: false, reason: 'SUPPORT_SLA_UNAVAILABLE' };
+      }
+      return facts.supportSlaBreached === true
+        ? { match: true, reason: 'SUPPORT_SLA_BREACH' }
+        : { match: false, reason: 'NO_SUPPORT_SLA_BREACH' };
+    }
+    case 'CUSTOMER_REACTIVATED': {
+      if (facts.reEngagedAt) {
+        const days = Math.floor((now.getTime() - Date.parse(facts.reEngagedAt)) / dayMs);
+        const windowDays = Number(conditions.reactivatedDays ?? 14);
+        return days >= 0 && days <= windowDays
+          ? { match: true, reason: `CUSTOMER_REACTIVATED_${days}D` }
+          : { match: false, reason: 'REACTIVATION_OUTSIDE_WINDOW' };
+      }
+      if (facts.prospectStage === 'RE_ENGAGING') {
+        return { match: true, reason: 'CUSTOMER_REACTIVATED_STAGE' };
+      }
+      return { match: false, reason: 'REACTIVATION_FACTS_UNAVAILABLE' };
     }
     default:
       return { match: false, reason: 'UNKNOWN_TRIGGER' };
@@ -320,4 +393,65 @@ export const DEFAULT_FOLLOWUP_RULE_SEEDS: ReadonlyArray<FollowupRuleDraft> = [
     requiresApproval: true,
     actionKind: 'INTERNAL_TASK',
   },
+  {
+    key: 'new-provider',
+    triggerKind: 'NEW_PROVIDER',
+    title: 'New provider welcome check-in',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+    conditions: { newProviderDays: 14 },
+  },
+  {
+    key: 'onboarding-incomplete',
+    triggerKind: 'ONBOARDING_INCOMPLETE',
+    title: 'Incomplete onboarding follow-up',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+  },
+  {
+    key: 'migration-blocked',
+    triggerKind: 'MIGRATION_BLOCKED',
+    title: 'Migration assessment stalled',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+    conditions: { staleDays: 14 },
+  },
+  {
+    key: 'credential-expiring',
+    triggerKind: 'CREDENTIAL_EXPIRING',
+    title: 'Credential expiring — CS follow-up',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+    conditions: { nearingDays: 14 },
+  },
+  {
+    key: 'support-sla-breach',
+    triggerKind: 'SUPPORT_SLA_BREACH',
+    title: 'Support SLA breach follow-up',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+  },
+  {
+    key: 'customer-reactivated',
+    triggerKind: 'CUSTOMER_REACTIVATED',
+    title: 'Reactivated customer check-in',
+    requiresApproval: true,
+    actionKind: 'INTERNAL_TASK',
+    conditions: { reactivatedDays: 14 },
+  },
 ];
+
+/** Rule scope markets, when set, must include the target market. Empty scope matches every market. */
+export function ruleAppliesToTargetMarket(
+  ruleScope: Record<string, unknown> | null | undefined,
+  targetMarket: string,
+): boolean {
+  if (!ruleScope || typeof ruleScope !== 'object') return true;
+  const marketsRaw = ruleScope.markets ?? ruleScope.market ?? ruleScope.countries;
+  if (marketsRaw == null) return true;
+  const markets = (Array.isArray(marketsRaw) ? marketsRaw : [marketsRaw])
+    .map((m) => String(m).trim().toUpperCase())
+    .filter(Boolean);
+  if (!markets.length) return true;
+  return markets.includes(targetMarket.trim().toUpperCase()) || markets.includes('*');
+}

@@ -83,7 +83,7 @@ Resource authz: ORG via CS `packageScopedFacts` (assignment-preserving); PROSPEC
 | Ops SPA pages for CRM / policy / follow-up | API-first this slice |
 | OpenAPI `schema.d.ts` regen | Follow-up if export not run in CI for this PR |
 | Hosted signed-in qualification | **UNVERIFIED** |
-| R11-09 durable delayed scheduler | Not built — approve/execute already revalidate facts at action time; delayed fire must reuse the same authoritative loader |
+| R11-09 durable delayed scheduler | **BUILT / FIXTURE_TESTED.** Periodic tick (`ControlCenterProviderFollowupJob`) gated by `JOBS_ENABLED` and `CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED` (both must be on; flag default OFF). DB lease + unique `idempotencyKey`; bounded batches; cooldown/dedupe; retry + `lastError` / GrowthJobRun / audit. Fire-time revalidation via `loadAuthoritativeFollowupFacts`. Internal CS tasks + notification drafts only. |
 
 ## Tests
 
@@ -93,3 +93,5 @@ Resource authz: ORG via CS `packageScopedFacts` (assignment-preserving); PROSPEC
 - `provider-followup.unit.spec.ts`
 - `provider-followup-facts.unit.spec.ts` (R11-05)
 - `control-center-r11-05-followup-facts.int.spec.ts` (R11-05 negative HTTP)
+- `provider-followup-scheduler.unit.spec.ts` (R11-09)
+- `control-center-r11-09-followup-scheduler.int.spec.ts` (R11-09)

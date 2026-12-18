@@ -1097,6 +1097,7 @@
 | POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
 | POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/run-due` | R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation. |
 | GET | `/api/v1/admin/internal/control-center/exceptions/feed` | Management by exception: ranked top-N exceptions for one role feed (platform_owner, marketplace_leadership, business_leadership, finance, operations, security, regional), built only from Operations Center queues the caller may open; read-only, advisory next action, no automatic action; flag control_center.exception_feed_v1 OFF answers status DISABLED with no items |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records` | Exception lifecycle: live (not yet verified) durable records of the queues the caller may open |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records/{id}/events` | Exception lifecycle: append-only event trail of one record (OPENED, ACKNOWLEDGED, ASSIGNED, RESOLVED, VERIFIED, DISMISSED) |
@@ -2139,6 +2140,24 @@
 | GET | `/api/v1/admin/passport-v3/app-growth/dictionary` | The app growth event dictionary: allowed events, properties, origins and what is never collected |
 | GET | `/api/v1/admin/passport-v3/app-growth/view` | Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated |
 | POST | `/api/v1/admin/passport-v3/app-growth/events` | Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them |
+
+## passport-v3-g2
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v3/navigation` | Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted) |
+| POST | `/api/v1/me/passport-v3/home-card/dismiss` | Dismiss the Home coming-soon card (frequency limited) |
+| GET | `/api/v1/me/passport-v3/coming-soon` | Service areas with their honest availability here, and my own entries |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions` | Notify me / join early access for one place and service (one record per scope; repeat requests update it) |
+| PATCH | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Change interests, place, kind or the separate marketing choice |
+| DELETE | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Withdraw: effective before the next delivery decision |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify` | Complete a pending verification once the contact is verified |
+| POST | `/api/v1/me/passport-v3/coming-soon/withdraw-all` | Withdraw every entry and suppress all further notices |
+| GET | `/api/v1/admin/passport-scale/v3/g2/settings` | Teaser and fifth-tab placement settings for a market |
+| PUT | `/api/v1/admin/passport-scale/v3/g2/settings` | Set the teaser shown while nothing is live, or the Discover tab placement (service "*"); versioned, reason required, audited |
+| GET | `/api/v1/admin/passport-scale/v3/g2/coming-soon/stats` | Entries per place, service and status (small counts suppressed) |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/invite` | Invite early-access entries of an invite-only or beta scope |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch` | Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only |
 
 ## patient
 
