@@ -3,8 +3,8 @@ import type { AuthUser } from '../common/auth';
 import { OPS_ROLES } from '../common/auth';
 import { badRequest } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { payloadFingerprint, type View } from '../passport-scale/growth-core';
-import { pseudonym as psPseudonym } from '../passport-scale/passport-scale-support';
+import { payloadFingerprint, type View } from '../passport-scale/passport-scale-public';
+import { passportScalePseudonym as psPseudonym } from '../passport-scale/passport-scale-public';
 import {
   APP_EVENT_DICTIONARY, APP_GROWTH_DICTIONARY_VERSION, APP_ORIGIN_TYPES, computeAppGrowth, consentAllows, MIN_CELL, validateAppEvent,
   type AppGrowthCost, type StoredEvent,

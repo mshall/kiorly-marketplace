@@ -13,8 +13,8 @@
  *  - Cells below the minimum cell size are suppressed (value null), with complementary suppression so a hidden cell cannot be recovered by subtraction.
  *  - Forecasts are never included; every metric is MEASURED or UNAVAILABLE with a reason.
  */
-import type { StoredEvent as BaseStored, View, Window } from '../passport-scale/growth-core';
-import { wilson } from '../passport-scale/growth-core';
+import type { StoredEvent as BaseStored, View, Window } from '../passport-scale/passport-scale-public';
+import { wilson } from '../passport-scale/passport-scale-public';
 
 export const APP_GROWTH_DICTIONARY_VERSION = 'app-growth/1';
 export const MIN_CELL = 10;
