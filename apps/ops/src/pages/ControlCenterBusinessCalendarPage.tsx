@@ -273,49 +273,79 @@ export default function ControlCenterBusinessCalendarPage() {
           <h2 className="mb-2 text-base font-medium">
             {view === "agenda" ? t("controlCenter.calendar.agenda") : t("controlCenter.calendar.eventsTitle")}
           </h2>
-          <div className="overflow-x-auto" data-testid="calendar-events">
-            <table className="w-full min-w-[40rem] border-collapse text-sm">
-              <thead>
-                <tr className="border-b text-start text-muted-foreground">
-                  <th className="px-2 py-2">{t("controlCenter.calendar.when")}</th>
-                  <th className="px-2 py-2">{t("controlCenter.calendar.event")}</th>
-                  <th className="px-2 py-2">{t("controlCenter.calendar.source")}</th>
-                  <th className="px-2 py-2">{t("controlCenter.calendar.market")}</th>
-                  <th className="px-2 py-2">{t("controlCenter.calendar.open")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.events.map((ev) => (
-                  <tr key={ev.id} className="border-b border-border/60">
-                    <td className="px-2 py-2 font-mono text-xs">
-                      {new Date(ev.startsAt).toLocaleString(ar ? "ar" : "en", { timeZone: timezone })}
-                    </td>
-                    <td className="px-2 py-2">
-                      {ev.title}
-                      <span className="ms-2 text-xs text-muted-foreground">{ev.kind}</span>
-                    </td>
-                    <td className="px-2 py-2">{sourceLabel(ev.source)}</td>
-                    <td className="px-2 py-2">{ev.market ?? "—"}</td>
-                    <td className="px-2 py-2">
-                      {canOpen(roles, ev.href) ? (
-                        <Link className="text-primary hover:underline" to={ev.href}>
-                          {t("controlCenter.calendar.open")}
-                        </Link>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">{t("controlCenter.calendar.noOpenAccess")}</span>
-                      )}
-                    </td>
+          <div data-testid="calendar-events">
+            <ul className="space-y-3 md:hidden">
+              {query.data.events.map((ev) => (
+                <li key={ev.id} className="rounded-lg border border-border/60 p-3 text-sm">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    {new Date(ev.startsAt).toLocaleString(ar ? "ar" : "en", { timeZone: timezone })}
+                  </p>
+                  <p className="mt-1">
+                    {ev.title}
+                    <span className="ms-2 text-xs text-muted-foreground">{ev.kind}</span>
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {sourceLabel(ev.source)} · {ev.market ?? "—"}
+                  </p>
+                  <p className="mt-2">
+                    {canOpen(roles, ev.href) ? (
+                      <Link className="text-primary hover:underline" to={ev.href}>
+                        {t("controlCenter.calendar.open")}
+                      </Link>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">{t("controlCenter.calendar.noOpenAccess")}</span>
+                    )}
+                  </p>
+                </li>
+              ))}
+              {!query.data.events.length && (
+                <li className="py-4 text-sm text-muted-foreground">{t("controlCenter.calendar.empty")}</li>
+              )}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[40rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b text-start text-muted-foreground">
+                    <th className="px-2 py-2">{t("controlCenter.calendar.when")}</th>
+                    <th className="px-2 py-2">{t("controlCenter.calendar.event")}</th>
+                    <th className="px-2 py-2">{t("controlCenter.calendar.source")}</th>
+                    <th className="px-2 py-2">{t("controlCenter.calendar.market")}</th>
+                    <th className="px-2 py-2">{t("controlCenter.calendar.open")}</th>
                   </tr>
-                ))}
-                {!query.data.events.length && (
-                  <tr>
-                    <td className="px-2 py-4 text-muted-foreground" colSpan={5}>
-                      {t("controlCenter.calendar.empty")}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {query.data.events.map((ev) => (
+                    <tr key={ev.id} className="border-b border-border/60">
+                      <td className="px-2 py-2 font-mono text-xs">
+                        {new Date(ev.startsAt).toLocaleString(ar ? "ar" : "en", { timeZone: timezone })}
+                      </td>
+                      <td className="px-2 py-2">
+                        {ev.title}
+                        <span className="ms-2 text-xs text-muted-foreground">{ev.kind}</span>
+                      </td>
+                      <td className="px-2 py-2">{sourceLabel(ev.source)}</td>
+                      <td className="px-2 py-2">{ev.market ?? "—"}</td>
+                      <td className="px-2 py-2">
+                        {canOpen(roles, ev.href) ? (
+                          <Link className="text-primary hover:underline" to={ev.href}>
+                            {t("controlCenter.calendar.open")}
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">{t("controlCenter.calendar.noOpenAccess")}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {!query.data.events.length && (
+                    <tr>
+                      <td className="px-2 py-4 text-muted-foreground" colSpan={5}>
+                        {t("controlCenter.calendar.empty")}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </>
       )}
