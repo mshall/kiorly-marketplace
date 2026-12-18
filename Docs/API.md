@@ -1083,8 +1083,8 @@
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects` | R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider) |
 | POST | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/import` | R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers |
 | GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: prospect detail + stage history |
-| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff) |
-| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17: duplicate investigation (commercial name match; no auto-merge) |
+| PATCH | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}` | R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs |
+| GET | `/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates` | R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue` | ENT-08: governed action catalogue (maker-checker for enterprise ops mutations) |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
 | POST | `/api/v1/admin/internal/control-center/enterprise-ops/governed-actions` |  |
@@ -2085,6 +2085,27 @@
 | POST | `/api/v1/admin/passport-v2/hub/dead-letters/{id}/review` | Replay or discard a dead letter. Replay is safe: consent and every delivery gate are rechecked and the sink is idempotent |
 | POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
 | POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
+
+## passport-v3
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v2/app-control/config` | Module visibility decisions for this person, platform and build, with config version, checksum and bounded cache age. Visibility is never entitlement |
+| POST | `/api/v1/me/passport-v2/app-control/recheck` | Server verdict for one sensitive action or link before it is rendered or executed; never performs the action |
+| GET | `/api/v1/me/passport-v2/app-control/marketplace/participation` | Your own Marketplace choices per region and service |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/terms` | Show the current terms for one region and service (records that they were shown) |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/opt-in` | Choose to participate: verified identity, current terms accepted, only missing fields supplied. Automatic enrolment is refused |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/decline` | Decline; direct care is unaffected |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/withdraw` | Withdraw; existing bookings, records and statements are unaffected |
+| GET | `/api/v1/admin/passport-v2/app-control/decision-table` | The single documented table mapping module visibility to market modes, audience and commerce |
+| GET | `/api/v1/admin/passport-v2/app-control/versions` | Configuration versions of this environment, newest first |
+| POST | `/api/v1/admin/passport-v2/app-control/versions` | Propose a version (owner, reason, effective time, expiry). Widening needs a second person; narrowing is applied at once |
+| GET | `/api/v1/admin/passport-v2/app-control/audit` | Append-only audit of configuration changes |
+| POST | `/api/v1/admin/passport-v2/app-control/preview` | Dry run on a synthetic population: impacted count, version diff, personas, approval need. Writes nothing but an audit line |
+| POST | `/api/v1/admin/passport-v2/app-control/versions/{id}/{decision}` | Approve or reject a pending version (a different person than the maker) |
+| POST | `/api/v1/admin/passport-v2/app-control/kill` | Kill switch: stops new commerce and hides the named optional modules at once. Core care access and obligations stay open |
+| POST | `/api/v1/admin/passport-v2/app-control/rollback/{version}` | Restore an earlier approved version as a new, higher version |
+| POST | `/api/v1/admin/passport-v2/app-control/marketplace/invite` | Invite one account to an INVITE_ONLY region and service; it grants visibility only |
 
 ## patient
 
