@@ -42,7 +42,7 @@ function handler(event) {
   // fr and es have no prerendered shells (human-reviewed share copy does not exist yet): the SPA shell answers, the app picks the language from the URL when its flag is ON
   if (lang === "fr" || lang === "es") { request.uri = "/index.html"; return request; }
   var tail = m[2] || "";
-  var info = /^\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status|trust)$/.exec(tail);
+  var info = /^\/(discover|doctors|specialties|clinics|pharmacy|laboratory|radiology|dental|nursing|physiotherapy|telemedicine|surgery|medical-tourism|health-passport|family|insurance|payments|assistant|download|help|about|contact|anatomy|privacy|terms|support|complaints|refunds|data-access|status|trust|health-vault|how-it-works|early-access|for-business)$/.exec(tail);
   if (info) {
     request.uri = "/prerender/" + lang + "/" + info[1] + ".html";
     return request;

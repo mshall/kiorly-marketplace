@@ -106,16 +106,18 @@ export class PassportWaitlistService {
     return { suppressionK: K, rows: rows.map((r) => ({ market: r.market, city: r.city, status: r.status, count: r._count._all >= K || r._count._all === 0 ? r._count._all : null, suppressed: r._count._all > 0 && r._count._all < K })) };
   }
 
-  async createCampaign(u: AuthUser, b: { name: string; market: string; cities?: string[]; areas?: string[]; interests?: string[]; channel: string; language?: string; cap?: number; scheduledFor?: string }) {
+  async createCampaign(u: AuthUser, b: { name: string; market: string; cities?: string[]; areas?: string[]; interests?: string[]; channel: string; language?: string; cap?: number; scheduledFor?: string; purpose?: string }) {
+    const purpose = b.purpose ?? 'AREA_AVAILABILITY';
+    if (!['AREA_AVAILABILITY', 'BETA', 'MARKETING'].includes(purpose)) throw badRequest('PURPOSE_INVALID', 'purpose must be AREA_AVAILABILITY, BETA or MARKETING');
     if (!(CHANNELS as readonly string[]).includes(b.channel)) throw badRequest('CHANNEL_INVALID', 'channel must be EMAIL, SMS or WHATSAPP');
     if (b.interests?.some((i) => !(SERVICE_INTERESTS as readonly string[]).includes(i))) throw badRequest('INTEREST_NOT_ALLOWED', 'Target broad service types only');
     const cap = Math.min(b.cap ?? DEFAULT_CAPS.perCampaign, DEFAULT_CAPS.perCampaign);
-    const row = await this.prisma.passportWaitlistCampaign.create({ data: { name: b.name.slice(0, 120), market: b.market.toUpperCase(), cities: (b.cities ?? []).map((c) => c.toLowerCase()), areas: (b.areas ?? []).map((a) => a.toLowerCase()), interests: b.interests ?? [], channel: b.channel, language: b.language ?? null, cap, scheduledFor: b.scheduledFor ? new Date(b.scheduledFor) : null, createdBy: u.sub } });
+    const row = await this.prisma.passportWaitlistCampaign.create({ data: { name: b.name.slice(0, 120), market: b.market.toUpperCase(), cities: (b.cities ?? []).map((c) => c.toLowerCase()), areas: (b.areas ?? []).map((a) => a.toLowerCase()), interests: b.interests ?? [], channel: b.channel, language: b.language ?? null, purpose, cap, scheduledFor: b.scheduledFor ? new Date(b.scheduledFor) : null, createdBy: u.sub } });
     await auditPs(this.prisma, u.sub, 'waitlist.campaign.create', 'waitlist-campaign', row.id, { market: row.market, cap, liveOutreach: false });
     return { id: row.id, status: row.status, cap, liveOutreach: false as const };
   }
 
-  private fact(c: { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number }): CampaignFact { return { market: c.market, cities: c.cities, areas: c.areas, interests: c.interests, channel: c.channel, language: c.language, cap: c.cap }; }
+  private fact(c: { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number; purpose?: string | null }): CampaignFact { return { market: c.market, cities: c.cities, areas: c.areas, interests: c.interests, channel: c.channel, language: c.language, cap: c.cap, purpose: (c.purpose ?? 'AREA_AVAILABILITY') as CampaignFact['purpose'] }; }
 
   /** Scheduling snapshots who matches NOW. It decides nothing about delivery: that happens at prepare time with current data. */
   async schedule(u: AuthUser, id: string) {
@@ -136,7 +138,7 @@ export class PassportWaitlistService {
     // Candidates: everything the campaign could reach plus entries that were reachable at scheduling time and have since moved or left, so each is judged on its current state.
     const rows = await this.prisma.passportMarketWaitlist.findMany({ where: { OR: [{ market: c.market, channel: c.channel }, { market: c.market, status: { in: ['UNSUBSCRIBED', 'DELETED', 'SUPPRESSED'] } }] }, orderBy: { consentAt: 'asc' }, take: 20000 });
     const supp = new Set((await this.prisma.passportWaitlistSuppression.findMany({ where: { market: c.market } })).map((s) => s.contactBlind));
-    const facts: EntryFact[] = rows.map((r) => ({ id: r.id, market: r.market, city: r.city, area: r.area, interests: r.interests, channel: r.channel, language: r.language, status: r.status, contactBlind: r.contactBlind, noticeVersion: r.noticeVersion }));
+    const facts: EntryFact[] = rows.map((r) => ({ id: r.id, market: r.market, city: r.city, area: r.area, interests: r.interests, channel: r.channel, language: r.language, status: r.status, contactBlind: r.contactBlind, noticeVersion: r.noticeVersion, betaInterest: r.betaInterest, areaNotify: r.areaNotify, marketingOptIn: r.marketingOptIn }));
     const gates = new Map<string, boolean>();
     for (const f of facts) { const k = `${f.market}|${f.city}|${f.area ?? ''}`; if (!gates.has(k)) gates.set(k, (await this.launch.gate({ country: f.market, city: f.city, area: f.area ?? undefined }, 'WAITLIST_OUTREACH', 'PUBLIC', now)).allowed); }
     const decisions = decideDelivery(this.fact(c), facts, supp, (e) => gates.get(`${e.market}|${e.city}|${e.area ?? ''}`) ?? false);

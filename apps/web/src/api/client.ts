@@ -45,3 +45,12 @@ export async function authedBlob(path: string): Promise<Blob> {
   if (!r.ok) throw toApiError(r.status, await r.json().catch(() => null));
   return r.blob();
 }
+
+/** Authenticated JSON call for endpoints that are not in the generated schema yet (V7-H early access). Same token, same market header; throws a typed ApiError for non-2xx. */
+export async function authedJson<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const token = await getToken();
+  const r = await fetch(path, { method: init.method ?? "GET", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), "X-Kiorex-Market": getMarket() }, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+  const data = (await r.json().catch(() => null)) as unknown;
+  if (!r.ok) throw toApiError(r.status, data);
+  return data as T;
+}

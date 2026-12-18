@@ -34,6 +34,7 @@ import { resolveLandingNotice, type MarketAvailabilitySlice } from "@/lib/availa
 import { cn } from "@/lib/utils";
 import { formatMinutes, useHoldMinutes } from "@/hooks/useHoldMinutes";
 import { kiorlyBusinessUrl, kiorlyJoinUrl } from "@/lib/hosts";
+import { HEADLINE, pfLang } from "@/info/patient-first";
 
 const CLAIMS: { icon: LucideIcon; k: "verified" | "slots" | "fees" }[] = [
   { icon: BadgeCheck, k: "verified" },
@@ -112,8 +113,8 @@ export default function LandingPage() {
                   <PrelaunchPanel variant="inline" kind={notice.cta === "coverage" ? "COVERAGE" : "LAUNCH"} />
                 </div>
               )}
-              <h1 id="hero-title" className="kx-lp-display max-w-[16ch] text-balance text-[2rem] leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-                {t("lp.hero.title")}
+              <h1 id="hero-title" className="kx-lp-display max-w-[22ch] text-balance text-[2rem] leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+                {HEADLINE[pfLang(i18n.language)]}
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-xl">{t("lp.hero.subtitle")}</p>
             </div>

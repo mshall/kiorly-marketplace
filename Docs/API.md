@@ -298,6 +298,20 @@
 | POST | `/api/v1/lab/facility-records` | Kiorly Lab (product-key HMAC): facility verification state (maker-checker happens in the Lab). Accreditation is shown to patients only from a VERIFIED, unexpired record |
 | GET | `/api/v1/admin/lab/facility-review` | OP: read-only review queue of lab facilities that are not VERIFIED or whose accreditation is about to end |
 
+## early-access
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/early-access/area-status` | Aggregated, opted-in readiness for a city or area (small cohorts suppressed, never a date or a position) |
+| GET | `/api/v1/public/early-access/entries/{id}` | Your enrolment, your three separate choices and the real area status (header x-waitlist-token) |
+| PATCH | `/api/v1/public/early-access/entries/{id}/preferences` | Change beta interest, area notice and marketing, each on its own |
+| GET | `/api/v1/public/early-access/invites/{id}` | What an invited person sees (header x-invite-token) |
+| POST | `/api/v1/public/early-access/invites/{id}/accept` | Accept a referral invitation (grants nothing) |
+| POST | `/api/v1/public/early-access/invites/{id}/decline` | Decline an invitation |
+| POST | `/api/v1/me/early-access/invites` | Invite family, a friend, my doctor, or request a provider (TEST sink only; a referral, never a record permission) |
+| GET | `/api/v1/me/early-access/invites` | My invitations and their status |
+| POST | `/api/v1/me/early-access/invites/{id}/revoke` | Withdraw an invitation I sent |
+
 ## empi
 
 | Method | Path | Summary |

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LANGS, LEGAL_UNAPPROVED, indexable, infoShell, pageSlugs, sitemapInfo, soonSlugs } from "../../scripts/info-shells.mjs";
+import { LANGS, LEGAL_UNAPPROVED, PRELAUNCH_NOINDEX, indexable, infoShell, pageSlugs, sitemapInfo, soonSlugs } from "../../scripts/info-shells.mjs";
 import { INFO_PAGES } from "@/info/pages";
 
 const ORIGIN = "https://site.example";
@@ -39,11 +39,11 @@ describe("indexable information pages (section 10)", () => {
     const soon = soonSlugs(); expect(soon.length).toBeGreaterThan(0);
     for (const slug of pageSlugs()) for (const lang of LANGS) {
       const robots = /<meta name="robots" content="([^"]*)"/.exec(shell(lang, slug))![1];
-      expect(robots, slug).toBe(soon.includes(slug) || LEGAL_UNAPPROVED.includes(slug) ? "noindex, nofollow" : "index, follow");
+      expect(robots, slug).toBe(soon.includes(slug) || LEGAL_UNAPPROVED.includes(slug) || PRELAUNCH_NOINDEX.includes(slug) ? "noindex, nofollow" : "index, follow");
     }
     const listed = pageSlugs().filter((s) => indexable(s));
     const xml = sitemapInfo(ORIGIN, listed);
-    for (const s of [...soon, ...LEGAL_UNAPPROVED]) expect(xml).not.toContain(`/${s}<`);
+    for (const s of [...soon, ...LEGAL_UNAPPROVED, ...PRELAUNCH_NOINDEX]) expect(xml).not.toContain(`/${s}<`);
     expect(xml.match(/<url>/g)).toHaveLength(listed.length * 2);
     expect(xml).toContain(`<loc>${ORIGIN}/ar/discover</loc>`);
   });

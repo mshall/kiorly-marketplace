@@ -47,9 +47,11 @@ export function validateSignup(body: Record<string, unknown>): SignupCheck {
   return { ok: true, value: { market: b.market.toUpperCase(), city: b.city.trim().toLowerCase(), area: b.area ? b.area.trim().toLowerCase() : null, interests: [...new Set(b.interests)] as ServiceInterest[], channel: b.channel as WaitlistChannel, language: b.language as WaitlistLanguage, contact } };
 }
 
-export interface EntryFact { id: string; market: string; city: string; area: string | null; interests: string[]; channel: string; language: string; status: string; contactBlind: string; noticeVersion: string }
-export interface CampaignFact { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number }
-export type DeliveryReason = 'UNSUBSCRIBED' | 'DELETED' | 'SUPPRESSION_LIST' | 'REGION_MOVED' | 'AREA_MOVED' | 'NO_MATCHING_INTEREST' | 'CHANNEL_MISMATCH' | 'LANGUAGE_MISMATCH' | 'CAP_REACHED' | 'NOTICE_VERSION_OUTDATED' | 'LAUNCH_GATE_CLOSED' | 'NOT_ACTIVE';
+export interface EntryFact { id: string; market: string; city: string; area: string | null; interests: string[]; channel: string; language: string; status: string; contactBlind: string; noticeVersion: string; betaInterest?: boolean; areaNotify?: boolean; marketingOptIn?: boolean }
+/** `purpose` (V7-H): when set, only entries that ticked the matching separate choice can be reached. Absent = the older behaviour. */
+export interface CampaignFact { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number; purpose?: 'AREA_AVAILABILITY' | 'BETA' | 'MARKETING' }
+const PURPOSE_FIELD = { AREA_AVAILABILITY: 'areaNotify', BETA: 'betaInterest', MARKETING: 'marketingOptIn' } as const;
+export type DeliveryReason = 'UNSUBSCRIBED' | 'DELETED' | 'SUPPRESSION_LIST' | 'REGION_MOVED' | 'AREA_MOVED' | 'NO_MATCHING_INTEREST' | 'CHANNEL_MISMATCH' | 'LANGUAGE_MISMATCH' | 'CAP_REACHED' | 'NOTICE_VERSION_OUTDATED' | 'LAUNCH_GATE_CLOSED' | 'NOT_ACTIVE' | 'PURPOSE_NOT_OPTED_IN';
 export interface DeliveryDecision { entryId: string; decision: 'WOULD_SEND' | 'SUPPRESSED'; reason: DeliveryReason | null }
 
 /** Evaluated immediately before delivery with the entry's CURRENT state, never the state at scheduling time. */
@@ -61,6 +63,7 @@ export function decideDelivery(c: CampaignFact, entries: EntryFact[], suppressed
     if (e.status === 'DELETED') { out.push(no('DELETED')); continue; }
     if (e.status !== 'ACTIVE') { out.push(no('NOT_ACTIVE')); continue; }
     if (suppressedBlind.has(e.contactBlind)) { out.push(no('SUPPRESSION_LIST')); continue; }
+    if (c.purpose && e[PURPOSE_FIELD[c.purpose]] !== true) { out.push(no('PURPOSE_NOT_OPTED_IN')); continue; }
     if (e.market !== c.market || (c.cities.length && !c.cities.includes(e.city))) { out.push(no('REGION_MOVED')); continue; }
     if (c.areas.length && (!e.area || !c.areas.includes(e.area))) { out.push(no('AREA_MOVED')); continue; }
     if (e.channel !== c.channel) { out.push(no('CHANNEL_MISMATCH')); continue; }

@@ -269,6 +269,10 @@ export function AppRoutes() {
           <Route path="data-access" element={<InfoPage slug="data-access" />} />
           <Route path="status" element={<InfoPage slug="status" />} />
           <Route path="trust" element={<InfoPage slug="trust" />} />
+          <Route path="health-vault" element={<InfoPage slug="health-vault" />} />
+          <Route path="how-it-works" element={<InfoPage slug="how-it-works" />} />
+          <Route path="early-access" element={<InfoPage slug="early-access" />} />
+          <Route path="for-business" element={<InfoPage slug="for-business" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
