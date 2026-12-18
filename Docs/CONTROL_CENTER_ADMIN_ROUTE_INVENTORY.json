@@ -89,7 +89,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 242,
+      "other_ops": 247,
       "audit": 4,
       "configuration": 81,
       "bookings": 2,
@@ -118,11 +118,11 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1115
+    "operationCount": 1120
   },
   "counts": {
     "GLOBAL": 285,
-    "MARKETPLACE": 335,
+    "MARKETPLACE": 339,
     "BUSINESS": 250,
     "SHARED": 138,
     "PUBLIC": 17
@@ -18747,6 +18747,121 @@
       ],
       "summary": "Take a projection off search at once (one person)",
       "controllerHint": "passport-v2-g6",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "operationId": "PassportV3G2AdminController_dispatch",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/invite",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite",
+      "operationId": "PassportV3G2AdminController_invite",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Invite early-access entries of an invite-only or beta scope",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/coming-soon/stats",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats",
+      "operationId": "PassportV3G2AdminController_stats",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Entries per place, service and status (small counts suppressed)",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_settings",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Teaser and fifth-tab placement settings for a market",
+      "controllerHint": "passport-v3-g2",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_setSetting",
+      "tags": [
+        "passport-v3-g2"
+      ],
+      "summary": "Set the teaser shown while nothing is live, or the Discover tab placement (service \"*\"); versioned, reason required, audited",
+      "controllerHint": "passport-v3-g2",
       "class": "MARKETPLACE",
       "workspace": "marketplace",
       "policy": null,
@@ -51850,6 +51965,161 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/passport-scale/v2/search/projections/{id}/withdraw",
       "operationId": "PassportV2G6AdminController_withdraw"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "dispatch",
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "resource": "passport-scale/v3/g2/coming-soon/dispatch",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch",
+      "operationId": "PassportV3G2AdminController_dispatch"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "invite",
+      "method": "POST",
+      "route": "admin/passport-scale/v3/g2/coming-soon/invite",
+      "resource": "passport-scale/v3/g2/coming-soon/invite",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite",
+      "operationId": "PassportV3G2AdminController_invite"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "stats",
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/coming-soon/stats",
+      "resource": "passport-scale/v3/g2/coming-soon/stats",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats",
+      "operationId": "PassportV3G2AdminController_stats"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "settings",
+      "method": "GET",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "resource": "passport-scale/v3/g2/settings",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_settings"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3G2AdminController",
+      "handler": "setSetting",
+      "method": "PUT",
+      "route": "admin/passport-scale/v3/g2/settings",
+      "resource": "passport-scale/v3/g2/settings",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-scale/v3/g2/settings",
+      "operationId": "PassportV3G2AdminController_setSetting"
     },
     {
       "repository": "mshall/kiorly-marketplace",
