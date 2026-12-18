@@ -107,7 +107,7 @@ describe('passport v2 g7', () => {
     });
     it('exceptional access needs fresh MFA, a purpose, a bounded expiry and a different reviewer; nothing is served', async () => {
       const sup = await SUPER(); const id = (await http().post(`${base}/cases`).set(sup).send(open({ queue: 'SUSPECTED_UNAUTHORIZED_ACCESS', reason: 'UNUSUAL_ACCESS', sourceRef: 'source_ref_04', summary: { reasonCode: 'UNUSUAL_ACCESS' } })).expect(200)).body.case.id;
-      const stale = await as('sub_sup2', ['super_admin'], undefined, { acr: 'urn:kiorex:acr:pwd', amr: ['otp'], auth_time: Math.floor(Date.now() / 1000) - 7200 });
+      const stale = await as('sub_sup2', ['super_admin'], undefined, { acr: 'urn:test:acr:pwd', amr: ['otp'], auth_time: Math.floor(Date.now() / 1000) - 7200 });
       await http().post(`${base}/cases/${id}/exceptional-access`).set(stale).send({ purpose: 'SAFETY_INVESTIGATION', ttlMinutes: 30, scopeRef: 'item_ref_0001' }).expect(403);
       await http().post(`${base}/cases/${id}/exceptional-access`).set(sup).send({ purpose: 'CURIOSITY', ttlMinutes: 30, scopeRef: 'item_ref_0001' }).expect(400);
       await http().post(`${base}/cases/${id}/exceptional-access`).set(sup).send({ purpose: 'LEGAL_REQUEST', ttlMinutes: 600, scopeRef: 'item_ref_0001' }).expect(400);
