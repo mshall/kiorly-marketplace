@@ -99,7 +99,7 @@
       "reporting": 11,
       "identity_provider_management": 58,
       "onboarding": 66,
-      "entitlements": 16,
+      "entitlements": 17,
       "growth": 129,
       "marketing": 52,
       "cms": 16,
@@ -118,13 +118,13 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1059
+    "operationCount": 1060
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 299,
     "BUSINESS": 236,
-    "SHARED": 135,
+    "SHARED": 136,
     "PUBLIC": 17
   },
   "apiPrefixEntries": 108,
@@ -4049,6 +4049,29 @@
         "control-plane"
       ],
       "summary": "Flag audit trail; ?format=csv exports (OP-11)",
+      "controllerHint": "control-plane",
+      "class": "SHARED",
+      "workspace": null,
+      "policy": "flagOwner console (marketplace vs business product families)",
+      "productScope": "shared",
+      "dataSensitivity": "CONFIG",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": "review",
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/flags/definition-drift",
+      "openapiPath": "/api/v1/admin/flags/definition-drift",
+      "operationId": "ControlPlaneController_definitionDrift",
+      "tags": [
+        "control-plane"
+      ],
+      "summary": "Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only.",
       "controllerHint": "control-plane",
       "class": "SHARED",
       "workspace": null,
@@ -30134,6 +30157,37 @@
       "class": "SHARED",
       "openapiPath": "/api/v1/admin/flags/audit",
       "operationId": "ControlPlaneController_audit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "entitlements",
+      "controller": "ControlPlaneController",
+      "handler": "definitionDrift",
+      "method": "GET",
+      "route": "admin/flags/definition-drift",
+      "resource": "flags/definition-drift",
+      "requiredPermission": "shared_policy+roles",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "shared_policy",
+      "queryEnforcement": "shared_policy",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "hint_review",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/auth/flag-console.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "SHARED",
+      "openapiPath": "/api/v1/admin/flags/definition-drift",
+      "operationId": "ControlPlaneController_definitionDrift"
     },
     {
       "repository": "mshall/kiorly-marketplace",

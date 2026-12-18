@@ -2031,6 +2031,28 @@
         ]
       }
     },
+    "/api/v1/admin/flags/definition-drift": {
+      "get": {
+        "operationId": "ControlPlaneController_definitionDrift",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagDefinitionDriftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only.",
+        "tags": [
+          "control-plane"
+        ]
+      }
+    },
     "/api/v1/admin/organisations/release-cohorts": {
       "get": {
         "operationId": "ControlPlaneController_releaseCohorts",
@@ -71617,6 +71639,50 @@
           "moneyPath",
           "launchLocked",
           "reason"
+        ]
+      },
+      "FlagDefinitionDriftDto": {
+        "type": "object",
+        "properties": {
+          "catalogueKeys": {
+            "type": "number"
+          },
+          "databaseDefinitions": {
+            "type": "number"
+          },
+          "missingInDatabase": {
+            "description": "In code, no definition row: not listable in the Control Center",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changed": {
+            "description": "Row differs from the catalogue",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notInCode": {
+            "description": "In the database only (run-time registered); informational",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "drift": {
+            "type": "number",
+            "description": "missingInDatabase + changed; 0 when healthy"
+          }
+        },
+        "required": [
+          "catalogueKeys",
+          "databaseDefinitions",
+          "missingInDatabase",
+          "changed",
+          "notInCode",
+          "drift"
         ]
       },
       "ReleaseCohortDto": {
