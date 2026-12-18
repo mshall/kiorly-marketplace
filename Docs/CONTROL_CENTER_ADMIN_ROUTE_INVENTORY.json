@@ -89,7 +89,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 239,
+      "other_ops": 242,
       "audit": 4,
       "configuration": 81,
       "bookings": 2,
@@ -118,16 +118,16 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1136
+    "operationCount": 1139
   },
   "counts": {
     "GLOBAL": 285,
-    "MARKETPLACE": 332,
+    "MARKETPLACE": 335,
     "BUSINESS": 273,
     "SHARED": 138,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 110,
+  "apiPrefixEntries": 111,
   "opsPathEntries": 85,
   "routes": [
     {
@@ -20403,6 +20403,75 @@
       ],
       "summary": "The mode transition table (generated from the one launch state machine) and the pause matrix",
       "controllerHint": "passport-v2-g5",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-v3/app-growth/dictionary",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/dictionary",
+      "operationId": "PassportV3AppGrowthAdminController_dictionary",
+      "tags": [
+        "passport-v3"
+      ],
+      "summary": "The app growth event dictionary: allowed events, properties, origins and what is never collected",
+      "controllerHint": "passport-v3",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/passport-v3/app-growth/events",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/events",
+      "operationId": "PassportV3AppGrowthAdminController_events",
+      "tags": [
+        "passport-v3"
+      ],
+      "summary": "Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them",
+      "controllerHint": "passport-v3",
+      "class": "MARKETPLACE",
+      "workspace": "marketplace",
+      "policy": null,
+      "productScope": "marketplace",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/passport-v3/app-growth/view",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/view",
+      "operationId": "PassportV3AppGrowthAdminController_view",
+      "tags": [
+        "passport-v3"
+      ],
+      "summary": "Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated",
+      "controllerHint": "passport-v3",
       "class": "MARKETPLACE",
       "workspace": "marketplace",
       "policy": null,
@@ -54601,6 +54670,99 @@
       "class": "MARKETPLACE",
       "openapiPath": "/api/v1/admin/passport-v2/shadow/table",
       "operationId": "PassportV2AdminController_table"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3AppGrowthAdminController",
+      "handler": "dictionary",
+      "method": "GET",
+      "route": "admin/passport-v3/app-growth/dictionary",
+      "resource": "passport-v3/app-growth/dictionary",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/dictionary",
+      "operationId": "PassportV3AppGrowthAdminController_dictionary"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3AppGrowthAdminController",
+      "handler": "events",
+      "method": "POST",
+      "route": "admin/passport-v3/app-growth/events",
+      "resource": "passport-v3/app-growth/events",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/events",
+      "operationId": "PassportV3AppGrowthAdminController_events"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "PassportV3AppGrowthAdminController",
+      "handler": "view",
+      "method": "GET",
+      "route": "admin/passport-v3/app-growth/view",
+      "resource": "passport-v3/app-growth/view",
+      "requiredPermission": "roles+marketplace_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "MARKETPLACE",
+      "openapiPath": "/api/v1/admin/passport-v3/app-growth/view",
+      "operationId": "PassportV3AppGrowthAdminController_view"
     },
     {
       "repository": "mshall/kiorly-marketplace",
