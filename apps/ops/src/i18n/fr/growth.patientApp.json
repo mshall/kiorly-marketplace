@@ -1,0 +1,99 @@
+{
+  "growth": {
+    "patientApp": {
+      "view": {
+        "label": "Vue des données",
+        "COMMERCIAL": "Commerciale (personnes réelles uniquement)",
+        "TEST_SYNTHETIC": "Test (trafic synthétique uniquement, non commercial)"
+      },
+      "attribution": {
+        "title": "Fiabilité de l’attribution",
+        "HIGH": "Élevée : chaque première ouverture a une voie déterministe",
+        "PARTIAL": "Partielle : certaines premières ouvertures n’ont pu être attribuées",
+        "NONE": "Aucune : aucune première ouverture attribuable sur cette période",
+        "attributed": "Premières ouvertures attribuées",
+        "unattributed": "Premières ouvertures non attribuées",
+        "note": "Seules des voies déterministes sont utilisées. Aucune empreinte d’appareil, et un clic vers la boutique n’est jamais compté comme une installation."
+      },
+      "funnel": {
+        "title": "Entonnoir (unités distinctes, non additives)",
+        "step": "Étape",
+        "value": "Nombre"
+      },
+      "metrics": {
+        "title": "Indicateurs",
+        "metric": "Indicateur",
+        "value": "Valeur",
+        "basis": "Dénominateur et formule",
+        "suppressed": "Masqué (moins de {{k}})",
+        "unavailable": "Indisponible",
+        "ci": "Intervalle à 95 % de {{low}} à {{high}}"
+      },
+      "exclusions": {
+        "title": "Exclusions",
+        "synthetic": "Événements synthétiques",
+        "staff": "Événements du personnel",
+        "duplicates": "Doublons écartés",
+        "cancelled": "Réservations annulées",
+        "consent": "Écartés faute de consentement"
+      },
+      "comparator": {
+        "title": "Groupe de comparaison pour le coût incrémental",
+        "state": "Traités {{t}}, groupe témoin {{h}}",
+        "AVAILABLE": "Un groupe de comparaison existe",
+        "UNAVAILABLE": "Pas encore de groupe de comparaison défendable : le coût par patient acquis n’est pas indiqué"
+      },
+      "footer": {
+        "forecast": "Aucune prévision n’est incluse. Chaque chiffre est mesuré ou marqué indisponible."
+      },
+      "error": "La vue n’a pas pu être chargée.",
+      "disabled": "La mesure de croissance n’est pas activée dans cet environnement.",
+      "metric": {
+        "web_to_app_conversion": "Conversion du web vers l’appli",
+        "first_open_installations": "Installations avec une première ouverture",
+        "attributed_first_opens": "Premières ouvertures attribuées",
+        "unattributed_first_opens": "Premières ouvertures, attribution indisponible",
+        "installations_from_historic_downloads": "Installations déduites des téléchargements passés",
+        "passport_activations": "Activations du Passport",
+        "mau_accounts": "Comptes actifs mensuels",
+        "mau_people": "Personnes actives mensuelles",
+        "mau_devices": "Appareils actifs mensuels",
+        "mau_installations": "Installations actives mensuelles",
+        "meaningful_use_accounts": "Comptes avec un usage significatif",
+        "retention_d7": "Rétention à J7",
+        "retention_d30": "Rétention à J30",
+        "retention_d90": "Rétention à J90",
+        "active_provider_connections": "Liens actifs avec les prestataires",
+        "multi_provider_people": "Personnes avec au moins deux prestataires",
+        "early_access_entries": "Inscriptions à l’accès anticipé",
+        "marketplace_opt_in_rate": "Taux d’adhésion au Marketplace",
+        "marketplace_opt_ins": "Adhésions au Marketplace",
+        "discovery_activations": "Activations de Discover",
+        "first_confirmed_marketplace_bookings": "Premières réservations Marketplace confirmées",
+        "first_completed_marketplace_bookings": "Premières réservations Marketplace terminées",
+        "direct_rebooking": "Réservations directes répétées",
+        "repeat_marketplace_bookings": "Réservations Marketplace répétées",
+        "repeat_use": "Usage répété",
+        "incremental_cost_per_acquired_patient": "Coût incrémental par patient acquis"
+      },
+      "step": {
+        "web_landing_visitors": "Visiteurs de la page web",
+        "store_click_visitors": "Visiteurs ayant cliqué vers la boutique (pas des installations)",
+        "first_open_installations": "Premières ouvertures (installations)",
+        "passport_activated_accounts": "Passport activé (comptes)",
+        "meaningful_use_accounts": "Usage significatif (comptes)",
+        "marketplace_opt_in_people": "Adhésion au Marketplace (personnes)",
+        "discovery_activated_people": "Discover activé (personnes)",
+        "first_confirmed_marketplace_people": "Première réservation confirmée (personnes)",
+        "first_completed_marketplace_people": "Première réservation terminée (personnes)"
+      }
+    },
+    "sections": {
+      "patient-app": {
+        "nav": "Appli patient et Marketplace",
+        "title": "Croissance de l’appli patient et du Marketplace",
+        "hint": "Du web à l’appli, activation, rétention, liens avec les prestataires, accès anticipé, adhésion et premières réservations. Les petites cellules sont masquées et rien ici n’est une prévision."
+      }
+    }
+  }
+}
