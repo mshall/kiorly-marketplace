@@ -5,6 +5,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { RoleAssignment } from '../auth/assignments-public';
 import {
   assertCmsResourceAccess,
+  cmsPrincipalCanAccessSurface,
   cmsContentTypeResourceType,
   cmsDocumentScopeWhere,
   cmsLocaleResourceType,
@@ -72,6 +73,34 @@ describe('R10-03 CMS resource ABAC', () => {
     // Two seats → EG∪SA, but never deployment AE.
     expect(resolveCmsMarkets({ principal, env }).sort()).toEqual(['EG', 'SA']);
     expect(resolveCmsMarkets({ principal, env })).not.toContain('AE');
+  });
+
+  it('R11-02: a CMS surface role on one seat cannot borrow another seat market', () => {
+    const principal = {
+      roles: ['marketing', 'support'],
+      assignments: [
+        seat({ role: 'marketing', productScope: 'marketplace', countries: ['SA'] }),
+        seat({ role: 'support', productScope: 'marketplace', countries: ['EG'] }),
+      ],
+    };
+    expect(cmsPrincipalCanAccessSurface(principal, 'marketplace', 'write')).toBe(true);
+    const borrowed = assertCmsResourceAccess({
+      principal,
+      surface: 'marketplace',
+      market: 'EG',
+      contentType: 'MARKETPLACE_PAGE',
+      need: 'write',
+      env,
+    });
+    expect(borrowed.ok).toBe(false);
+    expect(assertCmsResourceAccess({
+      principal,
+      surface: 'marketplace',
+      market: 'SA',
+      contentType: 'MARKETPLACE_PAGE',
+      need: 'write',
+      env,
+    }).ok).toBe(true);
   });
 
   it('does not combine assignment A permissions with assignment B scope (Cartesian deny)', () => {
