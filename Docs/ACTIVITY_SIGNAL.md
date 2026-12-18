@@ -64,6 +64,8 @@ Nest factory selects the Passport adapter when `PASSPORT_ACTIVITY_SIGNAL_ENABLED
 | `PASSPORT_ACTIVITY_SERVICE_NAME` | `kiorly-marketplace` | HMAC service id |
 | `PASSPORT_ACTIVITY_SERVICE_KEY_REF` | `env:KX_SECRET_PASSPORT_ACTIVITY_MARKETPLACE_SERVICE` | Shared HMAC secret ref |
 
+kx-test deploy does not invent these credentials. The API template lists the `PASSPORT_ACTIVITY_*` names with the signal and live-cutover flags **OFF**. The HMAC value, when an operator enables a synthetic drill, comes from the existing `/kx/test/platform` bag key `KX_SECRET_PASSPORT_ACTIVITY_MARKETPLACE_SERVICE`. Passport must have the matching map on `/kx/test/passport`. FA-18 live cutover stays OFF.
+
 ## Honesty rules
 
 1. Port **UNAVAILABLE** → `lastLogin.status = ACTIVITY_UNKNOWN`, `coverage = UNKNOWN`
