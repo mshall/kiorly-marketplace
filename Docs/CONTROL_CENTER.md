@@ -788,6 +788,7 @@ Reusable administrative reporting and hardened secure exports over **existing** 
 | Generation status | `IDLE` / `QUEUED` / `RUNNING` / `READY` / `FAILED` / `REVOKED` / `EXPIRED` on schedule rows |
 | Authorized sharing | `ControlCenterReportShare`; revoked on offboard / assignment revoke |
 | Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download |
+| Market scope | An omitted market queries every market authorized for that report domain. It does not default to EG. Rows with a missing or out-of-scope market are dropped. An empty authorized set returns no rows. |
 | Assignment revoke | Offboard / seat end calls `revokeDisclosureForPrincipal` — schedules + shares + ready exports stop disclosing |
 | Classification | Route **SHARED** (`admin/internal/control-center/reporting`); per-domain workspace checked in service |
 | Ops UI | `/control-center/reporting` (EN+AR) |

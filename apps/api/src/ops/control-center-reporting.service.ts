@@ -11,10 +11,12 @@ import { assertControlCenterCapability } from './control-center-enablement-guard
 import {
   catalogueForPrincipal,
   emptyAggregateFrame,
+  filterReportRowsToMarkets,
   nextRunAt,
   parseReportFilters,
   parseSavedView,
   parseSchedule,
+  reportMarketsToQuery,
   reportingDenial,
   revalidateReportAuth,
   scheduleIdsOwnedBy,
@@ -161,32 +163,41 @@ export class ControlCenterReportingService {
     const kind = reportDomainAdapterKind(domain);
     const adapterPresent = kind === 'executive' ? !!this.executive : kind === 'customer_success' ? !!this.customerSuccess : false;
   // Reuse existing SoRs — never invent zeros for missing sources.
+    const queryMarkets = reportMarketsToQuery(markets, filters.market);
+    if (!queryMarkets.length) {
+      return classifyReportLoad({ domain, rows: [], adapterPresent, authDenied: true });
+    }
     if (kind === 'executive' && this.executive) {
       try {
         const product =
           domain === 'marketplace' ? 'marketplace' : domain === 'business' ? 'business' : filters.product ?? 'all';
-        const parsed = parseExecutiveQuery(
-          { period: filters.period ?? '30d', product, market: filters.market ?? markets[0] },
-          u.roles,
-          process.env,
-          u.assignments,
-        );
-        if (!parsed.ok) {
-          return classifyReportLoad({ domain, rows: [], adapterPresent, error: new Error(parsed.code) });
+        const rows: Record<string, unknown>[] = [];
+        for (const market of queryMarkets) {
+          const parsed = parseExecutiveQuery(
+            { period: filters.period ?? '30d', product, market },
+            u.roles,
+            process.env,
+            u.assignments,
+          );
+          if (!parsed.ok) {
+            return classifyReportLoad({ domain, rows: [], adapterPresent, error: new Error(parsed.code) });
+          }
+          const overview = await this.executive.overview(u, parsed.value);
+          const metrics = ((overview as unknown as { metrics?: Array<Record<string, unknown>> }).metrics) ?? [];
+          for (const m of metrics.slice(0, 200)) {
+            rows.push({
+              key: m.key,
+              product: m.product,
+              state: m.state,
+              value: m.value,
+              unit: m.unit ?? null,
+              currency: m.currency ?? null,
+              period: filters.period ?? '30d',
+              market,
+            });
+          }
         }
-        const overview = await this.executive.overview(u, parsed.value);
-        const metrics = ((overview as unknown as { metrics?: Array<Record<string, unknown>> }).metrics) ?? [];
-        const rows = metrics.slice(0, 200).map((m) => ({
-          key: m.key,
-          product: m.product,
-          state: m.state,
-          value: m.value,
-          unit: m.unit ?? null,
-          currency: m.currency ?? null,
-          period: filters.period ?? '30d',
-          market: filters.market ?? markets[0] ?? null,
-        }));
-        return classifyReportLoad({ domain, rows, adapterPresent });
+        return classifyReportLoad({ domain, rows: filterReportRowsToMarkets(rows, queryMarkets), adapterPresent });
       } catch (e) {
         return classifyReportLoad({ domain, rows: [], adapterPresent, error: e });
       }
@@ -205,7 +216,7 @@ export class ControlCenterReportingService {
           ownerSub: r.ownerSub ?? null,
           product: r.product ?? null,
         }));
-        return classifyReportLoad({ domain, rows, adapterPresent });
+        return classifyReportLoad({ domain, rows: filterReportRowsToMarkets(rows, queryMarkets), adapterPresent });
       } catch (e) {
         return classifyReportLoad({ domain, rows: [], adapterPresent, error: e });
       }

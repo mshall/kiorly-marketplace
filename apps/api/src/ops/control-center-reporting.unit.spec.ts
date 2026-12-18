@@ -8,7 +8,9 @@ import {
   parseReportFilters,
   parseSavedView,
   parseSchedule,
+  filterReportRowsToMarkets,
   reportDomainOf,
+  reportMarketsToQuery,
   reportingDenial,
   reportingEnabled,
   revalidateReportAuth,
@@ -75,6 +77,17 @@ describe('ENT-03 Unified Reporting Center', () => {
     }
   });
 
+  it('R11-02: omitted market queries every authorized market and never defaults to EG', () => {
+    expect(reportMarketsToQuery(['AE', 'SA'])).toEqual(['AE', 'SA']);
+    expect(reportMarketsToQuery(['AE', 'SA'], 'EG')).toEqual([]);
+    expect(reportMarketsToQuery([], null)).toEqual([]);
+    expect(reportMarketsToQuery(['AE'], 'ae')).toEqual(['AE']);
+    const kept = filterReportRowsToMarkets(
+      [{ market: 'AE', orgRef: 'a' }, { market: 'EG', orgRef: 'b' }, { market: null, orgRef: 'c' }],
+      ['AE'],
+    );
+    expect(kept).toEqual([{ market: 'AE', orgRef: 'a' }]);
+  });
   it('flag is OFF by default', () => {
     expect(reportingEnabled({})).toBe(false);
     expect(reportingDenial({})).toMatchObject({ code: 'FEATURE_DISABLED', key: 'CONTROL_CENTER_REPORTING_ENABLED' });

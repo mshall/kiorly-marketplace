@@ -432,6 +432,32 @@ export function catalogueForPrincipal(principal: ReportAuthPrincipal, env?: Node
   return REPORT_DOMAIN_CATALOGUE.filter((d) => revalidateReportAuth(principal, d.domain, { env }).ok);
 }
 
+/**
+ * Markets a report may query. The authorized set comes from revalidateReportAuth.
+ * An omitted filter returns every authorized market. It never defaults to EG,
+ * and it never substitutes a market outside that set.
+ */
+export function reportMarketsToQuery(authorized: readonly string[], requested?: string | null): string[] {
+  const allowed = [...new Set(authorized.map((m) => m.trim().toUpperCase()).filter((m) => m && m !== '*'))];
+  if (!allowed.length) return [];
+  const want = (requested ?? '').trim().toUpperCase();
+  if (!want) return allowed;
+  return allowed.includes(want) ? [want] : [];
+}
+
+/** Operational rows with a missing or out-of-scope market are dropped. */
+export function filterReportRowsToMarkets(
+  rows: readonly Record<string, unknown>[],
+  authorized: readonly string[],
+): Record<string, unknown>[] {
+  const allowed = new Set(reportMarketsToQuery(authorized));
+  if (!allowed.size) return [];
+  return rows.filter((row) => {
+    const market = typeof row.market === 'string' ? row.market.trim().toUpperCase() : '';
+    return market.length > 0 && allowed.has(market);
+  });
+}
+
 export type ReportFilters = {
   domain: ReportDomain;
   market?: string | null;
