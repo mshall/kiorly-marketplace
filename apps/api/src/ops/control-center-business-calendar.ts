@@ -15,11 +15,6 @@ import {
   scopeDimensionUnion,
   type ScopeTuple,
 } from '../common/assignment-scoped-query';
-import {
-  LEGACY_BROAD_WORKSPACE_ROLES,
-  legacyBroadWorkspaceEnabled,
-  productScopeOf,
-} from '../auth/internal-roles';
 import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 
 export const BUSINESS_CALENDAR_ENABLE_ENV = 'CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED';
@@ -309,6 +304,45 @@ function roleCanRead(role: string): boolean {
 }
 
 /**
+ * Nest-free mirror of internal-roles productScope for calendar read roles.
+ * This file must not import auth internals or auth-public (session façade loads Nest).
+ */
+const CALENDAR_ROLE_PRODUCT: Record<(typeof CALENDAR_READ_ROLES)[number], CalendarProduct> = {
+  platform_owner: 'global',
+  super_admin: 'global',
+  marketplace_super_admin: 'marketplace',
+  business_super_admin: 'business',
+  ops_admin: 'marketplace',
+  finance: 'global',
+  support: 'marketplace',
+  growth_admin: 'marketplace',
+  marketing: 'marketplace',
+  sales: 'marketplace',
+  legal: 'global',
+  hr: 'global',
+  kiorly_admin: 'business',
+  kiorly_ops: 'business',
+  kiorly_marketing: 'business',
+  kiorly_sales: 'business',
+  kiorly_finance: 'business',
+  kiorly_legal: 'business',
+  kiorly_hr: 'business',
+  kiorly_support: 'business',
+  pricing_publisher: 'business',
+  identity_provider_steward: 'global',
+  identity_org_steward: 'global',
+  identity_workforce_steward: 'global',
+};
+
+/** Mirrors CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: unset stays enabled. */
+const LEGACY_BROAD_CALENDAR_ROLES = ['ops_admin', 'finance', 'support', 'growth_admin'] as const;
+
+function legacyBroadCalendarEnabled(env: NodeJS.ProcessEnv): boolean {
+  const v = (env.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE ?? 'true').trim().toLowerCase();
+  return !(v === 'false' || v === '0' || v === 'off' || v === 'no');
+}
+
+/**
  * Products one role may read. A Marketplace or Business seat never receives `global`.
  * Legacy broad department roles span every workspace only while
  * CONTROL_CENTER_LEGACY_BROAD_WORKSPACE stays enabled.
@@ -316,10 +350,10 @@ function roleCanRead(role: string): boolean {
 export function productsForRole(role: string, env: NodeJS.ProcessEnv = process.env): CalendarProduct[] {
   if (!roleCanRead(role)) return [];
   if (role === 'platform_owner' || role === 'super_admin') return [...CALENDAR_PRODUCTS];
-  if ((LEGACY_BROAD_WORKSPACE_ROLES as readonly string[]).includes(role) && legacyBroadWorkspaceEnabled(env)) {
+  if ((LEGACY_BROAD_CALENDAR_ROLES as readonly string[]).includes(role) && legacyBroadCalendarEnabled(env)) {
     return [...CALENDAR_PRODUCTS];
   }
-  const scope = productScopeOf(role);
+  const scope = CALENDAR_ROLE_PRODUCT[role as (typeof CALENDAR_READ_ROLES)[number]];
   if (scope === 'global' || scope === 'marketplace' || scope === 'business') return [scope];
   return [];
 }
