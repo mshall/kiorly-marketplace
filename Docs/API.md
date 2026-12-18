@@ -2086,6 +2086,24 @@
 | POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
 | POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
 
+## passport-v3-g2
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v3/navigation` | Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted) |
+| POST | `/api/v1/me/passport-v3/home-card/dismiss` | Dismiss the Home coming-soon card (frequency limited) |
+| GET | `/api/v1/me/passport-v3/coming-soon` | Service areas with their honest availability here, and my own entries |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions` | Notify me / join early access for one place and service (one record per scope; repeat requests update it) |
+| PATCH | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Change interests, place, kind or the separate marketing choice |
+| DELETE | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}` | Withdraw: effective before the next delivery decision |
+| POST | `/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify` | Complete a pending verification once the contact is verified |
+| POST | `/api/v1/me/passport-v3/coming-soon/withdraw-all` | Withdraw every entry and suppress all further notices |
+| GET | `/api/v1/admin/passport-scale/v3/g2/settings` | Teaser and fifth-tab placement settings for a market |
+| PUT | `/api/v1/admin/passport-scale/v3/g2/settings` | Set the teaser shown while nothing is live, or the Discover tab placement (service "*"); versioned, reason required, audited |
+| GET | `/api/v1/admin/passport-scale/v3/g2/coming-soon/stats` | Entries per place, service and status (small counts suppressed) |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/invite` | Invite early-access entries of an invite-only or beta scope |
+| POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch` | Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only |
+
 ## patient
 
 | Method | Path | Summary |
