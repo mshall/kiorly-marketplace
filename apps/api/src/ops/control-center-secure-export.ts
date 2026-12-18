@@ -385,6 +385,12 @@ export async function authorizeExportDownload(
     offboarded?: boolean;
     /** Active (non-revoked) share recipients of the schedule that produced this export. */
     recipientSubs?: readonly string[];
+    /**
+     * Caller's current organisation / tenant scope at download time.
+     * When provided, a snapshot that is no longer a subset is denied (scope reduction after generation).
+     */
+    currentOrganizations?: readonly string[];
+    currentTenants?: readonly string[];
     verifyToken: (token: unknown, now?: number) => { ok: true; claims: { eid: string; actor: string; scope: string; exp: number } } | { ok: false; reason: string };
   },
 ): Promise<DownloadAuthResult> {
@@ -483,6 +489,32 @@ export async function authorizeExportDownload(
       status: 403,
       outcome: 'DENIED',
     };
+  }
+
+  // Assignment-preserving resource scope: generation snapshot may only stay or shrink.
+  if (opts.currentOrganizations) {
+    const orgs = new Set(opts.currentOrganizations);
+    if (row.resourceScope.organizations.some((o) => o && !orgs.has(o))) {
+      return {
+        ok: false,
+        code: 'FORBIDDEN_SCOPE',
+        message: 'Export organisation scope is no longer within the caller assignment',
+        status: 403,
+        outcome: 'DENIED',
+      };
+    }
+  }
+  if (opts.currentTenants) {
+    const tenants = new Set(opts.currentTenants);
+    if (row.resourceScope.tenants.some((t) => t && !tenants.has(t))) {
+      return {
+        ok: false,
+        code: 'FORBIDDEN_SCOPE',
+        message: 'Export tenant scope is no longer within the caller assignment',
+        status: 403,
+        outcome: 'DENIED',
+      };
+    }
   }
 
   const art = await getExportArtifact(row.artifactId, now);

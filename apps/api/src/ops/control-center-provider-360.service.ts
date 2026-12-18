@@ -58,11 +58,14 @@ import { revenueBlockForProfile } from './control-center-provider-revenue.servic
 import {
   assertNoClinicalColumns,
   authorizeExportDownload,
+  buildSecureExportRow,
   newExportRequestId,
+  planExportRequest,
   renderAggregateCsv,
   sealGeneratedExport,
   type SecureExportRequest,
 } from './control-center-secure-export';
+import { REPORTING_ENABLE_ENV } from './control-center-reporting';
 import {
   getExportArtifact,
   issueExportDownloadToken,
@@ -590,6 +593,8 @@ export class ControlCenterProvider360Service {
   ) {
     const ownerSub = typeof body.ownerSub === 'string' ? body.ownerSub.trim() : '';
     if (!ownerSub) throw badRequest('OWNER_REQUIRED', 'ownerSub is required for ASSIGN_OWNER');
+    // Globally ineligible owners (offboarded / no CS role / expired seats) fail the whole bulk.
+    await this.cs.packageAssertOwnerEligible(u, ownerSub, now);
     const revisions = parseBulkRevisions(body.revisions);
     const items: ProvBulkItemOutcome[] = deniedRefs.map((orgRef) => ({
       orgRef,
@@ -613,12 +618,15 @@ export class ControlCenterProvider360Service {
           continue;
         }
         const code = e.code;
+        const reason = (e.getResponse() as { reason?: string } | string);
+        const denyReason = typeof reason === 'object' ? reason?.reason : undefined;
         if (code === 'REVISION_CONFLICT' || e.getStatus() === 409) {
           items.push({ orgRef, status: 'conflict', code: 'REVISION_CONFLICT' });
+        } else if ((code === 'OWNER_OUT_OF_SCOPE' || code === 'OWNER_INVALID') && denyReason === 'ORG_OUT_OF_SCOPE') {
+          items.push({ orgRef, status: 'denied', code: 'OWNER_OUT_OF_SCOPE' });
         } else if (code === 'OWNER_OUT_OF_SCOPE' || code === 'OWNER_INVALID') {
-          // Ineligible / arbitrary owner fails the whole bulk (same assignee for all items).
           await this.audit(u, 'provider_360.bulk_assign_owner', null, {
-            updated: 0,
+            updated,
             failed: true,
             code,
             idempotencyKey: idempotencyKey || null,
@@ -634,7 +642,7 @@ export class ControlCenterProvider360Service {
     const result = {
       action: 'ASSIGN_OWNER' as const,
       processed: updated,
-      denied: deniedRefs.length,
+      denied: items.filter((i) => i.status === 'denied').length,
       items,
       // Never echo the raw ownerSub in the success payload beyond a boolean (audit has the actor).
       ownerValidated: true,
@@ -683,52 +691,90 @@ export class ControlCenterProvider360Service {
     const dataRows = registry.map(provExportRowOf);
     const { csv, rows } = renderAggregateCsv(columns, dataRows);
 
+    const staff = await this.prisma.internalStaffMember.findFirst({
+      where: { passportSub: u.sub },
+      select: { status: true },
+    });
+    const offboarded = staff?.status === 'OFFBOARDED';
+    // Provider 360 has its own feature flag; reuse the Secure Export domain catalogue without requiring the Reporting Center flag.
+    const exportEnv = { ...process.env, [REPORTING_ENABLE_ENV]: 'true' };
+    const planned = planExportRequest(
+      { sub: u.sub, roles: u.roles, assignments: u.assignments },
+      { domain: PROV_EXPORT_DOMAIN, columns: [...columns], organizations: inScope.slice(0, 50), tenants: inScope.slice(0, 50) },
+      {
+        env: exportEnv,
+        now,
+        offboarded,
+        organizations: inScope.slice(0, 50),
+        tenants: inScope.slice(0, 50),
+      },
+    );
+    if (!('ok' in planned) || !planned.ok) {
+      const err = planned as { code: string; message: string; status?: number };
+      await this.audit(u, 'provider_360.bulk_export_denied', null, { reason: err.code });
+      throw new ApiError(err.status ?? 403, err.code, err.message);
+    }
+
     const exportId = newExportRequestId();
     const markets = [...new Set(registry.map((r) => r.market))];
     const row: SecureExportRequest = {
+      ...buildSecureExportRow(planned, u.sub, now),
       id: exportId,
-      domain: 'cs', // ENT-04 auth catalogue domain (export roles align with PROV_EXPORT_ROLES)
-      status: 'QUEUED',
-      sensitivity: 'OPERATIONAL',
-      actorSub: u.sub,
-      approverSub: null,
-      approvedAt: null,
-      filters: { domain: 'cs' },
+      domain: PROV_EXPORT_DOMAIN,
+      status: planned.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'QUEUED',
+      filters: { ...planned.input.filters, domain: PROV_EXPORT_DOMAIN },
       columns: [...columns],
-      markets,
+      markets: markets.length ? markets : [...planned.markets],
       resourceScope: {
         product: 'business',
         organizations: inScope.slice(0, 50),
-        tenants: [],
+        tenants: inScope.slice(0, 50),
       },
-      artifactId: null,
-      downloadToken: null,
-      byteLength: 0,
-      rows: 0,
-      truncated: false,
-      createdAt: now,
-      updatedAt: now,
-      expiresAt: null,
-      revokedAt: null,
-      revokedBy: null,
-      revokeReason: null,
-      failureCode: null,
-      retentionUntil: null,
     };
 
     await this.prisma.controlCenterExportRequest.create({
       data: {
         id: exportId,
         domain: PROV_EXPORT_DOMAIN,
-        status: 'GENERATING',
-        sensitivity: 'OPERATIONAL',
+        status: row.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'GENERATING',
+        sensitivity: row.sensitivity,
         actorSub: u.sub,
         filters: { domain: PROV_EXPORT_DOMAIN, orgRefs: inScope } as object,
         columns: [...columns],
-        markets,
+        markets: row.markets,
         resourceScope: row.resourceScope as object,
       },
     });
+
+    if (row.status === 'PENDING_APPROVAL') {
+      const pending = {
+        action: 'EXPORT_SELECTION' as const,
+        processed: 0,
+        denied: deniedRefs.length,
+        export: {
+          id: exportId,
+          domain: PROV_EXPORT_DOMAIN,
+          status: 'PENDING_APPROVAL' as const,
+          sensitivity: row.sensitivity,
+          columns: [...columns],
+          rows: 0,
+          byteLength: 0,
+          expiresAt: null,
+          downloadToken: null,
+          clinical: 'DENIED' as const,
+          contactFields: 'DENIED' as const,
+          financialFields: 'DENIED' as const,
+        },
+      };
+      await this.audit(u, 'provider_360.bulk_export', exportId, {
+        count: 0,
+        columns: columns.length,
+        exportId,
+        idempotencyKey: idempotencyKey || null,
+        result: pending,
+      });
+      return pending;
+    }
 
     const sealed = await sealGeneratedExport(row, csv, {
       rows,
@@ -782,47 +828,53 @@ export class ControlCenterProvider360Service {
     return result;
   }
 
-  private async replayExportResult(u: AuthUser, exportId: string, prior: Record<string, unknown>) {
-    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id: exportId } });
-    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN || existing.status !== 'READY' || !existing.artifactId) {
-      return null;
-    }
-    if (existing.actorSub !== u.sub) return null;
-    const artifact = await getExportArtifact(existing.artifactId);
-    if (!artifact || !existing.expiresAt || existing.expiresAt.getTime() <= Date.now()) return null;
-    const { token } = issueExportDownloadToken({
-      exportId: artifact.id,
-      scope: artifact.scope,
-      actor: u.sub,
-      expiresAt: existing.expiresAt,
-    });
-    const exportMeta = (prior.export && typeof prior.export === 'object' ? prior.export : {}) as Record<string, unknown>;
-    return {
-      ...prior,
-      export: { ...exportMeta, downloadToken: token, expiresAt: existing.expiresAt.toISOString() },
+  private asProviderExport(existing: {
+    id: string;
+    domain: string;
+    status: string;
+    sensitivity: string;
+    actorSub: string;
+    approverSub: string | null;
+    approvedAt: Date | null;
+    filters: unknown;
+    columns: string[];
+    markets: string[];
+    resourceScope: unknown;
+    artifactId: string | null;
+    byteLength: number;
+    rows: number;
+    truncated: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    expiresAt: Date | null;
+    revokedAt: Date | null;
+    revokedBy: string | null;
+    revokeReason: string | null;
+    failureCode: string | null;
+    retentionUntil: Date | null;
+  }): SecureExportRequest {
+    const scopeRaw = (existing.resourceScope ?? {}) as {
+      product?: string | null;
+      organizations?: string[];
+      tenants?: string[];
     };
-  }
-
-  /** Download a Provider Registry secure export (token + fresh role reauth; no inline bulk bypass). */
-  async downloadExport(u: AuthUser, id: string, token: unknown) {
-    this.assertEnabled();
-    this.caps(u, 'exportCsv');
-    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
-    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN) {
-      throw notFound('EXPORT_NOT_FOUND', 'Provider Registry export not found');
-    }
-    const row: SecureExportRequest = {
+    const filtersRaw = (existing.filters ?? {}) as SecureExportRequest['filters'];
+    return {
       id: existing.id,
-      domain: 'cs',
+      domain: PROV_EXPORT_DOMAIN,
       status: existing.status as SecureExportRequest['status'],
       sensitivity: existing.sensitivity as SecureExportRequest['sensitivity'],
       actorSub: existing.actorSub,
       approverSub: existing.approverSub,
       approvedAt: existing.approvedAt,
-      filters: existing.filters as SecureExportRequest['filters'],
+      filters: { ...filtersRaw, domain: PROV_EXPORT_DOMAIN },
       columns: existing.columns,
       markets: existing.markets,
-      resourceScope: (existing.resourceScope ?? { product: 'business', organizations: [], tenants: [] }) as SecureExportRequest['resourceScope'],
+      resourceScope: {
+        product: scopeRaw.product ?? 'business',
+        organizations: [...(scopeRaw.organizations ?? [])],
+        tenants: [...(scopeRaw.tenants ?? [])],
+      },
       artifactId: existing.artifactId,
       downloadToken: null,
       byteLength: existing.byteLength,
@@ -837,14 +889,62 @@ export class ControlCenterProvider360Service {
       failureCode: existing.failureCode,
       retentionUntil: existing.retentionUntil,
     };
-    // ENT-04 download gate; reporting flag only needed for catalogue auth — enable for this check.
-    const env = { ...process.env, CONTROL_CENTER_REPORTING_ENABLED: 'true' };
-    const result = await authorizeExportDownload(
+  }
+
+  private async providerExportDownloadAuth(u: AuthUser, existing: Parameters<ControlCenterProvider360Service['asProviderExport']>[0], token: unknown) {
+    const staff = await this.prisma.internalStaffMember.findFirst({
+      where: { passportSub: u.sub },
+      select: { status: true },
+    });
+    const { facts } = await this.cs.packageScopedFacts(u, new Date());
+    const current = facts.map((f) => f.orgRef);
+    const env = { ...process.env, [REPORTING_ENABLE_ENV]: 'true' };
+    return authorizeExportDownload(
       { sub: u.sub, roles: u.roles, assignments: u.assignments },
-      row,
+      this.asProviderExport(existing),
       token,
-      { env, verifyToken: verifyExportDownloadToken },
+      {
+        env,
+        offboarded: staff?.status === 'OFFBOARDED',
+        currentOrganizations: current,
+        currentTenants: current,
+        verifyToken: verifyExportDownloadToken,
+      },
     );
+  }
+
+  private async replayExportResult(u: AuthUser, exportId: string, prior: Record<string, unknown>) {
+    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id: exportId } });
+    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN || existing.status !== 'READY' || !existing.artifactId) {
+      return null;
+    }
+    if (existing.actorSub !== u.sub) return null;
+    const artifact = await getExportArtifact(existing.artifactId);
+    if (!artifact || !existing.expiresAt || existing.expiresAt.getTime() <= Date.now()) return null;
+    const { token } = issueExportDownloadToken({
+      exportId: artifact.id,
+      scope: artifact.scope,
+      actor: u.sub,
+      expiresAt: existing.expiresAt,
+    });
+    const gate = await this.providerExportDownloadAuth(u, existing, token);
+    if (!gate.ok) throw new ApiError(gate.status, gate.code, gate.message);
+    const exportMeta = (prior.export && typeof prior.export === 'object' ? prior.export : {}) as Record<string, unknown>;
+    return {
+      ...prior,
+      export: { ...exportMeta, downloadToken: token, expiresAt: existing.expiresAt.toISOString() },
+    };
+  }
+
+  /** Download a Provider Registry secure export (token + fresh provider_registry reauth; no inline bulk bypass). */
+  async downloadExport(u: AuthUser, id: string, token: unknown) {
+    this.assertEnabled();
+    this.caps(u, 'exportCsv');
+    const existing = await this.prisma.controlCenterExportRequest.findUnique({ where: { id } });
+    if (!existing || existing.domain !== PROV_EXPORT_DOMAIN) {
+      throw notFound('EXPORT_NOT_FOUND', 'Provider Registry export not found');
+    }
+    const result = await this.providerExportDownloadAuth(u, existing, token);
     await this.audit(u, 'provider_360.export_download', id, {
       outcome: result.ok ? 'DOWNLOADED' : result.outcome,
       artifactId: existing.artifactId,

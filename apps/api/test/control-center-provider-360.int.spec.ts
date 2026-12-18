@@ -289,5 +289,99 @@ describe('Control Center Provider 360 (PROV)', () => {
     const body = typeof dl.text === 'string' && dl.text.length ? dl.text : String(dl.body ?? '');
     expect(body).toMatch(/orgRef/);
     expect(body).not.toMatch(/phone|email|diagnosis/i);
+
+    const stored = await c.prisma.controlCenterExportRequest.findUnique({ where: { id: ok.body.export.id } });
+    expect(stored?.domain).toBe('provider_registry');
+    expect((stored?.filters as { domain?: string } | null)?.domain).toBe('provider_registry');
+  });
+
+  it('R11-18: download is denied after assignment scope reduction and after offboarding', async () => {
+    const seat = (tenants: string[]) => ({
+      kx_role_assignments: [{
+        role: 'kiorly_admin', productScope: 'business', countries: ['EG'], verticals: ['*'], tenants, status: 'ACTIVE',
+      }],
+    });
+    const exporter = await tok(['kiorly_admin'], 'prov_scope_exporter', seat(['prov_org_live']));
+    const created = await c.http().post(`${B}/bulk`).set(exporter).send({
+      action: 'EXPORT_SELECTION',
+      orgRefs: ['prov_org_live'],
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.export.id as string;
+    const token = created.body.export.downloadToken as string;
+    const ok = await c.http().get(`${B}/exports/${id}/download`).query({ token }).set(exporter);
+    expect(ok.status).toBe(200);
+
+    const reduced = await tok(['kiorly_admin'], 'prov_scope_exporter', seat(['prov_org_sa']));
+    const denied = await c.http().get(`${B}/exports/${id}/download`).query({ token }).set(reduced);
+    const deniedBody = denied.body?.code ? denied.body : JSON.parse(denied.text || '{}');
+    expect(denied.status).toBe(403);
+    expect(['FORBIDDEN_SCOPE', 'FORBIDDEN_COUNTRY', 'ORG_NOT_FOUND']).toContain(deniedBody.code);
+
+    await c.prisma.internalStaffMember.create({
+      data: {
+        brand: 'kiorly', department: 'cs', displayName: 'Export Admin', workEmail: 'export-admin@example.test',
+        passportSub: 'prov_offboard_exporter', roles: ['kiorly_admin'], status: 'ACTIVE', onboardedBy: 'seed',
+      },
+    });
+    const live = await tok(['kiorly_admin'], 'prov_offboard_exporter');
+    const exp = await c.http().post(`${B}/bulk`).set(live).send({ action: 'EXPORT_SELECTION', orgRefs: ['prov_org_live'] });
+    expect(exp.status).toBe(201);
+    await c.prisma.internalStaffMember.updateMany({
+      where: { passportSub: 'prov_offboard_exporter' },
+      data: { status: 'OFFBOARDED', offboardedBy: 'seed', offboardedAt: new Date(), offboardReason: 'left' },
+    });
+    const afterOffboard = await c.http()
+      .get(`${B}/exports/${exp.body.export.id}/download`)
+      .query({ token: exp.body.export.downloadToken })
+      .set(live);
+    const offboardBody = afterOffboard.body?.code ? afterOffboard.body : JSON.parse(afterOffboard.text || '{}');
+    expect([afterOffboard.status, offboardBody.code]).toEqual([403, 'OFFBOARDED']);
+  });
+
+  it('R11-19: self-assign stays scoped; offboarded or expired assignee is denied', async () => {
+    await c.prisma.internalStaffMember.create({
+      data: {
+        brand: 'kiorly', department: 'cs', displayName: 'Self Admin', workEmail: 'self-admin@example.test',
+        passportSub: 'prov_self_admin', roles: ['kiorly_admin'], status: 'ACTIVE', onboardedBy: 'seed',
+      },
+    });
+    const self = await tok(['kiorly_admin'], 'prov_self_admin');
+    const assigned = await c.http().post(`${B}/bulk`).set(self).send({
+      action: 'ASSIGN_OWNER', orgRefs: ['prov_org_live'], ownerSub: 'prov_self_admin',
+    });
+    expect(assigned.status).toBe(201);
+    expect(assigned.body.processed).toBe(1);
+
+    await c.prisma.internalStaffMember.updateMany({
+      where: { passportSub: 'prov_self_admin' },
+      data: { status: 'OFFBOARDED', offboardedBy: 'seed', offboardedAt: new Date(), offboardReason: 'left' },
+    });
+    const selfOff = await c.http().post(`${B}/bulk`).set(self).send({
+      action: 'ASSIGN_OWNER', orgRefs: ['prov_org_live'], ownerSub: 'prov_self_admin',
+    });
+    expect([selfOff.status, selfOff.body.code]).toEqual([400, 'OWNER_OUT_OF_SCOPE']);
+
+    await c.prisma.internalStaffMember.create({
+      data: {
+        brand: 'kiorly', department: 'cs', displayName: 'Expired CS', workEmail: 'expired-cs@example.test',
+        passportSub: 'expired_cs_1', roles: ['kiorly_ops'], status: 'ACTIVE', onboardedBy: 'seed',
+      },
+    });
+    await c.prisma.opsStaffContact.create({
+      data: {
+        sub: 'expired_cs_1',
+        roles: ['kiorly_ops'],
+        roleAssignments: [{
+          role: 'kiorly_ops', productScope: 'business', countries: ['EG'], verticals: ['*'],
+          status: 'ACTIVE', effectiveUntil: '2020-01-01T00:00:00.000Z',
+        }],
+      },
+    });
+    const admin = await tok(['kiorly_admin'], 'prov_admin_r11');
+    const expired = await c.http().post(`${B}/bulk`).set(admin).send({
+      action: 'ASSIGN_OWNER', orgRefs: ['prov_org_live'], ownerSub: 'expired_cs_1',
+    });
+    expect([expired.status, expired.body.code]).toEqual([400, 'OWNER_OUT_OF_SCOPE']);
   });
 });

@@ -736,7 +736,7 @@ export function assertProvBulkAction(action: string): ProvBulkAction {
 }
 
 /** Secure export domain id stored on ControlCenterExportRequest (ENT-04 framework). */
-export const PROV_EXPORT_DOMAIN = 'provider_registry';
+export const PROV_EXPORT_DOMAIN = 'provider_registry' as const;
 
 /**
  * Field-level allow-list for Provider Registry exports.
