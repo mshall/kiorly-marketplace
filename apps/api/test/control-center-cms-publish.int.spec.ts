@@ -91,6 +91,17 @@ describe('Control Center CMS publishing (ENT-02)', () => {
     expect(staging.status).toBe(200);
     expect(staging.body.items.some((i: { contentKey: string }) => i.contentKey.includes('announcement/EG/pilot-notice/en'))).toBe(true);
 
+    // R11-13: published staging is a public read. JwtAuthGuard must not demand a bearer token.
+    const publicHtml = await c.http().get('/api/v1/public/cms/shared/announcement/EG/pilot-notice/html?locale=en');
+    expect(publicHtml.status).toBe(200);
+    expect(String(publicHtml.text)).toContain('We are testing publish staging.');
+    const publicJson = await c.http().get('/api/v1/public/cms/shared/announcement/EG/pilot-notice?locale=ar');
+    expect(publicJson.status).toBe(200);
+    expect(publicJson.body.title).toBe('إشعار تجريبي');
+    const missing = await c.http().get('/api/v1/public/cms/shared/announcement/EG/not-published/html?locale=en');
+    expect(missing.status).toBe(404);
+    expect(missing.body.code).toBe('CMS_NOT_FOUND');
+
     expect([200, 201]).toContain((await c.http().post(`${B}/documents/${id}/verify`).set(checker)).status);
     const rb = await c.http().post(`${B}/documents/${id}/rollback`).set(checker).send({ version: 1, reason: 'revise copy' });
     expect([200, 201]).toContain(rb.status);

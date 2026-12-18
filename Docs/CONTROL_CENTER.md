@@ -184,7 +184,7 @@ Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticke
 
 Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration + ops UI). Ops hubs: `/control-center/content` (Global governance), `/control-center/content/marketplace`, `/control-center/content/business`. Not ENABLED (flag OFF). Hosted CDN HTML render (CMS-AT06–AT08) remains **UNVERIFIED** — do not claim PASS.
 
-Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline.
+Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline. Published staging is readable without a bearer token at `/api/v1/public/cms/...` (`@Public()`, route class PUBLIC). Authoring stays authenticated. A missing live document returns `404 CMS_NOT_FOUND`, never `401`. Hosted CDN render remains **UNVERIFIED** until a deployed Test probe returns that public HTML.
 
 | Piece | Location |
 |---|---|
@@ -792,7 +792,8 @@ Reusable administrative reporting and hardened secure exports over **existing** 
 | Scheduled reports | `GET\|POST …/reporting/schedules`; `POST …/schedules/run-due` (async). Auth revalidated on run and before delivery |
 | Generation status | `IDLE` / `QUEUED` / `RUNNING` / `READY` / `FAILED` / `REVOKED` / `EXPIRED` on schedule rows |
 | Authorized sharing | `ControlCenterReportShare`; revoked on offboard / assignment revoke |
-| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download |
+| Auth revalidation | `revalidateReportAuth` at run, scheduled delivery, and download. When structured assignments are attached, one effective assignment must carry the domain role and workspace; markets come only from those authorizing assignments. A finance seat in EG plus a support seat in SA cannot read or export the SA subscription report. |
+| Market scope | An omitted market queries every market authorized for that report domain by the assignments that independently allow the domain. It does not default to EG and does not union countries from unrelated seats. Rows with a missing or out-of-scope market are dropped. An empty authorized set returns no rows. |
 | Assignment revoke | Offboard / seat end calls `revokeDisclosureForPrincipal` — schedules + shares + ready exports stop disclosing |
 | Classification | Route **SHARED** (`admin/internal/control-center/reporting`); per-domain workspace checked in service |
 | Ops UI | `/control-center/reporting` (EN+AR) |
