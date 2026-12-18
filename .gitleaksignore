@@ -77,3 +77,5 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:26773
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:26893
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:26903
+# V2 g4: reviewed false positive, a synthetic idempotency key literal in an integration test fixture (no secret). Fixed in the next commit; history keeps it, so this PR merges with a merge commit.
+5ca2419a71a338f4256c0a149d55b898f5c7bb12:apps/api/test/passport-v2-g4.int.spec.ts:generic-api-key:44
