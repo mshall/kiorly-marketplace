@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { startLocalClamd } from "./docker-clamd.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const log = (m) => process.stderr.write(`[boot] ${m}\n`);
@@ -65,6 +66,8 @@ if (process.env.PRISMA_MIGRATE_ON_BOOT === "true") {
     await sleep(Math.min(30_000, RETRY_BASE_MS * Math.min(attempt, 6)));
   }
 }
+// DAM scans fail closed until clamd answers. API boot does not wait on signature download.
+void startLocalClamd();
 const server = spawn(process.execPath, [path.join(here, "dist", "main.js")], { stdio: "inherit", env: process.env });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => server.kill(sig));
 server.on("exit", (code) => process.exit(code ?? 1));

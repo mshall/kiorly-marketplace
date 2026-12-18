@@ -32,6 +32,7 @@ describe('kx-test env template', () => {
   });
   it('keeps providers mock', () => {
     expect(check(TEMPLATE.replace('SMS_MODE=mock', 'SMS_MODE=real')).join()).toContain('SMS_MODE: kx-test stays on mock providers');
+    expect(check(TEMPLATE.replace('CMS_DAM_MALWARE_MODE=clamav', 'CMS_DAM_MALWARE_MODE=mock')).join()).toContain('CMS_DAM_MALWARE_MODE must be clamav');
     expect(check(TEMPLATE.replace('AI_PROVIDER=fake', 'AI_PROVIDER=openai')).join()).toContain('AI_PROVIDER');
   });
   it('rejects unknown names and missing required names', () => {
