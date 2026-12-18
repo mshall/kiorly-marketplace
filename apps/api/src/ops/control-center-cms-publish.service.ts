@@ -8,8 +8,8 @@ import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
-  assertContentType, assertSlug, assertSurface, allowedCmsSurfaces, canTransition, cmsCanAccessSurface,
-  applyPageBlockOps, cmsCapabilities, cmsPublishDenial, comparePayloads, validateCmsMediaMeta, validatePageBlocks,
+  assertContentType, assertSlug, assertSurface, canTransition,
+  applyPageBlockOps, cmsPublishDenial, comparePayloads, validateCmsMediaMeta, validatePageBlocks,
   workspaceForCmsSurface, CMS_CONTENT_TYPES, CMS_HUB_LINKS, CMS_MEDIA_ALLOWED_MIME, CMS_MEDIA_MAX_BYTES,
   CMS_PAGE_BLOCKS, CMS_PIPELINE, CMS_SURFACE_ACCESS, CMS_SURFACES, CMS_TEMPLATES, CMS_WORKFLOW_STATES,
   isEditableStatus, stableJson, validateCmsPayload, type CmsCapabilities, type CmsContentType,
@@ -18,6 +18,9 @@ import {
 import {
   assertCmsResourceAccess,
   cmsDocumentScopeWhere,
+  cmsPrincipalCanAccessSurface,
+  cmsPrincipalCapabilities,
+  cmsPrincipalSurfaces,
   cmsScopeFor,
   resolveCmsMarkets,
 } from './control-center-cms-scope';
@@ -57,7 +60,7 @@ export class ControlCenterCmsPublishService {
   }
 
   private caps(u: AuthUser, need: keyof CmsCapabilities): CmsCapabilities {
-    const c = cmsCapabilities(u.roles ?? []);
+    const c = cmsPrincipalCapabilities(u);
     if (!c[need]) throw forbidden('FORBIDDEN_ROLE', 'Insufficient role for this CMS publishing action', { capability: need });
     return c;
   }
@@ -68,7 +71,7 @@ export class ControlCenterCmsPublishService {
     if (!(CMS_SURFACES as readonly string[]).includes(s)) {
       throw badRequest('INVALID_SURFACE', `surface must be one of ${CMS_SURFACES.join(', ')}`);
     }
-    if (!cmsCanAccessSurface(u.roles ?? [], s, need)) {
+    if (!cmsPrincipalCanAccessSurface(u, s, need)) {
       throw forbidden('FORBIDDEN_SURFACE', `CMS ${need} denied for surface ${s}`, {
         surface: s,
         workspace: workspaceForCmsSurface(s),
@@ -162,8 +165,7 @@ export class ControlCenterCmsPublishService {
   async catalogue(u: AuthUser) {
     this.assertEnabled();
     this.caps(u, 'read');
-    const roles = u.roles ?? [];
-    const surfaces = allowedCmsSurfaces(roles, 'read');
+    const surfaces = cmsPrincipalSurfaces(u, 'read');
     const scope = cmsScopeFor(u, { need: 'read' });
     return {
       enabled: true,
@@ -180,9 +182,9 @@ export class ControlCenterCmsPublishService {
         surface,
         workspace: workspaceForCmsSurface(surface),
         access: {
-          read: cmsCanAccessSurface(roles, surface, 'read'),
-          write: cmsCanAccessSurface(roles, surface, 'write'),
-          approve: cmsCanAccessSurface(roles, surface, 'approve'),
+          read: cmsPrincipalCanAccessSurface(u, surface, 'read'),
+          write: cmsPrincipalCanAccessSurface(u, surface, 'write'),
+          approve: cmsPrincipalCanAccessSurface(u, surface, 'approve'),
         },
       })),
       pageBuilder: {
@@ -196,7 +198,7 @@ export class ControlCenterCmsPublishService {
         note: 'R10-09 Digital Asset Management (upload/browse/version/archive). Same flag gate.',
       },
       hub: CMS_HUB_LINKS,
-      capabilities: cmsCapabilities(roles),
+      capabilities: cmsPrincipalCapabilities(u),
       allowedSurfaces: surfaces,
       allowedMarkets: scope.markets,
       surfaceAccess: CMS_SURFACE_ACCESS,
@@ -216,8 +218,7 @@ export class ControlCenterCmsPublishService {
   async opsSummary(u: AuthUser, q?: { surface?: string; market?: string }) {
     this.assertEnabled();
     this.caps(u, 'read');
-    const roles = u.roles ?? [];
-    let surfaces = allowedCmsSurfaces(roles, 'read');
+    let surfaces = cmsPrincipalSurfaces(u, 'read');
     if (q?.surface) {
       const s = this.assertSurfaceAccess(u, q.surface, 'read');
       surfaces = [s];
@@ -363,7 +364,7 @@ export class ControlCenterCmsPublishService {
     this.assertEnabled();
     this.caps(u, 'read');
     const take = Math.min(200, Math.max(1, Number.parseInt(q.take ?? '50', 10) || 50));
-    const readable = allowedCmsSurfaces(u.roles ?? [], 'read');
+    const readable = cmsPrincipalSurfaces(u, 'read');
     const scope = cmsScopeFor(u, { need: 'read' });
     const markets = resolveCmsMarkets({
       principal: u,
@@ -674,7 +675,7 @@ export class ControlCenterCmsPublishService {
     this.assertEnabled();
     this.caps(u, 'read');
     const take = Math.min(500, Math.max(1, Number.parseInt(q.take ?? '100', 10) || 100));
-    const readable = allowedCmsSurfaces(u.roles ?? [], 'read');
+    const readable = cmsPrincipalSurfaces(u, 'read');
     const scope = cmsScopeFor(u, { need: 'read' });
     const markets = resolveCmsMarkets({
       principal: u,
