@@ -26,8 +26,9 @@ export function resolveAppLinksConfig(c: AppLinksConfig): AppLinksResolved {
 }
 export function appLinksConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AppLinksConfig { return { appleTeamId: env.APPLE_TEAM_ID, androidFingerprints: env.ANDROID_SHA256_CERT_FINGERPRINTS, appIdSuffix: env.PATIENT_APP_ID_SUFFIX }; }
 
-export function buildAppleAppSiteAssociation(r: AppLinksResolved) {
-  return { applinks: { details: [{ appIDs: [`${r.teamId}.${PATIENT_IOS_BUNDLE_ID}${r.suffix}`], components: IOS_APP_LINK_PATHS.map((p) => ({ '/': p })) }] } };
+/** `extraPaths`: additive paths from the single route registry (passport-v3-g4, opaque `/l/*`); empty (the default) keeps the file exactly as before. */
+export function buildAppleAppSiteAssociation(r: AppLinksResolved, extraPaths: readonly string[] = []) {
+  return { applinks: { details: [{ appIDs: [`${r.teamId}.${PATIENT_IOS_BUNDLE_ID}${r.suffix}`], components: [...IOS_APP_LINK_PATHS, ...extraPaths].map((p) => ({ '/': p })) }] } };
 }
 export function buildAssetLinks(r: AppLinksResolved) {
   return [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: `${PATIENT_ANDROID_PACKAGE}${r.suffix}`, sha256_cert_fingerprints: r.fingerprints } }];

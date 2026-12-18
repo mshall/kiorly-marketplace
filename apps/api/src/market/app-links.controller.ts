@@ -3,6 +3,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '../common/auth';
 import { cfg } from '../common/config';
+import { passportV3LinksOn, V3_EXTRA_ASSOCIATION_PATHS } from '../passport-v3-g4/passport-v3-g4-registry-public';
 import { appLinksConfigFromEnv, buildAppleAppSiteAssociation, buildAssetLinks, resolveAppLinksConfig } from './app-links';
 
 /**
@@ -22,7 +23,7 @@ export class AppLinksController {
     res.status(200).send(JSON.stringify(body));
   }
   @Public() @Get('apple-app-site-association')
-  aasa(@Res() res: Response) { const r = resolveAppLinksConfig(appLinksConfigFromEnv()); this.serve(res, buildAppleAppSiteAssociation(r), r.teamPlaceholder); }
+  aasa(@Res() res: Response) { const r = resolveAppLinksConfig(appLinksConfigFromEnv()); this.serve(res, buildAppleAppSiteAssociation(r, passportV3LinksOn() ? V3_EXTRA_ASSOCIATION_PATHS : []), r.teamPlaceholder); }
   /**
    * RFC 9116 `/.well-known/security.txt` (G-26). Contact comes from `SECURITY_CONTACT` (a person decides the mailbox: NEEDS_HUMAN); until it is set the file carries the placeholder
    * `TODO_NEEDS_HUMAN` and production answers 404 so a placeholder is never published as a real disclosure channel. `Expires` is one year ahead of the start of the current UTC day.

@@ -74767,6 +74767,344 @@
           "passport-v2-hub"
         ]
       }
+    },
+    "/api/v1/me/passport-v3/links/redeem": {
+      "post": {
+        "operationId": "PassportV3G4MeController_redeem",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revalidate an opaque link reference and return the destination route. Executes nothing; a one-time claim is consumed only with confirmed=true",
+        "tags": [
+          "passport-v3-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/push/bind": {
+      "post": {
+        "operationId": "PassportV3G4MeController_bind",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bind one of my devices to the acting context of this tab (a personal push never reaches another context)",
+        "tags": [
+          "passport-v3-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/push/clear": {
+      "post": {
+        "operationId": "PassportV3G4MeController_clear",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Logout or persona change: clear push bindings (the client also drops its pending link reference)",
+        "tags": [
+          "passport-v3-g4"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v3/links/{ref}/preview": {
+      "get": {
+        "operationId": "PassportV3G4PublicController_preview",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview of a link reference: always the same body",
+        "tags": [
+          "passport-v3-g4"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v3/link-intents": {
+      "post": {
+        "operationId": "PassportV3G4PartnerController_issue",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issue an opaque expiring link reference (returned once; only its hash is stored). Supersedes live links for the same object",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v3/link-intents/{id}/revoke": {
+      "post": {
+        "operationId": "PassportV3G4PartnerController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke a link issued by this organisation (an unknown or foreign id is a 404)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v3/route-registry": {
+      "get": {
+        "operationId": "PassportV3G4OpsController_registry",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The one route registry, its consistency audit and the closed association path list",
+        "tags": [
+          "passport-v3-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v3/association": {
+      "get": {
+        "operationId": "PassportV3G4OpsController_association",
+        "parameters": [
+          {
+            "name": "flavor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Association files this environment would serve per flavor, built from the registry. placeholder=true means NEEDS_HUMAN (Team ID, signing fingerprint)",
+        "tags": [
+          "passport-v3-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v3/links/issue": {
+      "post": {
+        "operationId": "PassportV3G4OpsController_issue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issue a platform link (marketplace invitation, TEST fixtures). The reference is returned once",
+        "tags": [
+          "passport-v3-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v3/notifications/plan": {
+      "post": {
+        "operationId": "PassportV3G4OpsController_plan",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide (and record) the notification for a synthetic person: dedupe, quiet hours, bindings, neutral payload. Delivery stays off unless KX_PASSPORT_V3_G4_PUSH_DISPATCH=true (and the push adapter is a sink in TEST)",
+        "tags": [
+          "passport-v3-g4-ops"
+        ]
+      }
     }
   },
   "info": {

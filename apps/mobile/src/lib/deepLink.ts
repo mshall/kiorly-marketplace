@@ -5,7 +5,7 @@ import LINK_HOST_DEFAULTS from "../../config/link-hosts.default.json";
 // carries a token, and resolving a link never signs anyone in, links or merges accounts: routes that show personal data require the existing session.
 // The same rules exist on the server in apps/api/src/market/deep-link-rules.ts.
 
-export type LinkKind = "home" | "doctor" | "clinic" | "referral" | "provider" | "invite" | "appointment" | "claim" | "auth" | "visit-status" | "review";
+export type LinkKind = "home" | "intent" | "doctor" | "clinic" | "referral" | "provider" | "invite" | "appointment" | "claim" | "auth" | "visit-status" | "review";
 /** A product's signed review invitation (contracts 1.63.0 sv1, opened by the 1.64.0 review form). */
 export const SURVEY_TOKEN_RE = /^sv1[A-Za-z0-9_-]{60,253}$/;
 export interface LinkRef { kind: "referral" | "provider"; code: string }
@@ -122,6 +122,7 @@ function matchPath(pathRaw: string, query: string, o: ResolveOptions, fromScheme
     case "q": { const code = normalizeProviderCode(arg); return code ? { kind: "provider", route: `/r/${code}?k=p`, requiresSignIn: false, ref: { kind: "provider", code }, ...base } : HOME; }
     // contracts 1.64.0: review invitations (the web /review/<sv1> and the older /survey/<sv1> link) open the one review form; no sign-in, the link is the key
     case "review": case "survey": return SURVEY_TOKEN_RE.test(arg) ? { kind: "review", route: `/review/${arg}`, requiresSignIn: false, ...base } : HOME;
+    case "l": return /^li_[A-Za-z0-9_-]{22}$/.test(arg) ? { kind: "intent", route: `/l/${arg}`, requiresSignIn: false, ...base } : HOME; // V3 g4: opaque link intent; the screen asks the server, the link itself reveals and does nothing
     case "appointment": case "a": return SEGMENT_RE.test(arg) ? { kind: "appointment", route: `/appointment/${arg}`, requiresSignIn: true, ...base } : HOME;
     default: return HOME;
   }

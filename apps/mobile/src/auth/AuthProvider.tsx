@@ -1,3 +1,4 @@
+import { clearLinkStateOnLogout } from "@/lib/passport-v3/session";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Platform } from "react-native";
 import * as AuthSession from "expo-auth-session";
@@ -119,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** Clears the app session first (so the app is signed out whatever happens next), then ends the Passport session (id_token_hint: no confirm page). */
   const logout = useCallback(async () => {
     const idToken = tokens.current?.idToken;
+    clearLinkStateOnLogout(); // V3 g4: pending link reference and push bindings go with the session
     await setSession(null);
     await endPassportSession(idToken);
   }, [setSession]);

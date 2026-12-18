@@ -40,7 +40,18 @@ PASSPORT_ACTIVITY_SIGNAL_ENABLED,(not in template: code default applies),see sou
 PASSPORT_GROWTH_MEASUREMENT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_LAUNCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_MARKET_WAITLIST_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
-PASSPORT_SUPPLY_INTELLIGENCE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
+PASSPORT_SUPPLY_INTELLIGENCE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts|apps/api/src/passport-v2-g1/hub/hub.flags.ts
+PASSPORT_V2_ACQUISITION_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_CONNECTIVITY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_G5_JOURNEY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_REFERRALS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_RESOURCES_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_SHADOW_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_GEOGRAPHY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
+PASSPORT_V2_HUB_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g1/hub/hub.flags.ts
+PASSPORT_V2_OPS_CONSOLE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_PROVIDER_TOOLKIT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_SEARCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
 PROVIDERS_BANK_FEED_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/pay/pay-reconcile.service.ts
 PROVIDERS_FLIP_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/control-center-emergency-gates.ts|apps/api/src/providers/providers.config.ts|apps/api/src/providers/providers.controller.ts|apps/api/src/providers/providers.service.ts
 PROVIDERS_IDENTITY_NID_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/patient/patient.service.ts
@@ -50,7 +61,3 @@ PROVIDERS_PUSH_ENABLED,(not in template: code default applies),see source (no si
 PSP_MODE,(not in template: code default applies),see source (no simple literal default found),apps/api/src/common/config.ts|apps/api/src/common/providers/env.ts|apps/api/src/openapi-export.ts|apps/api/src/ops/control-center-ao.ts
 SANDBOX_PAYMENTS_ALLOWED,true,OFF unless explicitly true (apps/api/src/common/config.ts),apps/api/src/common/config.ts
 SWAGGER_ENABLED,false,see source (no simple literal default found),apps/api/src/common/security.ts|apps/api/src/main.ts
-PASSPORT_V2_G5_REFERRALS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_RESOURCES_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_JOURNEY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_SHADOW_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts

@@ -1,6 +1,7 @@
 // Push tap routing for the patient app. Remote payloads carry the product data under the `body` key (APNs custom key; FCM data) like the Kiorly staff app;
 // expo-notifications surfaces it as content.data. We accept the object directly, nested under `body`, or as a JSON string. Never trust the payload:
 // ids are validated before they become a path, and unknown shapes return null (the app then just opens).
+import { intentRouteForPush } from "./passport-v3/linkIntent";
 export type PushData = Record<string, unknown>;
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -19,6 +20,8 @@ const str = (d: PushData, k: string): string => (typeof d[k] === "string" && SAF
 
 /** Maps a notification payload to an in-app path, or null. */
 export function routeForPush(raw: unknown): string | null {
+  const viaIntent = intentRouteForPush(raw); // V3 g4: an opaque reference wins; the destination is decided by the server after sign-in
+  if (viaIntent) return viaIntent;
   const d = pushPayload(raw);
   if (!d) return null;
   const tpl = (typeof d.template === "string" ? d.template : typeof d.type === "string" ? d.type : typeof d.kind === "string" ? d.kind : "").toLowerCase();
