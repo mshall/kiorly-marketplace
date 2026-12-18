@@ -183,6 +183,12 @@ describe('V6-B publishing engine', () => {
     expect(verifyPreview([FIXTURE_PREVIEW_KEY], token, 'u-reviewer', Math.floor(Date.now() / 1000) + 10_000_000)).toMatchObject({ ok: false, reason: 'EXPIRED' });
     expect(await code(t.svc.issuePreview(actorOf('u-bill', ['orgA'], ['BILLING']), t.site.siteId, { revisionId: t.draft.revisionId, viewerSub: 'x' }))).toBe('FORBIDDEN');
   });
+  it('a publication snapshot is immutable: a published revision cannot be edited, only superseded', async () => {
+    const t = await setup(); await t.svc.publish(owner, t.site.siteId, { revisionId: t.draft.revisionId, publishKey: publishKey(1) });
+    const pub = (await t.repo.getRevision(t.draft.revisionId))!;
+    await expect(t.repo.updateRevision(pub.revisionId, pub.version, { model: { ...pub.model, seo: { ...pub.model.seo, titleI18n: { en: 'x' } } }, contentHash: 'x' })).rejects.toThrow(/immutable/);
+    expect(await code(t.svc.saveDraft(owner, t.site.siteId, { revisionId: pub.revisionId, expectedVersion: pub.version, model: pub.model }))).toBe('REVISION_NOT_OPEN');
+  });
   it('scheduled publish is declared unsupported, not faked', async () => { const t = await setup(); expect(t.svc.capabilities.scheduledPublish.supported).toBe(false); });
   it('two publishers racing on one site: exactly one wins, the other gets a version conflict', async () => {
     const t = await setup(); await t.svc.publish(owner, t.site.siteId, { revisionId: t.draft.revisionId, publishKey: publishKey(1) });

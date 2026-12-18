@@ -6,9 +6,12 @@ import type { SiteModel } from './site-model';
  * A revision is an immutable-once-published snapshot of a SiteModel. At most one OPEN revision (DRAFT, IN_REVIEW, APPROVED) exists per site.
  * Rollback never edits history: it creates a new revision that copies an older model and goes through the same publish checks. It changes presentation only.
  */
-export const REVISION_STATES = ['DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHED', 'SUPERSEDED', 'WITHDRAWN', 'REJECTED', 'DISCARDED'] as const;
+/** SCHEDULED is reserved for lane N (scheduled publish): no v1 code moves a revision into it. */
+export const REVISION_STATES = ['DRAFT', 'IN_REVIEW', 'APPROVED', 'SCHEDULED', 'PUBLISHED', 'SUPERSEDED', 'WITHDRAWN', 'REJECTED', 'DISCARDED'] as const;
 export type RevisionState = (typeof REVISION_STATES)[number];
 export const OPEN_STATES: readonly RevisionState[] = ['DRAFT', 'IN_REVIEW', 'APPROVED'];
+/** States whose content is immutable: a publication snapshot can never be edited, only superseded or withdrawn. */
+export const IMMUTABLE_STATES: readonly RevisionState[] = ['SCHEDULED', 'PUBLISHED', 'SUPERSEDED', 'WITHDRAWN', 'REJECTED', 'DISCARDED'];
 export type RevisionKind = 'EDIT' | 'ROLLBACK';
 
 export interface RevisionRecord {
@@ -50,7 +53,8 @@ export interface LivePointer {
 const TRANSITIONS: Record<RevisionState, readonly RevisionState[]> = {
   DRAFT: ['IN_REVIEW', 'APPROVED', 'PUBLISHED', 'DISCARDED'],
   IN_REVIEW: ['DRAFT', 'APPROVED', 'REJECTED', 'DISCARDED'],
-  APPROVED: ['DRAFT', 'PUBLISHED', 'DISCARDED'],
+  APPROVED: ['DRAFT', 'PUBLISHED', 'SCHEDULED', 'DISCARDED'],
+  SCHEDULED: ['PUBLISHED', 'DRAFT', 'DISCARDED'],
   PUBLISHED: ['SUPERSEDED', 'WITHDRAWN'],
   SUPERSEDED: [],
   WITHDRAWN: [],

@@ -78,6 +78,11 @@ describe('provider sites engine (real database)', () => {
     expect((await e.repo.getLive(e.site.siteId))!.appliedPublicationVersion).toBe(2);
     expect(await e.svc.publicProjection(e.site.siteId)).not.toBeNull();
   });
+  it('a published snapshot is immutable on the real store', async () => {
+    const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: 'key-immut-00001' });
+    const pub = (await e.repo.getRevision(d.revisionId))!;
+    await expect(e.repo.updateRevision(pub.revisionId, pub.version, { model: pub.model, contentHash: 'x' })).rejects.toBeInstanceOf(RevisionConflictError);
+  });
   it('events are append only and ordered newest first', async () => {
     const e = await engine(); const d = await draftOf(e); await e.svc.publish(owner, e.site.siteId, { revisionId: d.revisionId, publishKey: 'key-events-0001' });
     expect((await e.repo.listEvents(e.site.siteId, 10)).map((x) => x.event)).toEqual(expect.arrayContaining(['DRAFT_OPENED', 'PUBLISHED']));

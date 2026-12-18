@@ -1,6 +1,6 @@
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
-import { OPEN_STATES, type LivePointer, type RevisionRecord, type RevisionState } from './revision-core';
+import { IMMUTABLE_STATES, OPEN_STATES, type LivePointer, type RevisionRecord, type RevisionState } from './revision-core';
 import type { SiteModel } from './site-model';
 import { PublishKeyReuseError, RevisionConflictError, type SiteEvent, type SitesRepo } from './sites.port';
 
@@ -43,6 +43,7 @@ export class PrismaSitesRepo implements SitesRepo {
   async updateRevision(id: string, expectedVersion: number, patch: Partial<RevisionRecord>) {
     const cur = await this.db.providerSiteRevision.findUnique({ where: { id } }); if (!cur) throw new Error('revision not found');
     const state = (patch.state ?? cur.state) as RevisionState;
+    if (IMMUTABLE_STATES.includes(cur.state as RevisionState) && (patch.model !== undefined || patch.contentHash !== undefined)) throw new RevisionConflictError('immutable');
     try {
       const n = await this.db.providerSiteRevision.updateMany({ where: { id, version: expectedVersion }, data: { ...(patch.state !== undefined && { state: patch.state }), ...(patch.model !== undefined && { model: patch.model as unknown as Prisma.InputJsonValue }), ...(patch.contentHash !== undefined && { contentHash: patch.contentHash }), ...(patch.reviewerSub !== undefined && { reviewerSub: patch.reviewerSub }), ...(patch.approvedHash !== undefined && { approvedHash: patch.approvedHash }), ...(patch.note !== undefined && { note: patch.note }), ...(patch.baseNumber !== undefined && { baseNumber: patch.baseNumber }), openKey: openKey(cur.siteId, state), version: { increment: 1 } } });
       if (n.count === 0) throw new RevisionConflictError(id);

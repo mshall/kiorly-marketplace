@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { OPEN_STATES, type LivePointer, type RevisionRecord } from './revision-core';
+import { IMMUTABLE_STATES, OPEN_STATES, type LivePointer, type RevisionRecord } from './revision-core';
 import { PublishKeyReuseError, RevisionConflictError, type SiteEvent, type SitesRepo } from './sites.port';
 
 /** In-memory store with the same guarantees as the SQL one. Unit tests and local fixtures only. */
@@ -24,6 +24,7 @@ export class MemorySitesRepo implements SitesRepo {
   async updateRevision(id: string, expectedVersion: number, patch: Partial<RevisionRecord>) {
     const cur = this.revisions.get(id); if (!cur) throw new Error('revision not found');
     if (cur.version !== expectedVersion) throw new RevisionConflictError(id);
+    if (IMMUTABLE_STATES.includes(cur.state) && (patch.model !== undefined || patch.contentHash !== undefined)) throw new RevisionConflictError('immutable');
     if (patch.state && OPEN_STATES.includes(patch.state) && !OPEN_STATES.includes(cur.state) && this.forSite(cur.siteId).some((x) => OPEN_STATES.includes(x.state))) throw new RevisionConflictError('open-draft');
     const next = { ...cur, ...this.c(patch), version: cur.version + 1, updatedAt: this.clock().toISOString() } as RevisionRecord;
     this.revisions.set(id, next); return this.c(next);

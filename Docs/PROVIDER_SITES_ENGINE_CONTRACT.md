@@ -93,6 +93,18 @@ Migration `20271221100000_provider_sites_v6b`: additive, three new tables `Provi
 - **V5-B (renderer)**: call `publicProjection(siteId)` after `ProviderDomainsService.resolve`; answer every `null` with the generic not-found; honour `indexable` from the resolver; use `previewProjection` only with a signed-in viewer.
 - Do not store prices, stock or patient data in the model; do not bypass the gateway; do not add reserved paths outside `RESERVED_PATH_SEGMENTS`.
 
-## 9. Not in v1 (declared)
+## 9. Extension points for lane N (builder, templates, scheduling) and the V8 addendum
+
+Compatible by design, nothing here needs a breaking change:
+- **Version classes**: published = the live pointer's revision; draft = the single open revision; historical = SUPERSEDED/WITHDRAWN; **scheduled** = state `SCHEDULED` is reserved (APPROVED -> SCHEDULED -> PUBLISHED). Lane N adds a `scheduledFor` column (additive migration), a durable job that calls the same `doPublish` path with a publish key derived from the revision, and flips `capabilities.scheduledPublish`. Optimistic concurrency is already per revision (`version`) and per live pointer.
+- **Immutable snapshots**: a revision in `PUBLISHED, SUPERSEDED, WITHDRAWN, SCHEDULED, REJECTED, DISCARDED` refuses model or hash edits at repository level (`immutable`), tested on memory and SQL stores.
+- **Presentation-only rollback**: already the only rollback; it copies a model into a new revision and has no handle on bookings, orders, payments, grants or records.
+- **Template switching with a recoverable section library**: `theme.templateId` is just an id and pages/sections are template independent. A switch is an ordinary draft save. Lane N bumps the model to `schemaVersion 2` (additive, `sectionLibrary?: Section[]`: sections a new template cannot place, kept, not rendered and not projected, restorable) and registers templates; v1 documents stay readable. A switch is allowed on a draft only; a published revision can never be switched in place.
+- **Editing a published site**: `openDraft` already starts from the live model; the live site keeps serving until the draft publishes.
+- **Auto draft per organisation (section 05)**: call `openDraft(..., {preset})` from an idempotent backfill with the verified profile as seed; it creates a DRAFT only and never publishes. Publishing still needs the explicit publish call and the context blockers.
+- **Domain reservations and state machine (v8-a-reservations)**: the engine does not touch reservation files. It only calls `RegistryGateway.setPublication` and `bumpPublicationVersion`; any new domain state is invisible to it as long as the registry keeps `publication` and `publicationVersion` semantics.
+- **Builder UI and section catalogue**: add section types to `SECTION_TYPES` and a validator branch in `validateSiteModel`; add modules to `MODULE_REGISTRY`.
+
+## 10. Not in v1 (declared)
 
 Scheduled publish; HTTP routes and editor UI (V6-C); per-product adapters and worklists (the six product lanes); durable idempotency store and journey table; entitlement, licence and consent providers (product lanes bind them); sitemap and SEO output (V5-B); measurement (V6-J); hosted verification (TEST deploy is flags OFF, tables only). Evidence label for all of the above: UNVERIFIED until built.
