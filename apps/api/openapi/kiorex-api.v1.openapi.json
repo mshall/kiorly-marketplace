@@ -75967,6 +75967,346 @@
           "passport-v3"
         ]
       }
+    },
+    "/api/v1/me/passport-v3/navigation": {
+      "get": {
+        "operationId": "PassportV3G2PatientController_navigation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tabs, Home card and Discover availability for this person and place at this stage (safe default when configuration cannot be trusted)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/home-card/dismiss": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_dismiss",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dismiss the Home coming-soon card (frequency limited)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon": {
+      "get": {
+        "operationId": "PassportV3G2PatientController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Service areas with their honest availability here, and my own entries",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_join",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Notify me / join early access for one place and service (one record per scope; repeat requests update it)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}": {
+      "patch": {
+        "operationId": "PassportV3G2PatientController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change interests, place, kind or the separate marketing choice",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      },
+      "delete": {
+        "operationId": "PassportV3G2PatientController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw: effective before the next delivery decision",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/subscriptions/{id}/verify": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Complete a pending verification once the contact is verified",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/coming-soon/withdraw-all": {
+      "post": {
+        "operationId": "PassportV3G2PatientController_withdrawAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw every entry and suppress all further notices",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/settings": {
+      "get": {
+        "operationId": "PassportV3G2AdminController_settings",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Teaser and fifth-tab placement settings for a market",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      },
+      "put": {
+        "operationId": "PassportV3G2AdminController_setSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set the teaser shown while nothing is live, or the Discover tab placement (service \"*\"); versioned, reason required, audited",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/stats": {
+      "get": {
+        "operationId": "PassportV3G2AdminController_stats",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Entries per place, service and status (small counts suppressed)",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/invite": {
+      "post": {
+        "operationId": "PassportV3G2AdminController_invite",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite early-access entries of an invite-only or beta scope",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch": {
+      "post": {
+        "operationId": "PassportV3G2AdminController_dispatch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only",
+        "tags": [
+          "passport-v3-g2"
+        ]
+      }
     }
   },
   "info": {

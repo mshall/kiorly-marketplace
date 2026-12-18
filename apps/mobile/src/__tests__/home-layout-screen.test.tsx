@@ -18,6 +18,7 @@ jest.mock("@/components/feature", () => ({ MarketGateBanner: () => null }));
 jest.mock("@/components/BrandHeader", () => ({ BrandHeader: () => null }));
 jest.mock("@/components/SignOutSheet", () => ({ SignOutSheet: () => null }));
 jest.mock("@/modules/continuity/ContinuityCards", () => ({ ContinuityCards: () => null }));
+jest.mock("@/components/DiscoverTeaser", () => ({ DiscoverTeaser: () => null }));
 
 const open = () => render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}><ThemeProvider><Home /></ThemeProvider></SafeAreaProvider>);
 
