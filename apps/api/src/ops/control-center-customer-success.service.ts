@@ -7,11 +7,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { healthScore } from '../provider-success/provider-success-public';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { allowedMarketsForAssignmentsEnv } from './ops-public';
+import { deploymentSupportedMarkets } from './control-center-p12';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
 import {
   CS_ACCOUNT_DB_FIELDS,
   CS_APPLICATION_DB_FIELDS,
   CS_CONNECTION_DB_FIELDS,
+  CS_REGISTRY_INDEX_DB_FIELDS,
   csOrgRowInScope,
   csPrefetchOrgRefIn,
   csRecordPrefetchWhere,
@@ -19,7 +21,7 @@ import {
   type CsPortfolioScopeMeta,
   type CsScope,
 } from './control-center-customer-success-scope';
-import { scopeDimensionUnion } from '../common/assignment-scoped-query';
+import { scopeDimensionUnion, scopeTuplesWhere } from '../common/assignment-scoped-query';
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
   adoptionOf, buildReport, csCapabilities, customerSuccessDenial, filterRows, indicatorsFor, isOverdue, milestonesFor, onboardingProgress,
@@ -593,6 +595,167 @@ export class ControlCenterCustomerSuccessService {
     opts: { uncapped?: boolean } = {},
   ): Promise<LoadOrgIndexBundle> {
     return this.loadOrgIndex(this.scopeOf(u), only, opts);
+  }
+
+  /**
+   * R11-08: rebuild the operational registry projection from the existing org-index sources.
+   * Ordinary page reads use this table. A rebuild runs only when a source watermark moves.
+   */
+  async ensureProviderRegistryIndex(): Promise<void> {
+    const source = await this.providerRegistrySourceFingerprint();
+    const state = await this.prisma.controlCenterProviderRegistryIndexState.findUnique({ where: { id: 'provider-registry' } });
+    if (state && state.sourceFingerprint === source.fingerprint) return;
+    await this.rebuildProviderRegistryIndex(source);
+  }
+
+  private async providerRegistrySourceFingerprint(): Promise<{ watermark: Date; fingerprint: string }> {
+    const [app, conn, account, mapping, master, appCount, connCount, accountCount, mappingCount, masterCount] = await Promise.all([
+      this.prisma.providerApplication.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.partnerConnection.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.customerSuccessAccount.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.identityMapping.findFirst({ where: { entityType: 'ORGANIZATION' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.masterOrganization.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.providerApplication.count(),
+      this.prisma.partnerConnection.count(),
+      this.prisma.customerSuccessAccount.count(),
+      this.prisma.identityMapping.count({ where: { entityType: 'ORGANIZATION' } }),
+      this.prisma.masterOrganization.count(),
+    ]);
+    const stamps = [app?.updatedAt, conn?.updatedAt, account?.updatedAt, mapping?.updatedAt, master?.updatedAt].filter((d): d is Date => !!d);
+    const watermark = stamps.length ? new Date(Math.max(...stamps.map((d) => d.getTime()))) : new Date(0);
+    const fingerprint = [
+      deploymentSupportedMarkets().join(','),
+      appCount, connCount, accountCount, mappingCount, masterCount,
+      watermark.toISOString(),
+    ].join('|');
+    return { watermark, fingerprint };
+  }
+
+  private async rebuildProviderRegistryIndex(source: { watermark: Date; fingerprint: string }): Promise<void> {
+    const markets = deploymentSupportedMarkets();
+    const scope: CsScope = {
+      markets,
+      source: 'legacy-roles',
+      tuples: [{
+        role: 'platform_owner',
+        product: ['business'],
+        country: markets,
+        organization: null,
+        tenant: null,
+        source: 'legacy-role',
+      }],
+    };
+    const index = await this.loadOrgIndex(scope, undefined, { uncapped: true });
+    const orgRefs = index.organisations.map((row) => row.orgRef);
+    await this.prisma.$transaction(async (tx) => {
+      if (!orgRefs.length) await tx.controlCenterProviderRegistryIndex.deleteMany();
+      else await tx.controlCenterProviderRegistryIndex.deleteMany({ where: { orgRef: { notIn: orgRefs } } });
+      for (const row of index.organisations) {
+        await tx.controlCenterProviderRegistryIndex.upsert({
+          where: { orgRef: row.orgRef },
+          create: {
+            orgRef: row.orgRef,
+            market: row.market,
+            productScope: 'business',
+            product: row.product,
+            name: row.name,
+            nameAr: row.nameAr,
+            canonicalOrgId: row.canonicalOrgId,
+            ownerSub: row.ownerSub,
+          },
+          update: {
+            market: row.market,
+            productScope: 'business',
+            product: row.product,
+            name: row.name,
+            nameAr: row.nameAr,
+            canonicalOrgId: row.canonicalOrgId,
+            ownerSub: row.ownerSub,
+          },
+        });
+      }
+      await tx.controlCenterProviderRegistryIndexState.upsert({
+        where: { id: 'provider-registry' },
+        create: { id: 'provider-registry', refreshedAt: new Date(), sourceWatermark: source.watermark, sourceFingerprint: source.fingerprint, rowCount: orgRefs.length },
+        update: { refreshedAt: new Date(), sourceWatermark: source.watermark, sourceFingerprint: source.fingerprint, rowCount: orgRefs.length },
+      });
+    });
+  }
+
+  /**
+   * R11-08: one assignment-preserving registry page from the projection.
+   * Filters, exact count, and cursor/offset run in the database.
+   */
+  async packageScopedOrgIndexPage(
+    u: AuthUser,
+    filter: { q?: string; market?: string; product?: string; owner?: string; page?: number; pageSize?: number; cursor?: string },
+    callerSub: string,
+  ): Promise<{ organisations: CsOrgIndexRow[]; matchedOrgs: number; total: number; page: number; pageSize: number; nextCursor: string | null }> {
+    await this.ensureProviderRegistryIndex();
+    const scope = this.scopeOf(u);
+    const pageSize = Math.min(Math.max(Number(filter.pageSize) || 50, 1), 200);
+    const page = Math.max(Number(filter.page) || 1, 1);
+    if (!scope.tuples.length || !scope.markets.length) {
+      return { organisations: [], matchedOrgs: 0, total: 0, page, pageSize, nextCursor: null };
+    }
+    // Fail closed when a seat restricts a dimension this projection cannot carry (vertical, facility, …).
+    const tupleWhere = scopeTuplesWhere(scope.tuples, CS_REGISTRY_INDEX_DB_FIELDS);
+    const scopeAnd: Record<string, unknown>[] = [
+      { market: { in: scope.markets } },
+      tupleWhere.OR.length ? tupleWhere : { orgRef: '__none__' },
+    ];
+    const matchedOrgs = await this.prisma.controlCenterProviderRegistryIndex.count({ where: { AND: scopeAnd } });
+    const filterAnd = [...scopeAnd];
+    if (filter.market) filterAnd.push({ market: filter.market.toUpperCase() });
+    if (filter.product) filterAnd.push({ product: { equals: filter.product, mode: 'insensitive' } });
+    if (filter.owner === 'me') filterAnd.push({ ownerSub: callerSub });
+    else if (filter.owner === 'unassigned') filterAnd.push({ ownerSub: null });
+    else if (filter.owner) filterAnd.push({ ownerSub: filter.owner });
+    const q = filter.q?.trim();
+    if (q) {
+      filterAnd.push({
+        OR: [
+          { orgRef: { contains: q, mode: 'insensitive' } },
+          { name: { contains: q, mode: 'insensitive' } },
+          { nameAr: { contains: q } },
+        ],
+      });
+    }
+    let cursor = filter.cursor?.trim() || undefined;
+    if (cursor) {
+      const hit = await this.prisma.controlCenterProviderRegistryIndex.findFirst({
+        where: { AND: [...filterAnd, { orgRef: cursor }] },
+        select: { orgRef: true },
+      });
+      if (!hit) cursor = undefined;
+    }
+    const pageWhere = cursor ? { AND: [...filterAnd, { orgRef: { gt: cursor } }] } : { AND: filterAnd };
+    const total = await this.prisma.controlCenterProviderRegistryIndex.count({ where: { AND: filterAnd } });
+    const rows = await this.prisma.controlCenterProviderRegistryIndex.findMany({
+      where: pageWhere,
+      orderBy: { orgRef: 'asc' },
+      skip: cursor ? 0 : (page - 1) * pageSize,
+      take: pageSize,
+    });
+    const organisations = rows
+      .filter((row) => csOrgRowInScope(scope, { orgRef: row.orgRef, market: row.market, canonicalOrgId: row.canonicalOrgId }))
+      .map((row) => ({
+        orgRef: row.orgRef,
+        market: row.market,
+        product: row.product,
+        name: row.name,
+        nameAr: row.nameAr,
+        canonicalOrgId: row.canonicalOrgId,
+        ownerSub: row.ownerSub,
+      }));
+    return {
+      organisations,
+      matchedOrgs,
+      total,
+      page: cursor ? 1 : page,
+      pageSize,
+      nextCursor: organisations.length ? organisations[organisations.length - 1]!.orgRef : null,
+    };
   }
 
   /**

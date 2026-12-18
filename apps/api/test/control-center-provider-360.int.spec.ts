@@ -70,6 +70,11 @@ describe('Control Center Provider 360 (PROV)', () => {
     ]);
     expect(eg.body.subscriptionStatuses).toEqual(expect.arrayContaining(['UNKNOWN', 'ACTIVE_PAID', 'NEVER_SUBSCRIBED']));
     expect(eg.body.queryPath).toBe('ORG_INDEX_PAGE');
+    const paged = await c.http().get(`${B}?page=1&pageSize=1`).set(await tok(['platform_owner']));
+    expect(paged.status).toBe(200);
+    expect(paged.body.organisations).toHaveLength(1);
+    expect(paged.body.pagination).toEqual(expect.objectContaining({ page: 1, pageSize: 1, total: 2 }));
+    expect(paged.body.portfolioScope?.capped).toBe(false);
     // R10-01: without billing credentials, subscription stays UNKNOWN even when org is LIVE.
     expect(eg.body.organisations[0].subscriptionStatus).toBe('UNKNOWN');
     expect(eg.body.organisations[0].statuses.commercialReadiness).toMatch(/READY|NOT_READY|UNKNOWN/);

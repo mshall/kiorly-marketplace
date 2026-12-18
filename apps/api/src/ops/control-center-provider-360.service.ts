@@ -343,25 +343,21 @@ export class ControlCenterProvider360Service {
     const queryPath: 'ORG_INDEX_PAGE' = 'ORG_INDEX_PAGE';
 
     if (!needsEnriched) {
-      // R10-16 / R11-08: indexed apps/conns/accounts → filter → paginate → enrich page only.
-      const index = await this.cs.packageScopedOrgIndex(u, undefined, { uncapped: true });
-      portfolioScope = index.portfolioScope;
-      const indexed = filterProvIndexRows(index.organisations, filter, u.sub);
-      indexed.sort((a, b) => a.orgRef.localeCompare(b.orgRef));
-      const cursored = applyProvCursor(indexed, filter.cursor);
-      const pageMeta = paginateProvRows(cursored, filter.cursor ? 1 : filter.page, filter.pageSize);
-      const pageRefs = pageMeta.items.map((r) => r.orgRef);
+      // R11-08: projection filter, exact count, and page happen in the database.
+      const pageMeta = await this.cs.packageScopedOrgIndexPage(u, filter, u.sub);
+      portfolioScope = { matchedOrgs: pageMeta.matchedOrgs, capped: false, cap: pageMeta.matchedOrgs };
+      const pageRefs = pageMeta.organisations.map((r) => r.orgRef);
       const { facts } = pageRefs.length
         ? await this.cs.packageScopedFacts(u, now, pageRefs)
         : { facts: [] as CsOrgFacts[] };
       const billingByOrg = await this.billingForFacts(facts, billingCache);
       organisations = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
       pagination = {
-        page: filter.cursor ? 1 : pageMeta.page,
+        page: pageMeta.page,
         pageSize: pageMeta.pageSize,
-        total: indexed.length,
-        totalPages: Math.max(1, Math.ceil(indexed.length / pageMeta.pageSize)),
-        nextCursor: pageMeta.items.length ? pageMeta.items[pageMeta.items.length - 1]!.orgRef : null,
+        total: pageMeta.total,
+        totalPages: Math.max(1, Math.ceil(pageMeta.total / pageMeta.pageSize)),
+        nextCursor: pageMeta.nextCursor,
       };
     } else {
       // R11-08: classification index (DB/index reads) + page-scoped full facts. Never load the full fact portfolio.
@@ -420,7 +416,7 @@ export class ControlCenterProvider360Service {
         'commercialReadiness from onboarding facts (subscriptionReady/payReady); subscriptionStatus from signed product billing projections — READY ≠ ACTIVE_PAID; missing billing ⇒ UNKNOWN',
       queryPath,
       queryPathNote:
-        'DB/index predicates + page-scoped fact enrichment (R10-16 / R11-08). Status/health/subscription filters classify on the assignment-preserving registry index; full facts load for the page only. Counts are exact scoped totals (no silent truncate).',
+        'Ordinary pages filter, count, and page the assignment-preserving registry projection in the database (R11-08). Status/health/subscription filters still classify on the full in-scope registry index; full facts load for the page only. Counts are exact scoped totals (no silent truncate).',
       thresholds: {
         staleActivityDays: DEFAULT_PROV_ACTIVITY_THRESHOLDS.activeDays,
         activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow,

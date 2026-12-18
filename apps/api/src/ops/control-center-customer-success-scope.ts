@@ -38,6 +38,13 @@ export const CS_SCOPE_FIELDS: ScopeFieldMap = {
 export const CS_APPLICATION_DB_FIELDS: ScopeFieldMap = { country: 'countryCode', tenant: 'orgRef' };
 export const CS_CONNECTION_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
 export const CS_ACCOUNT_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
+/** Projection columns for Provider Registry page reads (R11-08). */
+export const CS_REGISTRY_INDEX_DB_FIELDS: ScopeFieldMap = {
+  product: 'productScope',
+  country: 'market',
+  organization: 'canonicalOrgId',
+  tenant: 'orgRef',
+};
 
 export type CsPortfolioScopeMeta = { matchedOrgs: number; capped: boolean; cap: number };
 

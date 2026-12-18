@@ -10539,3 +10539,34 @@ model Pv2G6SearchEvalRun {
   createdBy      String
   createdAt      DateTime @default(now())
 }
+
+/// R11-08 operational projection for Provider Registry ordinary pages.
+/// Rebuilt from applications, partner connections, and Customer Success accounts.
+/// List/count/filter read this table; they do not load the authorized portfolio.
+model ControlCenterProviderRegistryIndex {
+  orgRef          String   @id
+  market          String
+  /// Always `business` so assignment product scope can be applied on this row.
+  productScope    String   @default("business")
+  /// Vertical kind (CLINIC, DENTAL, …) when known.
+  product         String?
+  name            String?
+  nameAr          String?
+  canonicalOrgId  String?
+  ownerSub        String?
+  updatedAt       DateTime @updatedAt
+
+  @@index([market, orgRef])
+  @@index([product, orgRef])
+  @@index([ownerSub, orgRef])
+  @@index([canonicalOrgId])
+}
+
+model ControlCenterProviderRegistryIndexState {
+  id                 String   @id
+  refreshedAt        DateTime
+  sourceWatermark    DateTime
+  /// Markets + source counts + watermark. A delete or rename that does not raise the max timestamp still rebuilds.
+  sourceFingerprint  String   @default("")
+  rowCount           Int
+}
