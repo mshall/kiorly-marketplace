@@ -29164,6 +29164,1911 @@
         ]
       }
     },
+    "/api/v1/me/passport-v2/personas": {
+      "get": {
+        "operationId": "PassportV2G4MeController_available",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Personas this sign-in could act as (derived by the server)",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/personas/switch": {
+      "post": {
+        "operationId": "PassportV2G4MeController_switch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Act as one persona in one tab; privileged personas need fresh MFA (401/403 STEP_UP_REQUIRED)",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/personas/current": {
+      "get": {
+        "operationId": "PassportV2G4MeController_current",
+        "parameters": [
+          {
+            "name": "tabId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The tab's acting context; a revoked one tells the client to clear that partition",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/personas/sign-out": {
+      "post": {
+        "operationId": "PassportV2G4MeController_out",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "End one persona in every tab; other personas stay",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/personas/sign-out-all": {
+      "post": {
+        "operationId": "PassportV2G4MeController_outAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Shared-device sign-out of every context of this browser session",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/personas/check-access": {
+      "post": {
+        "operationId": "PassportV2G4MeController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Server verdict for patient-owned data from the tab's context (employment never unlocks it)",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/professional/{practitionerId}/sites": {
+      "get": {
+        "operationId": "PassportV2G4MeController_sites",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Each affiliated site with its own decision (own profile only)",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/professional/{practitionerId}/publication/{facilityId}": {
+      "put": {
+        "operationId": "PassportV2G4MeController_consent",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grant or withdraw consent to be published at one site (own profile only)",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/transitions/tasks": {
+      "get": {
+        "operationId": "PassportV2G4MeController_tasks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own appointments affected by a provider departure or closure",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/transitions/tasks/{id}/choose": {
+      "post": {
+        "operationId": "PassportV2G4MeController_choose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Patient chooses; nothing is moved to another provider without this choice",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/service-concepts": {
+      "get": {
+        "operationId": "PassportV2G4PublicController_list",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "ACTIVE service concepts with four-language names; no reviewer identities, no unapproved preparation text",
+        "tags": [
+          "passport-v2-g4"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/services": {
+      "put": {
+        "operationId": "PassportV2G4PartnerController_reg",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Declare a local service; returns CANDIDATE concepts (never auto-approved). Unmapped services stay usable locally",
+        "tags": [
+          "partner"
+        ]
+      },
+      "get": {
+        "operationId": "PassportV2G4PartnerController_mine",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own local services and mapping status",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/providers/{practitionerId}/sites/{facilityId}": {
+      "get": {
+        "operationId": "PassportV2G4PartnerController_site",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Eligibility of one professional at one of the organisation's own sites (reason codes only)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/providers/{practitionerId}/busy": {
+      "get": {
+        "operationId": "PassportV2G4PartnerController_busy",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Busy blocks of the professional across all facilities; other facilities appear as opaque BUSY",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/affiliations/{id}/dispute": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_dispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dispute an affiliation at one of the organisation's own sites; that site only is stopped until decided",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_create",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a dated departure or closure (draft)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}": {
+      "get": {
+        "operationId": "PassportV2G4PartnerController_view",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Transition, tasks, custody plan, whether access is still active",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/preview": {
+      "get": {
+        "operationId": "PassportV2G4PartnerController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The review tasks a schedule would create",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/schedule": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Schedule; a date already due takes effect at once and removes former access",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/cancel": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel before it takes effect",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/tasks/{taskId}/resolve": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_resolve",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a facility-owned task (never a patient's own appointment decision)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/custody": {
+      "put": {
+        "operationId": "PassportV2G4PartnerController_custody",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Closure custody plan draft",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/custody/submit": {
+      "post": {
+        "operationId": "PassportV2G4PartnerController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit the custody plan for two-person Kiorly review",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/transitions/{id}/patient-list": {
+      "get": {
+        "operationId": "PassportV2G4PartnerController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Always refused: a transition never moves a patient list",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a draft service concept with a stable id",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/{id}": {
+      "put": {
+        "operationId": "PassportV2G4OpsController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit a concept: new version, back to DRAFT",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/{id}/activate": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_activate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Activate (a reviewer other than the editor)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/{id}/translations/{locale}/approve": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_tr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a reviewed translation APPROVED",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/{id}/versions": {
+      "get": {
+        "operationId": "PassportV2G4OpsController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Version history",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/mappings": {
+      "get": {
+        "operationId": "PassportV2G4OpsController_queue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mapping review queue",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/mappings/{id}/decision": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a mapping (not by the proposer; warnings acknowledged)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/equivalences": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_eq",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a validated equivalence between two concepts (needed to compare prices across them)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/equivalences/{id}/withdraw": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_wd",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw an equivalence",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/price-comparability": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_cmp",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether two offers may be compared; reason codes when not",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/merge": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_merge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Merge two concepts (reversible; bookings untouched)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/concepts/split": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_split",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Split a concept into existing ACTIVE children (reversible)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/restructures/{id}/undo": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_undo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo a merge or split exactly",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/disputes/{id}/decision": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_dd",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decide an affiliation dispute (not the person who raised it)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/providers/{practitionerId}/duplicate-scan": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_scan",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open review cases for likely duplicate profiles (never merges)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/duplicate-cases": {
+      "get": {
+        "operationId": "PassportV2G4OpsController_dq",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Duplicate review queue",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/duplicate-cases/{id}/decision": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_dc",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Merge, keep separate, escalate or unmerge (reviewer is not the opener)",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/custody/{planId}/review": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_cr",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Review a closure custody plan; two different reviewers approve",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/transitions/sweep": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_sweep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Apply due transitions and default unanswered appointment tasks now",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/passport-v2/transitions/contact-check": {
+      "post": {
+        "operationId": "PassportV2G4OpsController_contact",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether a notice to a patient about a transition is permitted",
+        "tags": [
+          "passport-v2-g4-ops"
+        ]
+      }
+    },
     "/api/v1/public/passport-v2/search": {
       "post": {
         "operationId": "PassportV2G6PublicController_query",
