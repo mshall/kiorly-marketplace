@@ -77474,6 +77474,924 @@
           "passport-v3-g4-ops"
         ]
       }
+    },
+    "/api/v1/me/organizer/overview": {
+      "get": {
+        "operationId": "PatientOrganizerController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B first-run state: counts and what is NOT required (provider, payment, location, Marketplace)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items": {
+      "get": {
+        "operationId": "PatientOrganizerController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B list/search the organizer by subject, category, doctor, visit, date range or private text query (server-side, never logged)",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B add a file (PDF/JPEG/PNG base64) or text (note, medication list); source is patient-entered or imported, never verified",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B item detail with private note, text and version history",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientOrganizerController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit metadata, note or text",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a patient-entered/imported item and its bytes (provider originals can only be archived)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/versions": {
+      "post": {
+        "operationId": "PatientOrganizerController_newVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B replace the file with a new version (older versions stay retrievable)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/content": {
+      "get": {
+        "operationId": "PatientOrganizerController_content",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file, inline, private cache, nosniff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B protected preview/download of the file (owner only, auth header, no-store; never a URL token)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/archive": {
+      "post": {
+        "operationId": "PatientOrganizerController_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B archive",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/restore": {
+      "post": {
+        "operationId": "PatientOrganizerController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B restore from archive",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/wrong-person": {
+      "post": {
+        "operationId": "PatientOrganizerController_wrong",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B flag an upload as the wrong person: it leaves all views and file access stops until resolved",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/wrong-person/resolve": {
+      "post": {
+        "operationId": "PatientOrganizerController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B resolve a wrong-person review: REASSIGN to another person you manage, or KEEP",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/export": {
+      "get": {
+        "operationId": "PatientOrganizerController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B export manifest of everything in the organizer (audited)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads": {
+      "post": {
+        "operationId": "PatientOrganizerController_initUpload",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B start (or resume by clientRequestId) a chunked upload that survives interruption",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_uploadStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B which chunks the server already has",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_abort",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B abandon an upload and drop its chunks",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}/chunks/{index}": {
+      "put": {
+        "operationId": "PatientOrganizerController_chunk",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "index",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B send one chunk (idempotent)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}/complete": {
+      "post": {
+        "operationId": "PatientOrganizerController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B assemble, verify hash and size, scan and store (repeat-safe)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors": {
+      "get": {
+        "operationId": "PatientOrganizerController_doctors",
+        "parameters": [
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B My Doctors: private saved contacts with connection state and possible duplicates",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_addDoctor",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B save a practitioner or facility privately (never published, never matched)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_doctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B contact with its documents count, personal appointments and link history",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientOrganizerController_editDoctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit or archive a saved contact",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_deleteDoctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a private contact (its documents stay, unlinked)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/connection-request": {
+      "post": {
+        "operationId": "PatientOrganizerController_request",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B patient-initiated request to link a saved contact to a Kiorly provider; shares no history",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/connection-reverse": {
+      "post": {
+        "operationId": "PatientOrganizerController_reverse",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B undo a request or a mistaken link; private history stays",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/merge": {
+      "post": {
+        "operationId": "PatientOrganizerController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B merge a duplicate into another of your contacts (reversible)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/unmerge": {
+      "post": {
+        "operationId": "PatientOrganizerController_unmerge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B undo a merge",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/appointments": {
+      "get": {
+        "operationId": "PatientOrganizerController_appts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B personal appointments (always labelled personal entries, never confirmed reservations)",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_addAppt",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B add a personal appointment",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/appointments/{id}": {
+      "patch": {
+        "operationId": "PatientOrganizerController_editAppt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit, cancel or mark done",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_deleteAppt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a personal appointment",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
     }
   },
   "info": {

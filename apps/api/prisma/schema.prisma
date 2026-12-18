@@ -10926,3 +10926,111 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+// ── V7-B Personal Health Organizer + My Doctors (additive; migration 20271221100000) ──
+model PatientOrganizerItem {
+  id               String    @id // kx_org_<id>
+  sub              String // owner account; every read and write is scoped by it
+  subjectRef       String // SELF or a Dependant id the account guards
+  category         String // EXTERNAL_REPORT | LAB_RESULT | PRESCRIPTION_IMAGE | IMAGING_REPORT | INSURANCE_CARD | PERSONAL_NOTE | MEDICATION_LIST | FAMILY_DOCUMENT | OTHER
+  title            String
+  docDate          DateTime?
+  source           String    @default("PATIENT_ENTERED") // PATIENT_ENTERED | IMPORTED | PROVIDER_ISSUED | CORRECTED
+  uploaderSub      String
+  verifyStatus     String    @default("UNVERIFIED") // never promoted by an upload
+  version          Int       @default(1)
+  contactId        String?
+  visitRef         String?
+  tags             String[]  @default([])
+  noteEnc          String? // private note, encrypted, never searched or shared by default
+  textEnc          String? // patient-entered text body (note / medication list)
+  storageKey       String?
+  fileName         String?
+  mimeType         String?
+  sizeBytes        Int?
+  sha256           String?
+  priorVersions    Json      @default("[]")
+  status           String    @default("ACTIVE") // ACTIVE | ARCHIVED | QUARANTINED | UNDER_REVIEW | DELETED
+  quarantineReason String?
+  reviewReason     String?
+  clientRequestId  String?
+  archivedAt       DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([sub, clientRequestId])
+  @@index([sub, status])
+  @@index([sub, subjectRef])
+  @@index([sub, contactId])
+}
+
+model PatientOrganizerUpload {
+  id              String   @id
+  sub             String
+  subjectRef      String
+  category        String
+  title           String
+  fileName        String
+  mimeType        String
+  totalBytes      Int
+  chunkCount      Int
+  sha256          String
+  received        Int[]    @default([])
+  status          String   @default("OPEN") // OPEN | COMPLETED | ABORTED
+  itemId          String?
+  clientRequestId String
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+
+  @@unique([sub, clientRequestId])
+}
+
+model PatientContact {
+  id           String    @id // kx_pct_<id>
+  sub          String
+  name         String
+  kind         String    @default("PRACTITIONER") // PRACTITIONER | FACILITY
+  specialty    String?
+  phoneEnc     String?
+  addressEnc   String?
+  noteEnc      String?
+  connection   String    @default("SAVED_PRIVATELY") // SAVED_PRIVATELY | CONNECTION_REQUESTED | VERIFIED_CONNECTION
+  providerRef  String?
+  mergedIntoId String?
+  archivedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([sub])
+}
+
+model PatientContactEvent {
+  id        String   @id
+  sub       String
+  contactId String
+  type      String // CREATED | CONNECTION_REQUESTED | CONNECTION_VERIFIED | LINK_REVERSED | MERGED | UNMERGED
+  fromState String?
+  toState   String?
+  ref       String?
+  createdAt DateTime @default(now())
+
+  @@index([contactId])
+}
+
+model PatientPersonalAppointment {
+  id         String    @id // kx_pap_<id>
+  sub        String
+  subjectRef String
+  contactId  String?
+  title      String
+  startsAt   DateTime
+  endsAt     DateTime?
+  timeZone   String    @default("Africa/Cairo")
+  placeEnc   String?
+  noteEnc    String?
+  status     String    @default("PLANNED") // PLANNED | CANCELLED | DONE (a personal entry; never a provider reservation)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([sub, startsAt])
+}
