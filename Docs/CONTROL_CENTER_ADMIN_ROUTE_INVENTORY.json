@@ -104,7 +104,7 @@
       "marketing": 52,
       "cms": 16,
       "facilities": 5,
-      "shell": 146,
+      "shell": 147,
       "search": 1,
       "approvals": 1,
       "cs": 28,
@@ -118,12 +118,12 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1098
+    "operationCount": 1099
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 332,
-    "BUSINESS": 238,
+    "BUSINESS": 239,
     "SHARED": 136,
     "PUBLIC": 17
   },
@@ -12858,6 +12858,29 @@
         "internal back office"
       ],
       "summary": "R10-20: seed default disabled rules (registration/trial/usage/renewal/payment)",
+      "controllerHint": "internal back office",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/run-due",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/run-due",
+      "operationId": "ProviderFollowupController_runDue",
+      "tags": [
+        "internal back office"
+      ],
+      "summary": "R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation.",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -43234,6 +43257,38 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/rules/seed",
       "operationId": "ProviderFollowupController_seed"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "shell",
+      "controller": "ProviderFollowupController",
+      "handler": "runDue",
+      "method": "POST",
+      "route": "admin/internal/control-center/provider-followups/run-due",
+      "resource": "provider-followups/run-due",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/control-center-enablement.unit.spec.ts",
+        "apps/api/test/admin-route-classification.int.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/internal/control-center/provider-followups/run-due",
+      "operationId": "ProviderFollowupController_runDue"
     },
     {
       "repository": "mshall/kiorly-marketplace",
