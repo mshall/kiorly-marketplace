@@ -6,3 +6,5 @@ export * from './host-core';
 export * from './registry-core';
 export * from './resolver-core';
 export type { RegistryRepo } from './registry.port';
+export { ProviderSubdomainsModule } from './subdomains/provider-subdomains.module';
+export { SubdomainLifecycleService, SubdomainError } from './subdomains/subdomain-lifecycle.service';

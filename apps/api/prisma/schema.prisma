@@ -10876,6 +10876,8 @@ model ProviderSlugQuarantine {
   siteId    String
   until     DateTime
   reason    String
+  /// V7: redirect to the current primary stops here (default 30 days); the quarantine (90 days) outlives it.
+  redirectUntil DateTime?
   createdAt DateTime @default(now())
 
   @@index([siteId])
@@ -10926,3 +10928,53 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+// ═══════════════ PROVIDER SUBDOMAIN LIFECYCLE V7 (07-12) ═══════════════
+/// Temporary hold on a slug for one site. Atomic: slugKey is unique while ACTIVE, purposeKey allows one ACTIVE reservation per site and purpose. Server time decides expiry.
+model ProviderSlugReservation {
+  id             String   @id
+  siteId         String
+  organizationId String
+  purpose        String // INITIAL | RENAME
+  slug           String
+  status         String // ACTIVE | CONSUMED | RELEASED | EXPIRED
+  slugKey        String?  @unique
+  purposeKey     String?  @unique
+  idempotencyKey String?
+  expiresAt      DateTime
+  hardExpiresAt  DateTime
+  extensions     Int      @default(0)
+  reminderSentAt DateTime?
+  endedAt        DateTime?
+  createdAt      DateTime @default(now())
+
+  @@unique([siteId, idempotencyKey])
+  @@index([status, expiresAt])
+  @@index([organizationId, createdAt])
+}
+
+/// Stable, opaque, Kiorly-controlled redirect id printed in QR codes. Resolves by site id to the site's CURRENT primary host, never by slug, so a reused slug never receives old traffic.
+model ProviderSiteRedirect {
+  id        String    @id
+  siteId    String
+  kind      String // QR
+  label     String?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([siteId])
+}
+
+/// Confusable or impersonation-looking names wait here for a platform decision (state REVIEW_REQUIRED).
+model ProviderSlugReview {
+  slug       String    @id
+  siteId     String
+  organizationId String
+  reason     String
+  status     String // PENDING | APPROVED | REJECTED
+  decidedBy  String?
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([status, createdAt])
+}
+// ═══════════════ PROVIDER SUBDOMAIN LIFECYCLE V7 (end) ═══════════════
