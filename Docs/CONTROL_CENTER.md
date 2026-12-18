@@ -783,7 +783,7 @@ Orchestration read model over existing SoRs. **No second calendar table.** Flag 
 |---|---|
 | Sales demos / provider follow-ups | `GrowthProviderProspect.demoAt` / `followUpAt` when CRM flag is on |
 | Onboarding | CS `ONBOARDING` tasks when CS is on; ProviderOpsCase SLA due |
-| Migration milestones | **UNAVAILABLE** — no Migration Hub read; IdP migration jobs are a different SoR |
+| Migration milestones | Migration Hub `listJobs` current stage at `updatedAt`. Unconfigured or unreachable hub ⇒ **UNAVAILABLE**. Jobs with no resolvable organisation market are omitted. IdP migration jobs are a different SoR. |
 | Trial / renewal | CS-recorded dates plus signed product billing `trialEndsAt` / `renewalAt` |
 | Contract expiry | `RaAgreement.effectiveTo`, travel supplier `validTo` (operational only) |
 | Package / price / discount windows | Plan price proposal `effectiveFrom`; sponsored promotions and campaigns |
@@ -794,7 +794,7 @@ Orchestration read model over existing SoRs. **No second calendar table.** Flag 
 | Access reviews | Open campaign `dueAt` |
 | Privileged assignment expiry | JIT `expiresAt` and seat `effectiveUntil` |
 
-Classification: **SHARED** (`admin/internal/control-center/calendar`). Ops UI `/control-center/calendar` (EN+AR). Residual: Migration Hub, and any source whose programme flag is OFF stays DISABLED rather than OK/zero.
+Classification: **SHARED** (`admin/internal/control-center/calendar`). Ops UI `/control-center/calendar` (EN+AR). Residual: Migration Hub is UNAVAILABLE until `KX_MIGRATION_HUB_BASE_URL` and `KX_MIGRATION_HUB_SERVICE_TOKEN` are set; any source whose programme flag is OFF stays DISABLED rather than OK/zero. Hub is not deployed on kx-test.
 
 ## Unified Reporting Center + Secure Export (ENT-03 / ENT-04 — BUILT / FIXTURE_TESTED)
 

@@ -11,6 +11,7 @@ import {
   eventVisible,
   okSource,
   parseCalendarQuery,
+  migrationMilestoneEvent,
   recountVisibleSources,
   resolveCalendarFilters,
   unavailableSource,
@@ -143,7 +144,7 @@ describe('R11-21 filter scope (assignment-preserving)', () => {
 
 describe('R11-21 unavailable source', () => {
   it('UNAVAILABLE keeps eventCount null, never zero', () => {
-    const row = unavailableSource('migration_milestones', 'MIGRATION_HUB_READ_UNAVAILABLE', 'no Migration Hub read');
+    const row = unavailableSource('migration_milestones', 'HUB_NOT_CONFIGURED', 'Migration Hub is not configured');
     expect(row.status).toBe('UNAVAILABLE');
     expect(row.eventCount).toBeNull();
     expect(row.eventCount).not.toBe(0);
@@ -164,13 +165,50 @@ describe('R11-21 unavailable source', () => {
     const recounted = recountVisibleSources(
       [
         okSource('credential_expiry', 4),
-        unavailableSource('migration_milestones', 'MIGRATION_HUB_READ_UNAVAILABLE', 'no Migration Hub read'),
+        unavailableSource('migration_milestones', 'HUB_NOT_CONFIGURED', 'Migration Hub is not configured'),
       ],
       [{ source: 'credential_expiry' }],
     );
     expect(recounted[0]?.eventCount).toBe(1);
     expect(recounted[1]?.status).toBe('UNAVAILABLE');
     expect(recounted[1]?.eventCount).toBeNull();
+  });
+
+  it('a Migration Hub milestone without a market is dropped, and an EG stage stays inside an EG Business seat', () => {
+    expect(migrationMilestoneEvent({
+      jobId: 'mhjob_1',
+      stage: 'GO_LIVE',
+      updatedAt: '2026-12-18T10:00:00.000Z',
+      market: '',
+      orgRef: 'org-eg',
+      ownerSub: null,
+    })).toBeNull();
+    const eg = migrationMilestoneEvent({
+      jobId: 'mhjob_1',
+      stage: 'GO_LIVE',
+      updatedAt: '2026-12-18T10:00:00.000Z',
+      market: 'eg',
+      orgRef: 'org-eg',
+      ownerSub: 'owner-1',
+    });
+    expect(eg?.market).toBe('EG');
+    expect(eg?.product).toBe('business');
+    expect(eg?.href).toBe('/control-center/providers/org-eg');
+    const principal = { roles: ['kiorly_sales'], assignments: [egBusiness] };
+    const resolved = resolveCalendarFilters({ principal, env: { CONTROL_CENTER_MARKETS: 'EG,SA' } });
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok || !eg) return;
+    expect(eventCoveredByTuples(eg, resolved.tuples)).toBe(true);
+    const sa = migrationMilestoneEvent({
+      jobId: 'mhjob_2',
+      stage: 'FAILED',
+      updatedAt: '2026-12-18T10:00:00.000Z',
+      market: 'SA',
+      orgRef: 'org-sa',
+      ownerSub: null,
+    });
+    expect(sa).not.toBeNull();
+    if (sa) expect(eventCoveredByTuples(sa, resolved.tuples)).toBe(false);
   });
 });
 

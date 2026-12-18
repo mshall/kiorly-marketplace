@@ -11,6 +11,8 @@ import { customerSuccessEnabled } from './control-center-customer-success';
 import { cmsPublishEnabled } from './control-center-cms-publish';
 import { reportingEnabled } from './control-center-reporting';
 import { supportDueAt } from './control-center-support-sla';
+import { MigrationHubClient } from './control-center-migration-hub.client';
+import type { MigrationHubJobProjection } from './control-center-migration-hub';
 import { ProductPartnerReadClient, productBillingIngressCatalogue } from './product-billing-projection.client';
 import type { ValidatedBillingSnapshot } from './partner-read-contracts';
 import {
@@ -21,6 +23,7 @@ import {
   calendarWindow,
   eventInWindow,
   eventVisible,
+  migrationMilestoneEvent,
   zonedLocalToUtc,
   okSource,
   parseCalendarQuery,
@@ -53,6 +56,7 @@ export class ControlCenterBusinessCalendarService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly billing?: ProductPartnerReadClient,
+    @Optional() private readonly migrationHub?: MigrationHubClient,
   ) {}
 
   private assertEnabled() {
@@ -104,7 +108,7 @@ export class ControlCenterBusinessCalendarService {
     collect(...(await this.loadDemos(scoped.markets, window)));
     collect(...(await this.loadFollowUps(scoped.markets, window)));
     collect(...(await this.loadOnboarding(scoped.markets, window)));
-    collect(...this.loadMigration());
+    collect(...(await this.loadMigration(scoped.markets, scoped.products, window)));
     const commercialDates = await this.loadTrialsAndRenewals(scoped.markets, window);
     collect(commercialDates.trialReport, commercialDates.trialEvents);
     collect(commercialDates.renewalReport, commercialDates.renewalEvents);
@@ -297,15 +301,137 @@ export class ControlCenterBusinessCalendarService {
     return [unavailableSource('onboarding_tasks', 'ONBOARDING_READ_FAILED', 'Onboarding task SoR could not be read'), []];
   }
 
-  private loadMigration(): [CalendarSourceReport, CalendarEvent[]] {
-    return [
-      unavailableSource(
-        'migration_milestones',
-        'MIGRATION_HUB_READ_UNAVAILABLE',
-        'Marketplace has no Migration Hub milestone read. Identity-provider migration jobs are a different SoR and are not substituted.',
-      ),
-      [],
-    ];
+  /**
+   * Live read of Migration Hub jobs. The hub stays the SoR.
+   * Unconfigured or unreachable hub is UNAVAILABLE, never an empty OK.
+   * Jobs whose organisation market cannot be resolved are omitted (fail closed).
+   * Identity-provider migration jobs are a different SoR and are not substituted.
+   */
+  private async loadMigration(
+    markets: string[],
+    products: CalendarProduct[],
+    window: { from: Date; to: Date },
+  ): Promise<[CalendarSourceReport, CalendarEvent[]]> {
+    if (!products.includes('business')) {
+      return [okSource('migration_milestones', 0, 'Migration Hub milestones are Business-workspace rows'), []];
+    }
+    const hub = this.migrationHub ?? new MigrationHubClient();
+    if (!hub.credential()) {
+      return [
+        unavailableSource(
+          'migration_milestones',
+          'HUB_NOT_CONFIGURED',
+          'Migration Hub URL or service token is not configured. An empty calendar is not reported as zero migrations.',
+        ),
+        [],
+      ];
+    }
+    const listed = await hub.listJobs();
+    if (!listed.ok) {
+      return [
+        unavailableSource(
+          'migration_milestones',
+          listed.reasonCode,
+          'Migration Hub did not answer. Stage stays unknown; an empty list is not treated as no milestones.',
+        ),
+        [],
+      ];
+    }
+    try {
+      const scopedJobs = await this.migrationJobsInScope(listed.data, markets);
+      const events: CalendarEvent[] = [];
+      let omitted = 0;
+      for (const row of scopedJobs) {
+        const at = new Date(row.job.updatedAt);
+        if (Number.isNaN(at.getTime()) || !eventInWindow(at, window.from, window.to)) continue;
+        const event = migrationMilestoneEvent({
+          jobId: row.job.id,
+          stage: row.job.stage,
+          updatedAt: row.job.updatedAt,
+          market: row.market,
+          orgRef: row.orgRef,
+          ownerSub: row.ownerSub,
+        });
+        if (!event) {
+          omitted += 1;
+          continue;
+        }
+        events.push(event);
+        if (events.length >= CALENDAR_SOURCE_TAKE) break;
+      }
+      const unresolved = listed.data.length - scopedJobs.length;
+      const limitation = unresolved || omitted
+        ? 'Current Migration Hub stage at job updatedAt. Jobs without a resolvable organisation market are omitted.'
+        : 'Current Migration Hub stage at job updatedAt';
+      return [okSource('migration_milestones', events.length, limitation), events];
+    } catch {
+      return [
+        unavailableSource(
+          'migration_milestones',
+          'MIGRATION_MARKET_READ_FAILED',
+          'Migration Hub answered, but organisation markets could not be read. Milestones are not shown without a market.',
+        ),
+        [],
+      ];
+    }
+  }
+
+  private async migrationJobsInScope(
+    jobs: readonly MigrationHubJobProjection[],
+    markets: string[],
+  ): Promise<Array<{ job: MigrationHubJobProjection; orgRef: string; market: string; ownerSub: string | null }>> {
+    const keys = [...new Set(jobs.flatMap((j) => [j.tenantId, j.projectId].filter((x): x is string => !!x && x.trim().length > 0)))];
+    if (!keys.length) return [];
+    const mappings = await this.prisma.identityMapping.findMany({
+      where: {
+        entityType: 'ORGANIZATION',
+        status: 'ACTIVE',
+        OR: [{ localId: { in: keys } }, { canonicalId: { in: keys } }],
+      },
+      select: { localId: true, canonicalId: true },
+    });
+    const localOf = new Map<string, string>();
+    for (const key of keys) localOf.set(key, key);
+    for (const m of mappings) {
+      localOf.set(m.canonicalId, m.localId);
+      localOf.set(m.localId, m.localId);
+    }
+    const orgRefs = [...new Set([...localOf.values()])];
+    const [accounts, connections, applications] = await Promise.all([
+      this.prisma.customerSuccessAccount.findMany({
+        where: { orgRef: { in: orgRefs } },
+        select: { orgRef: true, market: true, ownerSub: true },
+      }),
+      this.prisma.partnerConnection.findMany({
+        where: { orgRef: { in: orgRefs }, status: { not: 'REJECTED' } },
+        select: { orgRef: true, market: true },
+      }),
+      this.prisma.providerApplication.findMany({
+        where: { orgRef: { in: orgRefs } },
+        select: { orgRef: true, countryCode: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+    const accountOf = new Map(accounts.map((a) => [a.orgRef, a]));
+    const connOf = new Map<string, string>();
+    for (const c of connections) if (!connOf.has(c.orgRef)) connOf.set(c.orgRef, c.market);
+    const appOf = new Map<string, string>();
+    for (const a of applications) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a.countryCode);
+    const out: Array<{ job: MigrationHubJobProjection; orgRef: string; market: string; ownerSub: string | null }> = [];
+    for (const job of jobs) {
+      const candidates = [job.tenantId, job.projectId].filter((x): x is string => !!x && x.trim().length > 0);
+      let resolved: { orgRef: string; market: string; ownerSub: string | null } | null = null;
+      for (const raw of candidates) {
+        const orgRef = localOf.get(raw) ?? raw;
+        const market = (connOf.get(orgRef) ?? appOf.get(orgRef) ?? accountOf.get(orgRef)?.market ?? '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(market)) continue;
+        resolved = { orgRef, market, ownerSub: accountOf.get(orgRef)?.ownerSub ?? null };
+        break;
+      }
+      if (!resolved || !markets.includes(resolved.market)) continue;
+      out.push({ job, orgRef: resolved.orgRef, market: resolved.market, ownerSub: resolved.ownerSub });
+    }
+    return out;
   }
 
   private async loadTrialsAndRenewals(

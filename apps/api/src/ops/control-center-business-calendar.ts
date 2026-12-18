@@ -294,6 +294,44 @@ export function calendarWindow(opts: {
   return { from: zonedLocalToUtc(start, tz), to: zonedLocalToUtc(endMonth, tz) };
 }
 
+/**
+ * Migration Hub jobs carry a stage and `updatedAt`, not a separate due date.
+ * The calendar shows the current stage at that recorded timestamp.
+ * A missing market is rejected here: market-less rows skip the country check and would widen a seat.
+ */
+export function migrationMilestoneEvent(input: {
+  jobId: string;
+  stage: string;
+  updatedAt: string;
+  market: string;
+  orgRef: string;
+  ownerSub: string | null;
+}): CalendarEvent | null {
+  const jobId = input.jobId.trim();
+  const stage = input.stage.trim();
+  const market = input.market.trim().toUpperCase();
+  const orgRef = input.orgRef.trim();
+  const at = new Date(input.updatedAt);
+  if (!jobId || !stage || !orgRef || !/^[A-Z]{2}$/.test(market) || Number.isNaN(at.getTime())) return null;
+  const blocked = stage === 'FAILED' || stage === 'PAUSED' || stage === 'EXCEPTION_RESOLUTION';
+  return {
+    id: `migration:${jobId}`,
+    source: 'migration_milestones',
+    kind: 'MIGRATION_STAGE',
+    title: stage,
+    startsAt: at.toISOString(),
+    endsAt: null,
+    product: 'business',
+    market,
+    ownerSub: input.ownerSub,
+    status: stage,
+    priority: blocked ? 'HIGH' : 'NORMAL',
+    authority: 'AUTHORITATIVE',
+    href: `/control-center/providers/${encodeURIComponent(orgRef)}`,
+    action: 'open',
+  };
+}
+
 export function eventInWindow(startsAt: Date, from: Date, to: Date): boolean {
   const t = startsAt.getTime();
   return t >= from.getTime() && t < to.getTime();
@@ -589,7 +627,7 @@ export const CALENDAR_SOURCE_CATALOGUE: ReadonlyArray<{
   { id: 'sales_demos', href: '/control-center/provider-acquisition', descriptionEn: 'Scheduled sales demos', descriptionAr: 'عروض المبيعات المجدولة' },
   { id: 'provider_follow_ups', href: '/control-center/provider-acquisition', descriptionEn: 'Provider follow-up dates', descriptionAr: 'مواعيد متابعة مقدّمي الخدمة' },
   { id: 'onboarding_tasks', href: '/control-center/customer-success', descriptionEn: 'Onboarding tasks and provider-ops SLA', descriptionAr: 'مهام التهيئة واتفاقية مستوى خدمة عمليات المقدّم' },
-  { id: 'migration_milestones', href: '/control-center/identity-providers', descriptionEn: 'Migration Hub milestones', descriptionAr: 'معالم مركز الترحيل' },
+  { id: 'migration_milestones', href: '/control-center/providers', descriptionEn: 'Migration Hub milestones', descriptionAr: 'معالم مركز الترحيل' },
   { id: 'trial_expiration', href: '/control-center/renewals', descriptionEn: 'Trial expiration', descriptionAr: 'انتهاء التجربة' },
   { id: 'subscription_renewal', href: '/control-center/renewals', descriptionEn: 'Subscription renewal', descriptionAr: 'تجديد الاشتراك' },
   { id: 'contract_expiration', href: '/revenue-assurance', descriptionEn: 'Contract expiration', descriptionAr: 'انتهاء العقد' },
