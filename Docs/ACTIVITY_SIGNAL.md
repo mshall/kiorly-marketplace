@@ -77,7 +77,7 @@ Nest factory selects the Passport adapter when `PASSPORT_ACTIVITY_SIGNAL_ENABLED
 |---|---|
 | FA-18 production cutover for real customer activity | **BLOCKED_FOUNDER** |
 | Historical backfill | Out of scope (`NO_HISTORICAL_BACKFILL`) |
-| Full R11-10 activity-policy integration depth | Residual if not already wired via R10-19 classify |
+| Full R11-10 activity-policy integration depth | **BUILT / FIXTURE_TESTED** for Provider 360 registry/profile (effective ACTIVE policy or `PROPOSED_DEFAULT`) and follow-up `PAYING_INACTIVE` when a rule omits `inactiveDays`. Simulation-before-activation is not on the R10-19 API. `ACTIVITY_UNKNOWN` still when ActivitySignalPort is UNAVAILABLE. |
 
 Passport implements the authoritative signed Activity API (R11-04). Marketplace consumes it via this adapter.
 

@@ -18,12 +18,16 @@ import {
 import { csOrgRowInScope, csScopeFor } from './control-center-customer-success-scope';
 import type { BillingSubscriptionProjection, BillingVertical } from './billing-read-contracts';
 import {
+  listOrgSubscriptionProjections,
   partnerKindForVertical,
   pickOrgSubscriptionProjection,
   ProductPartnerReadClient,
   type ProductBillingKind,
 } from './product-billing-projection.client';
+import type { BillingSnapshotCompleteness, PartnerUnavailableSlot } from './partner-read-contracts';
+import { ActivityPolicyService } from './activity-policy.service';
 import {
+  DEFAULT_PROV_ACTIVITY_THRESHOLDS,
   ORG_REF_RE,
   PROV_EXPORT_DOMAIN,
   PROV_SAVED_VIEW_DOMAIN,
@@ -31,6 +35,7 @@ import {
   PROV_SUBSCRIPTION_STATUSES,
   activityOf,
   allowedProvTabs,
+  applyProvCursor,
   assertProvBulkAction,
   assertProvExportColumns,
   filterProvIndexRows,
@@ -48,6 +53,7 @@ import {
   statusDimensionsOf,
   provHealthScore,
   type ProvActivityOpts,
+  type ProvActivityThresholds,
   type ProvBillingInput,
   type ProvBulkItemOutcome,
   type ProvCapabilities,
@@ -72,8 +78,22 @@ import {
 const MAX_SAVED = 25;
 
 type BillingCacheEntry =
-  | { available: true; rows: BillingSubscriptionProjection[] }
+  | {
+      available: true;
+      rows: BillingSubscriptionProjection[];
+      history: BillingSubscriptionProjection[];
+      droppedRows: number;
+      historyDroppedRows: number;
+      asOf: string;
+      unavailable: PartnerUnavailableSlot[];
+      noBillingSor: boolean;
+      hitMaxRows: boolean;
+      completeness: BillingSnapshotCompleteness | null;
+      freshness: string;
+    }
   | { available: false; reasonCode: string };
+
+const SUBSCRIPTION_UNAVAILABLE_FIELDS = /subscription|billing.?sor|org.?subscription/i;
 
 /**
  * Provider 360° Management Center — Business workspace operational registry.
@@ -91,6 +111,7 @@ export class ControlCenterProvider360Service {
     private readonly cs: ControlCenterCustomerSuccessService,
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
     private readonly partners: ProductPartnerReadClient,
+    private readonly activityPolicies: ActivityPolicyService,
   ) {}
 
   private assertEnabled() {
@@ -160,7 +181,19 @@ export class ControlCenterProvider360Service {
     if (hit) return hit;
     const read = await this.partners.billing(kind, market);
     const entry: BillingCacheEntry = read.ok
-      ? { available: true, rows: read.data.rows }
+      ? {
+          available: true,
+          rows: read.data.rows,
+          history: read.data.history ?? [],
+          droppedRows: read.data.droppedRows ?? 0,
+          historyDroppedRows: read.data.historyDroppedRows ?? 0,
+          asOf: read.data.asOf,
+          unavailable: read.data.unavailable ?? [],
+          noBillingSor: read.data.noBillingSor === true,
+          hitMaxRows: read.data.hitMaxRows === true,
+          completeness: read.data.completeness ?? null,
+          freshness: read.freshness,
+        }
       : { available: false, reasonCode: read.reasonCode };
     cache.set(key, entry);
     return entry;
@@ -177,14 +210,25 @@ export class ControlCenterProvider360Service {
         ? ('NURSING' as BillingVertical)
         : ((f.product ?? '').toUpperCase() as BillingVertical | undefined);
     const alsoMatch = [f.orgRef, f.canonicalOrgId].filter((x): x is string => !!x);
+    const hint =
+      verticalHint && ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'].includes(verticalHint)
+        ? verticalHint
+        : undefined;
+    const matches = listOrgSubscriptionProjections(
+      { subscriptions: snap.rows },
+      f.canonicalOrgId ?? f.orgRef,
+      hint,
+      alsoMatch,
+    );
     const projection = pickOrgSubscriptionProjection(
       { subscriptions: snap.rows },
       f.canonicalOrgId ?? f.orgRef,
-      verticalHint && ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'].includes(verticalHint)
-        ? verticalHint
-        : undefined,
+      hint,
       alsoMatch,
     );
+    if (matches.length > 1 && !projection) {
+      return { available: true, projection: null, concurrentConflict: true };
+    }
     if (projection) {
       return {
         available: true,
@@ -197,8 +241,44 @@ export class ControlCenterProvider360Service {
         },
       };
     }
-    // Door answered; org simply has no subscription row.
-    return { available: true, projection: null, orgAbsentFromSnapshot: true };
+    const historyMatches = listOrgSubscriptionProjections(
+      { subscriptions: snap.history },
+      f.canonicalOrgId ?? f.orgRef,
+      hint,
+      alsoMatch,
+    );
+    const asOfOk = typeof snap.asOf === 'string' && Number.isFinite(Date.parse(snap.asOf));
+    const verticalForUnavailable =
+      hint ?? (verticalHint && ['CLINIC', 'NURSING', 'PHARMACY', 'LAB', 'DENTAL', 'RADIOLOGY'].includes(verticalHint)
+        ? verticalHint
+        : undefined);
+    const subscriptionUnavailable = snap.unavailable.some(
+      (u) =>
+        (!verticalForUnavailable || u.vertical === verticalForUnavailable)
+        && SUBSCRIPTION_UNAVAILABLE_FIELDS.test(u.field),
+    );
+    // Dropped rows, MAX_ROWS, stale freshness, missing asOf, or subscription unavailable
+    // slots make a missing org row incomplete evidence — never NEVER_SUBSCRIBED.
+    const snapshotBlocked =
+      snap.droppedRows > 0
+      || snap.historyDroppedRows > 0
+      || snap.hitMaxRows
+      || snap.noBillingSor
+      || snap.freshness !== 'request_time'
+      || !asOfOk
+      || subscriptionUnavailable;
+    const proven =
+      !snapshotBlocked
+      && snap.completeness?.proven === true
+      && snap.completeness.historyCoverage === true
+      && snap.freshness === 'request_time';
+    return {
+      available: true,
+      projection: null,
+      orgAbsentFromSnapshot: true,
+      previouslySubscribed: historyMatches.length > 0,
+      snapshotCompletenessProven: proven,
+    };
   }
 
   private async billingForFacts(
@@ -218,22 +298,36 @@ export class ControlCenterProvider360Service {
     return out;
   }
 
+  private async activityThresholdsFor(f: Pick<CsOrgFacts, 'market' | 'product'>): Promise<ProvActivityThresholds> {
+    const policy = await this.activityPolicies.effectivePolicy(f.market, f.product ?? 'ALL');
+    return {
+      activeDays: policy.thresholds.activeDays,
+      atRiskDays: policy.thresholds.atRiskDays,
+      inactiveDays: policy.thresholds.inactiveDays,
+    };
+  }
+
   private async rowsFromFacts(
     facts: readonly CsOrgFacts[],
     billingByOrg: Map<string, ProvBillingInput>,
     now: Date,
   ): Promise<ProvRegistryRow[]> {
     const optsByOrg = await this.activityOptsBatch(facts);
-    return facts.map((f) =>
-      registryRowOf(
-        f,
-        {
-          ...(optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }),
-          billing: billingByOrg.get(f.orgRef) ?? { available: false },
-        },
-        now,
-      ),
-    );
+    const rows: ProvRegistryRow[] = [];
+    for (const f of facts) {
+      rows.push(
+        registryRowOf(
+          f,
+          {
+            ...(optsByOrg.get(f.orgRef) ?? { loginSourceAvailable: false }),
+            billing: billingByOrg.get(f.orgRef) ?? { available: false },
+            activityThresholds: await this.activityThresholdsFor(f),
+          },
+          now,
+        ),
+      );
+    }
+    return rows;
   }
 
   async list(u: AuthUser, raw: Record<string, string>, now = new Date()) {
@@ -245,17 +339,17 @@ export class ControlCenterProvider360Service {
 
     let organisations: ProvRegistryRow[];
     let portfolioScope: { matchedOrgs: number; capped: boolean; cap: number };
-    let pagination: { page: number; pageSize: number; total: number; totalPages: number };
-    let queryPath: 'ORG_INDEX_PAGE' | 'ENRICHED_PORTFOLIO';
+    let pagination: { page: number; pageSize: number; total: number; totalPages: number; nextCursor: string | null };
+    const queryPath: 'ORG_INDEX_PAGE' = 'ORG_INDEX_PAGE';
 
     if (!needsEnriched) {
-      // R10-16 cheap path: indexed apps/conns/accounts + Passport mappings → filter → paginate → enrich page only.
-      const index = await this.cs.packageScopedOrgIndex(u);
+      // R10-16 / R11-08: indexed apps/conns/accounts → filter → paginate → enrich page only.
+      const index = await this.cs.packageScopedOrgIndex(u, undefined, { uncapped: true });
       portfolioScope = index.portfolioScope;
       const indexed = filterProvIndexRows(index.organisations, filter, u.sub);
-      // Stable sort by orgRef for deterministic pages (full health sort needs enriched facts — residual).
       indexed.sort((a, b) => a.orgRef.localeCompare(b.orgRef));
-      const pageMeta = paginateProvRows(indexed, filter.page, filter.pageSize);
+      const cursored = applyProvCursor(indexed, filter.cursor);
+      const pageMeta = paginateProvRows(cursored, filter.cursor ? 1 : filter.page, filter.pageSize);
       const pageRefs = pageMeta.items.map((r) => r.orgRef);
       const { facts } = pageRefs.length
         ? await this.cs.packageScopedFacts(u, now, pageRefs)
@@ -263,23 +357,38 @@ export class ControlCenterProvider360Service {
       const billingByOrg = await this.billingForFacts(facts, billingCache);
       organisations = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
       pagination = {
-        page: pageMeta.page,
+        page: filter.cursor ? 1 : pageMeta.page,
         pageSize: pageMeta.pageSize,
-        total: pageMeta.total,
-        totalPages: pageMeta.totalPages,
+        total: indexed.length,
+        totalPages: Math.max(1, Math.ceil(indexed.length / pageMeta.pageSize)),
+        nextCursor: pageMeta.items.length ? pageMeta.items[pageMeta.items.length - 1]!.orgRef : null,
       };
-      queryPath = 'ORG_INDEX_PAGE';
     } else {
-      // Dimension / health / subscription filters still need enriched facts (+ billing) before pagination.
-      const { facts, portfolioScope: scope } = await this.cs.packageScopedFacts(u, now);
-      portfolioScope = scope;
-      const billingByOrg = await this.billingForFacts(facts, billingCache);
-      const all = sortProvRows(await this.rowsFromFacts(facts, billingByOrg, now));
-      const filtered = filterProvRows(all, filter, u.sub);
-      const page = paginateProvRows(filtered, filter.page, filter.pageSize);
-      organisations = page.items;
-      pagination = { page: page.page, pageSize: page.pageSize, total: page.total, totalPages: page.totalPages };
-      queryPath = 'ENRICHED_PORTFOLIO';
+      // R11-08: classification index (DB/index reads) + page-scoped full facts. Never load the full fact portfolio.
+      const index = await this.cs.packageScopedRegistryIndex(u, now);
+      portfolioScope = index.portfolioScope;
+      const indexed = filterProvIndexRows(index.organisations, filter, u.sub);
+      const classFacts = indexed.map((r) => r.facts);
+      const billingByOrg = await this.billingForFacts(classFacts, billingCache);
+      const classified = await this.rowsFromFacts(classFacts, billingByOrg, now);
+      const filtered = filterProvRows(classified, filter, u.sub);
+      if (filter.cursor) filtered.sort((a, b) => a.orgRef.localeCompare(b.orgRef));
+      else sortProvRows(filtered);
+      const cursored = applyProvCursor(filtered, filter.cursor);
+      const page = paginateProvRows(cursored, filter.cursor ? 1 : filter.page, filter.pageSize);
+      const pageRefs = page.items.map((r) => r.orgRef);
+      const { facts } = pageRefs.length
+        ? await this.cs.packageScopedFacts(u, now, pageRefs)
+        : { facts: [] as CsOrgFacts[] };
+      const pageBilling = await this.billingForFacts(facts, billingCache);
+      organisations = sortProvRows(await this.rowsFromFacts(facts, pageBilling, now));
+      pagination = {
+        page: filter.cursor ? 1 : page.page,
+        pageSize: page.pageSize,
+        total: filtered.length,
+        totalPages: Math.max(1, Math.ceil(filtered.length / page.pageSize)),
+        nextCursor: page.items.length ? page.items[page.items.length - 1]!.orgRef : null,
+      };
     }
 
     await this.audit(u, 'provider_360.registry_listed', null, {
@@ -311,10 +420,12 @@ export class ControlCenterProvider360Service {
         'commercialReadiness from onboarding facts (subscriptionReady/payReady); subscriptionStatus from signed product billing projections — READY ≠ ACTIVE_PAID; missing billing ⇒ UNKNOWN',
       queryPath,
       queryPathNote:
-        queryPath === 'ORG_INDEX_PAGE'
-          ? 'DB/index predicates + page-scoped fact enrichment (R10-16). Health-ordered sort residual when enriched filters absent.'
-          : 'Enriched portfolio filter path — residual full-scope enrichment when status/health/subscription filters are set.',
-      thresholds: { staleActivityDays: CS_THRESHOLDS.staleActivityDays, activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow },
+        'DB/index predicates + page-scoped fact enrichment (R10-16 / R11-08). Status/health/subscription filters classify on the assignment-preserving registry index; full facts load for the page only. Counts are exact scoped totals (no silent truncate).',
+      thresholds: {
+        staleActivityDays: DEFAULT_PROV_ACTIVITY_THRESHOLDS.activeDays,
+        activationScoreRedBelow: CS_THRESHOLDS.activationScoreRedBelow,
+        activityPolicy: 'effective ActivityPolicyService (ACTIVE or PROPOSED_DEFAULT)',
+      },
       portfolioScope,
       pagination,
       organisations,
@@ -330,7 +441,8 @@ export class ControlCenterProvider360Service {
     const kind = partnerKindForVertical(f.product);
     const snap = kind ? await this.billingSnapshot(billingCache, kind, f.market) : null;
     const billing = this.billingInputForOrg(f, snap);
-    const activity = activityOf(f, login, now);
+    const activityThresholds = await this.activityThresholdsFor(f);
+    const activity = activityOf(f, login, now, activityThresholds);
     const statuses = statusDimensionsOf(f, activity, now, billing);
     const health = provHealthScore(f);
     const tabs = allowedProvTabs(u.roles);
@@ -376,12 +488,19 @@ export class ControlCenterProvider360Service {
         subscriptionReady: f.application?.facts.subscriptionReady ?? null,
         payReady: f.application?.facts.payReady ?? null,
         billingAuthority: billing.available
-          ? (billing.projection ? 'PRODUCT_BILLING_PROJECTION' : 'PRODUCT_BILLING_NO_ORG_ROW')
+          ? (billing.projection
+            ? 'PRODUCT_BILLING_PROJECTION'
+            : billing.previouslySubscribed
+              ? 'PRODUCT_BILLING_HISTORY_ROW'
+              : billing.snapshotCompletenessProven
+                ? 'PRODUCT_BILLING_COMPLETE_NO_ORG_ROW'
+                : 'PRODUCT_BILLING_INCOMPLETE_SNAPSHOT')
           : 'UNAVAILABLE',
         contractedRecurringMinor: billing.projection?.contractedRecurringMinor ?? null,
+        cashCollectedMinor: null,
         trialEndsAt: billing.projection?.trialEndsAt ?? null,
         note:
-          'commercialReadiness is onboarding only; subscriptionStatus is product OrgSubscription×PlanPrice / Subscription×PlanPrice via signed billing door. Missing billing ⇒ UNKNOWN. No high-risk financial mutation from Provider 360. Dental SoR readable without inventing Egypt prices.',
+          'commercialReadiness is onboarding only; subscriptionStatus is product OrgSubscription×PlanPrice / Subscription×PlanPrice via signed billing door. Contracted recurring ≠ cash collected. Missing or incomplete billing snapshot ⇒ UNKNOWN (not NEVER_SUBSCRIBED). No high-risk financial mutation from Provider 360. Dental SoR readable without inventing Egypt prices.',
       };
     }
     if (tabs.includes('commercial') && caps.commercial) {

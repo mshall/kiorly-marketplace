@@ -58,6 +58,7 @@ import {
   ProductPartnerReadClient,
   type ProductBillingKind,
 } from './product-billing-projection.client';
+import { ActivityPolicyService } from './activity-policy.service';
 
 type ResolvedTarget = {
   targetRef: string;
@@ -72,7 +73,23 @@ export class ProviderFollowupService {
     private readonly cs: ControlCenterCustomerSuccessService,
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
     private readonly partners: ProductPartnerReadClient,
+    private readonly activityPolicies: ActivityPolicyService,
   ) {}
+
+  /**
+   * Fill activity-policy defaults when a rule omits them. Explicit rule conditions win.
+   * PAYING_INACTIVE uses policy.inactiveDays so a policy change stays consistent with 360.
+   */
+  private async followupConditions(
+    target: ResolvedTarget,
+    conditions: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    const policy = await this.activityPolicies.effectivePolicy(target.market, 'ALL');
+    return {
+      ...conditions,
+      inactiveDays: conditions.inactiveDays ?? policy.thresholds.inactiveDays,
+    };
+  }
 
   private assertEnabled() {
     const d = providerFollowupAutomationDenial();
@@ -604,7 +621,7 @@ export class ProviderFollowupService {
         rule.triggerKind as FollowupTriggerKind,
         facts,
         now,
-        (rule.conditions ?? {}) as Record<string, unknown>,
+        await this.followupConditions(target, (rule.conditions ?? {}) as Record<string, unknown>),
       );
       results.push({
         ruleKey: rule.key,
@@ -672,7 +689,7 @@ export class ProviderFollowupService {
         rule.triggerKind as FollowupTriggerKind,
         facts,
         now,
-        (rule.conditions ?? {}) as Record<string, unknown>,
+        await this.followupConditions(target, (rule.conditions ?? {}) as Record<string, unknown>),
       );
       if (!match.match) {
         results.push({ ruleKey: rule.key, status: 'SKIPPED', skipReason: match.reason });
@@ -805,18 +822,18 @@ export class ProviderFollowupService {
       now,
     );
     const { facts, provenance } = await this.loadAuthoritativeFacts(u, target, now);
-    const reval = revalidateTriggerAgainstFacts(
-      rule.triggerKind as FollowupTriggerKind,
-      facts,
-      (rule.conditions ?? {}) as Record<string, unknown>,
-      now,
-    );
-    if (!reval.ok) {
-      const failed = await this.prisma.growthProviderFollowUpRun.update({
-        where: { id: runId },
-        data: {
-          status: 'FAILED',
-          skipReason: 'FACTS_STALE_ON_APPROVE',
+      const reval = revalidateTriggerAgainstFacts(
+        rule.triggerKind as FollowupTriggerKind,
+        facts,
+        await this.followupConditions(target, (rule.conditions ?? {}) as Record<string, unknown>),
+        now,
+      );
+      if (!reval.ok) {
+        const failed = await this.prisma.growthProviderFollowUpRun.update({
+          where: { id: runId },
+          data: {
+            status: 'FAILED',
+            skipReason: 'FACTS_STALE_ON_APPROVE',
           metadata: {
             ...meta,
             revalidation: { ok: false, reason: reval.reason, provenance, facts },
@@ -915,7 +932,7 @@ export class ProviderFollowupService {
       const reval = revalidateTriggerAgainstFacts(
         rule.triggerKind as FollowupTriggerKind,
         facts,
-        (rule.conditions ?? {}) as Record<string, unknown>,
+        await this.followupConditions(target, (rule.conditions ?? {}) as Record<string, unknown>),
         now,
       );
       if (!reval.ok) {

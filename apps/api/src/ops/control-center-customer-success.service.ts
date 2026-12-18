@@ -62,6 +62,9 @@ export type LoadOrgIndexBundle = {
   portfolioScope: CsPortfolioScopeMeta;
 };
 
+/** Registry classification row: index identity + CS facts assembled from indexed SoR reads. */
+export type CsRegistryIndexRow = CsOrgIndexRow & { facts: CsOrgFacts };
+
 type AppRecord = {
   verticals?: string[]; status?: string; lastActivityAt?: string; createdAt?: string;
   tasks?: Record<string, { mandatory?: boolean; status?: string }>;
@@ -146,7 +149,11 @@ export class ControlCenterCustomerSuccessService {
    * Assignment-preserving org index over applications / connections / CS accounts + Passport mappings.
    * No bookings, signals, tickets, or listing enrichment — used for R10-16 registry pagination.
    */
-  private async loadOrgIndex(scope: CsScope, only?: string | readonly string[]): Promise<LoadOrgIndexBundle> {
+  private async loadOrgIndex(
+    scope: CsScope,
+    only?: string | readonly string[],
+    opts: { uncapped?: boolean } = {},
+  ): Promise<LoadOrgIndexBundle> {
     const empty: LoadOrgIndexBundle = { organisations: [], portfolioScope: { matchedOrgs: 0, capped: false, cap: MAX_ORGS } };
     if (!scope.tuples.length) return empty;
 
@@ -214,10 +221,10 @@ export class ControlCenterCustomerSuccessService {
     );
     const portfolioScope: CsPortfolioScopeMeta = {
       matchedOrgs: matchedOrgs.length,
-      capped: matchedOrgs.length > MAX_ORGS,
+      capped: opts.uncapped ? false : matchedOrgs.length > MAX_ORGS,
       cap: MAX_ORGS,
     };
-    const orgRefs = matchedOrgs.sort().slice(0, MAX_ORGS);
+    const orgRefs = opts.uncapped ? matchedOrgs.sort() : matchedOrgs.sort().slice(0, MAX_ORGS);
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const orgs = canonicalIds.length
       ? await this.prisma.masterOrganization.findMany({
@@ -580,8 +587,217 @@ export class ControlCenterCustomerSuccessService {
    * Cheap assignment-preserving org index for Provider 360 registry pagination (R10-16).
    * Does not load bookings / signals / tickets / listing enrichment.
    */
-  async packageScopedOrgIndex(u: AuthUser, only?: string | readonly string[]): Promise<LoadOrgIndexBundle> {
-    return this.loadOrgIndex(this.scopeOf(u), only);
+  async packageScopedOrgIndex(
+    u: AuthUser,
+    only?: string | readonly string[],
+    opts: { uncapped?: boolean } = {},
+  ): Promise<LoadOrgIndexBundle> {
+    return this.loadOrgIndex(this.scopeOf(u), only, opts);
+  }
+
+  /**
+   * R11-08: assignment-preserving classification index for registry filters.
+   * Loads DB/index fields needed for activity / health / marketplace / onboarding
+   * (including tickets, tasks, inbound events, listing meta). Does not silently truncate.
+   */
+  async packageScopedRegistryIndex(u: AuthUser, now = new Date()): Promise<{
+    organisations: CsRegistryIndexRow[];
+    portfolioScope: CsPortfolioScopeMeta;
+  }> {
+    const index = await this.loadOrgIndex(this.scopeOf(u), undefined, { uncapped: true });
+    const orgRefs = index.organisations.map((o) => o.orgRef);
+    if (!orgRefs.length) return { organisations: [], portfolioScope: index.portfolioScope };
+
+    const since = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY);
+    const canonicalIds = [...new Set(index.organisations.map((o) => o.canonicalOrgId).filter((x): x is string => !!x))];
+    const [apps, conns, accounts, listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, signals, evaluated, tickets, tasks] = await Promise.all([
+      this.prisma.providerApplication.findMany({
+        where: { orgRef: { in: orgRefs } },
+        select: { id: true, orgRef: true, status: true, createdAt: true, record: true },
+        orderBy: { createdAt: 'desc' },
+        distinct: ['orgRef'],
+      }),
+      this.prisma.partnerConnection.findMany({
+        where: { orgRef: { in: orgRefs } },
+        select: { id: true, kind: true, orgRef: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true },
+      }),
+      this.prisma.customerSuccessAccount.findMany({
+        where: { orgRef: { in: orgRefs } },
+        select: { orgRef: true, ownerSub: true, renewalDueAt: true, trialEndsAt: true, revision: true },
+      }),
+      this.prisma.provider.groupBy({
+        by: ['tenantId', 'status'],
+        where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } },
+        _count: { _all: true },
+      }),
+      this.liveListingMetaForTenants(orgRefs),
+      this.prisma.bookingIntent.groupBy({
+        by: ['tenantId'],
+        where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      this.prisma.bookingIntent.groupBy({
+        by: ['tenantId'],
+        where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } },
+        _min: { createdAt: true },
+      }),
+      this.prisma.verticalBooking.groupBy({
+        by: ['orgRef'],
+        where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      this.prisma.verticalBooking.groupBy({
+        by: ['orgRef'],
+        where: { orgRef: { in: orgRefs }, status: 'CONFIRMED' },
+        _min: { createdAt: true },
+      }),
+      this.prisma.providerSuccessSignal.findMany({
+        where: { orgRef: { in: orgRefs }, resolvedAt: null },
+        select: { orgRef: true, signal: true },
+      }),
+      this.prisma.auditLog.findFirst({ where: { action: 'provider_success.evaluate' }, select: { id: true } }),
+      this.prisma.controlCenterSupportTicket.findMany({
+        where: { productScope: 'business', status: { in: OPEN_TICKET }, OR: [{ tenantId: { in: orgRefs } }, ...(canonicalIds.length ? [{ organizationId: { in: canonicalIds } }] : [])] },
+        select: { tenantId: true, organizationId: true, priority: true },
+      }),
+      this.prisma.customerSuccessTask.findMany({
+        where: { orgRef: { in: orgRefs }, status: { in: [...CS_OPEN_STATUSES] } },
+        select: { orgRef: true, kind: true, status: true, priority: true, dueAt: true },
+      }),
+    ]);
+
+    const appOf = new Map<string, (typeof apps)[number]>();
+    for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);
+    const connOf = new Map<string, (typeof conns)[number]>();
+    for (const c of conns) {
+      if (c.status === 'REJECTED') continue;
+      const cur = connOf.get(c.orgRef);
+      if (!cur || (CONNECTION_RANK[c.status] ?? 9) < (CONNECTION_RANK[cur.status] ?? 9)) connOf.set(c.orgRef, c);
+    }
+    const bookingsOf = new Map(bookings.map((b) => [b.tenantId, b._count._all]));
+    const firstOf = new Map(firstBookings.map((b) => [b.tenantId, b._min.createdAt]));
+    const verticalOf = new Map(verticalBookings.map((b) => [b.orgRef, b._count._all]));
+    const firstVerticalOf = new Map(firstVertical.map((b) => [b.orgRef, b._min.createdAt]));
+    const accountOf = new Map(accounts.map((a) => [a.orgRef, a]));
+    const registrationIds = [...new Set([...connOf.values()].map((c) => c.registrationId).filter((x): x is string => !!x))];
+    const inboundOrgIds = [
+      ...orgRefs.flatMap((o) => {
+        const k = (connOf.get(o)?.kind ?? '').toUpperCase();
+        if (k === 'PHARMACY') return [`pharmacy:${o}`, o];
+        if (k === 'LAB') return [`lab:${o}`, o];
+        return [] as string[];
+      }),
+      ...registrationIds.flatMap((id) => [`pharmacy:${id}`, `lab:${id}`]),
+    ];
+    const [inboundWindow, inboundFirst, partnerRows] = await Promise.all([
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] }, createdAt: { gte: since } },
+          _count: { _all: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] } },
+          _min: { createdAt: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
+      registrationIds.length
+        ? this.prisma.partnerRegistration.findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
+        : Promise.resolve([] as Array<{ id: string; active: boolean }>),
+    ]);
+    const inboundCountByOrg = new Map<string, number>();
+    const inboundFirstByOrg = new Map<string, Date>();
+    const mapInboundKey = (orgId: string): string | null => {
+      if (orgRefs.includes(orgId)) return orgId;
+      const m = /^(pharmacy|lab):(.+)$/i.exec(orgId);
+      if (!m) return null;
+      const id = m[2]!;
+      if (orgRefs.includes(id)) return id;
+      for (const [orgRef, c] of connOf) if (c.registrationId === id) return orgRef;
+      return null;
+    };
+    for (const ev of inboundWindow) {
+      const orgRef = mapInboundKey(ev.orgId);
+      if (!orgRef) continue;
+      inboundCountByOrg.set(orgRef, (inboundCountByOrg.get(orgRef) ?? 0) + ev._count._all);
+    }
+    for (const ev of inboundFirst) {
+      const orgRef = mapInboundKey(ev.orgId);
+      const at = ev._min.createdAt;
+      if (!orgRef || !at) continue;
+      const cur = inboundFirstByOrg.get(orgRef);
+      if (!cur || at < cur) inboundFirstByOrg.set(orgRef, at);
+    }
+    const partnerActive = new Map(partnerRows.map((p) => [p.id, p.active]));
+    const listingOf = (o: string) => {
+      const liveRows = listingMeta.filter((l) => l.tenantId === o);
+      return {
+        live: listings.filter((l) => l.tenantId === o && l.status === 'LIVE').reduce((s, l) => s + l._count._all, 0),
+        paused: listings.filter((l) => l.tenantId === o && l.status === 'PAUSED').reduce((s, l) => s + l._count._all, 0),
+        hasFees: liveRows.some((l) => l.minFeeMinor != null && l.minFeeMinor >= 0),
+        hasNextSlot: liveRows.some((l) => l.nextSlotAt != null),
+      };
+    };
+
+    const organisations: CsRegistryIndexRow[] = index.organisations.map((row) => {
+      const a = appOf.get(row.orgRef);
+      const c = connOf.get(row.orgRef);
+      const rec = (a?.record ?? {}) as AppRecord;
+      const mandatory = Object.values(rec.tasks ?? {}).filter((t) => t && t.mandatory);
+      const hist = Array.isArray(rec.history) ? rec.history : [];
+      const firstTo = (to: string) => hist.find((h) => h?.kind === 'APPLICATION' && h.to === to)?.at ?? null;
+      const steps = stepsOf(c?.readiness);
+      const open = signals.filter((s) => s.orgRef === row.orgRef).map((s) => s.signal);
+      return {
+        ...row,
+        facts: {
+          orgRef: row.orgRef,
+          market: row.market,
+          product: row.product,
+          name: row.name,
+          nameAr: row.nameAr,
+          canonicalOrgId: row.canonicalOrgId,
+          application: a ? {
+            id: a.id, status: a.status, createdAt: a.createdAt.toISOString(), lastActivityAt: rec.lastActivityAt ?? null,
+            mandatoryTotal: mandatory.length, mandatoryVerified: mandatory.filter((t) => t.status === 'VERIFIED').length,
+            facts: rec.facts ?? {}, submittedAt: firstTo('SUBMITTED'), activatedAt: firstTo('ACTIVATED'),
+          } : null,
+          connection: c ? {
+            id: c.id, kind: c.kind, status: c.status, approvedAt: iso(c.approvedAt), liveAt: iso(c.liveAt),
+            stepsDone: steps.filter((s) => ['done', 'DONE', 'skipped'].includes(s.status)).length, stepsTotal: steps.length,
+            registrationId: c.registrationId ?? null, readinessSteps: steps, readinessCounts: {},
+            handshakeStatus: checkStatusOf(c.checks, 'handshake'), credentialsStatus: checkStatusOf(c.checks, 'credentials'),
+          } : null,
+          listings: listingOf(row.orgRef),
+          bookingsInWindow: bookingsOf.get(row.orgRef) ?? 0,
+          firstBookingAt: iso(firstOf.get(row.orgRef) ?? null),
+          verticalBookingsInWindow: verticalOf.get(row.orgRef) ?? 0,
+          firstVerticalBookingAt: iso(firstVerticalOf.get(row.orgRef) ?? null),
+          integrationEventsInWindow: inboundCountByOrg.get(row.orgRef) ?? 0,
+          firstIntegrationEventAt: iso(inboundFirstByOrg.get(row.orgRef) ?? null),
+          partnerRegistrationActive: c?.registrationId ? (partnerActive.get(c.registrationId) ?? null) : null,
+          openSignals: [...new Set(open)],
+          activationScore: evaluated ? healthScore(open.map((signal) => ({ signal }))) : null,
+          support: {
+            open: tickets.filter((t) => t.tenantId === row.orgRef || (!!row.canonicalOrgId && t.organizationId === row.canonicalOrgId)).length,
+            high: tickets.filter((t) => (t.tenantId === row.orgRef || (!!row.canonicalOrgId && t.organizationId === row.canonicalOrgId)) && t.priority === 'HIGH').length,
+          },
+          tasks: taskCounters(tasks.filter((t) => t.orgRef === row.orgRef), now),
+          account: accountOf.get(row.orgRef)
+            ? {
+                ownerSub: accountOf.get(row.orgRef)!.ownerSub,
+                renewalDueAt: iso(accountOf.get(row.orgRef)!.renewalDueAt),
+                trialEndsAt: iso(accountOf.get(row.orgRef)!.trialEndsAt),
+                revision: accountOf.get(row.orgRef)!.revision,
+              }
+            : null,
+        },
+      };
+    });
+    return { organisations, portfolioScope: index.portfolioScope };
   }
 
   async overview(u: AuthUser, q: RowFilter & { limit?: string }, now = new Date()) {

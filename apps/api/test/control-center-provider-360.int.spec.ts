@@ -76,7 +76,7 @@ describe('Control Center Provider 360 (PROV)', () => {
     expect(eg.body.organisations[0].statuses.subscription).toBe('UNKNOWN');
   });
 
-  it('R10-01/R10-16: READY readiness ≠ ACTIVE_PAID; page path does not invent paid; subscription filter uses enriched path', async () => {
+  it('R10-01/R10-16/R11-08: READY readiness ≠ ACTIVE_PAID; page path does not invent paid; subscription filter stays on org-index path', async () => {
     await c.prisma.providerApplication.create({
       data: {
         id: 'pap_prov_ready',
@@ -111,9 +111,17 @@ describe('Control Center Provider 360 (PROV)', () => {
 
     const filtered = await c.http().get(`${B}?subscription=UNKNOWN`).set(h);
     expect(filtered.status).toBe(200);
-    expect(filtered.body.queryPath).toBe('ENRICHED_PORTFOLIO');
+    expect(filtered.body.queryPath).toBe('ORG_INDEX_PAGE');
     expect(filtered.body.pagination.total).toBeGreaterThanOrEqual(1);
     expect(filtered.body.organisations.every((o: { subscriptionStatus: string }) => o.subscriptionStatus === 'UNKNOWN')).toBe(true);
+    expect(filtered.body.portfolioScope?.capped).toBe(false);
+
+    const never = await c.http().get(`${B}?subscription=NEVER_SUBSCRIBED`).set(h);
+    expect(never.status).toBe(200);
+    expect(never.body.queryPath).toBe('ORG_INDEX_PAGE');
+    // Without a completeness proof, absence is UNKNOWN — NEVER_SUBSCRIBED filter must not invent never-subscribed orgs.
+    expect(never.body.organisations).toEqual([]);
+    expect(never.body.pagination.total).toBe(0);
   });
 
   it('PROV-AT13: out-of-scope profile → 404 ORG_NOT_FOUND and audited access_denied', async () => {
