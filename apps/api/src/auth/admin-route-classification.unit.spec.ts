@@ -33,6 +33,7 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('identity/me')?.class).toBe('PUBLIC');
     expect(classifyAdminRoute('identity/claims')?.class).toBe('PUBLIC');
     expect(classifyAdminRoute('identity/authorize/product')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('public/cms/shared/announcement/EG/pilot-notice/html')?.class).toBe('PUBLIC');
   });
 
   it('keeps identity steward surfaces GLOBAL and shell bootstrap SHARED', () => {

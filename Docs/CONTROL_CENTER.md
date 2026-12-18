@@ -184,7 +184,7 @@ Helpers/tests: `apps/api/src/ops/control-center-p12.ts` + `.unit.spec.ts`; ticke
 
 Evidence: **BUILT + FIXTURE_TESTED** (API unit + integration + ops UI). Ops hubs: `/control-center/content` (Global governance), `/control-center/content/marketplace`, `/control-center/content/business`. Not ENABLED (flag OFF). Hosted CDN HTML render (CMS-AT06–AT08) remains **UNVERIFIED** — do not claim PASS.
 
-Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline.
+Extends the existing content hub — **not a second CMS**. Reuses `/seo`, `/kiorly-plans`, `/growth/landing-pages`, `/growth/seo` as the editorial entry points; the workflow API stores constrained documents and publishes them into `CmsPublishStaging` for the SEO/static pipeline. Published staging is readable without a bearer token at `/api/v1/public/cms/...` (`@Public()`, route class PUBLIC). Authoring stays authenticated. A missing live document returns `404 CMS_NOT_FOUND`, never `401`. Hosted CDN render remains **UNVERIFIED** until a deployed Test probe returns that public HTML.
 
 | Piece | Location |
 |---|---|
