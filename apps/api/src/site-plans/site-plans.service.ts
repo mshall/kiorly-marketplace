@@ -8,7 +8,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { catalogExpiry, catalogRevision } from './commercial-selection';
 import { OffersService } from './offers.service';
 import { ProductPlansClient } from './product-plans.client';
-import { contentToPublic, DEFAULT_CONTENT, productPublicPrices, mapClinicPlans, validateContent, type ContentConfig, type PublicModule, type PublicPlan, type PublicPlansResponse } from './site-plans.catalog';
+import { contentToPublic, dentalEditionsToPublic, DEFAULT_CONTENT, productPublicPrices, mapClinicPlans, validateContent, type ContentConfig, type PublicModule, type PublicPlan, type PublicPlansResponse } from './site-plans.catalog';
+import { DENTAL_PLAN_EDITIONS } from './product-plans.client';
 
 const KEY = 'content';
 const FRESH_MS = 60_000;
@@ -80,11 +81,26 @@ export class SitePlansService {
 
   async publicPlans(marketRaw?: string): Promise<PublicPlansResponse> {
     const code = this.marketCode(marketRaw);
-    const [clinic, content, pharmacy, lab] = await Promise.all([this.clinicPublic(code), this.contentCached().catch(() => DEFAULT_CONTENT), this.products.cachedOverview('PHARMACY'), this.products.cachedOverview('LAB')]);
+    const dentalConfigured = this.products.configured('DENTAL');
+    const [clinic, content, pharmacy, lab, dental] = await Promise.all([
+      this.clinicPublic(code),
+      this.contentCached().catch(() => DEFAULT_CONTENT),
+      this.products.cachedOverview('PHARMACY'),
+      this.products.cachedOverview('LAB'),
+      dentalConfigured ? this.products.cachedOverview('DENTAL') : Promise.resolve(null),
+    ]);
+    const dentalPrices = productPublicPrices(dental, code);
     const modules: PublicModule[] = [
       { id: 'clinic', status: clinic ? 'OK' : 'UNAVAILABLE', plans: clinic?.plans ?? [] },
       { id: 'pharmacy', status: 'OK', plans: contentToPublic('pharmacy', content, productPublicPrices(pharmacy, code)) },
       { id: 'lab', status: 'OK', plans: contentToPublic('lab', content, productPublicPrices(lab, code)) },
+      // Dental: host unset or unreachable ⇒ UNAVAILABLE and no amounts (NO_ACTIVE_PRICE residual). Never invent Egypt prices.
+      dentalConfigured && dental
+        ? { id: 'dental', status: 'OK', plans: dentalEditionsToPublic(dental.editions?.length ? dental.editions : [...DENTAL_PLAN_EDITIONS], dentalPrices) }
+        : { id: 'dental', status: 'UNAVAILABLE', plans: [] },
+      // Radiology / Nursing: no signed plans-admin door on this platform — fail closed.
+      { id: 'radiology', status: 'UNAVAILABLE', plans: [] },
+      { id: 'nurse', status: 'UNAVAILABLE', plans: [] },
     ];
     const generatedAt = new Date().toISOString(); const market = clinic?.market ?? null;
     const offers = (await this.offers.live()).filter((o) => !market || o.scope.countries.length === 0 || o.scope.countries.includes(market.code));
@@ -139,6 +155,51 @@ export class SitePlansService {
       await this.prisma.auditLog.create({ data: { actor: u.sub, action: `kiorly.plans.${action}`, resource: 'KiorlyPlans', resourceId, metadata: { outcome: 'REFUSED', code, ...meta } as never } }).catch(() => undefined);
       throw e;
     }
+  }
+
+  /** Missing Clinic route (not yet deployed) fails closed. A real PLAN_NOT_FOUND stays 404. */
+  private clinicDoor<T>(run: () => Promise<T>): Promise<T> {
+    return run().catch((e) => {
+      if (e instanceof ApiError && e.getStatus() === 404 && e.code !== 'PLAN_NOT_FOUND') {
+        throw unavailable('DOMAIN_COMMAND_UNAVAILABLE', 'The Clinic signed plan door is not available; nothing was changed.', { faked: false });
+      }
+      throw e;
+    });
+  }
+
+  createClinicPlan(u: AuthUser, body: unknown) {
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const key = typeof b.key === 'string' ? b.key.trim() : '';
+    const nameEn = typeof b.nameEn === 'string' ? b.nameEn.trim() : '';
+    if (!key || !nameEn) throw badRequest('INVALID_PLAN', 'key and nameEn are required');
+    const payload: Record<string, unknown> = { key, nameEn, actor: this.actor(u) };
+    if (typeof b.nameAr === 'string') payload.nameAr = b.nameAr;
+    if (typeof b.sortOrder === 'number' && Number.isInteger(b.sortOrder)) payload.sortOrder = b.sortOrder;
+    return this.audit(u, 'clinic_plan_create', key, { key }, () => this.clinicDoor(() => this.call('POST', '/plans', payload)));
+  }
+
+  cloneClinicPlan(u: AuthUser, rawId: string, body: unknown) {
+    const id = this.id(rawId);
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const targetKey = typeof b.targetKey === 'string' ? b.targetKey.trim() : '';
+    if (!targetKey) throw badRequest('INVALID_PLAN', 'targetKey is required');
+    const payload: Record<string, unknown> = { targetKey, actor: this.actor(u) };
+    if (typeof b.nameEn === 'string') payload.nameEn = b.nameEn;
+    if (typeof b.nameAr === 'string') payload.nameAr = b.nameAr;
+    return this.audit(u, 'clinic_plan_clone', id, { targetKey }, () => this.clinicDoor(() => this.call('POST', `/plans/${id}/clone`, payload)));
+  }
+
+  replaceClinicEntitlements(u: AuthUser, rawId: string, body: unknown) {
+    const id = this.id(rawId);
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    if (!Array.isArray(b.entitlements) || b.entitlements.length === 0) throw badRequest('INVALID_ENTITLEMENTS', 'entitlements are required');
+    const entitlements = b.entitlements.map((row) => {
+      const item = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>;
+      return { key: item.key, value: item.value };
+    });
+    return this.audit(u, 'clinic_plan_entitlements', id, { keys: entitlements.map((e) => e.key) }, () =>
+      this.clinicDoor(() => this.call('PUT', `/plans/${id}/entitlements`, { entitlements, actor: this.actor(u) })),
+    );
   }
 
   patchClinicPlan(u: AuthUser, rawId: string, body: unknown) {

@@ -94,8 +94,9 @@ describe('overlap', () => {
 describe('who may do what', () => {
   it('marketing and operations draft and submit; only a super admin or a pricing publisher decides; nobody decides their own proposal; a plain user does nothing', () => {
     const own = { proposedBy: 'p1', createdBy: 'p1' };
-    for (const r of ['marketing', 'kiorly_marketing', 'ops_admin', 'kiorly_ops']) { expect(allowed([r], 'draft')).toBe(true); expect(allowed([r], 'submit')).toBe(true); expect(allowed([r], 'approve', own, 'x')).toBe(false); expect(allowed([r], 'rollback')).toBe(false); }
-    expect(allowed(['super_admin'], 'approve', own, 'p2')).toBe(true); expect(allowed(['super_admin'], 'approve', own, 'p1')).toBe(false); expect(allowed(['pricing_publisher'], 'approve', own, 'p2')).toBe(true); expect(allowed(['pricing_publisher'], 'rollback')).toBe(true);
+    for (const r of ['marketing', 'kiorly_marketing', 'ops_admin', 'kiorly_ops', 'business_super_admin']) { expect(allowed([r], 'draft')).toBe(true); expect(allowed([r], 'submit')).toBe(true); expect(allowed([r], 'approve', own, 'x')).toBe(false); expect(allowed([r], 'rollback')).toBe(false); }
+    expect(allowed(['super_admin'], 'approve', own, 'p2')).toBe(true); expect(allowed(['super_admin'], 'approve', own, 'p1')).toBe(false); expect(allowed(['platform_owner'], 'approve', own, 'p2')).toBe(true); expect(allowed(['pricing_publisher'], 'approve', own, 'p2')).toBe(true); expect(allowed(['pricing_publisher'], 'rollback')).toBe(true);
+    expect(allowed(['finance'], 'read')).toBe(true); expect(allowed(['finance'], 'draft')).toBe(false);
     expect(allowed(['patient'], 'read')).toBe(false); expect(allowed([], 'draft')).toBe(false);
   });
 });

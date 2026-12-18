@@ -19,7 +19,7 @@ const ROLES_PROPOSE = ['ops_admin', 'super_admin', 'platform_owner', 'business_s
  * Who may approve/publish: super_admin always, plus ops/marketing when they hold the explicit
  * `pricing_publisher` role (delegated publish permission — separate from draft edit).
  */
-const ROLES_PUBLISH = ['super_admin', 'pricing_publisher'];
+const ROLES_PUBLISH = ['super_admin', 'platform_owner', 'pricing_publisher'];
 const ID = /^kpp_[a-z0-9]{6,64}$/;
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN'];
 
@@ -274,6 +274,13 @@ export class PlanPriceProposalService {
     const row = await this.prisma.kiorlyPlanPriceProposal.findUnique({ where: { id } });
     if (!row) throw notFound('PROPOSAL_NOT_FOUND', 'No such proposal');
     return row;
+  }
+
+  /** Thin read for Commercial Management ABAC: market + product of one proposal. Publishers and proposers may look it up. */
+  async proposalScope(u: AuthUser, id: string): Promise<{ marketCode: string; product: string }> {
+    if (!isOps(u) && !canPublish(u)) throw forbidden('FORBIDDEN', 'Not allowed');
+    const row = await this.get(id);
+    return { marketCode: row.marketCode, product: row.product };
   }
 
   async list(u: AuthUser, q: { status?: string; product?: string }) {
