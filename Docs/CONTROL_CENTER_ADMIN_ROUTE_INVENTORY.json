@@ -89,7 +89,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 227,
+      "other_ops": 239,
       "audit": 4,
       "configuration": 81,
       "bookings": 2,
@@ -118,16 +118,16 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1122
+    "operationCount": 1134
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 332,
-    "BUSINESS": 261,
+    "BUSINESS": 273,
     "SHARED": 136,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 109,
+  "apiPrefixEntries": 110,
   "opsPathEntries": 85,
   "routes": [
     {
@@ -13524,7 +13524,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited",
+      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 identity and status filters paginate the registry projection in the database after classification refresh; ABAC assignment-preserving; audited",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",
@@ -22109,6 +22109,282 @@
       "workspace": "global",
       "policy": null,
       "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/probe",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/probe",
+      "operationId": "ProviderDomainsAdminController_probe",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "V5-D contract: record the HTTPS probe result",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/quarantine",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/quarantine",
+      "operationId": "ProviderDomainsAdminController_quarantine",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Quarantine one binding (keeps the hostname held so nobody else can claim it)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/release",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/release",
+      "operationId": "ProviderDomainsAdminController_release",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Release a quarantined binding to DETACHED",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/suspend",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/suspend",
+      "operationId": "ProviderDomainsAdminController_suspend",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Suspend one binding (scoped pause)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/tls-issued",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/tls-issued",
+      "operationId": "ProviderDomainsAdminController_tls",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "V5-D contract: record certificate issuance (opaque reference and expiry, never key material)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/transfer",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/transfer",
+      "operationId": "ProviderDomainsAdminController_transfer",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/sites",
+      "openapiPath": "/api/v1/admin/provider-domains/sites",
+      "operationId": "ProviderDomainsAdminController_provision",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Provision an unpublished site with its included subdomain (idempotent per organisation and slug)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/provider-domains/sites/{siteId}",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}",
+      "operationId": "ProviderDomainsAdminController_site",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Site, its bindings and states",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/provider-domains/sites/{siteId}/audit",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/audit",
+      "operationId": "ProviderDomainsAdminController_audit",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Append-only audit of the site and its domains",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/sites/{siteId}/entitlement",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/entitlement",
+      "operationId": "ProviderDomainsAdminController_entitlement",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Apply an entitlement decision from the commercial lane (grace and removal rules apply)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/sites/{siteId}/publication",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/publication",
+      "operationId": "ProviderDomainsAdminController_publication",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Publish, unpublish, suspend or withdraw; bumps the publication version and returns the cache tags purged",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/sweep",
+      "openapiPath": "/api/v1/admin/provider-domains/sweep",
+      "operationId": "ProviderDomainsAdminController_sweep",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Run the grace and retry sweeper once (idempotent)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -56954,6 +57230,378 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/provider-adapters/webhooks/{family}/{adapter}",
       "operationId": "ProvidersController_webhook"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "probe",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/probe",
+      "resource": "provider-domains/bindings/:id/probe",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/probe",
+      "operationId": "ProviderDomainsAdminController_probe"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "quarantine",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/quarantine",
+      "resource": "provider-domains/bindings/:id/quarantine",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/quarantine",
+      "operationId": "ProviderDomainsAdminController_quarantine"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "release",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/release",
+      "resource": "provider-domains/bindings/:id/release",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/release",
+      "operationId": "ProviderDomainsAdminController_release"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "suspend",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/suspend",
+      "resource": "provider-domains/bindings/:id/suspend",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/suspend",
+      "operationId": "ProviderDomainsAdminController_suspend"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "tls",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/tls-issued",
+      "resource": "provider-domains/bindings/:id/tls-issued",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/tls-issued",
+      "operationId": "ProviderDomainsAdminController_tls"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "transfer",
+      "method": "POST",
+      "route": "admin/provider-domains/bindings/{id}/transfer",
+      "resource": "provider-domains/bindings/:id/transfer",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/transfer",
+      "operationId": "ProviderDomainsAdminController_transfer"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "provision",
+      "method": "POST",
+      "route": "admin/provider-domains/sites",
+      "resource": "provider-domains/sites",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sites",
+      "operationId": "ProviderDomainsAdminController_provision"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "site",
+      "method": "GET",
+      "route": "admin/provider-domains/sites/{siteId}",
+      "resource": "provider-domains/sites/:id",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}",
+      "operationId": "ProviderDomainsAdminController_site"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "audit",
+      "method": "GET",
+      "route": "admin/provider-domains/sites/{siteId}/audit",
+      "resource": "provider-domains/sites/:id/audit",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/audit",
+      "operationId": "ProviderDomainsAdminController_audit"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "entitlement",
+      "method": "POST",
+      "route": "admin/provider-domains/sites/{siteId}/entitlement",
+      "resource": "provider-domains/sites/:id/entitlement",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/entitlement",
+      "operationId": "ProviderDomainsAdminController_entitlement"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "publication",
+      "method": "POST",
+      "route": "admin/provider-domains/sites/{siteId}/publication",
+      "resource": "provider-domains/sites/:id/publication",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sites/{siteId}/publication",
+      "operationId": "ProviderDomainsAdminController_publication"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderDomainsAdminController",
+      "handler": "sweep",
+      "method": "POST",
+      "route": "admin/provider-domains/sweep",
+      "resource": "provider-domains/sweep",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/sweep",
+      "operationId": "ProviderDomainsAdminController_sweep"
     },
     {
       "repository": "mshall/kiorly-marketplace",

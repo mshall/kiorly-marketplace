@@ -10608,3 +10608,130 @@ model PassportV3ReservationSource {
   createdAt        DateTime @default(now())
 }
 // ═══════════════ PASSPORT V3 g3 (end) ═══════════════
+
+// ═══════════════ PROVIDER DOMAINS V5-A (registry core) ═══════════════
+// Authoritative routing registry. Minimum routing metadata only: never clinical, never key material. Domain, publication, entitlement and Marketplace
+// eligibility are independent columns.
+model ProviderSite {
+  id                  String   @id @default(cuid())
+  organizationId      String
+  market              String
+  branchId            String?
+  slug                String   @unique
+  publication         String   @default("UNPUBLISHED")
+  publicationVersion  Int      @default(1)
+  entState            String   @default("ACTIVE")
+  entCustomDomain     String   @default("NONE")
+  entMaxCustomHosts   Int      @default(0)
+  entGraceUntil       DateTime?
+  marketplace         String   @default("NONE")
+  version             Int      @default(1)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([organizationId, market])
+}
+
+model ProviderDomainBinding {
+  id              String   @id @default(cuid())
+  siteId          String
+  host            String
+  /// Equals host while the binding holds the name, NULL once DETACHED. Unique: one holder per hostname, atomic, across tenants.
+  hostKey         String?  @unique
+  origin          String
+  hostKind        String
+  isPrimary       Boolean  @default(false)
+  /// Equals siteId while primary, else NULL. Unique: at most one primary per site.
+  primaryKey      String?  @unique
+  state           String
+  dnsTarget       String?
+  challenge       Json?
+  proofVerifiedAt DateTime?
+  lastCheckAt     DateTime?
+  nextRetryAt     DateTime?
+  retryCount      Int      @default(0)
+  lastError       String?
+  tls             Json
+  activatedAt     DateTime?
+  detachedAt      DateTime?
+  graceUntil      DateTime?
+  version         Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([siteId, state])
+  @@index([host])
+  @@index([state, nextRetryAt])
+}
+
+model ProviderDomainAudit {
+  id        String   @id @default(cuid())
+  siteId    String
+  bindingId String?
+  host      String?
+  event     String
+  fromState String?
+  toState   String?
+  actor     String
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([siteId, createdAt])
+  @@index([bindingId, createdAt])
+}
+
+model ProviderSlugQuarantine {
+  slug      String   @id
+  siteId    String
+  until     DateTime
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([siteId])
+}
+// ═══════════════ PROVIDER DOMAINS V5-A (end) ═══════════════
+
+/// R11-08 operational projection for Provider Registry ordinary pages.
+/// Rebuilt from applications, partner connections, and Customer Success accounts.
+/// List/count/filter read this table; they do not load the authorized portfolio.
+model ControlCenterProviderRegistryIndex {
+  orgRef          String   @id
+  market          String
+  /// Always `business` so assignment product scope can be applied on this row.
+  productScope    String   @default("business")
+  /// Vertical kind (CLINIC, DENTAL, …) when known.
+  product         String?
+  name            String?
+  nameAr          String?
+  canonicalOrgId  String?
+  ownerSub        String?
+  /// Classification projection. Null until the registry classifier has written this row.
+  health               String?
+  acquisition          String?
+  onboarding           String?
+  commercialReadiness  String?
+  subscriptionStatus   String?
+  activityStatus       String?
+  marketplace          String?
+  compliance           String?
+  updatedAt       DateTime @updatedAt
+
+  @@index([market, orgRef])
+  @@index([product, orgRef])
+  @@index([ownerSub, orgRef])
+  @@index([canonicalOrgId])
+  @@index([subscriptionStatus, orgRef])
+  @@index([activityStatus, orgRef])
+  @@index([health, orgRef])
+}
+
+model ControlCenterProviderRegistryIndexState {
+  id                 String   @id
+  refreshedAt        DateTime
+  sourceWatermark    DateTime
+  /// Markets + source counts + watermark. A delete or rename that does not raise the max timestamp still rebuilds.
+  sourceFingerprint  String   @default("")
+  /// Classification inputs (facts, billing reachability, activity policy). Empty means status filters must reclassify.
+  classificationFingerprint String @default("")
+  rowCount           Int
+}
