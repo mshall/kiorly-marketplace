@@ -25,6 +25,10 @@ import {
   type OverallHealth,
 } from './control-center-customer-success';
 import {
+  DEFAULT_ACTIVITY_THRESHOLDS,
+  type ActivityPolicyThresholds,
+} from './activity-policy';
+import {
   filterMeaningfulUsageCandidates,
   type ActivitySignalCoverage,
   type ActivitySignalSource,
@@ -130,6 +134,7 @@ export const PROV_SUBSCRIPTION_STATUSES = [
   'EXPIRED',
   'CHURNED',
   'REACTIVATED',
+  'PREVIOUSLY_SUBSCRIBED',
   'UNKNOWN',
 ] as const;
 export type ProvSubscriptionStatus = (typeof PROV_SUBSCRIPTION_STATUSES)[number];
@@ -239,12 +244,25 @@ export interface ProvActivityOpts {
  * R10-02: TOKEN_REFRESH / HEALTH / POLL / M2M (and kin) are excluded via
  * `filterMeaningfulUsageCandidates` — they must never count as meaningful usage.
  */
+export type ProvActivityThresholds = Pick<ActivityPolicyThresholds, 'activeDays' | 'atRiskDays' | 'inactiveDays'>;
+
+export const DEFAULT_PROV_ACTIVITY_THRESHOLDS: ProvActivityThresholds = {
+  activeDays: DEFAULT_ACTIVITY_THRESHOLDS.activeDays,
+  atRiskDays: DEFAULT_ACTIVITY_THRESHOLDS.atRiskDays,
+  inactiveDays: DEFAULT_ACTIVITY_THRESHOLDS.inactiveDays,
+};
+
 export function activityOf(
   f: CsOrgFacts,
   opts: ProvActivityOpts = {},
   now: Date = new Date(),
-  staleDays: number = CS_THRESHOLDS.staleActivityDays,
+  staleDaysOrPolicy: number | ProvActivityThresholds = DEFAULT_PROV_ACTIVITY_THRESHOLDS,
 ): ProvActivity {
+  const policy: ProvActivityThresholds =
+    typeof staleDaysOrPolicy === 'number'
+      ? { activeDays: staleDaysOrPolicy, atRiskDays: staleDaysOrPolicy * 4, inactiveDays: staleDaysOrPolicy * 4 }
+      : staleDaysOrPolicy;
+  const staleDays = policy.activeDays;
   const coverage = opts.coverage ?? (opts.loginSourceAvailable === true ? 'UNKNOWN' : 'UNKNOWN');
   const signalSource = opts.signalSource ?? (opts.loginSourceAvailable === true ? 'PASSPORT_ORG_AUTH' : 'UNAVAILABLE');
   const signalDetail = opts.detail ?? (opts.loginSourceAvailable === true ? 'activity_signal.port' : 'LOGIN_SOURCE_UNAVAILABLE');
@@ -323,13 +341,13 @@ export function activityOf(
     const days = Math.floor((now.getTime() - Date.parse(lastMeaningfulUsage.at)) / DAY);
     // Window-only evidence (exact time unknown) can show use within the window but never proves recent use: at best STALE, never ACTIVE.
     if (top && top.kind.endsWith('_IN_WINDOW')) activityStatus = 'STALE';
-    else if (days <= staleDays) activityStatus = 'ACTIVE';
-    else if (days <= staleDays * 4) activityStatus = 'STALE';
+    else if (days <= policy.activeDays) activityStatus = 'ACTIVE';
+    else if (days <= policy.atRiskDays) activityStatus = 'STALE';
     else activityStatus = 'INACTIVE';
   } else if (lastLogin.status === 'KNOWN' && lastLogin.at) {
     // Login alone never upgrades beyond STALE without meaningful usage.
     const days = Math.floor((now.getTime() - Date.parse(lastLogin.at)) / DAY);
-    activityStatus = days <= staleDays ? 'STALE' : 'INACTIVE';
+    activityStatus = days <= policy.atRiskDays ? 'STALE' : 'INACTIVE';
   }
 
   return {
@@ -400,6 +418,18 @@ export type ProvBillingInput = {
   } | null;
   /** Door answered with a validated snapshot but no row for this org. */
   orgAbsentFromSnapshot?: boolean;
+  /**
+   * True only when the billing door contract proves source + pagination + history
+   * completeness and freshness. Absence without this proof is UNKNOWN.
+   */
+  snapshotCompletenessProven?: boolean;
+  /**
+   * True only when a history row for this org was actually returned.
+   * Never inferred from missing current rows or invented timestamps.
+   */
+  previouslySubscribed?: boolean;
+  /** Concurrent matching rows disagreed — do not collapse. */
+  concurrentConflict?: boolean;
   now?: Date;
 };
 
@@ -409,10 +439,14 @@ export type ProvBillingInput = {
  */
 export function subscriptionStatusOf(input: ProvBillingInput): ProvSubscriptionStatus {
   if (!input.available) return 'UNKNOWN';
+  if (input.concurrentConflict) return 'UNKNOWN';
   const p = input.projection;
   if (!p) {
-    // Configured door returned a snapshot with no matching org row.
-    return input.orgAbsentFromSnapshot ? 'NEVER_SUBSCRIBED' : 'UNKNOWN';
+    // History evidence beats absence. Do not invent NEVER_SUBSCRIBED without coverage proof.
+    if (input.previouslySubscribed === true) return 'PREVIOUSLY_SUBSCRIBED';
+    return input.orgAbsentFromSnapshot && input.snapshotCompletenessProven === true
+      ? 'NEVER_SUBSCRIBED'
+      : 'UNKNOWN';
   }
   const raw = (p.subscriptionStatus ?? '').toUpperCase();
   if (raw === 'UNAVAILABLE' || raw === 'UNKNOWN' || raw === '') return 'UNKNOWN';
@@ -538,10 +572,10 @@ export interface ProvRegistryRow {
 
 export function registryRowOf(
   f: CsOrgFacts,
-  opts: ProvActivityOpts & { billing?: ProvBillingInput } = {},
+  opts: ProvActivityOpts & { billing?: ProvBillingInput; activityThresholds?: ProvActivityThresholds } = {},
   now: Date = new Date(),
 ): ProvRegistryRow {
-  const activity = activityOf(f, opts, now);
+  const activity = activityOf(f, opts, now, opts.activityThresholds ?? DEFAULT_PROV_ACTIVITY_THRESHOLDS);
   const health = provHealthScore(f);
   const billing = opts.billing ?? { available: false };
   const statuses = statusDimensionsOf(f, activity, now, billing);
@@ -585,6 +619,8 @@ export interface ProvListFilter {
   compliance?: string;
   page?: number;
   pageSize?: number;
+  /** Stable cursor: last orgRef from the previous page (assignment-preserving). */
+  cursor?: string;
 }
 
 /** Filters that require enriched CS facts / billing (cannot be applied on the cheap org index alone). */
@@ -704,7 +740,16 @@ export function parseProvListQuery(q: Record<string, string | undefined>): ProvL
     compliance: q.compliance?.trim().toUpperCase() || undefined,
     page: num(q.page, 1),
     pageSize: num(q.pageSize, 50),
+    cursor: q.cursor?.trim() || undefined,
   };
+}
+
+/** Apply a stable orgRef cursor after sort; page/pageSize still apply to the remainder. */
+export function applyProvCursor<T extends { orgRef: string }>(rows: readonly T[], cursor?: string): T[] {
+  if (!cursor) return [...rows];
+  const idx = rows.findIndex((r) => r.orgRef === cursor);
+  if (idx < 0) return [...rows];
+  return rows.slice(idx + 1) as T[];
 }
 
 export function parseSavedViewBody(body: Record<string, unknown>): { name: string; filters: ProvListFilter; columns: string[] } {

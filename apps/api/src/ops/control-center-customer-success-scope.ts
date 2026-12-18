@@ -23,6 +23,9 @@ import {
 import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 import { ticketMarketsForAssignment, ticketProductScopesForRoles } from './control-center-tickets';
 
+/** Deployment markets for the registry projection. Kept behind this scope module so Customer Success does not import the legacy role-market helper. */
+export { deploymentSupportedMarkets };
+
 /** CS is Business-workspace only. */
 export const CS_PRODUCT = 'business' as const;
 
@@ -44,6 +47,13 @@ export const CS_ASSIGNEE_SCOPE_FIELDS: ScopeFieldMap = {
 export const CS_APPLICATION_DB_FIELDS: ScopeFieldMap = { country: 'countryCode', tenant: 'orgRef' };
 export const CS_CONNECTION_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
 export const CS_ACCOUNT_DB_FIELDS: ScopeFieldMap = { country: 'market', tenant: 'orgRef' };
+/** Projection columns for Provider Registry page reads (R11-08). */
+export const CS_REGISTRY_INDEX_DB_FIELDS: ScopeFieldMap = {
+  product: 'productScope',
+  country: 'market',
+  organization: 'canonicalOrgId',
+  tenant: 'orgRef',
+};
 
 export type CsPortfolioScopeMeta = { matchedOrgs: number; capped: boolean; cap: number };
 

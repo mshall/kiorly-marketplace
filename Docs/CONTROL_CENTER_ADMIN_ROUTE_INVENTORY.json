@@ -12972,7 +12972,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited",
+      "summary": "PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 identity and status filters paginate the registry projection in the database after classification refresh; ABAC assignment-preserving; audited",
       "controllerHint": "internal back office",
       "class": "BUSINESS",
       "workspace": "business",

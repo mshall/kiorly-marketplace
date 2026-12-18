@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { PartnerHttpError, PartnerTransientError } from '../common/partner-http';
 import {
   PartnerReadRuntime,
+  listOrgSubscriptionProjections,
   partnerKindForVertical,
   pickOrgSubscriptionProjection,
   productBillingIngressCatalogue,
@@ -103,6 +104,8 @@ describe('CLOSE-017 product partner-read client', () => {
     expect(calls[0]).toMatchObject({ path: '/marketplace/v1/billing-subscriptions', query: { market: 'EG' }, key: 'plans-admin-key' });
     expect(r.ok && r.freshness).toBe('request_time');
     expect(r.ok && r.data.rows.map((x) => x.canonicalOrgId)).toEqual(['org_a']);
+    // Successful HTTP is not completeness — current Clinic envelopes omit the flags.
+    expect(r.ok && r.data.completeness?.proven).toBe(false);
   });
 
   it('retries transient failures with exponential backoff, then succeeds', async () => {
@@ -190,4 +193,16 @@ describe('CLOSE-017 product partner-read client', () => {
     expect(pickOrgSubscriptionProjection(snap, 'missing')).toBeNull();
     expect(pickOrgSubscriptionProjection({ subscriptions: [{ schema: 'other' }] }, 'org_a')).toBeNull();
   });
+
+  it('R11-06: concurrent disagreeing subscriptions are listed and not collapsed', () => {
+    const snap = {
+      subscriptions: [
+        row({ subscriptionId: 'sub_1', subscriptionStatus: 'ACTIVE', contractedRecurringMinor: 10000 }),
+        row({ subscriptionId: 'sub_2', subscriptionStatus: 'TRIALING', contractedRecurringMinor: 0 }),
+      ],
+    };
+    expect(listOrgSubscriptionProjections(snap, 'org_a')).toHaveLength(2);
+    expect(pickOrgSubscriptionProjection(snap, 'org_a')).toBeNull();
+  });
 });
+
