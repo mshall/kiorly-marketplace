@@ -2841,7 +2841,8 @@
         "marketplace": "Marketplace",
         "compliance": "Cumplimiento",
         "adoption": "Adopción",
-        "support": "Soporte / éxito del cliente"
+        "support": "Soporte / éxito del cliente",
+        "migration": "Migración"
       },
       "lastLogin": "Último inicio de sesión",
       "lastMeaningful": "Último uso significativo",

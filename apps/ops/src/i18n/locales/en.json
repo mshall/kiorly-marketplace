@@ -2832,7 +2832,8 @@
         "marketplace": "Marketplace",
         "compliance": "Compliance",
         "adoption": "Adoption",
-        "support": "Support / CS"
+        "support": "Support / CS",
+        "migration": "Migration"
       },
       "lastLogin": "Last login",
       "lastMeaningful": "Last meaningful usage",
