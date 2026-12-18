@@ -28,7 +28,7 @@ The historical "163 ON / 112 KEEP_OFF" figure is not reproduced: the catalogue n
 - isolatedOnly: 19
 - founderGate: 155
 - blockedByDependency: 8
-- envFlags: 62
+- envFlags: 63
 
 ## Catalogue findings
 - Money-path flags that are default ON in code (effective ON wherever no OFF row exists; confirm the OFF rows per environment): `clinic.commission_settlement`, `clinic.kiorly_pay_deposits`, `instapay`, `fawry`, `card_payments`, `kiorly.pay_deposits`, `kiorly.sponsored_listings`.

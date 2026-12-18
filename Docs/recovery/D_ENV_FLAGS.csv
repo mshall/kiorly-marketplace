@@ -36,7 +36,7 @@ KX_IDENTITY_MERGE_ENABLED,(not in template: code default applies),OFF unless exp
 KX_IDENTITY_MIGRATION_APPLY_ENABLED,(not in template: code default applies),OFF unless explicitly true (apps/api/src/organization-registry/identity-governance.service.ts),apps/api/src/organization-registry/identity-governance.service.ts
 KX_IMAGING_HTTP_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/common/config.ts|apps/api/src/control-plane/flag-catalogue.ts|apps/api/src/imaging/imaging-http.adapter.ts|apps/api/src/imaging/imaging-switching.adapter.ts
 KX_INBOUND_DLQ_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/common/config.ts|apps/api/src/webhooks/webhooks.controller.ts|apps/api/src/webhooks/webhooks.service.ts
-PASSPORT_ACTIVITY_SIGNAL_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/activity-signal-contract.ts
+PASSPORT_ACTIVITY_SIGNAL_ENABLED,false,see source (no simple literal default found),apps/api/src/ops/activity-signal-contract.ts
 PASSPORT_GROWTH_MEASUREMENT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_LAUNCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_MARKET_WAITLIST_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
@@ -52,6 +52,7 @@ PASSPORT_V2_HUB_ENABLED,true,see source (no simple literal default found),apps/a
 PASSPORT_V2_OPS_CONSOLE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
 PASSPORT_V2_PROVIDER_TOOLKIT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
 PASSPORT_V2_SEARCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
+PASSPORT_V3_APP_CONTROL_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g3/passport-v3-g3-flags.ts
 PROVIDERS_BANK_FEED_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/pay/pay-reconcile.service.ts
 PROVIDERS_FLIP_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/control-center-emergency-gates.ts|apps/api/src/providers/providers.config.ts|apps/api/src/providers/providers.controller.ts|apps/api/src/providers/providers.service.ts
 PROVIDERS_IDENTITY_NID_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/patient/patient.service.ts

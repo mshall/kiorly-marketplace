@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from '../auth/auth-public';
 import { SitePlansModule } from '../site-plans/site-plans-public';
+import { ProviderAcquisitionModule } from '../growth/provider-acquisition-public';
 import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
 
 import { OpsController } from './ops.controller';
@@ -12,6 +13,7 @@ import { ControlCenterCustomerSuccessController } from './control-center-custome
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { ControlCenterProvider360Controller } from './control-center-provider-360.controller';
 import { ControlCenterProvider360Service } from './control-center-provider-360.service';
+import { MigrationHubClient } from './control-center-migration-hub.client';
 import { ACTIVITY_SIGNAL_PORT } from './activity-signal.port';
 import { UnavailableActivitySignalAdapter } from './unavailable-activity-signal.adapter';
 import { PassportActivitySignalAdapter } from './passport-activity-signal.adapter';
@@ -61,7 +63,7 @@ import { ControlCenterCostLinesService } from './control-center-cost-lines.servi
 import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.service';
 
 @Module({
-  imports: [AuthModule, SitePlansModule],
+  imports: [AuthModule, SitePlansModule, ProviderAcquisitionModule],
   controllers: [
     OpsController,
     AuditIntegrityController,
@@ -90,6 +92,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     InternalDashboardsService,
     ControlCenterCustomerSuccessService,
     ControlCenterProvider360Service,
+    MigrationHubClient,
     UnavailableActivitySignalAdapter,
     PassportActivityClient,
     PassportActivitySignalAdapter,

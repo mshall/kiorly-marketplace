@@ -1,0 +1,20 @@
+{
+  "_note": "Regression budget for the one patient app (V3 g1, 18 Dec 2026). Baseline measured from marketplace main 5a01c2c5 with `node perf/measure.mjs` (static export, Hermes bytecode, test variant). Budgets are ceilings over the baseline; an exception needs a written justification in the PR and an updated entry in _docs/kiorly-passport-scale/v3/MOBILE_ARCHITECTURE_V3.md.",
+  "baselineCommit": "5a01c2c5",
+  "baseline": {
+    "android": { "hermesBytes": 4794268, "assetBytes": 2988314, "assetFiles": 47, "modules": 1740 },
+    "ios": { "hermesBytes": 4795732, "assetBytes": 2988700, "assetFiles": 44, "modules": 1743 }
+  },
+  "budget": {
+    "hermesBytesGrowthPct": 6,
+    "assetBytesGrowthPct": 10,
+    "modulesGrowthPct": 8
+  },
+  "deviceMetrics": {
+    "_note": "Cold/warm start, resident memory and first-screen network cost need a device or simulator run of a native build; none exists yet, so the baseline is UNVERIFIED and the budget is relative to the first measured baseline on the same device.",
+    "coldStartGrowthPct": 10,
+    "warmStartGrowthPct": 10,
+    "residentMemoryGrowthPct": 10,
+    "firstScreenRequestsMax": "baseline + 0 for Passport access; discovery calls must not appear before first interaction"
+  }
+}
