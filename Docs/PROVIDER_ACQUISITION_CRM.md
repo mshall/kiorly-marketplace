@@ -6,7 +6,19 @@ Evidence: **BUILT / FIXTURE_TESTED** (pure unit specs). Flags default **OFF**. H
 
 Persisted provider-prospect stages in Growth (no competing CRM):
 
-`PROSPECT` → import / source / duplicate investigation → qualification → ownership → contact prefs/outcomes → demo → proposal → offer → migration assessment → converting → converted → onboarding handoff; plus `LOST` / `RE_ENGAGING`.
+`PROSPECT` → import / source / duplicate investigation → qualification → ownership → contact prefs/outcomes → demo → proposal → offer → migration assessment → converting → converted → registration (`REGISTERING`/`REGISTERED`) → onboarding (`ONBOARDING_HANDOFF`/`ONBOARDING`) → activation (`ACTIVATED`); plus `LOST` / `RE_ENGAGING`. History rows are append-only after conversion.
+
+## R11-11 — CRM ↔ Provider 360
+
+Evidence: **BUILT / FIXTURE_TESTED**. Flag remains **OFF** by default.
+
+| Guard | Behaviour |
+|---|---|
+| Existing org identity | Conversion `linkedOrgRef` must resolve to a PartnerConnection, ProviderApplication, or CS account (canonical IdentityMapping accepted when it uniquely maps). Conversion never creates an organisation |
+| No silent merge | Duplicate investigation returns candidates + reason codes (`NAME_NORMALIZED_MATCH`, `LINKED_ORG_MATCH`, `CANONICAL_ORG_IDENTITY`). Name/phone/email never auto-merge |
+| 360 acquisition tab | Reads `ProviderAcquisitionService.readForProvider360` via `provider-acquisition-public`. Linked + CRM on → timeline/actions. Unlinked / CRM off / unavailable stay explicit |
+| Navigation | Contextual ids/paths for commercial-management and partner-onboarding when those surfaces exist |
+| ABAC | R11-02 assignment-preserving checks remain; CRM module role gates go through `assertPacResourceAccess` |
 
 | Guard | Behaviour |
 |---|---|
@@ -64,7 +76,8 @@ Resource authz: ORG via CS `packageScopedFacts` (assignment-preserving); PROSPEC
 
 | Residual | Evidence |
 |---|---|
-| Wire Provider 360 acquisition tab to CRM prospect payload | Thin UI/API join deferred (avoid conflicting with #279/#281/#282 on provider-360 files) |
+| Ops SPA dedicated CRM timeline chrome | Acquisition tab currently JSON-renders the API payload (timeline included) |
+| Hosted signed-in qualification | **UNVERIFIED** |
 | Live ActivitySignalPort from Passport | **BLOCKED_FOUNDER (FA-18)** — coordinate with #281 |
 | Live external messaging / financial mutations | Explicitly out of scope without founder authorization |
 | Ops SPA pages for CRM / policy / follow-up | API-first this slice |
@@ -75,6 +88,7 @@ Resource authz: ORG via CS `packageScopedFacts` (assignment-preserving); PROSPEC
 ## Tests
 
 - `provider-acquisition.unit.spec.ts`
+- `control-center-r11-11-crm-360.int.spec.ts` (R11-11)
 - `activity-policy.unit.spec.ts`
 - `provider-followup.unit.spec.ts`
 - `provider-followup-facts.unit.spec.ts` (R11-05)

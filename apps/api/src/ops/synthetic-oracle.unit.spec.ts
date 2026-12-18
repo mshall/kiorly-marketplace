@@ -1,4 +1,4 @@
-import { generate, assertSynthetic, ALL_LIFECYCLES, ALL_VERTICALS } from '../../../../tools/synthetic/src';
+import { generate, assertSynthetic, assertIsolatedDatabaseUrl, ALL_LIFECYCLES, ALL_VERTICALS } from '../../../../tools/synthetic/src';
 import { oracle, expectedCommission, expectedBookingCommission, DEFAULT_COMMISSION_RULES } from '../../../../tests/oracle/oracle';
 import { projectionRows } from '../../../../tests/oracle/projection';
 import { buildProviderRevenueBlock } from './control-center-provider-revenue';
@@ -32,6 +32,29 @@ describe('synthetic data programme: generator', () => {
     const d = generate('operational');
     for (const o of d.orgs) if (['PROSPECT', 'LEAD', 'REGISTERED'].includes(o.lifecycle)) { expect(o.lastLoginAt).toBeNull(); expect(o.meaningfulActiveDays30).toBe(0); }
     expect(d.orgs.some((o) => o.lifecycle === 'PAYING_INACTIVE' && o.lastLoginAt !== null)).toBe(true);
+  });
+  it('qualification overlays cover verification, migration, expired trials, grace, stale and unavailable activity, and synthetic workforce', () => {
+    const d = generate('functional');
+    expect(d.orgs.some((o) => o.verification === 'UNREGISTERED')).toBe(true);
+    expect(d.orgs.some((o) => o.verification === 'PENDING')).toBe(true);
+    expect(d.orgs.some((o) => o.verification === 'VERIFIED')).toBe(true);
+    expect(d.orgs.some((o) => o.migration === 'BLOCKED')).toBe(true);
+    expect(d.orgs.some((o) => o.trialOutcome === 'EXPIRED' && d.subscriptions.some((s) => s.orgId === o.id && s.trialEndsAt !== null && s.trialEndsAt < d.asOf))).toBe(true);
+    expect(d.orgs.some((o) => o.grace && o.lifecycle === 'PAST_DUE')).toBe(true);
+    expect(d.orgs.some((o) => o.activityCoverage === 'UNAVAILABLE')).toBe(true);
+    expect(d.orgs.some((o) => o.activityCoverage === 'STALE' && o.lastLoginAt !== null)).toBe(true);
+    expect(d.orgs.some((o) => o.activityCoverage === 'NEVER_OBSERVED' && o.lastLoginAt === null)).toBe(true);
+    expect(d.workforce).toHaveLength(27);
+    expect(d.workforce.some((w) => w.status === 'OFFBOARDED')).toBe(true);
+    expect(d.workforce.some((w) => w.assignments > 1)).toBe(true);
+    expect(d.orgs.filter((o) => o.lifecycle !== 'PROSPECT' && o.lifecycle !== 'LEAD' && !d.subscriptions.some((s) => s.orgId === o.id)).length).toBeGreaterThan(0);
+  });
+  it('load and reset refuse shared and production database targets', () => {
+    expect(() => assertIsolatedDatabaseUrl('postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test')).not.toThrow();
+    expect(() => assertIsolatedDatabaseUrl('postgresql://postgres:postgres@localhost:5432/synthetic_cc')).not.toThrow();
+    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@api.test.kiorly.com:5432/kiorex_platform_test')).toThrow(/ISOLATION_REQUIRED/);
+    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@127.0.0.1:5432/kiorex_platform')).toThrow(/ISOLATION_REQUIRED/);
+    expect(() => assertIsolatedDatabaseUrl(undefined)).toThrow(/ISOLATION_REQUIRED/);
   });
 });
 

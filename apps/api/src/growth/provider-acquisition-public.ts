@@ -6,9 +6,11 @@ export {
   PAC_WRITE_ROLES,
   PAC_STAGES,
   PAC_TRANSITIONS,
+  PAC_LIFECYCLE_PHASES,
   providerAcquisitionCrmEnabled,
   providerAcquisitionCrmDenial,
   canTransition,
   planCreate,
   planPatch,
+  lifecyclePhaseOf,
 } from './provider-acquisition/provider-acquisition';

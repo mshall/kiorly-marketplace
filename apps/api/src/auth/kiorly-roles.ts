@@ -109,6 +109,8 @@ export const KIORLY_ALLOW: readonly KiorlyRoute[] = [
   g('admin/internal/control-center/providers/analytics', 'ops'),
   { m: 'POST', path: 'admin/internal/control-center/providers/bulk', level: 'admin', note: 'governed bulk; no auto financial' },
   g('admin/internal/control-center/providers/exports/:id/download', 'admin'),
+  g('admin/internal/control-center/providers/:orgRef/migration'),
+  { m: 'POST', path: 'admin/internal/control-center/providers/:orgRef/migration/jobs', level: 'admin', note: 'R11-20 synthetic Migration Hub job request' },
   g('admin/internal/control-center/providers/:orgRef'),
   // R10-19 / R11-02 Activity policies (Business; assignment-preserving ABAC in service)
   g('admin/internal/control-center/activity-policies/defaults'),

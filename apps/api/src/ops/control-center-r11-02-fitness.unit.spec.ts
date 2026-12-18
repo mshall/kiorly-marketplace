@@ -39,8 +39,8 @@ const CALL_SITES: ReadonlyArray<{
   },
   {
     rel: 'ops/control-center-cms-publish.service.ts',
-    helpers: ['assertCmsResourceAccess', 'cmsScopeFor'],
-    note: 'CMS publish + page builder (R10-03 retained)',
+    helpers: ['assertCmsResourceAccess', 'cmsScopeFor', 'cmsPrincipalCanAccessSurface'],
+    note: 'CMS publish + page builder (R10-03 retained); surface role sits on one assignment',
   },
   {
     rel: 'ops/control-center-commercial-management.service.ts',

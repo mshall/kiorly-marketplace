@@ -63,8 +63,28 @@ export const PAC_STAGES = [
   'LOST',
   'RE_ENGAGING',
   'ONBOARDING_HANDOFF',
+  /** R11-11 — post-conversion lifecycle (history rows are never deleted). */
+  'REGISTERING',
+  'REGISTERED',
+  'ONBOARDING',
+  'ACTIVATED',
 ] as const;
 export type PacStage = (typeof PAC_STAGES)[number];
+
+/** Operator-facing R11-11 lifecycle (maps many write stages onto eight phases). */
+export const PAC_LIFECYCLE_PHASES = [
+  'PROSPECT',
+  'QUALIFICATION',
+  'DEMO',
+  'PROPOSAL',
+  'CONVERSION',
+  'REGISTRATION',
+  'ONBOARDING',
+  'ACTIVATION',
+  'LOST',
+  'RE_ENGAGING',
+] as const;
+export type PacLifecyclePhase = (typeof PAC_LIFECYCLE_PHASES)[number];
 
 export const PAC_SOURCES = ['OUTBOUND', 'INBOUND', 'PARTNER', 'IMPORT', 'REFERRAL', 'EVENT', 'OTHER'] as const;
 export type PacSource = (typeof PAC_SOURCES)[number];
@@ -79,6 +99,23 @@ export const PAC_CONTACT_CHANNELS = ['EMAIL_REF', 'PHONE_REF', 'WHATSAPP_REF', '
 export const PAC_CONTACT_OUTCOMES = ['NO_ANSWER', 'CONNECTED', 'CALLBACK', 'DECLINED', 'BOUNCED', 'OTHER'] as const;
 export const PAC_MIGRATION_STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETE', 'NOT_APPLICABLE'] as const;
 export const PAC_DUP_STATUSES = ['OPEN', 'CLEARED', 'CONFIRMED_DUPLICATE', 'SKIPPED'] as const;
+
+/** Investigation reason codes — never a silent merge key. */
+export const PAC_DUP_REASON_CODES = [
+  'NAME_NORMALIZED_MATCH',
+  'LINKED_ORG_MATCH',
+  'CANONICAL_ORG_IDENTITY',
+] as const;
+export type PacDupReasonCode = (typeof PAC_DUP_REASON_CODES)[number];
+
+export const PAC_LINKED_STAGES: readonly PacStage[] = [
+  'CONVERTED',
+  'ONBOARDING_HANDOFF',
+  'REGISTERING',
+  'REGISTERED',
+  'ONBOARDING',
+  'ACTIVATED',
+];
 
 /** Allowed stage transitions (deterministic write lifecycle). */
 export const PAC_TRANSITIONS: Record<PacStage, readonly PacStage[]> = {
@@ -95,10 +132,14 @@ export const PAC_TRANSITIONS: Record<PacStage, readonly PacStage[]> = {
   OFFER: ['MIGRATION_ASSESSMENT', 'CONVERTING', 'LOST'],
   MIGRATION_ASSESSMENT: ['CONVERTING', 'OFFER', 'LOST'],
   CONVERTING: ['CONVERTED', 'LOST', 'ONBOARDING_HANDOFF'],
-  CONVERTED: ['ONBOARDING_HANDOFF', 'RE_ENGAGING'],
+  CONVERTED: ['REGISTERING', 'ONBOARDING_HANDOFF', 'RE_ENGAGING'],
   LOST: ['RE_ENGAGING', 'PROSPECT'],
   RE_ENGAGING: ['QUALIFYING', 'CONTACT_RECORDED', 'DEMO_SCHEDULED', 'LOST'],
-  ONBOARDING_HANDOFF: ['CONVERTED', 'RE_ENGAGING'],
+  ONBOARDING_HANDOFF: ['REGISTERING', 'ONBOARDING', 'CONVERTED', 'RE_ENGAGING'],
+  REGISTERING: ['REGISTERED', 'LOST'],
+  REGISTERED: ['ONBOARDING', 'ONBOARDING_HANDOFF', 'LOST'],
+  ONBOARDING: ['ACTIVATED', 'LOST'],
+  ACTIVATED: ['RE_ENGAGING'],
 };
 
 export function canTransition(from: PacStage, to: PacStage): boolean {
@@ -119,10 +160,66 @@ export function assertProspectNotVerifiedProvider(registrationState: string): {
 }
 
 export function registrationStateForStage(stage: PacStage, linkedOrgRef: string | null): PacRegistrationState {
-  if (stage === 'CONVERTED' || stage === 'ONBOARDING_HANDOFF') {
+  if ((PAC_LINKED_STAGES as readonly string[]).includes(stage)) {
     return linkedOrgRef ? 'PENDING_VERIFICATION' : 'UNREGISTERED';
   }
   return 'UNREGISTERED';
+}
+
+export function lifecyclePhaseOf(stage: string): PacLifecyclePhase {
+  const s = stage.toUpperCase();
+  if (s === 'LOST') return 'LOST';
+  if (s === 'RE_ENGAGING') return 'RE_ENGAGING';
+  if (s === 'ACTIVATED') return 'ACTIVATION';
+  if (s === 'ONBOARDING' || s === 'ONBOARDING_HANDOFF') return 'ONBOARDING';
+  if (s === 'REGISTERING' || s === 'REGISTERED') return 'REGISTRATION';
+  if (s === 'CONVERTING' || s === 'CONVERTED') return 'CONVERSION';
+  if (s === 'PROPOSAL' || s === 'OFFER' || s === 'MIGRATION_ASSESSMENT') return 'PROPOSAL';
+  if (s === 'DEMO_SCHEDULED') return 'DEMO';
+  if (s === 'QUALIFYING' || s === 'QUALIFIED' || s === 'OWNER_ASSIGNED' || s === 'CONTACT_RECORDED') return 'QUALIFICATION';
+  return 'PROSPECT';
+}
+
+export function allowedActionsFor(stage: string): PacStage[] {
+  const s = stage.toUpperCase() as PacStage;
+  return [...(PAC_TRANSITIONS[s] ?? [])];
+}
+
+export interface PacDupCandidateInput {
+  id: string;
+  displayName: string;
+  stage: string;
+  registrationState: string;
+  linkedOrgRef: string | null;
+}
+
+export interface PacDupCandidate extends PacDupCandidateInput {
+  reasonCodes: PacDupReasonCode[];
+}
+
+/**
+ * Rank duplicate *candidates* with reason codes. Name / org identity never merge rows.
+ * Phone and email are out of CRM scope (no PHI) and are never match keys.
+ */
+export function rankDuplicateCandidates(opts: {
+  displayName: string;
+  linkedOrgRef?: string | null;
+  canonicalOrgId?: string | null;
+  rows: readonly PacDupCandidateInput[];
+}): PacDupCandidate[] {
+  const norm = normalizeDisplayName(opts.displayName);
+  const linked = opts.linkedOrgRef?.trim() || null;
+  const canonical = opts.canonicalOrgId?.trim() || null;
+  const out: PacDupCandidate[] = [];
+  for (const row of opts.rows) {
+    const reasons: PacDupReasonCode[] = [];
+    if (norm && normalizeDisplayName(row.displayName) === norm) reasons.push('NAME_NORMALIZED_MATCH');
+    if (linked && row.linkedOrgRef && row.linkedOrgRef === linked) reasons.push('LINKED_ORG_MATCH');
+    if (canonical && row.linkedOrgRef && row.linkedOrgRef === canonical) reasons.push('CANONICAL_ORG_IDENTITY');
+    if (!reasons.length) continue;
+    out.push({ ...row, reasonCodes: reasons });
+  }
+  return out;
 }
 
 /** Normalize org/clinic trade names for duplicate investigation (not person names). */
@@ -233,8 +330,10 @@ export function planPatch(
     if (!canTransition(current.stage as PacStage, to)) {
       return { ok: false, code: 'STAGE_TRANSITION_DENIED', message: `Cannot move ${current.stage} → ${to}` };
     }
-    if (to === 'CONVERTED' && !body.linkedOrgRef && !current.linkedOrgRef) {
-      return { ok: false, code: 'LINKED_ORG_REQUIRED', message: 'Conversion requires linkedOrgRef (registered org)' };
+    const nextLinked =
+      typeof body.linkedOrgRef === 'string' ? body.linkedOrgRef.trim() || null : current.linkedOrgRef;
+    if ((to === 'CONVERTED' || (PAC_LINKED_STAGES as readonly string[]).includes(to)) && !nextLinked) {
+      return { ok: false, code: 'LINKED_ORG_REQUIRED', message: 'Conversion and post-conversion stages require linkedOrgRef (existing org identity)' };
     }
     patch.stage = to;
     historyTo = to;
@@ -245,7 +344,7 @@ export function planPatch(
     }
     if (to === 'CONVERTED') patch.convertedAt = true;
     if (to === 'RE_ENGAGING') patch.reEngagedAt = true;
-    if (to === 'ONBOARDING_HANDOFF') patch.onboardingHandoffAt = true;
+    if (to === 'ONBOARDING_HANDOFF' || to === 'ONBOARDING') patch.onboardingHandoffAt = true;
   }
 
   if (typeof body.linkedOrgRef === 'string') {
