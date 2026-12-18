@@ -27,6 +27,24 @@
 
 Today **every vertical returns zero per-org rows** from Marketplace; slots are listed under `unavailable` until a signed product billing-projection API exists.
 
+### R11-06 snapshot completeness (additive)
+
+`validateBillingSnapshot` still requires the existing v1 envelope (`schema`, `asOf`, `market`, `subscriptions`, `guards.neverFabricateZeroForUnavailable`). Per-row `sourceFreshness` stays on the FIN-01 `BillingSourceFreshness` vocabulary (`request_time` / `cached_stale_ok` / `eventual` / `unknown` / `unavailable`).
+
+Current Clinic / Dental / Radiology producers return validated `rows` with **no** completeness, pagination, or history flag. `validateBillingSnapshot` drops invalid rows into `droppedRows` and keeps envelope `asOf` + `unavailable`. Provider 360 `billingSnapshot` retains those fields (it must not keep `rows` alone). A successful door response with no matching org row is **incomplete evidence** when history coverage is absent, `droppedRows > 0`, the snapshot hit `MAX_ROWS`, freshness is stale, or a subscription `unavailable` slot is present. Absence maps to **UNKNOWN**. `PREVIOUSLY_SUBSCRIBED` is used only when a history row for that org was actually returned — historical timestamps are never invented. Even a clean current snapshot cannot prove the org never subscribed.
+
+Optional additive envelope fields (ignored when absent; old producers stay fail-closed):
+
+| Field | Meaning |
+|---|---|
+| `sourceComplete` / `snapshotComplete` / `complete` | Source returned the full current set |
+| `paginationComplete` (or `pagination.complete`) plus no `nextCursor` / `hasMore` | Page walk finished |
+| `historyIncluded` / `historyCoverage` / `historyComplete` | Current **and** historical subscriptions are in the snapshot |
+| `snapshotVersion` / `version` | Recorded when present; not invented |
+| envelope / row / client `sourceFreshness` | Completeness requires `request_time`; `cached_stale_ok` cannot prove NEVER_SUBSCRIBED |
+
+`NEVER_SUBSCRIBED` is allowed only when the door proves source + pagination + history coverage, freshness is `request_time`, `asOf` is valid, no rows were dropped, the snapshot did not hit `MAX_ROWS`, and the product did not declare `noSaasBillingSor`. Optional additive `history` / `subscriptionHistory` / `historicalSubscriptions` arrays are validated like current rows when present.
+
 ## Vertical source discovery (Marketplace view)
 
 | Vertical | Product SaaS SoT | Marketplace read today | Reason |

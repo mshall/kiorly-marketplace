@@ -104,6 +104,7 @@ const API_PREFIX: ReadonlyArray<readonly [string, ControlWorkspace]> = [
   ['admin/provider-ops', 'business'],
   ['admin/provider-provisioning', 'business'],
   ['admin/provider-success', 'business'],
+  ['admin/provider-domains', 'business'], // PROVIDER DOMAINS V5-A: registry, publication, entitlement hooks, bindings
   ['admin/onboarding-kpis', 'business'],
   ['admin/rx-relay', 'business'],
   ['admin/fee-statements', 'business'],
