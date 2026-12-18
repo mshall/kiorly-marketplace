@@ -10926,3 +10926,53 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+// ───────────── V6-B provider sites: revisions, live pointer, events. Presentation only; routing stays in the Provider* registry tables above. ─────────────
+model ProviderSiteRevision {
+  id                String    @id @default(cuid())
+  siteId            String
+  number            Int
+  state             String
+  kind              String    @default("EDIT")
+  rollbackOfNumber  Int?
+  baseNumber        Int?
+  schemaVersion     Int
+  model             Json
+  contentHash       String
+  authorSub         String
+  reviewerSub       String?
+  approvedHash      String?
+  publisherSub      String?
+  publishKey        String?
+  note              String?
+  /// Equals siteId while the revision is open (DRAFT, IN_REVIEW, APPROVED), NULL otherwise. Unique: at most one open revision per site.
+  openKey           String?   @unique
+  version           Int       @default(1)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  publishedAt       DateTime?
+
+  @@unique([siteId, number])
+  @@unique([siteId, publishKey])
+  @@index([siteId, state])
+}
+
+model ProviderSiteLive {
+  siteId                      String   @id
+  revisionId                  String
+  revisionNumber              Int
+  appliedPublicationVersion   Int?
+  publishedAt                 DateTime
+  version                     Int      @default(1)
+}
+
+model ProviderSiteEvent {
+  id          String   @id @default(cuid())
+  siteId      String
+  revisionId  String?
+  event       String
+  actor       String
+  detail      Json?
+  createdAt   DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}
