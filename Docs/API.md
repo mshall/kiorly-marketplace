@@ -339,6 +339,20 @@
 | GET | `/api/v1/me/devices` |  |
 | DELETE | `/api/v1/me/devices/{id}` |  |
 
+## family-hub
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/family-hub/overview` | Permitted upcoming appointments, documents, payments, reminders, insurance expiry, requests and schedule conflicts for every person you may reach (or one, with ?person=) |
+| POST | `/api/v1/me/family-hub/preflight` | Before an add, upload, share or pay: names the active subject and checks the permission now. 404 PERSON_NOT_AVAILABLE for any person you cannot reach. |
+| POST | `/api/v1/me/family-hub/recheck` | Re-check queued or in-flight actions against current authority; denied ones tell the client to clear its caches for that person |
+| GET | `/api/v1/me/family-hub/authorities` |  |
+| POST | `/api/v1/me/family-hub/dependants/{id}/invitations` | The verified guardian invites a second guardian or a payer for a dependant |
+| POST | `/api/v1/me/family-hub/payers` | Let someone pay for you without any access to your care |
+| POST | `/api/v1/me/family-hub/requests/{id}/respond` |  |
+| DELETE | `/api/v1/me/family-hub/authorities/{id}` | Revoke at once (owner or holder) |
+| PUT | `/api/v1/me/family-hub/delegations/{id}/permissions` | The owner sets book, pay and reshare for a delegate separately |
+
 ## feedback
 
 | Method | Path | Summary |
@@ -1644,6 +1658,8 @@
 | POST | `/api/v1/admin/provider-success/evaluate` | OB-36 run the evaluation now (it also runs daily) |
 | POST | `/api/v1/admin/provider-success/templates/propose` | OB-36 propose the reminder templates (AR/EN, purpose MARKETING) to the hub; a different super admin approves them on the comms page (two-person rule) |
 | PUT | `/api/v1/admin/provider-success/preferences/{orgRef}` | OB-36 record an organisation's consent to setup reminders (with its source) or its opt-out (audited) |
+| GET | `/api/v1/ops/family-hub/pending-verification` |  |
+| POST | `/api/v1/ops/family-hub/authorities/{id}/verify` | Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then. |
 
 ## ops-leads
 

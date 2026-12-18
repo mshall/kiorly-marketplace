@@ -10926,3 +10926,31 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+/// V7-D (section 06): extra authority over one person, on top of Dependant (primary guardian) and CareFamilyGrant (delegate).
+/// CO_GUARDIAN = a second verified guardian of a dependant; PAYER = may pay for a person without any clinical access;
+/// DELEGATE_OVERLAY = the owner's per-permission choice (book, pay, reshare) for one CareFamilyGrant. Effective only while ACTIVE, verified (guardians) and unexpired.
+model FamilyAuthority {
+  id          String    @id // kx_fa_<id>
+  kind        String // CO_GUARDIAN | PAYER | DELEGATE_OVERLAY
+  dependantId String?
+  grantId     String?
+  ownerSub    String
+  holderSub   String?
+  holderPhoneMasked String?
+  permissions String[]  @default([]) // VIEW | BOOK | PAY | RESHARE
+  status      String    @default("PENDING") // PENDING | ACTIVE | REVOKED
+  evidenceRef String?
+  verifiedAt  DateTime?
+  verifiedBy  String?
+  acceptedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  version     Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([holderSub, status])
+  @@index([dependantId, status])
+  @@index([grantId])
+  @@index([ownerSub, status])
+}

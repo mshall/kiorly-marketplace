@@ -105,7 +105,7 @@ const ASSIGNMENT: Array<[string, string]> = [
   ...A('PLATFORM-LANGUAGE-ROLLOUT', 'platform.i18n_fr', 'platform.i18n_es'),
   ...A('MIGRATION-HUB-READINESS', 'migration.hub.enabled', 'migration.router.enabled', 'migration.execution.windows_agent', 'migration.execution.cloud_browser', 'clinic.migration_hub_v1', 'clinic.free_forever_v1'),
   ...A('COUNSEL-DIAGNOSTICS', 'kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.diagnostic_wallet', 'kiorly.lab_compare', 'kiorly.lab_orders', 'kiorly.lab_order_intake', 'kiorly.radiology_bookings'),
-  ...A('CLINICAL-GOVERNANCE', 'kiorly.telemedicine', 'kiorly.patient_care_hub', 'kiorly.continuity', 'kiorly.resolution_center', 'clinic.continuity_events', 'lab.continuity_events', 'pharmacy.rx_clarification', 'clinic.rx_clarification', 'nurse.replacement_suggestions', 'nurse.payroll_draft'),
+  ...A('CLINICAL-GOVERNANCE', 'kiorly.telemedicine', 'kiorly.patient_care_hub', 'kiorly.continuity', 'kiorly.family_hub', 'kiorly.resolution_center', 'clinic.continuity_events', 'lab.continuity_events', 'pharmacy.rx_clarification', 'clinic.rx_clarification', 'nurse.replacement_suggestions', 'nurse.payroll_draft'),
   ...A('CONTROL-CENTER-OPS', 'kiorly.workflow_automation', 'control_center.exception_feed_v1'),
   ...A('RADIOLOGY-PARTNER-API', 'radiology.partner_api'),
   ...A('LAB-DEVICE-GO-LIVE', 'lab.device_gateway'),

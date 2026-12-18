@@ -77474,6 +77474,383 @@
           "passport-v3-g4-ops"
         ]
       }
+    },
+    "/api/v1/me/family-hub/overview": {
+      "get": {
+        "operationId": "FamilyHubController_overview",
+        "parameters": [
+          {
+            "name": "person",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permitted upcoming appointments, documents, payments, reminders, insurance expiry, requests and schedule conflicts for every person you may reach (or one, with ?person=)",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/preflight": {
+      "post": {
+        "operationId": "FamilyHubController_preflight",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubPreflightBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Before an add, upload, share or pay: names the active subject and checks the permission now. 404 PERSON_NOT_AVAILABLE for any person you cannot reach.",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/recheck": {
+      "post": {
+        "operationId": "FamilyHubController_recheck",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubRecheckBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Re-check queued or in-flight actions against current authority; denied ones tell the client to clear its caches for that person",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/authorities": {
+      "get": {
+        "operationId": "FamilyHubController_authorities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/dependants/{id}/invitations": {
+      "post": {
+        "operationId": "FamilyHubController_invite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubInviteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The verified guardian invites a second guardian or a payer for a dependant",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/payers": {
+      "post": {
+        "operationId": "FamilyHubController_payer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubPayerBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Let someone pay for you without any access to your care",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/requests/{id}/respond": {
+      "post": {
+        "operationId": "FamilyHubController_respond",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubRespondBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/authorities/{id}": {
+      "delete": {
+        "operationId": "FamilyHubController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke at once (owner or holder)",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/delegations/{id}/permissions": {
+      "put": {
+        "operationId": "FamilyHubController_delegate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubDelegateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The owner sets book, pay and reshare for a delegate separately",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/ops/family-hub/pending-verification": {
+      "get": {
+        "operationId": "FamilyHubOpsController_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/family-hub/authorities/{id}/verify": {
+      "post": {
+        "operationId": "FamilyHubOpsController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubVerifyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then.",
+        "tags": [
+          "ops"
+        ]
+      }
     }
   },
   "info": {
@@ -102096,6 +102473,161 @@
           "type",
           "producer",
           "payload"
+        ]
+      },
+      "FamilyHubPreflightBody": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string",
+            "enum": [
+              "VIEW",
+              "BOOK",
+              "PAY",
+              "RESHARE"
+            ]
+          },
+          "stamp": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "permission"
+        ]
+      },
+      "FamilyHubQueuedAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "person": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "permission": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "stamp": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "permission"
+        ]
+      },
+      "FamilyHubRecheckBody": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyHubQueuedAction"
+            }
+          }
+        },
+        "required": [
+          "actions"
+        ]
+      },
+      "FamilyHubInviteBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CO_GUARDIAN",
+              "PAYER"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "permissions": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "days": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "kind",
+          "phone",
+          "permissions",
+          "days"
+        ]
+      },
+      "FamilyHubPayerBody": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "days": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "phone",
+          "days"
+        ]
+      },
+      "FamilyHubRespondBody": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept"
+        ]
+      },
+      "FamilyHubDelegateBody": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "FamilyHubVerifyBody": {
+        "type": "object",
+        "properties": {
+          "evidenceRef": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "evidenceRef"
         ]
       }
     }

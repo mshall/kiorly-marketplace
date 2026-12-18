@@ -4774,5 +4774,18 @@
   "gateIds": [
    "GDN1"
   ]
+ },
+ {
+  "flag": "kiorly.family_hub",
+  "product": "kiorex",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
  }
 ]
