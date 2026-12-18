@@ -498,7 +498,7 @@ export class ControlCenterBusinessCalendarService {
           title: a.agreementKey,
           startsAt: a.effectiveTo.toISOString(),
           endsAt: null,
-          product: 'global',
+          product: 'business',
           market: a.market,
           ownerSub: null,
           status: a.status,
@@ -852,7 +852,7 @@ export class ControlCenterBusinessCalendarService {
         const product = (g.scopeProduct === 'marketplace' || g.scopeProduct === 'business' || g.scopeProduct === 'global')
           ? g.scopeProduct
           : 'global';
-        if (!products.includes(product) && product !== 'global') continue;
+        if (!products.includes(product)) continue;
         events.push({
           id: `jit:${g.id}`,
           source: 'privileged_assignment_expiration',
@@ -875,7 +875,7 @@ export class ControlCenterBusinessCalendarService {
         const product = (s.productScope === 'marketplace' || s.productScope === 'business' || s.productScope === 'global')
           ? s.productScope
           : 'global';
-        if (!products.includes(product) && product !== 'global') continue;
+        if (!products.includes(product)) continue;
         const seatMarkets = (s.countries ?? []).map((c) => c.toUpperCase());
         if (seatMarkets.length && !seatMarkets.includes('*') && !seatMarkets.some((m) => markets.includes(m))) continue;
         events.push({

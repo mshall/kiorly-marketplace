@@ -75,6 +75,39 @@ describe('R11-21 filter scope (assignment-preserving)', () => {
     if (!resolved.ok) expect(resolved.code).toBe('FORBIDDEN_SCOPE');
   });
 
+  it('a Business seat does not inherit global events or the Marketplace workspace', () => {
+    const principal = { roles: ['kiorly_sales'], assignments: [egBusiness] };
+    const scope = calendarScopeFor(principal, { env });
+    expect(scope.products).toEqual(['business']);
+    const global = resolveCalendarFilters({ principal, requestedProduct: 'global', env });
+    expect(global.ok).toBe(false);
+    expect(eventCoveredByTuples({ product: 'global', market: 'EG' }, scope.tuples)).toBe(false);
+    expect(eventCoveredByTuples({ product: 'business', market: 'EG' }, scope.tuples)).toBe(true);
+  });
+
+  it('a legacy assignment cannot widen a Business seat to every workspace', () => {
+    const principal = {
+      roles: ['kiorly_sales'],
+      assignments: [{ ...egBusiness, source: 'legacy' as const, productScope: 'business' }],
+    };
+    expect(calendarScopeFor(principal, { env }).products).toEqual(['business']);
+  });
+
+  it('empty assignments stay on the role workspace; legacy broad roles collapse when the kill switch is off', () => {
+    const sales = calendarScopeFor({ roles: ['kiorly_sales'] }, { env });
+    expect(sales.products).toEqual(['business']);
+    const broadOn = calendarScopeFor(
+      { roles: ['ops_admin'] },
+      { env: { ...env, CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'true' } },
+    );
+    expect(broadOn.products.sort()).toEqual(['business', 'global', 'marketplace']);
+    const broadOff = calendarScopeFor(
+      { roles: ['ops_admin'] },
+      { env: { ...env, CONTROL_CENTER_LEGACY_BROAD_WORKSPACE: 'false' } },
+    );
+    expect(broadOff.products).toEqual(['marketplace']);
+  });
+
   it('Cartesian seats do not combine Marketplace×SA with Business×EG', () => {
     const principal = {
       roles: ['kiorly_sales', 'marketing'],

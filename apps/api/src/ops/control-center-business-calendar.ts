@@ -15,6 +15,11 @@ import {
   scopeDimensionUnion,
   type ScopeTuple,
 } from '../common/assignment-scoped-query';
+import {
+  LEGACY_BROAD_WORKSPACE_ROLES,
+  legacyBroadWorkspaceEnabled,
+  productScopeOf,
+} from '../auth/internal-roles';
 import { allowedMarketsForRoles, deploymentSupportedMarkets } from './control-center-p12';
 
 export const BUSINESS_CALENDAR_ENABLE_ENV = 'CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED';
@@ -287,13 +292,30 @@ function roleCanRead(role: string): boolean {
   return (CALENDAR_READ_ROLES as readonly string[]).includes(role);
 }
 
-function productsForAssignment(a: AuthRoleAssignment): CalendarProduct[] {
-  if (!roleCanRead(a.role)) return [];
-  const seat = String(a.productScope ?? '').trim().toLowerCase();
-  if (!seat || seat === SCOPE_ANY || seat === 'global' || a.source === 'legacy') {
+/**
+ * Products one role may read. A Marketplace or Business seat never receives `global`.
+ * Legacy broad department roles span every workspace only while
+ * CONTROL_CENTER_LEGACY_BROAD_WORKSPACE stays enabled.
+ */
+export function productsForRole(role: string, env: NodeJS.ProcessEnv = process.env): CalendarProduct[] {
+  if (!roleCanRead(role)) return [];
+  if (role === 'platform_owner' || role === 'super_admin') return [...CALENDAR_PRODUCTS];
+  if ((LEGACY_BROAD_WORKSPACE_ROLES as readonly string[]).includes(role) && legacyBroadWorkspaceEnabled(env)) {
     return [...CALENDAR_PRODUCTS];
   }
-  if (seat === 'marketplace' || seat === 'business') return [seat, 'global'];
+  const scope = productScopeOf(role);
+  if (scope === 'global' || scope === 'marketplace' || scope === 'business') return [scope];
+  return [];
+}
+
+function productsForAssignment(a: AuthRoleAssignment, env: NodeJS.ProcessEnv): CalendarProduct[] {
+  const allowed = productsForRole(a.role, env);
+  if (!allowed.length) return [];
+  const seat = String(a.productScope ?? '').trim().toLowerCase();
+  if (!seat || seat === SCOPE_ANY) return allowed;
+  if (seat === 'global' || seat === 'marketplace' || seat === 'business') {
+    return allowed.includes(seat) ? [seat] : [];
+  }
   return [];
 }
 
@@ -316,7 +338,7 @@ export function calendarScopeFor(
   if (assignments.length) {
     const tuples = buildScopeTuples(assignments, {
       heldRoles: roles,
-      products: (a) => productsForAssignment(a),
+      products: (a) => productsForAssignment(a, opts.env ?? process.env),
       countries: (a) => marketsForAssignment(a, deployment),
     }).filter((t) => (t.product?.length ?? 0) > 0 && (t.country?.length ?? 0) > 0);
     if (!tuples.length) return { markets: [], products: [], tuples: [], source: 'assignments' };
@@ -337,7 +359,8 @@ export function calendarScopeFor(
     if (!roleCanRead(role)) continue;
     const markets = allowedMarketsForRoles([role], opts.env);
     if (!markets.length) continue;
-    const seatProducts: CalendarProduct[] = [...CALENDAR_PRODUCTS];
+    const seatProducts = productsForRole(role, opts.env ?? process.env);
+    if (!seatProducts.length) continue;
     for (const p of seatProducts) products.add(p);
     tuples.push({
       role,
