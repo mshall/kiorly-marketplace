@@ -75825,6 +75825,121 @@
         ]
       }
     },
+    "/api/v1/me/passport-v3/app-growth/events": {
+      "post": {
+        "operationId": "PassportV3AppGrowthMeController_events",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Report safe app growth events (dictionary-typed, consent GRANTED only, pseudonymised, replay safe)",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v3/app-growth/opt-out": {
+      "post": {
+        "operationId": "PassportV3AppGrowthMeController_optOut",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Leave app growth measurement; what was stored for you is erased and direct care is unaffected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v3/app-growth/dictionary": {
+      "get": {
+        "operationId": "PassportV3AppGrowthAdminController_dictionary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The app growth event dictionary: allowed events, properties, origins and what is never collected",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v3/app-growth/view": {
+      "get": {
+        "operationId": "PassportV3AppGrowthAdminController_view",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Patient App & Marketplace Growth: funnel, retention, connections, opt-in, first bookings, incremental cost; small cells suppressed, exclusions and attribution confidence stated",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v3/app-growth/events": {
+      "post": {
+        "operationId": "PassportV3AppGrowthAdminController_events",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Server-side facts (web landing, store click, bookings, relationships, cohorts) from the systems that own them",
+        "tags": [
+          "passport-v3"
+        ]
+      }
+    },
     "/api/v1/me/passport-v3/navigation": {
       "get": {
         "operationId": "PassportV3G2PatientController_navigation",

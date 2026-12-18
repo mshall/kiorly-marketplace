@@ -1,4 +1,4 @@
-import { BadgePercent, BarChart3, Building2, Code2, FileText, FlaskConical, Gift, Globe, HeartHandshake, LayoutDashboard, Mail, Megaphone, MessageCircle, Percent, Plug, Radio, Scale, ScrollText, Search, ShieldAlert, Users, Wallet, Award, GitBranch, Shuffle, ClipboardCheck, Bot, Lightbulb, Briefcase, Crown, LineChart, Layers, ListChecks, Rocket, Workflow, type LucideIcon } from "lucide-react";
+import { Smartphone, BadgePercent, BarChart3, Building2, Code2, FileText, FlaskConical, Gift, Globe, HeartHandshake, LayoutDashboard, Mail, Megaphone, MessageCircle, Percent, Plug, Radio, Scale, ScrollText, Search, ShieldAlert, Users, Wallet, Award, GitBranch, Shuffle, ClipboardCheck, Bot, Lightbulb, Briefcase, Crown, LineChart, Layers, ListChecks, Rocket, Workflow, type LucideIcon } from "lucide-react";
 
 /** The Growth & Patient Acquisition navigation (founder's order). `live` pages work in Phase 1; `planned` pages show an honest Planned: Phase N state and nothing else. */
 export interface GrowthSection { key: string; to: string; icon: LucideIcon; status: "live" | "planned"; phase?: 2 | 3 | 4; pkg?: string }
@@ -26,6 +26,7 @@ export const GROWTH_SECTIONS: readonly GrowthSection[] = [
   { key: "cohorts", to: "/growth/cohorts", icon: LineChart, status: "live", phase: 3, pkg: "GRW-P3-C" },
   { key: "fraud", to: "/growth/fraud", icon: ShieldAlert, status: "live" },
   { key: "review-queue", to: "/growth/review-queue", icon: ListChecks, status: "planned", phase: 3, pkg: "GRW-P3-D" },
+  { key: "patient-app", to: "/growth/patient-app", icon: Smartphone, status: "live" },
   { key: "analytics", to: "/growth/analytics", icon: BarChart3, status: "live" },
   { key: "finance", to: "/growth/finance", icon: Wallet, status: "live" },
   { key: "markets", to: "/growth/markets", icon: Globe, status: "live" },
