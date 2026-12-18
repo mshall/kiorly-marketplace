@@ -2364,6 +2364,22 @@
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
 | POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+| GET | `/api/v1/provider/website/sites` | Sites of one organisation with their domains |
+| POST | `/api/v1/provider/website/sites` | Provision the unpublished included site (idempotent per organisation and slug) |
+| GET | `/api/v1/provider/website/sites/{siteId}` | One site with its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/audit` | Audit of the site and its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/alternates` | Deterministic alternates when a slug is taken |
+| POST | `/api/v1/provider/website/sites/{siteId}/slug` | Rename the included slug (old slug quarantined for the same site) |
+| POST | `/api/v1/provider/website/sites/{siteId}/publication` | Publish or unpublish. Suspension is platform-only |
+| POST | `/api/v1/provider/website/sites/{siteId}/domains` | Connect an existing domain: returns the exact TXT challenge and routing records |
+| POST | `/api/v1/provider/website/sites/{siteId}/primary` | Select the primary domain (must be active) |
+| POST | `/api/v1/provider/website/sites/{siteId}/transfer-requests` | Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given) |
+| GET | `/api/v1/provider/website/domains/{bindingId}/instructions` | Current challenge and routing instructions |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-proof` | Look for the TXT proof now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-routing` | Compare expected and observed routing records now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/activate` | Explicitly activate a ready domain |
+| POST | `/api/v1/provider/website/domains/{bindingId}/detach` | Detach a domain (releases the hostname; the included subdomain keeps serving) |
+| POST | `/api/v1/provider/website/domains/{bindingId}/resume` | Resume a suspended domain: restarts at proof, never re-points without fresh verification |
 | GET | `/api/v1/admin/provider-domains/commercial/overview` | Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost |
 | GET | `/api/v1/admin/provider-domains/commercial/cost-sheet` | Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags |
 | GET | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Effective plan and entitlement of one site |
