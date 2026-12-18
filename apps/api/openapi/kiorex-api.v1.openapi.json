@@ -50198,6 +50198,197 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "post": {
+        "operationId": "ProviderAcquisitionController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import": {
+      "post": {
+        "operationId": "ProviderAcquisitionController_importLeads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17: prospect detail + stage history",
+        "tags": [
+          "internal back office"
+        ]
+      },
+      "patch": {
+        "operationId": "ProviderAcquisitionController_patch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-11: patch prospect lifecycle (qualification, demo, proposal, conversion, registration, onboarding, activation); conversion links existing org identity and never creates or merges orgs",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
+    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates": {
+      "get": {
+        "operationId": "ProviderAcquisitionController_duplicates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R10-17/R11-11: authorized duplicate investigation (candidates + reason codes; no silent merge)",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/onboarding/imports": {
       "post": {
         "operationId": "OnboardingImportController_create",
@@ -69703,197 +69894,6 @@
         "summary": "GRW-P4-C what the programme would cover of the deposit of one of MY bookings",
         "tags": [
           "growth-corporate"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17/R11-02: list provider acquisition prospects (Growth CRM SoR); assignment-preserving market/vertical ABAC; unregistered ≠ verified provider; no PHI",
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "post": {
-        "operationId": "ProviderAcquisitionController_create",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17/R11-02: create a provider prospect (UNREGISTERED; resource ABAC; not a verified provider)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/import": {
-      "post": {
-        "operationId": "ProviderAcquisitionController_importLeads",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: authorized lead import batch (LEAD_IMPORTED); never auto-verifies providers",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_get",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: prospect detail + stage history",
-        "tags": [
-          "internal back office"
-        ]
-      },
-      "patch": {
-        "operationId": "ProviderAcquisitionController_patch",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: patch prospect lifecycle (qualification, ownership, contact, demo, proposal, offer, migration, conversion, lost, re-engagement, onboarding handoff)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/control-center/provider-acquisition/prospects/{id}/duplicates": {
-      "get": {
-        "operationId": "ProviderAcquisitionController_duplicates",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "R10-17: duplicate investigation (commercial name match; no auto-merge)",
-        "tags": [
-          "internal back office"
         ]
       }
     },
