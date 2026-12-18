@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "ccPassportShadow": "Control sombra de Passport"
+  },
+  "psr": {
+    "title": "Control sombra de Passport V2",
+    "hint": "Ejecuta el ejercicio sintético aislado en TEST y registra la prueba de que no se modificó nada en vivo. Solo para superadministradores; requiere una verificación MFA reciente.",
+    "run": "Ejecutar control sombra",
+    "running": "Ejecutando el control sombra…",
+    "confirmTitle": "¿Ejecutar el control sombra?",
+    "confirmBody": "Ejecuta un ejercicio sintético aislado en TEST y registra su prueba. No cambia datos en vivo. Es posible que se le pida su código MFA.",
+    "confirm": "Ejecutar ahora",
+    "cancel": "Cancelar",
+    "result": "Control sombra registrado",
+    "runId": "ID de ejecución",
+    "status": "Resultado",
+    "zeroLive": "Cero cambios en vivo",
+    "notZeroLive": "Cambio en vivo detectado",
+    "send": "Copie el ID de ejecución y envíelo.",
+    "recent": "Ejecuciones anteriores",
+    "empty": "Aún no hay ejecuciones.",
+    "denied": "Solo los superadministradores pueden ejecutar el control sombra.",
+    "stepUpNeeded": "Se necesita una verificación MFA reciente antes de ejecutar.",
+    "stepUp": "Verificar con MFA",
+    "testOnly": "Las ejecuciones sombra solo se permiten en el entorno TEST aislado.",
+    "failed": "El control sombra falló ({{code}})."
+  }
+}
