@@ -25,6 +25,7 @@ import { ControlCenterRenewalRetentionService } from './control-center-renewal-r
 import { ControlCenterCmsPublishController } from './control-center-cms-publish.controller';
 import { ControlCenterCmsPublishService } from './control-center-cms-publish.service';
 import { ControlCenterCmsDamController } from './control-center-cms-dam.controller';
+import { ControlCenterCmsDamPublicController } from './control-center-cms-dam-public.controller';
 import { ControlCenterCmsDamService } from './control-center-cms-dam.service';
 import { InternalDashboardsService } from './internal-dashboards.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
@@ -72,6 +73,7 @@ import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.s
     ControlCenterRenewalRetentionController,
     ControlCenterCmsPublishController,
     ControlCenterCmsDamController,
+    ControlCenterCmsDamPublicController,
     DashboardLayoutController,
     PatientDashboardLayoutController,
     OpsQueueBoardController,

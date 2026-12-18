@@ -9706,7 +9706,7 @@
       "tags": [
         "internal back office"
       ],
-      "summary": "Authenticated download of DAM bytes (base64); no public CDN URL",
+      "summary": "Authenticated download of DAM bytes (base64); CLEAN only",
       "controllerHint": "internal back office",
       "class": "SHARED",
       "workspace": null,

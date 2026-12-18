@@ -58,6 +58,9 @@ describe('admin route classification (fail closed)', () => {
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms/documents')?.class).toBe('SHARED');
     expect(classifyAdminRoute('admin/internal/control-center/cms')?.policy).toMatch(/surface ABAC/i);
+    expect(classifyAdminRoute('public/cms-dam/cmsa_1')?.class).toBe('PUBLIC');
+    expect(classifyAdminRoute('public/cms-dam/cmsa_1/v/2')?.class).toBe('PUBLIC');
+    expect(isAdministrativeSurface('public/cms-dam/cmsa_1')).toBe(false);
   });
 
   it('returns null for unclassified admin prefixes (fail closed)', () => {
