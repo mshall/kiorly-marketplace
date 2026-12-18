@@ -1927,6 +1927,42 @@
 | GET | `/api/v1/public/passport/launch/gate` | Whether discovery is open for a place, specialty and audience (answers only allowed, state and the cache epoch) |
 | POST | `/api/v1/me/passport/analytics/opt-out` | Opt out of growth measurement; events already stored for you are erased |
 
+## passport-v2
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v2/connectivity/policy` | Safe action kinds, never-queued kinds, state labels in four languages and the never-assumed notice |
+| POST | `/api/v1/me/passport-v2/connectivity/actions` | On reconnect: re-check identity, assignment, permission, branch, consent and revision for one queued safe action; idempotent by key |
+| GET | `/api/v1/me/passport-v2/connectivity/actions` | Your queued actions and their server-side outcomes |
+| POST | `/api/v1/me/passport-v2/connectivity/actions/{id}/cancel` | Cancel a conflicted or pending queued action |
+| PUT | `/api/v1/admin/passport-v2/connectivity/targets/{contextRef}` | Record a revision, closure or consent withdrawal for something queued actions may refer to (called by the owning product) |
+| GET | `/api/v1/admin/passport-v2/ops-console/meta` | Queues this seat covers, action list and reason codes |
+| GET | `/api/v1/admin/passport-v2/ops-console/summary` | Open, at-risk and breached counts per queue inside your scope |
+| GET | `/api/v1/admin/passport-v2/ops-console/cases` | Cases in your queues and scope, most urgent first (safe summaries only) |
+| POST | `/api/v1/admin/passport-v2/ops-console/cases` | Open a case from a coded reason and opaque references (idempotent by queue and sourceRef) |
+| GET | `/api/v1/admin/passport-v2/ops-console/cases/{id}` | One case with its history; out-of-scope cases answer 404 |
+| POST | `/api/v1/admin/passport-v2/ops-console/cases/{id}/actions/{action}` | CLAIM, RELEASE, REQUEST_EVIDENCE, EVIDENCE_RECEIVED, ESCALATE, RESOLVE, APPROVE_RESOLUTION or REOPEN; compare-and-set on expectedVersion |
+| POST | `/api/v1/admin/passport-v2/ops-console/cases/{id}/exceptional-access` | Request purpose-bound, expiring exceptional access (fresh MFA); a different person must review; nothing is served here |
+| POST | `/api/v1/admin/passport-v2/ops-console/exceptional-access/{accessId}/{decision}` | Approve or reject a request (a different person, privacy or super seat, fresh MFA) |
+| POST | `/api/v1/admin/passport-v2/acquisition/events` | Ingest dimensioned acquisition events (pseudonymised on arrival; person mapping only when asserted verified) |
+| POST | `/api/v1/admin/passport-v2/acquisition/costs` | Record a cost attributed to a product and channel |
+| GET | `/api/v1/admin/passport-v2/acquisition/funnel` | Invitations, unique eligible recipients, activated, verified, active and first marketplace bookings by product, facility, branch, channel and cohort, with overlap against the channel sum |
+| GET | `/api/v1/admin/passport-v2/acquisition/attribution` | First-touch, assist and conversion credit within a lag window |
+| GET | `/api/v1/admin/passport-v2/acquisition/unit-costs` | Invitation, activation, active-patient and first-booking unit costs; missing denominators are stated |
+| GET | `/api/v1/admin/passport-v2/acquisition/usage` | Retention and multi-product use, aggregate and suppressed below ten |
+| GET | `/api/v1/admin/passport-v2/acquisition/fixture` | Fixture demonstration: channel counts, rates, injected overlap and why their sum is not unique growth (in memory, TEST only) |
+| GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/metrics` | Tenant metrics, each labelled MEASURED, ESTIMATED (formula and baseline) or UNAVAILABLE (reason) |
+| POST | `/api/v1/provider/passport-v2/toolkit/{orgRef}/records` | Record a tenant counter or a timed sample (no patient identifiers) |
+| GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/profile` | Branding and profile used by posters and the branded signup |
+| PUT | `/api/v1/provider/passport-v2/toolkit/{orgRef}/profile` | Save the organization display name, brand colour, languages and completeness fields |
+| GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/join-codes` | Public join codes behind your posters |
+| POST | `/api/v1/provider/passport-v2/toolkit/{orgRef}/join-codes` | Create a public join code for a branch and language |
+| DELETE | `/api/v1/provider/passport-v2/toolkit/{orgRef}/join-codes/{code}` | Revoke a join code; printed posters stop resolving |
+| GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/posters/{code}` | Print-ready SVG poster in physical millimetres (A4, A5, CARD, DISPLAY) with scan quality check |
+| GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/training` | Staff training modules in the chosen language |
+| POST | `/api/v1/provider/passport-v2/toolkit/{orgRef}/copy-check` | Check invitation or poster copy for incentives or coercion |
+| GET | `/api/v1/public/passport-v2/join/{code}` | Branded signup context behind a poster QR (public organization and branch context only; redeems nothing) |
+
 ## passport-v2-g4
 
 | Method | Path | Summary |

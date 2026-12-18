@@ -9767,6 +9767,202 @@ model PassportRelationshipEvent {
   @@index([patientSub, providerOrgId])
 }
 
+// ───────── PASSPORT V2 g7 (s22 connectivity, s23 ops console, s24 acquisition, s25 growth toolkit). Additive only. ─────────
+/// s22: admission record of a queued safe action. The server never stores the draft payload, only its hash.
+model PassportV2QueuedAction {
+  id              String    @id @default(cuid())
+  ownerSub        String
+  kind            String
+  contextRef      String
+  assignmentRef   String?
+  idempotencyKey  String
+  payloadHash     String
+  baseRevision    Int
+  state           String // PENDING | SYNCED | CONFLICT | REJECTED | EXPIRED | CANCELED
+  resultCode      String?
+  admissionRef    String?
+  attempts        Int       @default(0)
+  expiresAt       DateTime
+  clientCreatedAt DateTime
+  decidedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@unique([ownerSub, idempotencyKey])
+  @@index([ownerSub, state])
+}
+
+/// s22: revision and access facts for something a queued action refers to; the owning product bumps it. Absent row means unknown, never accessible.
+model PassportV2SyncTarget {
+  contextRef     String   @id
+  revision       Int      @default(1)
+  closed         Boolean  @default(false)
+  orgRef         String?
+  branchRef      String?
+  consentRevoked Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+}
+
+/// s23: one case in a Passport operations queue. Safe summary only.
+model PassportV2OpsCase {
+  id           String    @id @default(cuid())
+  queue        String
+  state        String    @default("OPEN")
+  priority     String
+  version      Int       @default(1)
+  ownerSub     String?
+  reason       String
+  subjectRef   String
+  market       String
+  orgRef       String?
+  branchRef    String?
+  sourceRef    String
+  summary      Json
+  evidenceRefs Json      @default("[]")
+  nextStep     String
+  resolvedBy   String?
+  resolution   String?
+  reopenCount  Int       @default(0)
+  slaDueAt     DateTime
+  synthetic    Boolean   @default(false)
+  openedAt     DateTime  @default(now())
+  resolvedAt   DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  events PassportV2OpsCaseEvent[]
+  access PassportV2ExceptionalAccess[]
+
+  @@unique([queue, sourceRef])
+  @@index([queue, state, priority])
+  @@index([market, branchRef])
+}
+
+model PassportV2OpsCaseEvent {
+  id        String            @id @default(cuid())
+  caseId    String
+  seq       Int
+  actor     String
+  action    String
+  fromState String
+  toState   String
+  note      String            @default("")
+  at        DateTime          @default(now())
+  case      PassportV2OpsCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, seq])
+}
+
+/// s23: exceptional access REQUEST record. It never carries content and nothing here serves a clinical document.
+model PassportV2ExceptionalAccess {
+  id        String            @id @default(cuid())
+  caseId    String
+  requester String
+  reviewer  String?
+  purpose   String
+  scopeRef  String
+  status    String            @default("PENDING") // PENDING | APPROVED | REJECTED | EXPIRED | REVOKED
+  expiresAt DateTime
+  decidedAt DateTime?
+  createdAt DateTime          @default(now())
+  case      PassportV2OpsCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, status])
+}
+
+/// s24: dimensioned acquisition event. Pseudonymous keys only; personKey is set only from a permitted verified mapping.
+model PassportV2AcquisitionEvent {
+  eventKey   String   @id
+  stage      String
+  product    String
+  facility   String
+  branch     String
+  channel    String
+  cohort     String
+  personKey  String?
+  recordKey  String
+  touch      String?
+  synthetic  Boolean  @default(true)
+  staff      Boolean  @default(false)
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([occurredAt, stage])
+  @@index([facility, stage])
+}
+
+/// s24: cost attributed to a product and channel.
+model PassportV2AcquisitionCost {
+  id          String   @id @default(cuid())
+  kind        String
+  amountMinor Int
+  currency    String   @default("EGP")
+  product     String
+  channel     String
+  synthetic   Boolean  @default(true)
+  occurredAt  DateTime
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([occurredAt])
+}
+
+/// s25: tenant branding behind posters and the branded signup page.
+model PassportV2ToolkitProfile {
+  orgRef        String   @id
+  displayName   String
+  brandColor    String?
+  logoRef       String?
+  hoursSet      Boolean  @default(false)
+  servicesCount Int      @default(0)
+  languages     Json     @default("[]")
+  addressSet    Boolean  @default(false)
+  contactSet    Boolean  @default(false)
+  updatedBy     String
+  updatedAt     DateTime @updatedAt
+}
+
+/// s25: a public join code behind a poster. It resolves to public context only.
+model PassportV2JoinCode {
+  code       String    @id
+  orgRef     String
+  branchRef  String?
+  branchName String?
+  locale     String
+  scans      Int       @default(0)
+  createdBy  String
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([orgRef])
+}
+
+/// s25: tenant counters used by the toolkit metrics (no patient identifiers).
+model PassportV2ToolkitCounter {
+  id        String   @id @default(cuid())
+  orgRef    String
+  branchRef String?
+  kind      String
+  count     Int
+  day       DateTime
+  synthetic Boolean  @default(false)
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([orgRef, kind, day])
+}
+
+/// s25: timed registration samples and private satisfaction responses.
+model PassportV2ToolkitSample {
+  id        String   @id @default(cuid())
+  orgRef    String
+  kind      String
+  value     Int
+  synthetic Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([orgRef, kind])
+}
+
+
 // ═══════════════════════════ PASSPORT V2 g5 (sections 13, 16, 17, 18): additive block ═══════════════════════════
 
 /// V2 s13: closed-loop referral. Extends (does not replace) PassportServiceRequest: `parentRequestId` links a request when one exists. History is PassportV2ReferralEvent.
