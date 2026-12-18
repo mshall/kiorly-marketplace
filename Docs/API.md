@@ -2407,6 +2407,15 @@
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/execute` | SA: create and submit the unit applications (again: only failed or pending units) |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/provision` | SA: provision every unit whose application reached PROVISIONING |
 
+## provider-site-seo
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/provider-sites/robots.txt` | robots.txt for the requesting provider host (signed edge headers required) |
+| GET | `/api/v1/public/provider-sites/sitemap.xml` | sitemap.xml of the canonical host of a provider site (404 on aliases) |
+| GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
+| GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
+
 ## public-cms
 
 | Method | Path | Summary |
