@@ -9,7 +9,7 @@ describe('provider site booking (real database)', () => {
   const attr = (via: 'SITE_HOST' | 'MARKETPLACE') => ({ entry: via === 'SITE_HOST' ? { via, host: 'dr-synthetic.test.example', siteId: 'site-syn', branchId: null, hostOrigin: 'INCLUDED' as const } : { via, siteId: 'site-syn', branchId: null, listingId: 'l1', listingActive: true }, direct, marketplace: { version: 'mkt-v1' } });
   const slot = { clinicianId: 'clin-syn', startsAtIso: '2027-02-01T09:00:00.000Z' };
   beforeAll(async () => { c = await createCtx(); store = new PrismaBookingSiteStore(c.prisma as never); svc = new ProviderSiteBookingService(store, 'https://app.test.example'); });
-  afterAll(async () => { await c.app.close(); });
+  afterAll(async () => { await c.close(); });
   beforeEach(async () => { await c.prisma.providerSlotClaim.deleteMany(); await c.prisma.providerBookingAttribution.deleteMany(); await c.prisma.providerSiteHandoff.deleteMany(); });
 
   it('the last slot through direct and Marketplace: one booking, one attribution', async () => {
