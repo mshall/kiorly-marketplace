@@ -29164,6 +29164,1812 @@
         ]
       }
     },
+    "/api/v1/me/passport-v2/referrals": {
+      "get": {
+        "operationId": "PassportV2PatientController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "My referrals",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}": {
+      "get": {
+        "operationId": "PassportV2PatientController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One referral with its history",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}/share": {
+      "post": {
+        "operationId": "PassportV2PatientController_share",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose the recipient (patient-led; a financial interest of the issuer must be disclosed)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}/reassign": {
+      "post": {
+        "operationId": "PassportV2PatientController_reassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pick another provider after a refusal (before work started)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}/cancel": {
+      "post": {
+        "operationId": "PassportV2PatientController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}/confirm-delivery": {
+      "post": {
+        "operationId": "PassportV2PatientController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Patient-carried route: confirm the result reached the referring clinician",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/referrals/{id}/withdraw-consent": {
+      "post": {
+        "operationId": "PassportV2PatientController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw consent: recipient access ends now, queued delivery stops, existing copies are not recalled",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/resources/hold": {
+      "post": {
+        "operationId": "PassportV2PatientController_hold",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hold every resource one visit needs (clinician and room, chair, modality and technician...) all-or-nothing",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/resources/plan": {
+      "post": {
+        "operationId": "PassportV2PatientController_plan",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry run of a hold: chosen slots, or which resource fails and why, with the earliest alternative",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/resources/earliest": {
+      "post": {
+        "operationId": "PassportV2PatientController_earliest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Earliest or same-day bookable start",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/resources/reconcile": {
+      "post": {
+        "operationId": "PassportV2PatientController_reconcile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "After reconnecting: check slots shown earlier against live capacity",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/journeys/{id}/bind": {
+      "post": {
+        "operationId": "PassportV2PatientController_bind",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Bind an anonymous journey to MY profile after I confirm (rotates the session secret)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/journeys/{id}/revalidate": {
+      "post": {
+        "operationId": "PassportV2PatientController_reval",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-journey-session",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revalidate price, availability, plan and patient before committing",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/me/passport-v2/journeys/{id}/commit": {
+      "post": {
+        "operationId": "PassportV2PatientController_commit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Commit the bound journey (revalidated, idempotent)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/journeys": {
+      "post": {
+        "operationId": "PassportV2PublicController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start a journey with the allow-listed selection (service, branch, provider, time, locale, quote). Returns the session secret, resume link and proof once",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/journeys/resume": {
+      "post": {
+        "operationId": "PassportV2PublicController_resume",
+        "parameters": [
+          {
+            "name": "x-journey-session",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume with the secret (and the proof on another device). Rotates the session secret",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/journeys/{id}": {
+      "get": {
+        "operationId": "PassportV2PublicController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-journey-session",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read the journey (needs the session secret header)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      },
+      "put": {
+        "operationId": "PassportV2PublicController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change the selection with the revision you last saw (back button and second tabs cannot overwrite newer choices)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      },
+      "delete": {
+        "operationId": "PassportV2PublicController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-journey-session",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Discard the journey",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/journeys/{id}/locale": {
+      "post": {
+        "operationId": "PassportV2PublicController_locale",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change language; the selection and quote are kept",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/public/passport-v2/journeys/{id}/verification-pending": {
+      "post": {
+        "operationId": "PassportV2PublicController_pending",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-journey-session",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign-in was interrupted: wait without losing the selection",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals": {
+      "post": {
+        "operationId": "PassportV2PartnerController_issue",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issue a referral by a named clinician (idempotent on the order reference: no duplicate orders)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}": {
+      "get": {
+        "operationId": "PassportV2PartnerController_issuerGet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Issuer view: state, accountable owner, overdue status and history",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}/share": {
+      "post": {
+        "operationId": "PassportV2PartnerController_issuerShare",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Share on the patient behalf with the patient confirmation and any financial interest disclosed",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}/reassign": {
+      "post": {
+        "operationId": "PassportV2PartnerController_reassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Re-route after a refusal (before work started)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}/cancel": {
+      "post": {
+        "operationId": "PassportV2PartnerController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}/acknowledge": {
+      "post": {
+        "operationId": "PassportV2PartnerController_ack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Professional acknowledgement by a named clinician of the issuing organisation (needs a delivery receipt first)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referrals/{id}/close": {
+      "post": {
+        "operationId": "PassportV2PartnerController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Close with a follow-up decision",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referral-inbox": {
+      "get": {
+        "operationId": "PassportV2PartnerController_inbox",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Referrals currently shared with this organisation",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referral-inbox/{id}": {
+      "get": {
+        "operationId": "PassportV2PartnerController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The minimum payload, only while this organisation is the current recipient and consent is active (first read marks it viewed)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referral-inbox/{id}/{action}": {
+      "post": {
+        "operationId": "PassportV2PartnerController_act",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Recipient step: accept, reject, schedule, start, complete, publish-result, correct",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/referral-inbox/{id}/billable": {
+      "post": {
+        "operationId": "PassportV2PartnerController_bill",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record the single billable of this referral (a second claim is refused)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/partner/passport-v2/resources/{resourceId}/profile": {
+      "put": {
+        "operationId": "PassportV2PartnerController_profile",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Skills and service areas of one resource (technician, nurse, modality)",
+        "tags": [
+          "partner"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/referrals/{id}/delivery-receipt": {
+      "post": {
+        "operationId": "PassportV2AdminController_receipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a delivery receipt from the messaging test sink (duplicates and superseded revisions are ignored)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/referrals/sweep": {
+      "post": {
+        "operationId": "PassportV2AdminController_sweep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run the timeout sweep (expiry and escalation)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/journeys/purge": {
+      "post": {
+        "operationId": "PassportV2AdminController_purge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Purge expired anonymous journeys",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/table": {
+      "get": {
+        "operationId": "PassportV2AdminController_table",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The mode transition table (generated from the one launch state machine) and the pause matrix",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/scopes/{id}": {
+      "get": {
+        "operationId": "PassportV2AdminController_mode",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mode of one scope; readiness is returned beside it, never inside it",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/scopes/{id}/check": {
+      "get": {
+        "operationId": "PassportV2AdminController_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry check of a mode move (nothing is applied)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/resolve": {
+      "post": {
+        "operationId": "PassportV2AdminController_resolve",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Effective mode for a context: the most restrictive applicable scope wins",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/scopes/{id}/overlay": {
+      "put": {
+        "operationId": "PassportV2AdminController_overlay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn the shadow overlay on or off (closed scope, isolated TEST only)",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/scopes/{id}/dimensions": {
+      "put": {
+        "operationId": "PassportV2AdminController_dims",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set branch and product dimensions of a scope",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
+    "/api/v1/admin/passport-v2/shadow/runs": {
+      "post": {
+        "operationId": "PassportV2AdminController_run",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run the isolated synthetic exercise and record the zero-live-mutation proof",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      },
+      "get": {
+        "operationId": "PassportV2AdminController_runs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Earlier shadow runs",
+        "tags": [
+          "passport-v2-g5"
+        ]
+      }
+    },
     "/api/v1/me/passport-v2/connectivity/policy": {
       "get": {
         "operationId": "PassportV2ConnectivityController_policy",
