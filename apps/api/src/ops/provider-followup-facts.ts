@@ -6,8 +6,8 @@
  * Execution loads SoR facts server-side (Subscription / Billing / ActivitySignalPort /
  * CS / CRM prospect / product-adoption projections already in-repo).
  *
- * Residual (R11-09 scheduler): when a durable delayed-job hook exists, revalidate
- * facts at fire time with the same loader. Approve/execute already revalidates now.
+ * R11-09: the durable scheduler reuses `loadAuthoritativeFollowupFacts` and
+ * revalidates at fire time. Approve/execute already revalidates now.
  */
 
 import type { ActivitySignalAvailability } from './activity-signal-contract';
@@ -19,9 +19,9 @@ import { triggerMatches } from './provider-followup';
 export const FOLLOWUP_EVAL_MODES = ['simulation', 'execution'] as const;
 export type FollowupEvalMode = (typeof FOLLOWUP_EVAL_MODES)[number];
 
-/** Documented residual until R11-09 durable scheduler lands. */
+/** Scheduler + approve/execute all revalidate via loadAuthoritativeFollowupFacts. */
 export const FOLLOWUP_SCHEDULER_REVALIDATE_RESIDUAL =
-  'R11-09 durable scheduler not built — approve/execute revalidates authoritative facts at action time; delayed fire must reuse loadAuthoritativeFollowupFacts';
+  'R11-09 durable scheduler revalidates authoritative facts at fire time via loadAuthoritativeFollowupFacts';
 
 export type FollowupFactProvenanceSource =
   | 'CLIENT_SYNTHETIC'
@@ -31,6 +31,8 @@ export type FollowupFactProvenanceSource =
   | 'GROWTH_PROVIDER_PROSPECT'
   | 'PRODUCT_ADOPTION_PROJECTION'
   | 'SUPPORT_COUNTERS'
+  | 'PROVIDER_APPLICATION_CREDENTIALS'
+  | 'PROVIDER_OPS_SLA'
   | 'UNAVAILABLE';
 
 export interface FollowupFactsProvenance {
@@ -82,6 +84,9 @@ export interface AuthoritativeProspectFactInput {
     demoAt: Date | string | null;
     updatedAt: Date | string;
     registrationState?: string | null;
+    migrationAssessmentStatus?: string | null;
+    reEngagedAt?: Date | string | null;
+    createdAt?: Date | string | null;
   };
 }
 
@@ -143,6 +148,9 @@ export function mapOrgSourcesToFollowupFacts(input: AuthoritativeOrgFactInput): 
       renewalDueAt,
       failedPaymentAt,
       activityAvailable,
+      activatedAt: f.application?.activatedAt ?? null,
+      liveAt: f.connection?.liveAt ?? null,
+      createdAt: f.application?.createdAt ?? null,
     },
     sources: [...sources],
   };
@@ -158,6 +166,10 @@ export function mapProspectToFollowupFacts(input: AuthoritativeProspectFactInput
     p.demoAt == null ? null : typeof p.demoAt === 'string' ? p.demoAt : p.demoAt.toISOString();
   const prospectUpdatedAt =
     typeof p.updatedAt === 'string' ? p.updatedAt : p.updatedAt.toISOString();
+  const reEngagedAt =
+    p.reEngagedAt == null ? null : typeof p.reEngagedAt === 'string' ? p.reEngagedAt : p.reEngagedAt.toISOString();
+  const createdAt =
+    p.createdAt == null ? null : typeof p.createdAt === 'string' ? p.createdAt : p.createdAt.toISOString();
   const stage = (p.stage ?? '').toUpperCase();
   // Stages that imply the scheduled demo occurred (not a no-show).
   const AFTER_DEMO = new Set([
@@ -177,6 +189,9 @@ export function mapProspectToFollowupFacts(input: AuthoritativeProspectFactInput
       prospectStage: stage || null,
       prospectUpdatedAt,
       registrationComplete: (p.registrationState ?? '').toUpperCase() === 'VERIFIED_PROVIDER',
+      migrationAssessmentStatus: p.migrationAssessmentStatus ?? null,
+      reEngagedAt,
+      createdAt,
     },
     sources: ['GROWTH_PROVIDER_PROSPECT'],
   };
@@ -260,5 +275,27 @@ export function coerceClientFacts(raw: unknown): FollowupEvalFacts {
     prospectStage: str(o.prospectStage),
     prospectUpdatedAt: str(o.prospectUpdatedAt),
     activityAvailable: bool(o.activityAvailable),
+    activatedAt: str(o.activatedAt),
+    liveAt: str(o.liveAt),
+    createdAt: str(o.createdAt),
+    credentialExpiresOn: str(o.credentialExpiresOn),
+    credentialFactsAvailable: bool(o.credentialFactsAvailable),
+    supportSlaBreached: bool(o.supportSlaBreached),
+    supportSlaAvailable: bool(o.supportSlaAvailable),
+    migrationAssessmentStatus: str(o.migrationAssessmentStatus),
+    reEngagedAt: str(o.reEngagedAt),
   };
+}
+
+/** Earliest VERIFIED credential expiry on an application record; null when none recorded. */
+export function earliestCredentialExpiry(record: unknown): string | null {
+  if (!record || typeof record !== 'object') return null;
+  const tasks = (record as { tasks?: Record<string, { status?: string; expiresOn?: string }> }).tasks;
+  if (!tasks || typeof tasks !== 'object') return null;
+  let earliest: string | null = null;
+  for (const t of Object.values(tasks)) {
+    if (!t || t.status !== 'VERIFIED' || typeof t.expiresOn !== 'string' || !t.expiresOn) continue;
+    if (!earliest || t.expiresOn < earliest) earliest = t.expiresOn;
+  }
+  return earliest;
 }

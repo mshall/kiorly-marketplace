@@ -49242,6 +49242,34 @@
         ]
       }
     },
+    "/api/v1/admin/internal/control-center/provider-followups/run-due": {
+      "post": {
+        "operationId": "ProviderFollowupController_runDue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation.",
+        "tags": [
+          "internal back office"
+        ]
+      }
+    },
     "/api/v1/admin/internal/control-center/exceptions/feed": {
       "get": {
         "operationId": "ControlCenterExceptionFeedController_feed",

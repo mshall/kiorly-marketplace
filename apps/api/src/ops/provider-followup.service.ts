@@ -4,6 +4,7 @@
  *
  * R11-05 trust boundary: execution loads authoritative SoR facts server-side and ignores
  * client `facts`. Simulation may accept synthetic facts and never creates durable runs/tasks.
+ * R11-09: delayed/automatic fire reuses loadAuthoritativeFollowupFacts at execution time.
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
@@ -28,17 +29,15 @@ import {
   resolveResourceMarkets,
 } from './control-center-resource-scope';
 import {
-  buildExecutionProvenance,
   buildSimulationProvenance,
   coerceClientFacts,
-  mapOrgSourcesToFollowupFacts,
-  mapProspectToFollowupFacts,
   parseFollowupEvalMode,
   revalidateTriggerAgainstFacts,
   stripClientFactsForExecution,
   type FollowupEvalMode,
   type FollowupFactsProvenance,
 } from './provider-followup-facts';
+import { loadAuthoritativeFollowupFacts } from './provider-followup-facts.loader';
 import {
   DEFAULT_FOLLOWUP_RULE_SEEDS,
   FOLLOWUP_APPROVE_ROLES,
@@ -48,16 +47,19 @@ import {
   inCooldown,
   planFollowupRule,
   providerFollowupAutomationDenial,
+  ruleAppliesToTargetMarket,
   triggerMatches,
   type FollowupEvalFacts,
   type FollowupTriggerKind,
 } from './provider-followup';
 import {
-  partnerKindForVertical,
-  pickOrgSubscriptionProjection,
-  ProductPartnerReadClient,
-  type ProductBillingKind,
-} from './product-billing-projection.client';
+  FOLLOWUP_MAX_ATTEMPTS,
+  FOLLOWUP_RUN_BATCH,
+  FOLLOWUP_RUN_LEASE_MS,
+  followupRetryDelayMs,
+  followupRetryableFailure,
+} from './provider-followup-scheduler';
+import { ProductPartnerReadClient } from './product-billing-projection.client';
 
 type ResolvedTarget = {
   targetRef: string;
@@ -470,71 +472,30 @@ export class ProviderFollowupService {
     return { targetRef: prospect.id, targetKind: 'PROSPECT', market: prospect.market.toUpperCase() };
   }
 
-  private async loadAuthoritativeFacts(
+  /** R11-05 / R11-09: server-side SoR facts. Never accepts client facts. */
+  async loadAuthoritativeFollowupFacts(
     u: AuthUser,
     target: ResolvedTarget,
     now: Date,
   ): Promise<{ facts: FollowupEvalFacts; provenance: FollowupFactsProvenance }> {
-    if (target.targetKind === 'PROSPECT') {
-      const prospect = await this.prisma.growthProviderProspect.findUniqueOrThrow({ where: { id: target.targetRef } });
-      const mapped = mapProspectToFollowupFacts({ prospect });
-      return {
-        facts: mapped.facts,
-        provenance: buildExecutionProvenance({
-          targetRef: target.targetRef,
-          targetKind: 'PROSPECT',
-          targetMarket: target.market,
-          sources: mapped.sources,
-          now,
-        }),
-      };
-    }
-
-    const { facts: [cs] } = await this.cs.packageScopedFacts(u, now, target.targetRef);
-    if (!cs) {
-      throw notFound('TARGET_NOT_FOUND', 'No organisation with this reference in your scope');
-    }
-
-    let billing: Awaited<ReturnType<typeof pickOrgSubscriptionProjection>> = null;
-    let billingAvailable = false;
-    const kind = partnerKindForVertical(cs.product ?? cs.connection?.kind);
-    if (kind) {
-      const read = await this.partners.billing(kind as ProductBillingKind, cs.market);
-      if (read.ok) {
-        billingAvailable = true;
-        billing = pickOrgSubscriptionProjection(
-          { subscriptions: read.data.rows },
-          cs.canonicalOrgId ?? cs.orgRef,
-          undefined,
-          [cs.orgRef, cs.canonicalOrgId].filter((x): x is string => !!x),
-        );
-      }
-    }
-
-    const activity = await this.activitySignals.getOrgActivitySignal({
-      orgRef: cs.orgRef,
-      productKey: cs.product,
-      canonicalOrgId: cs.canonicalOrgId,
-    });
-
-    const mapped = mapOrgSourcesToFollowupFacts({
-      cs,
-      billing,
-      billingAvailable,
-      activity,
-      now,
-    });
-
-    return {
-      facts: mapped.facts,
-      provenance: buildExecutionProvenance({
-        targetRef: target.targetRef,
-        targetKind: 'ORG',
-        targetMarket: target.market,
-        sources: mapped.sources,
+    try {
+      return await loadAuthoritativeFollowupFacts(
+        {
+          prisma: this.prisma,
+          cs: this.cs,
+          activitySignals: this.activitySignals,
+          partners: this.partners,
+        },
+        u,
+        target,
         now,
-      }),
-    };
+      );
+    } catch (e) {
+      if ((e as { code?: string }).code === 'TARGET_NOT_FOUND') {
+        throw notFound('TARGET_NOT_FOUND', 'No organisation with this reference in your scope');
+      }
+      throw e;
+    }
   }
 
   /**
@@ -578,7 +539,7 @@ export class ProviderFollowupService {
 
     // Execution: strip any client facts (defence in depth).
     void stripClientFactsForExecution(input.facts);
-    const { facts, provenance } = await this.loadAuthoritativeFacts(u, target, now);
+    const { facts, provenance } = await this.loadAuthoritativeFollowupFacts(u, target, now);
     return this.executeAgainstRules(u, target, facts, provenance, now);
   }
 
@@ -667,6 +628,10 @@ export class ProviderFollowupService {
         results.push({ ruleKey: rule.key, status: 'SKIPPED', skipReason: 'FORBIDDEN_ACTION_GUARD' });
         continue;
       }
+      if (!ruleAppliesToTargetMarket((rule.scope ?? {}) as Record<string, unknown>, target.market)) {
+        results.push({ ruleKey: rule.key, status: 'SKIPPED', skipReason: 'RULE_MARKET_MISMATCH' });
+        continue;
+      }
 
       const match = triggerMatches(
         rule.triggerKind as FollowupTriggerKind,
@@ -700,29 +665,45 @@ export class ProviderFollowupService {
 
       const runId = newId('kx_gfr');
       const status = rule.requiresApproval ? 'PENDING_APPROVAL' : 'APPROVED';
-      const run = await this.prisma.growthProviderFollowUpRun.create({
-        data: {
-          id: runId,
-          ruleId: rule.id,
-          triggerKind: rule.triggerKind,
-          targetRef: target.targetRef,
-          targetKind: target.targetKind,
-          idempotencyKey,
-          status,
-          metadata: {
-            market,
-            matchReason: match.reason,
-            actionKind: rule.actionKind,
-            mode: 'execution',
-            ruleRevision: rule.revision,
-            requiresApproval: rule.requiresApproval,
-            factsSnapshot: facts,
-            provenance,
-          } as unknown as Prisma.InputJsonValue,
-          approvedBy: status === 'APPROVED' ? u.sub : null,
-          approvedAt: status === 'APPROVED' ? now : null,
-        },
-      });
+      let run;
+      try {
+        run = await this.prisma.growthProviderFollowUpRun.create({
+          data: {
+            id: runId,
+            ruleId: rule.id,
+            triggerKind: rule.triggerKind,
+            targetRef: target.targetRef,
+            targetKind: target.targetKind,
+            idempotencyKey,
+            status,
+            scheduledFor: now,
+            metadata: {
+              market,
+              matchReason: match.reason,
+              actionKind: rule.actionKind,
+              mode: 'execution',
+              ruleRevision: rule.revision,
+              requiresApproval: rule.requiresApproval,
+              factsSnapshot: facts,
+              provenance,
+            } as unknown as Prisma.InputJsonValue,
+            approvedBy: status === 'APPROVED' ? u.sub : null,
+            approvedAt: status === 'APPROVED' ? now : null,
+          },
+        });
+      } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+          const raced = await this.prisma.growthProviderFollowUpRun.findUnique({ where: { idempotencyKey } });
+          results.push({
+            ruleKey: rule.key,
+            status: 'DEDUPED',
+            runId: raced?.id ?? null,
+            existingStatus: raced?.status ?? null,
+          });
+          continue;
+        }
+        throw e;
+      }
       await this.audit(u, 'provider_followup.run_created', runId, {
         ruleKey: rule.key,
         triggerKind: rule.triggerKind,
@@ -804,7 +785,7 @@ export class ProviderFollowupService {
       },
       now,
     );
-    const { facts, provenance } = await this.loadAuthoritativeFacts(u, target, now);
+    const { facts, provenance } = await this.loadAuthoritativeFollowupFacts(u, target, now);
     const reval = revalidateTriggerAgainstFacts(
       rule.triggerKind as FollowupTriggerKind,
       facts,
@@ -900,6 +881,9 @@ export class ProviderFollowupService {
     }
 
     const run = await this.prisma.growthProviderFollowUpRun.findUniqueOrThrow({ where: { id: runId } });
+    if (run.status === 'EXECUTED' && (run.taskId || run.notificationDraftId)) {
+      return this.runView(run);
+    }
 
     if (opts.revalidate && 'roles' in u) {
       const target = await this.authorizeTarget(
@@ -911,7 +895,7 @@ export class ProviderFollowupService {
         },
         now,
       );
-      const { facts, provenance } = await this.loadAuthoritativeFacts(u as AuthUser, target, now);
+      const { facts, provenance } = await this.loadAuthoritativeFollowupFacts(u as AuthUser, target, now);
       const reval = revalidateTriggerAgainstFacts(
         rule.triggerKind as FollowupTriggerKind,
         facts,
@@ -986,5 +970,118 @@ export class ProviderFollowupService {
       mode: 'execution',
     });
     return this.runView(out);
+  }
+
+  /**
+   * R11-09: fire due APPROVED runs and retry eligible FAILED runs.
+   * Revalidates authoritative facts at execution time. Lease is DB-backed.
+   */
+  async processDueFollowupRuns(
+    actor: AuthUser,
+    instanceId: string,
+    now = new Date(),
+  ): Promise<Array<{ runId: string; outcome: string }>> {
+    this.assertEnabled();
+    const due = await this.prisma.growthProviderFollowUpRun.findMany({
+      where: {
+        OR: [
+          {
+            status: 'APPROVED',
+            OR: [{ scheduledFor: null }, { scheduledFor: { lte: now } }],
+          },
+          {
+            status: 'FAILED',
+            attemptCount: { lt: FOLLOWUP_MAX_ATTEMPTS },
+            nextRetryAt: { lte: now },
+          },
+        ],
+      },
+      orderBy: { createdAt: 'asc' },
+      take: FOLLOWUP_RUN_BATCH,
+    });
+    const results: Array<{ runId: string; outcome: string }> = [];
+    for (const row of due) {
+      if (row.status === 'FAILED' && !followupRetryableFailure(row.skipReason)) {
+        results.push({ runId: row.id, outcome: 'SKIPPED_TERMINAL' });
+        continue;
+      }
+      const claimed = await this.prisma.growthProviderFollowUpRun.updateMany({
+        where: {
+          id: row.id,
+          status: { in: ['APPROVED', 'FAILED'] },
+          OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }],
+        },
+        data: {
+          leaseHolder: instanceId,
+          leaseUntil: new Date(now.getTime() + FOLLOWUP_RUN_LEASE_MS),
+          updatedAt: now,
+        },
+      });
+      if (claimed.count === 0) {
+        results.push({ runId: row.id, outcome: 'LEASED' });
+        continue;
+      }
+      const rule = await this.prisma.growthProviderFollowUpRule.findUnique({ where: { id: row.ruleId } });
+      if (!rule || !rule.enabled || rule.paused) {
+        await this.prisma.growthProviderFollowUpRun.update({
+          where: { id: row.id },
+          data: {
+            status: 'SKIPPED',
+            skipReason: 'RULE_INACTIVE',
+            leaseHolder: null,
+            leaseUntil: null,
+            lastError: null,
+          },
+        });
+        results.push({ runId: row.id, outcome: 'RULE_INACTIVE' });
+        continue;
+      }
+      const market = String((row.metadata as { market?: string } | null)?.market ?? DEFAULT_MARKET).toUpperCase();
+      try {
+        if (row.status === 'FAILED') {
+          await this.prisma.growthProviderFollowUpRun.update({
+            where: { id: row.id },
+            data: { status: 'APPROVED', skipReason: null },
+          });
+        }
+        const executed = await this.executeRunInternal(actor, row.id, rule, market, now, { revalidate: true });
+        await this.prisma.growthProviderFollowUpRun.update({
+          where: { id: row.id },
+          data: {
+            leaseHolder: null,
+            leaseUntil: null,
+            lastError: executed.status === 'FAILED' ? executed.skipReason : null,
+            attemptCount: { increment: executed.status === 'FAILED' ? 1 : 0 },
+            nextRetryAt:
+              executed.status === 'FAILED' && followupRetryableFailure(executed.skipReason)
+                ? new Date(now.getTime() + followupRetryDelayMs(row.attemptCount + 1))
+                : null,
+          },
+        });
+        results.push({ runId: row.id, outcome: executed.status });
+      } catch (e) {
+        const msg = ((e as Error).message ?? 'execute_failed').slice(0, 300);
+        const attempts = row.attemptCount + 1;
+        await this.prisma.growthProviderFollowUpRun.update({
+          where: { id: row.id },
+          data: {
+            status: 'FAILED',
+            lastError: msg,
+            skipReason: 'EXECUTE_ERROR',
+            attemptCount: attempts,
+            nextRetryAt:
+              attempts < FOLLOWUP_MAX_ATTEMPTS ? new Date(now.getTime() + followupRetryDelayMs(attempts)) : null,
+            leaseHolder: null,
+            leaseUntil: null,
+          },
+        });
+        await this.audit(actor, 'provider_followup.run_retry_scheduled', row.id, {
+          error: msg,
+          attemptCount: attempts,
+        });
+        results.push({ runId: row.id, outcome: 'FAILED' });
+      }
+    }
+    return results;
   }
 }
