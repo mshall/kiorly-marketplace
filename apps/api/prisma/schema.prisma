@@ -10578,6 +10578,58 @@ model Pv2G6SearchEvalRun {
   createdAt      DateTime @default(now())
 }
 
+// ───────── PASSPORT V3 g4 (section 09): link intents, notification dedupe, push bindings. Additive only. ─────────
+/// An opaque, expiring link reference (link, QR and push carry only `li_<random>`; only its hash is stored). `objectRef` is the server-side pointer, never sent before the checks pass.
+model PassportV3LinkIntent {
+  id            String    @id @default(cuid())
+  refHash       String    @unique
+  kind          String
+  source        String
+  subjectSub    String?
+  objectRef     String
+  issuerOrgId   String?
+  state         String    @default("ISSUED") // ISSUED | REDEEMED | REVOKED
+  minBuild      Int       @default(1)
+  redeemedBySub String?
+  redeemedAt    DateTime?
+  revokedAt     DateTime?
+  revokeReason  String?
+  expiresAt     DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([subjectSub, state])
+  @@index([issuerOrgId, kind, objectRef])
+  @@index([expiresAt])
+}
+
+/// One row per logical notification (hash of person, kind, object and time bucket): the unique key is the deduplication.
+model PassportV3NotifyDedupe {
+  key       String   @id
+  intentId  String?
+  kind      String
+  status    String   @default("SENT") // SENT | DEFERRED | SUPPRESSED
+  sendAfter DateTime?
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// A device token bound to ONE acting-context partition: a personal push never reaches a business or admin context of the same account. Cleared on logout and persona change.
+model PassportV3PushBinding {
+  id            String    @id @default(cuid())
+  deviceTokenId String
+  sub           String
+  partition     String
+  boundAt       DateTime  @default(now())
+  clearedAt     DateTime?
+  clearReason   String?
+
+  @@unique([deviceTokenId, partition])
+  @@index([sub, partition, clearedAt])
+}
+
 // ───────────────────────── PASSPORT V3 g2 (sections 05 and 06): stage navigation settings, Coming Soon / early access subscriptions. Additive Pv3G2* tables only. ─────────────────────────
 
 /// One account-bound record per (person, scope). Interests are broad service types only. No contact is stored here: delivery resolves the person's verified contact through the messaging hub.

@@ -1816,6 +1816,8 @@
 | POST | `/api/v1/vertical/reliability/conduct-reports` | Privately report harassment or abuse to Kiorly Trust & Safety; never shown on any profile |
 | POST | `/api/v1/vertical/grants/verify` | Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify) |
 | POST | `/api/v1/vertical/provider-success/preferences` | OB-36 the calling organisation's choice about setup reminders (signed; the organisation is the authenticated one) |
+| POST | `/api/v1/partner/passport-v3/link-intents` | Issue an opaque expiring link reference (returned once; only its hash is stored). Supersedes live links for the same object |
+| POST | `/api/v1/partner/passport-v3/link-intents/{id}/revoke` | Revoke a link issued by this organisation (an unknown or foreign id is a 404) |
 
 ## partner-connections
 
@@ -2158,6 +2160,24 @@
 | GET | `/api/v1/admin/passport-scale/v3/g2/coming-soon/stats` | Entries per place, service and status (small counts suppressed) |
 | POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/invite` | Invite early-access entries of an invite-only or beta scope |
 | POST | `/api/v1/admin/passport-scale/v3/g2/coming-soon/dispatch` | Decide a notice now (withdrawal, suppression, verification, place and eligibility read immediately before); deliver:true writes to the TEST SINK only |
+
+## passport-v3-g4
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/me/passport-v3/links/redeem` | Revalidate an opaque link reference and return the destination route. Executes nothing; a one-time claim is consumed only with confirmed=true |
+| POST | `/api/v1/me/passport-v3/push/bind` | Bind one of my devices to the acting context of this tab (a personal push never reaches another context) |
+| POST | `/api/v1/me/passport-v3/push/clear` | Logout or persona change: clear push bindings (the client also drops its pending link reference) |
+| GET | `/api/v1/public/passport-v3/links/{ref}/preview` | Preview of a link reference: always the same body |
+
+## passport-v3-g4-ops
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/ops/passport-v3/route-registry` | The one route registry, its consistency audit and the closed association path list |
+| GET | `/api/v1/ops/passport-v3/association` | Association files this environment would serve per flavor, built from the registry. placeholder=true means NEEDS_HUMAN (Team ID, signing fingerprint) |
+| POST | `/api/v1/ops/passport-v3/links/issue` | Issue a platform link (marketplace invitation, TEST fixtures). The reference is returned once |
+| POST | `/api/v1/ops/passport-v3/notifications/plan` | Decide (and record) the notification for a synthetic person: dedupe, quiet hours, bindings, neutral payload. Delivery stays off unless KX_PASSPORT_V3_G4_PUSH_DISPATCH=true (and the push adapter is a sink in TEST) |
 
 ## patient
 

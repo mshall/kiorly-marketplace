@@ -1,0 +1,48 @@
+// REVIEW_PENDING (machine drafts, NEEDS_NATIVE_REVIEW). Held by the `passport` critical namespace: not served until released, English is shown instead.
+import type { en } from "./passport-link";
+export const fr: typeof en = { passport: { link: {
+  signIn: { title: "Connectez-vous pour ouvrir ce lien", body: "Ce lien est destiné à un compte Kiorly. Connectez-vous d’abord ; rien n’est ouvert ni modifié avant." },
+  signInButton: "Se connecter",
+  retry: { title: "Nous n’avons pas pu vérifier ce lien", body: "Vérifiez votre connexion et réessayez. Rien n’a été ouvert ni modifié." },
+  retryButton: "Réessayer",
+  confirm: { title: "Continuer dans Kiorly", body: "Cela ouvre l’étape suivante dans l’application. Une confirmation vous sera demandée avant tout paiement, partage ou enregistrement d’arrivée." },
+  continueButton: "Continuer",
+  delegate: { title: "Ouvrir pour une personne que vous aidez", body: "Vous ouvrez ceci pour une personne qui vous a donné accès. Confirmez pour continuer." },
+  delegateButton: "Confirmer et continuer",
+  switch: { title: "Changer de profil", body: "Ce lien concerne un autre profil que celui utilisé. Changez de profil, puis rouvrez le lien." },
+  switchButton: "Choisir le profil",
+  web: { title: "Ouvrir sur le web", body: "Cette version de l’application ne peut pas encore l’afficher. Vous pouvez terminer en toute sécurité dans votre navigateur ou mettre à jour l’application." },
+  webButton: "Ouvrir dans le navigateur",
+  unavailable: { title: "Ce lien n’est pas valide", body: "Il est peut-être incomplet. Demandez un nouveau lien à l’expéditeur." },
+  gone: {
+    EXPIRED: { title: "Ce lien a expiré", body: "Demandez un nouveau lien à l’expéditeur. Vos soins et dossiers ne sont pas affectés." },
+    REVOKED: { title: "Ce lien a été retiré", body: "L’expéditeur l’a annulé. Demandez-en un nouveau si besoin." },
+    USED: { title: "Ce lien a déjà été utilisé", body: "Il ne peut servir qu’une fois. Si ce n’était pas vous, contactez l’expéditeur." },
+    NOT_FOR_YOU: { title: "Ce lien n’est pas disponible pour ce profil", body: "Connectez-vous avec le profil destinataire ou demandez un nouveau lien." },
+    UNKNOWN: { title: "Ce lien ne peut pas être ouvert", body: "Demandez-en un nouveau à l’expéditeur." },
+  },
+  home: "Aller à l’accueil",
+} } };
+export const es: typeof en = { passport: { link: {
+  signIn: { title: "Inicie sesión para abrir este enlace", body: "Este enlace es para una cuenta de Kiorly. Inicie sesión primero; no se abre ni cambia nada antes." },
+  signInButton: "Iniciar sesión",
+  retry: { title: "No pudimos comprobar este enlace", body: "Revise su conexión e inténtelo de nuevo. No se abrió ni cambió nada." },
+  retryButton: "Reintentar",
+  confirm: { title: "Continuar en Kiorly", body: "Esto abre el siguiente paso en la app. Se le pedirá confirmar antes de pagar, compartir o registrar su llegada." },
+  continueButton: "Continuar",
+  delegate: { title: "Abrir para alguien a quien ayudas", body: "Va a abrir esto para una persona que le dio acceso. Confirme para continuar." },
+  delegateButton: "Confirmar y continuar",
+  switch: { title: "Cambie el perfil con el que actúa", body: "Este enlace es de otro perfil distinto al que usa. Cambie de perfil y vuelva a abrir el enlace." },
+  switchButton: "Elegir perfil",
+  web: { title: "Abrir en la web", body: "Esta versión de la app aún no puede mostrarlo. Puede terminar de forma segura en el navegador o actualizar la app." },
+  webButton: "Abrir en el navegador",
+  unavailable: { title: "Este enlace no es válido", body: "Puede estar incompleto. Pida uno nuevo a quien se lo envió." },
+  gone: {
+    EXPIRED: { title: "Este enlace caducó", body: "Pida uno nuevo a quien se lo envió. Su atención y sus registros no se ven afectados." },
+    REVOKED: { title: "Este enlace fue retirado", body: "Quien lo envió lo canceló. Pida uno nuevo si lo necesita." },
+    USED: { title: "Este enlace ya se usó", body: "Solo se puede usar una vez. Si no fue usted, contacte a quien lo envió." },
+    NOT_FOR_YOU: { title: "Este enlace no está disponible para este perfil", body: "Inicie sesión con el perfil al que se envió o pide un enlace nuevo." },
+    UNKNOWN: { title: "No se puede abrir este enlace", body: "Pida uno nuevo a quien se lo envió." },
+  },
+  home: "Ir al inicio",
+} } };

@@ -79,3 +79,5 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:26903
 # V2 g4: reviewed false positive, a synthetic idempotency key literal in an integration test fixture (no secret). Fixed in the next commit; history keeps it, so this PR merges with a merge commit.
 5ca2419a71a338f4256c0a149d55b898f5c7bb12:apps/api/test/passport-v2-g4.int.spec.ts:generic-api-key:44
+# V3 g4: reviewed false positive, a feature-flag key name ("growth.integrations.ga4") in the generated flag inventory JSON, not a secret. The generated JSON is removed in the merge commit (regenerable, main dropped it in #350); history keeps it, so this PR merges with a merge commit.
+576f27b256e8bdc74935c7f28d6ca0a77ad06d23:Docs/recovery/D_FLAG_INVENTORY.json:generic-api-key:3191

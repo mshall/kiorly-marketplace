@@ -2,6 +2,7 @@ envVar,kxTestTemplate,codeDefault,files
 CONTROL_CENTER_ACCESS_GOVERNANCE_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/enterprise-ops/config-governance.ts|apps/api/src/enterprise-ops/enterprise-ops-flags.ts
 CONTROL_CENTER_ACTIVITY_POLICY_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/activity-policy.controller.ts|apps/api/src/ops/activity-policy.ts
 CONTROL_CENTER_ADMIN_WRITES_ENABLED,true,ON (unset = ON),apps/api/src/ops/control-center-ao.ts|apps/api/src/ops/control-center-enablement.ts|apps/api/src/ops/idp-provider-ops.ts
+CONTROL_CENTER_BUSINESS_CALENDAR_ENABLED,false,see source (no simple literal default found),apps/api/src/ops/control-center-business-calendar.controller.ts|apps/api/src/ops/control-center-business-calendar.ts
 CONTROL_CENTER_CMS_PUBLISH_ENABLED,false,see source (no simple literal default found),apps/api/src/help/content/help-bundle.generated.ts|apps/api/src/ops/control-center-cms-dam.service.ts|apps/api/src/ops/control-center-cms-publish.controller.ts|apps/api/src/ops/control-center-cms-publish.service.ts
 CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED,false,see source (no simple literal default found),apps/api/src/help/content/help-bundle.generated.ts|apps/api/src/ops/control-center-commercial-management.controller.ts|apps/api/src/ops/control-center-commercial-management.ts
 CONTROL_CENTER_COMPLIANCE_CENTER_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/enterprise-ops/config-governance.ts|apps/api/src/enterprise-ops/enterprise-ops-flags.ts
@@ -23,7 +24,7 @@ CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED,(not in template: code defau
 CONTROL_CENTER_PROVIDER_REVENUE_ENABLED,false,see source (no simple literal default found),apps/api/src/ops/control-center-provider-revenue.ts
 CONTROL_CENTER_REGISTRY_LIFECYCLE_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/enterprise-ops/config-governance.ts|apps/api/src/enterprise-ops/enterprise-ops-flags.ts
 CONTROL_CENTER_RENEWAL_RETENTION_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/auth/internal-roles.ts|apps/api/src/ops/control-center-renewal-retention.controller.ts|apps/api/src/ops/control-center-renewal-retention.service.ts|apps/api/src/ops/renewal-retention-contracts.ts
-CONTROL_CENTER_REPORTING_ENABLED,false,see source (no simple literal default found),apps/api/src/help/content/help-bundle.generated.ts|apps/api/src/ops/control-center-provider-360.service.ts|apps/api/src/ops/control-center-reporting.controller.ts|apps/api/src/ops/control-center-reporting.ts
+CONTROL_CENTER_REPORTING_ENABLED,false,see source (no simple literal default found),apps/api/src/help/content/help-bundle.generated.ts|apps/api/src/ops/control-center-reporting.controller.ts|apps/api/src/ops/control-center-reporting.ts
 CONTROL_CENTER_SUPPORT_OPS_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/enterprise-ops/config-governance.ts|apps/api/src/enterprise-ops/enterprise-ops-flags.ts
 CONTROL_CENTER_TRUST_SAFETY_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/enterprise-ops/config-governance.ts|apps/api/src/enterprise-ops/enterprise-ops-flags.ts
 CONTROL_CENTER_UNIT_ECONOMICS_ENABLED,false,see source (no simple literal default found),apps/api/src/ops/control-center-cost-lines.service.ts|apps/api/src/ops/control-center-unit-economics.controller.ts|apps/api/src/ops/control-center-unit-economics.ts
@@ -40,7 +41,22 @@ PASSPORT_ACTIVITY_SIGNAL_ENABLED,false,see source (no simple literal default fou
 PASSPORT_GROWTH_MEASUREMENT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_LAUNCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
 PASSPORT_MARKET_WAITLIST_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
-PASSPORT_SUPPLY_INTELLIGENCE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts
+PASSPORT_SUPPLY_INTELLIGENCE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-scale/passport-scale-flags.ts|apps/api/src/passport-v2-g1/hub/hub.flags.ts
+PASSPORT_V2_ACQUISITION_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_CONNECTIVITY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_G5_JOURNEY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_REFERRALS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_RESOURCES_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_G5_SHADOW_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
+PASSPORT_V2_GEOGRAPHY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
+PASSPORT_V2_HUB_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g1/hub/hub.flags.ts
+PASSPORT_V2_OPS_CONSOLE_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_PROVIDER_TOOLKIT_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g7/passport-v2-g7-flags.ts
+PASSPORT_V2_SEARCH_READINESS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g6/passport-v2-g6-flags.ts
+PASSPORT_V3_APP_CONTROL_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g3/passport-v3-g3-flags.ts
+PASSPORT_V3_APP_GROWTH_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g5/passport-v3-g5-flags.ts
+PASSPORT_V3_COMING_SOON_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g2/passport-v3-g2-flags.ts
+PASSPORT_V3_NAVIGATION_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v3-g2/passport-v3-g2-flags.ts
 PROVIDERS_BANK_FEED_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/pay/pay-reconcile.service.ts
 PROVIDERS_FLIP_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/ops/control-center-emergency-gates.ts|apps/api/src/providers/providers.config.ts|apps/api/src/providers/providers.controller.ts|apps/api/src/providers/providers.service.ts
 PROVIDERS_IDENTITY_NID_ENABLED,(not in template: code default applies),see source (no simple literal default found),apps/api/src/patient/patient.service.ts
@@ -50,7 +66,3 @@ PROVIDERS_PUSH_ENABLED,(not in template: code default applies),see source (no si
 PSP_MODE,(not in template: code default applies),see source (no simple literal default found),apps/api/src/common/config.ts|apps/api/src/common/providers/env.ts|apps/api/src/openapi-export.ts|apps/api/src/ops/control-center-ao.ts
 SANDBOX_PAYMENTS_ALLOWED,true,OFF unless explicitly true (apps/api/src/common/config.ts),apps/api/src/common/config.ts
 SWAGGER_ENABLED,false,see source (no simple literal default found),apps/api/src/common/security.ts|apps/api/src/main.ts
-PASSPORT_V2_G5_REFERRALS_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_RESOURCES_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_JOURNEY_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts
-PASSPORT_V2_G5_SHADOW_ENABLED,true,see source (no simple literal default found),apps/api/src/passport-v2-g5/passport-v2-g5-flags.ts

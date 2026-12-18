@@ -2,8 +2,10 @@
 import * as patient from "./patient";
 import * as patientFrEs from "./patient.fr-es";
 import * as language from "./language";
+import * as passportLink from "./passport-link";
+import * as passportLinkFrEs from "./passport-link.fr-es";
 import * as stage from "./stage";
 import * as stageFrEs from "./stage.fr-es";
 
 export interface ModuleStrings { en: Record<string, unknown>; ar: Record<string, unknown>; fr?: Record<string, unknown>; es?: Record<string, unknown> }
-export const moduleStrings: ModuleStrings[] = [{ en: patient.en, ar: patient.ar, fr: patientFrEs.fr, es: patientFrEs.es }, language, { en: stage.en, ar: stage.ar, fr: stageFrEs.fr, es: stageFrEs.es }];
+export const moduleStrings: ModuleStrings[] = [{ en: patient.en, ar: patient.ar, fr: patientFrEs.fr, es: patientFrEs.es }, language, { en: passportLink.en, ar: passportLink.ar, fr: passportLinkFrEs.fr, es: passportLinkFrEs.es }, { en: stage.en, ar: stage.ar, fr: stageFrEs.fr, es: stageFrEs.es }];
