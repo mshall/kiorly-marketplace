@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
@@ -55,6 +55,7 @@ import {
   type ProvRegistryRow,
 } from './control-center-provider-360';
 import { revenueBlockForProfile } from './control-center-provider-revenue.service';
+import { ProviderAcquisitionService } from '../growth/provider-acquisition-public';
 import {
   assertNoClinicalColumns,
   authorizeExportDownload,
@@ -94,6 +95,7 @@ export class ControlCenterProvider360Service {
     private readonly cs: ControlCenterCustomerSuccessService,
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
     private readonly partners: ProductPartnerReadClient,
+    @Optional() private readonly acquisitionCrm?: ProviderAcquisitionService,
   ) {}
 
   private assertEnabled() {
@@ -362,11 +364,30 @@ export class ControlCenterProvider360Service {
       tabPayload.onboarding = { progress: onboardingProgress(f, now), milestones: milestonesFor(f), applicationStatus: f.application?.status ?? null };
     }
     if (tabs.includes('acquisition') && caps.crm) {
+      const crm = this.acquisitionCrm
+        ? await this.acquisitionCrm.readForProvider360(u, {
+            orgRef: f.orgRef,
+            canonicalOrgId: f.canonicalOrgId,
+            market: f.market,
+            vertical: f.product,
+            applicationId: f.application?.id ?? null,
+          })
+        : {
+            crmEnabled: false,
+            availability: 'CRM_UNAVAILABLE' as const,
+            linkStatus: 'UNAVAILABLE' as const,
+            prospect: null,
+            timeline: [],
+            actions: [],
+            navigation: null,
+            honesty: { historyPreservedAfterConversion: true, noSilentMerge: true, sor: 'growth.provider-acquisition' },
+          };
       tabPayload.acquisition = {
         connectionStatus: f.connection?.status ?? null,
         connectionKind: f.connection?.kind ?? null,
         acquisitionStatus: statuses.acquisition,
         ownerSub: f.account?.ownerSub ?? null,
+        crm,
       };
     }
     if (tabs.includes('commercial') && caps.commercial) {
