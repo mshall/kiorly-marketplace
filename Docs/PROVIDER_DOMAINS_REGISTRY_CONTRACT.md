@@ -1,6 +1,6 @@
 # Provider domains: registry, resolver and ingress contract (V5-A, contract v1)
 
-Status: BUILT and FIXTURE_TESTED in `apps/api/src/provider-domains/` (unit 75 tests, plus a database integration suite for the unique-index guarantees). Not deployed. Consumers: V5-B/C/E/F (rendering, SEO, Website & Domains UI, entitlements), V5-D (TLS, CDN, cost), V6-B. This document is the stable surface; everything not listed here is internal and may change.
+Status: BUILT and FIXTURE_TESTED in `apps/api/src/provider-domains/` (unit 75 tests, plus a database integration suite for the unique-index guarantees). Not deployed. Consumers: V5-B (rendering, SEO), V5-C (Website & Domains UI), V5-E (entitlements), V5-F (booking and attribution), V5-D (TLS, CDN, cost), V6-B. This document is the stable surface; everything not listed here is internal and may change.
 
 ## 1. What the registry is
 
@@ -71,7 +71,7 @@ Authorisation is by `Actor { sub, organizationIds, ops }`. A tenant actor reache
 | `renameSlug`, `alternates` | tenant | new host primary, old slug quarantined 90 days |
 | `setPublication` | tenant (publish/unpublish/withdraw), ops (suspend, release a suspension) | bumps `publicationVersion`, purges |
 | `setMarketplace` | tenant or ops | never touches routing |
-| `applyEntitlement` | ops/system only (V5-F calls this) | losing custom domain suspends custom bindings with grace (default 14 days) and notifies the owner; `sweep` detaches after grace and restores the included primary |
+| `applyEntitlement` | ops/system only (V5-E calls this) | losing custom domain suspends custom bindings with grace (default 14 days) and notifies the owner; `sweep` detaches after grace and restores the included primary |
 | `connectHost` -> `ConnectInstructions` | tenant | exact hostnames, TXT record, routing record, "do not touch MX/SPF/DKIM/DMARC" |
 | `instructionsFor`, `checkProof`, `checkRouting` | tenant | expected vs observed routing issues, bounded retry (cap 1 h, 12 attempts) |
 | `recordTlsIssued`, `recordProbe`, `recordTlsFailure` | ops/system (V5-D) | opaque `certRef`, expiry, probe result; no key material |
@@ -79,10 +79,10 @@ Authorisation is by `Actor { sub, organizationIds, ops }`. A tenant actor reache
 | `suspend`, `quarantine`, `releaseQuarantine`, `approveTransfer` | ops | transfer detaches the old binding and issues a fresh `TRANSFER` challenge to the new site; the old site keeps its included subdomain |
 | `recheckActive`, `sweep` | system | DNS drift to `DEGRADED`, recovery, grace expiry |
 
-Ports to bind: `DnsProbe` (default `NodeDnsProbe`), `CachePurger` and `OwnerNotifier` (no-op defaults; V5-D and V5-F bind real ones).
+Ports to bind: `DnsProbe` (default `NodeDnsProbe`), `CachePurger` and `OwnerNotifier` (no-op defaults; V5-D and V5-E bind real ones).
 
 HTTP: platform staff only, `admin/provider-domains/*` (classified BUSINESS workspace), behind env switch `PROVIDER_DOMAINS_ENABLED` (code default OFF). The provider self-service routes are the Website & Domains lane.
 
 ## 7. Not in this contract (other lanes)
 
-Certificate issuance and renewal, CDN and cost (V5-D); site rendering, SEO, sitemaps (V5-B/C); Website & Domains UI (V5-E); plan matrix and prices (V5-F); booking attribution. Known limits of V5-A: DNS lookups through the OS resolver (no DoH), public-suffix list is a heuristic, hosted validation of real DNS and TLS is BLOCKED until a dedicated test zone and ingress exist.
+Certificate issuance and renewal, CDN and cost (V5-D); site rendering, SEO, sitemaps (V5-B); Website & Domains UI (V5-C); plan matrix and prices (V5-E); booking attribution (V5-F). Known limits of V5-A: DNS lookups through the OS resolver (no DoH), public-suffix list is a heuristic, hosted validation of real DNS and TLS is BLOCKED until a dedicated test zone and ingress exist.
