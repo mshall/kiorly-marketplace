@@ -954,7 +954,7 @@
 | PATCH | `/api/v1/admin/internal/control-center/customer-success/tasks/{id}` | Customer Success: transition, reassign, reprioritise or escalate (escalate:true raises the level) a task; requires the current revision (409 REVISION_CONFLICT); audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}` | Customer Success: authorized report (portfolio | renewals | escalations | onboarding | adoption) over the caller's scope; organisation references only, no patient data; audited |
 | GET | `/api/v1/admin/internal/control-center/customer-success/reports/{kind}/export.csv` | Customer Success: CSV export of a report (admin seats only; formula-injection safe; audited) |
-| GET | `/api/v1/admin/internal/control-center/providers` | PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 subscription from billing projections (missing ⇒ UNKNOWN); R10-16 org-index page path when enriched filters absent; ABAC assignment-preserving; audited |
+| GET | `/api/v1/admin/internal/control-center/providers` | PROV: Business Provider Registry — server-side filter/search/pagination over independent status dimensions (acquisition/onboarding/commercialReadiness/subscription/activity/marketplace/compliance); R10-01 / R11-06 subscription from billing projections (missing or incomplete snapshot ⇒ UNKNOWN, never NEVER_SUBSCRIBED); R11-08 ordinary pages filter and paginate the registry projection in the database; status filters still classify on the in-scope index; ABAC assignment-preserving; audited |
 | GET | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: list operator saved registry views (server-side filters) |
 | POST | `/api/v1/admin/internal/control-center/providers/saved-views` | PROV: create a saved registry view (filters applied server-side) |
 | DELETE | `/api/v1/admin/internal/control-center/providers/saved-views/{id}` | PROV: delete own saved registry view |
@@ -2085,6 +2085,27 @@
 | POST | `/api/v1/admin/passport-v2/hub/dead-letters/{id}/review` | Replay or discard a dead letter. Replay is safe: consent and every delivery gate are rechecked and the sink is idempotent |
 | POST | `/api/v1/admin/passport-v2/hub/publish` | Publish a canonical event (TEST; producers inside the platform call the service directly) |
 | POST | `/api/v1/admin/passport-v2/hub/run` | Run due deliveries now (TEST) |
+
+## passport-v3
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v2/app-control/config` | Module visibility decisions for this person, platform and build, with config version, checksum and bounded cache age. Visibility is never entitlement |
+| POST | `/api/v1/me/passport-v2/app-control/recheck` | Server verdict for one sensitive action or link before it is rendered or executed; never performs the action |
+| GET | `/api/v1/me/passport-v2/app-control/marketplace/participation` | Your own Marketplace choices per region and service |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/terms` | Show the current terms for one region and service (records that they were shown) |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/opt-in` | Choose to participate: verified identity, current terms accepted, only missing fields supplied. Automatic enrolment is refused |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/decline` | Decline; direct care is unaffected |
+| POST | `/api/v1/me/passport-v2/app-control/marketplace/withdraw` | Withdraw; existing bookings, records and statements are unaffected |
+| GET | `/api/v1/admin/passport-v2/app-control/decision-table` | The single documented table mapping module visibility to market modes, audience and commerce |
+| GET | `/api/v1/admin/passport-v2/app-control/versions` | Configuration versions of this environment, newest first |
+| POST | `/api/v1/admin/passport-v2/app-control/versions` | Propose a version (owner, reason, effective time, expiry). Widening needs a second person; narrowing is applied at once |
+| GET | `/api/v1/admin/passport-v2/app-control/audit` | Append-only audit of configuration changes |
+| POST | `/api/v1/admin/passport-v2/app-control/preview` | Dry run on a synthetic population: impacted count, version diff, personas, approval need. Writes nothing but an audit line |
+| POST | `/api/v1/admin/passport-v2/app-control/versions/{id}/{decision}` | Approve or reject a pending version (a different person than the maker) |
+| POST | `/api/v1/admin/passport-v2/app-control/kill` | Kill switch: stops new commerce and hides the named optional modules at once. Core care access and obligations stay open |
+| POST | `/api/v1/admin/passport-v2/app-control/rollback/{version}` | Restore an earlier approved version as a new, higher version |
+| POST | `/api/v1/admin/passport-v2/app-control/marketplace/invite` | Invite one account to an INVITE_ONLY region and service; it grants visibility only |
 
 ## patient
 
