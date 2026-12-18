@@ -101,6 +101,7 @@ export type ProvProfile = {
   compliance?: Record<string, unknown>;
   adoption?: Record<string, unknown>;
   support?: Record<string, unknown>;
+  migration?: Record<string, unknown>;
 };
 
 export function displayOrgName(row: { name: string | null; nameAr: string | null; orgRef: string }, ar: boolean): string {
