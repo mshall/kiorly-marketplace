@@ -6,6 +6,7 @@ import type { RoleAssignment } from '../auth/assignments-public';
 import {
   COM_HISTORY_PRODUCTS,
   assertComResourceAccess,
+  comActionRoles,
   comScopeFor,
   parseComProductFilter,
   resolveComMarkets,
@@ -92,6 +93,39 @@ describe('R10-04 Commercial resource ABAC', () => {
     const scope = comScopeFor(principal, { action: 'read', env });
     expect(scope.markets).toEqual(['EG']);
     expect(resolveComMarkets({ principal, requestedMarket: 'SA', env })).toEqual([]);
+  });
+
+  it('R11-02: a commercial role on one seat cannot authorize another seat market', () => {
+    const principal = {
+      roles: ['kiorly_marketing', 'kiorly_finance'],
+      assignments: [
+        seat({ role: 'kiorly_marketing', productScope: 'business', countries: ['SA'] }),
+        seat({ role: 'kiorly_finance', productScope: 'business', countries: ['EG'] }),
+      ],
+    };
+    expect(comActionRoles(principal, 'propose')).toEqual(['kiorly_marketing']);
+    const borrowed = assertComResourceAccess({
+      principal,
+      action: 'propose',
+      market: 'EG',
+      product: 'CLINIC',
+      env,
+    });
+    expect(borrowed.ok).toBe(false);
+    expect(assertComResourceAccess({
+      principal,
+      action: 'propose',
+      market: 'SA',
+      product: 'CLINIC',
+      env,
+    }).ok).toBe(true);
+    expect(assertComResourceAccess({
+      principal,
+      action: 'read',
+      market: 'EG',
+      product: 'CLINIC',
+      env,
+    }).ok).toBe(true);
   });
 
   it('flat-role comCapabilities alone is insufficient when structured seats are empty/non-covering', () => {
