@@ -1027,7 +1027,7 @@
 | GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | DAM asset detail + version history |
 | PATCH | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Patch DAM metadata: folder, tags, alt text, title |
 | DELETE | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}` | Safe delete: blocked when referenced by CMS page-builder blocks or staging |
-| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content` | Authenticated download of DAM bytes (base64); no public CDN URL |
+| GET | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/content` | Authenticated download of DAM bytes (base64); CLEAN only |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/versions` | Upload a new version of an existing DAM asset |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/archive` | Archive a DAM asset (soft retire) |
 | POST | `/api/v1/admin/internal/control-center/cms/dam/assets/{id}/restore` | Restore an archived DAM asset to ACTIVE |
@@ -2328,6 +2328,9 @@
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair` | Public CMS document pair (en + ar) for bilingual verification |
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html` | Public CMS HTML document (EN or AR) for CDN / Lighthouse |
 | GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}` | Public CMS document JSON (single locale, default en) |
+| GET | `/api/v1/public/cms-dam/{id}` | Public metadata for a CLEAN ACTIVE CMS DAM asset (alt text, version-aware URL) |
+| GET | `/api/v1/public/cms-dam/{id}/file` | Public bytes for the current CLEAN ACTIVE DAM version |
+| GET | `/api/v1/public/cms-dam/{id}/v/{version}` | Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key) |
 
 ## public-site
 

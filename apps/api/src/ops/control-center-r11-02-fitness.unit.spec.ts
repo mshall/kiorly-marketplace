@@ -39,13 +39,18 @@ const CALL_SITES: ReadonlyArray<{
   },
   {
     rel: 'ops/control-center-cms-publish.service.ts',
-    helpers: ['assertCmsResourceAccess', 'cmsScopeFor'],
-    note: 'CMS publish + page builder (R10-03 retained)',
+    helpers: ['assertCmsResourceAccess', 'cmsScopeFor', 'cmsPrincipalCanAccessSurface'],
+    note: 'CMS publish + page builder (R10-03 retained); surface role sits on one assignment',
   },
   {
     rel: 'ops/control-center-commercial-management.service.ts',
     helpers: ['assertComResourceAccess', 'comScopeFor'],
     note: 'Commercial Management (R10-04 retained)',
+  },
+  {
+    rel: 'ops/control-center-reporting.service.ts',
+    helpers: ['reportMarketsToQuery', 'filterReportRowsToMarkets', 'reportGovernorMayRevoke'],
+    note: 'Reporting loads only authorized markets; omitted filters do not default to EG; revoke uses one covering assignment',
   },
 ];
 
