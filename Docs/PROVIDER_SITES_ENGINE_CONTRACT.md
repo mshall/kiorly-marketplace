@@ -1,8 +1,8 @@
 # Provider sites: site model, publishing engine and vertical adapter contract (V6-B, contract v1)
 
-Status: BUILT and FIXTURE_TESTED in `apps/api/src/provider-sites/` (unit specs for model, journey, adapter gateway and engine; a real-database integration suite `apps/api/test/provider-sites.int.spec.ts`). Switch `PROVIDER_SITES_ENABLED` (code default OFF). **No HTTP surface in v1**: the service is a library for lanes V6-C (My Website), V5-B (renderer), V6-D..I (per-product adapters), V6-J (measurement). Not a launch-locked flag; it never bypasses one.
+Status: BUILT and FIXTURE_TESTED in `apps/api/src/provider-sites/` (unit specs for model, journey, adapter gateway and engine; a real-database integration suite `apps/api/test/provider-sites.int.spec.ts`). Switch `PROVIDER_SITES_ENABLED` (code default OFF). **No HTTP surface in v1**: the service is a library for lanes V6-C (My Website), V5-B (renderer), V6-E..I and V6-L (per-product adapters), V6-J (measurement). Not a launch-locked flag; it never bypasses one.
 
-Consumers: V6-C (editor and quick launch), V6-D Clinic, V6-E Pharmacy, V6-F Lab, V6-G Dental, V6-H Radiology, V6-I Nursing, V5-B (rendering, SEO), V5-C (domains UI).
+Consumers (lane letters as on the progress board): V6-C (My Website, quick launch), V6-D (patient experience, safe handoff), V6-E Clinic, V6-F Pharmacy, V6-G Lab, V6-H Dental, V6-I Radiology, V6-L Nursing, V6-J (multi-product organisations, discovery, measurement), V5-B (rendering, SEO), V5-C (domains UI).
 
 ## 1. Layers and who owns what
 
@@ -72,7 +72,7 @@ Gateway rules (enforced centrally, adapters cannot skip them):
 - Scope (`siteId`, `organizationId`, `branchId`, `product`, `source`) comes from the verified site and ingress resolution, never the client body. `source` is `DIRECT` for provider sites (Marketplace traffic keeps its own origin; the gateway never rewrites it).
 - Not-SUPPORTED operations answer `UNSUPPORTED`/`NOT_YET` with the declared reason. No fake success.
 - **Client money is rejected** at any depth (`price, amount, total, fee, cost, discount, tax, currency, ...`): the client sends a `quoteId`; the adapter prices on the server. A quote must carry `quoteId`, `total`, `validUntil`, with mandatory fees included in `total` and listed.
-- Mutating operations (`REQUEST, CONFIRM, CANCEL, FULFILLMENT, PAYMENT_REFERENCE`) need an idempotency key. Same key and same input returns the first stored result; same key with different input is `IDEMPOTENCY_MISMATCH`. Scope is `site + operation + key`. A failed call is not stored. Production needs a durable `IdempotencyStore` (the memory one is for tests); V6-D..I bind it when they own a worklist table.
+- Mutating operations (`REQUEST, CONFIRM, CANCEL, FULFILLMENT, PAYMENT_REFERENCE`) need an idempotency key. Same key and same input returns the first stored result; same key with different input is `IDEMPOTENCY_MISMATCH`. Scope is `site + operation + key`. A failed call is not stored. Production needs a durable `IdempotencyStore` (the memory one is for tests); the product lanes bind it when they own a worklist table.
 - Every call has a `correlationId` (generated when absent) that must travel through web, app, staff worklist, payment callback and notification.
 - Result shape checks: request acks carry a typed state `RECEIVED | UNDER_REVIEW | CONFIRMED` and a correlation id (the engine never upgrades the product's state); a portal handoff must be https with expiry and audience (site, branch), single use, on a trusted Kiorly origin.
 
@@ -89,10 +89,10 @@ Migration `20271221100000_provider_sites_v6b`: additive, three new tables `Provi
 ## 8. What lanes V6-C..I must do
 
 - **V6-C (My Website)**: build the HTTP routes and navigation entry per product on `ProviderSitesService`; map the access token to `SiteActor` (roles from the product's permission system); bind `AccessPort`/`ContextPort` per product via `SitesAccessToken`/`SitesContextToken` (today they deny everything, so nothing can publish by accident); use `readiness` blockers and `fixLink` keys for the quick launch; classify new admin routes if any.
-- **V6-D..I**: implement `VerticalAdapter` for the product, register it on `AdapterGateway`, add module rows to `MODULE_REGISTRY`, bind a durable `IdempotencyStore`, persist journey state with `applyEvent`, wire staff worklist and patient status to the same correlation id, execute compensations.
+- **V6-E..I and V6-L** (the six product lanes): implement `VerticalAdapter` for the product, register it on `AdapterGateway`, add module rows to `MODULE_REGISTRY`, bind a durable `IdempotencyStore`, persist journey state with `applyEvent`, wire staff worklist and patient status to the same correlation id, execute compensations.
 - **V5-B (renderer)**: call `publicProjection(siteId)` after `ProviderDomainsService.resolve`; answer every `null` with the generic not-found; honour `indexable` from the resolver; use `previewProjection` only with a signed-in viewer.
 - Do not store prices, stock or patient data in the model; do not bypass the gateway; do not add reserved paths outside `RESERVED_PATH_SEGMENTS`.
 
 ## 9. Not in v1 (declared)
 
-Scheduled publish; HTTP routes and editor UI (V6-C); per-product adapters and worklists (V6-D..I); durable idempotency store and journey table; entitlement, licence and consent providers (product lanes bind them); sitemap and SEO output (V5-B); measurement (V6-J); hosted verification (TEST deploy is flags OFF, tables only). Evidence label for all of the above: UNVERIFIED until built.
+Scheduled publish; HTTP routes and editor UI (V6-C); per-product adapters and worklists (the six product lanes); durable idempotency store and journey table; entitlement, licence and consent providers (product lanes bind them); sitemap and SEO output (V5-B); measurement (V6-J); hosted verification (TEST deploy is flags OFF, tables only). Evidence label for all of the above: UNVERIFIED until built.
