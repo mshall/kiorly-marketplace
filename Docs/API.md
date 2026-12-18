@@ -207,6 +207,7 @@
 | GET | `/api/v1/control/v1/flags/snapshot` | Signed flag snapshot per product (ETag, poll every 30 s) |
 | GET | `/api/v1/flags/effective` | Effective state of every Kiorly flag (for web/mobile to hide entry points) |
 | GET | `/api/v1/admin/flags` | Every flag of every product with effective value, source, class, deps, last change (OP-07); filtered to the caller flag console |
+| GET | `/api/v1/admin/flags/definition-drift` | Catalogue-to-database drift: keys in code with no definition row (not listable in the Control Center), rows that differ from the catalogue, and rows with no catalogue entry. drift = 0 when healthy. Read-only. |
 | GET | `/api/v1/admin/organisations/release-cohorts` | Read-only: organisations that carry a release cohort (G-COHORT); optional ?cohort= filter |
 | PUT | `/api/v1/admin/flags/{key}/values` | Toggle OFF/ON at global/market/org scope; reason+ticket required; optional expiry/schedule; two-person rule for money-path (OP-08/10) |
 | PUT | `/api/v1/admin/flags/{key}/gate` | Record launch gate evidence (OP-09). STOP flag: only a human may call this. |
@@ -1744,6 +1745,20 @@
 | PUT | `/api/v1/partner/passport-care/trust/public` | Choose which indicators may be shown publicly (only with enough data) |
 | POST | `/api/v1/partner/passport-care/reviews/{id}/respond` | Safe provider response to a published review (no patient identity or clinical detail) |
 | GET | `/api/v1/partner/passport-care/slots` | Own open capacity |
+| PUT | `/api/v1/partner/passport-v2/services` | Declare a local service; returns CANDIDATE concepts (never auto-approved). Unmapped services stay usable locally |
+| GET | `/api/v1/partner/passport-v2/services` | Own local services and mapping status |
+| GET | `/api/v1/partner/passport-v2/providers/{practitionerId}/sites/{facilityId}` | Eligibility of one professional at one of the organisation's own sites (reason codes only) |
+| GET | `/api/v1/partner/passport-v2/providers/{practitionerId}/busy` | Busy blocks of the professional across all facilities; other facilities appear as opaque BUSY |
+| POST | `/api/v1/partner/passport-v2/affiliations/{id}/dispute` | Dispute an affiliation at one of the organisation's own sites; that site only is stopped until decided |
+| POST | `/api/v1/partner/passport-v2/transitions` | Create a dated departure or closure (draft) |
+| GET | `/api/v1/partner/passport-v2/transitions/{id}` | Transition, tasks, custody plan, whether access is still active |
+| GET | `/api/v1/partner/passport-v2/transitions/{id}/preview` | The review tasks a schedule would create |
+| POST | `/api/v1/partner/passport-v2/transitions/{id}/schedule` | Schedule; a date already due takes effect at once and removes former access |
+| POST | `/api/v1/partner/passport-v2/transitions/{id}/cancel` | Cancel before it takes effect |
+| POST | `/api/v1/partner/passport-v2/transitions/tasks/{taskId}/resolve` | Resolve a facility-owned task (never a patient's own appointment decision) |
+| PUT | `/api/v1/partner/passport-v2/transitions/{id}/custody` | Closure custody plan draft |
+| POST | `/api/v1/partner/passport-v2/transitions/{id}/custody/submit` | Submit the custody plan for two-person Kiorly review |
+| GET | `/api/v1/partner/passport-v2/transitions/{id}/patient-list` | Always refused: a transition never moves a patient list |
 | GET | `/api/v1/partner/commissions/settlement-statement` | Settlement statement of the signed partner's own organisation and period (same figures and shape as the ops route; Clinic: tenant in X-Kiorly-Org-Ref; Pharmacy and Lab: the partner registration) |
 | GET | `/api/v1/partner/commissions/settlement-statement/export` | CSV of the same statement (audited) |
 | GET | `/api/v1/vertical/reviews` | The calling organisation's reviews (newest first, 20 per page; unreplied=true filters) |
@@ -1935,6 +1950,47 @@
 | GET | `/api/v1/provider/passport-v2/toolkit/{orgRef}/training` | Staff training modules in the chosen language |
 | POST | `/api/v1/provider/passport-v2/toolkit/{orgRef}/copy-check` | Check invitation or poster copy for incentives or coercion |
 | GET | `/api/v1/public/passport-v2/join/{code}` | Branded signup context behind a poster QR (public organization and branch context only; redeems nothing) |
+
+## passport-v2-g4
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/passport-v2/personas` | Personas this sign-in could act as (derived by the server) |
+| POST | `/api/v1/me/passport-v2/personas/switch` | Act as one persona in one tab; privileged personas need fresh MFA (401/403 STEP_UP_REQUIRED) |
+| GET | `/api/v1/me/passport-v2/personas/current` | The tab's acting context; a revoked one tells the client to clear that partition |
+| POST | `/api/v1/me/passport-v2/personas/sign-out` | End one persona in every tab; other personas stay |
+| POST | `/api/v1/me/passport-v2/personas/sign-out-all` | Shared-device sign-out of every context of this browser session |
+| POST | `/api/v1/me/passport-v2/personas/check-access` | Server verdict for patient-owned data from the tab's context (employment never unlocks it) |
+| GET | `/api/v1/me/passport-v2/professional/{practitionerId}/sites` | Each affiliated site with its own decision (own profile only) |
+| PUT | `/api/v1/me/passport-v2/professional/{practitionerId}/publication/{facilityId}` | Grant or withdraw consent to be published at one site (own profile only) |
+| GET | `/api/v1/me/passport-v2/transitions/tasks` | Own appointments affected by a provider departure or closure |
+| POST | `/api/v1/me/passport-v2/transitions/tasks/{id}/choose` | Patient chooses; nothing is moved to another provider without this choice |
+| GET | `/api/v1/public/passport-v2/service-concepts` | ACTIVE service concepts with four-language names; no reviewer identities, no unapproved preparation text |
+
+## passport-v2-g4-ops
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/ops/passport-v2/concepts` | Create a draft service concept with a stable id |
+| PUT | `/api/v1/ops/passport-v2/concepts/{id}` | Edit a concept: new version, back to DRAFT |
+| POST | `/api/v1/ops/passport-v2/concepts/{id}/activate` | Activate (a reviewer other than the editor) |
+| POST | `/api/v1/ops/passport-v2/concepts/{id}/translations/{locale}/approve` | Mark a reviewed translation APPROVED |
+| GET | `/api/v1/ops/passport-v2/concepts/{id}/versions` | Version history |
+| GET | `/api/v1/ops/passport-v2/mappings` | Mapping review queue |
+| POST | `/api/v1/ops/passport-v2/mappings/{id}/decision` | Approve or reject a mapping (not by the proposer; warnings acknowledged) |
+| POST | `/api/v1/ops/passport-v2/equivalences` | Record a validated equivalence between two concepts (needed to compare prices across them) |
+| POST | `/api/v1/ops/passport-v2/equivalences/{id}/withdraw` | Withdraw an equivalence |
+| POST | `/api/v1/ops/passport-v2/price-comparability` | Whether two offers may be compared; reason codes when not |
+| POST | `/api/v1/ops/passport-v2/concepts/merge` | Merge two concepts (reversible; bookings untouched) |
+| POST | `/api/v1/ops/passport-v2/concepts/split` | Split a concept into existing ACTIVE children (reversible) |
+| POST | `/api/v1/ops/passport-v2/restructures/{id}/undo` | Undo a merge or split exactly |
+| POST | `/api/v1/ops/passport-v2/disputes/{id}/decision` | Decide an affiliation dispute (not the person who raised it) |
+| POST | `/api/v1/ops/passport-v2/providers/{practitionerId}/duplicate-scan` | Open review cases for likely duplicate profiles (never merges) |
+| GET | `/api/v1/ops/passport-v2/duplicate-cases` | Duplicate review queue |
+| POST | `/api/v1/ops/passport-v2/duplicate-cases/{id}/decision` | Merge, keep separate, escalate or unmerge (reviewer is not the opener) |
+| POST | `/api/v1/ops/passport-v2/custody/{planId}/review` | Review a closure custody plan; two different reviewers approve |
+| POST | `/api/v1/ops/passport-v2/transitions/sweep` | Apply due transitions and default unanswered appointment tasks now |
+| POST | `/api/v1/ops/passport-v2/transitions/contact-check` | Whether a notice to a patient about a transition is permitted |
 
 ## passport-v2-g6
 
