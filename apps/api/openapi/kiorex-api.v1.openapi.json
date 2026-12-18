@@ -76682,13 +76682,537 @@
         ]
       }
     },
+    "/api/v1/provider/website/sites": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_sites",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sites of one organisation with their domains",
+        "tags": [
+          "provider-domains"
+        ]
+      },
+      "post": {
+        "operationId": "ProviderDomainsSelfController_provision",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provision the unpublished included site (idempotent per organisation and slug)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_site",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One site with its domains",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/audit": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_audit",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Audit of the site and its domains",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/alternates": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_alternates",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Deterministic alternates when a slug is taken",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/slug": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_rename",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename the included slug (old slug quarantined for the same site)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/publication": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_publication",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish or unpublish. Suspension is platform-only",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/domains": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_connect",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Connect an existing domain: returns the exact TXT challenge and routing records",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/primary": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_primary",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Select the primary domain (must be active)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/transfer-requests": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_requestTransfer",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/instructions": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_instructions",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Current challenge and routing instructions",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/check-proof": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_proof",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Look for the TXT proof now",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/check-routing": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_routing",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compare expected and observed routing records now",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/activate": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_activate",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Explicitly activate a ready domain",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/detach": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_detach",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detach a domain (releases the hostname; the included subdomain keeps serving)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/resume": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_resume",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume a suspended domain: restarts at proof, never re-points without fresh verification",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
     "/api/v1/public/provider-sites/robots.txt": {
       "get": {
         "operationId": "ProviderSiteSeoController_robots",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "summary": "robots.txt for the requesting provider host (signed edge headers required)",
@@ -76703,7 +77227,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "summary": "sitemap.xml of the canonical host of a provider site (404 on aliases)",

@@ -21,10 +21,10 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 export class ProviderSiteSeoController {
   constructor(private readonly svc: ProviderSiteSeoService) {}
 
-  @Get('robots.txt') @ApiOperation({ summary: 'robots.txt for the requesting provider host (signed edge headers required)' })
+  @Get('robots.txt') @ApiOkResponse({ schema: { type: 'string' } }) @ApiOperation({ summary: 'robots.txt for the requesting provider host (signed edge headers required)' })
   async robots(@Req() req: Request, @Res() res: Response) { const o = await this.svc.robots(req.headers); apply(res, o.headers); res.status(o.status).send(o.body); }
 
-  @Get('sitemap.xml') @ApiOperation({ summary: 'sitemap.xml of the canonical host of a provider site (404 on aliases)' })
+  @Get('sitemap.xml') @ApiOkResponse({ schema: { type: 'string' } }) @ApiOperation({ summary: 'sitemap.xml of the canonical host of a provider site (404 on aliases)' })
   async sitemap(@Req() req: Request, @Res() res: Response) { const o = await this.svc.sitemap(req.headers); apply(res, o.headers); res.status(o.status).send(o.body); }
 
   @Get('seo') @Header('x-content-type-options', 'nosniff') @ApiOkResponse(OBJ)
