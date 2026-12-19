@@ -2003,7 +2003,7 @@
    "count": 2,
    "lines": [
     1418,
-    6910
+    6912
    ],
    "why": "schema comment"
   },
@@ -2033,7 +2033,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    6958
+    6960
    ],
    "why": "schema comment"
   },
@@ -2073,7 +2073,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7505
+    7507
    ],
    "why": "schema comment"
   },
@@ -2083,7 +2083,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6379
+    6381
    ],
    "why": "schema comment"
   },
@@ -2117,7 +2117,7 @@
     3676,
     4726,
     4727,
-    5835
+    5837
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2128,7 +2128,7 @@
    "count": 2,
    "lines": [
     1419,
-    7854
+    7856
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2158,7 +2158,7 @@
    "token": "KIOREX_OPS",
    "count": 1,
    "lines": [
-    6729
+    6731
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2178,7 +2178,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    5794
+    5796
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2188,7 +2188,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    7364
+    7366
    ],
    "why": "database column / enum value (additive alias only)"
   },
@@ -20996,7 +20996,7 @@
    "token": "kiorex:*",
    "count": 1,
    "lines": [
-    685
+    693
    ],
    "why": "documentation / comment"
   },
@@ -21006,7 +21006,7 @@
    "token": "kiorex:acr",
    "count": 1,
    "lines": [
-    403
+    411
    ],
    "why": "documentation / comment"
   },
@@ -22848,10 +22848,10 @@
    "token": "clinic.kiorex_listing",
    "count": 4,
    "lines": [
-    68394,
-    68431,
-    69748,
-    69782
+    68894,
+    68931,
+    70248,
+    70282
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22861,18 +22861,18 @@
    "token": "kiorex",
    "count": 102,
    "lines": [
-    70463,
-    70492,
-    70520,
-    70542,
-    70562,
-    70586,
-    70607,
-    70630,
-    70652,
-    70679,
-    70706,
-    70728
+    70963,
+    70992,
+    71021,
+    71043,
+    71063,
+    71087,
+    71108,
+    71131,
+    71153,
+    71180,
+    71207,
+    71229
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22882,18 +22882,18 @@
    "token": "Kiorex",
    "count": 20,
    "lines": [
-    71106,
-    71265,
-    71267,
-    71488,
-    71744,
-    73015,
-    73038,
-    73151,
-    74352,
-    74356,
-    74373,
-    74377
+    71607,
+    71766,
+    71768,
+    71989,
+    72245,
+    73516,
+    73539,
+    73652,
+    74853,
+    74857,
+    74874,
+    74878
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22903,9 +22903,9 @@
    "token": "kiorex-account",
    "count": 3,
    "lines": [
-    71116,
-    72860,
-    72878
+    71617,
+    73361,
+    73379
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22915,11 +22915,11 @@
    "token": "kiorex-platform",
    "count": 5,
    "lines": [
-    69824,
-    71083,
-    71287,
-    71332,
-    73105
+    70324,
+    71584,
+    71788,
+    71833,
+    73606
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22929,8 +22929,8 @@
    "token": "lab.kiorex_bookings",
    "count": 2,
    "lines": [
-    70686,
-    73136
+    71187,
+    73637
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22940,7 +22940,7 @@
    "token": "legacyKiorexStrings",
    "count": 1,
    "lines": [
-    76714
+    77215
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22950,7 +22950,7 @@
    "token": "nurse.individual_kiorex_listing",
    "count": 1,
    "lines": [
-    72837
+    73338
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22960,8 +22960,8 @@
    "token": "pharmacy.kiorex_orders",
    "count": 2,
    "lines": [
-    70659,
-    72915
+    71160,
+    73416
    ],
    "why": "ADR / rename log: records what was true when written"
   },
