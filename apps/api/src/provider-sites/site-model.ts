@@ -79,7 +79,26 @@ export interface SiteModel {
   seo: { titleI18n: I18nText; descriptionI18n: I18nText; indexing: 'ALLOW' | 'NOINDEX' };
   /** Owner decision per field path: HIDE keeps the content in the draft but out of the public projection. Never grants disclosure. */
   fieldVisibility: Record<string, 'PUBLISH' | 'HIDE'>;
+  /** V6-C: presentation-level booking and order controls. Optional so every v1 model stays valid. Ids point at objects owned by the product system; amounts, capacity and stock are never stored here. */
+  controls?: SiteControls;
 }
+export const ACCEPT_MODES = ['INSTANT', 'REQUEST'] as const;
+export interface ProductControls {
+  /** How a patient request is accepted: confirmed on the spot, or received and answered by staff. The product system still decides eligibility. */
+  acceptMode: (typeof ACCEPT_MODES)[number];
+  leadTimeMinutes: number;
+  maxAdvanceDays: number;
+  pickup: boolean;
+  delivery: boolean;
+  /** Opaque ids from the product system. */
+  deliveryAreaRefs: string[];
+  paymentMethodRefs: string[];
+  cancellationRuleRef: string | null;
+  promotionRefs: string[];
+  showPublishedReviews: boolean;
+}
+export type SiteControls = Partial<Record<ProductKey, ProductControls>>;
+export const CONTROL_LIMITS = { leadTimeMinutes: 60 * 24 * 30, maxAdvanceDays: 365, refs: 50 } as const;
 
 export interface Issue { path: string; code: string; detail?: string }
 
@@ -131,7 +150,7 @@ function httpsUrl(v: unknown, path: string, out: Issue[]): void {
 export function validateSiteModel(m: unknown): Issue[] {
   const out: Issue[] = [];
   if (!isObj(m)) return [{ path: '$', code: 'NOT_OBJECT' }];
-  strictKeys(m, ['schemaVersion', 'identity', 'defaultLocale', 'locales', 'products', 'theme', 'pages', 'contact', 'seo', 'fieldVisibility'], '$', out);
+  strictKeys(m, ['schemaVersion', 'identity', 'defaultLocale', 'locales', 'products', 'theme', 'pages', 'contact', 'seo', 'fieldVisibility', 'controls'], '$', out);
   if (m.schemaVersion !== SITE_MODEL_SCHEMA) out.push({ path: '$.schemaVersion', code: 'UNSUPPORTED_SCHEMA' });
   if (isObj(m.identity)) { strictKeys(m.identity, ['organizationId', 'facilityId', 'branchId'], '$.identity', out); id(m.identity.organizationId, '$.identity.organizationId', out); for (const k of ['facilityId', 'branchId']) if (m.identity[k] !== null && m.identity[k] !== undefined) id(m.identity[k], `$.identity.${k}`, out); } else out.push({ path: '$.identity', code: 'REQUIRED' });
   const locales = Array.isArray(m.locales) ? (m.locales as unknown[]).filter((l): l is string => typeof l === 'string') : [];
@@ -210,7 +229,24 @@ export function validateSiteModel(m: unknown): Issue[] {
   } else out.push({ path: '$.contact', code: 'REQUIRED' });
   if (isObj(m.seo)) { strictKeys(m.seo, ['titleI18n', 'descriptionI18n', 'indexing'], '$.seo', out); i18n(m.seo.titleI18n, '$.seo.titleI18n', 70, out, false, locales); i18n(m.seo.descriptionI18n, '$.seo.descriptionI18n', 200, out, false, locales); if (m.seo.indexing !== 'ALLOW' && m.seo.indexing !== 'NOINDEX') out.push({ path: '$.seo.indexing', code: 'BAD_INDEXING' }); } else out.push({ path: '$.seo', code: 'REQUIRED' });
   if (isObj(m.fieldVisibility)) { for (const [k, v] of Object.entries(m.fieldVisibility)) if ((v !== 'PUBLISH' && v !== 'HIDE') || !k.startsWith('$.') || k.length > 200) out.push({ path: `$.fieldVisibility.${k.slice(0, 40)}`, code: 'BAD_VISIBILITY_ENTRY' }); } else out.push({ path: '$.fieldVisibility', code: 'REQUIRED' });
+  if (m.controls !== undefined) validateControls(m.controls, out);
   return out;
+}
+function validateControls(c: unknown, out: Issue[]): void {
+  if (!isObj(c)) { out.push({ path: '$.controls', code: 'NOT_OBJECT' }); return; }
+  for (const [prod, v] of Object.entries(c)) {
+    const path = `$.controls.${prod}`;
+    if (!(PRODUCTS as readonly string[]).includes(prod)) { out.push({ path, code: 'UNKNOWN_PRODUCT' }); continue; }
+    if (!isObj(v)) { out.push({ path, code: 'NOT_OBJECT' }); continue; }
+    strictKeys(v, ['acceptMode', 'leadTimeMinutes', 'maxAdvanceDays', 'pickup', 'delivery', 'deliveryAreaRefs', 'paymentMethodRefs', 'cancellationRuleRef', 'promotionRefs', 'showPublishedReviews'], path, out);
+    if (!(ACCEPT_MODES as readonly string[]).includes(v.acceptMode as string)) out.push({ path: `${path}.acceptMode`, code: 'BAD_ACCEPT_MODE' });
+    const intIn = (k: 'leadTimeMinutes' | 'maxAdvanceDays') => { const n = v[k]; if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > CONTROL_LIMITS[k]) out.push({ path: `${path}.${k}`, code: 'OUT_OF_RANGE' }); };
+    intIn('leadTimeMinutes'); intIn('maxAdvanceDays');
+    for (const k of ['pickup', 'delivery', 'showPublishedReviews']) if (typeof v[k] !== 'boolean') out.push({ path: `${path}.${k}`, code: 'NOT_BOOLEAN' });
+    for (const k of ['deliveryAreaRefs', 'paymentMethodRefs', 'promotionRefs']) { const a = v[k]; if (!Array.isArray(a) || a.length > CONTROL_LIMITS.refs) out.push({ path: `${path}.${k}`, code: 'BAD_REFS' }); else a.forEach((r, i) => id(r, `${path}.${k}[${i}]`, out)); }
+    if (v.cancellationRuleRef !== null && v.cancellationRuleRef !== undefined) id(v.cancellationRuleRef, `${path}.cancellationRuleRef`, out); else if (v.cancellationRuleRef === undefined) out.push({ path: `${path}.cancellationRuleRef`, code: 'REQUIRED' });
+    if (v.delivery === true && prod !== 'PHARMACY' && prod !== 'LAB' && prod !== 'NURSING') out.push({ path: `${path}.delivery`, code: 'DELIVERY_NOT_FOR_PRODUCT' });
+  }
 }
 const hasText = (v: unknown): boolean => isObj(v) && Object.values(v).some((x) => typeof x === 'string' && x.trim().length > 0);
 
@@ -288,6 +324,8 @@ export interface PublicProjection {
   pages: Array<Pick<Page, 'pageId' | 'slug' | 'titleI18n'> & { sections: Section[] }>;
   contact: Contact;
   seo: SiteModel['seo'];
+  /** Controls of enabled, public products only (product systems still enforce them server-side). */
+  controls: SiteControls;
   /** Where the sign-in and private records live; the renderer must route to the trusted origin, never render private content. */
   portalHandoff: { route: typeof PATIENT_HANDOFF_ROUTE; enabled: boolean };
 }
@@ -309,6 +347,7 @@ export function projectPublic(m: SiteModel, meta: { siteId: string; revisionNumb
   return {
     schemaVersion: 1, siteId: meta.siteId, revisionNumber: meta.revisionNumber, publicationVersion: meta.publicationVersion, defaultLocale: m.defaultLocale, locales: m.locales,
     theme: { ...m.theme, logoMedia: m.theme.logoMedia && okMedia(m.theme.logoMedia) ? m.theme.logoMedia : null }, products, pages, contact, seo: m.seo,
+    controls: Object.fromEntries(Object.entries(m.controls ?? {}).filter(([k]) => products.some((p) => p.product === k))) as SiteControls,
     portalHandoff: { route: PATIENT_HANDOFF_ROUTE, enabled: live.has('platform.portal_handoff') },
   };
 }

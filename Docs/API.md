@@ -2534,6 +2534,40 @@
 | GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
 | GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
 
+## provider-sites
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/provider/my-website/sites` | Sites of one organisation that you may open, with your roles |
+| GET | `/api/v1/provider/my-website/preview` | Render data of an authorised preview link (viewer-bound, short-lived) |
+| GET | `/api/v1/provider/my-website/sites/{siteId}` | Overview: publication state, URL, blockers, draft changes, health |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/appearance` | Approved templates, palettes, fonts and the current theme |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/offerings` | Offerings of one service that are eligible for public display |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/draft` | The open draft with its model, or null |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/draft` | Open (or return) the draft; a product starts it from a preset with verified profile data |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/edit` | Apply typed edit operations under an optimistic version (no raw markup, no scripts) |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/discard` | Discard the open draft |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/submit` | Hand the draft to a reviewer |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/review` | Approve or reject a submitted draft |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/compare` | Change comparison against the live revision or a numbered revision |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/readiness` | Exact blockers with fix links, without changing anything |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/preview-links` | Preview link restricted to one authorised viewer and a short expiry |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/publish` | Publish a revision (idempotent per publishKey) |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/schedule` | Scheduled publish: declared unsupported in this version |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/history` | Release history and audit events |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/rollback` | Restore the presentation of a published revision (entitlements, licences and media consent are re-checked) |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/unpublish` | Take the site offline: public content, caches, sitemap and assets are invalidated |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/access` | Role grants and the review policy (owners see all grants) |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/access/grant` | Grant author, reviewer, publisher, branch manager or billing roles to an organisation member |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/access/revoke` | Revoke every website role of a member |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/policy` | Turn separation of duties on or off (off is the small-practice default) |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/launch` | Start the five-step quick launch (timing capture starts) |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/launch` | Quick-launch timing reports and summary |
+| GET | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}` | One quick-launch run |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/step` | Complete the current step: PRESET, BRAND, OFFERINGS, URL, PREVIEW_PUBLISH |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/assist` | Record that help was needed on the current step |
+| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/abandon` | Close a quick-launch run without publishing |
+
 ## provider-subdomains
 
 | Method | Path | Summary |

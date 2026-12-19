@@ -77665,6 +77665,994 @@
         ]
       }
     },
+    "/api/v1/provider/my-website/sites": {
+      "get": {
+        "operationId": "MyWebsiteController_sites",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sites of one organisation that you may open, with your roles",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/preview": {
+      "get": {
+        "operationId": "MyWebsiteController_preview",
+        "parameters": [
+          {
+            "name": "t",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Render data of an authorised preview link (viewer-bound, short-lived)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}": {
+      "get": {
+        "operationId": "MyWebsiteController_overview",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Overview: publication state, URL, blockers, draft changes, health",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/appearance": {
+      "get": {
+        "operationId": "MyWebsiteController_appearance",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approved templates, palettes, fonts and the current theme",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/offerings": {
+      "get": {
+        "operationId": "MyWebsiteController_offerings",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Offerings of one service that are eligible for public display",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/draft": {
+      "get": {
+        "operationId": "MyWebsiteController_draft",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The open draft with its model, or null",
+        "tags": [
+          "provider-sites"
+        ]
+      },
+      "post": {
+        "operationId": "MyWebsiteController_open",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open (or return) the draft; a product starts it from a preset with verified profile data",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/draft/edit": {
+      "post": {
+        "operationId": "MyWebsiteController_edit",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Apply typed edit operations under an optimistic version (no raw markup, no scripts)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/draft/discard": {
+      "post": {
+        "operationId": "MyWebsiteController_discard",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Discard the open draft",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/draft/submit": {
+      "post": {
+        "operationId": "MyWebsiteController_submit",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hand the draft to a reviewer",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/draft/review": {
+      "post": {
+        "operationId": "MyWebsiteController_review",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a submitted draft",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/compare": {
+      "get": {
+        "operationId": "MyWebsiteController_compare",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "against",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change comparison against the live revision or a numbered revision",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/readiness": {
+      "get": {
+        "operationId": "MyWebsiteController_readiness",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Exact blockers with fix links, without changing anything",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/preview-links": {
+      "post": {
+        "operationId": "MyWebsiteController_previewLink",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview link restricted to one authorised viewer and a short expiry",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/publish": {
+      "post": {
+        "operationId": "MyWebsiteController_publish",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish a revision (idempotent per publishKey)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/schedule": {
+      "post": {
+        "operationId": "MyWebsiteController_schedule",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Scheduled publish: declared unsupported in this version",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/history": {
+      "get": {
+        "operationId": "MyWebsiteController_history",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Release history and audit events",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/rollback": {
+      "post": {
+        "operationId": "MyWebsiteController_rollback",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restore the presentation of a published revision (entitlements, licences and media consent are re-checked)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/unpublish": {
+      "post": {
+        "operationId": "MyWebsiteController_unpublish",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take the site offline: public content, caches, sitemap and assets are invalidated",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/access": {
+      "get": {
+        "operationId": "MyWebsiteController_access",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Role grants and the review policy (owners see all grants)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/access/grant": {
+      "post": {
+        "operationId": "MyWebsiteController_grant",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grant author, reviewer, publisher, branch manager or billing roles to an organisation member",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/access/revoke": {
+      "post": {
+        "operationId": "MyWebsiteController_revoke",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke every website role of a member",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/policy": {
+      "post": {
+        "operationId": "MyWebsiteController_policy",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Turn separation of duties on or off (off is the small-practice default)",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/launch": {
+      "post": {
+        "operationId": "MyWebsiteController_launchStart",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start the five-step quick launch (timing capture starts)",
+        "tags": [
+          "provider-sites"
+        ]
+      },
+      "get": {
+        "operationId": "MyWebsiteController_launchRuns",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Quick-launch timing reports and summary",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/launch/{runId}": {
+      "get": {
+        "operationId": "MyWebsiteController_launchGet",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One quick-launch run",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/step": {
+      "post": {
+        "operationId": "MyWebsiteController_launchStep",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Complete the current step: PRESET, BRAND, OFFERINGS, URL, PREVIEW_PUBLISH",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/assist": {
+      "post": {
+        "operationId": "MyWebsiteController_launchAssist",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record that help was needed on the current step",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
+    "/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/abandon": {
+      "post": {
+        "operationId": "MyWebsiteController_launchAbandon",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Close a quick-launch run without publishing",
+        "tags": [
+          "provider-sites"
+        ]
+      }
+    },
     "/api/v1/admin/provider-domains/commercial/overview": {
       "get": {
         "operationId": "ProviderEntitlementsAdminController_overview",

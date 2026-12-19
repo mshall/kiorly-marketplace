@@ -108,3 +108,16 @@ Compatible by design, nothing here needs a breaking change:
 ## 10. Not in v1 (declared)
 
 Scheduled publish; HTTP routes and editor UI (V6-C); per-product adapters and worklists (the six product lanes); durable idempotency store and journey table; entitlement, licence and consent providers (product lanes bind them); sitemap and SEO output (V5-B); measurement (V6-J); hosted verification (TEST deploy is flags OFF, tables only). Evidence label for all of the above: UNVERIFIED until built.
+
+## V6-C: My Website workspace (binding contract for the product lanes V6-E to V6-L)
+
+HTTP surface `provider/my-website/*` (switch `PROVIDER_SITES_ENABLED`, code default OFF). Code: `apps/api/src/provider-sites/my-website/`.
+
+- **Bind your product** in `onModuleInit`: `ProductBindingRegistry.register({ product, entitledModules(site), offerings(site) })` (exported from `provider-sites-public`). `entitledModules` is the server-side truth of what the organisation may publish RIGHT NOW; `offerings` lists the items eligible for public display (opaque ids plus labels, never prices or stock). Without a binding a product has no entitled module, so it cannot publish and the quick launch stops at "no eligible offering".
+- **Media consent**: provide your own `MediaConsentPort` under `MediaConsentToken`; the default consents to nothing, so any model that carries a photo is blocked until a real consent source exists.
+- **Roles**: organisation managers (platform `MANAGE_STAFF`) are OWNER of the site. Other staff get AUTHOR, REVIEWER, PUBLISHER, BRANCH_MANAGER or BILLING through grants (table `ProviderSiteRoleGrant`) made by an owner to an organisation member. Roles are read fresh per request, again before a protected write, and once more right before a publish commits. Reading a record never grants a website role.
+- **Policy**: `ProviderSiteSetting.separationOfDuties` defaults to false (small practice: one person may write, approve, publish). When true the approver must differ from the author and only an approved revision publishes.
+- **Controls**: optional `controls` in the site model (per product: accept mode, lead time, advance days, pickup, delivery, opaque refs for areas, payment methods, cancellation rule, promotions). No amounts, capacity or stock; the product system still enforces everything server-side.
+- **Appearance**: templates, palettes and font pairs come from the closed catalogue in `appearance-catalog.ts` (component kit licence `kiorly-premium-components`); an unapproved component is both an editor error and a publish blocker.
+- **Scheduled publish**: declared UNSUPPORTED (`capabilities.scheduledPublish`), endpoint answers 422 UNSUPPORTED. The SCHEDULED state stays reserved.
+- **Quick launch timing**: table `ProviderSiteLaunchRun`; the server stamps every event; idle gaps over 60 s are not active time; runs carry a cohort (AUTOMATION, STAFF_FIRST_TIME, STAFF) and automation is never reported as human usability evidence. Domain propagation and external approval are excluded from the five minutes and measured separately.

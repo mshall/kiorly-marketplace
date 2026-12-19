@@ -11370,6 +11370,46 @@ model ProviderSiteEvent {
   @@index([siteId, createdAt])
 }
 
+// ───────────── V6-C My Website workspace: role grants, per-site policy, quick-launch timing. Presentation workflow only; no clinical, payment or booking data. ─────────────
+model ProviderSiteRoleGrant {
+  id          String   @id @default(cuid())
+  siteId      String
+  sub         String
+  /// Subset of OWNER, AUTHOR, REVIEWER, PUBLISHER, BRANCH_MANAGER, BILLING. Read fresh at every protected action and again before a publish commits.
+  roles       String[] @default([])
+  branchIds   String[] @default([])
+  grantedBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([siteId, sub])
+  @@index([sub])
+}
+
+model ProviderSiteSetting {
+  siteId              String   @id
+  /// false = small-practice default (one person may author, approve and publish). true = approver differs from author and only an approved revision publishes.
+  separationOfDuties  Boolean  @default(false)
+  updatedBy           String
+  updatedAt           DateTime @updatedAt
+}
+
+model ProviderSiteLaunchRun {
+  id              String    @id @default(cuid())
+  siteId          String
+  organizationId  String
+  actorSub        String
+  product         String
+  cohort          String
+  state           String    @default("IN_PROGRESS")
+  startedAt       DateTime
+  finishedAt      DateTime?
+  events          Json      @default("[]")
+  version         Int       @default(1)
+
+  @@index([siteId, startedAt])
+}
+
 /// D-61 (founder directive, 19 Dec 2026): append-only subscription credit grant ledger (Marketplace credit subledger).
 /// Records only an approved unused-value credit decision and its calculation basis; product billing remains the
 /// subscription/invoice/revenue source of truth. No cash-out columns: ledgerOnly=true, cashWithdrawalAllowed=false

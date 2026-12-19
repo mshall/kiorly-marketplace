@@ -8,3 +8,6 @@ export * from './revision-core';
 export * from './journey-core';
 export { SitesRepoToken, SitesContextToken, SitesAccessToken } from './provider-sites.tokens';
 export type { SitesRepo } from './sites.port';
+export { ProductBindingRegistry, MediaConsentToken, CompositeContext, MyWebsiteAccess } from './my-website/ports';
+export type { ProductBinding, Offering, MediaConsentPort, ProfilePort, OwnerPort } from './my-website/ports';
+export { MyWebsiteService } from './my-website/my-website.service';
