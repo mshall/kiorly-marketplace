@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { alternateSlugs, includedHostOf, normalizeCustomHost, parseIncludedHost, validateSlug, type HostPolicy } from './host-core';
 import {
-  CHALLENGE_TTL_MS, GRACE_DEFAULT_DAYS, MAX_ROUTING_RETRIES, NO_TLS, SLUG_QUARANTINE_DAYS, activationGuard, challengeRecordName, evaluateRouting, newChallenge, nextRetryAt, proofValue, transition, verifyProof,
+  CHALLENGE_TTL_MS, GRACE_DEFAULT_DAYS, MAX_ROUTING_RETRIES, NO_TLS, SLUG_QUARANTINE_DAYS, SLUG_REDIRECT_DAYS, activationGuard, challengeRecordName, evaluateRouting, newChallenge, nextRetryAt, proofValue, transition, verifyProof,
   type BindingRecord, type ChallengeOperation, type DnsObservation, type DomainEvent, type Env, type RoutingExpectation, type SiteRecord,
 } from './registry-core';
 import { INGRESS_HEADERS, purgeTags, resolveHost, verifyIngress, type Resolution, type ResolveOptions } from './resolver-core';
@@ -33,6 +33,8 @@ export interface ProviderDomainsConfig {
   ingressSecrets: ReadonlyArray<Buffer | string>;
   reservedHosts: ReadonlySet<string>;
   graceDays?: number;
+  /** Days a renamed included slug keeps redirecting to the current primary (default 30). The 90-day quarantine is separate and longer. */
+  slugRedirectDays?: number;
   /** Reference of the wildcard certificate covering the included zone (opaque). Null = unknown, recorded as such. */
   wildcardCertRef: string | null;
 }
@@ -149,7 +151,7 @@ export class ProviderDomainsService {
     if (q && q.siteId === siteId) await this.repo.clearSlugQuarantine(v.slug);
     if (old) {
       await this.step(actor, old, 'DETACH', { detachedAt: iso(now) }, { reason: 'RENAMED', to: v.slug });
-      await this.repo.quarantineSlug({ slug: site.slug, siteId, until: iso(new Date(now.getTime() + SLUG_QUARANTINE_DAYS * 86400_000)), reason: 'RENAMED' });
+      await this.repo.quarantineSlug({ slug: site.slug, siteId, until: iso(new Date(now.getTime() + SLUG_QUARANTINE_DAYS * 86400_000)), reason: 'RENAMED', redirectUntil: iso(new Date(now.getTime() + (this.cfg.slugRedirectDays ?? SLUG_REDIRECT_DAYS) * 86400_000)) });
     }
     await this.repo.addAudit({ siteId, event: 'SLUG_RENAMED', actor: actor.sub, detail: { from: site.slug, to: v.slug } });
     return { site: updated, binding, purged: await this.purge(siteId, 'slug-renamed') };
@@ -405,7 +407,7 @@ export class ProviderDomainsService {
     const inc = parseIncludedHost(host, this.cfg.platformZones);
     if (inc) {
       const q = await this.repo.getSlugQuarantine(inc.slug);
-      if (q && Date.parse(q.until) > this.clock().getTime()) {
+      if (q && Date.parse(q.until) > this.clock().getTime() && (!q.redirectUntil || Date.parse(q.redirectUntil) > this.clock().getTime())) {
         const primary = (await this.repo.listBindings(q.siteId)).find((b) => b.isPrimary && b.state === 'ACTIVE');
         const site = await this.repo.getSite(q.siteId);
         if (primary && site?.publication === 'PUBLISHED') {

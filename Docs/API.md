@@ -2478,6 +2478,25 @@
 | GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
 | GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
 
+## provider-subdomains
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/provider/website/subdomains/check` | Is this name free? Read-only, never reserves. Echo `seq` so a debounced UI can drop late answers |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Hold a name for 24 h (configurable). Idempotent per Idempotency key; one active per site and purpose |
+| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Live reservations of the site |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/extend` | Extend a live reservation (at most 72 h in total) |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/release` | Give the name back (idempotent) |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/rename` | Switch to the reserved name without downtime; the old name redirects for 30 days |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | Create a stable QR redirect id that follows the site through renames |
+| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | QR redirect ids of the site |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects/{id}/revoke` | Revoke a QR redirect id |
+| GET | `/api/v1/site-redirects/{id}` | Resolve a stable QR redirect id (302 to the current primary host) |
+| GET | `/api/v1/admin/provider-subdomains/reviews` | Names waiting for a platform decision (REVIEW_REQUIRED) |
+| POST | `/api/v1/admin/provider-subdomains/reviews/{slug}/decision` | Approve or reject a reviewed name |
+| POST | `/api/v1/admin/provider-subdomains/sweep` | Expire due reservations and send reminders once (idempotent) |
+| POST | `/api/v1/admin/provider-subdomains/sites/{siteId}/release` | Release a closed site's names into quarantine (no redirect, QR ids revoked) |
+
 ## public-cms
 
 | Method | Path | Summary |

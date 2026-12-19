@@ -95,9 +95,9 @@ export class PrismaRegistry implements RegistryRepo {
     return rows.map((r) => ({ siteId: r.siteId, bindingId: r.bindingId, host: r.host, event: r.event, fromState: r.fromState, toState: r.toState, actor: r.actor, detail: (r.detail as Record<string, unknown> | null) ?? null, createdAt: r.createdAt.toISOString() }));
   }
   async quarantineSlug(q: SlugQuarantine) {
-    await this.db.providerSlugQuarantine.upsert({ where: { slug: q.slug }, create: { slug: q.slug, siteId: q.siteId, until: new Date(q.until), reason: q.reason }, update: { siteId: q.siteId, until: new Date(q.until), reason: q.reason } });
+    await this.db.providerSlugQuarantine.upsert({ where: { slug: q.slug }, create: { slug: q.slug, siteId: q.siteId, until: new Date(q.until), reason: q.reason, redirectUntil: dt(q.redirectUntil) }, update: { siteId: q.siteId, until: new Date(q.until), reason: q.reason, redirectUntil: dt(q.redirectUntil) } });
   }
-  async getSlugQuarantine(slug: string) { const r = await this.db.providerSlugQuarantine.findUnique({ where: { slug } }); return r ? { slug: r.slug, siteId: r.siteId, until: r.until.toISOString(), reason: r.reason } : null; }
+  async getSlugQuarantine(slug: string) { const r = await this.db.providerSlugQuarantine.findUnique({ where: { slug } }); return r ? { slug: r.slug, siteId: r.siteId, until: r.until.toISOString(), reason: r.reason, redirectUntil: iso(r.redirectUntil) } : null; }
   async clearSlugQuarantine(slug: string) { await this.db.providerSlugQuarantine.deleteMany({ where: { slug } }); }
   async takenSlugs(candidates: readonly string[], now: Date) {
     const [s, q] = await Promise.all([

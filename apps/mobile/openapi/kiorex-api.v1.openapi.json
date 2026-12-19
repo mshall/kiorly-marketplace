@@ -77199,6 +77199,472 @@
         ]
       }
     },
+    "/api/v1/provider/website/subdomains/check": {
+      "get": {
+        "operationId": "ProviderSubdomainsController_check",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seq",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Is this name free? Read-only, never reserves. Echo `seq` so a debounced UI can drop late answers",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_reserve",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hold a name for 24 h (configurable). Idempotent per Idempotency key; one active per site and purpose",
+        "tags": [
+          "provider-subdomains"
+        ]
+      },
+      "get": {
+        "operationId": "ProviderSubdomainsController_list",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Live reservations of the site",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/extend": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_extend",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Extend a live reservation (at most 72 h in total)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/release": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_release",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Give the name back (idempotent)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/rename": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_rename",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Switch to the reserved name without downtime; the old name redirects for 30 days",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_qr",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a stable QR redirect id that follows the site through renames",
+        "tags": [
+          "provider-subdomains"
+        ]
+      },
+      "get": {
+        "operationId": "ProviderSubdomainsController_qrList",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "QR redirect ids of the site",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects/{id}/revoke": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_qrRevoke",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke a QR redirect id",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/site-redirects/{id}": {
+      "get": {
+        "operationId": "SiteRedirectController_go",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a stable QR redirect id (302 to the current primary host)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/reviews": {
+      "get": {
+        "operationId": "ProviderSubdomainsAdminController_reviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Names waiting for a platform decision (REVIEW_REQUIRED)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/reviews/{slug}/decision": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_decide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a reviewed name",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/sweep": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_sweep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Expire due reservations and send reminders once (idempotent)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/sites/{siteId}/release": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_release",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Release a closed site's names into quarantine (no redirect, QR ids revoked)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
     "/api/v1/public/provider-sites/robots.txt": {
       "get": {
         "operationId": "ProviderSiteSeoController_robots",

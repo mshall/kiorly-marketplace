@@ -9,6 +9,8 @@ import { ProviderDomainsService, noopNotifier, noopPurger, type DnsProbe } from 
 import { NodeDnsProbe } from './node-dns-probe';
 import { PrismaRegistry } from './prisma-registry';
 import { ProviderDomainsRepoToken } from './provider-domains.tokens';
+import { ReservationAwareRegistry } from './subdomains/reservation-aware-repo';
+import { PrismaReservations } from './subdomains/prisma-subdomain-repos';
 
 /**
  * PROVIDER DOMAINS V5-A: authoritative domain registry, verified host resolver, ingress contract. New tables only (Provider*).
@@ -19,7 +21,7 @@ import { ProviderDomainsRepoToken } from './provider-domains.tokens';
   controllers: [ProviderDomainsAdminController, ProviderDomainsSelfController],
   providers: [
     ProviderDomainsGuard,
-    { provide: ProviderDomainsRepoToken, inject: [PrismaService], useFactory: (db: PrismaService) => new PrismaRegistry(db) },
+    { provide: ProviderDomainsRepoToken, inject: [PrismaService], useFactory: (db: PrismaService) => new ReservationAwareRegistry(new PrismaRegistry(db), new PrismaReservations(db)) },
     { provide: ProviderDomainsService, inject: [ProviderDomainsRepoToken], useFactory: (repo: PrismaRegistry) => new ProviderDomainsService(repo, loadProviderDomainsConfig(), new NodeDnsProbe() as DnsProbe, noopPurger, noopNotifier) },
   ],
   exports: [ProviderDomainsService, ProviderDomainsRepoToken],
