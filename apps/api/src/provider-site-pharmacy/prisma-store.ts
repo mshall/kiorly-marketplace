@@ -2,7 +2,7 @@ import type { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isOpenJourney, type PricedLine, type RxItemInput, type Stage } from './pharmacy-site-core';
-import { StoreConflict, type PharmacySiteStore, type SiteOrderRecord, type StoredQuote } from './pharmacy-site.ports';
+import { PharmacyStoreConflict, type PharmacySiteStore, type SiteOrderRecord, type StoredQuote } from './pharmacy-site.ports';
 
 const isUnique = (e: unknown): boolean => (e as { code?: string } | null)?.code === 'P2002';
 const d = (s: string | null | undefined): Date | null => (s ? new Date(s) : null);
@@ -48,7 +48,7 @@ export class PrismaPharmacySiteStore implements PharmacySiteStore {
     for (const k of ['scheduledFor', 'claimedAt'] as const) if (k in patch) data[k] = d(patch[k] as string | null | undefined);
     delete data.updatedAt;
     const n = await this.db.pharmacySiteOrder.updateMany({ where: { requestId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(requestId);
+    if (n.count === 0) throw new PharmacyStoreConflict(requestId);
     return toRec(await this.db.pharmacySiteOrder.findUniqueOrThrow({ where: { requestId } }));
   }
   async listByOwner(siteId: string, ownerSub: string) { return (await this.db.pharmacySiteOrder.findMany({ where: { siteId, ownerSub }, take: 100 })).map(toRec); }

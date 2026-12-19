@@ -4,7 +4,7 @@ import type { RequestAck } from '../src/provider-sites/provider-sites-public';
 import { PrismaPharmacySiteStore } from '../src/provider-site-pharmacy/prisma-store';
 import { PharmacySiteAdapter } from '../src/provider-site-pharmacy/pharmacy-site.adapter';
 import { PharmacySiteService } from '../src/provider-site-pharmacy/pharmacy-site.service';
-import { StoreConflict, type SiteOrderRecord } from '../src/provider-site-pharmacy/pharmacy-site.ports';
+import { PharmacyStoreConflict, type SiteOrderRecord } from '../src/provider-site-pharmacy/pharmacy-site.ports';
 import { SITE_A, build, guest, T0 } from '../src/provider-site-pharmacy/pharmacy-site.testkit';
 import { newJourney, type CallContext } from '../src/provider-sites/provider-sites-public';
 import { refOf } from '../src/provider-site-pharmacy/pharmacy-site-core';
@@ -43,7 +43,7 @@ describe('provider site pharmacy (real database)', () => {
     await store.createOrder(rec('r1', 'key-1'));
     const r = await Promise.allSettled([store.updateOrder('r1', 1, { stage: 'WITH_PHARMACIST' }), store.updateOrder('r1', 1, { stage: 'REJECTED' })]);
     expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
-    expect(r.find((x) => x.status === 'rejected')).toMatchObject({ reason: expect.any(StoreConflict) });
+    expect(r.find((x) => x.status === 'rejected')).toMatchObject({ reason: expect.any(PharmacyStoreConflict) });
     expect((await store.getOrder('site-int', 'r1'))!.version).toBe(2);
   });
   it('a record is visible only on its own site, and open journeys are listed for the reconcile job', async () => {

@@ -5,7 +5,7 @@ import {
   hasImagePayload, isOpenJourney, parseRef, parseRxItems, pathAlong, phoneHash, priceLines, publiclyListable, effectiveUnit, receiptNoOf, refOf, reorderPermitted, rxRequestAllowed, validContact,
   type BranchFacts, type ItemFacts, type Method, type OrderSnapshot, type PatientAction, type PricedLine, type RxItemInput, type SiteControlsFacts, type Stage,
 } from './pharmacy-site-core';
-import { PharmacyBackendError, StoreConflict, type PharmacySiteDeps, type PharmacyTarget, type SiteOrderRecord, type SiteScope, type StoredQuote } from './pharmacy-site.ports';
+import { PharmacyBackendError, PharmacyStoreConflict, type PharmacySiteDeps, type PharmacyTarget, type SiteOrderRecord, type SiteScope, type StoredQuote } from './pharmacy-site.ports';
 
 /** A refusal the patient can act on. The adapter turns it into a typed AdapterError; `code` is stable and never carries another tenant's data. */
 export class PharmacySiteError extends Error {
@@ -327,7 +327,7 @@ export class PharmacySiteService {
       const unchanged = step.journey === rec.journey && step.patch.stage === rec.stage && snap.version === rec.lastBackendVersion && step.patch.receiptNo === rec.receiptNo;
       if (!unchanged) {
         try { rec = await this.d.store.updateOrder(rec.requestId, rec.version, { ...step.patch, journey: step.journey, lastBackendVersion: snap.version }); }
-        catch (e) { if (e instanceof StoreConflict) { rec = (await this.d.store.getOrder(rec.siteId, rec.requestId)) ?? rec; known = undefined; continue; } throw e; }
+        catch (e) { if (e instanceof PharmacyStoreConflict) { rec = (await this.d.store.getOrder(rec.siteId, rec.requestId)) ?? rec; known = undefined; continue; } throw e; }
       }
       if (!needAnother) return rec;
     }

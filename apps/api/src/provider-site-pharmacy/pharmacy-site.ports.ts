@@ -68,7 +68,7 @@ export interface SiteOrderRecord {
   quotedTotalMinor: number; receiptNo: string | null; receiptClaimHash: string | null; claimedAt: string | null; reorderOf: string | null; source: string; commercialSource: string; lastBackendVersion: number;
   version: number; createdAt: string; updatedAt: string;
 }
-export class StoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
+export class PharmacyStoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
 export interface PharmacySiteStore {
   saveQuote(q: StoredQuote): Promise<void>;
   getQuote(quoteId: string): Promise<StoredQuote | null>;
@@ -76,7 +76,7 @@ export interface PharmacySiteStore {
   createOrder(r: SiteOrderRecord): Promise<{ record: SiteOrderRecord; created: boolean }>;
   getOrder(siteId: string, requestId: string): Promise<SiteOrderRecord | null>;
   findByRequestKey(siteId: string, requestKey: string): Promise<SiteOrderRecord | null>;
-  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws StoreConflict. */
+  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws PharmacyStoreConflict. */
   updateOrder(requestId: string, expectedVersion: number, patch: Partial<Omit<SiteOrderRecord, 'requestId' | 'siteId' | 'version' | 'createdAt'>>): Promise<SiteOrderRecord>;
   listByOwner(siteId: string, ownerSub: string): Promise<SiteOrderRecord[]>;
   listOpen(limit: number): Promise<SiteOrderRecord[]>;

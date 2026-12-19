@@ -1,6 +1,6 @@
 import { AdapterGateway, type CallContext } from '../provider-sites/provider-sites-public';
 import { isOpenJourney, type BackendLine, type BackendStatus, type BranchFacts, type ItemFacts, type OrderSnapshot, type PaymentMethod } from './pharmacy-site-core';
-import { PharmacyBackendError, StoreConflict, type Capabilities, type PharmacyBackend, type PharmacySiteDeps, type PharmacySiteStore, type PharmacyTarget, type PlaceCartInput, type SiteFacts, type SiteOrderRecord, type SiteScope, type StoredQuote, type SubmitRxInput } from './pharmacy-site.ports';
+import { PharmacyBackendError, PharmacyStoreConflict, type Capabilities, type PharmacyBackend, type PharmacySiteDeps, type PharmacySiteStore, type PharmacyTarget, type PlaceCartInput, type SiteFacts, type SiteOrderRecord, type SiteScope, type StoredQuote, type SubmitRxInput } from './pharmacy-site.ports';
 import { PharmacySiteAdapter } from './pharmacy-site.adapter';
 import { PharmacySiteService } from './pharmacy-site.service';
 
@@ -196,20 +196,20 @@ export class FakePharmacy implements PharmacyBackend {
   }
 }
 
-export class MemoryStore implements PharmacySiteStore {
+export class PharmacyMemoryStore implements PharmacySiteStore {
   quotes = new Map<string, StoredQuote>(); recs = new Map<string, SiteOrderRecord>();
   async saveQuote(q: StoredQuote) { this.quotes.set(q.quoteId, q); }
   async getQuote(id: string) { return this.quotes.get(id) ?? null; }
   async createOrder(r: SiteOrderRecord) { const ex = [...this.recs.values()].find((x) => x.siteId === r.siteId && x.requestKey === r.requestKey); if (ex) return { record: ex, created: false }; this.recs.set(r.requestId, r); return { record: r, created: true }; }
   async getOrder(siteId: string, id: string) { const r = this.recs.get(id); return r && r.siteId === siteId ? r : null; }
   async findByRequestKey(siteId: string, key: string) { return [...this.recs.values()].find((x) => x.siteId === siteId && x.requestKey === key) ?? null; }
-  async updateOrder(id: string, v: number, patch: Partial<SiteOrderRecord>) { const r = this.recs.get(id); if (!r || r.version !== v) throw new StoreConflict(id); const n = { ...r, ...patch, version: r.version + 1, updatedAt: new Date().toISOString() }; this.recs.set(id, n); return n; }
+  async updateOrder(id: string, v: number, patch: Partial<SiteOrderRecord>) { const r = this.recs.get(id); if (!r || r.version !== v) throw new PharmacyStoreConflict(id); const n = { ...r, ...patch, version: r.version + 1, updatedAt: new Date().toISOString() }; this.recs.set(id, n); return n; }
   async listByOwner(siteId: string, ownerSub: string) { return [...this.recs.values()].filter((r) => r.siteId === siteId && r.ownerSub === ownerSub); }
   async listOpen(limit: number) { return [...this.recs.values()].filter((r) => isOpenJourney(r.journey)).slice(0, limit); }
 }
 
 export function build(o: { facts?: Partial<SiteFacts> | null; store?: PharmacySiteStore } = {}) {
-  const backend = new FakePharmacy(); const store = (o.store ?? new MemoryStore()) as MemoryStore;
+  const backend = new FakePharmacy(); const store = (o.store ?? new PharmacyMemoryStore()) as PharmacyMemoryStore;
   let n = 0; let clock = T0;
   const facts: { v: SiteFacts | null } = { v: o.facts === null ? null : { siteServes: true, canonicalHost: 'pharmacy-a.test.kiorly.example', slug: 'pharmacy-a', locale: 'ar', controls: { leadTimeMinutes: 30, maxAdvanceDays: 3, pickup: true, delivery: true, deliveryAreaRefs: [], paymentMethodRefs: [], promotionRefs: [] }, ...(o.facts ?? {}) } };
   const deps: PharmacySiteDeps = { backend, store, siteFacts: async () => facts.v, directAgreement: async () => ({ version: 'DIRECT_ZERO_V1', contracted: false, percentBps: 0 }), now: () => clock, newId: (p) => `${p}_${++n}` };
