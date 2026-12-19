@@ -4,8 +4,8 @@ const OBJ = { type: 'object', additionalProperties: true } as const;
 
 export class FlagEffectiveDto {
   enabled!: boolean;
-  @ApiProperty({ enum: ['ON', 'OFF_GLOBAL', 'OFF_MARKET', 'OFF_ORG', 'AWAITING_GATE', 'DEPENDENCY_OFF', 'UNKNOWN_FLAG'] }) reason!: string;
-  @ApiProperty({ required: false, enum: ['GLOBAL', 'MARKET', 'ORG', 'COHORT', 'GATE', 'DEPENDENCY'] }) scope?: string;
+  @ApiProperty({ enum: ['ON', 'OFF_GLOBAL', 'OFF_ENVIRONMENT', 'OFF_MARKET', 'OFF_PRODUCT', 'OFF_PLAN', 'OFF_ORG', 'OFF_COHORT', 'OFF_BRANCH', 'OFF_ROLE', 'OFF_USER', 'NOT_ENTITLED', 'AWAITING_GATE', 'DEPENDENCY_OFF', 'UNKNOWN_FLAG'] }) reason!: string;
+  @ApiProperty({ required: false, enum: ['GLOBAL', 'ENVIRONMENT', 'MARKET', 'PRODUCT', 'PLAN', 'ORG', 'COHORT', 'BRANCH', 'ROLE', 'USER', 'ENTITLEMENT', 'GATE', 'DEPENDENCY'] }) scope?: string;
 }
 export class EffectiveFlagsDto {
   @ApiProperty({ example: 'EG' }) market!: string;
@@ -39,7 +39,7 @@ export class FlagEffectiveMapDto {
   @ApiProperty({ type: 'object', additionalProperties: { type: 'boolean' }, description: 'market code -> effective' }) market!: Record<string, boolean>;
 }
 export class FlagSourceDto {
-  @ApiProperty({ enum: ['GLOBAL', 'MARKET', 'ORG', 'COHORT', 'GATE', 'DEPENDENCY', 'DEFAULT'] }) scope!: string;
+  @ApiProperty({ enum: ['GLOBAL', 'ENVIRONMENT', 'MARKET', 'PRODUCT', 'PLAN', 'ORG', 'COHORT', 'BRANCH', 'ROLE', 'USER', 'GATE', 'DEPENDENCY', 'DEFAULT'] }) scope!: string;
   @ApiPropertyOptional() scopeId?: string;
   @ApiPropertyOptional({ nullable: true, type: String }) reason?: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) ticket?: string | null;
