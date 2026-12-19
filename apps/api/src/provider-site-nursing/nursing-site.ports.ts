@@ -53,7 +53,7 @@ export interface RequestRecord {
 }
 export interface EventRecord { eventKey: string; siteId: string; requestId: string; visitId: string | null; kind: string; actorRef: string; data: Record<string, unknown>; at: string }
 
-export class StoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
+export class NursingStoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
 export type ClaimResult = { ok: true; visit: VisitRecord } | { ok: false; reason: 'STAFF_CONFLICT' | 'SEQ_ALREADY_ASSIGNED'; conflictingVisitId?: string };
 
 export interface NursingSiteStore {
@@ -63,7 +63,7 @@ export interface NursingSiteStore {
   createRequest(r: RequestRecord): Promise<{ record: RequestRecord; created: boolean }>;
   getRequest(siteId: string, requestId: string): Promise<RequestRecord | null>;
   findByRequestKey(siteId: string, requestKey: string): Promise<RequestRecord | null>;
-  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws StoreConflict. */
+  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws NursingStoreConflict. */
   updateRequest(requestId: string, expectedVersion: number, patch: Partial<Omit<RequestRecord, 'requestId' | 'siteId' | 'version' | 'createdAt'>>): Promise<RequestRecord>;
   listRequestsByOwner(siteId: string, requesterSub: string): Promise<RequestRecord[]>;
   listOpenRequests(siteId: string, limit: number): Promise<RequestRecord[]>;

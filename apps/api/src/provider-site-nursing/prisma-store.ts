@@ -2,7 +2,7 @@ import type { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isHolding, type CareNeed, type Eligibility, type StaffRecord, type VisitRecord, type VisitState } from './nursing-site-core';
-import { StoreConflict, type ClaimResult, type EventRecord, type NursingSiteStore, type RequestRecord, type StoredQuote } from './nursing-site.ports';
+import { NursingStoreConflict, type ClaimResult, type EventRecord, type NursingSiteStore, type RequestRecord, type StoredQuote } from './nursing-site.ports';
 
 const isUnique = (e: unknown): boolean => (e as { code?: string } | null)?.code === 'P2002';
 const d = (s: string | null | undefined): Date | null => (s ? new Date(s) : null);
@@ -61,7 +61,7 @@ export class PrismaNursingSiteStore implements NursingSiteStore {
     for (const k of ['preferredFrom', 'preferredTo', 'scheduleConfirmedAt', 'claimedAt'] as const) if (k in patch) data[k] = d(patch[k] as string | null | undefined);
     delete data.updatedAt;
     const n = await this.db.nursingSiteRequest.updateMany({ where: { requestId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(requestId);
+    if (n.count === 0) throw new NursingStoreConflict(requestId);
     return toRequest(await this.db.nursingSiteRequest.findUniqueOrThrow({ where: { requestId } }));
   }
   async listRequestsByOwner(siteId: string, requesterSub: string) { return (await this.db.nursingSiteRequest.findMany({ where: { siteId, requesterSub }, take: 100 })).map(toRequest); }
@@ -100,7 +100,7 @@ export class PrismaNursingSiteStore implements NursingSiteStore {
     if ('handover' in patch) data.handover = (patch.handover ?? undefined) as Prisma.InputJsonValue | undefined;
     delete data.updatedAt;
     const n = await this.db.nursingSiteVisit.updateMany({ where: { visitId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(visitId);
+    if (n.count === 0) throw new NursingStoreConflict(visitId);
     return toVisit(await this.db.nursingSiteVisit.findUniqueOrThrow({ where: { visitId } }));
   }
   async listVisits(siteId: string, requestId: string) { return (await this.db.nursingSiteVisit.findMany({ where: { siteId, requestId }, orderBy: [{ seq: 'asc' }, { createdAt: 'asc' }], take: 400 })).map(toVisit); }

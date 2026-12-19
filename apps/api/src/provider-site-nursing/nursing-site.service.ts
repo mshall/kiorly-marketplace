@@ -7,7 +7,7 @@ import {
   type CareNeed, type NursingProviderRow, type NursingService, type Reconciliation, type ReviewDecision, type StaffRecord, type VisitRecord, type VisitState, type WindowCheck,
 } from './nursing-site-core';
 import {
-  StoreConflict, type EventRecord, type NursingSiteDeps, type NursingTarget, type RequestRecord, type SiteScope, type StoredQuote,
+  NursingStoreConflict, type EventRecord, type NursingSiteDeps, type NursingTarget, type RequestRecord, type SiteScope, type StoredQuote,
 } from './nursing-site.ports';
 
 /** A refusal the patient or staff member can act on. The adapter turns it into a typed AdapterError; `code` is stable and never carries another tenant's data. */
@@ -278,7 +278,7 @@ export class NursingSiteService {
     for (let i = 0; i < 4; i++) {
       const cur = await this.d.store.getRequest(siteId, requestId); if (!cur) return fail('REQUEST_NOT_FOUND', 'Request not found');
       const patch = fn(cur); if (!patch) return cur;
-      try { return await this.d.store.updateRequest(requestId, cur.version, { ...patch, updatedAt: iso(this.d.now()) }); } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      try { return await this.d.store.updateRequest(requestId, cur.version, { ...patch, updatedAt: iso(this.d.now()) }); } catch (e) { if (!(e instanceof NursingStoreConflict)) throw e; }
     }
     return fail('REQUEST_BUSY', 'The request is being changed; try again');
   }
@@ -442,7 +442,7 @@ export class NursingSiteService {
       const cur = (await this.d.store.getVisit(v.siteId, v.visitId))!;
       if (cur.status === to) return cur; // someone else already made the same move
       const mv = moveVisit(cur.status, to); if (!mv.ok) return fail('ILLEGAL_TRANSITION', 'That change is not possible now', { from: cur.status, to });
-      try { return await this.d.store.updateVisit(cur.visitId, cur.version, { status: to, endKind: p.endKind, consumed: p.consumed, updatedAt: iso(this.d.now()), ...(p.extra ?? {}) }); } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      try { return await this.d.store.updateVisit(cur.visitId, cur.version, { status: to, endKind: p.endKind, consumed: p.consumed, updatedAt: iso(this.d.now()), ...(p.extra ?? {}) }); } catch (e) { if (!(e instanceof NursingStoreConflict)) throw e; }
     }
     return fail('VISIT_BUSY', 'The visit is being changed; try again');
   }

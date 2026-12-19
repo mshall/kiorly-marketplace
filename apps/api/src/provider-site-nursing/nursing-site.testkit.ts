@@ -4,7 +4,7 @@ import { ProviderSiteBookingService } from '../provider-site-booking/provider-si
 import type { CallContext } from '../provider-sites/provider-sites-public';
 import { overlaps, isHolding, type NursingProviderRow, type StaffRecord, type VisitRecord } from './nursing-site-core';
 import {
-  StoreConflict, type Charge, type ChargeState, type ClaimResult, type EventRecord, type FamilyDecision, type NursingSiteBackend, type NursingSiteDeps, type NursingSiteStore, type NursingTarget,
+  NursingStoreConflict, type Charge, type ChargeState, type ClaimResult, type EventRecord, type FamilyDecision, type NursingSiteBackend, type NursingSiteDeps, type NursingSiteStore, type NursingTarget,
   type RequestRecord, type SiteScope, type StaffAuthPort, type StoredQuote,
 } from './nursing-site.ports';
 import { NursingSiteService } from './nursing-site.service';
@@ -21,7 +21,7 @@ export class MemoryNursingStore implements NursingSiteStore {
   async getRequest(siteId: string, id: string) { const r = this.requests.get(id); return r && r.siteId === siteId ? structuredClone(r) : null; }
   async findByRequestKey(siteId: string, key: string) { for (const x of this.requests.values()) if (x.siteId === siteId && x.requestKey === key) return structuredClone(x); return null; }
   async updateRequest(id: string, expected: number, patch: Partial<RequestRecord>) {
-    const cur = this.requests.get(id); if (!cur || cur.version !== expected) throw new StoreConflict(id);
+    const cur = this.requests.get(id); if (!cur || cur.version !== expected) throw new NursingStoreConflict(id);
     const next = { ...cur, ...structuredClone(patch), version: cur.version + 1 } as RequestRecord; this.requests.set(id, next); return structuredClone(next);
   }
   async listRequestsByOwner(siteId: string, sub: string) { return [...this.requests.values()].filter((r) => r.siteId === siteId && r.requesterSub === sub).map((r) => structuredClone(r)); }
@@ -43,7 +43,7 @@ export class MemoryNursingStore implements NursingSiteStore {
   async getVisit(siteId: string, id: string) { const v = this.visits.get(id); return v && v.siteId === siteId ? structuredClone(v) : null; }
   async findVisitByAssignKey(siteId: string, k: string) { for (const v of this.visits.values()) if (v.siteId === siteId && v.assignKey === k) return structuredClone(v); return null; }
   async updateVisit(id: string, expected: number, patch: Partial<VisitRecord>) {
-    const cur = this.visits.get(id); if (!cur || cur.version !== expected) throw new StoreConflict(id);
+    const cur = this.visits.get(id); if (!cur || cur.version !== expected) throw new NursingStoreConflict(id);
     const next = { ...cur, ...structuredClone(patch), version: cur.version + 1 } as VisitRecord; this.visits.set(id, next); return structuredClone(next);
   }
   async listVisits(siteId: string, requestId: string) { return [...this.visits.values()].filter((v) => v.siteId === siteId && v.requestId === requestId).map((v) => structuredClone(v)); }
