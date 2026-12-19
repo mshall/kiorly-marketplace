@@ -237,7 +237,7 @@ describe('V6-L Nursing: requested visit is not an assigned visit', () => {
     const r = buildNursing(); await staffUp(r);
     const g = await book(r, { guest: 'g1' });
     const hg = await r.svc.portalHandoff(g.ctx(), { requestId: g.ack.requestId });
-    expect(hg.url).toMatch(/^https:\/\/app\.test\.kiorly\.com\/h\/ho_/); expect(hg.audience).toEqual({ siteId: SITE.siteId, branchId: null });
+    expect(hg.url).toMatch(/^https:\/\/app\.test\.kiorly\.example\/h\/ho_/); expect(hg.audience).toEqual({ siteId: SITE.siteId, branchId: null });
     const p = await book(r, { sub: 'sub-patient-1' });
     const hp = await r.svc.portalHandoff(p.ctx(), { requestId: p.ack.requestId });
     expect(hp.url).not.toMatch(/sub-patient|\+20|nasr/);

@@ -1,0 +1,213 @@
+{
+  "_doc": "Declared owner zone for Prisma models that more than one zone touches (or that are shared kernel). Models not listed are owned by the single non-shared zone whose modules access them (inferred by the linter), or SHARED when only shared modules do. A model touched by both MARKETPLACE and PROVIDER code and absent here fails the linter (rule R5).",
+  "decisions": {
+    "AnalyticsEvent": {
+      "owner": "MARKETPLACE",
+      "note": "patient client events; booking and catalog should emit events instead of writing"
+    },
+    "AuditLog": {
+      "owner": "SHARED",
+      "note": "audit trail; one writer API for both sides"
+    },
+    "BookingEvent": {
+      "owner": "PROVIDER",
+      "note": "booking core"
+    },
+    "BookingIntent": {
+      "owner": "PROVIDER",
+      "note": "booking core (CLINIC_LINK); marketplace reads status through the booking port"
+    },
+    "CareFamilyGrant": {
+      "owner": "SHARED",
+      "note": "family authority (identity-like)"
+    },
+    "Dependant": {
+      "owner": "SHARED",
+      "note": "patient identity core"
+    },
+    "FlagDefinition": {
+      "owner": "SHARED",
+      "note": "control plane"
+    },
+    "GrowthConfigVersion": {
+      "owner": "MARKETPLACE",
+      "note": "growth configuration"
+    },
+    "GrowthSlug": {
+      "owner": "MARKETPLACE",
+      "note": "growth slugs"
+    },
+    "IdentityCredential": {
+      "owner": "SHARED",
+      "note": "identity"
+    },
+    "IdentityMapping": {
+      "owner": "SHARED",
+      "note": "identity"
+    },
+    "IdentityRelationship": {
+      "owner": "SHARED",
+      "note": "identity"
+    },
+    "ImagingBooking": {
+      "owner": "PROVIDER",
+      "note": "imaging vertical backend"
+    },
+    "ImagingFacilityRecord": {
+      "owner": "PROVIDER",
+      "note": "imaging vertical backend"
+    },
+    "ImagingReferral": {
+      "owner": "PROVIDER",
+      "note": "imaging vertical backend"
+    },
+    "KiorlyPatientLink": {
+      "owner": "PROVIDER",
+      "note": "Kiorly Clinic patient link owned by the booking core"
+    },
+    "KvState": {
+      "owner": "SHARED",
+      "note": "generic key-value state; split per owner at the database stage"
+    },
+    "LabBooking": {
+      "owner": "PROVIDER",
+      "note": "lab vertical backend"
+    },
+    "LabFacilityRecord": {
+      "owner": "PROVIDER",
+      "note": "lab vertical backend"
+    },
+    "LabOrder": {
+      "owner": "PROVIDER",
+      "note": "lab vertical backend"
+    },
+    "Message": {
+      "owner": "SHARED",
+      "note": "single communication layer message log"
+    },
+    "OutboxEvent": {
+      "owner": "SHARED",
+      "note": "event transport; each service gets its own outbox at the database stage"
+    },
+    "PartnerConnection": {
+      "owner": "PROVIDER",
+      "note": "owned by provider onboarding; marketplace reads"
+    },
+    "PartnerEnrolment": {
+      "owner": "PROVIDER",
+      "note": "provider onboarding"
+    },
+    "PartnerIntakeNonce": {
+      "owner": "MARKETPLACE",
+      "note": "partner intake replay guard"
+    },
+    "PartnerRegistration": {
+      "owner": "MARKETPLACE",
+      "note": "partner registry used by partner commerce; onboarding reads through a port"
+    },
+    "PatientProfile": {
+      "owner": "SHARED",
+      "note": "patient identity core; read through an identity API"
+    },
+    "PaymentIntent": {
+      "owner": "SHARED",
+      "note": "Kiorly Pay"
+    },
+    "PharmacyOrder": {
+      "owner": "PROVIDER",
+      "note": "pharmacy vertical backend"
+    },
+    "ProfessionalCalendarEntry": {
+      "owner": "PROVIDER",
+      "note": "professional operating system"
+    },
+    "Provider": {
+      "owner": "PROVIDER",
+      "note": "provider directory; marketplace holds a search read model fed by events"
+    },
+    "ProviderApplication": {
+      "owner": "PROVIDER",
+      "note": "provider onboarding"
+    },
+    "RaDispute": {
+      "owner": "MARKETPLACE",
+      "note": "revenue assurance"
+    },
+    "RecordShareConsent": {
+      "owner": "MARKETPLACE",
+      "note": "patient vault consent"
+    },
+    "Refund": {
+      "owner": "SHARED",
+      "note": "Kiorly Pay"
+    },
+    "RegistryAffiliation": {
+      "owner": "PROVIDER",
+      "note": "provider registry"
+    },
+    "RegistryFacility": {
+      "owner": "PROVIDER",
+      "note": "provider registry"
+    },
+    "RegistryPractitioner": {
+      "owner": "PROVIDER",
+      "note": "provider registry"
+    },
+    "RegistryPrivilege": {
+      "owner": "PROVIDER",
+      "note": "provider registry"
+    },
+    "Review": {
+      "owner": "MARKETPLACE",
+      "note": "verified reviews"
+    },
+    "SafetyAlert": {
+      "owner": "SHARED",
+      "note": "safety controls"
+    },
+    "SharedRecord": {
+      "owner": "MARKETPLACE",
+      "note": "patient vault shares"
+    },
+    "SurgicalActorScope": {
+      "owner": "MARKETPLACE",
+      "note": "surgical care product"
+    },
+    "SurgicalCase": {
+      "owner": "MARKETPLACE",
+      "note": "surgical care product"
+    },
+    "SurgicalProcedure": {
+      "owner": "MARKETPLACE",
+      "note": "surgical care product"
+    },
+    "SurgicalQuotation": {
+      "owner": "MARKETPLACE",
+      "note": "surgical care product"
+    },
+    "TravelAgency": {
+      "owner": "MARKETPLACE",
+      "note": "medical travel product"
+    },
+    "TravelAgencyMember": {
+      "owner": "MARKETPLACE",
+      "note": "medical travel product"
+    },
+    "TravelAgreement": {
+      "owner": "MARKETPLACE",
+      "note": "medical travel product"
+    },
+    "VerticalBooking": {
+      "owner": "MARKETPLACE",
+      "note": "vertical partner bookings (marketplace commerce)"
+    },
+    "WebhookReceipt": {
+      "owner": "SHARED",
+      "note": "inbound webhook dedupe"
+    },
+    "WidgetRegistration": {
+      "owner": "PROVIDER",
+      "note": "booking widget on provider sites"
+    }
+  }
+}
