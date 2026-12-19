@@ -10,6 +10,8 @@ export { CommissionRateService } from './commission-rate.service';
 export * from './commission-rate';
 export { CommissionPolicyService } from './commission-policy.service';
 export * from './commission-policy';
+// D-62: configurable payment-processing fees, commission rules and tax configuration (configuration only; never collects).
+export * from './acquisition-fee-config';
 export { installCommissionDefaults, SEEDED_DEFAULT, RECOMMENDED_RATES, RECOMMENDED_MARKET_SETTINGS, RECOMMENDED_DISCLOSURE, DEFAULTS_VERSION, defaultsSeedEnabled } from './commission-defaults';
 export { buildBilingualPdf, type PdfSection, type PdfRow } from './bilingual-pdf';
 export { labSettlementLines, type LabSettlementLine } from './lab-settlement-lines';
