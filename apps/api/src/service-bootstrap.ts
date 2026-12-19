@@ -14,6 +14,7 @@ import { AppModule } from './app.module';
 import { createServiceModule, ServiceHealthModule, useAppModule, type ServiceRole } from './service-profile/service-profile-public';
 import { ServicePortsModule } from './service-ports/service-ports-public';
 import { ProviderPortsModule } from './provider-ports/provider-ports-public';
+import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 
 /**
  * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
@@ -21,7 +22,7 @@ import { ProviderPortsModule } from './provider-ports/provider-ports-public';
  * `main.ts` stays the monolith and is not touched.
  */
 /** Modules a service adds to the AppModule roots: health first (its route guard must run before auth), then the signed ports and, for the provider, its port handlers. */
-export const serviceExtras = (role: Exclude<ServiceRole, 'all'>): unknown[] => [ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [])];
+export const serviceExtras = (role: Exclude<ServiceRole, 'all'>): unknown[] => [ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [MarketplaceSearchModule])];
 
 export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   process.env.KIORLY_SERVICE_ROLE = role;

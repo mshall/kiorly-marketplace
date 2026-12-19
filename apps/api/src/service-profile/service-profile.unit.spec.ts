@@ -14,6 +14,13 @@ describe('service profiles (marketplace / provider entry points)', () => {
     expect(execFileSync('node', ['scripts/gen-service-module-zones.mjs', '--check'], { cwd: API, encoding: 'utf8' })).toMatch(/is current/);
   });
 
+  it('the gateway route map and Caddy snippet are current, and the unresolved (same path, both zones) list only shrinks', () => {
+    expect(execFileSync('node', ['scripts/gen-service-route-map.mjs', '--check'], { cwd: API, encoding: 'utf8' })).toMatch(/is current/);
+    const m = JSON.parse(readFileSync(resolve(API, 'boundaries', 'service-route-map.json'), 'utf8'));
+    expect(m.unresolved.length).toBeLessThanOrEqual(3);
+    expect(m.providerRules.length).toBeGreaterThan(0);
+  });
+
   it('every AppModule root is in the table (a missing one would silently count as SHARED)', () => {
     const missing = appRoots().map((r) => ((r as { module?: Function }).module ?? (r as Function)).name).filter((n) => !ROOT_MODULE_ZONES[n]);
     expect(missing).toEqual([]);

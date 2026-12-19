@@ -118,6 +118,10 @@
       "zone": "SHARED",
       "note": "patient reliability scoring core (read by both sides)"
     },
+    "marketplace-search": {
+      "zone": "MARKETPLACE",
+      "note": "provider search for the marketplace service over the ProviderDirectoryPort with a stale, marked fallback (stage 4); not in AppModule"
+    },
     "service-ports": {
       "zone": "SHARED",
       "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)"

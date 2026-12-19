@@ -56,13 +56,18 @@ export function createServiceModule(role: ServiceRole, extra: unknown[] = [], de
   const loaded = new Set([...sel.active, ...sel.dependencyRoots]);
   class ServiceRootModule {}
   Module({ imports: [...(extra as never[]), ...(appRoots().filter((r) => loaded.has(r)) as never[])] })(ServiceRootModule); // AppModule order kept: APP_GUARD order matters
-  (ServiceRootModule as unknown as Record<symbol, unknown>)[SERVICE_ROOT] = true;
+  (ServiceRootModule as unknown as Record<symbol, unknown>)[SERVICE_ROOT] = role;
   Object.defineProperty(ServiceRootModule, 'name', { value: `${role === 'marketplace' ? 'Marketplace' : 'Provider'}ServiceModule` });
   return ServiceRootModule;
 }
 
 interface NestModuleNode { metatype?: Function; imports: Set<NestModuleNode>; controllers: Map<unknown, { metatype?: Function }> }
 export const SERVICE_ROOT = Symbol('kiorly.service.root');
+/** The role this Nest container was composed for (two services can live in one process, as in tests, so never read it from the environment per request). */
+export function roleOfContainer(container: ModulesContainer): ServiceRole {
+  for (const n of container.values() as Iterable<NestModuleNode>) { const r = n.metatype && (n.metatype as unknown as Record<symbol, unknown>)[SERVICE_ROOT]; if (typeof r === 'string') return r as ServiceRole; }
+  return 'all';
+}
 
 /**
  * Controllers that belong to the OTHER zone and were loaded only because a kept module imports them. Walk the real Nest module graph from the service
@@ -95,7 +100,7 @@ export class ServiceRouteGuard implements CanActivate {
   private blocked?: Set<Function>;
   constructor(private readonly container: ModulesContainer) {}
   canActivate(ctx: ExecutionContext): boolean {
-    const role = resolveServiceRole();
+    const role = roleOfContainer(this.container);
     this.blocked ??= dependencyOnlyControllers(this.container, role);
     if (this.blocked.has(ctx.getClass())) throw new NotFoundException({ code: 'ROUTE_NOT_SERVED_HERE', message: `This route is served by the other Kiorly service (this is the ${role} service)` });
     return true;
