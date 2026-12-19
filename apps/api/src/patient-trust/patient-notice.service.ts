@@ -1,0 +1,133 @@
+import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
+import { forbidden, notFound, unprocessable } from '../common/errors';
+import { newId } from '../common/ids';
+import { EngagementService } from '../engagement/engagement-public';
+import { PatientService } from '../patient/patient-public';
+import { PrismaService } from '../prisma/prisma.service';
+import { NOTICE_CATALOGUE, NOTICE_PURPOSES, PURPOSE_LOCKED_ON, isNoticeKind, type NoticePurpose, type NoticeRefType, type PatientNoticeKind } from './patient-notice.catalogue';
+import { PATIENT_NOTICE_TEMPLATES } from './patient-notice.templates';
+import { capDecision, outerChannels, purposeEnabled, type CapDecision } from './patient-notice.policy';
+
+export type NoticeResult =
+  | { status: 'DUPLICATE'; kind: PatientNoticeKind }
+  | { status: 'SKIPPED_PREFERENCE'; kind: PatientNoticeKind; purpose: NoticePurpose }
+  | { status: 'SKIPPED_PERMISSION'; kind: PatientNoticeKind; reason: string }
+  | { status: 'QUEUED'; kind: PatientNoticeKind; channels: string[]; outerSkipped: CapDecision | 'NO_CHANNEL' | null; messageIds: string[] };
+
+/** Whether the thing a notice points at is still allowed for this person right now. Another lane (family hub) can add its own probe; unknown types are allowed (nothing to withdraw). */
+export type RefProbe = (sub: string, refId: string) => Promise<boolean>;
+
+const TEMPLATE_IDS: Set<string> = new Set(Object.values(PATIENT_NOTICE_TEMPLATES).map((t) => t.templateId));
+const kindOfTemplate = new Map(Object.entries(PATIENT_NOTICE_TEMPLATES).map(([k, t]) => [t.templateId, k as PatientNoticeKind]));
+
+/**
+ * V7-I section 14: patient service notices on the ONE sender. This class never sends anything itself: it decides, then queues through EngagementService.notify (notify layer ->
+ * Messaging Hub -> channel adapters, test sinks in TEST). Rules: private generic text, per-purpose preference, caps and rate limit on outer channels, duplicate prevention by
+ * event key, and a final withdrawal check immediately before delivery (registered as an engagement delivery guard, fail closed).
+ */
+@Injectable()
+export class PatientNoticeService implements OnModuleInit {
+  private readonly probes = new Map<NoticeRefType, RefProbe>();
+  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService) {
+    this.probes.set('SHARE_GRANT', (sub, id) => this.shareGrantActive(sub, id));
+    this.probes.set('FAMILY_GRANT', (sub, id) => this.familyGrantActive(sub, id));
+  }
+  onModuleInit() { this.engagement.registerDeliveryGuard((m) => this.guard(m)); }
+
+  /** Another lane (family hub) registers a stricter probe for a reference type; the newest wins. */
+  registerProbe(t: NoticeRefType, p: RefProbe) { this.probes.set(t, p); }
+
+  private async shareGrantActive(sub: string, id: string): Promise<boolean> {
+    const g = await this.prisma.recordShareGrant.findUnique({ where: { id } });
+    return !!g && !g.revokedAt && g.expiresAt > new Date() && (g.ownerSub === sub || (g.recipientKind === 'PERSON' && g.recipientRef === sub));
+  }
+  private async familyGrantActive(sub: string, id: string): Promise<boolean> {
+    const g = await this.prisma.careFamilyGrant.findUnique({ where: { id } });
+    return !!g && g.status === 'ACTIVE' && g.expiresAt > new Date() && (g.ownerSub === sub || g.memberSub === sub);
+  }
+  private async refAllowed(sub: string, t: NoticeRefType, id: string): Promise<boolean> { const p = this.probes.get(t); return p ? p(sub, id) : true; }
+
+  async preferenceMap(sub: string): Promise<Record<NoticePurpose, boolean>> {
+    const rows = await this.prisma.patientNoticePreference.findMany({ where: { sub } });
+    const stored = new Map(rows.map((r) => [r.purpose, r.enabled]));
+    return Object.fromEntries(NOTICE_PURPOSES.map((p) => [p, purposeEnabled(p, stored.get(p))])) as Record<NoticePurpose, boolean>;
+  }
+  async preferences(sub: string) {
+    const map = await this.preferenceMap(sub);
+    return NOTICE_PURPOSES.map((purpose) => ({ purpose, enabled: map[purpose], locked: PURPOSE_LOCKED_ON.has(purpose), optIn: purpose === 'AREA_AVAILABILITY' }));
+  }
+  async setPreference(sub: string, purpose: string, enabled: boolean, source = 'APP') {
+    if (!(NOTICE_PURPOSES as readonly string[]).includes(purpose)) throw unprocessable('UNKNOWN_PURPOSE', 'Unknown notice purpose');
+    if (PURPOSE_LOCKED_ON.has(purpose as NoticePurpose) && !enabled) throw unprocessable('PURPOSE_REQUIRED', 'Account notices cannot be turned off');
+    await this.prisma.patientNoticePreference.upsert({ where: { sub_purpose: { sub, purpose } }, create: { sub, purpose, enabled }, update: { enabled } });
+    await this.prisma.patientNoticePreferenceEvent.create({ data: { id: newId('pn'), sub, purpose, enabled, source } });
+    return this.preferences(sub);
+  }
+
+  private async counts(sub: string, now = new Date()) {
+    const ids = [...TEMPLATE_IDS];
+    // outer channels only; one logical notice = one INAPP row, so the INAPP rows are the count of notices that were allowed to go out
+    const since = (ms: number) => new Date(now.getTime() - ms);
+    const base = { sub, channel: { not: 'INAPP' }, templateId: { in: ids }, status: { in: ['SENT', 'SCHEDULED'] } };
+    const [day, week, burst] = await Promise.all([
+      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(24 * 3600_000) } } }),
+      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(7 * 24 * 3600_000) } } }),
+      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(10 * 60_000) } } }),
+    ]);
+    return { day, week, burst };
+  }
+
+  /**
+   * Queue one notice. `eventKey` identifies the real-world event (booking id, share id, result id plus version): the same event twice is ONE notice. `scheduledFor` is for
+   * upcoming-appointment and expiry notices; the guard re-checks everything when it is finally delivered.
+   */
+  async send(sub: string, kind: PatientNoticeKind, o: { refId: string; eventKey: string; scheduledFor?: Date }): Promise<NoticeResult> {
+    const def = NOTICE_CATALOGUE[kind];
+    if (!def) throw unprocessable('UNKNOWN_NOTICE', 'Unknown notice kind');
+    const dedupeKey = `pn:${kind}:${sub}:${o.eventKey}`;
+    if (await this.prisma.message.findUnique({ where: { dedupeKey: `${dedupeKey}:INAPP` } })) return { status: 'DUPLICATE', kind };
+    const prefs = await this.preferenceMap(sub);
+    if (!prefs[def.purpose]) return { status: 'SKIPPED_PREFERENCE', kind, purpose: def.purpose };
+    if (!(await this.refAllowed(sub, def.refType, o.refId))) return { status: 'SKIPPED_PERMISSION', kind, reason: 'PERMISSION_NOT_ACTIVE' };
+    const cap = await this.counts(sub);
+    const decision = capDecision(cap, def.purpose);
+    let outer: string[] = [];
+    let outerSkipped: CapDecision | 'NO_CHANNEL' | null = decision === 'OK' ? null : decision;
+    if (decision === 'OK') {
+      const [devices, profile] = await Promise.all([this.engagement.listDevices(sub).catch(() => []), this.patients.profileBySub(sub).catch(() => null)]);
+      outer = outerChannels({ hasPushDevice: devices.length > 0, hasEmail: !!profile?.email });
+      if (!outer.length) outerSkipped = 'NO_CHANNEL';
+    }
+    const channels = ['INAPP', ...outer];
+    // the reference is an opaque id (never text); it opens only through resolve(), after sign-in and a fresh permission check
+    const messageIds = await this.engagement.notify(sub, { kind, params: { ref: o.refId, refType: def.refType }, dedupeKey, channels, exact: true, ...(o.scheduledFor ? { scheduledFor: o.scheduledFor } : {}) });
+    return { status: 'QUEUED', kind, channels, outerSkipped, messageIds };
+  }
+
+  /** Runs immediately before a queued notice is delivered. Returns a veto reason or null. Withdrawn purpose, revoked or expired grant, changed family permission: all stop it. */
+  async guard(m: { sub: string; channel: string; templateId: string; params: Record<string, unknown> }): Promise<string | null> {
+    if (!TEMPLATE_IDS.has(m.templateId)) return null;
+    const kind = (m.params.kind as string) ?? kindOfTemplate.get(m.templateId);
+    if (!kind || !isNoticeKind(kind)) return 'UNKNOWN_NOTICE';
+    const def = NOTICE_CATALOGUE[kind];
+    const prefs = await this.preferenceMap(m.sub);
+    if (!prefs[def.purpose]) return 'PURPOSE_WITHDRAWN';
+    const ref = typeof m.params.ref === 'string' ? m.params.ref : null;
+    if (ref && !(await this.refAllowed(m.sub, def.refType, ref))) return 'PERMISSION_CHANGED';
+    return null;
+  }
+
+  /** "Open the authorised record after verification": the app calls this with the notice id once the person is signed in. A revoked or changed permission answers 403 and nothing is revealed. */
+  async resolve(sub: string, messageId: string) {
+    const m = await this.prisma.message.findUnique({ where: { id: messageId } });
+    if (!m || m.sub !== sub || !TEMPLATE_IDS.has(m.templateId)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
+    const p = (m.params ?? {}) as Record<string, unknown>;
+    const kind = p.kind as string;
+    if (!isNoticeKind(kind)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
+    const def = NOTICE_CATALOGUE[kind];
+    const ref = typeof p.ref === 'string' ? p.ref : null;
+    if (ref && !(await this.refAllowed(sub, def.refType, ref))) throw forbidden('NOTICE_PERMISSION_CHANGED', 'This is no longer available to you');
+    await this.prisma.message.updateMany({ where: { id: messageId, sub }, data: { readAt: new Date() } });
+    return { kind, route: def.route, refType: def.refType, ref };
+  }
+}

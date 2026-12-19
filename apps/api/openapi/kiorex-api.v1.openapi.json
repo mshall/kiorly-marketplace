@@ -78188,6 +78188,159 @@
           "passport-v3-g4-ops"
         ]
       }
+    },
+    "/api/v1/trust-center": {
+      "get": {
+        "operationId": "PatientTrustController_center",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I Patient Trust Center: plain-language statements verified against this deployment (route exists, flag on, hosting region known); anything unverified or awaiting legal review is not stated as a fact",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notice-preferences": {
+      "get": {
+        "operationId": "PatientTrustController_prefs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I per-purpose notice choices (account notices cannot be turned off; area availability is opt-in)",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notice-preferences/{purpose}": {
+      "put": {
+        "operationId": "PatientTrustController_setPref",
+        "parameters": [
+          {
+            "name": "purpose",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurposeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I turn one notice purpose on or off; applies to messages already queued (checked again just before delivery)",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notices/{id}/open": {
+      "post": {
+        "operationId": "PatientTrustController_open",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I open the record a notice points at, after sign-in; refused when the grant or permission has changed",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/dev/patient-notices/send": {
+      "post": {
+        "operationId": "PatientTrustController_devSend",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSendBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "DEV/TEST only (404 elsewhere): queue one notice to yourself through the real notice path and the test sinks",
+        "tags": [
+          "patient-trust"
+        ]
+      }
     }
   },
   "info": {
@@ -102810,6 +102963,49 @@
           "type",
           "producer",
           "payload"
+        ]
+      },
+      "PurposeBody": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "DevSendBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PN_ACTIVATION",
+              "PN_RESULT_AVAILABLE",
+              "PN_BOOKING_CONFIRMATION",
+              "PN_UPCOMING_APPOINTMENT",
+              "PN_DOCUMENT_SAVED",
+              "PN_SHARE_REQUEST",
+              "PN_EXPIRY",
+              "PN_INSTALLMENT",
+              "PN_AREA_AVAILABLE"
+            ]
+          },
+          "refId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "eventKey": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "kind",
+          "refId",
+          "eventKey"
         ]
       }
     }

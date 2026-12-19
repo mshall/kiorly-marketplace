@@ -4774,5 +4774,23 @@
   "gateIds": [
    "GDN1"
   ]
+ },
+ {
+  "flag": "nursing.passport_portal",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "NURSING-PASSPORT"
+  ]
  }
 ]

@@ -1,0 +1,58 @@
+{
+  "en": {
+    "nav": {
+      "ccPassportShadow": "Passport shadow check"
+    },
+    "psr": {
+      "title": "Passport V2 shadow check",
+      "hint": "Runs the isolated synthetic exercise on TEST and records the zero-live-mutation proof. Super admins only; needs a fresh MFA check.",
+      "run": "Run shadow check",
+      "running": "Running the shadow check…",
+      "confirmTitle": "Run the shadow check?",
+      "confirmBody": "This runs one isolated synthetic exercise on TEST and records its proof. It changes no live data. You may be asked for your MFA code.",
+      "confirm": "Run now",
+      "cancel": "Cancel",
+      "result": "Shadow check recorded",
+      "runId": "Run id",
+      "status": "Result",
+      "zeroLive": "Zero live mutations",
+      "notZeroLive": "Live change detected",
+      "send": "Copy the run id and send it back.",
+      "recent": "Earlier runs",
+      "empty": "No runs yet.",
+      "denied": "Only super admins can run the shadow check.",
+      "stepUpNeeded": "A fresh MFA check is needed before this can run.",
+      "stepUp": "Verify with MFA",
+      "testOnly": "Shadow runs are only allowed in the isolated TEST environment.",
+      "failed": "The shadow check failed ({{code}})."
+    }
+  },
+  "ar": {
+    "nav": {
+      "ccPassportShadow": "فحص Passport الظلّي"
+    },
+    "psr": {
+      "title": "فحص Passport V2 الظلّي",
+      "hint": "يشغّل التمرين الاصطناعي المعزول على بيئة TEST ويسجّل إثبات عدم تغيير أي بيانات حيّة. للمشرفين الأعلى فقط ويحتاج تحقق MFA حديثًا.",
+      "run": "تشغيل الفحص الظلّي",
+      "running": "جارٍ تشغيل الفحص الظلّي…",
+      "confirmTitle": "تشغيل الفحص الظلّي؟",
+      "confirmBody": "سيشغّل تمرينًا اصطناعيًا معزولًا واحدًا على TEST ويسجّل إثباته. لا يغيّر أي بيانات حيّة. قد يُطلب منك رمز MFA.",
+      "confirm": "شغّل الآن",
+      "cancel": "إلغاء",
+      "result": "تم تسجيل الفحص الظلّي",
+      "runId": "معرّف التشغيل",
+      "status": "النتيجة",
+      "zeroLive": "صفر تغييرات حيّة",
+      "notZeroLive": "تم رصد تغيير حيّ",
+      "send": "انسخ معرّف التشغيل وأرسله.",
+      "recent": "تشغيلات سابقة",
+      "empty": "لا توجد تشغيلات بعد.",
+      "denied": "تشغيل الفحص الظلّي للمشرفين الأعلى فقط.",
+      "stepUpNeeded": "يلزم تحقق MFA حديث قبل التشغيل.",
+      "stepUp": "التحقق عبر MFA",
+      "testOnly": "التشغيل الظلّي مسموح فقط في بيئة TEST المعزولة.",
+      "failed": "فشل الفحص الظلّي ({{code}})."
+    }
+  }
+}

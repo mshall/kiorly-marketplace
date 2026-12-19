@@ -128,7 +128,7 @@
     "PUBLIC": 17
   },
   "apiPrefixEntries": 111,
-  "opsPathEntries": 85,
+  "opsPathEntries": 86,
   "routes": [
     {
       "method": "GET",

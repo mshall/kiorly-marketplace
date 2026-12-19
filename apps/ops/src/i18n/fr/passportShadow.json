@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "ccPassportShadow": "Contrôle fantôme Passport"
+  },
+  "psr": {
+    "title": "Contrôle fantôme Passport V2",
+    "hint": "Lance l’exercice synthétique isolé sur TEST et enregistre la preuve d’absence de modification en production. Réservé aux super-administrateurs ; une vérification MFA récente est requise.",
+    "run": "Lancer le contrôle fantôme",
+    "running": "Contrôle fantôme en cours…",
+    "confirmTitle": "Lancer le contrôle fantôme ?",
+    "confirmBody": "Cela lance un exercice synthétique isolé sur TEST et enregistre sa preuve. Aucune donnée réelle n’est modifiée. Votre code MFA peut vous être demandé.",
+    "confirm": "Lancer maintenant",
+    "cancel": "Annuler",
+    "result": "Contrôle fantôme enregistré",
+    "runId": "Identifiant d’exécution",
+    "status": "Résultat",
+    "zeroLive": "Aucune modification réelle",
+    "notZeroLive": "Modification réelle détectée",
+    "send": "Copiez l’identifiant d’exécution et renvoyez-le.",
+    "recent": "Exécutions précédentes",
+    "empty": "Aucune exécution pour le moment.",
+    "denied": "Seuls les super-administrateurs peuvent lancer le contrôle fantôme.",
+    "stepUpNeeded": "Une vérification MFA récente est nécessaire avant le lancement.",
+    "stepUp": "Vérifier avec MFA",
+    "testOnly": "Les exécutions fantômes ne sont autorisées que dans l’environnement TEST isolé.",
+    "failed": "Le contrôle fantôme a échoué ({{code}})."
+  }
+}
