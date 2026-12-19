@@ -4,7 +4,7 @@ import { LabSiteAdapter } from './lab-site.adapter';
 import { LabSiteService } from './lab-site.service';
 import { isOpenJourney, type CollectionType, type HomeAddress, type HomeCoverage, type LabTestRow, type ReleasedReport, type SlotRow } from './lab-site-core';
 import {
-  StoreConflict, type BookingAvailability, type DocumentIn, type ImportSource, type LabBookingSnapshot, type LabQuoteFromLab, type LabSiteBackend, type LabSiteDeps, type LabSiteOrderRecord, type LabSiteStore, type LabTarget,
+  LabStoreConflict, type BookingAvailability, type DocumentIn, type ImportSource, type LabBookingSnapshot, type LabQuoteFromLab, type LabSiteBackend, type LabSiteDeps, type LabSiteOrderRecord, type LabSiteStore, type LabTarget,
   type OriginalDoc, type RequestState, type ServiceRequestRecord, type SiteScope, type StoredQuote,
 } from './lab-site.ports';
 
@@ -106,7 +106,7 @@ export class MemoryLabStore implements LabSiteStore {
   async getRequest(siteId: string, id: string) { const r = this.requests.get(id); return r && r.siteId === siteId ? r : null; }
   async getRequestById(id: string) { return this.requests.get(id) ?? null; }
   async findRequestByKey(siteId: string, key: string) { return [...this.requests.values()].find((x) => x.siteId === siteId && x.requestKey === key) ?? null; }
-  async updateRequest(id: string, v: number, patch: Parameters<LabSiteStore['updateRequest']>[2]) { const r = this.requests.get(id); if (!r || r.version !== v) throw new StoreConflict(id); const n = { ...r, ...patch, version: v + 1, updatedAt: new Date().toISOString() }; this.requests.set(id, n); return n; }
+  async updateRequest(id: string, v: number, patch: Parameters<LabSiteStore['updateRequest']>[2]) { const r = this.requests.get(id); if (!r || r.version !== v) throw new LabStoreConflict(id); const n = { ...r, ...patch, version: v + 1, updatedAt: new Date().toISOString() }; this.requests.set(id, n); return n; }
   async listRequestsByState(siteId: string, states: RequestState[]) { return [...this.requests.values()].filter((r) => r.siteId === siteId && states.includes(r.state)); }
   async createOrder(r: LabSiteOrderRecord) {
     const ex = [...this.orders.values()].find((x) => x.siteId === r.siteId && x.requestKey === r.requestKey) ?? [...this.orders.values()].find((x) => x.quoteId === r.quoteId);
@@ -119,7 +119,7 @@ export class MemoryLabStore implements LabSiteStore {
   async findOrderByKey(siteId: string, key: string) { return [...this.orders.values()].find((x) => x.siteId === siteId && x.requestKey === key) ?? null; }
   async findOrderByBooking(bookingId: string) { return [...this.orders.values()].find((x) => x.bookingId === bookingId) ?? null; }
   async findOrderByQuote(quoteId: string) { return [...this.orders.values()].find((x) => x.quoteId === quoteId) ?? null; }
-  async updateOrder(id: string, v: number, patch: Parameters<LabSiteStore['updateOrder']>[2]) { const r = this.orders.get(id); if (!r || r.version !== v) throw new StoreConflict(id); const n = { ...r, ...patch, version: v + 1, updatedAt: new Date().toISOString() }; this.orders.set(id, n); return n; }
+  async updateOrder(id: string, v: number, patch: Parameters<LabSiteStore['updateOrder']>[2]) { const r = this.orders.get(id); if (!r || r.version !== v) throw new LabStoreConflict(id); const n = { ...r, ...patch, version: v + 1, updatedAt: new Date().toISOString() }; this.orders.set(id, n); return n; }
   async listOrdersByOwner(siteId: string, sub: string) { return [...this.orders.values()].filter((r) => r.siteId === siteId && r.ownerSub === sub); }
   async listOpenOrders(limit: number) { return [...this.orders.values()].filter((r) => isOpenJourney(r.journey)).slice(0, limit); }
 }

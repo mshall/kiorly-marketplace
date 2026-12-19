@@ -5,7 +5,7 @@ import {
   type CollectionType, type HomeAddress, type LabTestRow, type Ref, type SlotRow,
 } from './lab-site-core';
 import {
-  StoreConflict, type LabBookingSnapshot, type LabSiteDeps, type LabSiteOrderRecord, type LabTarget, type RequestLine, type ServiceRequestRecord, type SiteScope, type StoredQuote,
+  LabStoreConflict, type LabBookingSnapshot, type LabSiteDeps, type LabSiteOrderRecord, type LabTarget, type RequestLine, type ServiceRequestRecord, type SiteScope, type StoredQuote,
 } from './lab-site.ports';
 
 /** A refusal the patient can act on. The adapter turns it into a typed AdapterError; `code` is stable and never carries another tenant's data. */
@@ -277,7 +277,7 @@ export class LabSiteService {
     for (let i = 0; i < 3; i++) {
       const cur = await this.d.store.getRequestById(requestId);
       if (!cur || cur.state !== 'APPROVED') return;
-      try { await this.d.store.updateRequest(cur.requestId, cur.version, { state: 'ORDERED' }); return; } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      try { await this.d.store.updateRequest(cur.requestId, cur.version, { state: 'ORDERED' }); return; } catch (e) { if (!(e instanceof LabStoreConflict)) throw e; }
     }
   }
   /** A new order may replace an old one only when the old one can never be collected: missed, cancelled, declined or expired. */
@@ -400,7 +400,7 @@ export class LabSiteService {
   }
   private async expireRequest(r: ServiceRequestRecord): Promise<ServiceRequestRecord> {
     if (!OPEN_REQUEST.includes(r.state) || Date.parse(r.expiresAt) > this.d.now().getTime()) return r;
-    return this.d.store.updateRequest(r.requestId, r.version, { state: 'EXPIRED' }).catch(async (e) => { if (e instanceof StoreConflict) return (await this.d.store.getRequest(r.siteId, r.requestId)) ?? r; throw e; });
+    return this.d.store.updateRequest(r.requestId, r.version, { state: 'EXPIRED' }).catch(async (e) => { if (e instanceof LabStoreConflict) return (await this.d.store.getRequest(r.siteId, r.requestId)) ?? r; throw e; });
   }
 
   // ───────────── ownership ─────────────
@@ -440,7 +440,7 @@ export class LabSiteService {
         const next = await this.d.store.updateOrder(rec.orderId, rec.version, { journey: sync.state, hadRelease });
         return { rec: next, snap: s, reports: rv, raw: { hadAuthorised: !!rv.current } };
       } catch (e) {
-        if (!(e instanceof StoreConflict)) throw e;
+        if (!(e instanceof LabStoreConflict)) throw e;
         const fresh = await this.d.store.getOrder(rec.siteId, rec.orderId); if (!fresh) throw e;
         rec = fresh; known = undefined;
       }
@@ -467,7 +467,7 @@ export class LabSiteService {
         const next = await this.d.store.updateOrder(rec.orderId, rec.version, { ...(patch ?? {}), seenEvents: seen });
         await this.refresh(next).catch(() => undefined);
         return patch ? 'APPLIED' : 'STALE';
-      } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      } catch (e) { if (!(e instanceof LabStoreConflict)) throw e; }
     }
     return 'STALE';
   }
@@ -575,7 +575,7 @@ export class LabSiteService {
     if (!rec.contactPhoneHash || phoneHash(rec.siteId, phone) !== rec.contactPhoneHash) fail('CLAIM_CONTACT_MISMATCH', 'The order cannot be claimed');
     const moved = await this.d.backend.claimGuest(rec.ownerSub, i.claimant.sub);
     let n = 0;
-    for (const o of await this.d.store.listOrdersByOwner(rec.siteId, rec.ownerSub)) await this.d.store.updateOrder(o.orderId, o.version, { ownerSub: i.claimant.sub, ownerKind: 'PASSPORT', claimedAt: iso(this.d.now()), guestSessionHash: null }).then(() => { n++; }).catch((e) => { if (!(e instanceof StoreConflict)) throw e; });
+    for (const o of await this.d.store.listOrdersByOwner(rec.siteId, rec.ownerSub)) await this.d.store.updateOrder(o.orderId, o.version, { ownerSub: i.claimant.sub, ownerKind: 'PASSPORT', claimedAt: iso(this.d.now()), guestSessionHash: null }).then(() => { n++; }).catch((e) => { if (!(e instanceof LabStoreConflict)) throw e; });
     return { claimed: Math.max(n, moved) };
   }
 }
