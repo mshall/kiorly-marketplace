@@ -11,6 +11,7 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
 import { EvalContext, EvalResult, evaluateFlag, SnapshotFlag } from './flag-evaluator';
+import { flagGovernanceOf } from './flag-governance';
 import { isSafetyControlKey } from './safety-controls';
 
 export interface SetValueInput {
@@ -498,6 +499,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       const gate = ev[0];
       const shown = effectiveGateIds(d.key, d.gateIds);
       const missing = d.launchLocked ? (d.gateIds.length ? d.gateIds.filter((id) => !ev.some((e) => baseGateId(e.gateId) === id)) : ev.length ? [] : shown.length ? shown : ['ANY']) : [];
+      const gov = flagGovernanceOf(d); // D-34: read-only governance metadata (owner, purpose, lifecycle, default, cleanup, review date); never changes a value or a gate
       return {
         key: d.key, product: d.product, class: d.class, scopes: d.scopes, dependsOn: d.dependsOn, moneyPath: d.moneyPath, launchLocked: d.launchLocked, whenOff: d.whenOff, gateHint: d.gateHint,
         effective: { global: global.effective, market: { [market]: marketEval.effective } },
@@ -510,6 +512,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         gates: ev.map((e) => ({ gateId: e.gateId, approver: e.approver, approvedOn: e.approvedOn, documentUrl: e.documentUrl, approvalTicketId: e.approvalTicketId ?? null })),
         missingGates: missing,
         lastChange: last ? { at: last.createdAt, actor: last.actor, event: last.event, newValue: last.newValue, reason: last.reason } : null,
+        governance: { owner: gov.owner, purpose: gov.purpose, lifecycle: gov.lifecycle, defaultBehavior: gov.defaultBehavior, cleanupCriteria: gov.cleanupCriteria, reviewBy: gov.reviewBy, source: gov.source },
       };
     });
   }
