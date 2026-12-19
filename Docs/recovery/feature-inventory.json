@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "33fec62296e01c70a76a6540edd2568a4c876870",
+  "commit": "9b829fbaf86eb178b47e6a500f80156d163f7c5c",
   "baseRef": "claude/v6h-dental"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -31,9 +31,9 @@
   "featuresNoRoleCanOpen": 2,
   "uniqueUiFilesAnalysed": 374,
   "i18nKeyCallsChecked": 10136,
-  "backendOperations": 2333,
+  "backendOperations": 2335,
   "backendAdminOperations": 1105,
-  "backendControllers": 274,
+  "backendControllers": 276,
   "frontendApiCallSites": 590,
   "frontendApiCallSitesUnresolved": 14,
   "frontendDistinctEndpoints": 573,
@@ -63206,6 +63206,182 @@
    },
    {
     "method": "GET",
+    "path": "/me/family-hub/overview",
+    "operationId": "FamilyHubController_overview",
+    "controller": "FamilyHubController",
+    "handler": "overview",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/preflight",
+    "operationId": "FamilyHubController_preflight",
+    "controller": "FamilyHubController",
+    "handler": "preflight",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/recheck",
+    "operationId": "FamilyHubController_recheck",
+    "controller": "FamilyHubController",
+    "handler": "recheck",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/me/family-hub/authorities",
+    "operationId": "FamilyHubController_authorities",
+    "controller": "FamilyHubController",
+    "handler": "authorities",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/dependants/{id}/invitations",
+    "operationId": "FamilyHubController_invite",
+    "controller": "FamilyHubController",
+    "handler": "invite",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/payers",
+    "operationId": "FamilyHubController_payer",
+    "controller": "FamilyHubController",
+    "handler": "payer",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/requests/{id}/respond",
+    "operationId": "FamilyHubController_respond",
+    "controller": "FamilyHubController",
+    "handler": "respond",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "DELETE",
+    "path": "/me/family-hub/authorities/{id}",
+    "operationId": "FamilyHubController_revoke",
+    "controller": "FamilyHubController",
+    "handler": "revoke",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "PUT",
+    "path": "/me/family-hub/delegations/{id}/permissions",
+    "operationId": "FamilyHubController_delegate",
+    "controller": "FamilyHubController",
+    "handler": "delegate",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/ops/family-hub/pending-verification",
+    "operationId": "FamilyHubOpsController_pending",
+    "controller": "FamilyHubOpsController",
+    "handler": "pending",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "ops",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/ops/family-hub/authorities/{id}/verify",
+    "operationId": "FamilyHubOpsController_verify",
+    "controller": "FamilyHubOpsController",
+    "handler": "verify",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "ops",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
     "path": "/me/expenses/policy",
     "operationId": "PatientExpensesController_policy",
     "controller": "PatientExpensesController",
@@ -63436,182 +63612,6 @@
     "handler": "markPaid",
     "file": "apps/api/src/patient-expenses/patient-expenses.controller.ts",
     "tag": "patient-expenses",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/me/family-hub/overview",
-    "operationId": "FamilyHubController_overview",
-    "controller": "FamilyHubController",
-    "handler": "overview",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/preflight",
-    "operationId": "FamilyHubController_preflight",
-    "controller": "FamilyHubController",
-    "handler": "preflight",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/recheck",
-    "operationId": "FamilyHubController_recheck",
-    "controller": "FamilyHubController",
-    "handler": "recheck",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/me/family-hub/authorities",
-    "operationId": "FamilyHubController_authorities",
-    "controller": "FamilyHubController",
-    "handler": "authorities",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/dependants/{id}/invitations",
-    "operationId": "FamilyHubController_invite",
-    "controller": "FamilyHubController",
-    "handler": "invite",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/payers",
-    "operationId": "FamilyHubController_payer",
-    "controller": "FamilyHubController",
-    "handler": "payer",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/requests/{id}/respond",
-    "operationId": "FamilyHubController_respond",
-    "controller": "FamilyHubController",
-    "handler": "respond",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "DELETE",
-    "path": "/me/family-hub/authorities/{id}",
-    "operationId": "FamilyHubController_revoke",
-    "controller": "FamilyHubController",
-    "handler": "revoke",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "PUT",
-    "path": "/me/family-hub/delegations/{id}/permissions",
-    "operationId": "FamilyHubController_delegate",
-    "controller": "FamilyHubController",
-    "handler": "delegate",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/ops/family-hub/pending-verification",
-    "operationId": "FamilyHubOpsController_pending",
-    "controller": "FamilyHubOpsController",
-    "handler": "pending",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "ops",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/ops/family-hub/authorities/{id}/verify",
-    "operationId": "FamilyHubOpsController_verify",
-    "controller": "FamilyHubOpsController",
-    "handler": "verify",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "ops",
     "sources": [
      "openapi",
      "controller"
@@ -64807,6 +64807,36 @@
     "controller": "RxVerifyController",
     "handler": "professionalLevel",
     "file": "apps/api/src/rx-verify/rx-verify.controller.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/internal/ports/:port/:op",
+    "operationId": null,
+    "controller": "PortServerController",
+    "handler": "handle",
+    "file": "apps/api/src/service-ports/port-server.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/health/service",
+    "operationId": null,
+    "controller": "ServiceHealthController",
+    "handler": "service",
+    "file": "apps/api/src/service-profile/service-health.ts",
     "tag": null,
     "sources": [
      "controller"
@@ -70247,8 +70277,10 @@
    ],
    "whenOff": "Nursing home-care public page answers the same 404 as an unknown slug; visit-request and staff routes refused; Nurse edition work as today",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-nursing/provider-site-nursing.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "clinic.kiorex_listing",
