@@ -5,7 +5,7 @@ import {
   type MediaAsset,
 } from './dental-site-core';
 import {
-  DentalBackendError, StoreConflict,
+  DentalBackendError, DentalStoreConflict,
   type AppointmentSnap, type DentalBackend, type DentalService, type DentalSiteDeps, type DentalTarget, type FacilityFacts, type SiteRequestRecord, type SiteScope, type StoredQuote,
 } from './dental-site.ports';
 
@@ -260,7 +260,7 @@ export class DentalSiteService {
       try {
         const rec = await this.d.store.updateRequest(requestId, cur.version, { journey: r.state, ...patch, updatedAt: this.d.now().toISOString() });
         return { rec, compensations: r.compensations, outcome: r.outcome };
-      } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      } catch (e) { if (!(e instanceof DentalStoreConflict)) throw e; }
     }
     return fail('CONFLICT', 'The request changed; try again');
   }

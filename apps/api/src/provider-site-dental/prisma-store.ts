@@ -2,7 +2,7 @@ import type { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import type { MediaAsset } from './dental-site-core';
-import { StoreConflict, type DentalSiteStore, type PurgeJob, type SiteRequestRecord, type StoredQuote } from './dental-site.ports';
+import { DentalStoreConflict, type DentalSiteStore, type PurgeJob, type SiteRequestRecord, type StoredQuote } from './dental-site.ports';
 
 const isUnique = (e: unknown): boolean => (e as { code?: string } | null)?.code === 'P2002';
 const dt = (s: string | null | undefined): Date | null => (s ? new Date(s) : null);
@@ -52,7 +52,7 @@ export class PrismaDentalSiteStore implements DentalSiteStore {
     for (const k of ['startsAt', 'endsAt'] as const) if (k in patch) data[k] = dt(patch[k]);
     delete data.updatedAt;
     const n = await this.db.dentalSiteRequest.updateMany({ where: { requestId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(requestId);
+    if (n.count === 0) throw new DentalStoreConflict(requestId);
     return toRec(await this.db.dentalSiteRequest.findUniqueOrThrow({ where: { requestId } }));
   }
   async listOpen(limit: number) { return (await this.db.dentalSiteRequest.findMany({ where: { open: true }, orderBy: { updatedAt: 'asc' }, take: limit })).map(toRec); }
@@ -69,7 +69,7 @@ export class PrismaDentalSiteStore implements DentalSiteStore {
     if (patch.rights) Object.assign(data, { consentKind: patch.rights.consentKind, consentId: patch.rights.consentId, grantedAt: dt(patch.rights.grantedAt), expiresAt: dt(patch.rights.expiresAt), withdrawnAt: dt(patch.rights.withdrawnAt) });
     if (patch.derivatives) data.derivatives = patch.derivatives as unknown as Prisma.InputJsonValue;
     const n = await this.db.dentalSiteMedia.updateMany({ where: { organizationId, assetId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(assetId);
+    if (n.count === 0) throw new DentalStoreConflict(assetId);
     return toAsset(await this.db.dentalSiteMedia.findUniqueOrThrow({ where: { organizationId_assetId: { organizationId, assetId } } }));
   }
   async addPurge(j: PurgeJob) { await this.db.dentalSitePurge.create({ data: { ...j, createdAt: new Date(j.createdAt), doneAt: dt(j.doneAt) } }); }

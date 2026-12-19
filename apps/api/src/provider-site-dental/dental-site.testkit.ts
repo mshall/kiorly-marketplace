@@ -176,7 +176,7 @@ export class FakePurger implements MediaPurgePort {
   confirm = true; calls: Array<{ tags: string[]; derivativeIds: string[] }> = [];
   async purge(tags: readonly string[], derivativeIds: readonly string[]) { this.calls.push({ tags: [...tags], derivativeIds: [...derivativeIds] }); return { confirmed: this.confirm }; }
 }
-class MemoryBookingSite implements BookingSiteStore {
+class DentalMemoryBookingSite implements BookingSiteStore {
   private slots = new Map<string, { bookingId: string; channel: string }>(); private byBooking = new Map<string, string>(); private attrs = new Map<string, Attribution>();
   async claimSlot(k: string, bookingId: string, channel: string) { const c = this.slots.get(k); if (c) return { ok: c.bookingId === bookingId, replay: c.bookingId === bookingId, winnerBookingId: c.bookingId }; this.slots.set(k, { bookingId, channel }); this.byBooking.set(bookingId, k); return { ok: true, replay: false, winnerBookingId: bookingId }; }
   async releaseSlot(bookingId: string) { const k = this.byBooking.get(bookingId); if (k) { this.slots.delete(k); this.byBooking.delete(bookingId); } }
@@ -191,7 +191,7 @@ export const passport = (sub = 'u-1'): CallContext['actor'] => ({ kind: 'PASSPOR
 
 export function build(o: { serving?: boolean } = {}) {
   let n = 0; const clock = { now: T0 };
-  const backend = new FixtureDentalBackend(() => clock.now); const store = new MemoryDentalStore(); const purger = new FakePurger(); const bs = new MemoryBookingSite();
+  const backend = new FixtureDentalBackend(() => clock.now); const store = new MemoryDentalStore(); const purger = new FakePurger(); const bs = new DentalMemoryBookingSite();
   const facts = { v: o.serving === false ? { siteServes: false, canonicalHost: null, hostOrigin: 'INCLUDED' as const } : { siteServes: true, canonicalHost: 'nile-smile.test.kiorly.example', hostOrigin: 'INCLUDED' as const } };
   const deps: DentalSiteDeps = { backend, store, purger, siteFacts: async () => facts.v, directAgreement: async () => ({ version: 'DIRECT_ZERO_V1', contracted: false, percentBps: 0 }), now: () => clock.now, newId: (p) => `${p}_${++n}`, leadMinutes: 30 };
   const siteBooking = new ProviderSiteBookingService(bs, 'https://app.test.kiorly.example', () => clock.now);

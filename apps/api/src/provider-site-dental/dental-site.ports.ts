@@ -84,7 +84,7 @@ export interface SiteRequestRecord {
   ownerKey: string; ownerKind: 'GUEST' | 'PASSPORT'; contactPhoneHash: string | null; journey: JourneyState; acceptMode: 'INSTANT' | 'REQUEST'; channel: string; commercialSource: string;
   depositMinor: number; currency: string; depositRetainedMinor: number; cancellationCutoffHours: number; version: number; createdAt: string; updatedAt: string;
 }
-export class StoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
+export class DentalStoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
 export interface PurgeJob { purgeId: string; assetId: string; organizationId: string; tags: string[]; derivativeIds: string[]; state: 'PENDING' | 'DONE'; attempts: number; createdAt: string; doneAt: string | null }
 export interface DentalSiteStore {
   saveQuote(q: StoredQuote): Promise<void>;
@@ -94,7 +94,7 @@ export interface DentalSiteStore {
   getRequest(siteId: string, requestId: string): Promise<SiteRequestRecord | null>;
   findByRequestKey(siteId: string, requestKey: string): Promise<SiteRequestRecord | null>;
   findByAppointment(appointmentRef: string): Promise<SiteRequestRecord | null>;
-  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws StoreConflict. */
+  /** Optimistic: applies the patch only when `expectedVersion` is current, bumps the version, else throws DentalStoreConflict. */
   updateRequest(requestId: string, expectedVersion: number, patch: Partial<Omit<SiteRequestRecord, 'requestId' | 'siteId' | 'version' | 'createdAt'>>): Promise<SiteRequestRecord>;
   listOpen(limit: number): Promise<SiteRequestRecord[]>;
   // media publication register (organisation scoped)

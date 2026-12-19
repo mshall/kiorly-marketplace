@@ -1,5 +1,5 @@
 import type { MediaAsset } from './dental-site-core';
-import { StoreConflict, type DentalSiteStore, type PurgeJob, type SiteRequestRecord, type StoredQuote } from './dental-site.ports';
+import { DentalStoreConflict, type DentalSiteStore, type PurgeJob, type SiteRequestRecord, type StoredQuote } from './dental-site.ports';
 
 /** In-memory store with the same guarantees as the Prisma one (atomic create on (siteId, requestKey), optimistic versions, organisation-scoped assets). Tests and local runs only. */
 export class MemoryDentalStore implements DentalSiteStore {
@@ -18,7 +18,7 @@ export class MemoryDentalStore implements DentalSiteStore {
   async findByRequestKey(siteId: string, key: string) { const r = [...this.requests.values()].find((x) => x.siteId === siteId && x.requestKey === key); return r ? structuredClone(r) : null; }
   async findByAppointment(ref: string) { const r = [...this.requests.values()].find((x) => x.appointmentRef === ref); return r ? structuredClone(r) : null; }
   async updateRequest(id: string, expectedVersion: number, patch: Partial<SiteRequestRecord>) {
-    const cur = this.requests.get(id); if (!cur || cur.version !== expectedVersion) throw new StoreConflict(id);
+    const cur = this.requests.get(id); if (!cur || cur.version !== expectedVersion) throw new DentalStoreConflict(id);
     const next = { ...cur, ...structuredClone(patch), version: cur.version + 1 } as SiteRequestRecord; this.requests.set(id, next); return structuredClone(next);
   }
   async listOpen(limit: number) { return [...this.requests.values()].filter((r) => !['DECLINED', 'EXPIRED', 'CANCELLED'].includes(r.journey.request)).slice(0, limit).map((r) => structuredClone(r)); }
@@ -26,7 +26,7 @@ export class MemoryDentalStore implements DentalSiteStore {
   async getAsset(org: string, id: string) { const a = this.assets.get(`${org}|${id}`); return a ? structuredClone(a) : null; }
   async listAssets(org: string, ids?: readonly string[]) { return [...this.assets.values()].filter((a) => a.organizationId === org && (!ids || ids.includes(a.assetId))).map((a) => structuredClone(a)); }
   async updateAsset(org: string, id: string, expectedVersion: number, patch: Partial<MediaAsset>) {
-    const cur = this.assets.get(`${org}|${id}`); if (!cur || cur.version !== expectedVersion) throw new StoreConflict(id);
+    const cur = this.assets.get(`${org}|${id}`); if (!cur || cur.version !== expectedVersion) throw new DentalStoreConflict(id);
     const next = { ...cur, ...structuredClone(patch), version: cur.version + 1 } as MediaAsset; this.assets.set(`${org}|${id}`, next); return structuredClone(next);
   }
   async addPurge(j: PurgeJob) { this.purges.set(j.purgeId, structuredClone(j)); }

@@ -1,6 +1,6 @@
 import type { MediaConsentPort } from '../provider-sites/provider-sites-public';
 import { mediaDecision, withdrawalPlan, type ConsentKind, type MediaAsset, type MediaKind, type MediaReason } from './dental-site-core';
-import { StoreConflict, type DentalSiteStore, type MediaPurgePort } from './dental-site.ports';
+import { DentalStoreConflict, type DentalSiteStore, type MediaPurgePort } from './dental-site.ports';
 
 export class MediaError extends Error { constructor(readonly code: 'ASSET_NOT_FOUND' | 'ASSET_EXISTS' | 'CONFLICT' | 'SUBJECT_REQUIRED' | 'RIGHT_INVALID', message: string) { super(message); } }
 
@@ -21,7 +21,7 @@ export class DentalMediaService {
   private async mutate(organizationId: string, assetId: string, f: (a: MediaAsset) => Partial<Pick<MediaAsset, 'reviewState' | 'reviewedHash' | 'reviewedBy' | 'reviewedAt' | 'rights' | 'derivatives' | 'contentHash'>>): Promise<MediaAsset> {
     for (let k = 0; k < 4; k++) {
       const a = await this.store.getAsset(organizationId, assetId); if (!a) throw new MediaError('ASSET_NOT_FOUND', 'Unknown asset');
-      try { return await this.store.updateAsset(organizationId, assetId, a.version, f(a)); } catch (e) { if (!(e instanceof StoreConflict)) throw e; }
+      try { return await this.store.updateAsset(organizationId, assetId, a.version, f(a)); } catch (e) { if (!(e instanceof DentalStoreConflict)) throw e; }
     }
     throw new MediaError('CONFLICT', 'The asset changed; try again');
   }
