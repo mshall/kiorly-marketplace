@@ -70,7 +70,7 @@ export class ProviderSubdomainsController {
 @Controller('site-redirects')
 export class SiteRedirectController {
   constructor(private readonly svc: SubdomainLifecycleService) {}
-  @Public() @Get(':id') @Redirect(undefined, 302) @Header('Cache-Control', 'no-store') @ApiOperation({ summary: 'Resolve a stable QR redirect id (302 to the current primary host)' })
+  @Public() @Get(':id') @Redirect(undefined, 302) @Header('Cache-Control', 'no-store') @ApiOkResponse(OBJ) @ApiOperation({ summary: 'Resolve a stable QR redirect id (302 to the current primary host)' })
   async go(@Param('id') id: string) {
     const r = await this.svc.resolveRedirect(id);
     if (r.kind !== 'REDIRECT') throw notFound('REDIRECT_NOT_FOUND', 'Not found');
