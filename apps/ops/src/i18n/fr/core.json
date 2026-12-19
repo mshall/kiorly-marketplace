@@ -399,7 +399,7 @@
     "age": "Ancienneté de l’instantané",
     "lastPush": "Dernier envoi",
     "noWebhook": "aucun webhook",
-    "gateInfo": {"open": "À propos de la porte {{id}} : {{name}}", "idLabel": "ID de la porte", "what": "Ce qu'est cette porte", "why": "Pourquoi elle existe", "unlocks": "Ce qu'elle débloque", "noFlags": "Aucun indicateur n'utilise encore cette porte.", "unlocksNote": "Dès qu'une personne enregistre une preuve valide pour la porte d'un indicateur, celui-ci devient effectif (jamais activé automatiquement).", "approver": "Qui peut l'approuver", "stepUp": "L'enregistrement de la preuve exige une session super-admin avec MFA renforcée. Cette fenêtre d'information n'enregistre rien.", "approvers": {"FOUNDER_SUPER_ADMIN": "Fondateur super-admin", "FOUNDER_AFTER_COUNSEL": "Fondateur super-admin, après revue juridique", "FOUNDER_AFTER_CLINICAL_REVIEW": "Fondateur super-admin, après revue clinique", "FOUNDER_AFTER_TECHNICAL_REVIEW": "Fondateur super-admin, après revue technique"}},
+    "gateInfo": {"open": "À propos de la porte {{id}} : {{name}}", "idLabel": "ID de la porte", "what": "Ce qu'est cette porte", "why": "Pourquoi elle existe", "unlocks": "Ce qu'elle débloque", "noFlags": "Aucun indicateur n'utilise encore cette porte.", "unlocksNote": "Dès qu'une personne enregistre une preuve valide pour la porte d'un indicateur, celui-ci devient effectif (jamais activé automatiquement).", "approver": "Qui peut l'approuver", "stepUp": "L'enregistrement de la preuve exige une session super-admin avec MFA renforcée. Cette fenêtre d'information n'enregistre rien.", "approvers": {"FOUNDER_SUPER_ADMIN": "Fondateur super-admin", "FOUNDER_AFTER_COUNSEL": "Fondateur super-admin, après revue juridique", "FOUNDER_AFTER_CLINICAL_REVIEW": "Fondateur super-admin, après revue clinique", "FOUNDER_AFTER_TECHNICAL_REVIEW": "Fondateur super-admin, après revue technique"}},
     "gateName": "Nom",
     "gateDescription": "Description",
     "gateMissing": "en attente de preuve",
@@ -1159,7 +1159,7 @@
       "licenceAdvice": "Conseil du registre des licences",
       "licenceAdviceHint": "Recherche consultative facultative. Ne marque jamais l’étape de licence comme terminée : utilisez Vérifier la licence après contrôle par une personne.",
       "licenceAdviceRun": "Demander un conseil au registre",
-      "licenceAdviceDone": "Conseil : {{rec}} : une vérification humaine reste nécessaire",
+      "licenceAdviceDone": "Conseil : {{rec}} : une vérification humaine reste nécessaire",
       "registry": "Registre"
     }
   },
@@ -2562,7 +2562,7 @@
       "fieldPriority": "Priorité",
       "fieldCategory": "Catégorie",
       "title": "Centre de la réussite client",
-      "hint": "Portefeuille d’organisations Business avec indicateurs de santé déterministes, responsables, jalons d’intégration, renouvellements et tâches de réussite client. Aucun score d’IA : le pire indicateur applicable l’emporte.",
+      "hint": "Portefeuille d’organisations Business avec indicateurs de santé déterministes, responsables, jalons d’intégration, renouvellements et tâches de réussite client. Aucun score d’IA : santé canonique D-71 pondérée sur six dimensions, avec priorité absolue aux incidents graves de sécurité ou de fiabilité.",
       "loading": "Chargement de la réussite client…",
       "loadingOrg": "Chargement de l’organisation…",
       "loadingTasks": "Chargement des tâches…",
@@ -2609,7 +2609,7 @@
       "overdueCount": "{{n}} en retard",
       "emptyOrgs": "Aucune organisation dans le périmètre pour ces filtres.",
       "truncated": "Liste tronquée : affinez les filtres.",
-      "healthDashHint": "Chaque indicateur nomme son système de référence, sa formule et ses seuils. La santé globale est le pire des niveaux VERT/ORANGE/ROUGE parmi les indicateurs applicables.",
+      "healthDashHint": "Chaque indicateur nomme son système de référence, sa formule et ses seuils. La santé globale est le score pondéré versionné D-71 sur six dimensions (adoption, usage réussi, rétention, santé de facturation, charge d’assistance, fiabilité opérationnelle) ; UNKNOWN/NOT_APPLICABLE ne comptent pas et un événement grave de sécurité ou de fiabilité actif force ROUGE.",
       "source": "Source",
       "formula": "Formule",
       "thresholds": "Seuils",
@@ -2624,7 +2624,8 @@
         "support_load": "Charge d’assistance",
         "escalations": "Escalades",
         "renewal_window": "Fenêtre de renouvellement",
-        "trial_window": "Fenêtre d’essai"
+        "trial_window": "Fenêtre d’essai",
+        "operational_reliability": "Fiabilité opérationnelle"
       },
       "taskFilters": {
         "open": "Ouvert",

@@ -2562,7 +2562,7 @@
       "fieldPriority": "Prioridad",
       "fieldCategory": "Categoría",
       "title": "Centro de éxito del cliente",
-      "hint": "Cartera de organizaciones de Business con indicadores de salud deterministas, responsables, hitos de incorporación, renovaciones y tareas de éxito del cliente. Sin puntuaciones de IA: prevalece el peor indicador aplicable.",
+      "hint": "Cartera de organizaciones de Business con indicadores de salud deterministas, responsables, hitos de incorporación, renovaciones y tareas de éxito del cliente. Sin puntuaciones de IA: salud canónica D-71 ponderada en seis dimensiones, con prioridad absoluta de incidentes graves de seguridad o fiabilidad.",
       "loading": "Cargando éxito del cliente…",
       "loadingOrg": "Cargando la organización…",
       "loadingTasks": "Cargando tareas…",
@@ -2609,7 +2609,7 @@
       "overdueCount": "{{n}} vencidas",
       "emptyOrgs": "No hay organizaciones en el ámbito para estos filtros.",
       "truncated": "Lista truncada: afine los filtros.",
-      "healthDashHint": "Cada indicador nombra su sistema de referencia, su fórmula y sus umbrales. La salud general es el peor nivel VERDE/ÁMBAR/ROJO entre los indicadores aplicables.",
+      "healthDashHint": "Cada indicador nombra su sistema de referencia, su fórmula y sus umbrales. La salud general es la puntuación ponderada versionada D-71 en seis dimensiones (adopción, uso exitoso, retención, salud de facturación, carga de soporte, fiabilidad operativa); UNKNOWN/NOT_APPLICABLE no cuentan y un evento grave de seguridad o fiabilidad activo fuerza ROJO.",
       "source": "Origen",
       "formula": "Fórmula",
       "thresholds": "Umbrales",
@@ -2624,7 +2624,8 @@
         "support_load": "Carga de soporte",
         "escalations": "Escalamientos",
         "renewal_window": "Ventana de renovación",
-        "trial_window": "Ventana de prueba"
+        "trial_window": "Ventana de prueba",
+        "operational_reliability": "Fiabilidad operativa"
       },
       "taskFilters": {
         "open": "Abierto",

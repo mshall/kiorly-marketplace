@@ -540,7 +540,8 @@ export function statusDimensionsOf(
  */
 export function provHealthScore(f: CsOrgFacts): { score: number | null; source: string; formula: string; overall: OverallHealth } {
   const indicators = indicatorsFor(f, new Date());
-  const overall = overallHealth(indicators);
+  // D-71: one canonical definition, including severe SAFETY / RELIABILITY overrides.
+  const overall = overallHealth(indicators, f.severeHealthEvents ?? []);
   return {
     score: f.activationScore,
     source: 'ProviderSuccessSignal + OB-36 healthScore (via Customer Success facts)',

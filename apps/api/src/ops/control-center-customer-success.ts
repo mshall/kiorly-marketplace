@@ -2,8 +2,9 @@
  * Kiorly for Business — Customer Success Center: pure rules (no Nest, no Prisma, no clock reads).
  *
  * Every health indicator is deterministic: it names its system of record and its formula, and its thresholds are the PROPOSED_DEFAULT constants below
- * (Docs/NEEDS_HUMAN.md). There is no weighted "AI score": the overall health of an organisation is the worst status among its applicable indicators.
- * Subscription billing stays in each Kiorly product (`needs_domain_api`); renewal and trial dates here are what Customer Success recorded, labelled as such.
+ * (Docs/NEEDS_HUMAN.md). D-71: overall customer health is computed by the ONE canonical, versioned definition in customer-health.ts
+ * (CUSTOMER_HEALTH_DEFINITION_VERSION) — six weighted dimensions over these indicators, with a severe SAFETY / RELIABILITY override.
+ * There is no AI scoring. Subscription billing stays in each Kiorly product (`needs_domain_api`); renewal and trial dates here are what Customer Success recorded, labelled as such.
  * OPS-02 product adoption (vertical-specific activation milestones) lives in control-center-product-adoption.ts and is projected into CS org/report surfaces.
  */
 
@@ -11,6 +12,15 @@ import {
   normalizeAdoptionVertical, projectProductAdoption, readinessCountsOf,
   type ProductAdoptionFacts,
 } from './control-center-product-adoption';
+import {
+  CUSTOMER_HEALTH_DEFINITION, CUSTOMER_HEALTH_DEFINITION_VERSION, computeCustomerHealth, customerHealthRuleText,
+  type CustomerHealthResult, type SevereCustomerHealthEvent,
+} from './customer-health';
+
+export {
+  CUSTOMER_HEALTH_DEFINITION, CUSTOMER_HEALTH_DEFINITION_VERSION, customerHealthRuleText, computeCustomerHealth,
+};
+export type { CustomerHealthResult, SevereCustomerHealthEvent };
 
 export const CS_ENABLE_ENV = 'CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED';
 
@@ -91,8 +101,10 @@ export interface CsOrgFacts {
   /** OPS-02: VerticalBooking CONFIRMED counts / first-at for DENTAL|RADIOLOGY|NURSE (operational metadata only). */
   verticalBookingsInWindow: number;
   firstVerticalBookingAt: string | null;
-  /** OPS-02: inbound integration event counts for PHARMACY|LAB (eventType + orgId only; payload never read). */
+  /** OPS-02: SUCCESSFUL (PROCESSED) inbound integration event count for PHARMACY|LAB (eventType + orgId only; payload never read). */
   integrationEventsInWindow: number;
+  /** Failed / dead inbound integration events in the same window (operational_reliability indicator). */
+  integrationFailuresInWindow?: number;
   firstIntegrationEventAt: string | null;
   partnerRegistrationActive: boolean | null;
   openSignals: string[];
@@ -101,6 +113,8 @@ export interface CsOrgFacts {
   support: { open: number; high: number };
   tasks: { openTasks: number; openEscalations: number; highEscalations: number; overdue: number };
   account: { ownerSub: string | null; renewalDueAt: string | null; trialEndsAt: string | null; revision: number } | null;
+  /** D-71 severe override inputs: active HIGH/CRITICAL Trust & Safety cases (SAFETY) and active SEV1/SEV2 incidents for the market (RELIABILITY). */
+  severeHealthEvents?: SevereCustomerHealthEvent[];
 }
 
 export type IndicatorStatus = 'GREEN' | 'AMBER' | 'RED' | 'UNKNOWN' | 'NOT_APPLICABLE';
@@ -108,7 +122,7 @@ export interface Indicator { key: IndicatorKey; status: IndicatorStatus; value: 
 
 export const INDICATOR_KEYS = [
   'onboarding_progress', 'activation_milestones', 'setup_signals', 'listing_status', 'adoption_bookings',
-  'subscription_readiness', 'support_load', 'escalations', 'renewal_window', 'trial_window',
+  'subscription_readiness', 'support_load', 'escalations', 'renewal_window', 'trial_window', 'operational_reliability',
 ] as const;
 export type IndicatorKey = (typeof INDICATOR_KEYS)[number];
 
@@ -124,6 +138,7 @@ export const INDICATOR_CATALOGUE: ReadonlyArray<{ key: IndicatorKey; source: str
   { key: 'escalations', source: 'CustomerSuccessTask (kind ESCALATION, status OPEN|IN_PROGRESS|BLOCKED)', formula: 'count of open escalations; HIGH/URGENT; overdue tasks', thresholds: 'GREEN none; AMBER any open LOW/NORMAL; RED any HIGH/URGENT escalation or any overdue task' },
   { key: 'renewal_window', source: 'CustomerSuccessAccount.renewalDueAt (CS-recorded)', formula: 'days until the recorded renewal date', thresholds: `GREEN > ${CS_THRESHOLDS.renewalAmberDays}; AMBER ${CS_THRESHOLDS.renewalRedDays + 1}–${CS_THRESHOLDS.renewalAmberDays}; RED ≤ ${CS_THRESHOLDS.renewalRedDays} or past; UNKNOWN not recorded` },
   { key: 'trial_window', source: 'CustomerSuccessAccount.trialEndsAt (CS-recorded)', formula: 'days until the recorded trial end', thresholds: `GREEN > ${CS_THRESHOLDS.trialAmberDays}; AMBER ${CS_THRESHOLDS.trialRedDays + 1}–${CS_THRESHOLDS.trialAmberDays}; RED ≤ ${CS_THRESHOLDS.trialRedDays} or past; NOT_APPLICABLE not recorded` },
+  { key: 'operational_reliability', source: `InboundEventInbox (state PROCESSED vs FAILED|DEAD, orgId mapped to the organisation), last ${CS_THRESHOLDS.adoptionWindowDays} days`, formula: 'count of failed/dead inbound events vs processed events in the window', thresholds: 'GREEN ≥ 1 processed event and 0 failed/dead; RED any failed/dead event; UNKNOWN without inbound events in the window (no data invented)' },
 ];
 const CAT = new Map(INDICATOR_CATALOGUE.map((c) => [c.key, c]));
 
@@ -272,17 +287,25 @@ export function indicatorsFor(f: CsOrgFacts, now: Date, t: CsThresholds = CS_THR
     const d = daysBetween(nowMs, trial);
     out.push(ind('trial_window', d <= t.trialRedDays ? 'RED' : d <= t.trialAmberDays ? 'AMBER' : 'GREEN', d));
   }
+
+  // D-71 operational reliability: failed / dead inbound integration events are not successful usage.
+  const failedEvents = f.integrationFailuresInWindow ?? 0;
+  if (failedEvents > 0) out.push(ind('operational_reliability', 'RED', failedEvents));
+  else if (f.integrationEventsInWindow > 0) out.push(ind('operational_reliability', 'GREEN', 0));
+  else out.push(ind('operational_reliability', 'UNKNOWN', null));
   return out;
 }
 
 export type OverallHealth = 'GREEN' | 'AMBER' | 'RED' | 'UNKNOWN';
-/** Worst status among the indicators that have a GREEN/AMBER/RED reading. UNKNOWN and NOT_APPLICABLE never count. No weights, no score. */
-export function overallHealth(indicators: readonly Indicator[]): OverallHealth {
-  const known = indicators.map((i) => i.status).filter((s): s is 'GREEN' | 'AMBER' | 'RED' => s === 'GREEN' || s === 'AMBER' || s === 'RED');
-  if (!known.length) return 'UNKNOWN';
-  if (known.includes('RED')) return 'RED';
-  if (known.includes('AMBER')) return 'AMBER';
-  return 'GREEN';
+/**
+ * D-71: the only overall-health rule is the canonical, versioned definition in customer-health.ts.
+ * Kept as a compatibility wrapper for callers that already hold an indicator list.
+ */
+export function overallHealth(
+  indicators: readonly Indicator[],
+  severeEvents: readonly SevereCustomerHealthEvent[] = [],
+): OverallHealth {
+  return computeCustomerHealth(indicators, severeEvents).status;
 }
 
 export function adoptionOf(f: CsOrgFacts, t: CsThresholds = CS_THRESHOLDS) {
@@ -313,12 +336,19 @@ export function renewalsOf(f: CsOrgFacts, now: Date) {
 /** One portfolio row (what the list shows); detail adds indicators, milestones and tasks. */
 export function orgRow(f: CsOrgFacts, now: Date, t: CsThresholds = CS_THRESHOLDS) {
   const indicators = indicatorsFor(f, now, t);
+  const health = computeCustomerHealth(indicators, f.severeHealthEvents ?? []);
   const ms = milestonesFor(f).filter((m) => m.applicable);
   const r = renewalsOf(f, now);
   return {
     orgRef: f.orgRef, name: f.name, nameAr: f.nameAr, product: f.product, market: f.market,
     ownerSub: f.account?.ownerSub ?? null,
-    health: overallHealth(indicators),
+    health: health.status,
+    healthScore: health.aggregateScore,
+    healthAggregateStatus: health.aggregateStatus,
+    healthOverridden: health.overridden,
+    healthOverride: health.override,
+    healthDefinitionVersion: health.version,
+    healthDimensions: health.dimensions.map((d) => ({ key: d.key, weight: d.weight, status: d.status })),
     indicators: Object.fromEntries(indicators.map((i) => [i.key, i.status])) as Record<IndicatorKey, IndicatorStatus>,
     onboardingPct: onboardingProgress(f, now).pct,
     milestonesReached: ms.filter((m) => m.reached).length, milestonesTotal: ms.length,

@@ -2553,7 +2553,7 @@
       "fieldPriority": "Priority",
       "fieldCategory": "Category",
       "title": "Customer Success Center",
-      "hint": "Business organisation portfolio with deterministic health indicators, ownership, onboarding milestones, renewals and CS tasks. No AI scores — worst applicable indicator wins.",
+      "hint": "Business organisation portfolio with deterministic health indicators, ownership, onboarding milestones, renewals and CS tasks. No AI scoring — D-71 canonical weighted six-dimension health with a severe SAFETY/RELIABILITY override.",
       "loading": "Loading Customer Success…",
       "loadingOrg": "Loading organisation…",
       "loadingTasks": "Loading tasks…",
@@ -2600,7 +2600,7 @@
       "overdueCount": "{{n}} overdue",
       "emptyOrgs": "No organisations in scope for these filters.",
       "truncated": "List truncated — refine filters.",
-      "healthDashHint": "Every indicator names its system of record, formula and thresholds. Overall health is the worst GREEN/AMBER/RED among applicable indicators.",
+      "healthDashHint": "Every indicator names its system of record, formula and thresholds. Overall health is the D-71 versioned weighted score across six dimensions (adoption, successful usage, retention, billing health, support burden, operational reliability); UNKNOWN/NOT_APPLICABLE never count, and an active severe SAFETY or RELIABILITY event forces RED.",
       "source": "Source",
       "formula": "Formula",
       "thresholds": "Thresholds",
@@ -2615,7 +2615,8 @@
         "support_load": "Support load",
         "escalations": "Escalations",
         "renewal_window": "Renewal window",
-        "trial_window": "Trial window"
+        "trial_window": "Trial window",
+        "operational_reliability": "Operational reliability"
       },
       "taskFilters": {
         "open": "Open",
