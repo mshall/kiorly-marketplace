@@ -1,3 +1,4 @@
+import { operatingModeOf } from './applicant-questions';
 import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { applicantRejectionNote } from '../provider-applications/provider-applications-public';
 import { applicantCorrectionReason, applicantRejectionFor, applicantTaskState } from './applicant-rejection';
@@ -6,8 +7,8 @@ import { applicantCorrectionReason, applicantRejectionFor, applicantTaskState } 
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
 const AT = '2026-12-04T09:00:00.000Z';
-const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE', orgRef: 'org_u' });
-const baseRecord = (): Rec => providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE', verificationMode: 'FIXTURE', at: AT, by: 'applicant' }, pack());
+const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: operatingModeOf('B'), orgRef: 'org_u' });
+const baseRecord = (): Rec => providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: operatingModeOf('B'), verificationMode: 'FIXTURE', at: AT, by: 'applicant' }, pack());
 
 /** A rejected record built by the real engine: one document verified, one uploaded, one rejected, the rest untouched. */
 function rejectedRecord(note: string = applicantRejectionNote('MISSING_DOCUMENTS')): Rec {

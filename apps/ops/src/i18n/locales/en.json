@@ -88,6 +88,31 @@
     "noAccessTitle": "No access",
     "noAccessBody": "This console is for Kiorly operations staff (ops_admin or super_admin)."
   },
+  "stepUpModal": {
+    "title": "Sign in with MFA to confirm this action",
+    "body": "This action needs a fresh multi-factor check. A secure sign-in window opens; once you confirm there, the action runs automatically. Nothing is applied before that.",
+    "action": "Action",
+    "continue": "Continue with MFA",
+    "cancel": "Cancel",
+    "waiting": "Waiting for your MFA confirmation in the sign-in window.",
+    "waitingHint": "Complete the check in the window that opened and keep this page open. If you close it, the action is rejected.",
+    "blocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again, or continue on the full sign-in page.",
+    "again": "Open the sign-in window again",
+    "fullPage": "Continue on the full page",
+    "rejectedTitle": "Action rejected",
+    "rejected": "Rejected: this step was not confirmed with MFA.",
+    "nothingChanged": "Nothing was changed.",
+    "close": "Close",
+    "reason": {
+      "cancelled": "The MFA check was cancelled.",
+      "failed": "The MFA check failed or was not completed.",
+      "timeout": "The MFA check timed out.",
+      "expired": "The confirmation expired before it could be used.",
+      "mismatch": "The request changed after it was confirmed, so it was not applied.",
+      "account": "The MFA check was completed by a different account.",
+      "server": "The server did not accept the MFA check."
+    }
+  },
   "common": {
     "actions": "Actions",
     "skipToContent": "Skip to main content",

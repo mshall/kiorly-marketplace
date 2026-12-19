@@ -30,6 +30,8 @@ export function useFlagError() {
       void stepUp?.("/flags");
       return;
     }
+    // the in-page MFA modal already said it: the step was rejected because it was not confirmed with MFA (nothing applied)
+    if (e instanceof ApiError && e.code === "STEP_UP_REJECTED") { toast.error(e.message); return; }
     toast.error(errMsg(e, t("states.errorTitle")));
   };
 }
