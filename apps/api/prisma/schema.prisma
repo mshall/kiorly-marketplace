@@ -11450,3 +11450,109 @@ model SubscriptionCreditLedgerEntry {
   @@index([subscriptionId, createdAt])
   @@index([createdAt])
 }
+
+// ───────────────────────── V6-G Laboratory adapter for provider sites (additive; no change to existing tables) ─────────────────────────
+
+/// A priced, itemised quote shown to one guest session or patient on a provider site. Prices come from the lab's own price list at quote time and are re-checked at order time.
+model LabSiteQuote {
+  quoteId            String   @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  actorKey           String
+  labId              String
+  codes              Json
+  collectionType     String
+  slotStartsAt       DateTime
+  slotEndsAt         DateTime
+  addressHash        String?
+  serviceRequestId   String?
+  reviewedBy         String
+  lines              Json
+  subtotalMinor      Int
+  collectionFeeMinor Int
+  totalMinor         Int
+  currency           String
+  validUntil         DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([siteId, actorKey])
+}
+
+/// A service request (a doctor's request for tests) shared by a patient through a provider site. `original` and `source` are written once and never updated.
+model LabSiteRequest {
+  requestId        String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  labId            String
+  correlationId    String
+  requestKey       String
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  source           Json
+  original         Json
+  labOrderId       String?
+  referrerClinicId String?
+  lines            Json
+  withheldCount    Int       @default(0)
+  state            String
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  revokedAt        DateTime?
+  expiresAt        DateTime
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, state])
+  @@index([ownerSub])
+}
+
+/// The provider-site side of one lab order: journey axes, the lab's own order status and specimen outcome. The lab booking, payment and results stay in their own tables.
+model LabSiteOrder {
+  orderId          String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  correlationId    String
+  requestKey       String
+  quoteId          String    @unique
+  bookingId        String    @unique
+  labId            String
+  serviceRequestId String?
+  rebookOf         String?
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  contactPhoneHash String?
+  journey          Json
+  commercialSource String
+  labStatus        String?
+  specimen         Json
+  hadRelease       Boolean   @default(false)
+  seenEvents       Json
+  open             Boolean   @default(true)
+  claimedAt        DateTime?
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([ownerSub])
+  @@index([open, updatedAt])
+}
+
+/// Service area of a lab branch for home collection, declared by the lab. A branch without rows has no restriction known to the site (the lab still checks at order intake).
+model LabSiteHomeArea {
+  id          String   @id
+  labId       String
+  governorate String
+  area        String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([labId, active])
+}

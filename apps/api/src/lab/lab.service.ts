@@ -46,6 +46,10 @@ export class LabService implements OnModuleInit {
   }
 
   /** Structured results name the lab that actually performed the tests; when it is not the booked lab a REFERENCE_LAB settlement line is produced (no price is invented). */
+  /** V6-G: provider sites follow the lab's own order status. Listeners run after the registration check; one that fails never changes how the lab event is handled. */
+  private readonly statusListeners: Array<(e: { bookingId: string; nextStatus: string }) => Promise<void>> = [];
+  addStatusListener(fn: (e: { bookingId: string; nextStatus: string }) => Promise<void>): void { this.statusListeners.push(fn); }
+
   async notePerformingLab(orderId: string, performingLabId: string) {
     await this.prisma.labBooking.updateMany({ where: { OR: [{ partnerOrderId: orderId }, { id: orderId }], performingLabId: null }, data: { performingLabId } });
   }
@@ -247,6 +251,7 @@ export class LabService implements OnModuleInit {
     const b = await this.prisma.labBooking.findFirst({ where: { OR: [...(d.orderId ? [{ partnerOrderId: d.orderId }] : []), ...(d.sourceRef ? [{ id: d.sourceRef }] : [])] } });
     if (!b) return 'UNKNOWN_ORDER';
     if (await this.foreign(b, ctx, 'LabOrderStatusChanged')) return 'IGNORED';
+    if (d.nextStatus) for (const l of this.statusListeners) await l({ bookingId: b.id, nextStatus: d.nextStatus }).catch(() => undefined);
     if (FINAL.has(b.status)) return 'IGNORED';
     if (d.nextStatus === 'COLLECTED') return (await this.move(b, ['PAID', 'SUBMITTED'], 'COLLECTED')) ? 'APPLIED' : 'IGNORED';
     if (d.nextStatus === 'CANCELLED') { await this.reject(b, 'LAB_CANCELLED'); return 'APPLIED'; }
