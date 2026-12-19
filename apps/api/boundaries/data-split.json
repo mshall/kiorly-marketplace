@@ -1,0 +1,171 @@
+{
+  "_doc": "Database placement for the three-database split (Docs/DATA_SEPARATION_PLAN.md). Databases: MARKETPLACE, PROVIDER, PLATFORM (control plane, identity mapping, Pay ledger, comms/outbox, audit). The default placement of a model comes from boundaries/table-ownership.json (declared owner, else the single zone whose code uses it, else SHARED) with SHARED mapped to PLATFORM. `overrides` below move a model to a different database and are the only hand-edited placement list. `replicatedKernel` models exist once in EVERY database (each service owns its own copy, never read across). `resolutions` override the auto-proposed way the other databases reach a table (the default is computed by scripts/data-split.mjs). Generated output: boundaries/table-database-map.json (never hand-edit). No exceptions list: a cross-database relation or an unowned model fails `npm run data-split:check`.",
+  "databases": {
+    "MARKETPLACE": {
+      "env": "DATABASE_URL_MARKETPLACE",
+      "zone": "MARKETPLACE",
+      "schemaDir": "prisma/split/marketplace"
+    },
+    "PROVIDER": {
+      "env": "DATABASE_URL_PROVIDER",
+      "zone": "PROVIDER",
+      "schemaDir": "prisma/split/provider"
+    },
+    "PLATFORM": {
+      "env": "DATABASE_URL_PLATFORM",
+      "zone": "SHARED",
+      "schemaDir": "prisma/split/platform"
+    }
+  },
+  "replicatedKernel": {
+    "_doc": "Per-database copies. OutboxEvent/InboxEvent are the cross-database event transport (each database writes its own outbox in the same transaction as the state change and consumes from its own inbox). ReplicaRecord holds event-fed read replicas. KvState is namespaced by key, so each service keeps its own copy.",
+    "models": [
+      "OutboxEvent",
+      "KvState"
+    ]
+  },
+  "overrides": {
+    "BookingVisitAddress": {
+      "db": "PROVIDER",
+      "reason": "visit address of a booking; booking core is PROVIDER (only the shared address module touched it)"
+    },
+    "SafetyAlert": {
+      "db": "PROVIDER",
+      "reason": "raised by booking and homecare (PROVIDER); SafetyAlertAction (PROVIDER) has a foreign key to it; ops reads through an owner API"
+    },
+    "PaymentDispute": {
+      "db": "PLATFORM",
+      "reason": "dispute of a payment: belongs with the Pay ledger (PaymentDispute has a foreign key to PaymentIntent); passport-finance reads through the Pay port"
+    },
+    "CmsPublishStaging": {
+      "db": "PLATFORM",
+      "reason": "authoring side of the CMS stays one unit: CmsPublishStaging has a foreign key to CmsContentDocument; public-site reads published content from an event-fed replica"
+    },
+    "CmsDamAsset": {
+      "db": "PLATFORM",
+      "reason": "CmsDamAssetVersion has a foreign key to CmsDamAsset; CMS authoring and DAM stay in one database; public-site reads assets from an event-fed replica"
+    },
+    "GrowthActivityPolicyVersion": {
+      "db": "MARKETPLACE",
+      "reason": "growth module data; only the ops console touched it"
+    },
+    "GrowthProviderFollowUpRule": {
+      "db": "MARKETPLACE",
+      "reason": "growth module data; only the ops console touched it"
+    },
+    "GrowthProviderFollowUpRun": {
+      "db": "MARKETPLACE",
+      "reason": "growth module data; only the ops console touched it"
+    },
+    "GrowthProviderFollowUpSchedulerLease": {
+      "db": "MARKETPLACE",
+      "reason": "growth scheduler lease; only the ops console touched it"
+    },
+    "LifecycleSegmentSnapshot": {
+      "db": "MARKETPLACE",
+      "reason": "growth lifecycle segmentation (no code reference found); sits with PatientLifecycle"
+    },
+    "RewardIssuanceBudget": {
+      "db": "MARKETPLACE",
+      "reason": "growth reward budget (no code reference found); sits with RewardLedgerEntry"
+    },
+    "CommunicationSuppression": {
+      "db": "PLATFORM",
+      "reason": "single communication layer: suppression is read by comms, messaging and patient preference code"
+    },
+    "NotificationPreference": {
+      "db": "PLATFORM",
+      "reason": "single communication layer and patient preference centre (engagement, patient, passport hub)"
+    },
+    "DeviceToken": {
+      "db": "PLATFORM",
+      "reason": "push tokens are used by the messaging hub, the only sender"
+    },
+    "CommsTemplate": {
+      "db": "PLATFORM",
+      "reason": "comms layer templates (comms admin, content-i18n); provider-success reads through the comms port"
+    },
+    "WhatsappTemplate": {
+      "db": "PLATFORM",
+      "reason": "messaging hub store; partner-onboarding reads through the comms port"
+    },
+    "ConsentRecord": {
+      "db": "PLATFORM",
+      "reason": "consent is identity-core data (patient consent service, passport hub); growth and diagnostics read through the consent port"
+    }
+  },
+  "payLedger": {
+    "_doc": "Kiorly Pay tables. Founder (19 Dec 2026): 'everything including databases' = approval on TEST ONLY. They move LAST (after every other group is verified), stay single-writer with the Pay owner (PLATFORM), and are reconciled by row counts and sums before and after. Ledger semantics are not changed: rows are copied verbatim, no transformation, no rewrite of ids, timestamps or amounts. Sum columns are derived by the script: every Int, BigInt or Decimal column whose name ends in Minor.",
+    "models": [
+      "PaymentIntent",
+      "PaymentAttempt",
+      "PayLink",
+      "PayLinkIssue",
+      "Refund",
+      "RefundDestinationChoice",
+      "LedgerTx",
+      "LedgerEntry",
+      "Payout",
+      "PspSettlementLine",
+      "PspSettlementFile",
+      "PspSetting",
+      "PayMatchSignal",
+      "PayFraudAssessment",
+      "PayOrgProviderPref",
+      "PayWebhookInbox",
+      "PayRoutingDecision",
+      "PayKillSwitch",
+      "PaymentMethodToken",
+      "PaymentDispute"
+    ]
+  },
+  "eventAppend": {
+    "_doc": "Append-only tables that the other databases write by emitting an event; the owner consumes it from its inbox and appends (idempotent by event id).",
+    "models": [
+      "AuditLog",
+      "AnalyticsEvent",
+      "GrowthEvent",
+      "WebhookReceipt",
+      "MessageLog"
+    ]
+  },
+  "ports": {
+    "_doc": "Owner module to port name (Docs/SERVICE_SEPARATION_DESIGN.md section 5). Modules not listed get <Module>Port in the plan.",
+    "pay": "PayPort",
+    "booking": "BookingPort",
+    "catalog": "ProviderDirectoryPort",
+    "provider-registry": "ProviderDirectoryPort",
+    "kiorly": "ClinicLinkPort",
+    "patient": "PatientIdentityPort",
+    "passport": "PatientIdentityPort",
+    "family-hub": "PatientIdentityPort",
+    "organization-registry": "OrganizationRegistryPort",
+    "relationships": "OrganizationRegistryPort",
+    "comms": "NotifyPort",
+    "messaging": "NotifyPort",
+    "engagement": "NotifyPort",
+    "growth": "AttributionPort",
+    "control-plane": "FlagPort",
+    "commissions": "CommissionsPort",
+    "content-i18n": "ContentPort"
+  },
+  "resolutions": {
+    "_doc": "Hand overrides of the auto-proposed access mode per model: { Model: { mode: OWNER_API | READ_REPLICA | EVENT_APPEND, note } }. The rest is computed.",
+    "AuditLog": {
+      "mode": "EVENT_APPEND",
+      "note": "zones emit audit.recorded through their own outbox; the platform audit writer appends (hash chain stays single-writer)"
+    },
+    "PatientProfile": {
+      "mode": "OWNER_API",
+      "note": "identity core: zones read a snapshot through PatientIdentityPort; replica table keeps id, name and status only for degraded reads"
+    },
+    "PaymentIntent": {
+      "mode": "OWNER_API",
+      "note": "Pay is single-writer; booking commands carry idempotency keys (design section 7); status reads from replica after payment events"
+    },
+    "FlagDefinition": {
+      "mode": "READ_REPLICA",
+      "note": "flag snapshot with last-known-good cache; flag.changed event"
+    }
+  }
+}
