@@ -11520,6 +11520,38 @@ model ClinicSiteBooking {
   @@index([open, updatedAt])
 }
 
+/// V6-I: links a provider site to the radiology centre (RIS/PACS facility) it fronts, and says whether it is an independent centre or an internal department. Additive.
+model RadiologySiteCentre {
+  siteId         String   @id
+  organizationId String
+  branchId       String?
+  facilityId     String
+  mode           String // INDEPENDENT_CENTRE | INTERNAL_DEPARTMENT
+  active         Boolean  @default(true)
+  linkedBy       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+/// V6-I: kind-discriminated records of the radiology provider-site journey (QUOTE, REQUEST, DOCUMENT metadata, SHARE, SHARE_TOKEN hash, IDEM, AUDIT). The unique key decides every race;
+/// `version` is the compare-and-set guard. No document bytes, no image, no report text is stored here (documents live in the vault, reports and images at the centre).
+model RadiologySiteRecord {
+  id        String   @id @default(cuid())
+  kind      String
+  scope     String
+  key       String
+  status    String?
+  data      Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, scope, key])
+  @@index([kind, scope, status])
+}
+
 // ───────────────────────── V6-H: Dental adapter of the provider-sites engine (additive; PROVIDER_SITES_ENABLED stays OFF) ─────────────────────────
 /// A server-priced quote for one Dental service on a provider site. The chair, equipment and clinician are picked together by the shared scheduling check and re-checked when the request is made.
 model DentalSiteQuote {

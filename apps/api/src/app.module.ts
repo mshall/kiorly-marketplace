@@ -89,6 +89,7 @@ import { ProviderSitesModule } from './provider-sites/provider-sites-public';
 import { ProviderEntitlementsModule } from './provider-entitlements/provider-entitlements-public';
 import { ProviderSiteSeoModule } from './provider-site-seo/provider-site-seo-public';
 import { ProviderSiteBookingModule } from './provider-site-booking/provider-site-booking-public';
+import { ProviderSiteRadiologyModule } from './provider-site-radiology/provider-site-radiology-public';
 import { ProviderSiteClinicModule } from './provider-site-clinic/provider-site-clinic-public';
 import { ProviderSiteDentalModule } from './provider-site-dental/provider-site-dental-public';
 import { CommissionsModule } from './commissions/commissions-public';
