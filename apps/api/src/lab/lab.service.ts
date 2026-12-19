@@ -1,6 +1,6 @@
 import { CommissionRateService } from '../commissions/commissions-public';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../growth/growth-ports-public';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { LabBooking, Prisma } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
@@ -12,7 +12,7 @@ import { EngagementService } from '../engagement/engagement-public';
 import { PatientService } from '../patient/patient-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService, Tx } from '../prisma/prisma.service';
-import { RecordsService } from '../records/records-public';
+import { RECORDS_RELAY, type RecordsRelayPort } from '../common/ports/records-relay.port';
 import { LabClient, LabOrderIntent } from './lab.client';
 import { LabOrderRelayService } from './lab-order-relay.service';
 import { consentTokenFor } from '../common/lab-order-token';
@@ -32,7 +32,7 @@ const FINAL = new Set(['RESULT_RELEASED', 'REJECTED', 'CANCELLED']);
 @Injectable()
 export class LabService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly client: LabClient, private readonly pay: PayService, private readonly records: RecordsService,
+    private readonly prisma: PrismaService, private readonly client: LabClient, private readonly pay: PayService, @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
     private readonly patients: PatientService, private readonly engagement: EngagementService, private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly rates: CommissionRateService, private readonly relay: LabOrderRelayService,
     @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort, // GRW-P4-B2: product decision (optional: absent = exactly as before)
   ) {}

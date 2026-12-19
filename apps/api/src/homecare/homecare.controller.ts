@@ -6,7 +6,7 @@ import { AuthUser, CurrentUser, OpsOnly, Public } from '../common/auth';
 import { OkDto } from '../common/dto';
 import { conflict } from '../common/errors';
 import { BookingService } from '../booking/booking-public';
-import { continuityIdFrom } from '../growth/growth-ports-public';
+import { continuityIdFrom } from '../common/ports/growth.port';
 import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
 import { TrustService } from '../trust/trust-public';
 import { CarePlanService } from './care-plan.service';

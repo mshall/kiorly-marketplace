@@ -25,5 +25,10 @@ export interface ClinicLinkPort {
   recordPayout(body: { payoutRef: string; clinicId: string; amount: number; currency: string; paidAt: string; depositPaymentRefs: string[]; commissionDeducted?: number }): Promise<any>;
   recordCommissionCollection(body: Record<string, unknown>, clinicId?: string): Promise<any>;
   recordCommissionRate(body: Record<string, unknown>): Promise<any>;
+  referralLink(code: string): Promise<any>;
+  referralLinks(q: { updatedSince?: string; limit?: number; cursor?: string }): Promise<any>;
+  staffPhoneMatch(clinicId: string, hashes: readonly string[]): Promise<any>;
+  syncReviews(body: Record<string, unknown>): Promise<{ status: number; data: { accepted?: number; rejected?: { reviewId: string; reason: string }[] } }>;
+  upsertRecordShareConsents(kiorlyPatientId: string, consents: { scope: string; granted: boolean }[], clinicId?: string): Promise<any>;
 }
 export const CLINIC_LINK = Symbol('CLINIC_LINK');
