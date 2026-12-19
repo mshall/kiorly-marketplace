@@ -1,6 +1,5 @@
 import { Global, Module } from '@nestjs/common';
 import { COMMISSION_NETTING_PORT } from '../common/commission-netting-port';
-import { KiorlyModule } from '../kiorly/kiorly-public';
 import { OutboxModule } from '../outbox/outbox-public';
 import { CommissionClaimsService } from './commission-claims.service';
 import { COMMISSION_COLLECTOR, MockCommissionCollector, RealCommissionCollector, collectorForMode } from './commission-collector';
@@ -23,7 +22,7 @@ import { CommissionWebhookRoutes } from './commission-webhook.routes';
 
 @Global()
 @Module({
-  imports: [OutboxModule, KiorlyModule],
+  imports: [OutboxModule],
   controllers: [CommissionOpsController, CommissionRatesController, CommissionPolicyController, CommissionPartnerStatementController, MarketplaceCommissionController],
   providers: [
     CommissionClaimsService, CommissionConfigService, CommissionPolicyService, CommissionSettlementService, CommissionPartnerStatementService, CommissionRateService, CommissionQueryService, CommissionCollectionService, MockCommissionCollector, RealCommissionCollector, MarketplaceCommissionService,

@@ -4,7 +4,7 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common
 import { decryptField, encryptField } from '../common/crypto';
 import { addressHash, ipHashOf } from '../common/privacy-hash';
 import { PrismaService } from '../prisma/prisma.service';
-import { normalizeContact } from '../availability/availability-public';
+import { normalizeContact } from '../common/contact-normalize';
 import { COMPLAINT_STATUSES, ESCALATION_LADDER, GUEST_CATEGORIES, REFUND_STATUSES, TICKET_STATUSES, canMove, escalationDue, isTicketRef, newTicketRef, normalizeRef, publicSupportPolicy, publicTicketView, type SupportPolicyRow } from './guest-support-core';
 
 const DEDUPE_MS = 24 * 3_600_000;

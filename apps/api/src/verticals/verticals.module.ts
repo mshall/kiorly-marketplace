@@ -1,3 +1,4 @@
+import { VISIT_OUTCOME_REGISTRAR } from '../common/ports/visit-outcome.port';
 import { Global, Module } from '@nestjs/common';
 import { HttpVerticalAdapter } from './verticals-http.adapter';
 import { MockVerticalAdapter } from './verticals-mock.adapter';
@@ -14,7 +15,7 @@ import { VerticalsWebhookRoutes } from './verticals-webhook.routes';
 @Global()
 @Module({
   controllers: [VerticalsController, VerticalGrantsController, SurveyController],
-  providers: [VerticalsService, VerticalEventsService, SurveyService, MockVerticalAdapter, HttpVerticalAdapter, { provide: VERTICAL_PORT, useFactory: (m: MockVerticalAdapter, h: HttpVerticalAdapter) => (process.env.VERTICALS_MODE === 'real' ? h : m), inject: [MockVerticalAdapter, HttpVerticalAdapter] }, VerticalsWebhookRoutes],
-  exports: [VerticalsService, VerticalEventsService, SurveyService],
+  providers: [VerticalsService, VerticalEventsService, { provide: VISIT_OUTCOME_REGISTRAR, useExisting: VerticalEventsService }, SurveyService, MockVerticalAdapter, HttpVerticalAdapter, { provide: VERTICAL_PORT, useFactory: (m: MockVerticalAdapter, h: HttpVerticalAdapter) => (process.env.VERTICALS_MODE === 'real' ? h : m), inject: [MockVerticalAdapter, HttpVerticalAdapter] }, VerticalsWebhookRoutes],
+  exports: [VerticalsService, VerticalEventsService, VISIT_OUTCOME_REGISTRAR, SurveyService],
 })
 export class VerticalsModule {}

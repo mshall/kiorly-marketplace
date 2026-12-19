@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { assertDomain } from './identity-access';
 import { load, record, table, type Db } from './identity-store';
 import type { EntityType } from './identity.types';
@@ -19,7 +19,7 @@ async function unique<T>(code: string, fn: () => Promise<T>): Promise<T> {
 /** The canonical indexes. Relationships, memberships, credentials and privileges are not decided here: an index entry grants nothing. */
 @Injectable()
 export class OrganizationRegistryService {
-  constructor(private readonly prisma: PrismaService, private readonly providers: ProviderRegistryService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
 
   async createOrganization(u: AuthUser, input: { market: string; classifications: string[]; legalName: string; legalNameAr: string; tradingNames?: string[]; registrationAuthority: string; registrationNumber: string }) {
     assertDomain(u, 'ORGANIZATION');
