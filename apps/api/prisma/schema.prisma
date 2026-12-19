@@ -11296,3 +11296,42 @@ model ProviderSiteEvent {
 
   @@index([siteId, createdAt])
 }
+
+/// D-61 (founder directive, 19 Dec 2026): append-only subscription credit grant ledger (Marketplace credit subledger).
+/// Records only an approved unused-value credit decision and its calculation basis; product billing remains the
+/// subscription/invoice/revenue source of truth. No cash-out columns: ledgerOnly=true, cashWithdrawalAllowed=false
+/// are locked by CHECK constraints; UPDATE/DELETE are refused by a trigger; two unique indexes prevent double credits.
+model SubscriptionCreditLedgerEntry {
+  id                    String   @id
+  idempotencyKey        String   @unique
+  kind                  String   @default("DOWNGRADE_UNUSED_VALUE")
+  status                String   @default("POSTED")
+  policyVersion         String
+  subscriptionId        String
+  fromPlanId            String
+  toPlanId              String
+  periodInterval        String
+  currency              String
+  periodStart           DateTime
+  periodEnd             DateTime
+  effectiveAt           DateTime
+  remainingMs           BigInt
+  periodMs              BigInt
+  fromPlanPriceMinor    Int
+  toPlanPriceMinor      Int
+  paidMinor             Int
+  oldPlanUnusedMinor    Int
+  newPlanUnusedMinor    Int
+  creditMinor           Int
+  rounding              String   @default("HALF_UP_MINOR_UNIT")
+  ledgerOnly            Boolean  @default(true)
+  cashWithdrawalAllowed Boolean  @default(false)
+  sourceInvoiceRef      String
+  reason                String?
+  recordedBy            String
+  createdAt             DateTime @default(now())
+
+  @@unique([subscriptionId, periodStart, periodEnd], map: "SubscriptionCreditLedgerEntry_period_key")
+  @@index([subscriptionId, createdAt])
+  @@index([createdAt])
+}
