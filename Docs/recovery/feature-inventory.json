@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "2f8e347ab66a0d00926b16aba56bda70398d8f98",
+  "commit": "d45a8388b6c0d4fdbad1123fc3a4764cfa8e9440",
   "baseRef": "deepseek/merge-412"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -71204,6 +71204,7 @@
     "apps/api/src/growth/cross-product/continuity-rules.ts",
     "apps/api/src/lab/lab.controller.ts",
     "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
     "apps/api/src/public-site/site-index.service.ts"
    ],
    "enforcedInApi": true
@@ -73749,7 +73750,8 @@
    "apiFiles": [
     "apps/api/src/lab/lab-facility-ops.service.ts",
     "apps/api/src/lab/lab.service.ts",
-    "apps/api/src/partner-onboarding/steps.ts"
+    "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts"
    ],
    "enforcedInApi": true
   },

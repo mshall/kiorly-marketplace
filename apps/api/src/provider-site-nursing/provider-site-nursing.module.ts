@@ -29,7 +29,7 @@ export const NursingStaffAuthToken = Symbol('NURSING_SITE_STAFF_AUTH');
  * switch and `nursing.passport_portal` stays launch-locked: this module never reads, writes or bypasses either.
  */
 @Module({
-  imports: [PrismaModule, PayModule, FamilyHubModule, ProviderSitesModule, ProviderSiteBookingModule, ProviderDomainsModule],
+  imports: [PrismaModule, ProviderDomainsModule, PayModule, FamilyHubModule, ProviderSitesModule, ProviderSiteBookingModule],
   providers: [
     { provide: NursingStaffAuthToken, useValue: DENY_STAFF },
     {
