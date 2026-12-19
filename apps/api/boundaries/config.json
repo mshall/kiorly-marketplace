@@ -1,0 +1,11 @@
+{
+  "_doc": "Per-rule severity. error = a violation not in baseline.json fails lint:boundaries; warn = printed only. Existing violations live in baseline.json and never fail. Flip warn to error by editing this file (founder/coordinator decision, see Docs/SERVICE_SEPARATION_DESIGN.md stage 1).",
+  "rules": {
+    "R1": "error",
+    "R2": "error",
+    "R3": "error",
+    "R4": "warn",
+    "R5": "error",
+    "R6": "warn"
+  }
+}
