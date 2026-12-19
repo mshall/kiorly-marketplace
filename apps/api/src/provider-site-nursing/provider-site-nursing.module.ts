@@ -4,7 +4,7 @@ import { FamilyHubModule, FamilyHubService } from '../family-hub/family-hub-publ
 import { PayModule, PayService } from '../pay/pay-public';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
+import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
 import { MarketplaceNursingBackend } from './marketplace-nursing-backend';
@@ -29,7 +29,7 @@ export const NursingStaffAuthToken = Symbol('NURSING_SITE_STAFF_AUTH');
  * switch and `nursing.passport_portal` stays launch-locked: this module never reads, writes or bypasses either.
  */
 @Module({
-  imports: [PrismaModule, PayModule, FamilyHubModule, ProviderSitesModule, ProviderSiteBookingModule],
+  imports: [PrismaModule, PayModule, FamilyHubModule, ProviderSitesModule, ProviderSiteBookingModule, ProviderDomainsModule],
   providers: [
     { provide: NursingStaffAuthToken, useValue: DENY_STAFF },
     {
