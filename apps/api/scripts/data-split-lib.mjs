@@ -202,7 +202,7 @@ datasource db {
 
 /** Text of the derived schema for one database. Throws when a model in it references a model of another database. */
 export function buildSplitSchema(db, schema, models) {
-  const kernelOrDb = (m) => models[m].db === db || models[m].db === 'ALL';
+  const kernelOrDb = (m) => models[m]?.db === db || models[m]?.db === 'ALL'; // a model the baseline map does not know yet (merged after it) is simply not in the baseline
   const inDb = schema.models.filter((b) => kernelOrDb(b.name));
   const parts = [splitHeader(db)];
   for (const b of inDb) {
