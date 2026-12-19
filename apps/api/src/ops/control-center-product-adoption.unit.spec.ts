@@ -4,6 +4,7 @@ import {
   projectProductAdoption, readinessCountsOf, verticalMilestoneCatalogue, verticalMilestonesFor,
   type ProductAdoptionFacts,
 } from './control-center-product-adoption';
+import { ACTIVE_USAGE_DEFINITION_VERSION } from './active-usage';
 
 const base = (o: Partial<ProductAdoptionFacts> = {}): ProductAdoptionFacts => ({
   orgRef: 'org-1', market: 'EG', vertical: 'CLINIC', name: 'Cairo Clinic', nameAr: 'عيادة القاهرة',
@@ -73,13 +74,22 @@ describe('OPS-02 product adoption analytics (pure)', () => {
       firstStandaloneWorkflowAt: '2027-01-15T00:00:00.000Z',
       standaloneWorkflowsInWindow: 4,
       standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT',
+      standaloneWindowDays: 30,
     }, 30);
     expect(standalone.firstSuccessfulWorkflow).toEqual({
       key: 'FIRST_STANDALONE_CLINIC_WORKFLOW',
       reached: true,
       at: '2027-01-15T00:00:00.000Z',
     });
-    expect(standalone.featureUtilization).toEqual({ kind: 'STANDALONE_WORKFLOWS', inWindow: 4, windowDays: 30 });
+    expect(standalone.featureUtilization).toEqual({
+      kind: 'STANDALONE_WORKFLOWS', inWindow: 4, windowDays: 30,
+      definitionVersion: ACTIVE_USAGE_DEFINITION_VERSION, basis: 'COMPLETION',
+    });
+    expect(standalone.activeUsage).toEqual(expect.objectContaining({
+      version: ACTIVE_USAGE_DEFINITION_VERSION, vertical: 'CLINIC', completionEvent: 'CLINICAL_ENCOUNTER_COMPLETED',
+      count: 4, active: true, exclusion: null,
+    }));
+    expect(standalone.standaloneAdoption.inWindow).toBe(4);
     expect(standalone.standaloneAdoption.reached).toBe(true);
     expect(standalone.activationComplete).toBe(true);
     expect(standalone.privacy).toBe('OPERATIONAL_METADATA_ONLY');
@@ -119,7 +129,54 @@ describe('OPS-02 product adoption analytics (pure)', () => {
     expect(verticalMilestonesFor(base({ vertical: 'NURSE', firstVerticalBookingAt: '2027-01-01T00:00:00.000Z' })).find((m) => m.key === 'FIRST_HOME_VISIT_BOOKING')?.reached).toBe(true);
     expect(projectProductAdoption(base({ vertical: 'DENTAL', verticalBookingsInWindow: 4 }), 30).featureUtilization).toEqual({
       kind: 'VERTICAL_BOOKINGS', inWindow: 4, windowDays: 30,
+      definitionVersion: null, basis: 'LEGACY_OPERATIONAL_PROXY',
     });
+  });
+
+  it('D-65: only completion-kind partner evidence counts as active usage (own vertical, matching window, non-synthetic, not a proxy)', () => {
+    const live = base({ vertical: 'CLINIC', connectionStatus: 'LIVE', liveAt: '2027-01-01T00:00:00.000Z' });
+    // Legacy booking/event counts stay visible as labelled operational proxies, never as D-65 active usage.
+    const proxy = projectProductAdoption({ ...live, marketplaceBookingsInWindow: 7 }, 30);
+    expect(proxy.activeUsage.active).toBe(false);
+    expect(proxy.activeUsage.count).toBe(0);
+    expect(proxy.activeUsage.exclusion).toBe('NOT_COMPLETION_EVENT');
+    expect(proxy.featureUtilization.definitionVersion).toBeNull();
+    expect(proxy.featureUtilization.basis).toBe('LEGACY_OPERATIONAL_PROXY');
+    expect(proxy.featureUtilization.inWindow).toBe(7);
+
+    // The signed partner completion aggregate is canonical only for its own vertical and window.
+    const completed = (o: Partial<ProductAdoptionFacts>) => projectProductAdoption({
+      ...live,
+      firstStandaloneWorkflowAt: '2027-01-15T00:00:00.000Z',
+      standaloneWorkflowsInWindow: 4,
+      standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT',
+      standaloneWindowDays: 30,
+      ...o,
+    }, 30);
+    expect(completed({}).activeUsage.active).toBe(true);
+    // No reported window -> fail closed, never assume the requested one.
+    const noWindow = completed({ standaloneWindowDays: null });
+    expect(noWindow.activeUsage).toEqual(expect.objectContaining({ count: 0, active: false, exclusion: 'WINDOW_UNPROVEN' }));
+    expect(noWindow.featureUtilization).toEqual(expect.objectContaining({ kind: 'STANDALONE_WORKFLOWS', inWindow: 0, basis: 'COMPLETION', definitionVersion: ACTIVE_USAGE_DEFINITION_VERSION }));
+    // 90-day partner count must not be shown as the 30-day canonical count.
+    const mismatched = completed({ standaloneWindowDays: 90, standaloneWorkflowsInWindow: 12 });
+    expect(mismatched.activeUsage).toEqual(expect.objectContaining({ count: 0, active: false, exclusion: 'WINDOW_MISMATCH' }));
+    expect(mismatched.featureUtilization.inWindow).toBe(0);
+    // Another vertical's completion kind is not active usage for this vertical.
+    const wrongKind = completed({ standaloneWorkflowKind: 'DENTAL_VISIT_COMPLETED' });
+    expect(wrongKind.activeUsage.exclusion).toBe('NOT_COMPLETION_EVENT');
+    expect(wrongKind.featureUtilization.inWindow).toBe(0);
+    // Synthetic organisations never count active usage.
+    const synthetic = completed({ syntheticOrg: true });
+    expect(synthetic.activeUsage).toEqual(expect.objectContaining({ count: 0, active: false, exclusion: 'SYNTHETIC_ORG' }));
+    expect(synthetic.featureUtilization.inWindow).toBe(0);
+    // A 90-day projection accepts the same partner aggregate as canonical when evaluated for 90 days.
+    const at90 = projectProductAdoption({
+      ...live, firstStandaloneWorkflowAt: '2027-01-15T00:00:00.000Z', standaloneWorkflowsInWindow: 12,
+      standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT', standaloneWindowDays: 90,
+    }, 90);
+    expect(at90.activeUsage).toEqual(expect.objectContaining({ count: 12, active: true, windowDays: 90, exclusion: null }));
+    expect(at90.featureUtilization.inWindow).toBe(12);
   });
 
   it('readiness counts parse numbers only; report aggregates by vertical without PHI', () => {
@@ -127,12 +184,15 @@ describe('OPS-02 product adoption analytics (pure)', () => {
       expect.objectContaining({ doctors: 3, invitesPending: 1, catalogueItems: 9 }),
     );
     const rows = [
-      projectProductAdoption(base({ vertical: 'CLINIC', connectionStatus: 'LIVE', firstStandaloneWorkflowAt: '2027-01-01T00:00:00.000Z', standaloneWorkflowsInWindow: 1, standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT', readinessCounts: { doctors: 1 }, listingHasFees: true, listingHasNextSlot: true, workspaceProvisioned: true, subscriptionReady: true, readinessSteps: [{ key: 'fees', status: 'done' }, { key: 'availability', status: 'done' }] }), 30),
+      projectProductAdoption(base({ vertical: 'CLINIC', connectionStatus: 'LIVE', firstStandaloneWorkflowAt: '2027-01-01T00:00:00.000Z', standaloneWorkflowsInWindow: 1, standaloneWorkflowKind: 'CLINIC_COMPLETED_VISIT', standaloneWindowDays: 30, readinessCounts: { doctors: 1 }, listingHasFees: true, listingHasNextSlot: true, workspaceProvisioned: true, subscriptionReady: true, readinessSteps: [{ key: 'fees', status: 'done' }, { key: 'availability', status: 'done' }] }), 30),
       projectProductAdoption(base({ orgRef: 'org-2', vertical: 'PHARMACY', connectionStatus: 'IN_REVIEW' }), 30),
     ];
     const report = buildAdoptionReport(rows);
     expect(report.kind).toBe('adoption');
     expect(report.summary.byVertical.CLINIC.activeOrgs).toBe(1);
+    expect(report.summary.byVertical.CLINIC.activeUsageOrgs).toBe(1);
+    expect(report.summary.activeUsageOrgs).toBe(1);
+    expect(report.summary.activeUsageDefinitionVersion).toBe(ACTIVE_USAGE_DEFINITION_VERSION);
     expect(report.summary.byVertical.PHARMACY.orgs).toBe(1);
     expect(report.rows[0]).toEqual(expect.objectContaining({ orgRef: 'org-1', vertical: 'CLINIC' }));
     expect(JSON.stringify(report)).not.toMatch(/diagnosis|patient|MRN|prescription/i);

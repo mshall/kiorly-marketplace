@@ -38,6 +38,7 @@ import {
   enrichProductAdoptionWithPartnerSignals,
 } from './product-adoption-partner-enrichment';
 import { ProductPartnerReadClient } from './product-billing-projection.client';
+import { isSyntheticUsageOrg } from './active-usage';
 
 const DAY = 86_400_000;
 const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
@@ -431,7 +432,7 @@ export class ControlCenterCustomerSuccessService {
         select: { tenantId: true, organizationId: true, priority: true },
       }),
       this.prisma.customerSuccessTask.findMany({ where: { orgRef: { in: orgRefs }, status: { in: [...CS_OPEN_STATUSES] } }, select: { orgRef: true, kind: true, status: true, priority: true, dueAt: true } }),
-      canonicalIds.length ? this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } }) : Promise.resolve([]),
+      canonicalIds.length ? this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true, createdBy: true, registrationAuthority: true } }) : Promise.resolve([]),
       this.prisma.controlCenterTrustSafetyCase.findMany({
         where: {
           severity: { in: SEVERE_SAFETY_CASE_SEVERITIES },
@@ -537,6 +538,13 @@ export class ControlCenterCustomerSuccessService {
         tasks: taskCounters(tasks.filter((t) => t.orgRef === orgRef), now),
         account: acc ? { ownerSub: acc.ownerSub, renewalDueAt: iso(acc.renewalDueAt), trialEndsAt: iso(acc.trialEndsAt), revision: acc.revision } : null,
         severeHealthEvents: severeByOrg.get(orgRef) ?? [],
+        // D-65: registry-picker heuristic + fixture org-ref convention; synthetic orgs never count as active usage.
+        syntheticOrg: isSyntheticUsageOrg({
+          orgRef,
+          createdBy: legal?.createdBy ?? null,
+          legalName: legal?.legalName ?? c?.name ?? null,
+          registrationAuthority: legal?.registrationAuthority ?? null,
+        }),
       };
     });
     return { facts, portfolioScope };
@@ -1341,6 +1349,10 @@ export class ControlCenterCustomerSuccessService {
               }
             : null,
           severeHealthEvents: severeByOrg.get(row.orgRef) ?? [],
+          syntheticOrg: isSyntheticUsageOrg({
+            orgRef: row.orgRef,
+            legalName: row.name,
+          }),
         },
       };
     });

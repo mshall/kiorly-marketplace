@@ -115,6 +115,8 @@ export interface CsOrgFacts {
   account: { ownerSub: string | null; renewalDueAt: string | null; trialEndsAt: string | null; revision: number } | null;
   /** D-71 severe override inputs: active HIGH/CRITICAL Trust & Safety cases (SAFETY) and active SEV1/SEV2 incidents for the market (RELIABILITY). */
   severeHealthEvents?: SevereCustomerHealthEvent[];
+  /** D-65: organisation-level synthetic/test/demo marker (registry heuristic). Synthetic organisations never count as active usage. */
+  syntheticOrg?: boolean;
 }
 
 export type IndicatorStatus = 'GREEN' | 'AMBER' | 'RED' | 'UNKNOWN' | 'NOT_APPLICABLE';
@@ -180,10 +182,19 @@ export function productAdoptionFactsFromCs(f: CsOrgFacts): ProductAdoptionFacts 
     firstStandaloneWorkflowAt: null,
     standaloneWorkflowsInWindow: 0,
     standaloneWorkflowKind: null,
+    syntheticOrg: f.syntheticOrg === true,
+    standaloneWindowDays: null,
   };
 }
 
-/** Workflow utilization count used by the adoption_bookings indicator (vertical-specific). */
+/**
+ * Legacy workflow utilization proxy used by the adoption_bookings indicator (vertical-specific).
+ * NOTE (D-65): these counters include confirmed bookings / processed inbound messages — proxies that
+ * cannot prove a completed transaction. They are NOT canonical active usage. The versioned D-65
+ * canonical count is `activeUsage` on the product-adoption projection
+ * (`ACTIVE_USAGE_DEFINITION_VERSION`); migrating this indicator to completion evidence needs the
+ * vertical adapters and stays a residual.
+ */
 export function workflowUtilizationOf(f: CsOrgFacts): number {
   const v = normalizeAdoptionVertical(f.product ?? f.connection?.kind ?? null);
   if (v === 'CLINIC') return f.bookingsInWindow;
