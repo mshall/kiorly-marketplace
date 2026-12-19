@@ -6,7 +6,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
+import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
 import { ClinicSiteAdapter } from './clinic-site.adapter';
@@ -23,7 +23,7 @@ const DIRECT_AGREEMENT = { version: 'direct-none-v1', contracted: false, percent
  * It registers the CLINIC product binding (modules entitled only while the organisation has a Clinic behind it) and the adapter. PROVIDER_SITES_ENABLED stays the master switch.
  */
 @Module({
-  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule],
+  imports: [PrismaModule, ProviderDomainsModule, ProviderSitesModule, ProviderSiteBookingModule],
   providers: [
     {
       provide: ClinicSiteService, inject: [PrismaService, BookingService, CatalogService, PayService, FlagsService, ProviderSiteBookingService, ProviderDomainsRepoToken],
