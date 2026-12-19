@@ -11,7 +11,7 @@
  *  - sharing is patient-initiated, time-boxed, revocable and follows report revisions; there is no public image URL.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
-import type { I18nText } from '../provider-sites/site-model';
+import type { I18nText } from '../provider-sites/provider-sites-public';
 
 export const MODALITY_CLASSES = ['XR', 'US', 'CT', 'MR', 'MG', 'DX', 'NM', 'PT', 'FL', 'BMD', 'OPG', 'CBCT', 'CEPH', 'OTHER'] as const;
 export type ModalityClass = (typeof MODALITY_CLASSES)[number];
