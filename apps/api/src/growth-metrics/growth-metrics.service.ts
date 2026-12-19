@@ -6,7 +6,7 @@ const MAX_ROWS = 500_000;
 
 /** Server-side only: callers (patient organizer, Passport, waitlist) pass the session subject and the staff/synthetic flags; there is no public ingestion endpoint. */
 @Injectable()
-export class GrowthMetricsService {
+export class GrowthMeasurementService {
   constructor(private readonly prisma: PrismaService) {}
 
   salt(env: NodeJS.ProcessEnv = process.env) { return env.GROWTH_METRICS_SALT ?? ''; }

@@ -13,7 +13,7 @@ Lane V7-J. Code: `apps/api/src/growth-metrics/`. Migration `20271221800000_growt
 ## Event schema (closed whitelist)
 Fields: `eventId`, `name`, `cohortKind`, `surface` (WEB|APP), `market`, `outcome` (SUCCESS|FAILURE|DENIED), `readBackOk`, `taskKind` (closed list), `connectedProviders` (0..50), `occurredAt`. The subject is an HMAC-SHA256 pseudonym (`GROWTH_METRICS_SALT`, at least 16 chars; ingestion fails closed without it), set by the server from the session. Staff/synthetic flags also come from the server. Any other field (query, document name, token, address, notes, email) is rejected, not stored.
 Events: signup_started, signup_completed, passport_activated, invitation_sent, invitation_activated, first_task, document_retrieval, meaningful_return, direct_rebook, observed_need, provider_connected, waitlist_joined, waitlist_opt_out, support_contact, record_imported.
-Ingestion is server-side (`GrowthMetricsService.record`); there is no public endpoint.
+Ingestion is server-side (`GrowthMeasurementService.record`); there is no public endpoint.
 
 ## Metric definitions
 The authoritative table is `METRIC_DEFINITIONS` in `growth-metrics-core.ts` (source, denominator, cohort window, exclusions, deduplication, maturity, cost, owner, confidence rule, planning target). A unit test fails if any field is empty.
@@ -36,4 +36,4 @@ The authoritative table is `METRIC_DEFINITIONS` in `growth-metrics-core.ts` (sou
 | Institutions (180 acquired, 140+ active) | NOT computed here: organization registry / OB-19 | | |
 
 ## Not built (follow-up)
-Control Center read-only view: it needs an admin route, which regenerates shared route inventories and OpenAPI owned by others; no existing analytics screen could host it without editing others' files. `GrowthMetricsService.report()` is ready for it. Wiring the producers (organizer, Passport, waitlist) to call `record()` belongs to their owners.
+Control Center read-only view: it needs an admin route, which regenerates shared route inventories and OpenAPI owned by others; no existing analytics screen could host it without editing others' files. `GrowthMeasurementService.report()` is ready for it. Wiring the producers (organizer, Passport, waitlist) to call `record()` belongs to their owners.
