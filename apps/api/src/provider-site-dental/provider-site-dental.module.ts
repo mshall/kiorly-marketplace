@@ -4,7 +4,7 @@ import { DentalCareService } from '../dental-care/dental-care-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
+import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, MediaConsentRegistry, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
 import { DentalPrivateService } from './dental-private.service';
@@ -30,7 +30,7 @@ export const DENTAL_MODULES = ['dental.request'] as const;
  * Flag gates are never bypassed: with dental.enabled or dental.passport_portal OFF for the organisation, nothing of Dental is entitled, so nothing can be published.
  */
 @Module({
-  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule],
+  imports: [PrismaModule, ProviderDomainsModule, ProviderSitesModule, ProviderSiteBookingModule],
   providers: [
     { provide: StoreToken, inject: [PrismaService], useFactory: (db: PrismaService) => new PrismaDentalSiteStore(db) },
     {
