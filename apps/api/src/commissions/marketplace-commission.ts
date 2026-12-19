@@ -111,6 +111,8 @@ export function mxRuleProblems(raw: unknown): string[] {
   if (o.bookingSource !== 'ANY' && !(MX_BOOKING_SOURCES as readonly string[]).includes(o.bookingSource as string)) out.push('bookingSource must be KIOREX_MARKETPLACE, KIORLY_DIRECT or ANY');
   if (!(MX_VISIT_KINDS as readonly string[]).includes(o.visitKind as string)) out.push('visitKind must be FIRST_AT_FACILITY, REPEAT_AT_FACILITY or ANY');
   if (!isInt(o.percentBps, 0, 10_000)) out.push('percentBps must be an integer 0..10000');
+  // D-62: a direct provider-generated booking never carries marketplace acquisition commission; a nonzero direct rule is refused at configuration time.
+  if (o.bookingSource === 'KIORLY_DIRECT' && isInt(o.percentBps, 0, 10_000) && o.percentBps > 0) out.push('a KIORLY_DIRECT rule must have percentBps 0: direct provider-generated bookings carry no marketplace acquisition commission');
   if (o.capMinor != null && !isInt(o.capMinor, 0, 100_000_000)) out.push('capMinor must be a non-negative integer (minor units)');
   if (typeof o.requiresPackageCap !== 'boolean') out.push('requiresPackageCap must be boolean');
   if (typeof o.eligibilityNote !== 'string' || o.eligibilityNote.length < 1 || o.eligibilityNote.length > 500) out.push('eligibilityNote required (1..500)');

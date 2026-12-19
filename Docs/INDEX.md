@@ -26,6 +26,7 @@ Start with the [README](../README.md), then pick a document.
 | [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md) | OB-19 onboarding funnel KPIs (definitions, segments, small-cell suppression, metrics scrape and alarms) and OB-36 provider success (signals, health score, reminders with consent, caps, opt-out and holdout) |
 | [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md) | FIN-01 cross-vertical Business SaaS billing read contracts: SoT registry, KPI definitions, estimated vs authoritative vs unavailable vs cash |
 | [SUBSCRIPTION_CREDITS.md](SUBSCRIPTION_CREDITS.md) | D-61 fair unused-value credit on eligible subscription downgrades: proration policy, append-only credit ledger, double-credit and cash-withdrawal guards |
+| [ACQUISITION_FEE_CONFIGURATION.md](ACQUISITION_FEE_CONFIGURATION.md) | D-62 configurable payment-processing fee, marketplace acquisition commission (direct default zero) and tax lines; CONFIG_ONLY resolver and approval-evidence gate for real-money activation |
 | [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md) | OPS-03 Renewal & Retention: CS_RECORDED vs billing UNAVAILABLE lifecycle fields, calendar, notes, follow-ups, reports |
 | [PROVIDER_ACQUISITION_CRM.md](PROVIDER_ACQUISITION_CRM.md) | R10-17/19/20 provider acquisition CRM write lifecycle, activity policies, automated follow-ups (flags OFF) |
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
