@@ -23,7 +23,7 @@ export interface ContextPort { publishContext(site: SiteRecord, model: SiteModel
 /** Fresh role lookup. Called at the start of a protected action and again right before the commit, so a revoked permission stops a publish in flight. Return null for "no longer a member". */
 export interface AccessPort { currentRoles(sub: string, site: SiteRecord): Promise<readonly SiteRole[] | null> }
 
-export interface SitesConfig { previewSecrets: ReadonlyArray<string>; policyFor?: (site: SiteRecord) => SitePolicy; historyLimit?: number }
+export interface SitesConfig { previewSecrets: ReadonlyArray<string>; policyFor?: (site: SiteRecord) => SitePolicy | Promise<SitePolicy>; historyLimit?: number }
 const HISTORY_DEFAULT = 50;
 
 export interface PublishResult { revision: RevisionRecord; live: LivePointer; registryApplied: boolean; publicationVersion: number | null; purged: string[]; replay: boolean }
@@ -44,7 +44,7 @@ export class ProviderSitesService {
     if (!site || !(actor.ops || actor.system || actor.organizationIds.includes(site.organizationId))) throw new SitesError('SITE_NOT_FOUND', 'site not found');
     return site;
   }
-  private policy(site: SiteRecord): SitePolicy { return this.cfg.policyFor?.(site) ?? DEFAULT_POLICY; }
+  private async policy(site: SiteRecord): Promise<SitePolicy> { return (await this.cfg.policyFor?.(site)) ?? DEFAULT_POLICY; }
   private async require(actor: SiteActor, action: SiteAction, site: SiteRecord, fresh = true): Promise<SiteActor> {
     let a = actor;
     if (fresh && !actor.ops && !actor.system) {
@@ -115,7 +115,7 @@ export class ProviderSitesService {
     const site = await this.siteFor(actor, siteId); const a = await this.require(actor, 'REVIEW', site);
     const cur = await this.rev(siteId, p.revisionId);
     if (cur.state !== 'IN_REVIEW') throw new SitesError('BAD_STATE', 'only a submitted revision can be reviewed');
-    if (p.decision === 'APPROVE' && !mayApprove(this.policy(site), cur.authorSub, a)) throw new SitesError('SELF_APPROVAL', 'the author cannot approve their own revision under this policy');
+    if (p.decision === 'APPROVE' && !mayApprove(await this.policy(site), cur.authorSub, a)) throw new SitesError('SELF_APPROVAL', 'the author cannot approve their own revision under this policy');
     const r = await this.write(this.repo.updateRevision(cur.revisionId, p.expectedVersion, p.decision === 'APPROVE' ? { state: 'APPROVED', reviewerSub: actor.sub, approvedHash: cur.contentHash, note: p.note?.slice(0, 500) ?? cur.note } : { state: 'REJECTED', reviewerSub: actor.sub, note: p.note?.slice(0, 500) ?? cur.note }));
     await this.event(siteId, p.decision === 'APPROVE' ? 'APPROVED' : 'REJECTED', actor.sub, cur.revisionId); return r;
   }
@@ -179,7 +179,7 @@ export class ProviderSitesService {
     }
     if (!OPEN_STATES.includes(r.state)) throw new SitesError('REVISION_NOT_OPEN', 'revision is closed');
     if (site.publication === 'SUSPENDED') throw new SitesError('SITE_SUSPENDED', 'site is suspended by the platform');
-    const policy = this.policy(site);
+    const policy = await this.policy(site);
     if (action === 'PUBLISH' && policy.separationOfDuties) {
       if (r.state !== 'APPROVED' || r.approvedHash !== r.contentHash) throw new SitesError('NEEDS_REVIEW', 'this site requires an approved revision');
       if (r.reviewerSub === r.authorSub) throw new SitesError('SELF_APPROVAL', 'approver must differ from author');

@@ -9,6 +9,7 @@ export interface Parts {
   ob: { entry: unknown; welcome: unknown; home: Record<string, unknown> };
   lang: unknown;
   sd: unknown;
+  mw: unknown;
 }
 
 /**
@@ -26,6 +27,7 @@ export function assemble(p: Parts): Record<string, unknown> {
     ra: p.ra,
     lang: p.lang,
     sd: p.sd,
+    mw: p.mw,
     entry: p.ob.entry, welcome: p.ob.welcome, home: { ...obj(p.main.home), ...obj(p.ob.home) },
   };
 }

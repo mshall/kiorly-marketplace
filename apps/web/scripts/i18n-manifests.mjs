@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { contentFingerprint, flattenCatalogue, validateBundleManifest } from "@kiorly/contracts/i18n";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const NS = ["apply", "care", "careHub", "continuity", "corporate", "diagnostics", "feedback", "identity", "loyalty", "lp", "medicalTravel", "ob", "passport", "pro", "referral", "reliability", "revenueAssurance", "rxChoice", "rxWallet", "searchDepth", "sponsored", "lang", "siteDomains"];
+const NS = ["apply", "care", "careHub", "continuity", "corporate", "diagnostics", "feedback", "identity", "loyalty", "lp", "medicalTravel", "ob", "passport", "pro", "referral", "reliability", "revenueAssurance", "rxChoice", "rxWallet", "searchDepth", "sponsored", "lang", "siteDomains", "myWebsite"];
 const targets = [
   ...NS.map((n) => ({ namespace: n, dir: "src/i18n", name: (l) => `${n}.${l}.json` })),
   { namespace: "main", dir: "src/i18n/locales", name: (l) => `${l}.json` },
