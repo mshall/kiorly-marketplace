@@ -90,6 +90,112 @@ model AuditLog {
   @@index([createdAt])
 }
 
+// ───────────────────────── V6-G Laboratory adapter for provider sites (additive; no change to existing tables) ─────────────────────────
+
+/// A priced, itemised quote shown to one guest session or patient on a provider site. Prices come from the lab's own price list at quote time and are re-checked at order time.
+model LabSiteQuote {
+  quoteId            String   @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  actorKey           String
+  labId              String
+  codes              Json
+  collectionType     String
+  slotStartsAt       DateTime
+  slotEndsAt         DateTime
+  addressHash        String?
+  serviceRequestId   String?
+  reviewedBy         String
+  lines              Json
+  subtotalMinor      Int
+  collectionFeeMinor Int
+  totalMinor         Int
+  currency           String
+  validUntil         DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([siteId, actorKey])
+}
+
+/// A service request (a doctor's request for tests) shared by a patient through a provider site. `original` and `source` are written once and never updated.
+model LabSiteRequest {
+  requestId        String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  labId            String
+  correlationId    String
+  requestKey       String
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  source           Json
+  original         Json
+  labOrderId       String?
+  referrerClinicId String?
+  lines            Json
+  withheldCount    Int       @default(0)
+  state            String
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  revokedAt        DateTime?
+  expiresAt        DateTime
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, state])
+  @@index([ownerSub])
+}
+
+/// The provider-site side of one lab order: journey axes, the lab's own order status and specimen outcome. The lab booking, payment and results stay in their own tables.
+model LabSiteOrder {
+  orderId          String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  correlationId    String
+  requestKey       String
+  quoteId          String    @unique
+  bookingId        String    @unique
+  labId            String
+  serviceRequestId String?
+  rebookOf         String?
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  contactPhoneHash String?
+  journey          Json
+  commercialSource String
+  labStatus        String?
+  specimen         Json
+  hadRelease       Boolean   @default(false)
+  seenEvents       Json
+  open             Boolean   @default(true)
+  claimedAt        DateTime?
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([ownerSub])
+  @@index([open, updatedAt])
+}
+
+/// Service area of a lab branch for home collection, declared by the lab. A branch without rows has no restriction known to the site (the lab still checks at order intake).
+model LabSiteHomeArea {
+  id          String   @id
+  labId       String
+  governorate String
+  area        String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([labId, active])
+}
+
 /// eRx relay (30 Nov 2026): the pharmacy a Clinic prescription was explicitly sent to (patient choice or an ops action). Keyed by (clinicId, encounterId), never by patient.
 /// A pharmacy that only holds the prescription through a Kiorex ORDER needs no row: the order's registrationId is the binding (resolved when the event arrives).
 model RxPharmacyBinding {
@@ -11451,108 +11557,103 @@ model SubscriptionCreditLedgerEntry {
   @@index([createdAt])
 }
 
-// ───────────────────────── V6-G Laboratory adapter for provider sites (additive; no change to existing tables) ─────────────────────────
+/// V6-E: server-priced quote of the Clinic adapter for provider sites. Prices, deposit and follow-up are decided on the server at quote time and re-decided at request time; the client only ever names a quoteId.
+/// Bound to site, organisation, branch and one actor (hashed), so another site, tenant or patient gets the same "not found".
+model ClinicSiteQuote {
+  quoteId         String   @id
+  siteId          String
+  organizationId  String
+  branchId        String?
+  actorKey        String
+  providerId      String
+  clinicId        String
+  clinicianId     String
+  typeId          String
+  startsAt        DateTime
+  endsAt          DateTime
+  totalMinor      Int
+  feeMinor        Int
+  depositMinor    Int
+  depositRequired Boolean
+  currency        String
+  durationMinutes Int
+  followUpFree    Boolean  @default(false)
+  followUpReason  String
+  validUntil      DateTime
+  createdAt       DateTime @default(now())
 
-/// A priced, itemised quote shown to one guest session or patient on a provider site. Prices come from the lab's own price list at quote time and are re-checked at order time.
-model LabSiteQuote {
-  quoteId            String   @id
-  siteId             String
-  organizationId     String
-  branchId           String?
-  actorKey           String
-  labId              String
-  codes              Json
-  collectionType     String
-  slotStartsAt       DateTime
-  slotEndsAt         DateTime
-  addressHash        String?
-  serviceRequestId   String?
-  reviewedBy         String
-  lines              Json
-  subtotalMinor      Int
-  collectionFeeMinor Int
-  totalMinor         Int
-  currency           String
-  validUntil         DateTime
-  createdAt          DateTime @default(now())
-
-  @@index([siteId, actorKey])
+  @@index([siteId, createdAt])
+  @@index([validUntil])
 }
 
-/// A service request (a doctor's request for tests) shared by a patient through a provider site. `original` and `source` are written once and never updated.
-model LabSiteRequest {
-  requestId        String    @id
-  siteId           String
-  organizationId   String
-  branchId         String?
-  labId            String
-  correlationId    String
-  requestKey       String
-  ownerSub         String
-  ownerKind        String
-  guestSessionHash String?
-  source           Json
-  original         Json
-  labOrderId       String?
-  referrerClinicId String?
-  lines            Json
-  withheldCount    Int       @default(0)
-  state            String
-  reviewedBy       String?
-  reviewedAt       DateTime?
-  revokedAt        DateTime?
-  expiresAt        DateTime
-  version          Int       @default(1)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+/// V6-E: the provider site's own record of one Clinic request: owner, correlation, attribution channel and the typed journey axes (request, payment, fulfillment, release).
+/// The appointment itself is the BookingIntent (bookingId) and the Clinic calendar; this table never copies prices, clinical data or patient contact (only a salted hash of the guest phone, used to match a verified claim).
+model ClinicSiteBooking {
+  requestId             String    @id
+  siteId                String
+  organizationId        String
+  branchId              String?
+  correlationId         String
+  requestKey            String
+  quoteId               String?
+  bookingId             String    @unique
+  providerId            String
+  clinicId              String
+  clinicianId           String
+  typeId                String
+  startsAt              DateTime
+  endsAt                DateTime
+  ownerSub              String
+  ownerKind             String
+  guestSessionHash      String?
+  contactPhoneHash      String?
+  journey               Json
+  channel               String
+  commercialSource      String
+  arrivalNoticedAt      DateTime?
+  transferOf            String?
+  rebookOf              String?
+  quotedDepositMinor    Int       @default(0)
+  quotedDepositRequired Boolean   @default(false)
+  claimedAt             DateTime?
+  open                  Boolean   @default(true)
+  version               Int       @default(1)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([siteId, requestKey])
-  @@index([siteId, state])
-  @@index([ownerSub])
-}
-
-/// The provider-site side of one lab order: journey axes, the lab's own order status and specimen outcome. The lab booking, payment and results stay in their own tables.
-model LabSiteOrder {
-  orderId          String    @id
-  siteId           String
-  organizationId   String
-  branchId         String?
-  correlationId    String
-  requestKey       String
-  quoteId          String    @unique
-  bookingId        String    @unique
-  labId            String
-  serviceRequestId String?
-  rebookOf         String?
-  ownerSub         String
-  ownerKind        String
-  guestSessionHash String?
-  contactPhoneHash String?
-  journey          Json
-  commercialSource String
-  labStatus        String?
-  specimen         Json
-  hadRelease       Boolean   @default(false)
-  seenEvents       Json
-  open             Boolean   @default(true)
-  claimedAt        DateTime?
-  version          Int       @default(1)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  @@unique([siteId, requestKey])
-  @@index([ownerSub])
+  @@index([siteId, ownerSub])
   @@index([open, updatedAt])
 }
 
-/// Service area of a lab branch for home collection, declared by the lab. A branch without rows has no restriction known to the site (the lab still checks at order intake).
-model LabSiteHomeArea {
-  id          String   @id
-  labId       String
-  governorate String
-  area        String?
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
+/// V6-I: links a provider site to the radiology centre (RIS/PACS facility) it fronts, and says whether it is an independent centre or an internal department. Additive.
+model RadiologySiteCentre {
+  siteId         String   @id
+  organizationId String
+  branchId       String?
+  facilityId     String
+  mode           String // INDEPENDENT_CENTRE | INTERNAL_DEPARTMENT
+  active         Boolean  @default(true)
+  linkedBy       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  @@index([labId, active])
+  @@index([organizationId])
+}
+
+/// V6-I: kind-discriminated records of the radiology provider-site journey (QUOTE, REQUEST, DOCUMENT metadata, SHARE, SHARE_TOKEN hash, IDEM, AUDIT). The unique key decides every race;
+/// `version` is the compare-and-set guard. No document bytes, no image, no report text is stored here (documents live in the vault, reports and images at the centre).
+model RadiologySiteRecord {
+  id        String   @id @default(cuid())
+  kind      String
+  scope     String
+  key       String
+  status    String?
+  data      Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, scope, key])
+  @@index([kind, scope, status])
 }

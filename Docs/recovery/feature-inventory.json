@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "b9c7606fa53e5bfbcb10062ec70fae1e654416fc",
+  "commit": "85ac623813173d4c3af329e8c79f629a618a6412",
   "baseRef": "claude/v6g-lab"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -70194,7 +70194,11 @@
    "whenOff": "Public centre page answers the same 404 as an unknown slug; staff routes refused",
    "uiFeatures": [],
    "apiFiles": [
-    "apps/api/src/control-plane/gate-catalogue.ts"
+    "apps/api/src/control-plane/gate-catalogue.ts",
+    "apps/api/src/provider-site-radiology/provider-site-radiology.module.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.binding.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.service.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.testkit.ts"
    ],
    "enforcedInApi": true
   },
@@ -71011,7 +71015,8 @@
     "apps/api/src/booking/booking.service.ts",
     "apps/api/src/channels/whatsapp-booking.service.ts",
     "apps/api/src/pay/pay.controller.ts",
-    "apps/api/src/pay/pay.service.ts"
+    "apps/api/src/pay/pay.service.ts",
+    "apps/api/src/provider-site-clinic/marketplace-clinic-backend.ts"
    ],
    "enforcedInApi": true
   },
