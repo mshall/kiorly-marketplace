@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3811,
- "files": 846,
+ "total": 3816,
+ "files": 848,
  "byClass": {
   "TEST_FIXTURE": 1458,
-  "OWNED_CONTRACT": 1336,
+  "OWNED_CONTRACT": 1341,
   "HISTORICAL_DOCUMENTATION": 460,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -9498,6 +9498,27 @@
    "lines": [
     9,
     13
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_TELEMEDICINE",
+   "count": 1,
+   "lines": [
+    156
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "lab.kiorex_bookings",
+   "count": 2,
+   "lines": [
+    15,
+    54
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -22665,6 +22686,17 @@
     169
    ],
    "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
+  },
+  {
+   "file": "Docs/PROVIDER_SITE_LAB_ADAPTER.md",
+   "class": "OWNED_CONTRACT",
+   "token": "lab.kiorex_bookings",
+   "count": 2,
+   "lines": [
+    9,
+    66
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
    "file": "Docs/PROVIDERS.md",
