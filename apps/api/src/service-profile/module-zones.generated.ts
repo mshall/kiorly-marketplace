@@ -93,6 +93,7 @@ export const ROOT_MODULE_ZONES: Record<string, { dir: string; zone: Zone }> = {
   ProviderEntitlementsModule: { dir: 'provider-entitlements', zone: 'PROVIDER' },
   ProviderOpsModule: { dir: 'provider-ops', zone: 'PROVIDER' },
   ProviderProvisioningModule: { dir: 'provider-provisioning', zone: 'PROVIDER' },
+  ProviderRegistryModule: { dir: 'provider-registry', zone: 'PROVIDER' },
   ProviderSignalsModule: { dir: 'provider-signals', zone: 'PROVIDER' },
   ProviderSiteBookingModule: { dir: 'provider-site-booking', zone: 'PROVIDER' },
   ProviderSiteClinicModule: { dir: 'provider-site-clinic', zone: 'PROVIDER' },
