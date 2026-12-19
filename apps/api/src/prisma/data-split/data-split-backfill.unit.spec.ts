@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /** Guard rails of the backfill tool (Docs/DATA_SEPARATION_PLAN.md section 6). Nothing here connects to a database: every case is refused or printed before a connection is opened. */
@@ -14,7 +15,9 @@ describe('data-split backfill tool', () => {
     expect(lines.map((l) => l.split(/\s+/)[0])).toEqual(['marketplace', 'provider', 'platform', 'kernel', 'pay-ledger']);
     expect(lines[4]).toMatch(/LAST, TEST only, single writer/);
     const n = (l: string) => Number(l.match(/(\d+) tables/)![1]);
-    expect(n(lines[0]) + n(lines[1]) + n(lines[2]) + n(lines[4])).toBe(300 + 97 + (171 + 11) /* PLATFORM incl. the 11 raw-SQL EMPI tables */);
+    // Derived from the placement map (not hard-coded) so a new model never needs a spec edit; PLATFORM also carries the 11 raw-SQL EMPI tables.
+    const { counts } = JSON.parse(readFileSync(resolve(API, 'boundaries', 'table-database-map.json'), 'utf8')) as { counts: { MARKETPLACE: number; PROVIDER: number; PLATFORM: number } };
+    expect(n(lines[0]) + n(lines[1]) + n(lines[2]) + n(lines[4])).toBe(counts.MARKETPLACE + counts.PROVIDER + counts.PLATFORM + 11);
   });
 
   it('refuses a target that is the source (the default single-database setup)', () => {

@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { cfg } from '../../common/config';
-import { OutboxService, EnqueueInput, OUTBOX_MAX_ATTEMPTS, backoffMs } from '../../outbox/outbox.service';
+import { OutboxService, OUTBOX_MAX_ATTEMPTS, backoffMs } from '../../outbox/outbox-public';
+import type { EnqueueInput } from '../../outbox/outbox-public';
 import { DataClients, DbClient, SplitClient } from './data-clients';
 import { DatabaseName } from './model-databases.generated';
 
