@@ -14,6 +14,7 @@ import {
   renewalRetentionEnabled,
   renewalRetentionExecDrilldowns,
 } from './renewal-retention-contracts';
+import { CUSTOMER_HEALTH_DEFINITION_VERSION } from './control-center-customer-success';
 
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 
@@ -149,6 +150,12 @@ describe('OPS-03 renewal-retention-contracts', () => {
           market: 'EG',
           ownerSub: null,
           health: 'AMBER',
+          healthScore: null,
+          healthAggregateStatus: 'UNKNOWN',
+          healthOverridden: false,
+          healthOverride: null,
+          healthDefinitionVersion: CUSTOMER_HEALTH_DEFINITION_VERSION,
+          healthDimensions: [],
           indicators: {} as never,
           onboardingPct: null,
           milestonesReached: 0,

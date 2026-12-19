@@ -25,8 +25,9 @@ import { scopeDimensionUnion, scopeTuplesWhere } from '../common/assignment-scop
 import {
   CS_OPEN_STATUSES, CS_REPORT_KINDS, CS_TASK_WRITE_ROLES, CS_THRESHOLDS, INDICATOR_CATALOGUE, MILESTONES, ORG_REF_RE,
   adoptionOf, buildReport, csCapabilities, customerSuccessDenial, filterRows, indicatorsFor, isOverdue, milestonesFor, onboardingProgress,
-  orgRow, overallHealth, parseAccountPatch, parseNewTask, planTaskPatch, portfolioSummary, productAdoptionFactsFromCs, renewalsOf, sortRows, taskCounters, toCsv,
-  type CsCapabilities, type CsOrgFacts, type CsReportKind, type RowFilter,
+  orgRow, parseAccountPatch, parseNewTask, planTaskPatch, portfolioSummary, productAdoptionFactsFromCs, renewalsOf, sortRows, taskCounters, toCsv,
+  CUSTOMER_HEALTH_DEFINITION, customerHealthRuleText, computeCustomerHealth,
+  type CsCapabilities, type CsOrgFacts, type CsReportKind, type RowFilter, type SevereCustomerHealthEvent,
 } from './control-center-customer-success';
 import {
   PRODUCT_ADOPTION_ENABLE_ENV, VERTICAL_MILESTONE_DEFINITIONS, buildAdoptionReport, checkStatusOf,
@@ -45,6 +46,64 @@ const OPEN_TICKET = ['OPEN', 'IN_PROGRESS'];
 const CONNECTION_RANK: Record<string, number> = { LIVE: 0, APPROVED: 1, AWAITING_APPROVAL: 2, IN_REVIEW: 3, CHANGES_REQUESTED: 4, SUBMITTED: 5, PAUSED: 6 };
 const MAX_ORGS = 2000;
 const PROVIDER_LISTING_PAGE = 500;
+/** D-71 severe override sources. Only ACTIVE rows are passed to the canonical health definition. */
+const ACTIVE_SAFETY_CASE_STATUSES = ['OPEN', 'INVESTIGATING', 'ACTION_PROPOSED'];
+const SEVERE_SAFETY_CASE_SEVERITIES = ['HIGH', 'CRITICAL'];
+const ACTIVE_INCIDENT_STATUSES = ['DECLARED', 'INVESTIGATING', 'IDENTIFIED', 'MITIGATED'];
+const SEVERE_INCIDENT_SEVERITIES = ['SEV1', 'SEV2'];
+
+type SevereSafetyCaseRow = { id: string; tenantId: string | null; organizationId: string | null; severity: string };
+type SevereIncidentRow = { id: string; severity: string; markets: string[] };
+
+/**
+ * D-71: turn active source rows into normalised severe events per organisation.
+ * SAFETY: a HIGH/CRITICAL Trust & Safety case linked by tenantId (orgRef) or canonical organizationId.
+ * RELIABILITY: an active SEV1 (-> CRITICAL) / SEV2 (-> HIGH) incident whose markets include the org market.
+ * Deterministic: events are deduplicated by kind|severity|ref inside each org.
+ */
+function severeHealthEventsByOrg(
+  orgRefs: readonly string[],
+  marketOf: (orgRef: string) => string,
+  canonicalOf: ReadonlyMap<string, string>,
+  safetyCases: readonly SevereSafetyCaseRow[],
+  incidents: readonly SevereIncidentRow[],
+): Map<string, SevereCustomerHealthEvent[]> {
+  const orgSet = new Set(orgRefs);
+  const byCanonical = new Map<string, string[]>();
+  for (const orgRef of orgRefs) {
+    const canonical = canonicalOf.get(orgRef);
+    if (!canonical) continue;
+    const list = byCanonical.get(canonical) ?? [];
+    list.push(orgRef);
+    byCanonical.set(canonical, list);
+  }
+  const perOrg = new Map<string, Map<string, SevereCustomerHealthEvent>>();
+  const add = (orgRef: string, event: SevereCustomerHealthEvent) => {
+    const bucket = perOrg.get(orgRef) ?? new Map<string, SevereCustomerHealthEvent>();
+    bucket.set(`${event.kind}|${event.severity}|${event.ref}`, event);
+    perOrg.set(orgRef, bucket);
+  };
+  for (const c of safetyCases) {
+    const event: SevereCustomerHealthEvent = {
+      ref: c.id,
+      kind: 'SAFETY',
+      severity: c.severity === 'CRITICAL' ? 'CRITICAL' : 'HIGH',
+    };
+    if (c.tenantId && orgSet.has(c.tenantId)) add(c.tenantId, event);
+    if (c.organizationId) for (const orgRef of byCanonical.get(c.organizationId) ?? []) add(orgRef, event);
+  }
+  for (const inc of incidents) {
+    const event: SevereCustomerHealthEvent = {
+      ref: inc.id,
+      kind: 'RELIABILITY',
+      severity: inc.severity === 'SEV1' ? 'CRITICAL' : 'HIGH',
+    };
+    for (const orgRef of orgRefs) {
+      if (inc.markets.includes(marketOf(orgRef))) add(orgRef, event);
+    }
+  }
+  return new Map([...perOrg.entries()].map(([orgRef, bucket]) => [orgRef, [...bucket.values()]]));
+}
 
 type LoadFactsBundle = { facts: CsOrgFacts[]; portfolioScope: CsPortfolioScopeMeta };
 
@@ -334,7 +393,7 @@ export class ControlCenterCustomerSuccessService {
       }),
       ...registrationIds.flatMap((id) => [`pharmacy:${id}`, `lab:${id}`]),
     ];
-    const [listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, inboundWindow, inboundFirst, partners, signals, evaluated, tickets, tasks, orgs] = await Promise.all([
+    const [listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, inboundWindow, inboundFailures, inboundFirst, partners, signals, evaluated, tickets, tasks, orgs, safetyCases, incidents] = await Promise.all([
       this.prisma.provider.groupBy({ by: ['tenantId', 'status'], where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } }, _count: { _all: true } }),
       this.liveListingMetaForTenants(orgRefs),
       this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } }, _count: { _all: true } }),
@@ -344,14 +403,21 @@ export class ControlCenterCustomerSuccessService {
       inboundOrgIds.length
         ? this.prisma.inboundEventInbox.groupBy({
           by: ['orgId'],
-          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] }, createdAt: { gte: since } },
+          where: { orgId: { in: inboundOrgIds }, state: 'PROCESSED', createdAt: { gte: since } },
           _count: { _all: true },
         })
         : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
       inboundOrgIds.length
         ? this.prisma.inboundEventInbox.groupBy({
           by: ['orgId'],
-          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] } },
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['FAILED', 'DEAD'] }, createdAt: { gte: since } },
+          _count: { _all: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: 'PROCESSED' },
           _min: { createdAt: true },
         })
         : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
@@ -366,6 +432,22 @@ export class ControlCenterCustomerSuccessService {
       }),
       this.prisma.customerSuccessTask.findMany({ where: { orgRef: { in: orgRefs }, status: { in: [...CS_OPEN_STATUSES] } }, select: { orgRef: true, kind: true, status: true, priority: true, dueAt: true } }),
       canonicalIds.length ? this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } }) : Promise.resolve([]),
+      this.prisma.controlCenterTrustSafetyCase.findMany({
+        where: {
+          severity: { in: SEVERE_SAFETY_CASE_SEVERITIES },
+          status: { in: ACTIVE_SAFETY_CASE_STATUSES },
+          OR: [{ tenantId: { in: orgRefs } }, ...(canonicalIds.length ? [{ organizationId: { in: canonicalIds } }] : [])],
+        },
+        select: { id: true, tenantId: true, organizationId: true, severity: true },
+      }),
+      this.prisma.controlCenterIncident.findMany({
+        where: {
+          severity: { in: SEVERE_INCIDENT_SEVERITIES },
+          status: { in: ACTIVE_INCIDENT_STATUSES },
+          productScope: { in: ['global', 'business'] },
+        },
+        select: { id: true, severity: true, markets: true },
+      }),
     ]);
     const orgName = new Map(orgs.map((o) => [o.id, o]));
     const partnerActive = new Map(partners.map((p) => [p.id, p.active]));
@@ -383,6 +465,7 @@ export class ControlCenterCustomerSuccessService {
     const verticalOf = new Map(verticalBookings.map((b) => [b.orgRef, b._count._all]));
     const firstVerticalOf = new Map(firstVertical.map((b) => [b.orgRef, b._min.createdAt]));
     const inboundCountByOrg = new Map<string, number>();
+    const inboundFailuresByOrg = new Map<string, number>();
     const inboundFirstByOrg = new Map<string, Date>();
     const mapInboundKey = (orgId: string): string | null => {
       if (orgRefs.includes(orgId)) return orgId;
@@ -398,6 +481,11 @@ export class ControlCenterCustomerSuccessService {
       if (!orgRef) continue;
       inboundCountByOrg.set(orgRef, (inboundCountByOrg.get(orgRef) ?? 0) + row._count._all);
     }
+    for (const row of inboundFailures) {
+      const orgRef = mapInboundKey(row.orgId);
+      if (!orgRef) continue;
+      inboundFailuresByOrg.set(orgRef, (inboundFailuresByOrg.get(orgRef) ?? 0) + row._count._all);
+    }
     for (const row of inboundFirst) {
       const orgRef = mapInboundKey(row.orgId);
       const at = row._min.createdAt;
@@ -405,6 +493,8 @@ export class ControlCenterCustomerSuccessService {
       const cur = inboundFirstByOrg.get(orgRef);
       if (!cur || at < cur) inboundFirstByOrg.set(orgRef, at);
     }
+    // D-71 severe override events (active HIGH/CRITICAL safety cases; active SEV1/SEV2 incidents for the market).
+    const severeByOrg = severeHealthEventsByOrg(orgRefs, marketOf, canonicalOf, safetyCases, incidents);
 
     const facts = orgRefs.map((orgRef): CsOrgFacts => {
       const a = appOf.get(orgRef); const c = connOf.get(orgRef); const acc = accountOf.get(orgRef); const canonical = canonicalOf.get(orgRef) ?? null;
@@ -438,6 +528,7 @@ export class ControlCenterCustomerSuccessService {
         verticalBookingsInWindow: verticalOf.get(orgRef) ?? 0,
         firstVerticalBookingAt: iso(firstVerticalOf.get(orgRef) ?? null),
         integrationEventsInWindow: inboundCountByOrg.get(orgRef) ?? 0,
+        integrationFailuresInWindow: inboundFailuresByOrg.get(orgRef) ?? 0,
         firstIntegrationEventAt: iso(inboundFirstByOrg.get(orgRef) ?? null),
         partnerRegistrationActive: c?.registrationId ? (partnerActive.get(c.registrationId) ?? null) : null,
         openSignals: [...new Set(open)],
@@ -445,6 +536,7 @@ export class ControlCenterCustomerSuccessService {
         support: { open: mine.length, high: mine.filter((t) => t.priority === 'HIGH').length },
         tasks: taskCounters(tasks.filter((t) => t.orgRef === orgRef), now),
         account: acc ? { ownerSub: acc.ownerSub, renewalDueAt: iso(acc.renewalDueAt), trialEndsAt: iso(acc.trialEndsAt), revision: acc.revision } : null,
+        severeHealthEvents: severeByOrg.get(orgRef) ?? [],
       };
     });
     return { facts, portfolioScope };
@@ -918,7 +1010,7 @@ export class ControlCenterCustomerSuccessService {
    */
   async localClassificationFingerprint(): Promise<string> {
     const source = await this.providerRegistrySourceFingerprint();
-    const [policy, signal, signalResolved, ticket, task, booking, vertical, inbound, policyCount, signalCount, ticketCount, taskCount] = await Promise.all([
+    const [policy, signal, signalResolved, ticket, task, booking, vertical, inbound, safetyCase, incident, policyCount, signalCount, ticketCount, taskCount, safetyCaseCount, incidentCount] = await Promise.all([
       this.prisma.growthActivityPolicyVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.providerSuccessSignal.findFirst({ orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } }),
       this.prisma.providerSuccessSignal.findFirst({ where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, select: { resolvedAt: true } }),
@@ -927,10 +1019,14 @@ export class ControlCenterCustomerSuccessService {
       this.prisma.bookingIntent.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.verticalBooking.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.inboundEventInbox.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.controlCenterTrustSafetyCase.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.prisma.controlCenterIncident.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.growthActivityPolicyVersion.count({ where: { status: 'ACTIVE' } }),
       this.prisma.providerSuccessSignal.count(),
       this.prisma.controlCenterSupportTicket.count(),
       this.prisma.customerSuccessTask.count(),
+      this.prisma.controlCenterTrustSafetyCase.count(),
+      this.prisma.controlCenterIncident.count(),
     ]);
     return [
       source.fingerprint,
@@ -946,6 +1042,10 @@ export class ControlCenterCustomerSuccessService {
       booking?.updatedAt.toISOString() ?? '',
       vertical?.updatedAt.toISOString() ?? '',
       inbound?.updatedAt.toISOString() ?? '',
+      safetyCaseCount,
+      safetyCase?.updatedAt.toISOString() ?? '',
+      incidentCount,
+      incident?.updatedAt.toISOString() ?? '',
     ].join('|');
   }
 
@@ -1013,7 +1113,7 @@ export class ControlCenterCustomerSuccessService {
 
     const since = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY);
     const canonicalIds = [...new Set(index.organisations.map((o) => o.canonicalOrgId).filter((x): x is string => !!x))];
-    const [apps, conns, accounts, listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, signals, evaluated, tickets, tasks] = await Promise.all([
+    const [apps, conns, accounts, listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, signals, evaluated, tickets, tasks, safetyCases, incidents] = await Promise.all([
       this.prisma.providerApplication.findMany({
         where: { orgRef: { in: orgRefs } },
         select: { id: true, orgRef: true, status: true, createdAt: true, record: true },
@@ -1067,6 +1167,22 @@ export class ControlCenterCustomerSuccessService {
         where: { orgRef: { in: orgRefs }, status: { in: [...CS_OPEN_STATUSES] } },
         select: { orgRef: true, kind: true, status: true, priority: true, dueAt: true },
       }),
+      this.prisma.controlCenterTrustSafetyCase.findMany({
+        where: {
+          severity: { in: SEVERE_SAFETY_CASE_SEVERITIES },
+          status: { in: ACTIVE_SAFETY_CASE_STATUSES },
+          OR: [{ tenantId: { in: orgRefs } }, ...(canonicalIds.length ? [{ organizationId: { in: canonicalIds } }] : [])],
+        },
+        select: { id: true, tenantId: true, organizationId: true, severity: true },
+      }),
+      this.prisma.controlCenterIncident.findMany({
+        where: {
+          severity: { in: SEVERE_INCIDENT_SEVERITIES },
+          status: { in: ACTIVE_INCIDENT_STATUSES },
+          productScope: { in: ['global', 'business'] },
+        },
+        select: { id: true, severity: true, markets: true },
+      }),
     ]);
 
     const appOf = new Map<string, (typeof apps)[number]>();
@@ -1092,18 +1208,25 @@ export class ControlCenterCustomerSuccessService {
       }),
       ...registrationIds.flatMap((id) => [`pharmacy:${id}`, `lab:${id}`]),
     ];
-    const [inboundWindow, inboundFirst, partnerRows] = await Promise.all([
+    const [inboundWindow, inboundFailures, inboundFirst, partnerRows] = await Promise.all([
       inboundOrgIds.length
         ? this.prisma.inboundEventInbox.groupBy({
           by: ['orgId'],
-          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] }, createdAt: { gte: since } },
+          where: { orgId: { in: inboundOrgIds }, state: 'PROCESSED', createdAt: { gte: since } },
           _count: { _all: true },
         })
         : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
       inboundOrgIds.length
         ? this.prisma.inboundEventInbox.groupBy({
           by: ['orgId'],
-          where: { orgId: { in: inboundOrgIds }, state: { in: ['PROCESSED', 'FAILED'] } },
+          where: { orgId: { in: inboundOrgIds }, state: { in: ['FAILED', 'DEAD'] }, createdAt: { gte: since } },
+          _count: { _all: true },
+        })
+        : Promise.resolve([] as Array<{ orgId: string; _count: { _all: number } }>),
+      inboundOrgIds.length
+        ? this.prisma.inboundEventInbox.groupBy({
+          by: ['orgId'],
+          where: { orgId: { in: inboundOrgIds }, state: 'PROCESSED' },
           _min: { createdAt: true },
         })
         : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
@@ -1112,6 +1235,7 @@ export class ControlCenterCustomerSuccessService {
         : Promise.resolve([] as Array<{ id: string; active: boolean }>),
     ]);
     const inboundCountByOrg = new Map<string, number>();
+    const inboundFailuresByOrg = new Map<string, number>();
     const inboundFirstByOrg = new Map<string, Date>();
     const mapInboundKey = (orgId: string): string | null => {
       if (orgRefs.includes(orgId)) return orgId;
@@ -1127,6 +1251,11 @@ export class ControlCenterCustomerSuccessService {
       if (!orgRef) continue;
       inboundCountByOrg.set(orgRef, (inboundCountByOrg.get(orgRef) ?? 0) + ev._count._all);
     }
+    for (const ev of inboundFailures) {
+      const orgRef = mapInboundKey(ev.orgId);
+      if (!orgRef) continue;
+      inboundFailuresByOrg.set(orgRef, (inboundFailuresByOrg.get(orgRef) ?? 0) + ev._count._all);
+    }
     for (const ev of inboundFirst) {
       const orgRef = mapInboundKey(ev.orgId);
       const at = ev._min.createdAt;
@@ -1134,6 +1263,19 @@ export class ControlCenterCustomerSuccessService {
       const cur = inboundFirstByOrg.get(orgRef);
       if (!cur || at < cur) inboundFirstByOrg.set(orgRef, at);
     }
+    const canonicalOf = new Map<string, string>();
+    const marketByOrg = new Map<string, string>();
+    for (const o of index.organisations) {
+      if (o.canonicalOrgId) canonicalOf.set(o.orgRef, o.canonicalOrgId);
+      marketByOrg.set(o.orgRef, o.market.toUpperCase());
+    }
+    const severeByOrg = severeHealthEventsByOrg(
+      orgRefs,
+      (orgRef) => marketByOrg.get(orgRef) ?? 'EG',
+      canonicalOf,
+      safetyCases,
+      incidents,
+    );
     const partnerActive = new Map(partnerRows.map((p) => [p.id, p.active]));
     const listingOf = (o: string) => {
       const liveRows = listingMeta.filter((l) => l.tenantId === o);
@@ -1180,6 +1322,7 @@ export class ControlCenterCustomerSuccessService {
           verticalBookingsInWindow: verticalOf.get(row.orgRef) ?? 0,
           firstVerticalBookingAt: iso(firstVerticalOf.get(row.orgRef) ?? null),
           integrationEventsInWindow: inboundCountByOrg.get(row.orgRef) ?? 0,
+          integrationFailuresInWindow: inboundFailuresByOrg.get(row.orgRef) ?? 0,
           firstIntegrationEventAt: iso(inboundFirstByOrg.get(row.orgRef) ?? null),
           partnerRegistrationActive: c?.registrationId ? (partnerActive.get(c.registrationId) ?? null) : null,
           openSignals: [...new Set(open)],
@@ -1197,6 +1340,7 @@ export class ControlCenterCustomerSuccessService {
                 revision: accountOf.get(row.orgRef)!.revision,
               }
             : null,
+          severeHealthEvents: severeByOrg.get(row.orgRef) ?? [],
         },
       };
     });
@@ -1213,7 +1357,8 @@ export class ControlCenterCustomerSuccessService {
     await this.audit(u, 'customer_success.overview_viewed', null, { organisations: all.length, filtered: filtered.length, filters: { health: q.health ?? null, owner: q.owner ?? null, product: q.product ?? null, q: q.q ? true : null } });
     return {
       enabled: true, generatedAt: now.toISOString(), capabilities: caps,
-      catalogue: INDICATOR_CATALOGUE, milestones: MILESTONES, thresholds: CS_THRESHOLDS, healthRule: 'worst status among applicable indicators; UNKNOWN and NOT_APPLICABLE are ignored; no weights',
+      catalogue: INDICATOR_CATALOGUE, milestones: MILESTONES, thresholds: CS_THRESHOLDS,
+      healthRule: customerHealthRuleText(), healthDefinition: CUSTOMER_HEALTH_DEFINITION,
       productAdoption: productAdoptionEnabled()
         ? { enabled: true, catalogue: VERTICAL_MILESTONE_DEFINITIONS, envKey: PRODUCT_ADOPTION_ENABLE_ENV }
         : { enabled: false, denial: productAdoptionDenial(), envKey: PRODUCT_ADOPTION_ENABLE_ENV },
@@ -1230,12 +1375,13 @@ export class ControlCenterCustomerSuccessService {
     const caps = this.caps(u, 'read');
     const f = await this.factsForOrg(u, orgRef, now);
     const indicators = indicatorsFor(f, now);
+    const health = computeCustomerHealth(indicators, f.severeHealthEvents ?? []);
     const tasks = await this.prisma.customerSuccessTask.findMany({ where: { orgRef: f.orgRef }, orderBy: [{ updatedAt: 'desc' }], take: 100 });
     await this.audit(u, 'customer_success.org_viewed', f.orgRef, { market: f.market });
     return {
       generatedAt: now.toISOString(), capabilities: caps,
       organisation: { orgRef: f.orgRef, name: f.name, nameAr: f.nameAr, product: f.product, market: f.market, canonicalOrgId: f.canonicalOrgId, applicationId: f.application?.id ?? null, partnerConnectionId: f.connection?.id ?? null },
-      health: overallHealth(indicators), indicators,
+      health: health.status, healthBreakdown: health, healthDefinition: CUSTOMER_HEALTH_DEFINITION, indicators,
       onboarding: onboardingProgress(f, now), milestones: milestonesFor(f), adoption: adoptionOf(f),
       productAdoption: await this.productAdoptionPayload(f),
       renewals: renewalsOf(f, now),

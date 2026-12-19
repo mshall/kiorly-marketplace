@@ -24,6 +24,13 @@ export type CsOrgRow = {
   market: string;
   ownerSub: string | null;
   health: CsHealth;
+  /** D-71 canonical weighted score before any severe override. */
+  healthScore?: number | null;
+  healthAggregateStatus?: CsHealth;
+  healthOverridden?: boolean;
+  healthOverride?: { ref: string; kind: "SAFETY" | "RELIABILITY"; severity: "HIGH" | "CRITICAL" } | null;
+  healthDefinitionVersion?: string;
+  healthDimensions?: Array<{ key: string; weight: number; status: CsHealth }>;
   indicators: Record<string, IndicatorStatus>;
   onboardingPct: number | null;
   milestonesReached: number;
@@ -46,6 +53,12 @@ export type CsOverview = {
   milestones: string[];
   thresholds: Record<string, number>;
   healthRule: string;
+  healthDefinition?: {
+    version: string;
+    dimensions: Array<{ key: string; label: string; weight: number; indicators: string[]; rule: string }>;
+    thresholds: { greenAtLeast: number; amberAtLeast: number };
+    severeOverride: { kinds: string[]; severities: string[]; rule: string };
+  };
   summary: {
     total: number;
     byHealth: Record<CsHealth, number>;
@@ -110,6 +123,15 @@ export type CsOrgDetail = {
     partnerConnectionId: string | null;
   };
   health: CsHealth;
+  healthBreakdown?: {
+    version: string;
+    status: CsHealth;
+    aggregateStatus: CsHealth;
+    aggregateScore: number | null;
+    overridden: boolean;
+    override: { ref: string; kind: "SAFETY" | "RELIABILITY"; severity: "HIGH" | "CRITICAL" } | null;
+    dimensions: Array<{ key: string; label: string; weight: number; status: CsHealth; indicators: Array<{ key: string; status: IndicatorStatus }> }>;
+  };
   indicators: CsIndicator[];
   onboarding: {
     stage: string;

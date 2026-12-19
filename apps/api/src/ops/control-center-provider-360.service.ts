@@ -452,7 +452,7 @@ export class ControlCenterProvider360Service {
       subscriptionStatuses: [...PROV_SUBSCRIPTION_STATUSES],
       activityRule:
         'R10-02 ActivitySignalPort → lastSuccessfulAuthAt / lastInteractiveSessionAt / lastMeaningfulUsageAt; ACTIVITY_UNKNOWN when UNAVAILABLE; refresh/health/poll/M2M excluded from meaningful; no PHI; live Passport FA-18 BLOCKED_FOUNDER',
-      healthRule: 'OB-36 activation score from CS signals; null until evaluator has run; no AI',
+      healthRule: 'D-71 canonical customer health (six weighted dimensions + severe SAFETY/RELIABILITY override; see CUSTOMER_HEALTH_DEFINITION_VERSION); healthScore remains the OB-36 activation score and is null until the evaluator has run; no AI',
       commercialRule:
         'commercialReadiness from onboarding facts (subscriptionReady/payReady); subscriptionStatus from signed product billing projections — READY ≠ ACTIVE_PAID; missing billing ⇒ UNKNOWN',
       queryPath,

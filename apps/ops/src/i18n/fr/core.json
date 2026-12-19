@@ -2562,7 +2562,7 @@
       "fieldPriority": "Priorité",
       "fieldCategory": "Catégorie",
       "title": "Centre de la réussite client",
-      "hint": "Portefeuille d’organisations Business avec indicateurs de santé déterministes, responsables, jalons d’intégration, renouvellements et tâches de réussite client. Aucun score d’IA : le pire indicateur applicable l’emporte.",
+      "hint": "Portefeuille d’organisations Business avec indicateurs de santé déterministes, responsables, jalons d’intégration, renouvellements et tâches de réussite client. Aucun score d’IA : santé canonique D-71 pondérée sur six dimensions, avec priorité absolue aux incidents graves de sécurité ou de fiabilité.",
       "loading": "Chargement de la réussite client…",
       "loadingOrg": "Chargement de l’organisation…",
       "loadingTasks": "Chargement des tâches…",
@@ -2609,7 +2609,7 @@
       "overdueCount": "{{n}} en retard",
       "emptyOrgs": "Aucune organisation dans le périmètre pour ces filtres.",
       "truncated": "Liste tronquée : affinez les filtres.",
-      "healthDashHint": "Chaque indicateur nomme son système de référence, sa formule et ses seuils. La santé globale est le pire des niveaux VERT/ORANGE/ROUGE parmi les indicateurs applicables.",
+      "healthDashHint": "Chaque indicateur nomme son système de référence, sa formule et ses seuils. La santé globale est le score pondéré versionné D-71 sur six dimensions (adoption, usage réussi, rétention, santé de facturation, charge d’assistance, fiabilité opérationnelle) ; UNKNOWN/NOT_APPLICABLE ne comptent pas et un événement grave de sécurité ou de fiabilité actif force ROUGE.",
       "source": "Source",
       "formula": "Formule",
       "thresholds": "Seuils",
@@ -2624,7 +2624,8 @@
         "support_load": "Charge d’assistance",
         "escalations": "Escalades",
         "renewal_window": "Fenêtre de renouvellement",
-        "trial_window": "Fenêtre d’essai"
+        "trial_window": "Fenêtre d’essai",
+        "operational_reliability": "Fiabilité opérationnelle"
       },
       "taskFilters": {
         "open": "Ouvert",

@@ -127,12 +127,66 @@ describe('CC-ENT-CS customer success center (pure)', () => {
     expect(renewalsOf(acc(ahead(10)), NOW)).toEqual(expect.objectContaining({ daysToRenewal: 10, datesSource: 'CS_RECORDED', billing: { state: 'needs_domain_api', owner: 'product' } }));
   });
 
-  it('overall health is the worst known status (no weights); UNKNOWN / NOT_APPLICABLE never count', () => {
+  it('overallHealth delegates to the D-71 canonical definition (a single worst-known support indicator keeps its status); UNKNOWN / NOT_APPLICABLE never count', () => {
     const i = (s: Indicator['status']): Indicator => ({ key: 'support_load', status: s, value: null, source: '', formula: '' });
     expect(overallHealth([i('GREEN'), i('UNKNOWN'), i('NOT_APPLICABLE')])).toBe('GREEN');
     expect(overallHealth([i('GREEN'), i('AMBER')])).toBe('AMBER');
     expect(overallHealth([i('AMBER'), i('RED'), i('GREEN')])).toBe('RED');
     expect(overallHealth([i('UNKNOWN'), i('NOT_APPLICABLE')])).toBe('UNKNOWN');
+    // D-71: weighted across dimensions — a lone GREEN support indicator stays GREEN only because it is the only known dimension.
+    expect(overallHealth([i('GREEN'), i('GREEN')])).toBe('GREEN');
+  });
+
+  it('D-71: operational_reliability counts failed/dead inbound events as RED, processed-only events as GREEN and absence as UNKNOWN', () => {
+    expect(status(facts(), 'operational_reliability')).toBe('UNKNOWN');
+    expect(status(facts({ integrationEventsInWindow: 3 }), 'operational_reliability')).toBe('GREEN');
+    expect(status(facts({ integrationEventsInWindow: 3, integrationFailuresInWindow: 1 }), 'operational_reliability')).toBe('RED');
+    expect(status(facts({ integrationFailuresInWindow: 2 }), 'operational_reliability')).toBe('RED');
+  });
+
+  it('D-71: orgRow uses the canonical weighted aggregate and a severe event overrides an otherwise healthy row to RED', () => {
+    const healthy = facts({
+      product: null,
+      application: app({ status: 'ACTIVATED', createdAt: ago(90), lastActivityAt: ago(1), mandatoryTotal: 4, mandatoryVerified: 4, submittedAt: ago(90), activatedAt: ago(30), facts: { agreementsSigned: true, subscriptionReady: true, workspaceProvisioned: true } }),
+      connection: null,
+      listings: { live: 1, paused: 0, hasFees: true, hasNextSlot: true },
+      bookingsInWindow: 2,
+      firstBookingAt: ago(10),
+      activationScore: 100,
+      integrationEventsInWindow: 4,
+      integrationFailuresInWindow: 0,
+      account: { ownerSub: null, renewalDueAt: ahead(120), trialEndsAt: ahead(30), revision: 0 },
+    });
+    const row = orgRow(healthy, NOW);
+    expect(row.indicators).toEqual(expect.objectContaining({
+      onboarding_progress: 'GREEN', activation_milestones: 'GREEN', setup_signals: 'GREEN', listing_status: 'GREEN',
+      adoption_bookings: 'GREEN', subscription_readiness: 'GREEN', support_load: 'GREEN', escalations: 'GREEN',
+      renewal_window: 'GREEN', trial_window: 'GREEN', operational_reliability: 'GREEN',
+    }));
+    expect(row.health).toBe('GREEN');
+    expect(row.healthScore).toBe(100);
+    expect(row.healthAggregateStatus).toBe('GREEN');
+    expect(row.healthOverridden).toBe(false);
+    expect(row.healthDefinitionVersion).toBe('2026-12-19.v1');
+    expect(row.healthDimensions.map((d) => [d.key, d.status])).toEqual([
+      ['adoption', 'GREEN'], ['successful_usage', 'GREEN'], ['retention', 'GREEN'],
+      ['billing_health', 'GREEN'], ['support_burden', 'GREEN'], ['operational_reliability', 'GREEN'],
+    ]);
+
+    const overridden = orgRow({ ...healthy, severeHealthEvents: [{ ref: 'case_1', kind: 'SAFETY', severity: 'HIGH' }] }, NOW);
+    expect(overridden.health).toBe('RED');
+    expect(overridden.healthAggregateStatus).toBe('GREEN');
+    expect(overridden.healthScore).toBe(100);
+    expect(overridden.healthOverridden).toBe(true);
+    expect(overridden.healthOverride).toEqual({ ref: 'case_1', kind: 'SAFETY', severity: 'HIGH' });
+
+    const reliability = orgRow({ ...healthy, severeHealthEvents: [{ ref: 'inc_9', kind: 'RELIABILITY', severity: 'CRITICAL' }] }, NOW);
+    expect(reliability.health).toBe('RED');
+    expect(reliability.healthOverridden).toBe(true);
+    expect(reliability.healthDimensions.find((d) => d.key === 'operational_reliability')?.status).toBe('RED');
+
+    // Pure and deterministic: same facts and clock give an identical row.
+    expect(orgRow(structuredClone(healthy), new Date(NOW))).toEqual(row);
   });
 
   it('rows filter by health, owner (me / unassigned / sub), product and name (Arabic too), and sort RED first', () => {
