@@ -63,7 +63,7 @@ describe('Control Center customer success center', () => {
       expect([roles[0], r.status]).toEqual([roles[0], 200]);
       expect(orgRefs(r.body)).toEqual(['cs_org_live', 'cs_org_onboarding']);
     }
-    expect(owner.body.catalogue.length).toBe(10);
+    expect(owner.body.catalogue.length).toBe(11); // D-71 adds operational_reliability
     expect(owner.body.catalogue.every((x: { source: string; formula: string }) => x.source && x.formula)).toBe(true);
   });
 
