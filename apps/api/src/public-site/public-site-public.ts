@@ -14,3 +14,8 @@ export {
   renderCmsPublicHtml,
   sanitizePublicCmsHtml,
 } from './cms-public-consumer';
+// V5-B (provider-site-seo): language set, locale list parsing and the sitemap urlset builder
+export { LOCALES, DEFAULT_LOCALE, BASE_LOCALES, isLocale } from './url-policy';
+export type { Locale } from './url-policy';
+export { parseLocaleList } from './site.config';
+export { buildUrlset } from './sitemap.xml';
