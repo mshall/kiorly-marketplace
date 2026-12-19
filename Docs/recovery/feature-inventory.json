@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "31b3c9e647ee017000dca5c50b33f1569af190ed",
+  "commit": "5a2f5904a02a5a53e11d2c862bf6982165d23231",
   "baseRef": "claude/v6i-radiology"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -71015,7 +71015,8 @@
     "apps/api/src/booking/booking.service.ts",
     "apps/api/src/channels/whatsapp-booking.service.ts",
     "apps/api/src/pay/pay.controller.ts",
-    "apps/api/src/pay/pay.service.ts"
+    "apps/api/src/pay/pay.service.ts",
+    "apps/api/src/provider-site-clinic/marketplace-clinic-backend.ts"
    ],
    "enforcedInApi": true
   },
