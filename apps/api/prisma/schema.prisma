@@ -5331,6 +5331,8 @@ model ControlCenterSupportTicket {
   /// D-72 central support root-cause taxonomy classification (nullable until classified; see src/ops/support-root-cause.ts).
   rootCauseCode           String?
   rootCauseTaxonomyVersion String?
+  /// D-73 persisted reopen counter: incremented when a RESOLVED/CLOSED ticket is moved back to OPEN/IN_PROGRESS (see src/ops/support-workload.ts).
+  reopenCount             Int       @default(0)
 
   @@index([status, updatedAt])
   @@index([market, status])

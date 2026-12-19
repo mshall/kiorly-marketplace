@@ -130,6 +130,40 @@ export type {
   SupportRootCauseDefinition,
   SupportRootCauseValidation,
 } from './support-root-cause';
+export {
+  SUPPORT_ACTIVE_STATUSES,
+  SUPPORT_DEFLECTION_REQUIRED_EVIDENCE,
+  SUPPORT_RESOLVED_STATUSES,
+  SUPPORT_SATISFACTION_MIN_RESPONSES,
+  SUPPORT_SATISFACTION_SCALE,
+  SUPPORT_SEASONALITY_REQUIRED_EVIDENCE,
+  SUPPORT_STAFFING_CAPACITY_REQUIRED_EVIDENCE,
+  SUPPORT_WORKLOAD_DEFINITION_VERSION,
+  SUPPORT_WORKLOAD_MIN_RESOLVED_SAMPLE,
+  SUPPORT_WORKLOAD_POLICY,
+  SUPPORT_WORKLOAD_ROW_LIMIT,
+  isSupportTicketActiveStatus,
+  isSupportTicketReopen,
+  isSupportTicketResolvedStatus,
+  measureSupportWorkload,
+  normalizeSupportTicketStatus,
+  supportCapacityEvidenceBlocks,
+} from './support-workload';
+export type {
+  MeasureSupportWorkloadOptions,
+  SupportActualWorkload,
+  SupportDeflectionEvidence,
+  SupportReopenMeasure,
+  SupportResolutionQualityMeasure,
+  SupportSatisfactionMeasure,
+  SupportSeasonalityEvidence,
+  SupportStaffingCapacityEvidence,
+  SupportWorkloadAssigneeCounts,
+  SupportWorkloadMetricStatus,
+  SupportWorkloadQueueCounts,
+  SupportWorkloadReport,
+  SupportWorkloadTicket,
+} from './support-workload';
 
 /**
  * Assignment-scoped evaluators (P0 §7.1–7.2). Authority lives in auth; ops re-exports for

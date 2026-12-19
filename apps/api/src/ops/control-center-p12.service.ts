@@ -38,6 +38,7 @@ import {
   validateSupportRootCauseCode,
   type SupportRootCauseDefinition,
 } from './support-root-cause';
+import { isSupportTicketReopen } from './support-workload';
 
 const TICKET_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
 const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
@@ -294,7 +295,11 @@ export class ControlCenterP12Service {
       resolvedAt?: Date | null;
       rootCauseCode?: string;
       rootCauseTaxonomyVersion?: string;
+      reopenCount?: { increment: number };
     } = {};
+    // D-73: a resolved/closed ticket moved back to an active status is a reopen; the counter is persisted
+    // on the ticket (atomic increment) so reopen rate / resolution quality are measured, never guessed.
+    let reopened = false;
     // D-72: root cause is classified only through the central versioned taxonomy; an unknown code is refused before any write.
     let classifiedRootCause: { code: string; taxonomyVersion: string; cause: SupportRootCauseDefinition } | null = null;
     if (body?.rootCauseCode !== undefined) {
@@ -314,6 +319,8 @@ export class ControlCenterP12Service {
       if (!TICKET_STATUSES.has(status)) throw badRequest('STATUS_INVALID', 'status must be OPEN, IN_PROGRESS, RESOLVED or CLOSED');
       data.status = status;
       data.resolvedAt = status === 'RESOLVED' || status === 'CLOSED' ? new Date() : null;
+      reopened = isSupportTicketReopen(row.status, status);
+      if (reopened) data.reopenCount = { increment: 1 };
     }
     let freeTextWarnings: string[] = [];
     if (body?.note !== undefined) {
@@ -340,6 +347,7 @@ export class ControlCenterP12Service {
       productScope: out.productScope,
       market: out.market,
       freeTextWarnings,
+      ...(reopened ? { reopened: true, reopenCount: out.reopenCount } : {}),
       ...(classifiedRootCause
         ? {
             rootCauseCode: classifiedRootCause.code,
