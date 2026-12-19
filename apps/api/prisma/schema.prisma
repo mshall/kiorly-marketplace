@@ -9460,7 +9460,7 @@ model PassportWaitlistCampaign {
   cap            Int
   scheduledFor   DateTime?
   status         String    @default("DRAFT") // DRAFT | SCHEDULED | PREPARED | CANCELLED
-  /// V7-H s12: what the campaign is for; delivery needs the matching per-purpose choice. null (older rows) is read as AREA_AVAILABILITY.
+  /// V7-H s12: what the campaign is for; delivery needs the matching per-purpose choice. null (older rows, or none named) keeps the older behaviour: no per-purpose gate.
   purpose        String?
   scheduledCount Int?
   createdBy      String

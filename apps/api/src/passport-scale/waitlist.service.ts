@@ -107,8 +107,8 @@ export class PassportWaitlistService {
   }
 
   async createCampaign(u: AuthUser, b: { name: string; market: string; cities?: string[]; areas?: string[]; interests?: string[]; channel: string; language?: string; cap?: number; scheduledFor?: string; purpose?: string }) {
-    const purpose = b.purpose ?? 'AREA_AVAILABILITY';
-    if (!['AREA_AVAILABILITY', 'BETA', 'MARKETING'].includes(purpose)) throw badRequest('PURPOSE_INVALID', 'purpose must be AREA_AVAILABILITY, BETA or MARKETING');
+    const purpose = b.purpose ?? null; // absent keeps the older behaviour (no per-purpose gate); a named purpose requires the matching separate choice
+    if (purpose !== null && !['AREA_AVAILABILITY', 'BETA', 'MARKETING'].includes(purpose)) throw badRequest('PURPOSE_INVALID', 'purpose must be AREA_AVAILABILITY, BETA or MARKETING');
     if (!(CHANNELS as readonly string[]).includes(b.channel)) throw badRequest('CHANNEL_INVALID', 'channel must be EMAIL, SMS or WHATSAPP');
     if (b.interests?.some((i) => !(SERVICE_INTERESTS as readonly string[]).includes(i))) throw badRequest('INTEREST_NOT_ALLOWED', 'Target broad service types only');
     const cap = Math.min(b.cap ?? DEFAULT_CAPS.perCampaign, DEFAULT_CAPS.perCampaign);
@@ -117,7 +117,7 @@ export class PassportWaitlistService {
     return { id: row.id, status: row.status, cap, liveOutreach: false as const };
   }
 
-  private fact(c: { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number; purpose?: string | null }): CampaignFact { return { market: c.market, cities: c.cities, areas: c.areas, interests: c.interests, channel: c.channel, language: c.language, cap: c.cap, purpose: (c.purpose ?? 'AREA_AVAILABILITY') as CampaignFact['purpose'] }; }
+  private fact(c: { market: string; cities: string[]; areas: string[]; interests: string[]; channel: string; language: string | null; cap: number; purpose?: string | null }): CampaignFact { return { market: c.market, cities: c.cities, areas: c.areas, interests: c.interests, channel: c.channel, language: c.language, cap: c.cap, purpose: (c.purpose ?? undefined) as CampaignFact['purpose'] }; }
 
   /** Scheduling snapshots who matches NOW. It decides nothing about delivery: that happens at prepare time with current data. */
   async schedule(u: AuthUser, id: string) {
