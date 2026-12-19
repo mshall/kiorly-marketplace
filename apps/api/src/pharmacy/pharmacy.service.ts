@@ -82,6 +82,8 @@ export class PharmacyService implements OnModuleInit {
     return items.map((p) => ({ id: p.id, name: p.name, partnerId: p.partnerId, pickup: p.pickup, deliveryEnabled: p.delivery.enabled, deliveryFeeMinor: p.delivery.feeMinor, prepMinutes: p.prepMinutes }));
   }
   /** eRx P2-5: hand-off state (found / dispensed / in progress) of prescriptions held by ONE registration's pharmacy. Read only; throws when the pharmacy cannot answer (callers fail closed). */
+  /** V6-F: may online orders be taken for this partner's pharmacy right now? Same gate the marketplace cart uses (the partner organisation's own capability switch). */
+  async onlineOrdersAllowed(registrationId: string | null): Promise<boolean> { return this.routing.orgAllows(registrationId, FLAG); }
   async erxHandoffState(registrationId: string, prescriptionIds: string[]) { return (await this.client.erxHandoffState(prescriptionIds, registrationId)).data.items; }
   async search(q: { q?: string; pharmacyId?: string; partnerId?: string }) {
     const regs = q.partnerId ? [await this.routing.byPartnerId('PHARMACY', FLAG, q.partnerId)]
@@ -144,7 +146,12 @@ export class PharmacyService implements OnModuleInit {
 
   // ───────────── order intent + payment ─────────────
 
-  async createOrder(sub: string, o: { prescriptionRecordId?: string }, via: { continuityId?: string | null } = {}) {
+  /**
+   * `via.orderId` (V6-F provider sites): a deterministic order id derived from the site request, so a retry after a lost response returns the order that already exists instead of making a second one.
+   * `via.direct`: the order came through the provider's own site, which carries no marketplace commission unless an explicit agreement says so: no take rate, no rate snapshot.
+   */
+  async createOrder(sub: string, o: { prescriptionRecordId?: string }, via: { continuityId?: string | null; orderId?: string; direct?: boolean } = {}) {
+    if (via.orderId) { const ex = await this.prisma.pharmacyOrder.findUnique({ where: { id: via.orderId } }); if (ex) { if (ex.sub !== sub) throw conflict('ORDER_ID_TAKEN', 'Order id belongs to someone else'); return this.present(ex); } }
     const cart = await this.prisma.pharmacyCart.findUnique({ where: { sub } });
     const items = (cart?.items ?? []) as Line[];
     if (!cart?.pharmacyId || !items.length) throw badRequest('CART_EMPTY', 'Your cart is empty');
@@ -161,11 +168,11 @@ export class PharmacyService implements OnModuleInit {
     if (rxId) await this.records.prescriptionForOrder(sub, rxId);
     const feeMinor = cart.deliveryMethod === 'DELIVERY' ? (quote.delivery?.feeMinor ?? (cart.deliveryAddress as any)?._feeMinor ?? cfg().deliveryFeeMinor) : 0;
     const t = this.totals(lines, cart.deliveryMethod, feeMinor);
-    const id = newId('kx_ph');
+    const id = via.orderId ?? newId('kx_ph');
     const { _feeMinor, ...address } = ((cart.deliveryAddress ?? {}) as Record<string, unknown>);
     void _feeMinor;
     const order = await this.prisma.pharmacyOrder.create({
-      data: { id, sub, pharmacyId: cart.pharmacyId, registrationId: cart.registrationId, status: 'PENDING_PAYMENT', items: lines as object[], ...t, deliveryMethod: cart.deliveryMethod, deliveryAddress: cart.deliveryMethod === 'DELIVERY' ? (address as object) : undefined, prescriptionRecordId: rxId, rxStatus: rxNeeded ? 'PENDING' : 'NOT_REQUIRED', takeRateBps: cfg().pharmacyTakeRateBps, rateSnapshot: ((await this.rates.snapshotForOrder(cart.registrationId, 'PHARMACY')) ?? undefined) as object | undefined },
+      data: { id, sub, pharmacyId: cart.pharmacyId, registrationId: cart.registrationId, status: 'PENDING_PAYMENT', items: lines as object[], ...t, deliveryMethod: cart.deliveryMethod, deliveryAddress: cart.deliveryMethod === 'DELIVERY' ? (address as object) : undefined, prescriptionRecordId: rxId, rxStatus: rxNeeded ? 'PENDING' : 'NOT_REQUIRED', takeRateBps: via.direct ? 0 : cfg().pharmacyTakeRateBps, rateSnapshot: via.direct ? undefined : ((await this.rates.snapshotForOrder(cart.registrationId, 'PHARMACY')) ?? undefined) as object | undefined },
     });
     const p = await this.pay.createOrderIntent({ orderRef: id, purpose: 'PHARMACY', sub, partnerId: `ph:${cart.pharmacyId}`, amountMinor: t.totalMinor, currency: order.currency });
     await this.prisma.pharmacyOrder.update({ where: { id }, data: { paymentId: p.id } });
