@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "8bfe2a93e522be1bccf1c299633de90c0574a988",
+  "commit": "cc904efc76d36ae8d475a11780b0589e2323a214",
   "baseRef": "claude/v6h-dental"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -39,7 +39,7 @@
   "frontendDistinctEndpoints": 573,
   "adminOpsUnconsumedByOpsUi": 610,
   "jobs": 72,
-  "flagsInCatalogue": 333,
+  "flagsInCatalogue": 337,
   "envSwitches": 9,
   "roles": 27,
   "i18nNamespaces": 55,
@@ -71204,6 +71204,7 @@
     "apps/api/src/growth/cross-product/continuity-rules.ts",
     "apps/api/src/lab/lab.controller.ts",
     "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
     "apps/api/src/public-site/site-index.service.ts"
    ],
    "enforcedInApi": true
@@ -73367,17 +73368,106 @@
   {
    "key": "account.passkeys",
    "product": "kiorex-account",
-   "class": "MODULE",
+   "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
     "MARKET"
    ],
    "dependsOn": [],
-   "launchLocked": false,
+   "launchLocked": true,
    "moneyPath": false,
-   "gateHint": null,
-   "gateIds": null,
-   "whenOff": "OTP only",
+   "gateHint": "Umbrella of the alternative-factor surfaces: technical review of the factor lifecycle (fresh-authentication enrolment, revocation, clone suspension, notices, audit) in Passport, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN). Each surface below also needs its own gate.",
+   "gateIds": [
+    "ALT-FACTORS-BASE"
+   ],
+   "whenOff": "OTP only: no alternative sign-in or step-up factor is offered and the passkey and authenticator routes answer 404",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.passkey_signin",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Returning person signs in with a passkey that verifies the user: technical and security review of the sign-in surface (assurance level, downgrade and replay tests), then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "PASSKEY-SIGNIN"
+   ],
+   "whenOff": "Sign-in offers the phone code only: no passkey button and no passkey offer after a code; passkey login answers 404",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.stepup_alt_factors",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Step-up for sensitive actions with a passkey that verifies the user: technical and security review, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "STEPUP-ALT-FACTORS"
+   ],
+   "whenOff": "Step-up with a passkey answers 404; step-up with the authenticator app that a required-MFA role already uses is unchanged",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.totp_first_factor",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Authenticator code instead of waiting for a phone code, single factor (basic level), for an account that opted in after a fresh strong factor: enumeration-safety review (same page, same failure, same lock-out for every number), rate-limit and replay evidence, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "TOTP-FIRST-FACTOR"
+   ],
+   "whenOff": "The authenticator app is not offered at sign-in; the choice is ignored and the phone code runs as today",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "clinic.passport_signin_v1",
+   "product": "kiorly-clinic",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET",
+    "ORG"
+   ],
+   "dependsOn": [],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Clinic sign-in and physician second factor through Passport instead of a second verifier in Clinic: technical review of the token exchange, role mapping and tenant binding, a rehearsal on TEST with synthetic accounts, then Founder super-admin gate with MFA step-up, recorded per organisation (NEEDS_HUMAN)",
+   "gateIds": [
+    "CLINIC-PASSPORT-SIGNIN"
+   ],
+   "whenOff": "Clinic keeps its own WhatsApp login and physician second factor exactly as today; the Passport sign-in route answers 404 and the login page shows no Passport option",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -73662,7 +73752,8 @@
    "apiFiles": [
     "apps/api/src/lab/lab-facility-ops.service.ts",
     "apps/api/src/lab/lab.service.ts",
-    "apps/api/src/partner-onboarding/steps.ts"
+    "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts"
    ],
    "enforcedInApi": true
   },
@@ -77590,9 +77681,9 @@
    "id": "INV-037",
    "type": "flag_in_catalogue_never_enforced_in_marketplace_api",
    "severity": "P3",
-   "title": "21 catalogue flags (marketplace/platform scope) are never referenced in apps/api/src outside the catalogue (cannot gate anything here)",
+   "title": "24 catalogue flags (marketplace/platform scope) are never referenced in apps/api/src outside the catalogue (cannot gate anything here)",
    "evidence": "STATIC_CANDIDATE",
-   "count": 21,
+   "count": 24,
    "keys": [
     "migration.execution.browser_files",
     "growth.ssr_public_pages",
@@ -77614,6 +77705,9 @@
     "growth.refund_as_credit",
     "growth.attribution_models",
     "account.passkeys",
+    "account.passkey_signin",
+    "account.stepup_alt_factors",
+    "account.totp_first_factor",
     "account.provider_sso"
    ]
   },
