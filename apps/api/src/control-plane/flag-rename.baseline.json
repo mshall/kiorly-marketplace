@@ -4792,5 +4792,18 @@
   "gateIds": [
    "NURSING-PASSPORT"
   ]
+ },
+ {
+  "flag": "kiorly.family_hub",
+  "product": "kiore\u0078",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": []
  }
 ]

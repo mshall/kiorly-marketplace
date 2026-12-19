@@ -64,6 +64,7 @@ const LabBookingPage = lazy(() => import("@/pages/LabBookingsPage"));
 const ImagingPage = lazy(() => import("@/pages/ImagingPage")); // imaging and dental on the web, as in the app (3 Dec 2026)
 const ImagingBookPage = lazy(() => import("@/pages/ImagingBookPage"));
 const DentalCarePage = lazy(() => import("@/pages/DentalCarePage"));
+const FamilyHubPage = lazy(() => import("@/features/family-hub/FamilyHubPage")); // V7-D Family Health Hub (kiorly.family_hub)
 const CareHubPage = lazy(() => import("@/pages/CareHubPage")); // wave 2 wc-patient: Dental, Imaging, Home nursing, Physio (book, forms, plans, exercises, family)
 const InsuranceProfilePage = lazy(() => import("@/pages/InsuranceProfilePage")); // E34 patient insurance profile (flag OFF)
 const CareBookPage = lazy(() => import("@/pages/CareBookPage"));
@@ -188,6 +189,7 @@ export function AppRoutes() {
           <Route path="care/book/:product" element={guard(<CareBookPage />)} />
           <Route path="care/forms/:providerId/:templateRef" element={guard(<CareFormPage />)} />
           <Route path="care/family" element={guard(<CareFamilyPage />)} />
+          <Route path="care/family-hub" element={guard(<FamilyHubPage />)} />
           <Route path="account/insurance" element={guard(<InsuranceProfilePage />)} />
           <Route path="survey/:token" element={<SurveyPage />} />
           <Route path="review/:token" element={<RateServicePage />} />
