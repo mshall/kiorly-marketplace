@@ -6,7 +6,7 @@ import request from 'supertest';
 import { ModulesContainer } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
 import { useAppModule, createServiceModule, dependencyOnlyControllers, type ServiceRole } from '../src/service-profile/service-profile-public';
-import { ServiceHealthModule } from '../src/service-profile/service-profile-public';
+import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
 import { DEPENDENCY_ROOTS } from '../src/service-profile/service-dependencies.generated';
 
@@ -14,7 +14,7 @@ useAppModule(AppModule);
 /** Stage 4 (Docs/SERVICE_SEPARATION_DESIGN.md): each service boots alone from the same code, answers live/ready without the peer, and 404s the other zone's dependency-only routes. */
 const boot = async (role: Exclude<ServiceRole, 'all'>) => {
   process.env.KIORLY_SERVICE_ROLE = role;
-  const mod = await Test.createTestingModule({ imports: [createServiceModule(role, [ServiceHealthModule])] }).compile();
+  const mod = await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role))] }).compile();
   const app: INestApplication = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app);
   await app.init();
