@@ -11450,3 +11450,159 @@ model SubscriptionCreditLedgerEntry {
   @@index([subscriptionId, createdAt])
   @@index([createdAt])
 }
+
+/// V6-L Nursing provider-site adapter (additive). A server-priced quote for a home-care request; nothing here is a price list (the provider's catalogue owns live prices).
+model NursingSiteQuote {
+  quoteId              String   @id
+  siteId               String
+  organizationId       String
+  branchId             String?
+  actorKey             String
+  providerId           String
+  clinicId             String
+  serviceKind          String // SERVICE | PACKAGE
+  serviceRef           String
+  typeId               String
+  district             String // approximate location only (district); never an address
+  visits               Int
+  perWeek              Int
+  durationMinutes      Int
+  perVisitServiceMinor Int
+  serviceTotalMinor    Int
+  travelTotalMinor     Int
+  totalMinor           Int
+  currency             String
+  validUntil           DateTime
+  createdAt            DateTime @default(now())
+
+  @@index([siteId, createdAt])
+  @@index([validUntil])
+}
+
+/// V6-L: the REQUESTED visit(s). Distinct from an assigned visit (NursingSiteVisit). No street address, coordinates, document or free text is stored here:
+/// the exact address stays in the patient's address book and is only referenced (addressRef) after the secure portal flow.
+model NursingSiteRequest {
+  requestId          String    @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  correlationId      String
+  requestKey         String
+  quoteId            String?
+  providerId         String
+  clinicId           String
+  serviceKind        String
+  serviceRef         String
+  typeId             String
+  district           String
+  careNeed           String
+  requesterSub       String
+  requesterKind      String // SELF | FAMILY | GUEST
+  subjectSub         String
+  subjectKey         String?
+  guestSessionHash   String?
+  contactPhoneHash   String?
+  preferredFrom      DateTime
+  preferredTo        DateTime
+  durationMinutes    Int
+  visitsTotal        Int
+  perWeek            Int
+  addressState       String    @default("NOT_PROVIDED") // NOT_PROVIDED | SECURE_REF
+  addressRef         String?
+  eligibility        String    @default("PENDING") // PENDING | ELIGIBLE | NEEDS_INFO | INELIGIBLE
+  eligibilityReason  String?
+  scheduleConfirmedAt DateTime?
+  journey            Json
+  channel            String
+  commercialSource   String
+  quotedPerVisitMinor Int
+  quotedServiceMinor Int
+  quotedTravelMinor  Int
+  quotedTotalMinor   Int
+  currency           String
+  paymentRef         String?
+  paidMinor          Int       @default(0)
+  refundedMinor      Int       @default(0)
+  claimedAt          DateTime?
+  open               Boolean   @default(true)
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, requesterSub])
+  @@index([siteId, open])
+  @@index([open, updatedAt])
+}
+
+/// V6-L workforce mirror per nursing provider: credential, districts, weekly availability and travel buffer. Credential verification itself belongs to the onboarding/credentialing engine.
+model NursingSiteStaff {
+  providerId          String
+  staffId             String
+  siteScope           String // organisation the staff member works for
+  active              Boolean  @default(true)
+  publicFirstName     String?
+  credentialKind      String // NURSE_AIDE | LPN | RN
+  credentialVerified  Boolean  @default(false)
+  credentialValidUntil DateTime
+  districts           String[]
+  weekly              Json
+  tzOffsetMinutes     Int      @default(120)
+  travelBufferMinutes Int      @default(30)
+  leaves              Json
+  version             Int      @default(1)
+  updatedAt           DateTime @updatedAt
+
+  @@id([providerId, staffId])
+  @@index([siteScope])
+}
+
+/// V6-L: the ASSIGNED visit (a named staff member, an exact time). `blockFrom`/`blockTo` include travel buffers; claims are made under a per-staff advisory lock.
+model NursingSiteVisit {
+  visitId          String    @id
+  requestId        String
+  siteId           String
+  organizationId   String
+  branchId         String?
+  providerId       String
+  seq              Int
+  staffId          String
+  startsAt         DateTime
+  endsAt           DateTime
+  blockFrom        DateTime
+  blockTo          DateTime
+  status           String // ASSIGNED | ACCEPTED | DECLINED | STARTED | COMPLETED | MISSED | REPLACED | CANCELLED
+  holding          Boolean   @default(true)
+  replacedFrom     String?
+  assignKey        String
+  completionKey    String?
+  completedAt      DateTime?
+  actualStartedAt  DateTime?
+  shiftMinutes     Int?
+  endKind          String?
+  consumed         Boolean   @default(false)
+  handover         Json?
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, assignKey])
+  @@index([requestId, seq])
+  @@index([staffId, holding, blockFrom])
+  @@index([providerId, holding, blockFrom])
+}
+
+/// V6-L append-only journal of the Nursing journey (review, assignment, replacement, completion, feedback, refunds). Coded values only; no clinical text, no address.
+model NursingSiteEvent {
+  siteId    String
+  eventKey  String
+  requestId String
+  visitId   String?
+  kind      String
+  actorRef  String
+  data      Json
+  at        DateTime
+
+  @@id([siteId, eventKey])
+  @@index([siteId, requestId])
+}
