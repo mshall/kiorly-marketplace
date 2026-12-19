@@ -10,10 +10,18 @@ export interface AuthCtx {
   logout: () => Promise<void>;
   /** KA-10: sign in again at Passport (TOTP) so the token carries a fresh acr=mfa / auth_time, then come back here. */
   stepUp?: (returnTo?: string) => Promise<void>;
+  /**
+   * In-page step-up: opens Passport's own sign-in in a popup WINDOW (never an iframe: the identity provider's page is not framed), asks for a fresh MFA, and
+   * resolves once the popup answered. Must be called straight from a click (popup blockers). Rejects with `Error("popup-blocked")` when the browser blocked the
+   * window, or when the abort signal fired / the user closed it / Passport refused. The API still validates the fresh claim on the replayed request.
+   */
+  stepUpPopup?: (signal?: AbortSignal) => Promise<void>;
   completeLogin: () => Promise<string>;
 }
 export const AuthContext = createContext<AuthCtx | null>(null);
 const RETURN_KEY = "kx-return-to";
+const STEP_UP_ACR = "urn:kiorex:acr:mfa";
+const STEPUP_WINDOW = "kx-stepup";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
@@ -51,7 +59,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const stepUp = useCallback(async (returnTo?: string) => {
     sessionStorage.setItem(RETURN_KEY, returnTo ?? window.location.pathname + window.location.search);
-    await getManager().signinRedirect({ prompt: "login", acr_values: "urn:kiorex:acr:mfa" });
+    await getManager().signinRedirect({ prompt: "login", acr_values: STEP_UP_ACR });
+  }, []);
+
+  const stepUpPopup = useCallback(async (signal?: AbortSignal) => {
+    const before = userRef.current?.sub;
+    let u;
+    try {
+      u = await getManager().signinPopup({ prompt: "login", acr_values: STEP_UP_ACR, popupWindowTarget: STEPUP_WINDOW, popupSignal: signal, popupAbortOnClose: true, popupWindowFeatures: { width: 480, height: 720 } });
+    } catch (e) {
+      if (e instanceof Error && /disposed window|blocked/i.test(e.message)) throw new Error("popup-blocked", { cause: e });
+      throw e;
+    }
+    const next = toAuthUser(u);
+    if (!before || next.sub !== before) {
+      // somebody else completed the check: never carry on as another account; drop this session so the console asks for a normal sign-in
+      await getManager().removeUser().catch(() => undefined);
+      throw new Error("account-mismatch");
+    }
+    userRef.current = next; setUser(next); setStatus("signedIn"); // the replay must carry the fresh token, not wait for the next render
   }, []);
 
   const logout = useCallback(async () => {
@@ -78,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return back;
   }, []);
 
-  const value = useMemo(() => ({ status, user, login, logout, stepUp, completeLogin }), [status, user, login, logout, stepUp, completeLogin]);
+  const value = useMemo(() => ({ status, user, login, logout, stepUp, stepUpPopup, completeLogin }), [status, user, login, logout, stepUp, stepUpPopup, completeLogin]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
