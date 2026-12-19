@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4233,
- "files": 846,
+ "total": 4220,
+ "files": 844,
  "byClass": {
-  "TEST_FIXTURE": 1458,
-  "OWNED_CONTRACT": 1336,
+  "TEST_FIXTURE": 1447,
+  "OWNED_CONTRACT": 1334,
   "HISTORICAL_DOCUMENTATION": 852,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -2471,17 +2471,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/applicant-portal/applicant-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    9,
-    10
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/applicant-portal/consultant.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -3601,32 +3590,6 @@
     35
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 7,
-   "lines": [
-    32,
-    185,
-    186,
-    191,
-    198,
-    220,
-    292
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/commissions/commission-collection.service.ts",
@@ -9475,17 +9438,6 @@
     46
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    12,
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/provider-ops/provider-ops.service.ts",
@@ -17301,6 +17253,16 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/ops/src/__tests__/stepup-auth-provider.test.tsx",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/ops/src/__tests__/workspaces.test.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -17316,7 +17278,7 @@
    "token": "X-Kiorex-Market",
    "count": 1,
    "lines": [
-    19
+    27
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -17571,7 +17533,7 @@
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
-    54
+    23
    ],
    "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
   },
@@ -19194,11 +19156,9 @@
    "file": "apps/web/src/api/client.ts",
    "class": "OWNED_CONTRACT",
    "token": "X-Kiorex-Market",
-   "count": 3,
+   "count": 1,
    "lines": [
-    20,
-    44,
-    52
+    7
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -22901,16 +22861,16 @@
    "lines": [
     68894,
     68931,
-    70248,
-    70282,
+    70252,
+    70286,
     68894,
     68931,
-    70248,
-    70282,
+    70252,
+    70286,
     68894,
     68931,
-    70248,
-    70282
+    70252,
+    70286
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22920,18 +22880,18 @@
    "token": "kiorex",
    "count": 306,
    "lines": [
-    70963,
-    70992,
-    71021,
-    71043,
-    71063,
-    71087,
-    71108,
-    71131,
-    71153,
-    71180,
-    71207,
-    71229
+    70967,
+    70996,
+    71025,
+    71047,
+    71067,
+    71091,
+    71112,
+    71135,
+    71157,
+    71184,
+    71211,
+    71233
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22941,18 +22901,18 @@
    "token": "Kiorex",
    "count": 60,
    "lines": [
-    71607,
-    71766,
-    71768,
-    71989,
-    72245,
-    73516,
-    73539,
-    73652,
-    74853,
+    71611,
+    71770,
+    71772,
+    71993,
+    72249,
+    73520,
+    73543,
+    73656,
     74857,
-    74874,
-    74878
+    74861,
+    74878,
+    74882
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22962,15 +22922,15 @@
    "token": "kiorex-account",
    "count": 9,
    "lines": [
-    71617,
-    73361,
-    73379,
-    71617,
-    73361,
-    73379,
-    71617,
-    73361,
-    73379
+    71621,
+    73365,
+    73383,
+    71621,
+    73365,
+    73383,
+    71621,
+    73365,
+    73383
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22980,18 +22940,18 @@
    "token": "kiorex-platform",
    "count": 15,
    "lines": [
-    70324,
-    71584,
-    71788,
-    71833,
-    73606,
-    70324,
-    71584,
-    71788,
-    71833,
-    73606,
-    70324,
-    71584
+    70328,
+    71588,
+    71792,
+    71837,
+    73610,
+    70328,
+    71588,
+    71792,
+    71837,
+    73610,
+    70328,
+    71588
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -23001,12 +22961,12 @@
    "token": "lab.kiorex_bookings",
    "count": 6,
    "lines": [
-    71187,
-    73637,
-    71187,
-    73637,
-    71187,
-    73637
+    71191,
+    73641,
+    71191,
+    73641,
+    71191,
+    73641
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -23016,9 +22976,9 @@
    "token": "legacyKiorexStrings",
    "count": 3,
    "lines": [
-    77215,
-    77215,
-    77215
+    77219,
+    77219,
+    77219
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -23028,9 +22988,9 @@
    "token": "nurse.individual_kiorex_listing",
    "count": 3,
    "lines": [
-    73338,
-    73338,
-    73338
+    73342,
+    73342,
+    73342
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -23040,12 +23000,12 @@
    "token": "pharmacy.kiorex_orders",
    "count": 6,
    "lines": [
-    71160,
-    73416,
-    71160,
-    73416,
-    71160,
-    73416
+    71164,
+    73420,
+    71164,
+    73420,
+    71164,
+    73420
    ],
    "why": "ADR / rename log: records what was true when written"
   },
