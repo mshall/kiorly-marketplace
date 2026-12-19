@@ -9,6 +9,7 @@ import { emitInternalEvent, emitInternalEventSafe } from '../outbox/outbox-publi
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PrismaOnboardingStore, verticalsKey } from './provider-applications.store';
+import { APPLICANT_REJECTION_REASONS, applicantRejectionNote, isApplicantRejectionReason } from './provider-rejection';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
 type Vertical = providerOnboarding.VerticalKind;
@@ -150,6 +151,16 @@ export class ProviderApplicationsService implements OnModuleInit, OnModuleDestro
   }
 
   submit(actor: string, id: string, key?: string, actorType?: ActorType) { return this.command(actor, id, { type: 'TRANSITION', to: 'SUBMITTED' }, key, actorType); }
+  /**
+   * D-67: reject an application with an applicant-facing, public-safe reason code. Internal notes, ops queue names and
+   * risk signals cannot be passed: anything outside the public vocabulary is refused (400 INVALID_REJECTION_REASON) and
+   * the engine still decides whether the transition is legal. The code is persisted as a strict v1 token in the engine
+   * history note; the applicant portal decodes only that token and never echoes the raw note or the risk record.
+   */
+  async rejectApplication(actor: string, id: string, reasonCode: string, key?: string) {
+    if (!isApplicantRejectionReason(reasonCode)) throw badRequest('INVALID_REJECTION_REASON', `reasonCode: one of ${APPLICANT_REJECTION_REASONS.join(', ')}`);
+    return this.command(actor, id, { type: 'TRANSITION', to: 'REJECTED', reason: applicantRejectionNote(reasonCode) }, key);
+  }
   attachEvidence(actor: string, id: string, taskKey: string, evidenceRef: string, key?: string, actorType?: ActorType) {
     if (!evidenceRef?.trim()) throw badRequest('EVIDENCE_REQUIRED', 'evidenceRef is required');
     return this.command(actor, id, { type: 'TASK', taskKey, to: 'SUBMITTED', evidenceRef: evidenceRef.trim().slice(0, 200) }, key, actorType);

@@ -38668,7 +38668,7 @@
             }
           }
         },
-        "summary": "OP: move the application to another status; the engine refuses an illegal transition (409)",
+        "summary": "OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary",
         "tags": [
           "provider-applications"
         ]
@@ -94125,6 +94125,10 @@
           "reason": {
             "type": "string",
             "maxLength": 300
+          },
+          "applicantReasonCode": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [

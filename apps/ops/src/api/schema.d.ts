@@ -15807,7 +15807,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** OP: move the application to another status; the engine refuses an illegal transition (409) */
+        /** OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary */
         post: operations["ProviderApplicationsController_transition"];
         delete?: never;
         options?: never;
@@ -38224,6 +38224,7 @@ export interface components {
         ProviderApplicationTransitionBody: {
             to: string;
             reason?: string;
+            applicantReasonCode?: string;
         };
         ProviderApplicationEvidenceBody: {
             evidenceRef: string;

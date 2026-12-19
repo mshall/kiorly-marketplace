@@ -7,7 +7,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { MessagingHub } from '../messaging/messaging-public';
 import { Prisma, type ProviderOpsCase } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderApplicationsService } from '../provider-applications/provider-applications-public';
+import { ProviderApplicationsService, applicantRejectionReasonFor } from '../provider-applications/provider-applications-public';
 import { dedupeKeyOf, detect, nextStatus, type Detection } from './detector';
 import { ProviderOpsHooks } from './provider-ops.hooks';
 import {
@@ -360,7 +360,8 @@ export class ProviderOpsService implements OnModuleInit, OnModuleDestroy {
           break;
         }
         case 'MARK_NOT_DUPLICATE': await this.apps.command(executor, needApp(), { type: 'RISK', duplicateScore: 0, source: 'KIOREX' }, key('dup')); break;
-        case 'REJECT_APPLICATION': await this.apps.command(executor, needApp(), { type: 'TRANSITION', to: 'REJECTED', reason: String(params.reasonCode ?? 'OPS_REJECTED').slice(0, 80) }, key('rejectapp')); forceResolve = true; break;
+        case 'REJECT_APPLICATION': // D-67: the applicant-facing reason comes from the public vocabulary only; risk/duplicate queues fall back to NOT_APPROVED
+          await this.apps.rejectApplication(executor, needApp(), applicantRejectionReasonFor(c0.queue, params.reasonCode), key('rejectapp')); forceResolve = true; break;
         case 'LIFT_SUSPENSION': await this.apps.command(executor, needApp(), { type: 'TRANSITION', to: 'AWAITING_MANUAL_REVIEW', reason: 'suspension lifted' }, key('lift')); break;
         case 'RETRY_PROVISIONING': {
           const retry = this.hooks.retryProvisioning();

@@ -101,7 +101,9 @@
     "withdrawConfirm": "Oui, retirer",
     "cancel": "La conserver",
     "withdrawn": "Votre demande a été retirée.",
-    "fixture": "Environnement de test : rien ici ne peut approuver un véritable prestataire."
+    "fixture": "Environnement de test : rien ici ne peut approuver un véritable prestataire.",
+    "rejectedTitle": "Pourquoi votre demande n’a pas été approuvée",
+    "rejectedNeedsList": "Toujours manquants ou non acceptés :"
   },
   "assist": {
     "title": "Obtenir de l’aide de l’assistance Kiorly",
@@ -333,5 +335,13 @@
         "WAIT": "Étape suivante : suivez le premier élément de votre liste de contrôle."
       }
     }
+  },
+  "rejection": {
+    "MISSING_DOCUMENTS": "Certains documents obligatoires manquaient encore lorsque votre demande a été examinée. Téléversez tous les documents requis avant de présenter une nouvelle demande.",
+    "DOCUMENTS_NOT_ACCEPTED": "Un ou plusieurs documents n’ont pas pu être acceptés. Vérifiez que chaque copie est lisible, complète et encore valide avant de présenter une nouvelle demande.",
+    "INFORMATION_MISMATCH": "Les informations de votre demande ne correspondaient pas à vos documents ou à vos registres officiels. Corrigez-les avant de présenter une nouvelle demande.",
+    "REQUIREMENTS_NOT_MET": "Votre organisation ne remplit actuellement pas les conditions requises pour ce service sur ce marché.",
+    "VERIFICATION_NOT_CONFIRMED": "Nous n’avons pas pu confirmer votre identité ou l’un de vos titres. Vérifiez que vos coordonnées correspondent à vos documents avant de présenter une nouvelle demande.",
+    "NOT_APPROVED": "Votre demande n’a pas été approuvée. Consultez les conditions ci-dessous avant de présenter une nouvelle demande."
   }
 }

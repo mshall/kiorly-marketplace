@@ -2373,7 +2373,7 @@
 | GET | `/api/v1/provider-applications` | OP: provider applications (newest first), optional ?status= and ?orgRef= |
 | GET | `/api/v1/provider-applications/{id}` | OP: one provider application |
 | POST | `/api/v1/provider-applications/{id}/submit` | OP: submit the application (engine transition) |
-| POST | `/api/v1/provider-applications/{id}/transitions` | OP: move the application to another status; the engine refuses an illegal transition (409) |
+| POST | `/api/v1/provider-applications/{id}/transitions` | OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | OP: attach evidence to a task; it then waits for a person |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/decision` | OP: a person verifies or rejects a task (the only way a task becomes VERIFIED) |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/lapse` | OP: a verified credential expired or was revoked (OB-18): restricts only the capabilities it backs |
