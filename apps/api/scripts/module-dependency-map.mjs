@@ -11,7 +11,8 @@ export const API_ROOT = resolve(HERE, '..');
 const SRC = join(API_ROOT, 'src');
 const DELEGATE_OPS = 'findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy';
 
-const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+// src/prisma/generated is the gitignored Prisma client (present after `prisma generate`, as in CI and the unit suite): it is not source and must not be scanned
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'generated' && d.endsWith('prisma') ? [] : walk(p)) : [p]; });
 
 export function loadModels() {
   const s = readFileSync(join(API_ROOT, 'prisma', 'schema.prisma'), 'utf8');
