@@ -222,6 +222,10 @@
       "zone": "PROVIDER",
       "note": "Clinic adapter of the provider-sites engine"
     },
+    "provider-site-dental": {
+      "zone": "PROVIDER",
+      "note": "Dental adapter of the provider-sites engine"
+    },
     "provider-site-seo": {
       "zone": "PROVIDER",
       "note": "provider-site SEO"
