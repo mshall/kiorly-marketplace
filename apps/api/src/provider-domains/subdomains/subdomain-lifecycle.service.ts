@@ -157,6 +157,7 @@ export class SubdomainLifecycleService {
     const mine = await this.reservations.activeBySitePurpose(siteId, purpose);
     if (mine && mine.slug === slug && isLive(mine, now)) return mine; // same name again: idempotent, no new row, no new rate-limit charge
     const state = await this.stateOf(slug, site, now);
+    if (state.state === 'RESERVED') { const held = await this.reservations.activeBySlug(slug); if (held && held.siteId === siteId && held.purpose === purpose && isLive(held, now)) return held; } // a concurrent identical request from this site stored it between our read and now: replay
     if (state.state === 'ACTIVE' && state.holderSiteId === siteId) throw new SubdomainError('NAME_TAKEN', 'this is already your name', { reason: 'YOURS' });
     if (state.state === 'ACTIVE' || state.state === 'RESERVED' || state.state === 'REVIEW_REQUIRED' || ((state.state === 'QUARANTINED' || state.state === 'REDIRECTING') && state.holderSiteId !== siteId)) {
       throw new SubdomainError('NAME_TAKEN', 'this name is not available', { reason: state.state === 'RESERVED' ? 'TEMPORARILY_HELD' : 'TAKEN', suggestions: await this.suggest(slug, site.market) });
