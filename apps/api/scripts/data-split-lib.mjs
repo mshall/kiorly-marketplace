@@ -253,3 +253,19 @@ export function schemaFingerprint(text) {
   const norm = text.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n');
   return createHash('sha256').update(norm).digest('hex');
 }
+
+/** Insert order for a set of models: parents of an in-set foreign key first (Kahn, alphabetical among equals). Throws on a cycle. */
+export function fkOrder(schema, names) {
+  const set = new Set(names);
+  const parents = new Map(names.map((n) => [n, new Set()]));
+  for (const n of names) for (const f of parseFields(schema.byName.get(n))) if (f.relation?.fields.length && set.has(f.type) && f.type !== n) parents.get(n).add(f.type);
+  const out = []; const done = new Set();
+  let pending = [...names].sort();
+  while (pending.length) {
+    const ready = pending.filter((n) => [...parents.get(n)].every((p) => done.has(p)));
+    if (!ready.length) throw new Error(`foreign key cycle among: ${pending.join(', ')}`);
+    for (const n of ready) { out.push(n); done.add(n); }
+    pending = pending.filter((n) => !done.has(n));
+  }
+  return out;
+}

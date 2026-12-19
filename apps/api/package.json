@@ -24,6 +24,7 @@
     "data-split:check": "node scripts/data-split.mjs check",
     "data-split:report": "node scripts/data-split.mjs report",
     "data-split:schemas": "node scripts/data-split.mjs schemas",
+    "data-split:backfill": "node scripts/data-split-backfill.mjs",
     "data-split:migration-new": "node scripts/data-split.mjs migration-new",
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",

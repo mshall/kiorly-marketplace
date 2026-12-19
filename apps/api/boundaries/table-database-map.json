@@ -17,6 +17,23 @@
     "OutboxEvent",
     "ReplicaRecord"
   ],
+  "unmanagedTables": {
+    "db": "PLATFORM",
+    "ddl": "prisma/split/platform/unmanaged/empi.sql",
+    "tables": [
+      "EmpiMaster",
+      "EmpiVerifierSource",
+      "EmpiSubject",
+      "EmpiAudit",
+      "EmpiChallenge",
+      "EmpiDocumentBinding",
+      "EmpiEvidence",
+      "EmpiLinkRequest",
+      "EmpiMapping",
+      "EmpiMergeLineage",
+      "EmpiMergeProposal"
+    ]
+  },
   "payLedger": {
     "models": [
       "LedgerEntry",

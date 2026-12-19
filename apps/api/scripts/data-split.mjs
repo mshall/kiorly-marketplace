@@ -4,7 +4,7 @@
 //   node scripts/data-split.mjs check           CI gate: every model placed, no cross-database relation, map fresh, derived schemas build (exit 1 otherwise)
 //   node scripts/data-split.mjs report [--write]   cross-database access, resolution per table, transaction and raw-SQL hazards
 //   node scripts/data-split.mjs migration-new <name> [--base <ref>]   incremental migration per database (diff of derived schemas, no database needed)
-//   node scripts/data-split.mjs bootstrap <db> [--dry-run]            create a NEW empty database from the derived schema (DATABASE_URL_<DB>)
+//   node scripts/data-split.mjs bootstrap <db> [--dry-run]            create a NEW empty database from the derived schema (DATABASE_URL_<DB>) plus the raw-SQL objects of the live single database (DATABASE_URL_SOURCE)
 //   node scripts/data-split.mjs summary         counts per database (JSON)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,6 +32,19 @@ export function buildArtifacts() {
   for (const [n, o] of Object.entries(cfg.overrides)) if (!DBS.includes(o.db)) problems.push(`D3 override ${n} has invalid db ${o.db}`);
   // D6: Pay ledger is single-writer: every ledger table in PLATFORM
   for (const n of cfg.payLedger.models) if (models[n] && models[n].db !== 'PLATFORM') problems.push(`D6 Pay ledger model ${n} must be owned by PLATFORM (single writer), found ${models[n].db}`);
+  // D7: tables that raw SQL migrations create but schema.prisma does not model must be declared (placed) in data-split.json
+  const created = new Set();
+  const migDir = join(API_ROOT, 'prisma', 'migrations');
+  for (const d of readdirSync(migDir)) {
+    const f = join(migDir, d, 'migration.sql');
+    if (!existsSync(f)) continue;
+    const sql = readFileSync(f, 'utf8');
+    for (const m of sql.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(?:public\.)?"(\w+)"/g)) created.add(m[1]);
+    for (const m of sql.matchAll(/DROP TABLE (?:IF EXISTS )?(?:public\.)?"(\w+)"/g)) created.delete(m[1]);
+  }
+  const declared = new Set(cfg.unmanagedTables.tables);
+  for (const n of created) if (!known.has(n) && !declared.has(n)) problems.push(`D7 migrations create table ${n} which is not a Prisma model and not declared in data-split.json unmanagedTables (it would be missing from the split databases)`);
+  for (const n of declared) if (known.has(n)) problems.push(`D7 ${n} is declared unmanaged but is a Prisma model`); else if (!created.has(n)) problems.push(`D7 unmanaged table ${n} is not created by any migration`);
   // D2: cross-database relations
   const rel = crossDbRelations(schema, models, kernel);
   for (const r of rel) problems.push(`D2 cross-database ${r.fk ? 'foreign key' : 'back-relation'}: ${r.model}.${r.field} -> ${r.target} (${r.from} -> ${r.to}); replace with an id reference validated through a port`);
@@ -40,6 +53,7 @@ export function buildArtifacts() {
     counts: counts(models),
     databases: Object.fromEntries(DBS.map((d) => [d, cfg.databases[d].env])),
     replicatedKernel: [...kernel].filter((n) => known.has(n)).sort(),
+    unmanagedTables: { db: cfg.unmanagedTables.db, ddl: cfg.unmanagedTables.ddl, tables: cfg.unmanagedTables.tables },
     payLedger: { models: [...cfg.payLedger.models].sort(), sumColumns: payLedgerSumColumns(schema, cfg), moveOrder: 'last' },
     models: sortObj(models),
   };
@@ -156,7 +170,8 @@ if (cmd === 'sync' || cmd === 'schemas') {
   if (!db) { console.error('usage: data-split.mjs bootstrap <marketplace|provider|platform>'); process.exit(2); }
   const url = process.env[`DATABASE_URL_${db}`];
   if (!url) { console.error(`DATABASE_URL_${db} must point at the empty ${db} database`); process.exit(2); }
-  const { local, problems } = buildArtifacts();
+  const a = buildArtifacts();
+  const { local, problems } = a;
   if (problems.length) { for (const m of problems) console.error(m); process.exit(1); }
   for (const [f, text] of Object.entries(local)) { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); }
   const cfg = join('prisma', 'split', `${d}.config.ts`);
@@ -174,7 +189,19 @@ if (cmd === 'sync' || cmd === 'schemas') {
     writeFileSync(join(API_ROOT, tmpCfg), readFileSync(join(API_ROOT, cfg), 'utf8').replace(`${d}/migrations`, `${d}/.empty-history`));
     try { run(['migrate', 'deploy', '--config', tmpCfg]); } finally { rmSync(join(API_ROOT, tmpCfg), { force: true }); rmSync(tmpDir, { recursive: true, force: true }); }
     run(['db', 'execute', '--config', cfg, '--stdin'], sql);
+    const um = a.map.unmanagedTables;
+    if (um.db === db) run(['db', 'execute', '--config', cfg, '--stdin'], readFileSync(join(API_ROOT, um.ddl), 'utf8'));
     for (const n of incr) run(['migrate', 'resolve', '--applied', n, '--config', cfg]);
+  }
+  // Raw-SQL objects Prisma does not know about (triggers such as the Pay ledger guards, CHECK constraints, partial indexes, extensions) come from the live single database.
+  if (process.argv.includes('--no-supplement')) console.warn(`${db}: WARNING --no-supplement: this database has NO triggers, CHECK constraints or raw indexes of the single database (for example the Pay ledger guards). Never use it for real work.`);
+  else {
+    if (!process.env.DATABASE_URL_SOURCE) { console.error(`${db}: schema created, but DATABASE_URL_SOURCE (the live single database) is required to copy triggers, CHECK constraints and raw indexes: run scripts/data-split-supplement.mjs ${d}`); process.exit(3); }
+    const sup = await import('./data-split-supplement.mjs');
+    const pg = (await import('pg')).default;
+    const mk = async (u) => { const x = new URL(u); for (const k of ['schema', 'sslmode', 'connection_limit', 'connect_timeout']) x.searchParams.delete(k); const c = new pg.Client({ connectionString: x.toString() }); await c.connect(); return c; };
+    const [sc, tc] = [await mk(process.env.DATABASE_URL_SOURCE), await mk(url)];
+    try { const r = await sup.applySupplement(sc, tc, sup.tablesOf(db)); console.log(`${db}: supplement applied ${JSON.stringify(r.pending)}`); } finally { await sc.end(); await tc.end(); }
   }
   console.log(`${db}: bootstrapped (${incr.length} incremental migrations marked applied)`);
 } else if (cmd === 'selftest') {

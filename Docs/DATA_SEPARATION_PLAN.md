@@ -139,11 +139,11 @@ Why the derived schemas are not committed: they copy stored default values of th
 Workflow:
 - `npm run data-split:schemas -w apps/api` writes the derived schemas and configs; then `npx prisma generate --config prisma/split/<db>.config.ts`.
 - A structural change to a model (column, index, new model) changes the derived schema of its database. CI (`data-split:check`, rule D5) fails until `npm run data-split:migration-new -w apps/api -- <name>` has written an incremental migration for each affected database (a plain diff of the derived schema of `origin/main` against the working tree; no database needed) and refreshed the fingerprint. Comment and whitespace edits are ignored.
-- A NEW empty database is created with `DATABASE_URL_<DB>=... node scripts/data-split.mjs bootstrap <db>` (creates the migrations table, applies the derived schema in one step, marks the committed incremental migrations applied). An existing split database takes later changes with `prisma migrate deploy --config prisma/split/<db>.config.ts`.
+- A NEW empty database is created with `DATABASE_URL_SOURCE=<single db> DATABASE_URL_<DB>=<new db> node scripts/data-split.mjs bootstrap <db>` (creates the migrations table, applies the derived schema in one step, adds the raw-SQL objects of section 6.2, marks the committed incremental migrations applied). An existing split database takes later changes with `prisma migrate deploy --config prisma/split/<db>.config.ts`.
 - Replicated kernel tables (`OutboxEvent`, `KvState`, later `InboxEvent`, `ReplicaRecord`) appear in all three derived schemas, so their migrations are written three times.
 - The single-database default keeps using the monolith migrations. The split histories matter only for the databases that are created on the flip.
 
-Verified on a private local Postgres 16 container (BUILT, FIXTURE_TESTED, not AWS): bootstrap of an empty database gives 99 / 302 / 173 tables (PROVIDER / MARKETPLACE / PLATFORM, each with `_prisma_migrations`), an incremental migration written by `migration-new` applies with `migrate deploy`, and `migrate status` reports up to date.
+Verified on a private local Postgres 16 container (BUILT, FIXTURE_TESTED, not AWS): bootstrap of an empty database gives 99 / 302 / 173 Prisma tables (PLATFORM also gets the 11 raw-SQL EMPI tables) (PROVIDER / MARKETPLACE / PLATFORM, each with `_prisma_migrations`), an incremental migration written by `migration-new` applies with `migrate deploy`, and `migrate status` reports up to date.
 
 ## 5. The switch, per-database clients and the event transport (BUILT)
 
@@ -169,3 +169,59 @@ Evidence: unit specs `data-split-runtime.unit.spec.ts` (14 tests: switch, client
 ### 5.3 Not done by this switch (needs the port work of agents C and the lane owners)
 
 The switch moves no code. Existing services still use `PrismaService`; until a service is ported to `DataClients` and its cross-database reads become ports or replicas (section 3.2), a real split would break it. The 94 cross-used tables, 73 mixed transactions and 11 raw-SQL files in `data-split-access.json` are the worklist. Safe order: flip on a throwaway TEST stack with all three URLs equal first (proves the wiring), then separate databases only after R2/R4 reach zero for a service group.
+
+## 6. Moving the existing synthetic TEST data (BUILT, rehearsed locally; the hosted run is UNVERIFIED)
+
+Scope: AWS TEST only, synthetic data only, no production, no Huawei. The founder's "everything including databases" (19 Dec 2026) is treated as approval for the TEST Pay ledger only. No table is dropped, truncated or altered in the single database at any point: the old tables stay untouched and are the rollback.
+
+### 6.1 Tools
+
+| tool | what it does |
+|---|---|
+| `scripts/data-split.mjs bootstrap <db>` | creates a new empty database (schema from the derived schema, raw-SQL objects from the live single database, section 6.2) |
+| `scripts/data-split-backfill.mjs plan` | the groups and their order |
+| `... run --group <g> [--apply]` | dry-run by default; with `--apply` copies verbatim, parents before children, idempotent (`ON CONFLICT DO NOTHING`); then verifies |
+| `... verify --group <g>` | count and digest per table, no writes (exit 1 on any difference) |
+| `... rollback --group <g> --apply` | TRUNCATE of the TARGET tables of a group only; refuses a target equal to the source |
+| `scripts/data-split-supplement.mjs <db> --verify` | lists raw-SQL objects missing in a target (exit 1 if any) |
+| `scripts/data-split-rehearsal-seed.mjs` | made-up rows in every table of a scratch copy, for rehearsals only (refuses non-local hosts unless explicitly allowed) |
+
+Environment: `DATABASE_URL_SOURCE` (the current single database), `DATABASE_URL_MARKETPLACE`, `DATABASE_URL_PROVIDER`, `DATABASE_URL_PLATFORM` (the new databases, bootstrapped first).
+
+### 6.2 Raw-SQL objects and tables Prisma does not know (MEASURED, important)
+
+The single database carries objects that were created by raw SQL migrations and that a database built from `schema.prisma` does NOT have: 2 extensions, 57 functions, 310 CHECK constraints (plus 2 exclusion constraints), partial and expression indexes and 72 triggers (among them the Pay ledger guards `pay_ledger_append_only`, `ledger_tx_balanced`, the payment attempt identity and no-delete guards, and the growth, commission, reward and surgical append-only guards), plus 11 raw-SQL tables (the EMPI master patient index, `Empi*`) that are not Prisma models. Without them a split database would silently drop the ledger invariants. Handling:
+- `bootstrap` copies the objects for the tables a database owns from the live single database (`data-split-supplement.mjs`; idempotent; indexes compared by definition so renamed Prisma indexes are not duplicated). `--no-supplement` exists for throw-away experiments and prints a warning.
+- The 11 EMPI tables are placed in PLATFORM (`unmanagedTables` in `data-split.json`, DDL in `prisma/split/platform/unmanaged/empi.sql`). CI rule D7 fails when a migration creates a table that is neither a model nor declared there.
+- Run bootstrap at the freeze, immediately before the backfill: raw-SQL migrations added to the single database after that point are not carried over. After the flip, raw-SQL changes are written by hand as migrations of the owning database.
+
+### 6.3 Order and the Pay ledger
+
+1. Freeze point: no new migrations on the single database; take the source counts.
+2. Bootstrap the three databases (6.1, 6.2), `data-split-supplement --verify` shows nothing missing.
+3. Dry-run `run --group all`: shows what would be copied.
+4. Apply in this order: marketplace (300 tables), provider (97), platform (162 incl. EMPI), kernel (KvState copied to all three; OutboxEvent open rows follow their aggregate's database, history stays in PLATFORM), and LAST the Pay ledger (20 tables).
+5. Each group stops the run when its count or digest comparison fails.
+6. Pay ledger group: needs `--ledger-approved-test-only`, refused when `SECRET_ENVIRONMENT` is pilot or prod or `NODE_ENV=production`. Tables stay single-writer in PLATFORM (owner: the Pay module), rows are copied verbatim (no transformation of ids, timestamps or amounts), the ledger triggers are active in the target during the copy (a row the ledger would reject is rejected). Reconciliation before and after: row count, row digest and the sum of every `*Minor` column per table (listed in the report, for example `LedgerEntry` debit and credit totals), computed on the source and on the target; they must be equal.
+7. Digest: count plus the sum of the first 64 bits of the md5 of each row as jsonb, so it is independent of column order, row order and partitioning (OutboxEvent is verified as a union over the three targets).
+
+### 6.4 Rehearsal result (FIXTURE_TESTED, local Postgres 16, made-up rows, not AWS)
+
+2,520 synthetic rows in 583 tables of a scratch single database (79 tables stayed empty because their CHECK constraints reject made-up values; 60 rows orphaned by that were removed). Bootstrap with supplement of the three databases (MARKETPLACE: 213 constraints, 52 triggers; PROVIDER: 14, 4; PLATFORM: 61 plus the EMPI inline ones, 16 triggers) and `data-split-supplement --verify` reported nothing missing. Backfill of all groups: 300 + 97 + 162 + 2 + 20 tables, 0 mismatches; a second run copied nothing new and still matched; Pay ledger amount sums matched table by table; a deliberate change of one `Refund` amount in the target was detected (exit 1) and restored; rollback of the ledger group truncated only the target and the source `Refund` count stayed 5; a target equal to the source and a production-class environment were refused.
+
+### 6.5 Rollback
+
+| situation | action | data loss |
+|---|---|---|
+| before the flip (`DATA_SPLIT_ENABLED` not true) | nothing: the application still uses the single database | none |
+| a group fails verification | `rollback --group <g> --apply` (target only), fix, `run` again | none (source untouched) |
+| after the flip, a problem appears | set `DATA_SPLIT_ENABLED` to false (or unset it) and restart: all three names point at `DATABASE_URL` again. Writes made to the new databases since the flip are NOT in the old tables; before the flip is declared done keep a dual-write window (design stage 5) or replay them: the cross-database outbox rows are in the new databases | writes since the flip, unless replayed |
+| after the old tables are dropped | not possible by design: no table is dropped in this programme; dropping is a later, separate founder decision |  |
+
+### 6.6 UNVERIFIED
+
+- Any hosted database: the three new databases on AWS TEST do not exist; nothing here was run against RDS. Needed: three TEST databases, three secrets, roles per database (the schema user needs `CREATE EXTENSION` for `pg_trgm` and `btree_gist` or an RDS admin does it first), a window with no other writer.
+- Backfill speed and memory on the real TEST volume (the tool uses offset paging and in-database digests, fine for TEST sizes; very large tables need keyset paging).
+- OutboxEvent routing by `aggregateType`: types that are not a model name go to PLATFORM; an open row for a zone event may therefore sit in the wrong database and be delivered late. List the distinct open `aggregateType` values before the run.
+- KvState is copied whole to each database: stale duplicates are harmless (keys are namespaced) but each service should delete the keys it does not own later.
+- The application itself under split mode: no service is ported yet (section 5.3).
