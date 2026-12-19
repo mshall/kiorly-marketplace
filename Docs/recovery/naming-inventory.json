@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3811,
- "files": 846,
+ "total": 3797,
+ "files": 843,
  "byClass": {
-  "TEST_FIXTURE": 1458,
-  "OWNED_CONTRACT": 1336,
+  "TEST_FIXTURE": 1446,
+  "OWNED_CONTRACT": 1334,
   "HISTORICAL_DOCUMENTATION": 460,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
@@ -2420,17 +2420,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/applicant-portal/applicant-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    9,
-    10
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/applicant-portal/consultant.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -3550,32 +3539,6 @@
     35
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 7,
-   "lines": [
-    32,
-    185,
-    186,
-    191,
-    198,
-    220,
-    292
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/commissions/commission-collection.service.ts",
@@ -9424,17 +9387,6 @@
     46
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    12,
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/provider-ops/provider-ops.service.ts",
@@ -19143,11 +19095,9 @@
    "file": "apps/web/src/api/client.ts",
    "class": "OWNED_CONTRACT",
    "token": "X-Kiorex-Market",
-   "count": 3,
+   "count": 1,
    "lines": [
-    20,
-    44,
-    52
+    7
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
