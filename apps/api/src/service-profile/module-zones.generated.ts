@@ -128,6 +128,7 @@ export const ROOT_MODULE_ZONES: Record<string, { dir: string; zone: Zone }> = {
   TrustModule: { dir: 'trust', zone: 'MARKETPLACE' },
   VerticalsModule: { dir: 'verticals', zone: 'PROVIDER' },
   WaitlistModule: { dir: 'waitlist', zone: 'PROVIDER' },
+  WebhookRoutingModule: { dir: 'common', zone: 'SHARED' },
   WebhooksModule: { dir: 'webhooks', zone: 'SHARED' },
   WidgetModule: { dir: 'widget', zone: 'PROVIDER' },
   WorkflowAutomationModule: { dir: 'workflow-automation', zone: 'MARKETPLACE' },
