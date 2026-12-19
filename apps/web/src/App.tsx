@@ -35,6 +35,7 @@ const AppointmentPage = lazy(() => import("@/pages/AppointmentPage"));
 const ReviewPage = lazy(() => import("@/pages/ReviewPage"));
 const WaitlistPage = lazy(() => import("@/pages/WaitlistPage"));
 const RecordsPage = lazy(() => import("@/pages/RecordsPage"));
+const OrganizerPage = lazy(() => import("@/features/patient-organizer/OrganizerPage"));
 const RecordDetailPage = lazy(() => import("@/pages/RecordDetailPage"));
 // Health Twin 3D (shared engine E51). Off unless the kx-test build has the private engine package (see vite.config.ts).
 const HealthTwinPage = import.meta.env.VITE_HEALTH_TWIN === "1" ? lazy(() => import("virtual:health-twin-page")) : null;
@@ -167,6 +168,7 @@ export function AppRoutes() {
           <Route path="services" element={<ServicesRoute />} />
           <Route path="waitlist" element={guard(<WaitlistPage />)} />
           <Route path="records" element={guard(<RecordsPage />)} />
+          <Route path="organizer" element={guard(<OrganizerPage />)} />
           {(HealthWorkspacePage || HealthTwinPage) && (
             <Route path="records/health-twin" element={guard(HealthWorkspacePage ? <HealthWorkspacePage Body={HealthTwinPage} /> : HealthTwinPage ? <HealthTwinPage /> : <></>)} />
           )}

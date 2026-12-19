@@ -2256,6 +2256,42 @@
 | DELETE | `/api/v1/me/insurance/memberships/{id}` | End (soft-deactivate) a membership |
 | GET | `/api/v1/me/insurance/providers` | Fixture discovery: providers declaring an insurer brand (not coverage) |
 
+## patient-organizer
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/organizer/overview` | V7-B first-run state: counts and what is NOT required (provider, payment, location, Marketplace) |
+| GET | `/api/v1/me/organizer/items` | V7-B list/search the organizer by subject, category, doctor, visit, date range or private text query (server-side, never logged) |
+| POST | `/api/v1/me/organizer/items` | V7-B add a file (PDF/JPEG/PNG base64) or text (note, medication list); source is patient-entered or imported, never verified |
+| GET | `/api/v1/me/organizer/items/{id}` | V7-B item detail with private note, text and version history |
+| PATCH | `/api/v1/me/organizer/items/{id}` | V7-B edit metadata, note or text |
+| DELETE | `/api/v1/me/organizer/items/{id}` | V7-B delete a patient-entered/imported item and its bytes (provider originals can only be archived) |
+| POST | `/api/v1/me/organizer/items/{id}/versions` | V7-B replace the file with a new version (older versions stay retrievable) |
+| GET | `/api/v1/me/organizer/items/{id}/content` | V7-B protected preview/download of the file (owner only, auth header, no-store; never a URL token) |
+| POST | `/api/v1/me/organizer/items/{id}/archive` | V7-B archive |
+| POST | `/api/v1/me/organizer/items/{id}/restore` | V7-B restore from archive |
+| POST | `/api/v1/me/organizer/items/{id}/wrong-person` | V7-B flag an upload as the wrong person: it leaves all views and file access stops until resolved |
+| POST | `/api/v1/me/organizer/items/{id}/wrong-person/resolve` | V7-B resolve a wrong-person review: REASSIGN to another person you manage, or KEEP |
+| GET | `/api/v1/me/organizer/export` | V7-B export manifest of everything in the organizer (audited) |
+| POST | `/api/v1/me/organizer/uploads` | V7-B start (or resume by clientRequestId) a chunked upload that survives interruption |
+| GET | `/api/v1/me/organizer/uploads/{id}` | V7-B which chunks the server already has |
+| DELETE | `/api/v1/me/organizer/uploads/{id}` | V7-B abandon an upload and drop its chunks |
+| PUT | `/api/v1/me/organizer/uploads/{id}/chunks/{index}` | V7-B send one chunk (idempotent) |
+| POST | `/api/v1/me/organizer/uploads/{id}/complete` | V7-B assemble, verify hash and size, scan and store (repeat-safe) |
+| GET | `/api/v1/me/organizer/doctors` | V7-B My Doctors: private saved contacts with connection state and possible duplicates |
+| POST | `/api/v1/me/organizer/doctors` | V7-B save a practitioner or facility privately (never published, never matched) |
+| GET | `/api/v1/me/organizer/doctors/{id}` | V7-B contact with its documents count, personal appointments and link history |
+| PATCH | `/api/v1/me/organizer/doctors/{id}` | V7-B edit or archive a saved contact |
+| DELETE | `/api/v1/me/organizer/doctors/{id}` | V7-B delete a private contact (its documents stay, unlinked) |
+| POST | `/api/v1/me/organizer/doctors/{id}/connection-request` | V7-B patient-initiated request to link a saved contact to a Kiorly provider; shares no history |
+| POST | `/api/v1/me/organizer/doctors/{id}/connection-reverse` | V7-B undo a request or a mistaken link; private history stays |
+| POST | `/api/v1/me/organizer/doctors/{id}/merge` | V7-B merge a duplicate into another of your contacts (reversible) |
+| POST | `/api/v1/me/organizer/doctors/{id}/unmerge` | V7-B undo a merge |
+| GET | `/api/v1/me/organizer/appointments` | V7-B personal appointments (always labelled personal entries, never confirmed reservations) |
+| POST | `/api/v1/me/organizer/appointments` | V7-B add a personal appointment |
+| PATCH | `/api/v1/me/organizer/appointments/{id}` | V7-B edit, cancel or mark done |
+| DELETE | `/api/v1/me/organizer/appointments/{id}` | V7-B delete a personal appointment |
+
 ## patient-pay
 
 | Method | Path | Summary |
