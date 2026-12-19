@@ -79454,9 +79454,15 @@
             "type": "string",
             "enum": [
               "GLOBAL",
+              "ENVIRONMENT",
               "MARKET",
+              "PRODUCT",
+              "PLAN",
               "ORG",
               "COHORT",
+              "BRANCH",
+              "ROLE",
+              "USER",
               "GATE",
               "DEPENDENCY",
               "DEFAULT"
@@ -79803,7 +79809,13 @@
               "GLOBAL",
               "MARKET",
               "ORG",
-              "COHORT"
+              "COHORT",
+              "ENVIRONMENT",
+              "PRODUCT",
+              "PLAN",
+              "BRANCH",
+              "ROLE",
+              "USER"
             ]
           },
           "scopeId": {
