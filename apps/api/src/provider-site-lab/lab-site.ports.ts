@@ -75,7 +75,7 @@ export interface LabSiteOrderRecord {
   labStatus: string | null; specimen: { rejections: number; recollectionPending: boolean; lastReason: string | null }; hadRelease: boolean; seenEvents: string[];
   claimedAt: string | null; version: number; createdAt: string; updatedAt: string;
 }
-export class StoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
+export class LabStoreConflict extends Error { constructor(readonly id: string) { super(`version conflict: ${id}`); } }
 export interface LabSiteStore {
   saveQuote(q: StoredQuote): Promise<void>;
   getQuote(quoteId: string): Promise<StoredQuote | null>;

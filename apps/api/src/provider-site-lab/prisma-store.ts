@@ -2,7 +2,7 @@ import type { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isOpenJourney } from './lab-site-core';
-import { StoreConflict, type LabSiteOrderRecord, type LabSiteStore, type OriginalDoc, type RequestLine, type RequestState, type ServiceRequestRecord, type StoredQuote } from './lab-site.ports';
+import { LabStoreConflict, type LabSiteOrderRecord, type LabSiteStore, type OriginalDoc, type RequestLine, type RequestState, type ServiceRequestRecord, type StoredQuote } from './lab-site.ports';
 
 const isUnique = (e: unknown): boolean => (e as { code?: string } | null)?.code === 'P2002';
 const d = (s: string | null | undefined): Date | null => (s ? new Date(s) : null);
@@ -59,7 +59,7 @@ export class PrismaLabSiteStore implements LabSiteStore {
     if ('reviewedAt' in patch) data.reviewedAt = d(patch.reviewedAt);
     if ('revokedAt' in patch) data.revokedAt = d(patch.revokedAt);
     const n = await this.db.labSiteRequest.updateMany({ where: { requestId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(requestId);
+    if (n.count === 0) throw new LabStoreConflict(requestId);
     return toRequest(await this.db.labSiteRequest.findUniqueOrThrow({ where: { requestId } }));
   }
   async listRequestsByState(siteId: string, states: RequestState[], limit: number) { return (await this.db.labSiteRequest.findMany({ where: { siteId, state: { in: states } }, orderBy: { createdAt: 'asc' }, take: limit })).map(toRequest); }
@@ -91,7 +91,7 @@ export class PrismaLabSiteStore implements LabSiteStore {
     if ('claimedAt' in patch) data.claimedAt = d(patch.claimedAt);
     delete data.updatedAt;
     const n = await this.db.labSiteOrder.updateMany({ where: { orderId, version: expectedVersion }, data: { ...data, version: { increment: 1 } } });
-    if (n.count === 0) throw new StoreConflict(orderId);
+    if (n.count === 0) throw new LabStoreConflict(orderId);
     return toOrder(await this.db.labSiteOrder.findUniqueOrThrow({ where: { orderId } }));
   }
   async listOrdersByOwner(siteId: string, ownerSub: string) { return (await this.db.labSiteOrder.findMany({ where: { siteId, ownerSub }, take: 100 })).map(toOrder); }
