@@ -10,6 +10,12 @@
  * embed this projection also require CONTROL_CENTER_CUSTOMER_SUCCESS_ENABLED.
  */
 
+import {
+  ACTIVE_USAGE_DEFINITION_VERSION,
+  evaluateCompletionAggregate,
+  type ActiveUsageAggregateEvaluation,
+} from './active-usage';
+
 export const PRODUCT_ADOPTION_ENABLE_ENV = 'CONTROL_CENTER_PRODUCT_ADOPTION_ENABLED';
 
 /** OFF by default: only an explicit true / 1 / on enables product-adoption projections. */
@@ -111,6 +117,10 @@ export interface ProductAdoptionFacts {
     | 'DENTAL_VISIT_COMPLETED'
     | 'UNKNOWN'
     | null;
+  /** D-65: organisation-level synthetic/test/demo marker; synthetic organisations never count as active usage. */
+  syntheticOrg?: boolean;
+  /** D-65: window (days) the partner-reported standalone completion count covers; null when unknown. */
+  standaloneWindowDays?: number | null;
 }
 
 export type AdoptionMilestoneKey = string;
@@ -374,7 +384,20 @@ export interface ProductAdoptionProjection {
     kind: 'STANDALONE_WORKFLOWS' | 'MARKETPLACE_BOOKINGS' | 'VERTICAL_BOOKINGS' | 'INTEGRATION_EVENTS' | 'NONE';
     inWindow: number;
     windowDays: number;
+    /**
+     * D-65: set only when the figure is canonical active usage (completed transactions). `null` marks a
+     * legacy operational proxy (bookings, confirmed vertical bookings, processed inbound events) that is
+     * NOT active usage under D-65 and must not be reported as such.
+     */
+    definitionVersion: typeof ACTIVE_USAGE_DEFINITION_VERSION | null;
+    basis: 'COMPLETION' | 'LEGACY_OPERATIONAL_PROXY';
   };
+  /**
+   * D-65 canonical, versioned active usage for the requested window. Only a completed transaction of
+   * the vertical counts; mere bookings, holds, paid-only orders, processed messages, logins,
+   * synthetic data, cancellations and automated events never do.
+   */
+  activeUsage: ActiveUsageAggregateEvaluation;
   /** FINAL-020 honesty: activation must not require marketplace bookings alone. */
   standaloneAdoption: {
     reached: boolean;
@@ -400,12 +423,30 @@ export function projectProductAdoption(f: ProductAdoptionFacts, windowDays: numb
   const openSteps = f.readinessSteps.filter((s) => !['done', 'DONE', 'skipped'].includes(s.status)).map((s) => s.key);
   const workforce = (f.readinessCounts.doctors ?? 0) + (f.readinessCounts.nurses ?? 0) + (f.readinessCounts.staff ?? 0);
 
+  // D-65: the only existing completion-kind evidence is the signed partner adoption aggregate
+  // (CLINIC_COMPLETED_VISIT, PHARMACY_DISPENSE_OR_SALE, …). It is admissible only for its own
+  // vertical, the requested window, and a non-synthetic organisation. Everything else here
+  // (bookings, confirmed vertical bookings, processed inbound events) is a legacy proxy.
+  const activeUsage = evaluateCompletionAggregate({
+    vertical: f.vertical,
+    completionKind: f.standaloneWorkflowKind,
+    countInWindow: f.standaloneWorkflowsInWindow,
+    reportedWindowDays: f.standaloneWindowDays ?? null,
+    windowDays,
+    syntheticOrg: f.syntheticOrg === true,
+  });
+
   let utilKind: ProductAdoptionProjection['featureUtilization']['kind'] = 'NONE';
   let inWindow = 0;
+  let utilDefinitionVersion: typeof ACTIVE_USAGE_DEFINITION_VERSION | null = null;
+  let utilBasis: ProductAdoptionProjection['featureUtilization']['basis'] = 'LEGACY_OPERATIONAL_PROXY';
   // FINAL-020: prefer standalone product utilization when the partner reported it.
   if (f.standaloneWorkflowsInWindow > 0 || f.firstStandaloneWorkflowAt) {
     utilKind = 'STANDALONE_WORKFLOWS';
-    inWindow = f.standaloneWorkflowsInWindow;
+    // D-65: canonical completion count only (0 when the kind/window is inadmissible or synthetic).
+    inWindow = activeUsage.count;
+    utilDefinitionVersion = ACTIVE_USAGE_DEFINITION_VERSION;
+    utilBasis = 'COMPLETION';
   } else if (f.vertical === 'CLINIC') {
     utilKind = 'MARKETPLACE_BOOKINGS';
     inWindow = f.marketplaceBookingsInWindow;
@@ -456,12 +497,13 @@ export function projectProductAdoption(f: ProductAdoptionFacts, windowDays: numb
       open: openSteps,
       pct: f.readinessSteps.length ? Math.floor((doneSteps.length * 100) / f.readinessSteps.length) : null,
     },
-    featureUtilization: { kind: utilKind, inWindow, windowDays },
+    featureUtilization: { kind: utilKind, inWindow, windowDays, definitionVersion: utilDefinitionVersion, basis: utilBasis },
+    activeUsage,
     standaloneAdoption: {
       reached: standaloneReached,
       at: f.firstStandaloneWorkflowAt,
       kind: f.standaloneWorkflowKind,
-      inWindow: f.standaloneWorkflowsInWindow,
+      inWindow: activeUsage.count,
     },
     milestones,
     milestonesReached: reached.length,
@@ -473,13 +515,14 @@ export function projectProductAdoption(f: ProductAdoptionFacts, windowDays: numb
 
 /** Portfolio aggregate for the adoption report (org references only). */
 export function buildAdoptionReport(rows: readonly ProductAdoptionProjection[]) {
-  const byVertical: Record<string, { orgs: number; activeOrgs: number; activationComplete: number; firstWorkflowReached: number; utilized: number }> = {};
-  for (const v of ADOPTION_VERTICALS) byVertical[v] = { orgs: 0, activeOrgs: 0, activationComplete: 0, firstWorkflowReached: 0, utilized: 0 };
+  const byVertical: Record<string, { orgs: number; activeOrgs: number; activeUsageOrgs: number; activationComplete: number; firstWorkflowReached: number; utilized: number }> = {};
+  for (const v of ADOPTION_VERTICALS) byVertical[v] = { orgs: 0, activeOrgs: 0, activeUsageOrgs: 0, activationComplete: 0, firstWorkflowReached: 0, utilized: 0 };
   for (const r of rows) {
     const v = r.vertical ?? 'UNKNOWN';
-    if (!byVertical[v]) byVertical[v] = { orgs: 0, activeOrgs: 0, activationComplete: 0, firstWorkflowReached: 0, utilized: 0 };
+    if (!byVertical[v]) byVertical[v] = { orgs: 0, activeOrgs: 0, activeUsageOrgs: 0, activationComplete: 0, firstWorkflowReached: 0, utilized: 0 };
     byVertical[v].orgs++;
     if (r.activeOrg) byVertical[v].activeOrgs++;
+    if (r.activeUsage.active) byVertical[v].activeUsageOrgs++;
     if (r.activationComplete) byVertical[v].activationComplete++;
     if (r.firstSuccessfulWorkflow.reached) byVertical[v].firstWorkflowReached++;
     if (r.featureUtilization.inWindow > 0) byVertical[v].utilized++;
@@ -490,6 +533,9 @@ export function buildAdoptionReport(rows: readonly ProductAdoptionProjection[]) 
     summary: {
       organisations: rows.length,
       activeOrgs: rows.filter((r) => r.activeOrg).length,
+      /** D-65: organisations with at least one countable completed transaction in the window (versioned below). */
+      activeUsageOrgs: rows.filter((r) => r.activeUsage.active).length,
+      activeUsageDefinitionVersion: ACTIVE_USAGE_DEFINITION_VERSION,
       activationComplete: rows.filter((r) => r.activationComplete).length,
       firstWorkflowReached: rows.filter((r) => r.firstSuccessfulWorkflow.reached).length,
       byVertical,

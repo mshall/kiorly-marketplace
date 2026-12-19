@@ -47,6 +47,9 @@ export function enrichProductAdoptionWithPartnerSignals(
     firstStandaloneWorkflowAt: standalone.firstStandaloneWorkflowAt,
     standaloneWorkflowsInWindow: standalone.standaloneWorkflowsInWindow,
     standaloneWorkflowKind: standalone.standaloneWorkflowKind,
+    // D-65: keep the window the partner reported the count for, so a 90-day count is never
+    // presented as a 30-day count by the canonical active-usage evaluation.
+    standaloneWindowDays: signal?.windowDays ?? null,
   };
 }
 
