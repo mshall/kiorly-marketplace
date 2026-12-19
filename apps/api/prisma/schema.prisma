@@ -11474,6 +11474,30 @@ model NursingSiteQuote {
   currency             String
   validUntil           DateTime
   createdAt            DateTime @default(now())
+/// V6-E: server-priced quote of the Clinic adapter for provider sites. Prices, deposit and follow-up are decided on the server at quote time and re-decided at request time; the client only ever names a quoteId.
+/// Bound to site, organisation, branch and one actor (hashed), so another site, tenant or patient gets the same "not found".
+model ClinicSiteQuote {
+  quoteId         String   @id
+  siteId          String
+  organizationId  String
+  branchId        String?
+  actorKey        String
+  providerId      String
+  clinicId        String
+  clinicianId     String
+  typeId          String
+  startsAt        DateTime
+  endsAt          DateTime
+  totalMinor      Int
+  feeMinor        Int
+  depositMinor    Int
+  depositRequired Boolean
+  currency        String
+  durationMinutes Int
+  followUpFree    Boolean  @default(false)
+  followUpReason  String
+  validUntil      DateTime
+  createdAt       DateTime @default(now())
 
   @@index([siteId, createdAt])
   @@index([validUntil])
@@ -11605,4 +11629,74 @@ model NursingSiteEvent {
 
   @@id([siteId, eventKey])
   @@index([siteId, requestId])
+/// V6-E: the provider site's own record of one Clinic request: owner, correlation, attribution channel and the typed journey axes (request, payment, fulfillment, release).
+/// The appointment itself is the BookingIntent (bookingId) and the Clinic calendar; this table never copies prices, clinical data or patient contact (only a salted hash of the guest phone, used to match a verified claim).
+model ClinicSiteBooking {
+  requestId             String    @id
+  siteId                String
+  organizationId        String
+  branchId              String?
+  correlationId         String
+  requestKey            String
+  quoteId               String?
+  bookingId             String    @unique
+  providerId            String
+  clinicId              String
+  clinicianId           String
+  typeId                String
+  startsAt              DateTime
+  endsAt                DateTime
+  ownerSub              String
+  ownerKind             String
+  guestSessionHash      String?
+  contactPhoneHash      String?
+  journey               Json
+  channel               String
+  commercialSource      String
+  arrivalNoticedAt      DateTime?
+  transferOf            String?
+  rebookOf              String?
+  quotedDepositMinor    Int       @default(0)
+  quotedDepositRequired Boolean   @default(false)
+  claimedAt             DateTime?
+  open                  Boolean   @default(true)
+  version               Int       @default(1)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, ownerSub])
+  @@index([open, updatedAt])
+}
+
+/// V6-I: links a provider site to the radiology centre (RIS/PACS facility) it fronts, and says whether it is an independent centre or an internal department. Additive.
+model RadiologySiteCentre {
+  siteId         String   @id
+  organizationId String
+  branchId       String?
+  facilityId     String
+  mode           String // INDEPENDENT_CENTRE | INTERNAL_DEPARTMENT
+  active         Boolean  @default(true)
+  linkedBy       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+/// V6-I: kind-discriminated records of the radiology provider-site journey (QUOTE, REQUEST, DOCUMENT metadata, SHARE, SHARE_TOKEN hash, IDEM, AUDIT). The unique key decides every race;
+/// `version` is the compare-and-set guard. No document bytes, no image, no report text is stored here (documents live in the vault, reports and images at the centre).
+model RadiologySiteRecord {
+  id        String   @id @default(cuid())
+  kind      String
+  scope     String
+  key       String
+  status    String?
+  data      Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, scope, key])
+  @@index([kind, scope, status])
 }

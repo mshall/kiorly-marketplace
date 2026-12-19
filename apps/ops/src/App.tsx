@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/auth/AuthProvider";
+import { StepUpProvider } from "@/auth/StepUpProvider";
 import { RequireOps } from "@/auth/RequireOps";
 import { OpsLayout } from "@/components/OpsLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -357,7 +358,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={client}>
-        <AuthProvider><TooltipProvider><EditionHead /><BrowserRouter><AppRoutes /><DeployVersionBanner /></BrowserRouter><Toaster position="top-center" /></TooltipProvider></AuthProvider>
+        <AuthProvider><StepUpProvider><TooltipProvider><EditionHead /><BrowserRouter><AppRoutes /><DeployVersionBanner /></BrowserRouter><Toaster position="top-center" /></TooltipProvider></StepUpProvider></AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
