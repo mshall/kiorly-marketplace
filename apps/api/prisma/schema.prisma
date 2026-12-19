@@ -10926,6 +10926,28 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+/// V7-J growth measurement (V7 section 15). Privacy-safe: pseudonymous subject key (HMAC), closed enums, small integers only.
+/// Never any medical content, document name, raw query, invitation token or address. Staff and synthetic rows are flagged and excluded from real dashboards.
+model GrowthMetricEvent {
+  id                 String   @id @default(cuid())
+  eventId            String   @unique
+  name               String
+  subjectKey         String
+  cohortKind         String
+  surface            String   @default("WEB")
+  market             String   @default("EG")
+  isStaff            Boolean  @default(false)
+  isSynthetic        Boolean  @default(false)
+  outcome            String   @default("SUCCESS")
+  readBackOk         Boolean  @default(false)
+  taskKind           String?
+  connectedProviders Int?
+  occurredAt         DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([name, occurredAt])
+  @@index([subjectKey, occurredAt])
+}
 
 /// V7-E (Patient First 07, s07): private patient-entered expense ledger. Separate from provider invoices, settled payments and institutional books; never read by providers.
 /// Money is integer minor units per currency, never converted. Dates are ISO yyyy-mm-dd strings (no timezone drift).
