@@ -3,11 +3,15 @@ on:
   push: { branches: [main] }
   pull_request:
 
-# One active CI run per PR (or per main tip). Newer pushes cancel superseded
-# queued/in-progress runs so tip CI is not starved behind depth/* / closed-PR leftovers.
+# Concurrency classes (V9 CI/CD programme):
+#  A  pull_request CI: supersedable. A newer push cancels the in-flight run for the same PR.
+#  B  main validation: NEVER cancel a run that is in flight. GitHub keeps at most one running
+#     and one pending run per group and replaces the older pending one with the newest SHA, so
+#     main CI always completes for some recent SHA and the TEST deploy (workflow_run) fires.
+#     Cancelling in-flight main CI on every merge starved 'Deploy to kx-test' for hours.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Cheap single-runner gate: abandoned / superseded CI must not occupy api-integration
@@ -33,12 +37,12 @@ jobs:
             exit 0
           fi
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            # Class B: main runs are not abandoned when a newer SHA lands (the concurrency group
+            # already replaces older PENDING runs). Report only.
             tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
             if [ "${{ github.sha }}" != "$tip" ]; then
-              echo "::error::SHA ${{ github.sha }} superseded by tip $tip — abandoning (R-15/R-16 queue drain)"
-              exit 1
+              echo "::notice::SHA ${{ github.sha }} is behind tip $tip; continuing (class B, no cancel of in-flight main CI)"
             fi
-            echo "SHA ${{ github.sha }} is tip of main — continue"
             exit 0
           fi
           echo "Ref ${{ github.ref }} — no supersede check"
@@ -68,35 +72,35 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       # @kiorly/contracts comes from the vendored tarball committed in vendor/ (file: dependency). No cross-repo checkout, no
       # CONTRACTS_READ_TOKEN and no GitHub Packages token (the token that built it has no write:packages). Refresh: scripts/vendor-contracts.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: lint
         run: npm run lint -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: typecheck
         run: npm run typecheck -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: unit (incl. module boundaries, ADR-025, ledger property tests)
         run: npm run test:unit -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: contract tests (consumer expectations + flag snapshot + webhook signature)
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --runInBand --testPathPatterns "control-plane|webhooks|booking"
-        working-directory: kiorex-platform/apps/api
+        working-directory: kiorly-marketplace/apps/api
       - name: flag-OFF contract tests (every Kiorex flag)
         run: npm run test:flag-off -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: OpenAPI is current
         run: npm run openapi:export -w apps/api && git diff --exit-code apps/api/openapi Docs/API.md
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: OpenAPI is valid (Redocly lint, structure and references)
         run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorex-api.v1.openapi.json --config .redocly.yaml
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
 
   # PR runs only: decide whether the api-integration shards can be skipped. Default is FULL. They are skipped only when every changed file is under
   # apps/mobile/ (its own lockfile, not an npm workspace, no integration suite reads it; the `mobile` job still runs). Any doubt (API error, >=3000 files,
@@ -148,24 +152,24 @@ jobs:
       KX_TEST_LOGGER: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       # ts-jest transform cache (content-addressed by jest, so a stale entry can never be used for changed code). Saved from main only; PRs restore it.
       - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         id: jestcache
         with:
           path: ${{ runner.temp }}/jest-cache
-          key: jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
+          key: jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
           restore-keys: |
-            jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-
-            jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-
+            jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-
+            jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: prisma client
         run: npm run prisma:generate -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: shard plan is a complete, disjoint partition of every integration suite
         run: |
           set -euo pipefail
@@ -175,28 +179,28 @@ jobs:
           diff /tmp/jest-list.txt /tmp/plan-list.txt && echo "plan == jest --listTests ($(wc -l < /tmp/plan-list.txt) suites)"
           node .github/ci/shard-integration.mjs ${{ matrix.shard }} 8 > "$RUNNER_TEMP/shard-files.txt"
           echo "shard ${{ matrix.shard }}/8: $(wc -l < "$RUNNER_TEMP/shard-files.txt") suites"
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: integration shard ${{ matrix.shard }}/8 (supertest against kiorex_platform_test, fake Kiorly)
         run: npm run test:integration -w apps/api -- --cacheDirectory="$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard-files.txt")
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/jest-cache
-          key: jest-int-${{ hashFiles('kiorex-platform/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
+          key: jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
 
   workspaces:
     needs: [gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - run: npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
 
   # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
   mobile:
@@ -235,21 +239,21 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: Prisma client (in-tree, gitignored; the pay and money specs import it)
         run: npm run prisma:generate -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: security + edge unit specs (HTTP hardening, xlsx, money edges, policy edges, NUL / error mapping)
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects unit --testPathPatterns "security|edge|errors|reject-nul|market-time"
-        working-directory: kiorex-platform/apps/api
+        working-directory: kiorly-marketplace/apps/api
       - name: security + edge integration specs (pay webhooks, ops input shapes, import edges, growth edges)
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --runInBand --testPathPatterns "edge|input-shapes|security|growth-analytics|growth-schema"
-        working-directory: kiorex-platform/apps/api
+        working-directory: kiorly-marketplace/apps/api
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # Browser apps: unit tests, production builds, size budgets and the production-bundle hygiene check (no dev-only feature, no localhost) for web, ops, widget and the public SSR site.
@@ -259,29 +263,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: Vendored UI kit was not edited by hand
         run: node apps/ops/src/brand/cards/verify-kit.cjs
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: lint + typecheck (web, ops, widget)
         run: npm run lint -w apps/web -w apps/ops -w apps/widget && npm run typecheck -w apps/web -w apps/ops -w apps/widget
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: build the patient web, the public SSR site and the widget; size budgets
         run: |
           npm run build:site -w apps/web
           npm run check:public-budget -w apps/web
           npm run build -w apps/widget
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: unit tests (web, ops, widget; after the build, since the widget SDK test reads dist/sdk/manifest.json)
         run: npm test -w apps/web -w apps/ops -w apps/widget
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: production bundles contain no dev-only feature and no localhost (web, ops, widget, public client + server)
         run: npm run check:bundles
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # Hermetic Playwright suites: deep-link fallback pages (own tiny server) and the embeddable booking widget (own API on :4393 with a stand-in Passport, own database).
@@ -300,34 +304,34 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - run: npx playwright install --with-deps chromium
-        working-directory: kiorex-platform/apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: Prisma client (in-tree, gitignored; the widget suite starts the real API)
         run: npm run prisma:generate -w apps/api
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: deep-link fallback pages (iOS, Android, desktop)
         run: npx playwright test -c playwright.deeplinks.config.ts
-        working-directory: kiorex-platform/apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: checkout script integrity (Kiorly Pay threat 5) - production build, strict CSP, injected scripts blocked (e2e/csp)
         run: VITE_OIDC_AUTHORITY=http://localhost:4978 npm run build && npx playwright test -c playwright.csp.config.ts
-        working-directory: kiorex-platform/apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: search availability, intent chips and empty states (T01; private vite server, API answered at the network layer)
         run: npx playwright test -c playwright.search.config.ts
-        working-directory: kiorex-platform/apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: build the widget bundles the hermetic API serves
         run: npm run build -w apps/widget
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: booking widget (embed, SDK, popup sign-in with the stand-in Passport, origin allow-list, a11y)
         run: npx playwright test -c playwright.config.ts
-        working-directory: kiorex-platform/apps/widget
+        working-directory: kiorly-marketplace/apps/widget
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()
-        with: { name: playwright-traces, path: "kiorex-platform/apps/*/test-results", retention-days: 7 }
+        with: { name: playwright-traces, path: "kiorly-marketplace/apps/*/test-results", retention-days: 7 }
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # SEO audit and Lighthouse of the public SSR pages (home, specialty hub, city hub, doctor, clinic; mobile + desktop; Arabic + English). Budgets: apps/web/lighthouserc.json
@@ -355,39 +359,39 @@ jobs:
       AI_PROVIDER: fake
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorex-platform }
+        with: { path: kiorly-marketplace }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorex-platform/package-lock.json }
+        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform'
       - run: npm ci
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: build the API and the public site
         run: |
           npm run build -w apps/api
           npm run build:site -w apps/web
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: migrate and seed the demo catalogue (providers, slugs)
         run: |
           npm run db:deploy -w apps/api
           npm run db:seed -w apps/api
           DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: start the site
         run: |
           keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER)=') # the job env wins over .env.example (PORT=4000 there)
-          set -a; . kiorex-platform/apps/api/.env.example; set +a
+          set -a; . kiorly-marketplace/apps/api/.env.example; set +a
           eval "$keep"
-          (cd kiorex-platform/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
+          (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
           for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
       - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)
         run: npm run seo:audit -w apps/api -- --base http://localhost:4350 --host https://kiorly.com --limit 500
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: smoke + Core Web Vitals hygiene
         run: npm run smoke:site -w apps/web -- --base http://localhost:4350 --paths /ar/eg,/en/eg,/ar/eg/doctors/paediatrics,/ar/eg/locations/cairo
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - name: Lighthouse (mobile + desktop, ar + en)
         run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
-        working-directory: kiorex-platform
+        working-directory: kiorly-marketplace
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
-        with: { name: lighthouse, path: kiorex-platform/apps/web/.lighthouseci, retention-days: 14 }
+        with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }

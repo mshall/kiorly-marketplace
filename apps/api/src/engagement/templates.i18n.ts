@@ -14,6 +14,7 @@
 import { messageClassOf, TEMPLATES, type NotifyKind } from './templates';
 import { registerContentSources } from '../content-i18n/content-i18n-sources-public';
 import type { SourceItem } from '../content-i18n/content-i18n-sources-public';
+import { PATIENT_NOTICE_COPY } from '../patient-trust/patient-trust-templates-public';
 
 export interface NotifyCopy { fr: string; es: string }
 
@@ -74,6 +75,7 @@ export const NOTIFY_COPY: Record<NotifyKind, NotifyCopy> = {
   FAMILY_ONBOARDING_CARD: { fr: 'Vous pouvez ajouter des proches à votre compte Kiorly.', es: 'Puede añadir a sus familiares a su cuenta de Kiorly.' },
   FAMILY_ONBOARDING: { fr: 'Vous pouvez ajouter des proches à votre compte Kiorly.', es: 'Puede añadir a sus familiares a su cuenta de Kiorly.' },
   NEW_DEVICE_NOTICE: { fr: "Votre compte Kiorly a été ouvert sur un nouvel appareil. Si ce n'était pas vous, modifiez votre mode de connexion.", es: 'Se abrió su cuenta de Kiorly en un nuevo dispositivo. Si no fue usted, cambie su método de inicio de sesión.' },
+  ...PATIENT_NOTICE_COPY, // V7-I additive: the nine patient service notices
 };
 
 /**

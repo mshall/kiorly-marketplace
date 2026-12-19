@@ -10967,3 +10967,27 @@ model ProviderSiteHandoff {
 
   @@index([siteId, expiresAt])
 }
+
+// ───────────────────────── V7-I patient notices (section 14) ─────────────────────────
+
+/// A person's choice per notice purpose (RESULTS, BOOKINGS, REMINDERS, DOCUMENTS, SHARING, PAYMENTS, AREA_AVAILABILITY). No row = the purpose default (all on except AREA_AVAILABILITY, which is opt-in).
+model PatientNoticePreference {
+  sub       String
+  purpose   String
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@id([sub, purpose])
+}
+
+/// Append-only history of preference changes (who turned what on or off, from where). Opaque ids only.
+model PatientNoticePreferenceEvent {
+  id        String   @id // kx_pn_<id>
+  sub       String
+  purpose   String
+  enabled   Boolean
+  source    String   @default("APP")
+  createdAt DateTime @default(now())
+
+  @@index([sub, createdAt])
+}

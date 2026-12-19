@@ -71,6 +71,7 @@ const ControlCenterCustomerSuccessPage = lazy(() => import("@/pages/ControlCente
 const ControlCenterCustomerSuccessOrgPage = lazy(() => import("@/pages/ControlCenterCustomerSuccessOrgPage"));
 const ControlCenterProviderRegistryPage = lazy(() => import("@/pages/ControlCenterProviderRegistryPage"));
 const ControlCenterProvider360Page = lazy(() => import("@/pages/ControlCenterProvider360Page"));
+const ControlCenterPassportShadowPage = lazy(() => import("@/pages/ControlCenterPassportShadowPage"));
 const ControlCenterUnitEconomicsPage = lazy(() => import("@/pages/ControlCenterUnitEconomicsPage"));
 const ControlCenterJitPage = lazy(() => import("@/pages/ControlCenterJitPage"));
 const ControlCenterContentPage = lazy(() => import("@/pages/ControlCenterContentPage"));
@@ -209,6 +210,7 @@ export function AppRoutes() {
           <Route path="control-center/customer-success/orgs/:orgRef" element={<ControlCenterCustomerSuccessOrgPage />} />
           <Route path="control-center/providers" element={<ControlCenterProviderRegistryPage />} />
           <Route path="control-center/providers/:orgRef" element={<ControlCenterProvider360Page />} />
+          <Route path="control-center/passport-shadow" element={<ControlCenterPassportShadowPage />} />
           <Route path="control-center/unit-economics" element={<ControlCenterUnitEconomicsPage />} />
           <Route path="control-center/jit" element={<ControlCenterJitPage />} />
           <Route path="control-center/content" element={<ControlCenterContentPage />} />

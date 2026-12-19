@@ -2231,6 +2231,16 @@
 | POST | `/api/v1/me/saved-methods/{id}/revoke` | Remove an own saved method (it can no longer be charged) |
 | GET | `/api/v1/me/refunds` | Own refunds and their status |
 
+## patient-trust
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/trust-center` | V7-I Patient Trust Center: plain-language statements verified against this deployment (route exists, flag on, hosting region known); anything unverified or awaiting legal review is not stated as a fact |
+| GET | `/api/v1/me/notice-preferences` | V7-I per-purpose notice choices (account notices cannot be turned off; area availability is opt-in) |
+| PUT | `/api/v1/me/notice-preferences/{purpose}` | V7-I turn one notice purpose on or off; applies to messages already queued (checked again just before delivery) |
+| POST | `/api/v1/me/notices/{id}/open` | V7-I open the record a notice points at, after sign-in; refused when the grant or permission has changed |
+| POST | `/api/v1/dev/patient-notices/send` | DEV/TEST only (404 elsewhere): queue one notice to yourself through the real notice path and the test sinks |
+
 ## pay
 
 | Method | Path | Summary |
