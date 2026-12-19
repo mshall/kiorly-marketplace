@@ -76682,6 +76682,631 @@
         ]
       }
     },
+    "/api/v1/provider/website/sites": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_sites",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sites of one organisation with their domains",
+        "tags": [
+          "provider-domains"
+        ]
+      },
+      "post": {
+        "operationId": "ProviderDomainsSelfController_provision",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provision the unpublished included site (idempotent per organisation and slug)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_site",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One site with its domains",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/audit": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_audit",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Audit of the site and its domains",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/alternates": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_alternates",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Deterministic alternates when a slug is taken",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/slug": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_rename",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rename the included slug (old slug quarantined for the same site)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/publication": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_publication",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish or unpublish. Suspension is platform-only",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/domains": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_connect",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Connect an existing domain: returns the exact TXT challenge and routing records",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/primary": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_primary",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Select the primary domain (must be active)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/sites/{siteId}/transfer-requests": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_requestTransfer",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/instructions": {
+      "get": {
+        "operationId": "ProviderDomainsSelfController_instructions",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Current challenge and routing instructions",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/check-proof": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_proof",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Look for the TXT proof now",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/check-routing": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_routing",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compare expected and observed routing records now",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/activate": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_activate",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Explicitly activate a ready domain",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/detach": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_detach",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detach a domain (releases the hostname; the included subdomain keeps serving)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/domains/{bindingId}/resume": {
+      "post": {
+        "operationId": "ProviderDomainsSelfController_resume",
+        "parameters": [
+          {
+            "name": "bindingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resume a suspended domain: restarts at proof, never re-points without fresh verification",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/public/provider-sites/robots.txt": {
+      "get": {
+        "operationId": "ProviderSiteSeoController_robots",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "robots.txt for the requesting provider host (signed edge headers required)",
+        "tags": [
+          "provider-site-seo"
+        ]
+      }
+    },
+    "/api/v1/public/provider-sites/sitemap.xml": {
+      "get": {
+        "operationId": "ProviderSiteSeoController_sitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "sitemap.xml of the canonical host of a provider site (404 on aliases)",
+        "tags": [
+          "provider-site-seo"
+        ]
+      }
+    },
+    "/api/v1/public/provider-sites/seo": {
+      "get": {
+        "operationId": "ProviderSiteSeoController_seo",
+        "parameters": [
+          {
+            "name": "path",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key)",
+        "tags": [
+          "provider-site-seo"
+        ]
+      }
+    },
+    "/api/v1/public/provider-sites/legacy": {
+      "get": {
+        "operationId": "ProviderSiteSeoController_legacy",
+        "parameters": [
+          {
+            "name": "path",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE)",
+        "tags": [
+          "provider-site-seo"
+        ]
+      }
+    },
     "/api/v1/me/passport-v3/app-growth/events": {
       "post": {
         "operationId": "PassportV3AppGrowthMeController_events",
@@ -77472,6 +78097,159 @@
         "summary": "Decide (and record) the notification for a synthetic person: dedupe, quiet hours, bindings, neutral payload. Delivery stays off unless KX_PASSPORT_V3_G4_PUSH_DISPATCH=true (and the push adapter is a sink in TEST)",
         "tags": [
           "passport-v3-g4-ops"
+        ]
+      }
+    },
+    "/api/v1/trust-center": {
+      "get": {
+        "operationId": "PatientTrustController_center",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I Patient Trust Center: plain-language statements verified against this deployment (route exists, flag on, hosting region known); anything unverified or awaiting legal review is not stated as a fact",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notice-preferences": {
+      "get": {
+        "operationId": "PatientTrustController_prefs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I per-purpose notice choices (account notices cannot be turned off; area availability is opt-in)",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notice-preferences/{purpose}": {
+      "put": {
+        "operationId": "PatientTrustController_setPref",
+        "parameters": [
+          {
+            "name": "purpose",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurposeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I turn one notice purpose on or off; applies to messages already queued (checked again just before delivery)",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/me/notices/{id}/open": {
+      "post": {
+        "operationId": "PatientTrustController_open",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-I open the record a notice points at, after sign-in; refused when the grant or permission has changed",
+        "tags": [
+          "patient-trust"
+        ]
+      }
+    },
+    "/api/v1/dev/patient-notices/send": {
+      "post": {
+        "operationId": "PatientTrustController_devSend",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSendBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "DEV/TEST only (404 elsewhere): queue one notice to yourself through the real notice path and the test sinks",
+        "tags": [
+          "patient-trust"
         ]
       }
     },
@@ -102495,6 +103273,49 @@
           "type",
           "producer",
           "payload"
+        ]
+      },
+      "PurposeBody": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "DevSendBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PN_ACTIVATION",
+              "PN_RESULT_AVAILABLE",
+              "PN_BOOKING_CONFIRMATION",
+              "PN_UPCOMING_APPOINTMENT",
+              "PN_DOCUMENT_SAVED",
+              "PN_SHARE_REQUEST",
+              "PN_EXPIRY",
+              "PN_INSTALLMENT",
+              "PN_AREA_AVAILABLE"
+            ]
+          },
+          "refId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "eventKey": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "kind",
+          "refId",
+          "eventKey"
         ]
       }
     }

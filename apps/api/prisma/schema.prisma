@@ -10967,3 +10967,120 @@ model PatientExpense {
   @@index([ownerSub, receiptSha256])
   @@index([ownerSub, installmentGroupId])
 }
+
+// ───────────────────────── provider sites: booking attribution, handoff, slot claim (V5-F) ─────────────────────────
+
+/// One live claim per slot across every entry point. `slotKey` is nulled on release (a unique index allows many nulls), so a freed slot can be booked again and history stays.
+model ProviderSlotClaim {
+  id         String    @id // the booking id
+  slotKey    String?   @unique
+  channel    String
+  createdAt  DateTime  @default(now())
+  releasedAt DateTime?
+}
+
+/// Written once per booking. Never updated: a domain change, rename, primary switch or refund must not move the booking to another channel.
+model ProviderBookingAttribution {
+  bookingId           String   @id
+  channel             String // DIRECT_SUBDOMAIN | DIRECT_CUSTOM_DOMAIN | DIRECT_LEGACY_LINK | MARKETPLACE
+  commercialSource    String // the commission engine's booking source
+  siteId              String
+  branchId            String?
+  hostAtBooking       String?
+  campaign            Json     @default("{}")
+  agreementVersion    String
+  directCommissionBps Int?
+  createdAt           DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+/// Opaque single-use handoff to a controlled Kiorly origin. Only the hash of the reference and of the bound patient is stored.
+model ProviderSiteHandoff {
+  refHash      String    @id
+  siteId       String
+  intent       String
+  returnPath   String
+  boundSubHash String?
+  expiresAt    DateTime
+  redeemedAt   DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([siteId, expiresAt])
+}
+
+// ───────────────────────── V7-I patient notices (section 14) ─────────────────────────
+
+/// A person's choice per notice purpose (RESULTS, BOOKINGS, REMINDERS, DOCUMENTS, SHARING, PAYMENTS, AREA_AVAILABILITY). No row = the purpose default (all on except AREA_AVAILABILITY, which is opt-in).
+model PatientNoticePreference {
+  sub       String
+  purpose   String
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@id([sub, purpose])
+}
+
+/// Append-only history of preference changes (who turned what on or off, from where). Opaque ids only.
+model PatientNoticePreferenceEvent {
+  id        String   @id // kx_pn_<id>
+  sub       String
+  purpose   String
+  enabled   Boolean
+  source    String   @default("APP")
+  createdAt DateTime @default(now())
+
+  @@index([sub, createdAt])
+}
+
+// ───────────── V6-B provider sites: revisions, live pointer, events. Presentation only; routing stays in the Provider* registry tables above. ─────────────
+model ProviderSiteRevision {
+  id                String    @id @default(cuid())
+  siteId            String
+  number            Int
+  state             String
+  kind              String    @default("EDIT")
+  rollbackOfNumber  Int?
+  baseNumber        Int?
+  schemaVersion     Int
+  model             Json
+  contentHash       String
+  authorSub         String
+  reviewerSub       String?
+  approvedHash      String?
+  publisherSub      String?
+  publishKey        String?
+  note              String?
+  /// Equals siteId while the revision is open (DRAFT, IN_REVIEW, APPROVED), NULL otherwise. Unique: at most one open revision per site.
+  openKey           String?   @unique
+  version           Int       @default(1)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  publishedAt       DateTime?
+
+  @@unique([siteId, number])
+  @@unique([siteId, publishKey])
+  @@index([siteId, state])
+}
+
+model ProviderSiteLive {
+  siteId                      String   @id
+  revisionId                  String
+  revisionNumber              Int
+  appliedPublicationVersion   Int?
+  publishedAt                 DateTime
+  version                     Int      @default(1)
+}
+
+model ProviderSiteEvent {
+  id          String   @id @default(cuid())
+  siteId      String
+  revisionId  String?
+  event       String
+  actor       String
+  detail      Json?
+  createdAt   DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}

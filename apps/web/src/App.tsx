@@ -49,6 +49,7 @@ const ProProfilePage = lazy(() => import("@/features/professional/ProProfilePage
 const ProOrganizationPage = lazy(() => import("@/features/professional/ProOrganizationPage"));
 const ProLegalPage = lazy(() => import("@/features/professional/ProLegalPage"));
 const ProAgencyReviewsPage = lazy(() => import("@/features/professional/ProAgencyReviewsPage"));
+const WebsiteDomainsPage = lazy(() => import("@/features/website-domains/WebsiteDomainsPage"));
 const ProfessionalsPage = lazy(() => import("@/features/professional/ProfessionalsPage"));
 // Identity relationships, credentials and claims (flag kiorly.identity_relationships)
 const IdentityPage = lazy(() => import("@/features/identity/IdentityPage"));
@@ -234,6 +235,7 @@ export function AppRoutes() {
           <Route path="pro/surgeon" element={guard(<ProSurgeonPage />)} />
           <Route path="pro/finance" element={guard(<ProFinancePage />)} />
           <Route path="pro/profile" element={guard(<ProProfilePage />)} />
+          <Route path="pro/website" element={guard(<WebsiteDomainsPage />)} />
           <Route path="pro/organizations/:ref" element={guard(<ProOrganizationPage />)} />
           <Route path="identity" element={guard(<IdentityPage />)} />
           <Route path="identity/ops" element={guard(<IdentityOpsPage />)} />

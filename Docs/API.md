@@ -2251,6 +2251,16 @@
 | POST | `/api/v1/me/saved-methods/{id}/revoke` | Remove an own saved method (it can no longer be charged) |
 | GET | `/api/v1/me/refunds` | Own refunds and their status |
 
+## patient-trust
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/trust-center` | V7-I Patient Trust Center: plain-language statements verified against this deployment (route exists, flag on, hosting region known); anything unverified or awaiting legal review is not stated as a fact |
+| GET | `/api/v1/me/notice-preferences` | V7-I per-purpose notice choices (account notices cannot be turned off; area availability is opt-in) |
+| PUT | `/api/v1/me/notice-preferences/{purpose}` | V7-I turn one notice purpose on or off; applies to messages already queued (checked again just before delivery) |
+| POST | `/api/v1/me/notices/{id}/open` | V7-I open the record a notice points at, after sign-in; refused when the grant or permission has changed |
+| POST | `/api/v1/dev/patient-notices/send` | DEV/TEST only (404 elsewhere): queue one notice to yourself through the real notice path and the test sinks |
+
 ## pay
 
 | Method | Path | Summary |
@@ -2384,6 +2394,22 @@
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
 | POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+| GET | `/api/v1/provider/website/sites` | Sites of one organisation with their domains |
+| POST | `/api/v1/provider/website/sites` | Provision the unpublished included site (idempotent per organisation and slug) |
+| GET | `/api/v1/provider/website/sites/{siteId}` | One site with its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/audit` | Audit of the site and its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/alternates` | Deterministic alternates when a slug is taken |
+| POST | `/api/v1/provider/website/sites/{siteId}/slug` | Rename the included slug (old slug quarantined for the same site) |
+| POST | `/api/v1/provider/website/sites/{siteId}/publication` | Publish or unpublish. Suspension is platform-only |
+| POST | `/api/v1/provider/website/sites/{siteId}/domains` | Connect an existing domain: returns the exact TXT challenge and routing records |
+| POST | `/api/v1/provider/website/sites/{siteId}/primary` | Select the primary domain (must be active) |
+| POST | `/api/v1/provider/website/sites/{siteId}/transfer-requests` | Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given) |
+| GET | `/api/v1/provider/website/domains/{bindingId}/instructions` | Current challenge and routing instructions |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-proof` | Look for the TXT proof now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-routing` | Compare expected and observed routing records now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/activate` | Explicitly activate a ready domain |
+| POST | `/api/v1/provider/website/domains/{bindingId}/detach` | Detach a domain (releases the hostname; the included subdomain keeps serving) |
+| POST | `/api/v1/provider/website/domains/{bindingId}/resume` | Resume a suspended domain: restarts at proof, never re-points without fresh verification |
 
 ## provider-ops
 
@@ -2426,6 +2452,15 @@
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/reject` | SA: send the plan back with a reason |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/execute` | SA: create and submit the unit applications (again: only failed or pending units) |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/provision` | SA: provision every unit whose application reached PROVISIONING |
+
+## provider-site-seo
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/provider-sites/robots.txt` | robots.txt for the requesting provider host (signed edge headers required) |
+| GET | `/api/v1/public/provider-sites/sitemap.xml` | sitemap.xml of the canonical host of a provider site (404 on aliases) |
+| GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
+| GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
 
 ## public-cms
 

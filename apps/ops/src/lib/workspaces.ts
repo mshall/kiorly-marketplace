@@ -53,6 +53,7 @@ export const OPS_PATH_WORKSPACE: ReadonlyArray<readonly [string, ControlWorkspac
   ["/control-center/audit", "global"], ["/control-center/identity-providers", "global"],
   ["/control-center/reporting", "global"],
   ["/control-center/unit-economics", "global"],
+  ["/control-center/passport-shadow", "global"],
   ["/bookings", "marketplace"], ["/moderation", "marketplace"], ["/reviews", "marketplace"], ["/liquidity", "marketplace"],
   ["/safety", "marketplace"], ["/held-deposits", "marketplace"], ["/home-gate", "marketplace"], ["/availability", "marketplace"],
   ["/acquisition", "marketplace"], ["/growth", "marketplace"], ["/growth-analytics", "marketplace"], ["/resolution", "marketplace"],
