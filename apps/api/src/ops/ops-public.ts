@@ -109,6 +109,27 @@ export {
   ticketScopeWhere,
 } from './control-center-tickets';
 export type { TicketScope } from './control-center-tickets';
+export {
+  SUPPORT_RECURRENCE_POLICY,
+  SUPPORT_RECURRENCE_THRESHOLD,
+  SUPPORT_RECURRENCE_WINDOW_DAYS,
+  SUPPORT_ROOT_CAUSE_CATEGORIES,
+  SUPPORT_ROOT_CAUSE_TAXONOMY,
+  SUPPORT_ROOT_CAUSE_TAXONOMY_VERSION,
+  SUPPORT_ROOT_CAUSES,
+  assessSupportRecurrence,
+  isDefectLinkableSupportRootCause,
+  normalizeSupportRootCauseInput,
+  supportRecurrenceWindowStart,
+  supportRootCauseByCode,
+  validateSupportRootCauseCode,
+} from './support-root-cause';
+export type {
+  SupportRecurrenceAssessment,
+  SupportRootCauseCategory,
+  SupportRootCauseDefinition,
+  SupportRootCauseValidation,
+} from './support-root-cause';
 
 /**
  * Assignment-scoped evaluators (P0 §7.1–7.2). Authority lives in auth; ops re-exports for

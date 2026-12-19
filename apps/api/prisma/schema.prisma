@@ -5328,11 +5328,54 @@ model ControlCenterSupportTicket {
   escalationTier Int       @default(1)
   escalatedAt    DateTime?
   firstResponseAt DateTime?
+  /// D-72 central support root-cause taxonomy classification (nullable until classified; see src/ops/support-root-cause.ts).
+  rootCauseCode           String?
+  rootCauseTaxonomyVersion String?
 
   @@index([status, updatedAt])
   @@index([market, status])
   @@index([productScope, market, status])
   @@index([queue, status])
+  @@index([rootCauseCode, rootCauseTaxonomyVersion, productScope, market, createdAt], map: "CCSupportTicket_rootCause_group_idx")
+}
+
+/// D-72 product defect of a recurring support root cause. One deterministic row per root-cause code × taxonomy version × productScope × market;
+/// created only when the taxonomy's recurrence threshold is met for a PRODUCT_DEFECT-category root cause. Not an engineering ticket tracker (no owner/SLA).
+model ControlCenterProductDefect {
+  id              String   @id @default(cuid())
+  rootCauseCode   String
+  taxonomyVersion String
+  productScope    String
+  market          String
+  title           String
+  status          String   @default("OPEN") // OPEN | INVESTIGATING | FIXED | CLOSED
+  recurrenceCount Int
+  windowStart     DateTime
+  windowDays      Int
+  createdBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([rootCauseCode, taxonomyVersion, productScope, market], map: "CCProductDefect_rootCause_group_key")
+  @@index([productScope, market, status])
+}
+
+/// D-72 link from one support ticket to the product defect of its recurring root-cause group. ticketId is unique: a ticket links to at most one defect.
+model ControlCenterSupportDefectLink {
+  id              String   @id @default(cuid())
+  ticketId        String   @unique
+  defectId        String
+  rootCauseCode   String
+  taxonomyVersion String
+  productScope    String
+  market          String
+  recurrenceCount Int
+  windowStart     DateTime
+  linkedBy        String
+  createdAt       DateTime @default(now())
+
+  @@index([defectId])
+  @@index([rootCauseCode, taxonomyVersion, productScope, market], map: "CCSupportDefectLink_rootCause_group_idx")
 }
 
 /// Kiorly for Business Customer Success Center: CS ownership and CS-recorded commercial dates per Business organisation. `orgRef` is the product's own
