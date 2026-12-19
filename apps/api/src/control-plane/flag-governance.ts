@@ -12,7 +12,7 @@
  * Every other catalogue flag receives policy-default governance derived from its FlagDef (owner console,
  * class, launch lock and whenOff), with a shared review date; the audit fails if any of those go missing or stale.
  */
-import { flagOwner } from '../auth/internal-roles';
+import { flagOwner } from '../auth/flag-owner-public';
 import type { FlagClass } from './flag-catalogue';
 
 /** The 24 live flags that closure-32 S19 §1.5 (17 Dec 2026) found with no inventory row. Evidence baseline; never shrinks. */
