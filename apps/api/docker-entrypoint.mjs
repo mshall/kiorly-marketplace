@@ -68,6 +68,8 @@ if (process.env.PRISMA_MIGRATE_ON_BOOT === "true") {
 }
 // DAM scans fail closed until clamd answers. API boot does not wait on signature download.
 void startLocalClamd();
-const server = spawn(process.execPath, [path.join(here, "dist", "main.js")], { stdio: "inherit", env: process.env });
+// KIORLY_SERVICE_ROLE=marketplace|provider selects a separated-deployment entry point (Docs/SERVICE_SEPARATION_DESIGN.md stage 4); unset or "all" is the monolith main.js, unchanged
+const MAIN = { marketplace: "main-marketplace.js", provider: "main-provider.js" }[(process.env.KIORLY_SERVICE_ROLE ?? "").trim().toLowerCase()] ?? "main.js";
+const server = spawn(process.execPath, [path.join(here, "dist", MAIN)], { stdio: "inherit", env: process.env });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => server.kill(sig));
 server.on("exit", (code) => process.exit(code ?? 1));
