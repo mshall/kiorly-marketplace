@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3811,
- "files": 847,
+ "total": 3813,
+ "files": 848,
  "byClass": {
   "TEST_FIXTURE": 1447,
-  "OWNED_CONTRACT": 1341,
+  "OWNED_CONTRACT": 1343,
   "HISTORICAL_DOCUMENTATION": 463,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 108,
@@ -9469,6 +9469,26 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "apps/api/src/provider-site-dental/marketplace-dental-backend.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_BOOKING",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/provider-site-dental/marketplace-dental-backend.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ORDER",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
    "file": "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_TELEMEDICINE",
@@ -10489,7 +10509,7 @@
    "token": "d.kiorex",
    "count": 1,
    "lines": [
-    38
+    40
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -22845,10 +22865,10 @@
    "token": "clinic.kiorex_listing",
    "count": 4,
    "lines": [
-    68894,
-    68931,
-    70254,
-    70288
+    68924,
+    68961,
+    70286,
+    70320
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22858,18 +22878,18 @@
    "token": "kiorex",
    "count": 102,
    "lines": [
-    70969,
-    70998,
-    71027,
-    71049,
-    71069,
-    71093,
-    71114,
-    71137,
-    71159,
-    71186,
-    71214,
-    71236
+    71001,
+    71030,
+    71059,
+    71081,
+    71101,
+    71125,
+    71146,
+    71169,
+    71191,
+    71218,
+    71246,
+    71268
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22879,18 +22899,18 @@
    "token": "Kiorex",
    "count": 20,
    "lines": [
-    71614,
-    71773,
-    71775,
-    71996,
-    72252,
-    73612,
-    73635,
-    73748,
-    74950,
-    74954,
-    74971,
-    74975
+    71646,
+    71805,
+    71807,
+    72030,
+    72286,
+    73646,
+    73669,
+    73782,
+    74984,
+    74988,
+    75005,
+    75009
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22900,12 +22920,12 @@
    "token": "kiorex-account",
    "count": 6,
    "lines": [
-    71624,
-    73368,
-    73388,
-    73410,
-    73432,
-    73475
+    71656,
+    73402,
+    73422,
+    73444,
+    73466,
+    73509
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22915,11 +22935,11 @@
    "token": "kiorex-platform",
    "count": 5,
    "lines": [
-    70330,
-    71591,
-    71795,
-    71840,
-    73702
+    70362,
+    71623,
+    71827,
+    71872,
+    73736
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22929,8 +22949,8 @@
    "token": "lab.kiorex_bookings",
    "count": 2,
    "lines": [
-    71193,
-    73733
+    71225,
+    73767
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22940,7 +22960,7 @@
    "token": "legacyKiorexStrings",
    "count": 1,
    "lines": [
-    77313
+    77347
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22950,7 +22970,7 @@
    "token": "nurse.individual_kiorex_listing",
    "count": 1,
    "lines": [
-    73345
+    73379
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22960,8 +22980,8 @@
    "token": "pharmacy.kiorex_orders",
    "count": 2,
    "lines": [
-    71166,
-    73512
+    71198,
+    73546
    ],
    "why": "ADR / rename log: records what was true when written"
   },

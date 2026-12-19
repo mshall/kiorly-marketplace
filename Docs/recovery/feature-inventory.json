@@ -3,8 +3,8 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "7b0da0e341d6a282cb14e54219b68f8e4a1b7225",
-  "baseRef": "deepseek/merge-412b"
+  "commit": "9b829fbaf86eb178b47e6a500f80156d163f7c5c",
+  "baseRef": "claude/v6h-dental"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
  "counts": {
@@ -31,9 +31,9 @@
   "featuresNoRoleCanOpen": 2,
   "uniqueUiFilesAnalysed": 374,
   "i18nKeyCallsChecked": 10136,
-  "backendOperations": 2333,
+  "backendOperations": 2335,
   "backendAdminOperations": 1105,
-  "backendControllers": 274,
+  "backendControllers": 276,
   "frontendApiCallSites": 590,
   "frontendApiCallSitesUnresolved": 14,
   "frontendDistinctEndpoints": 573,
@@ -64814,6 +64814,36 @@
     "adminClass": null,
     "consumedByOpsUi": false,
     "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/internal/ports/:port/:op",
+    "operationId": null,
+    "controller": "PortServerController",
+    "handler": "handle",
+    "file": "apps/api/src/service-ports/port-server.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/health/service",
+    "operationId": null,
+    "controller": "ServiceHealthController",
+    "handler": "service",
+    "file": "apps/api/src/service-profile/service-health.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
    }
   ],
   "frontendEndpoints": [
@@ -70222,8 +70252,10 @@
    ],
    "whenOff": "Public practice page answers the same 404 as an unknown page; staff routes refused",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-dental/provider-site-dental.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "nursing.passport_portal",
@@ -71865,8 +71897,10 @@
    ],
    "whenOff": "Dental engine hidden for new use; existing dental records, charts, plans and invoices stay readable and exportable",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-dental/provider-site-dental.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "dental.imaging",
