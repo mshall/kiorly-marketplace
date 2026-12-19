@@ -30,6 +30,14 @@ import {
   type AuditCenterFilters,
 } from './control-center-audit-center';
 import { supportAgeBucket, supportDueAt } from './control-center-support-sla';
+import {
+  SUPPORT_ROOT_CAUSE_TAXONOMY_VERSION,
+  assessSupportRecurrence,
+  isDefectLinkableSupportRootCause,
+  supportRecurrenceWindowStart,
+  validateSupportRootCauseCode,
+  type SupportRootCauseDefinition,
+} from './support-root-cause';
 
 const TICKET_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
 const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
@@ -279,7 +287,28 @@ export class ControlCenterP12Service {
     if (body?.productScope !== undefined || body?.market !== undefined || body?.organizationId !== undefined || body?.tenantId !== undefined) {
       throw badRequest('SCOPE_IMMUTABLE', 'productScope, market, organizationId and tenantId cannot be changed after create');
     }
-    const data: { status?: string; note?: string | null; assigneeSub?: string | null; resolvedAt?: Date | null } = {};
+    const data: {
+      status?: string;
+      note?: string | null;
+      assigneeSub?: string | null;
+      resolvedAt?: Date | null;
+      rootCauseCode?: string;
+      rootCauseTaxonomyVersion?: string;
+    } = {};
+    // D-72: root cause is classified only through the central versioned taxonomy; an unknown code is refused before any write.
+    let classifiedRootCause: { code: string; taxonomyVersion: string; cause: SupportRootCauseDefinition } | null = null;
+    if (body?.rootCauseCode !== undefined) {
+      const parsed = validateSupportRootCauseCode(body.rootCauseCode);
+      if (!parsed.ok) {
+        if (parsed.reason === 'MISSING') throw badRequest('ROOT_CAUSE_REQUIRED', 'rootCauseCode is required when provided');
+        throw badRequest('ROOT_CAUSE_UNKNOWN', 'rootCauseCode is not in the central support root-cause taxonomy', {
+          taxonomyVersion: SUPPORT_ROOT_CAUSE_TAXONOMY_VERSION,
+        });
+      }
+      classifiedRootCause = { code: parsed.code, taxonomyVersion: parsed.taxonomyVersion, cause: parsed.cause };
+      data.rootCauseCode = parsed.code;
+      data.rootCauseTaxonomyVersion = parsed.taxonomyVersion;
+    }
     if (body?.status !== undefined) {
       const status = String(body.status).toUpperCase();
       if (!TICKET_STATUSES.has(status)) throw badRequest('STATUS_INVALID', 'status must be OPEN, IN_PROGRESS, RESOLVED or CLOSED');
@@ -311,8 +340,121 @@ export class ControlCenterP12Service {
       productScope: out.productScope,
       market: out.market,
       freeTextWarnings,
+      ...(classifiedRootCause
+        ? {
+            rootCauseCode: classifiedRootCause.code,
+            rootCauseTaxonomyVersion: classifiedRootCause.taxonomyVersion,
+            rootCauseCategory: classifiedRootCause.cause.category,
+          }
+        : {}),
     });
-    return { ...out, freeTextWarnings };
+    const rootCause = classifiedRootCause ? await this.applySupportRootCause(u, out, classifiedRootCause) : undefined;
+    return { ...out, freeTextWarnings, ...(rootCause ? { rootCause } : {}) };
+  }
+
+  /**
+   * D-72: evaluate recurrence for the ticket's (root-cause code × taxonomy version × productScope × market) group over the
+   * trailing taxonomy window. When the threshold is reached and the root cause is a PRODUCT_DEFECT, upsert the group's
+   * product defect and link every qualifying ticket to it (idempotent; audited once per newly created link set).
+   * Other root causes are recorded on the ticket but can never create or link a product defect.
+   */
+  private async applySupportRootCause(
+    u: AuthUser,
+    ticket: { id: string; productScope: string; market: string },
+    classified: { code: string; taxonomyVersion: string; cause: SupportRootCauseDefinition },
+  ) {
+    const now = new Date();
+    const windowStart = supportRecurrenceWindowStart(now);
+    const groupWhere = {
+      rootCauseCode: classified.code,
+      rootCauseTaxonomyVersion: classified.taxonomyVersion,
+      productScope: ticket.productScope,
+      market: ticket.market,
+      createdAt: { gte: windowStart },
+    };
+    const count = await this.prisma.controlCenterSupportTicket.count({ where: groupWhere });
+    const recurrence = assessSupportRecurrence(count, now);
+    const defectLinkable = isDefectLinkableSupportRootCause(classified.cause);
+    let defectId: string | null = null;
+    let linkedTicketCount = 0;
+    if (recurrence.recurring && defectLinkable) {
+      const type = classified.cause.category;
+      const defect = await this.prisma.controlCenterProductDefect.upsert({
+        where: {
+          rootCauseCode_taxonomyVersion_productScope_market: {
+            rootCauseCode: classified.code,
+            taxonomyVersion: classified.taxonomyVersion,
+            productScope: ticket.productScope,
+            market: ticket.market,
+          },
+        },
+        create: {
+          rootCauseCode: classified.code,
+          taxonomyVersion: classified.taxonomyVersion,
+          productScope: ticket.productScope,
+          market: ticket.market,
+          title: classified.cause.label,
+          status: 'OPEN',
+          recurrenceCount: recurrence.count,
+          windowStart,
+          windowDays: recurrence.windowDays,
+          createdBy: u.sub,
+        },
+        update: {
+          recurrenceCount: recurrence.count,
+          windowStart,
+          windowDays: recurrence.windowDays,
+        },
+      });
+      defectId = defect.id;
+      const qualifying = await this.prisma.controlCenterSupportTicket.findMany({
+        where: groupWhere,
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+        take: 500,
+      });
+      if (qualifying.length) {
+        const linked = await this.prisma.controlCenterSupportDefectLink.createMany({
+          data: qualifying.map((q) => ({
+            ticketId: q.id,
+            defectId: defect.id,
+            rootCauseCode: classified.code,
+            taxonomyVersion: classified.taxonomyVersion,
+            productScope: ticket.productScope,
+            market: ticket.market,
+            recurrenceCount: recurrence.count,
+            windowStart,
+            linkedBy: u.sub,
+          })),
+          skipDuplicates: true,
+        });
+        linkedTicketCount = linked.count;
+        if (linked.count > 0) {
+          await this.audit(u, 'internal.support_defect_linked', defect.id, {
+            defectId: defect.id,
+            rootCauseCode: classified.code,
+            rootCauseCategory: type,
+            taxonomyVersion: classified.taxonomyVersion,
+            productScope: ticket.productScope,
+            market: ticket.market,
+            recurrenceCount: recurrence.count,
+            recurrenceThreshold: recurrence.threshold,
+            recurrenceWindowDays: recurrence.windowDays,
+            windowStart: recurrence.windowStart,
+            recurrenceTicketIds: qualifying.map((q) => q.id),
+            linkedTicketCount: linked.count,
+          });
+        }
+      }
+    }
+    return {
+      taxonomyVersion: classified.taxonomyVersion,
+      code: classified.code,
+      category: classified.cause.category,
+      label: classified.cause.label,
+      defectLinkable,
+      recurrence: { ...recurrence, defectId, linkedTicketCount },
+    };
   }
 
   /**
