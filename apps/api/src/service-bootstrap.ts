@@ -1,0 +1,49 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { SwaggerModule } from '@nestjs/swagger';
+import { buildOpenApi, setupApp } from './app.setup';
+import { cfg } from './common/config';
+import { assertHostConfig } from './common/hosts';
+import { installProcessSafetyNet } from './common/outbound-http';
+import { installJobScheduler } from './common/job-scheduler';
+import { bootChannelConfig } from './channel-config/channel-config-public';
+import { logProviderStartup } from './common/providers/startup';
+import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
+import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from './common/security';
+import { AppModule } from './app.module';
+import { createServiceModule, ServiceHealthModule, useAppModule, type ServiceRole } from './service-profile/service-profile-public';
+
+/**
+ * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
+ * different root module: only the zone's modules and the SHARED platform load, and the other zone's dependency-only controllers answer 404.
+ * `main.ts` stays the monolith and is not touched.
+ */
+export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
+  process.env.KIORLY_SERVICE_ROLE = role;
+  useAppModule(AppModule);
+  installProcessSafetyNet();
+  installJobScheduler();
+  await bootChannelConfig();
+  logProviderStartup();
+  assertHostConfig();
+  assertRxSecret();
+  assertProductionSecrets();
+  const lead = verifyLeadSigningStartup();
+  console.log(`lead signing: ${lead.status}`);
+  const app = await NestFactory.create(createServiceModule(role, [ServiceHealthModule]), { rawBody: true });
+  setupApp(app);
+  console.log(`service role ${role}: other-zone controllers that are only dependencies answer 404 ROUTE_NOT_SERVED_HERE`);
+  applyHttpHardening(app);
+  app.enableCors(corsOptions());
+  if (swaggerEnabled()) SwaggerModule.setup('api/docs', app, buildOpenApi(app));
+  await app.listen(cfg().port);
+  (app.getHttpServer() as import('http').Server).on('clientError', (err, socket) => {
+    if (socket.writable && !socket.destroyed) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n'); else socket.destroy();
+  });
+  console.log(`Kiorly ${role} service listening on :${cfg().port}/api/v1`);
+  return app;
+}
+
+export function runService(role: Exclude<ServiceRole, 'all'>) {
+  bootstrapService(role).catch((e) => { console.error(`FATAL: the ${role} service failed to start: ${(e as Error)?.message ?? e}`); process.exit(1); });
+}

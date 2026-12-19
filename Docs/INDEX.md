@@ -43,3 +43,4 @@ Images used by the README live in [assets/](assets/).
 - `PRODUCT_AREAS.md`: national medicine list and lab tests (LOINC): master tables, import and maker-checker, signed feed (ADR-063, 28 Nov 2026).
 - `CHANNEL_CONFIGURATION.md`: per-environment configuration of payments, WhatsApp messages and assistant, e-mail and SMS: secret references (AWS / Huawei), provider matrix, test mode, dead letters, ops screen, contract tests, founder values per provider (CHANNEL-CFG, 30 Nov 2026).
 - `SERVICE_SEPARATION_DESIGN.md`: marketplace vs provider-services separation: module and table classification, ports and events, failure matrix, staged plan to full separation, boundary lint rules (R1-R6), zone-aware CI (19 Dec 2026).
+- `SERVICE_SEPARATION_RUNTIME.md`: stage 4 runtime: marketplace and provider entry points, signed service ports, per-service kx-test deployment, gateway routing, failure drill (19 Dec 2026).
