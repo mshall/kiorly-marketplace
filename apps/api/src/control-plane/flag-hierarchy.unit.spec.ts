@@ -92,10 +92,9 @@ describe('D-37 hierarchy: order and scope vocabulary', () => {
     expect(normalizeScopeId('GLOBAL', 'anything')).toBe('');
   });
 
-  it('resolves the deployment environment from server config only (KX_ENV → KIORLY_ENV → KIOREX_ENV → ENV_TAG)', () => {
+  it('resolves the deployment environment from server config only (KX_ENV → KIORLY_ENV → ENV_TAG)', () => {
     expect(resolveEnvironmentScope({ KX_ENV: 'kx-test' })).toBe('test');
     expect(resolveEnvironmentScope({ KIORLY_ENV: 'PRO' })).toBe('prod');
-    expect(resolveEnvironmentScope({ KIOREX_ENV: 'prod', ENV_TAG: 'test' })).toBe('prod');
     expect(resolveEnvironmentScope({ KX_ENV: 'kx-test', ENV_TAG: 'prod' })).toBe('test');
     expect(resolveEnvironmentScope({ ENV_TAG: ' KX-Staging ' })).toBe('staging');
     expect(resolveEnvironmentScope({ NODE_ENV: 'test' })).toBe('local');

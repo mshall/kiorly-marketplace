@@ -13,7 +13,7 @@ import { FlagsService } from './flags.service';
 
 const KEY = 'clinic.payers_tpa'; // MODULE, GMO, no launch lock, no money path
 const MONEY = 'instapay'; // INTEGRATION, GMO, moneyPath: true
-const ENV_KEYS = ['KX_ENV', 'KIORLY_ENV', 'KIOREX_ENV', 'ENV_TAG'] as const;
+const ENV_KEYS = ['KX_ENV', 'KIORLY_ENV', 'ENV_TAG'] as const;
 
 interface Row { flagKey: string; scope: string; scopeId: string; value: 'OFF' | 'ON' }
 

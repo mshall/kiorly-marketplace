@@ -130,12 +130,12 @@ export const UNDECLARED_ENVIRONMENT = '__undeclared__';
 
 /**
  * Server deployment environment for the ENVIRONMENT level. Mirrors `serverDeploymentBinding`
- * (ops/control-center-seat-assignment-apply.ts): KX_ENV → KIORLY_ENV → KIOREX_ENV → ENV_TAG, lower-cased,
+ * (ops/control-center-seat-assignment-apply.ts): KX_ENV → KIORLY_ENV → ENV_TAG, lower-cased,
  * `kx-` stripped, `pro` → `prod`. An undeclared production deployment resolves to the reserved sentinel
  * `UNDECLARED_ENVIRONMENT`; elsewhere an undeclared environment resolves to `local`.
  */
 export function resolveEnvironmentScope(env: NodeJS.ProcessEnv = process.env): string {
-  const raw = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  const raw = (env.KX_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
   if (!raw) return env.NODE_ENV === 'production' ? UNDECLARED_ENVIRONMENT : 'local';
   return raw === 'pro' ? 'prod' : raw;
 }
