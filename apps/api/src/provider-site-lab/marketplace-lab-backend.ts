@@ -1,7 +1,7 @@
 import { decryptField } from '../common/crypto';
 import type { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { LabClient, LabService } from '../lab/lab-public';
+import { LabClient, LabService, reportsBackToClinic } from '../lab/lab-public';
 import { PartnerRegistry, PartnerRouting } from '../partners/partners-public';
 import { RecordsService } from '../records/records-public';
 import type { CollectionType, HomeAddress, HomeCoverage, LabTestRow, ReleasedReport, SlotRow } from './lab-site-core';
@@ -153,7 +153,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
   async referrer(b: LabBookingSnapshot): Promise<{ applies: boolean; clinicId: string | null }> {
     if (!b.labOrderId) return { applies: false, clinicId: null };
     const o = await this.db.labOrder.findUnique({ where: { id: b.labOrderId }, select: { issuerKind: true, clinicId: true } });
-    const applies = !!o && (o.issuerKind === 'KIORLY_CLINIC' || o.issuerKind === 'KIOREX_TELEMEDICINE');
+    const applies = !!o && reportsBackToClinic(o.issuerKind);
     return { applies, clinicId: applies ? o!.clinicId : null };
   }
   async claimGuest(guestSub: string, sub: string): Promise<number> {

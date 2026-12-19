@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3814,
+ "total": 3811,
  "files": 848,
  "byClass": {
   "TEST_FIXTURE": 1447,
-  "OWNED_CONTRACT": 1344,
+  "OWNED_CONTRACT": 1341,
   "HISTORICAL_DOCUMENTATION": 463,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 108,
@@ -3871,6 +3871,26 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/src/common/feedback-sources.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_BOOKING",
+   "count": 1,
+   "lines": [
+    5
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/feedback-sources.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ORDER",
+   "count": 1,
+   "lines": [
+    5
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
    "file": "apps/api/src/common/host-literals.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": ":kiorex",
@@ -6009,7 +6029,7 @@
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    126
+    127
    ],
    "why": "repository / workspace folder name"
   },
@@ -6019,7 +6039,7 @@
    "token": "Kiorex-only",
    "count": 1,
    "lines": [
-    350
+    351
    ],
    "why": "identifier fragment in code"
   },
@@ -6029,9 +6049,9 @@
    "token": "Kiorex",
    "count": 3,
    "lines": [
-    165,
-    359,
-    552
+    166,
+    360,
+    553
    ],
    "why": "code comment prose; reworded when the file is next edited"
   },
@@ -6039,11 +6059,10 @@
    "file": "apps/api/src/feedback/feedback.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_BOOKING",
-   "count": 3,
+   "count": 2,
    "lines": [
-    38,
-    131,
-    323
+    132,
+    324
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -6051,14 +6070,13 @@
    "file": "apps/api/src/feedback/feedback.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_ORDER",
-   "count": 6,
+   "count": 5,
    "lines": [
-    38,
-    136,
-    142,
-    148,
-    154,
-    160
+    137,
+    143,
+    149,
+    155,
+    161
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -6068,7 +6086,7 @@
    "token": "kiorexService",
    "count": 1,
    "lines": [
-    127
+    128
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -9465,36 +9483,6 @@
    "lines": [
     9,
     13
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/provider-site-dental/marketplace-dental-backend.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
-   "count": 1,
-   "lines": [
-    41
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/provider-site-dental/marketplace-dental-backend.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ORDER",
-   "count": 1,
-   "lines": [
-    41
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_TELEMEDICINE",
-   "count": 1,
-   "lines": [
-    156
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },

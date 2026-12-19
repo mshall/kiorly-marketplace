@@ -6,6 +6,7 @@ import { cfg } from '../common/config';
 import { decryptField } from '../common/crypto';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { outboundFetch } from '../common/outbound-http';
+import type { FeedbackSource } from '../common/feedback-sources';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -35,7 +36,7 @@ interface Service {
   providerRef: string;
   orgRef: string | null;
   providerName: { en: string | null; ar: string | null };
-  source: 'KIOREX_BOOKING' | 'KIOREX_ORDER' | 'PRODUCT_INVITATION';
+  source: FeedbackSource;
   clinic?: { clinicId: string; clinicianId: string; kiorlyAppointmentId: string };
   surveyToken?: string;
   completed: boolean;

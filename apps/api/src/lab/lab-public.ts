@@ -4,3 +4,4 @@ export { NurseLabRelayService } from './nurse-lab-relay.service';
 export { labFeeMinor, isLabOrigin, LAB_ORIGINS, type LabOrigin } from './lab-fee';
 export type { LabTestDto } from './lab.client';
 export { LabClient } from './lab.client';
+export { reportsBackToClinic } from './lab-order-relay.core';
