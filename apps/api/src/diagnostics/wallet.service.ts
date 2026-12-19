@@ -12,7 +12,8 @@ import { ApiError } from '../common/errors';
 import { ipHashOf } from '../common/privacy-hash';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
 import { PrismaService } from '../prisma/prisma.service';
-import { buildTrends, resultsFromEvent, type WalletResult } from './wallet-model';
+import { buildTrends, performingLabOf, resultsFromEvent, type WalletResult } from './wallet-model';
+import { redactShareItem, SHARE_CONSENT_SCOPE, shareOptInGranted, shareRecordWhere, shareTimeValid } from './wallet-share';
 
 export const FLAG_WALLET = 'kiorly.diagnostic_wallet';
 type Outcome = 'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT';
@@ -70,8 +71,9 @@ export class WalletService {
       const id = existing?.id ?? newId('kx_rec');
       const results = resultsFromEvent({ reportId: d.reportId, reportVersion: d.reportVersion, verifyRef: d.verifyRef, performingLab: d.performingLab, collectedAt: d.collectedAt, releasedAt: d.releasedAt, items: d.items }, id);
       if (!results.length) continue;
-      const payload = { reportId: d.reportId, orderId: d.orderId, reportVersion: d.reportVersion, verifyRef: d.verifyRef ?? null, performingLab: d.performingLab, collectedAt: d.collectedAt ?? null, releasedAt: d.releasedAt ?? null, results: results.map(({ recordId: _r, ...x }) => x) };
-      const fields = { clinicId: d.performingLab.labId, kiorlyPatientId: t.kiorlyPatientId ?? '', dependantId: order?.dependantId ?? t.dependantId, title: 'Lab results', payloadEnc: encryptField(JSON.stringify(payload)), signedAt: d.releasedAt ? new Date(d.releasedAt) : null, status: 'ACTIVE', revokedAt: null, revokedReason: null, verifyStatus: 'VERIFIED', verifyRef: d.verifyRef ?? null, reportVersion: d.reportVersion, withdrawnAt: null, withdrawnReason: null };
+      const performingLab = performingLabOf(d.performingLab); // D-69 minimum necessary: allow-list the provenance fields
+      const payload = { reportId: d.reportId, orderId: d.orderId, reportVersion: d.reportVersion, verifyRef: d.verifyRef ?? null, performingLab, collectedAt: d.collectedAt ?? null, releasedAt: d.releasedAt ?? null, results: results.map(({ recordId: _r, ...x }) => x) };
+      const fields = { clinicId: performingLab.labId, kiorlyPatientId: t.kiorlyPatientId ?? '', dependantId: order?.dependantId ?? t.dependantId, title: 'Lab results', payloadEnc: encryptField(JSON.stringify(payload)), signedAt: d.releasedAt ? new Date(d.releasedAt) : null, status: 'ACTIVE', revokedAt: null, revokedReason: null, verifyStatus: 'VERIFIED', verifyRef: d.verifyRef ?? null, reportVersion: d.reportVersion, withdrawnAt: null, withdrawnReason: null };
       const newer = await this.newerCorrectionOf(t.sub, String(d.orderId), d.reportVersion, d.reportId);
       if (newer) { fields.verifyStatus = 'SUPERSEDED'; } // an old version delivered after its correction is kept as history, never current
       if (existing) await this.prisma.sharedRecord.update({ where: { id }, data: fields }); else await this.prisma.sharedRecord.create({ data: { id, sub: t.sub, kind: 'LAB_STRUCTURED', sourceRef: d.reportId, ...fields } });
@@ -227,6 +229,9 @@ export class WalletService {
     const rows = await this.prisma.sharedRecord.findMany({ where: { id: { in: ids }, ...this.where(a) } });
     if (rows.length !== ids.length) throw notFound('RECORD_NOT_FOUND', 'A record was not found');
     if (rows.some((r) => r.verifyStatus === 'WITHDRAWN')) throw conflict('RECORD_WITHDRAWN', 'A withdrawn report cannot be shared');
+    // D-69 / D-44: explicit opt-in before anything is written; without a granted LAB_RESULTS record-share consent no share row is created.
+    const consent = await this.prisma.recordShareConsent.findUnique({ where: { sub_scope: { sub: a.ownerSub, scope: SHARE_CONSENT_SCOPE } } });
+    if (!shareOptInGranted(consent)) throw forbidden('DIAGNOSTICS_OPT_IN_REQUIRED', 'Explicit opt-in to lab-results sharing is required to create a diagnostic share');
     const hours = Math.min(Math.max(Math.floor(i.hours ?? 24), 1), 168);
     const token = randomBytes(32).toString('base64url');
     const s = await this.prisma.walletShare.create({ data: { id: newId('kx_ws'), ownerSub: a.ownerSub, dependantId: a.dependantId, recordIds: ids, tokenHash: sha(token), label: i.label?.slice(0, 80), expiresAt: new Date(Date.now() + hours * 3_600_000) } });
@@ -242,15 +247,21 @@ export class WalletService {
     if (!r.count) throw notFound('SHARE_NOT_FOUND', 'Share not found');
     return { ok: true };
   }
-  /** Public, uniform: unknown, expired, revoked, withdrawn-all and flag-off all answer the same 404. The view holds no patient name or id. */
+  /** Public, uniform: unknown, expired, revoked, consent-withdrawn, withdrawn-all and flag-off all answer the same 404. The view holds no patient identity or internal ids. */
   async openShare(token: string) {
     const gone = () => notFound('SHARE_NOT_FOUND', 'This link is not available');
     if (typeof token !== 'string' || token.length < 20 || token.length > 100) throw gone();
     const s = await this.prisma.walletShare.findUnique({ where: { tokenHash: sha(token) } });
-    if (!s || s.revokedAt || s.expiresAt <= new Date() || !(await this.enabledFor(s.ownerSub))) throw gone();
+    if (!s || !shareTimeValid(s, new Date())) throw gone();
+    if (!(await this.enabledFor(s.ownerSub))) throw gone();
+    // D-69: opt-in is checked again at every open, so withdrawing LAB_RESULTS ends existing links too.
+    const consent = await this.prisma.recordShareConsent.findUnique({ where: { sub_scope: { sub: s.ownerSub, scope: SHARE_CONSENT_SCOPE } } });
+    if (!shareOptInGranted(consent)) throw gone();
     await this.prisma.walletShare.update({ where: { id: s.id }, data: { accessCount: { increment: 1 }, lastAccessAt: new Date() } });
-    const rows = await this.prisma.sharedRecord.findMany({ where: { id: { in: s.recordIds as string[] }, sub: s.ownerSub, status: 'ACTIVE' } });
-    return { expiresAt: s.expiresAt.toISOString(), label: s.label, notice: 'Shared by the patient. Values are as released by the performing lab; patient uploads are unverified.', items: rows.map((r) => ({ ...this.presentRecord(r), results: r.kind === 'LAB_STRUCTURED' && r.verifyStatus !== 'WITHDRAWN' ? this.content(r)?.results ?? [] : [] })) };
+    // Declared scope: chosen ids only, same owner and same profile (self/dependant) the share was created for.
+    const rows = await this.prisma.sharedRecord.findMany({ where: shareRecordWhere(s) });
+    // Minimum necessary: redacted allow-listed view (no internal ids, no full payload passthrough).
+    return { expiresAt: s.expiresAt.toISOString(), label: s.label, notice: 'Shared by the patient. Values are as released by the performing lab; patient uploads are unverified.', items: rows.map((r, i) => redactShareItem(r, this.content(r), i)) };
   }
 
   // ───────────── PDF ─────────────

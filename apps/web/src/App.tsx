@@ -35,6 +35,7 @@ const AppointmentPage = lazy(() => import("@/pages/AppointmentPage"));
 const ReviewPage = lazy(() => import("@/pages/ReviewPage"));
 const WaitlistPage = lazy(() => import("@/pages/WaitlistPage"));
 const RecordsPage = lazy(() => import("@/pages/RecordsPage"));
+const OrganizerPage = lazy(() => import("@/features/patient-organizer/OrganizerPage"));
 const RecordDetailPage = lazy(() => import("@/pages/RecordDetailPage"));
 // Health Twin 3D (shared engine E51). Off unless the kx-test build has the private engine package (see vite.config.ts).
 const HealthTwinPage = import.meta.env.VITE_HEALTH_TWIN === "1" ? lazy(() => import("virtual:health-twin-page")) : null;
@@ -49,6 +50,7 @@ const ProProfilePage = lazy(() => import("@/features/professional/ProProfilePage
 const ProOrganizationPage = lazy(() => import("@/features/professional/ProOrganizationPage"));
 const ProLegalPage = lazy(() => import("@/features/professional/ProLegalPage"));
 const ProAgencyReviewsPage = lazy(() => import("@/features/professional/ProAgencyReviewsPage"));
+const WebsiteDomainsPage = lazy(() => import("@/features/website-domains/WebsiteDomainsPage"));
 const ProfessionalsPage = lazy(() => import("@/features/professional/ProfessionalsPage"));
 // Identity relationships, credentials and claims (flag kiorly.identity_relationships)
 const IdentityPage = lazy(() => import("@/features/identity/IdentityPage"));
@@ -63,6 +65,7 @@ const LabBookingPage = lazy(() => import("@/pages/LabBookingsPage"));
 const ImagingPage = lazy(() => import("@/pages/ImagingPage")); // imaging and dental on the web, as in the app (3 Dec 2026)
 const ImagingBookPage = lazy(() => import("@/pages/ImagingBookPage"));
 const DentalCarePage = lazy(() => import("@/pages/DentalCarePage"));
+const FamilyHubPage = lazy(() => import("@/features/family-hub/FamilyHubPage")); // V7-D Family Health Hub (kiorly.family_hub)
 const CareHubPage = lazy(() => import("@/pages/CareHubPage")); // wave 2 wc-patient: Dental, Imaging, Home nursing, Physio (book, forms, plans, exercises, family)
 const InsuranceProfilePage = lazy(() => import("@/pages/InsuranceProfilePage")); // E34 patient insurance profile (flag OFF)
 const CareBookPage = lazy(() => import("@/pages/CareBookPage"));
@@ -165,6 +168,7 @@ export function AppRoutes() {
           <Route path="services" element={<ServicesRoute />} />
           <Route path="waitlist" element={guard(<WaitlistPage />)} />
           <Route path="records" element={guard(<RecordsPage />)} />
+          <Route path="organizer" element={guard(<OrganizerPage />)} />
           {(HealthWorkspacePage || HealthTwinPage) && (
             <Route path="records/health-twin" element={guard(HealthWorkspacePage ? <HealthWorkspacePage Body={HealthTwinPage} /> : HealthTwinPage ? <HealthTwinPage /> : <></>)} />
           )}
@@ -187,6 +191,7 @@ export function AppRoutes() {
           <Route path="care/book/:product" element={guard(<CareBookPage />)} />
           <Route path="care/forms/:providerId/:templateRef" element={guard(<CareFormPage />)} />
           <Route path="care/family" element={guard(<CareFamilyPage />)} />
+          <Route path="care/family-hub" element={guard(<FamilyHubPage />)} />
           <Route path="account/insurance" element={guard(<InsuranceProfilePage />)} />
           <Route path="survey/:token" element={<SurveyPage />} />
           <Route path="review/:token" element={<RateServicePage />} />
@@ -234,6 +239,7 @@ export function AppRoutes() {
           <Route path="pro/surgeon" element={guard(<ProSurgeonPage />)} />
           <Route path="pro/finance" element={guard(<ProFinancePage />)} />
           <Route path="pro/profile" element={guard(<ProProfilePage />)} />
+          <Route path="pro/website" element={guard(<WebsiteDomainsPage />)} />
           <Route path="pro/organizations/:ref" element={guard(<ProOrganizationPage />)} />
           <Route path="identity" element={guard(<IdentityPage />)} />
           <Route path="identity/ops" element={guard(<IdentityOpsPage />)} />

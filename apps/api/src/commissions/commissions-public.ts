@@ -23,3 +23,5 @@ export {
   EGP as MX_EGP,
 } from './marketplace-commission';
 export { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from './marketplace-commission-seed';
+// V5-F (provider-site booking attribution) consumes these types and the source constants.
+export { MX_BOOKING_SOURCES, type MxBookingSource, type MxCalcInput, type MxCalcResult, type MxRuleRow } from './marketplace-commission';

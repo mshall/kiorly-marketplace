@@ -111,6 +111,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     'kiorly.patient_care_hub': () => c.http().get('/api/v1/me/care/loops').set(auth),
     // Depth Master 06.04-06.08: launch-locked, OFF
     'kiorly.continuity': () => c.http().get('/api/v1/me/continuity/timeline').set(auth),
+    'kiorly.family_hub': () => c.http().get('/api/v1/me/family-hub/overview').set(auth),
     // Professional operating system (identity waves 4 and 5)
     'kiorly.professional_workspace': () => c.http().get('/api/v1/professional/me/home').set(auth),
     'kiorly.professional_profiles': async () => { await recordGate('kiorly.professional_workspace'); return c.http().get('/api/v1/professional/public/practitioners'); },

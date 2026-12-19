@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from 
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Public } from '../common/auth';
 import { badRequest } from '../common/errors';
-import { ensureOn } from '../passport-scale/passport-scale-support';
+import { passportScaleEnsureOn as ensureOn } from '../passport-scale/passport-scale-public';
 import { EarlyAccessService } from './early-access.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

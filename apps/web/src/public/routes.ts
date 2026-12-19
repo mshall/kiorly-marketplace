@@ -67,13 +67,13 @@ export const PRIVATE_SPA_ROUTES = [
   // inside the public namespace but client-rendered: the API answers the SPA shell (noindex), see SPA_PASSTHROUGH_PAGES in the API url-policy
   "/preferences", "/:cc/preferences", "/invite/:code", "/:cc/invite/:code", "/activate/:token", "/:cc/activate/:token",
   "/auth/callback", "/signin", "/join", "/welcome", "/visit-status/:token", "/search", "/doctors/:id", "/checkout/:bookingId", "/appointments", "/appointments/:id", "/appointments/:id/review", "/services",
-  "/waitlist", "/records", "/records/health-twin", "/records/:id", "/pharmacy", "/pharmacy/orders", "/pharmacy/orders/:id", "/lab", "/lab/bookings", "/lab/bookings/:id", "/imaging", "/imaging/book/:referralId", "/dental", "/care", "/care/book/:product", "/care/forms/:providerId/:templateRef", "/care/family", "/survey/:token", "/review/:token", "/rate/:kind/:id", "/providers/:type/:ref", "/apply", "/apply/assist", "/payments/:id", "/account/payments", "/lab/compare", "/lab/orders", "/wallet", "/wallet/:id", "/wallet/shared/:token", "/telemedicine",
+  "/waitlist", "/organizer", "/records", "/records/health-twin", "/records/:id", "/pharmacy", "/pharmacy/orders", "/pharmacy/orders/:id", "/lab", "/lab/bookings", "/lab/bookings/:id", "/imaging", "/imaging/book/:referralId", "/dental", "/care", "/care/book/:product", "/care/forms/:providerId/:templateRef", "/care/family", "/care/family-hub", "/survey/:token", "/review/:token", "/rate/:kind/:id", "/providers/:type/:ref", "/apply", "/apply/assist", "/payments/:id", "/account/payments", "/lab/compare", "/lab/orders", "/wallet", "/wallet/:id", "/wallet/shared/:token", "/telemedicine",
   "/telemedicine/:id", "/telemedicine/:id/room", "/account", "/notifications", "/passport", "/account/addresses", "/account/reliability", "/my-care", "/help/cases", "/help/cases/:id", "/account/insurance", "/care-plans", "/referral", "/referral/rewards", "/corporate", "/loyalty",
   "/surgical-care", "/surgical-care/cases/:id", "/surgical-care/ops",
   "/surgical-care/partners/hospital", "/surgical-care/partners/revenue", "/surgical-care/partners/travel",
   "/surgical-care/discover", "/medical-travel", "/medical-travel/agency", "/medical-travel/review", "/medical-travel/p/:slug",
   // Professional OS: signed-in pages, plus a public directory that stays unindexed while kiorly.professional_profiles is launch-locked
-  "/pro", "/pro/calendar", "/pro/surgeon", "/pro/finance", "/pro/profile", "/pro/organizations/:ref", "/pro/legal/:id", "/pro/agencies/:id", "/professionals", "/professionals/:id",
+  "/pro", "/pro/calendar", "/pro/surgeon", "/pro/finance", "/pro/profile", "/pro/website", "/pro/organizations/:ref", "/pro/legal/:id", "/pro/agencies/:id", "/professionals", "/professionals/:id",
   "/identity", "/identity/ops",
 ] as const;
 

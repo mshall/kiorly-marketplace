@@ -4,9 +4,7 @@ import type { AuthUser } from '../common/auth';
 import { blindIndex, encryptField, safeEqual, sha256Hex } from '../common/crypto';
 import { ApiError, badRequest, conflict, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { PassportLaunchService } from '../passport-scale/launch.service';
-import { PassportSupplyService } from '../passport-scale/supply.service';
-import { auditPs, pseudonym } from '../passport-scale/passport-scale-support';
+import { PassportLaunchService, PassportSupplyService, passportScalePseudonym as pseudonym, passportScaleAudit as auditPs } from '../passport-scale/passport-scale-public';
 import {
   areaStatus, effectiveStatus, INVITE_CAPS, INVITE_TTL_DAYS, inviterAllowed, maskInviteContact, transition, validateInvite, validatePrefs, type Action,
 } from './early-access-core';
