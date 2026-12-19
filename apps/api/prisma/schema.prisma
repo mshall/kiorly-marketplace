@@ -10926,6 +10926,48 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+
+/// V7-E (Patient First 07, s07): private patient-entered expense ledger. Separate from provider invoices, settled payments and institutional books; never read by providers.
+/// Money is integer minor units per currency, never converted. Dates are ISO yyyy-mm-dd strings (no timezone drift).
+model PatientExpense {
+  id                 String   @id // kx_pe_<id>
+  ownerSub           String
+  /// sub:<ownerSub> or dep:<dependantId> (a dependant the owner is guardian of)
+  person             String
+  kind               String // EXPENSE | REIMBURSEMENT | REFUND | INSURANCE_CONTRIBUTION
+  category           String
+  providerName       String?
+  providerKey        String?
+  note               String?
+  amountMinor        Int
+  currency           String
+  occurredOn         String
+  /// PAID | OUTSTANDING (outstanding instalments never count as paid)
+  paymentState       String   @default("PAID")
+  dueOn              String?
+  installmentGroupId String?
+  installmentSeq     Int?
+  installmentCount   Int?
+  relatedExpenseId   String?
+  counterparty       String? // who reimbursed or contributed: INSURER | EMPLOYER | OTHER
+  receiptKey         String?
+  receiptMime        String?
+  receiptBytes       Int?
+  receiptSha256      String?
+  /// ACTIVE | POSSIBLE_DUPLICATE | VOIDED
+  state              String   @default("ACTIVE")
+  duplicateOfId      String?
+  duplicateReason    String?
+  dupReviewed        Boolean  @default(false)
+  source             String   @default("PATIENT_ENTERED")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([ownerSub, state, occurredOn])
+  @@index([ownerSub, receiptSha256])
+  @@index([ownerSub, installmentGroupId])
+}
+
 // ───────────────────────── provider sites: booking attribution, handoff, slot claim (V5-F) ─────────────────────────
 
 /// One live claim per slot across every entry point. `slotKey` is nulled on release (a unique index allows many nulls), so a freed slot can be booked again and history stays.

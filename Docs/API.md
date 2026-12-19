@@ -2211,6 +2211,26 @@
 | POST | `/api/v1/patient-acquisition/redemptions/{id}/revoke` | Withdraw one of your own activation links |
 | POST | `/api/v1/patient-acquisition/revoke-jti` | Revoke a minted activation jti after provider cancel (partner-signed) |
 
+## patient-expenses
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/expenses/policy` | Currencies, conversion policy, definitions and what these records are separate from |
+| GET | `/api/v1/me/expenses` | Own private entries (filters: year, month, dependantId, kind, state) |
+| POST | `/api/v1/me/expenses` | Add a private expense (or, with advanced on, a reimbursement, refund, insurance contribution or outstanding amount); possible duplicates are held out of totals for review |
+| GET | `/api/v1/me/expenses/summary` | Monthly or yearly summary per currency, with an accessible sentence (advanced) |
+| GET | `/api/v1/me/expenses/family` | Yearly breakdown per person the caller is guardian of (advanced) |
+| GET | `/api/v1/me/expenses/overview` | Private ledger beside settled Kiorly payments; never combined (advanced) |
+| GET | `/api/v1/me/expenses/export.csv` | Accessible export of own entries (advanced) |
+| POST | `/api/v1/me/expenses/installments` | Create an instalment plan: every instalment is outstanding and never counts as paid until marked paid (advanced) |
+| GET | `/api/v1/me/expenses/{id}` | One own entry |
+| PATCH | `/api/v1/me/expenses/{id}` | Edit category, provider, note, amount or date |
+| DELETE | `/api/v1/me/expenses/{id}` | Delete an own entry and its receipt |
+| PUT | `/api/v1/me/expenses/{id}/receipt` | Attach an optional receipt (PDF, JPEG or PNG, up to 5 MB, base64); identical bytes on another entry raise a duplicate review |
+| GET | `/api/v1/me/expenses/{id}/receipt` | Download the receipt |
+| POST | `/api/v1/me/expenses/{id}/duplicate-review` | KEEP_BOTH (distinct payment, now counted) or REMOVE_THIS |
+| POST | `/api/v1/me/expenses/{id}/mark-paid` | Mark an outstanding instalment paid (advanced) |
+
 ## patient-insurance
 
 | Method | Path | Summary |
