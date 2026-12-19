@@ -102,30 +102,41 @@ jobs:
         run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorex-api.v1.openapi.json --config .redocly.yaml
         working-directory: kiorly-marketplace
 
-  # PR runs only: decide whether the api-integration shards can be skipped. Default is FULL. They are skipped only when every changed file is under
-  # apps/mobile/ (its own lockfile, not an npm workspace, no integration suite reads it; the `mobile` job still runs). Any doubt (API error, >=3000 files,
-  # push to main, workflow_dispatch) means full. Docs and apps/ops are NOT skipped: integration suites read Docs/ and the ops route files.
+  # PR runs only: decide which expensive jobs a pull request needs (service-separation programme, Docs/SERVICE_SEPARATION_DESIGN.md section 10).
+  # Default is FULL. Only this script removes work, and only on pull_request: push to main, workflow_dispatch and any doubt (API error, 3000+ files, script error) run everything.
+  # Never filtered here: gitleaks, api (lint, typecheck, unit incl. naming / flag / MFA-gate / boundary specs, contract, flag-OFF, OpenAPI), security + edge specs, workspaces.
+  # Filtered: api-integration suites (zone-aware, see .github/ci/changed-zones.mjs), mobile, web-apps, playwright-hermetic, site-audit. Docs, apps/ops, web, OpenAPI and every
+  # SHARED module (control-plane, pay, auth, ops, ...) still run the full integration suite: integration suites read Docs/ and the ops route files.
   changes:
     needs: [gate]
     name: changed paths (PR only)
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     outputs:
+      scope: ${{ steps.f.outputs.scope }}
       integration: ${{ steps.f.outputs.integration }}
+      mobile: ${{ steps.f.outputs.mobile }}
+      web: ${{ steps.f.outputs.web }}
+      playwright: ${{ steps.f.outputs.playwright }}
+      site_audit: ${{ steps.f.outputs.site_audit }}
+      skip_suites: ${{ steps.f.outputs.skip_suites }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: f
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if files="$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')" && [ -n "$files" ] && [ "$(printf '%s\n' "$files" | wc -l)" -lt 3000 ]; then
-              if ! printf '%s\n' "$files" | grep -qvE '^apps/mobile/'; then run=false; fi
-            fi
+          full() { printf 'scope=full\nintegration=true\nmobile=true\nweb=true\nplaywright=true\nsite_audit=true\nskip_suites<<__SKIP__\n\n__SKIP__\n' >> "$GITHUB_OUTPUT"; }
+          if [ "${{ github.event_name }}" = "pull_request" ] \
+             && files="$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')" && [ -n "$files" ] \
+             && printf '%s\n' "$files" | node .github/ci/changed-zones.mjs --github-output "$RUNNER_TEMP/selection.out"; then
+            cat "$RUNNER_TEMP/selection.out" >> "$GITHUB_OUTPUT"
+          else
+            echo "selection not available or not a pull_request: running everything"
+            full
           fi
-          echo "integration=$run" >> "$GITHUB_OUTPUT"
-          echo "api-integration shards run: $run"
+          grep -vE '^(skip_suites<<|__SKIP__$)' "$GITHUB_OUTPUT" | grep -E '^[a-z_]+=' | sed 's/^/  /' || true
 
   # Every integration suite, split over EIGHT runners with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
@@ -180,8 +191,25 @@ jobs:
           node .github/ci/shard-integration.mjs ${{ matrix.shard }} 8 > "$RUNNER_TEMP/shard-files.txt"
           echo "shard ${{ matrix.shard }}/8: $(wc -l < "$RUNNER_TEMP/shard-files.txt") suites"
         working-directory: kiorly-marketplace
+      # Zone-aware PR selection: drop only the suites .github/ci/changed-zones.mjs proved unaffected (empty list on main and whenever it is in doubt = every suite runs).
+      - name: apply the zone-aware selection to this shard
+        id: sel
+        env:
+          SKIP_SUITES: ${{ needs.changes.outputs.skip_suites }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SKIP_SUITES" ]; then
+            printf '%s\n' "$SKIP_SUITES" | sort -u > "$RUNNER_TEMP/skip-suites.txt"
+            grep -vxFf "$RUNNER_TEMP/skip-suites.txt" "$RUNNER_TEMP/shard-files.txt" > "$RUNNER_TEMP/shard-run.txt" || true
+          else
+            cp "$RUNNER_TEMP/shard-files.txt" "$RUNNER_TEMP/shard-run.txt"
+          fi
+          n="$(wc -l < "$RUNNER_TEMP/shard-run.txt" | tr -d ' ')"
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          echo "shard ${{ matrix.shard }}/8 runs $n of $(wc -l < "$RUNNER_TEMP/shard-files.txt" | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
       - name: integration shard ${{ matrix.shard }}/8 (supertest against kiorex_platform_test, fake Kiorly)
-        run: npm run test:integration -w apps/api -- --cacheDirectory="$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard-files.txt")
+        if: steps.sel.outputs.count != '0'
+        run: npm run test:integration -w apps/api -- --cacheDirectory="$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard-run.txt")
         working-directory: kiorly-marketplace
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -204,7 +232,8 @@ jobs:
 
   # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
   mobile:
-    needs: [gate]
+    needs: [gate, changes]
+    if: needs.changes.outputs.mobile == 'true'
     name: patient mobile app (typecheck, jest, test users)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -258,7 +287,8 @@ jobs:
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # Browser apps: unit tests, production builds, size budgets and the production-bundle hygiene check (no dev-only feature, no localhost) for web, ops, widget and the public SSR site.
   web-apps:
-    needs: [gate]
+    needs: [gate, changes]
+    if: needs.changes.outputs.web == 'true'
     name: web, ops, widget, public site (unit, build, budgets, bundle hygiene)
     runs-on: ubuntu-latest
     steps:
@@ -291,7 +321,8 @@ jobs:
   # Hermetic Playwright suites: deep-link fallback pages (own tiny server) and the embeddable booking widget (own API on :4393 with a stand-in Passport, own database).
   # The widget against the REAL Passport popup needs the whole local stack and is run by e2e/scripts/widget-real.sh (workspace e2e job).
   playwright-hermetic:
-    needs: [gate]
+    needs: [gate, changes]
+    if: needs.changes.outputs.playwright == 'true'
     name: deep links + widget (Playwright)
     # ubuntu-latest (26.04) can 403 on Playwright --with-deps Microsoft apt feeds; pin 24.04 until upstream is stable.
     runs-on: ubuntu-24.04
@@ -338,7 +369,8 @@ jobs:
   # (performance >= 90, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
   # miss here is a signal to look, the real-user p75 (CrUX / RUM) is the target that counts after launch.
   site-audit:
-    needs: [gate]
+    needs: [gate, changes]
+    if: needs.changes.outputs.site_audit == 'true'
     name: SEO audit + Lighthouse (public site)
     runs-on: ubuntu-latest
     services:
@@ -395,3 +427,40 @@ jobs:
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
+
+  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.
+  # Always-on jobs must be success. A selectable job must be success when the `changes` job selected it and `skipped` when it did not; a skip that was not selected (an upstream
+  # failure) fails the aggregate. Nothing is waived: main selects everything.
+  ci-required:
+    name: ci-required
+    if: always()
+    needs: [gate, secrets, api, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      NEEDS: ${{ toJSON(needs) }}
+      SEL_INTEGRATION: ${{ needs.changes.outputs.integration }}
+      SEL_MOBILE: ${{ needs.changes.outputs.mobile }}
+      SEL_WEB: ${{ needs.changes.outputs.web }}
+      SEL_PLAYWRIGHT: ${{ needs.changes.outputs.playwright }}
+      SEL_SITE_AUDIT: ${{ needs.changes.outputs.site_audit }}
+      SCOPE: ${{ needs.changes.outputs.scope }}
+    steps:
+      - name: every required job succeeded (or was legitimately not selected)
+        run: |
+          set -uo pipefail
+          bad=0
+          res() { printf '%s' "$NEEDS" | jq -r --arg j "$1" '.[$j].result'; }
+          for j in gate secrets api changes workspaces security-edge; do
+            r="$(res "$j")"; echo "$j: $r"
+            [ "$r" = success ] || { echo "::error::$j is $r (always-on job must succeed)"; bad=1; }
+          done
+          sel() { # job selected-flag
+            r="$(res "$1")"; echo "$1: $r (selected=$2)"
+            if [ "$2" = true ]; then [ "$r" = success ] || { echo "::error::$1 was selected and is $r"; bad=1; }
+            else [ "$r" = skipped ] || { echo "::error::$1 was not selected but is $r"; bad=1; }; fi
+          }
+          sel api-integration "$SEL_INTEGRATION"; sel mobile "$SEL_MOBILE"; sel web-apps "$SEL_WEB"; sel playwright-hermetic "$SEL_PLAYWRIGHT"; sel site-audit "$SEL_SITE_AUDIT"
+          echo "selection scope: ${SCOPE:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          exit $bad
