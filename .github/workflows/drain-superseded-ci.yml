@@ -1,4 +1,4 @@
-# Cancel queued/in-progress `ci` runs whose SHA is not tip of main (or whose PR is closed).
+# Cancel queued/in-progress `ci` runs whose PR is closed. Main runs are never cancelled (class B).
 # Agent hosts cannot `gh run cancel` (403); GITHUB_TOKEN with actions:write can, so tip is not
 # starved behind closed-PR leftovers and superseded main SHAs (R-15 / R-16).
 name: drain-superseded-ci
@@ -41,17 +41,8 @@ jobs:
               || echo "warn: could not cancel $id"
           }
 
-          # Main-branch ci runs that are not tip
-          for status in queued in_progress; do
-            gh run list -R "$REPO" --workflow ci.yml --branch main --status "$status" --limit 100 \
-              --json databaseId,headSha,status,displayTitle \
-              | jq -c --arg tip "$tip" '.[] | select(.headSha != $tip)' \
-              | while read -r row; do
-                  id="$(echo "$row" | jq -r .databaseId)"
-                  sha="$(echo "$row" | jq -r .headSha)"
-                  cancel_run "$id" "main ${sha:0:8} != tip (status=$status)"
-                done
-          done
+          # Main-branch ci runs are NOT cancelled here (class B, V9): cancelling in-flight main CI on
+          # every merge starved the kx-test deploy. The ci concurrency group replaces older pending runs.
 
           # Closed / merged PR ci runs still occupying runners
           for status in queued in_progress; do

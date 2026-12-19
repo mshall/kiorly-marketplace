@@ -44,6 +44,7 @@ export function loadProviderDomainsConfig(env: NodeJS.ProcessEnv = process.env):
     routingAddresses: list(env.PROVIDER_SITE_ROUTING_ADDRESSES), platformAaaa: list(env.PROVIDER_SITE_ROUTING_AAAA), caaIssuers: list(env.PROVIDER_SITE_CAA_ISSUERS),
     challengeSecret: createHmac('sha256', Buffer.from(cfg().fieldKey, 'base64')).update('provider-domains:challenge:v1').digest(),
     ingressSecrets: (env.PROVIDER_SITE_INGRESS_SECRETS ?? '').split(',').map((s) => s.trim()).filter(Boolean), reservedHosts: reserved,
+    slugRedirectDays: Math.min(90, Math.max(1, Number(env.PROVIDER_SITE_SLUG_REDIRECT_DAYS) || 30)),
     wildcardCertRef: (env.PROVIDER_SITE_WILDCARD_CERT_REF ?? '').trim() || null,
   };
 }

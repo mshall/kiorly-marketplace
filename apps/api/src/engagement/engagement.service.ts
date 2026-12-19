@@ -142,12 +142,23 @@ export class EngagementService implements OnModuleInit, OnModuleDestroy {
     return created;
   }
 
+  /**
+   * V7-I additive hook: a guard runs immediately before a queued message is handed to the notify layer and may veto it (returns a reason). Used for the patient service notices:
+   * a withdrawn preference, revoked grant or changed family permission must stop a message that was queued earlier. A guard that throws vetoes too (fail closed).
+   */
+  private readonly deliveryGuards: Array<(m: { id: string; sub: string; channel: string; templateId: string; params: Record<string, unknown> }) => Promise<string | null>> = [];
+  registerDeliveryGuard(g: (m: { id: string; sub: string; channel: string; templateId: string; params: Record<string, unknown> }) => Promise<string | null>) { this.deliveryGuards.push(g); }
+
   async deliver(id: string): Promise<string> {
     const m = await this.prisma.message.findUnique({ where: { id } });
     if (!m || m.status !== 'SCHEDULED') return m?.status ?? 'MISSING';
     const params = (m.params ?? {}) as Record<string, unknown>;
     const t = TEMPLATES[params.kind as NotifyKind];
         const finish = (status: string, reason?: string) => this.prisma.message.update({ where: { id }, data: { status, reason, ...(status === 'SENT' ? { sentAt: new Date() } : {}) } }).then(() => status);
+    for (const g of this.deliveryGuards) {
+      const why = await g({ id: m.id, sub: m.sub, channel: m.channel, templateId: m.templateId, params }).catch(() => 'GUARD_ERROR');
+      if (why) return finish('SKIPPED_WITHDRAWN', why);
+    }
     const purpose = t.marketing ? 'MARKETING' as const : t.reminder ? 'REMINDER' as const : 'TRANSACTIONAL' as const; // consent (KXM-NT-02): reminders need REMINDERS; transactional need MARKETPLACE_PROCESSING; marketing needs its own per-channel consent (GRW-P1-I)
     if (purpose === 'MARKETING' && (await this.patients.hasConsent(m.sub, `MARKETING_${m.channel === 'INAPP' ? 'PUSH' : m.channel}` as never))) { const capped = await this.marketingCapped(m.sub, m.dedupeKey); if (capped) return finish('SKIPPED_FREQUENCY_CAP', capped); }
     const channel = m.channel as 'INAPP' | MsgChannel;

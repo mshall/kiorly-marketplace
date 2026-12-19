@@ -1,0 +1,166 @@
+{
+  "title": "Website & Domains",
+  "hint": "Manage your Kiorly website address, publish it, and connect a domain you already own.",
+  "disabled": "Website & Domains is not switched on in this environment yet.",
+  "org": {
+    "label": "Organisation",
+    "none": "No organisation you can manage was found for this account."
+  },
+  "site": {
+    "none": "This organisation has no website yet. It is created unpublished and nobody can see it until you publish.",
+    "create": "Create my website",
+    "slugLabel": "Website name (letters, numbers, hyphens)",
+    "heading": "Your Kiorly website",
+    "address": "Included address",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "rename": "Rename",
+    "renameHint": "The old name is reserved for you for 90 days. Links and printed QR codes keep working.",
+    "alternatives": "Available alternatives",
+    "publication": "Publication"
+  },
+  "pub": {
+    "UNPUBLISHED": "Not published",
+    "PUBLISHED": "Published",
+    "SUSPENDED": "Suspended by Kiorly",
+    "WITHDRAWN": "Withdrawn",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "note": "Publishing your website does not list you on the Marketplace. They are separate choices."
+  },
+  "preview": {
+    "title": "Layout preview",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "note": "Frame only: the real page content appears once the website renderer is switched on."
+  },
+  "qr": {
+    "title": "QR code",
+    "hint": "Points to your primary address. Print it for your reception desk.",
+    "print": "Print"
+  },
+  "domains": {
+    "title": "Domains",
+    "none": "No custom domain connected.",
+    "host": "Address",
+    "state": "Status",
+    "certificate": "Certificate",
+    "lastCheck": "Last check",
+    "nextRetry": "Next retry",
+    "never": "Not yet",
+    "primary": "Primary",
+    "included": "Included",
+    "custom": "Your domain",
+    "makePrimary": "Make primary",
+    "details": "Setup steps",
+    "detach": "Detach",
+    "detachConfirm": "Detach this domain? The address stops serving your website. Your included address keeps working.",
+    "resume": "Restart verification"
+  },
+  "state": {
+    "REQUESTED": "Requested",
+    "PENDING_PROOF": "Waiting for ownership proof",
+    "PENDING_ROUTING": "Waiting for routing records",
+    "TLS_PENDING": "Issuing the certificate",
+    "READY": "Ready to activate",
+    "ACTIVE": "Active",
+    "DEGRADED": "Needs attention",
+    "SUSPENDED": "Suspended",
+    "DETACHED": "Detached",
+    "QUARANTINED": "Held for review"
+  },
+  "tls": {
+    "NONE": "Not issued",
+    "PENDING": "Being issued",
+    "ISSUED": "Valid until {{date}}",
+    "FAILED": "Issuance failed"
+  },
+  "wizard": {
+    "title": "Connect a domain you own",
+    "steps": "Address|Prove ownership|Routing|Certificate|Activate|Primary",
+    "host": "Domain name, for example www.your-clinic.com",
+    "authority": "I own this domain, or I am authorised by its owner to change its DNS records.",
+    "start": "Show me the records",
+    "entitlement": {
+      "NONE": "Your plan does not include a custom domain. Ask Kiorly about adding one.",
+      "ADDON": "Custom domains are a paid add-on on your plan. The charge is confirmed in Billing before you pay anything. Up to {{count}} hostnames.",
+      "INCLUDED": "Custom domains are included in your plan, up to {{count}} hostnames."
+    },
+    "cost": "Kiorly does not buy or renew your domain. You pay your registrar yourself.",
+    "apexTip": "A bare domain (without www) needs ALIAS/ANAME support at your DNS provider. If it does not have it, connect the www address and set a redirect at your registrar. You do not need to buy or connect both.",
+    "proofTitle": "Step 1: prove you control the domain",
+    "proofHint": "Add this TXT record at your DNS provider. It expires {{date}}. Routing alone never proves ownership.",
+    "recordType": "Type",
+    "recordName": "Name",
+    "recordValue": "Value",
+    "copy": "Copy",
+    "checkProof": "Check ownership now",
+    "proof": {
+      "VERIFIED": "Ownership verified.",
+      "NOT_FOUND": "We did not find the record yet. DNS changes can take from a few minutes to a few hours. Check that the name and value match exactly, then try again.",
+      "EXPIRED": "The challenge expired. Restart verification to get a new one."
+    },
+    "routingTitle": "Step 2: point the address to Kiorly",
+    "routingHint": "Add or change only this record for this exact name.",
+    "checkRouting": "Check routing now",
+    "expected": "Expected",
+    "observed": "Observed",
+    "nothingObserved": "nothing found",
+    "routingOk": "Routing looks right.",
+    "doNotTouch": "Never delete your email (MX, SPF, DKIM, DMARC) or other verification records. This setup does not need any of them changed.",
+    "tlsTitle": "Step 3: certificate and HTTPS check",
+    "tlsHint": "Kiorly issues and renews the certificate for you after ownership and routing are verified. Nothing to do here; this page refreshes the status.",
+    "probeLabel": "HTTPS check",
+    "probe": {
+      "true": "Passed",
+      "false": "Failed",
+      "null": "Not run yet"
+    },
+    "activateTitle": "Step 4: switch it on",
+    "activateHint": "Until you activate, visitors of this address see nothing of yours. Activation needs fresh proof (under 24 hours old), a valid certificate and a passed HTTPS check.",
+    "activate": "Activate this domain",
+    "primaryOffer": "Your domain is active. Make it your primary address?",
+    "primaryNote": "Other addresses will redirect temporarily to the primary one.",
+    "close": "Close"
+  },
+  "issue": {
+    "NO_RECORDS": "No records found for this name yet. Add the record above and wait for propagation.",
+    "CNAME_AT_APEX": "A CNAME is not allowed on a bare domain. Use ALIAS/ANAME, or connect the www address instead.",
+    "CONFLICTING_CNAME_AND_ADDRESS": "This name has both a CNAME and an A record. Remove the A record for this name only.",
+    "CNAME_MISMATCH": "The CNAME points somewhere else. Change its target to the expected value.",
+    "ADDRESS_MISMATCH": "The A record points to a different address. Change it to the expected address.",
+    "STALE_AAAA": "An old IPv6 (AAAA) record is still there and would send visitors elsewhere. Remove the AAAA record for this name only.",
+    "CAA_BLOCKS_ISSUER": "A CAA record does not allow our certificate authority. Add our issuer to the CAA record; do not delete other CAA entries."
+  },
+  "guide": {
+    "title": "Good to know",
+    "owner": "You buy and own the domain at a registrar. Kiorly never takes it over.",
+    "renewal": "Renewing the domain (usually every year, at your registrar) is your responsibility. The website certificate renews automatically and is a different thing: it cannot keep an expired domain alive.",
+    "nameservers": "You do not need to move your nameservers. Add the records at the DNS provider you already use.",
+    "lost": "If the domain expires or you lose it, your included Kiorly address keeps serving your website. Visitors of the lost domain cannot be redirected by us.",
+    "propagation": "DNS changes can take minutes to hours to spread. We retry automatically with growing pauses."
+  },
+  "transfer": {
+    "title": "Request a transfer",
+    "hint": "If this domain is already connected to another Kiorly website, ask our team to review a move. Nothing moves until Kiorly approves and you give fresh proof of ownership. Clinical data never moves with a domain.",
+    "note": "Note for the review team",
+    "send": "Send request",
+    "sent": "Request sent for {{host}}. We will contact you."
+  },
+  "audit": {
+    "title": "Recent activity",
+    "none": "No activity yet."
+  },
+  "err": {
+    "HOST_TAKEN": "This address is already connected to another website. You can request a transfer below.",
+    "CUSTOM_HOST_LIMIT": "You reached the number of custom addresses your plan allows.",
+    "ENTITLEMENT_REQUIRED": "Your plan does not include custom domains.",
+    "HOST_INVALID": "This is not a domain we can connect. Use a name like www.your-clinic.com, without https:// or a path.",
+    "ACTIVATION_REFUSED": "Activation needs fresh proof, a valid certificate and a passed HTTPS check. Check the steps above.",
+    "SLUG_TAKEN": "This website name is taken. Pick one of the alternatives.",
+    "SLUG_QUARANTINED": "This name is reserved for its previous holder for a while.",
+    "SLUG_INVALID": "Use 3 to 40 letters, numbers or hyphens, not starting or ending with a hyphen.",
+    "ROUTING_NOT_CONFIGURED": "Custom domains are not available in this environment yet.",
+    "default": "Something went wrong. Nothing was changed. Try again."
+  }
+}
