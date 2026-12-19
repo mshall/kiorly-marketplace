@@ -1,16 +1,16 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4238,
- "files": 848,
+ "total": 3803,
+ "files": 846,
  "byClass": {
-  "TEST_FIXTURE": 1458,
-  "OWNED_CONTRACT": 1341,
-  "HISTORICAL_DOCUMENTATION": 852,
+  "TEST_FIXTURE": 1447,
+  "OWNED_CONTRACT": 1339,
+  "HISTORICAL_DOCUMENTATION": 460,
   "INFRASTRUCTURE_RESOURCE": 298,
   "IMMUTABLE_HISTORICAL_RECORD": 105,
-  "STORED_CONFIGURATION": 65,
   "TEMPORARY_COMPATIBILITY": 36,
+  "STORED_CONFIGURATION": 35,
   "EXTERNAL_INTEGRATION": 30,
   "ACTIVE_RUNTIME_DEPENDENCY": 28,
   "USER_VISIBLE_DEFECT": 20,
@@ -1969,10 +1969,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
-   "count": 3,
+   "count": 1,
    "lines": [
-    65,
-    65,
     65
    ],
    "why": "schema comment"
@@ -1981,7 +1979,7 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex",
-   "count": 132,
+   "count": 44,
    "lines": [
     200,
     244,
@@ -2002,12 +2000,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX",
-   "count": 6,
+   "count": 2,
    "lines": [
-    1524,
-    7018,
-    1524,
-    7018,
     1524,
     7018
    ],
@@ -2017,10 +2011,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_BOOKING",
-   "count": 3,
+   "count": 1,
    "lines": [
-    1111,
-    1111,
     1111
    ],
    "why": "schema comment"
@@ -2029,10 +2021,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_ORDER",
-   "count": 3,
+   "count": 1,
    "lines": [
-    1111,
-    1111,
     1111
    ],
    "why": "schema comment"
@@ -2041,10 +2031,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_PROVIDER",
-   "count": 3,
+   "count": 1,
    "lines": [
-    7066,
-    7066,
     7066
    ],
    "why": "schema comment"
@@ -2053,10 +2041,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-generated",
-   "count": 3,
+   "count": 1,
    "lines": [
-    5198,
-    5198,
     5198
    ],
    "why": "schema comment"
@@ -2065,10 +2051,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-held",
-   "count": 3,
+   "count": 1,
    "lines": [
-    2032,
-    2032,
     2032
    ],
    "why": "schema comment"
@@ -2077,10 +2061,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-only",
-   "count": 3,
+   "count": 1,
    "lines": [
-    2076,
-    2076,
     2076
    ],
    "why": "schema comment"
@@ -2089,10 +2071,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-originated",
-   "count": 3,
+   "count": 1,
    "lines": [
-    7613,
-    7613,
     7613
    ],
    "why": "schema comment"
@@ -2101,10 +2081,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-owned",
-   "count": 3,
+   "count": 1,
    "lines": [
-    6487,
-    6487,
     6487
    ],
    "why": "schema comment"
@@ -2113,10 +2091,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex:",
-   "count": 3,
+   "count": 1,
    "lines": [
-    1672,
-    1672,
     1672
    ],
    "why": "schema comment"
@@ -2125,10 +2101,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "kiorex",
-   "count": 3,
+   "count": 1,
    "lines": [
-    5380,
-    5380,
     5380
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2137,20 +2111,13 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "Kiorex",
-   "count": 15,
+   "count": 5,
    "lines": [
     542,
     3782,
     4832,
     4833,
-    5943,
-    542,
-    3782,
-    4832,
-    4833,
-    5943,
-    542,
-    3782
+    5943
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2158,12 +2125,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "KIOREX",
-   "count": 6,
+   "count": 2,
    "lines": [
-    1525,
-    7962,
-    1525,
-    7962,
     1525,
     7962
    ],
@@ -2173,10 +2136,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "KIOREX_BOOKING",
-   "count": 3,
+   "count": 1,
    "lines": [
-    1112,
-    1112,
     1112
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2185,10 +2146,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "KIOREX_MARKETPLACE",
-   "count": 3,
+   "count": 1,
    "lines": [
-    4390,
-    4390,
     4390
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2197,10 +2156,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "KIOREX_OPS",
-   "count": 3,
+   "count": 1,
    "lines": [
-    6837,
-    6837,
     6837
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2209,10 +2166,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "KIOREX_TELEMEDICINE",
-   "count": 3,
+   "count": 1,
    "lines": [
-    4830,
-    4830,
     4830
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2221,10 +2176,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "kiorex-marketplace",
-   "count": 3,
+   "count": 1,
    "lines": [
-    5902,
-    5902,
     5902
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
@@ -2233,10 +2186,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "kiorexAgreementRef",
-   "count": 3,
+   "count": 1,
    "lines": [
-    7472,
-    7472,
     7472
    ],
    "why": "database column / enum value (additive alias only)"
@@ -2245,10 +2196,8 @@
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "kiorexPatientRef",
-   "count": 3,
+   "count": 1,
    "lines": [
-    5362,
-    5362,
     5362
    ],
    "why": "database column / enum value (additive alias only)"
@@ -2469,17 +2418,6 @@
     20
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/applicant-portal/applicant-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    9,
-    10
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/applicant-portal/consultant.service.ts",
@@ -3601,32 +3539,6 @@
     35
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/commissions/acquisition-fee-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 7,
-   "lines": [
-    32,
-    185,
-    186,
-    191,
-    198,
-    220,
-    292
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/commissions/commission-collection.service.ts",
@@ -9475,17 +9387,6 @@
     46
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-rejection.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    12,
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/provider-ops/provider-ops.service.ts",
@@ -17322,6 +17223,16 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/ops/src/__tests__/stepup-auth-provider.test.tsx",
+   "class": "TEST_FIXTURE",
+   "token": "urn:kiorex:acr:mfa",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/ops/src/__tests__/workspaces.test.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -17337,7 +17248,7 @@
    "token": "X-Kiorex-Market",
    "count": 1,
    "lines": [
-    19
+    27
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -17592,7 +17503,7 @@
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
-    54
+    23
    ],
    "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
   },
@@ -19215,11 +19126,9 @@
    "file": "apps/web/src/api/client.ts",
    "class": "OWNED_CONTRACT",
    "token": "X-Kiorex-Market",
-   "count": 3,
+   "count": 1,
    "lines": [
-    20,
-    44,
-    52
+    7
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -22929,16 +22838,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "clinic.kiorex_listing",
-   "count": 12,
+   "count": 4,
    "lines": [
-    68894,
-    68931,
-    70252,
-    70286,
-    68894,
-    68931,
-    70252,
-    70286,
     68894,
     68931,
     70252,
@@ -22950,7 +22851,7 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
-   "count": 306,
+   "count": 102,
    "lines": [
     70967,
     70996,
@@ -22971,7 +22872,7 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex",
-   "count": 60,
+   "count": 20,
    "lines": [
     71612,
     71771,
@@ -22992,14 +22893,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex-account",
-   "count": 9,
+   "count": 3,
    "lines": [
-    71622,
-    73366,
-    73384,
-    71622,
-    73366,
-    73384,
     71622,
     73366,
     73384
@@ -23010,20 +22905,13 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex-platform",
-   "count": 15,
+   "count": 5,
    "lines": [
     70328,
     71589,
     71793,
     71838,
-    73611,
-    70328,
-    71589,
-    71793,
-    71838,
-    73611,
-    70328,
-    71589
+    73611
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -23031,12 +22919,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "lab.kiorex_bookings",
-   "count": 6,
+   "count": 2,
    "lines": [
-    71191,
-    73642,
-    71191,
-    73642,
     71191,
     73642
    ],
@@ -23046,10 +22930,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "legacyKiorexStrings",
-   "count": 3,
+   "count": 1,
    "lines": [
-    77221,
-    77221,
     77221
    ],
    "why": "ADR / rename log: records what was true when written"
@@ -23058,10 +22940,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "nurse.individual_kiorex_listing",
-   "count": 3,
+   "count": 1,
    "lines": [
-    73343,
-    73343,
     73343
    ],
    "why": "ADR / rename log: records what was true when written"
@@ -23070,12 +22950,8 @@
    "file": "Docs/recovery/feature-inventory.json",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "pharmacy.kiorex_orders",
-   "count": 6,
+   "count": 2,
    "lines": [
-    71164,
-    73421,
-    71164,
-    73421,
     71164,
     73421
    ],
