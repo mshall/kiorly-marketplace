@@ -2116,15 +2116,17 @@
  {
   "flag": "account.passkeys",
   "product": "kiore\u0078-account",
-  "class": "MODULE",
+  "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",
    "MARKET"
   ],
   "dependsOn": [],
-  "launchLocked": false,
+  "launchLocked": true,
   "moneyPath": false,
-  "gateIds": []
+  "gateIds": [
+   "ALT-FACTORS-BASE"
+  ]
  },
  {
   "flag": "account.provider_sso",
@@ -4805,5 +4807,72 @@
   "launchLocked": true,
   "moneyPath": false,
   "gateIds": []
+ },
+ {
+  "flag": "account.passkey_signin",
+  "product": "kiore\u0078-account",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "account.passkeys"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "PASSKEY-SIGNIN"
+  ]
+ },
+ {
+  "flag": "account.stepup_alt_factors",
+  "product": "kiore\u0078-account",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "account.passkeys"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "STEPUP-ALT-FACTORS"
+  ]
+ },
+ {
+  "flag": "account.totp_first_factor",
+  "product": "kiore\u0078-account",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET"
+  ],
+  "dependsOn": [
+   "account.passkeys"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "TOTP-FIRST-FACTOR"
+  ]
+ },
+ {
+  "flag": "clinic.passport_signin_v1",
+  "product": "kiorly-clinic",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "CLINIC-PASSPORT-SIGNIN"
+  ]
  }
 ]
