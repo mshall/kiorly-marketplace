@@ -1,14 +1,14 @@
 import { Inject, Module, type OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { LabClient, LabService } from '../lab/lab-public';
-import { PartnerRegistry, PartnerRouting } from '../partners/partners-public';
+import { ControlPlaneModule, FlagsService } from '../control-plane/control-plane-public';
+import { LabClient, LabModule, LabService } from '../lab/lab-public';
+import { PartnerRegistry, PartnerRouting, PartnersModule } from '../partners/partners-public';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
+import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
-import { RecordsService } from '../records/records-public';
+import { RecordsModule, RecordsService } from '../records/records-public';
 import { LabSiteAdapter } from './lab-site.adapter';
 import type { LabSiteBackend, SiteFacts } from './lab-site.ports';
 import { LabSiteService } from './lab-site.service';
@@ -23,7 +23,7 @@ const LabSiteBackendToken = Symbol('LAB_SITE_BACKEND');
  * PROVIDER_SITES_ENABLED stays the master switch; lab.passport_portal and kiorly.lab_bookings are read, never changed.
  */
 @Module({
-  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule],
+  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule, ProviderDomainsModule, LabModule, RecordsModule, PartnersModule, ControlPlaneModule],
   providers: [
     { provide: LabSiteBackendToken, inject: [PrismaService, LabClient, LabService, RecordsService, FlagsService, PartnerRouting, PartnerRegistry], useFactory: (db: PrismaService, c: LabClient, l: LabService, r: RecordsService, f: FlagsService, ro: PartnerRouting, reg: PartnerRegistry): LabSiteBackend => new MarketplaceLabBackend(db, c, l, r, f, ro, reg) },
     {
