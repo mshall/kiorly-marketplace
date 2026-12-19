@@ -129,6 +129,8 @@ const RULES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["/insurance-control", [...OPS, "finance"]],
   // OB-15 / OB-21 Provider Operations Center, provisioning and enterprise onboarding: Kiorly ops and super admin (the API enforces OpsOnly and SuperAdminOnly)
   ["/provider-ops", OPS],
+  // Passport V2 shadow check: super admins only (the API also demands MFA step-up)
+  ["/control-center/passport-shadow", SUPERS],
   // Kiorly operations (ops_admin and super_admin only; refused for every other role by the API)
   ["/bookings", OPS], ["/outbox", OPS], ["/finance", OPS], ["/moderation", OPS], ["/onboarding-kpis", OPS], ["/provider-success", OPS], ["/identity", OPS], ["/qualification", [...OPS, "support"]], ["/reliability", OPS], ["/resolution", [...OPS, "support", "finance"]], ["/liquidity", OPS], ["/messaging", OPS], ["/integrations", OPS], ["/orders", OPS], ["/policy", OPS],
   ["/operations", OPS], ["/safety", OPS], ["/held-deposits", OPS], ["/payments-connection", OPS], ["/channels-config", OPS], ["/reconciliation", OPS], ["/home-gate", OPS], ["/availability", OPS], ["/flags", OPS],
