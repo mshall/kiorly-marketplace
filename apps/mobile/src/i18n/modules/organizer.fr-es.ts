@@ -52,7 +52,7 @@ export const fr: typeof en = {
     },
     "status": {
       "QUARANTINED": "Bloqué pour sécurité",
-      "UNDER_REVIEW": "En cours de revue : mauvaise personne ?",
+      "UNDER_REVIEW": "En cours de revue : mauvaise personne ?",
       "ARCHIVED": "Archivé"
     },
     "quarantine": {
@@ -83,7 +83,7 @@ export const fr: typeof en = {
       "needFile": "Choisissez un fichier",
       "tooBig": "Le fichier dépasse 5 Mo",
       "badType": "Fichiers PDF, JPEG et PNG uniquement",
-      "retry": "Connexion perdue. Votre envoi est conservé : touchez pour reprendre.",
+      "retry": "Connexion perdue. Votre envoi est conservé : touchez pour reprendre.",
       "resume": "Reprendre l’envoi",
       "progress": "Envoi {{done}} sur {{total}}"
     },
@@ -96,15 +96,15 @@ export const fr: typeof en = {
       "wrong": "Mauvaise personne",
       "version": "Version {{n}}",
       "newVersion": "Ajouter une nouvelle version",
-      "deleteTitle": "Supprimer cet élément ?",
+      "deleteTitle": "Supprimer cet élément ?",
       "deleteBody": "Le fichier et ses notes sont retirés de Kiorly. Action irréversible.",
-      "cantDelete": "Un original de prestataire ne peut pas être supprimé ; vous pouvez l’archiver.",
+      "cantDelete": "Un original de prestataire ne peut pas être supprimé ; vous pouvez l’archiver.",
       "close": "Fermer",
-      "wrongTitle": "Est-ce la mauvaise personne ?",
+      "wrongTitle": "Est-ce la mauvaise personne ?",
       "wrongBody": "L’élément est masqué et personne ne peut l’ouvrir tant que vous n’avez pas décidé.",
       "reassign": "Déplacer vers une autre personne",
       "keep": "C’est correct, le conserver",
-      "protected": "Aperçu protégé : non conservé dans l’historique du navigateur."
+      "protected": "Aperçu protégé : non conservé dans l’historique du navigateur."
     },
     "export": "Exporter mes données",
     "exported": "Export téléchargé",
@@ -126,8 +126,8 @@ export const fr: typeof en = {
       "address": "Adresse (facultatif)",
       "note": "Note privée",
       "emptyTitle": "Aucun médecin enregistré",
-      "emptyHint": "Enregistrez les médecins que vous consultez. Cette liste est privée : jamais publiée ni utilisée pour vous contacter.",
-      "duplicates": "Ces contacts semblent identiques. Les fusionner ? Vous pourrez annuler.",
+      "emptyHint": "Enregistrez les médecins que vous consultez. Cette liste est privée : jamais publiée ni utilisée pour vous contacter.",
+      "duplicates": "Ces contacts semblent identiques. Les fusionner ? Vous pourrez annuler.",
       "merge": "Fusionner dans le premier",
       "unmerge": "Annuler la fusion",
       "merged": "Fusionné",
@@ -153,7 +153,7 @@ export const fr: typeof en = {
     },
     "appt": {
       "add": "Ajouter un rendez-vous",
-      "title": "De quoi s’agit-il ?",
+      "title": "De quoi s’agit-il ?",
       "starts": "Date et heure",
       "place": "Lieu (facultatif)",
       "note": "Note privée",
