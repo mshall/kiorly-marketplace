@@ -17,7 +17,7 @@ const base = (o: Partial<Draft> = {}): Draft => ({
   documents: [{ key: "national_id", kind: "NATIONAL_ID", required: true, evidenceOnly: false, state: "MISSING", canUpload: true, file: null }, { key: "professional_licence", kind: "PROFESSIONAL_LICENCE", required: true, evidenceOnly: false, state: "MISSING", canUpload: true, file: null }],
   credentials: [{ key: "nursing_syndicate", state: "WAITING", dependsOn: ["professional_licence"] }],
   progress: { steps: ["ACCOUNT", "SETUP", "ORGANISATION", "CREDENTIALS", "DOCUMENTS", "REVIEW"].map((k, i) => ({ key: k as never, done: i < 2 })), remaining: ["ORGANISATION", "CREDENTIALS", "DOCUMENTS", "REVIEW"], percent: 30, next: "ORGANISATION" },
-  needsFromYou: [], correctionReason: null, timeline: [{ at: "2026-12-04T10:00:00Z", status: "DRAFT" }], assistants: [], maxDocumentBytes: 5 * 1024 * 1024, ...o,
+  needsFromYou: [], correctionReason: null, rejection: null, timeline: [{ at: "2026-12-04T10:00:00Z", status: "DRAFT" }], assistants: [], maxDocumentBytes: 5 * 1024 * 1024, ...o,
 });
 
 describe("applicant portal (OB-14)", () => {
@@ -85,6 +85,29 @@ describe("applicant portal (OB-14)", () => {
     expect(screen.getByTestId("needs-changes")).toHaveTextContent("بطاقة الرقم القومي");
     expect(screen.getByTestId("resubmit")).toBeDisabled();
     expect(screen.getByTestId("timeline")).toBeInTheDocument();
+  });
+
+  it("a rejected application shows the public reason and what was still missing, and never offers resubmission or withdraw", () => {
+    const rejected = base({
+      application: { ...base().application!, status: "REJECTED" }, editable: false,
+      documents: base().documents.map((x) => ({ ...x, canUpload: false, state: "NEEDS_REPLACEMENT" as const })),
+      rejection: { reasonCode: "MISSING_DOCUMENTS", messageKey: "apply.rejection.MISSING_DOCUMENTS", missingRequirements: [{ key: "national_id", kind: "DOCUMENT", state: "NEEDS_REPLACEMENT" }, { key: "nursing_syndicate", kind: "CREDENTIAL", state: "WAITING" }] },
+    });
+    const { unmount } = renderApp(<ApplicationWorkspace d={rejected} />, { lang: "en" });
+    expect(screen.getByTestId("app-status")).toHaveTextContent("Not approved");
+    expect(screen.getByTestId("rejection-reason")).toHaveTextContent("Why your application was not approved");
+    expect(screen.getByTestId("rejection-message")).toHaveTextContent("Some required documents were still missing when your application was reviewed.");
+    const missing = screen.getByTestId("rejection-missing");
+    expect(missing).toHaveTextContent("National ID");
+    expect(missing).toHaveTextContent("Nursing syndicate");
+    expect(screen.queryByTestId("resubmit")).toBeNull();
+    expect(screen.queryByTestId("withdraw")).toBeNull();
+    unmount();
+    // the generic public reason is localised and shows no requirements list when none were missing
+    renderApp(<ApplicationWorkspace d={{ ...rejected, rejection: { reasonCode: "NOT_APPROVED", messageKey: "apply.rejection.NOT_APPROVED", missingRequirements: [] } }} />, { lang: "ar" });
+    expect(screen.getByTestId("rejection-message")).toHaveTextContent("لم تتم الموافقة على طلبك");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(screen.queryByTestId("rejection-missing")).toBeNull();
   });
 
   it("assisted mode shows the banner and never offers sending (only the applicant can)", () => {

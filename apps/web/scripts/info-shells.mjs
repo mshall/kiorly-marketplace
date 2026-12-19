@@ -17,6 +17,8 @@ import { HOME_COPY, localizeHead } from "./share-head.mjs";
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = (p) => JSON.parse(readFileSync(path.join(web, p), "utf8"));
 export const LEGAL_UNAPPROVED = ["privacy", "terms", "refunds", "complaints", "data-access"];
+/** V7-H: the prelaunch patient pages stay noindex and out of the sitemap until the founder opens the public release. */
+export const PRELAUNCH_NOINDEX = ["health-vault", "how-it-works", "early-access", "for-business"];
 export const LANGS = ["ar", "en"];
 const BRAND = { ar: "كيورلي", en: "Kiorly" };
 const HOME = { ar: "الرئيسية", en: "Home" };
@@ -31,7 +33,7 @@ export function soonSlugs() {
   return [...src.matchAll(/\{\s*slug:\s*"([a-z-]+)"[^}]*?\bsoon:\s*true/g)].map((m) => m[1]);
 }
 export const pageSlugs = () => Object.keys(json("src/info/content.en.json").pages);
-export const indexable = (slug, soon = soonSlugs()) => !soon.includes(slug) && !LEGAL_UNAPPROVED.includes(slug);
+export const indexable = (slug, soon = soonSlugs()) => !soon.includes(slug) && !LEGAL_UNAPPROVED.includes(slug) && !PRELAUNCH_NOINDEX.includes(slug);
 
 function markup(copy) {
   const cards = (copy.points ?? []).map((c) => `<li class="kx-lp-glass space-y-2 p-5"><h2 class="text-lg font-semibold tracking-tight">${esc(c.t)}</h2><p class="text-sm leading-relaxed text-muted-foreground">${esc(c.b)}</p></li>`).join("");

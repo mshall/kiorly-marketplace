@@ -38668,7 +38668,7 @@
             }
           }
         },
-        "summary": "OP: move the application to another status; the engine refuses an illegal transition (409)",
+        "summary": "OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary",
         "tags": [
           "provider-applications"
         ]
@@ -77199,6 +77199,472 @@
         ]
       }
     },
+    "/api/v1/provider/website/subdomains/check": {
+      "get": {
+        "operationId": "ProviderSubdomainsController_check",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seq",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Is this name free? Read-only, never reserves. Echo `seq` so a debounced UI can drop late answers",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_reserve",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hold a name for 24 h (configurable). Idempotent per Idempotency key; one active per site and purpose",
+        "tags": [
+          "provider-subdomains"
+        ]
+      },
+      "get": {
+        "operationId": "ProviderSubdomainsController_list",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Live reservations of the site",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/extend": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_extend",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Extend a live reservation (at most 72 h in total)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/release": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_release",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Give the name back (idempotent)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/rename": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_rename",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Switch to the reserved name without downtime; the old name redirects for 30 days",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_qr",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a stable QR redirect id that follows the site through renames",
+        "tags": [
+          "provider-subdomains"
+        ]
+      },
+      "get": {
+        "operationId": "ProviderSubdomainsController_qrList",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "QR redirect ids of the site",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects/{id}/revoke": {
+      "post": {
+        "operationId": "ProviderSubdomainsController_qrRevoke",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke a QR redirect id",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/site-redirects/{id}": {
+      "get": {
+        "operationId": "SiteRedirectController_go",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve a stable QR redirect id (302 to the current primary host)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/reviews": {
+      "get": {
+        "operationId": "ProviderSubdomainsAdminController_reviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Names waiting for a platform decision (REVIEW_REQUIRED)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/reviews/{slug}/decision": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_decide",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Approve or reject a reviewed name",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/sweep": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_sweep",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Expire due reservations and send reminders once (idempotent)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-subdomains/sites/{siteId}/release": {
+      "post": {
+        "operationId": "ProviderSubdomainsAdminController_release",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Release a closed site's names into quarantine (no redirect, QR ids revoked)",
+        "tags": [
+          "provider-subdomains"
+        ]
+      }
+    },
     "/api/v1/admin/provider-domains/commercial/overview": {
       "get": {
         "operationId": "ProviderEntitlementsAdminController_overview",
@@ -78449,6 +78915,1984 @@
           "patient-trust"
         ]
       }
+    },
+    "/api/v1/me/expenses/policy": {
+      "get": {
+        "operationId": "PatientExpensesController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Currencies, conversion policy, definitions and what these records are separate from",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses": {
+      "get": {
+        "operationId": "PatientExpensesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Own private entries (filters: year, month, dependantId, kind, state)",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "post": {
+        "operationId": "PatientExpensesController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a private expense (or, with advanced on, a reimbursement, refund, insurance contribution or outstanding amount); possible duplicates are held out of totals for review",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/summary": {
+      "get": {
+        "operationId": "PatientExpensesController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monthly or yearly summary per currency, with an accessible sentence (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/family": {
+      "get": {
+        "operationId": "PatientExpensesController_family",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yearly breakdown per person the caller is guardian of (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/overview": {
+      "get": {
+        "operationId": "PatientExpensesController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Private ledger beside settled Kiorly payments; never combined (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/export.csv": {
+      "get": {
+        "operationId": "PatientExpensesController_exportCsv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "CSV, UTF-8 with BOM, localized headers (ar/en/fr/es), formula-safe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accessible export of own entries (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/installments": {
+      "post": {
+        "operationId": "PatientExpensesController_installments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an instalment plan: every instalment is outstanding and never counts as paid until marked paid (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}": {
+      "get": {
+        "operationId": "PatientExpensesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "One own entry",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientExpensesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit category, provider, note, amount or date",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientExpensesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete an own entry and its receipt",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/receipt": {
+      "put": {
+        "operationId": "PatientExpensesController_putReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Attach an optional receipt (PDF, JPEG or PNG, up to 5 MB, base64); identical bytes on another entry raise a duplicate review",
+        "tags": [
+          "patient-expenses"
+        ]
+      },
+      "get": {
+        "operationId": "PatientExpensesController_getReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The receipt bytes (private, no-store)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download the receipt",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/duplicate-review": {
+      "post": {
+        "operationId": "PatientExpensesController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "KEEP_BOTH (distinct payment, now counted) or REMOVE_THIS",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/expenses/{id}/mark-paid": {
+      "post": {
+        "operationId": "PatientExpensesController_markPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an outstanding instalment paid (advanced)",
+        "tags": [
+          "patient-expenses"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/overview": {
+      "get": {
+        "operationId": "FamilyHubController_overview",
+        "parameters": [
+          {
+            "name": "person",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permitted upcoming appointments, documents, payments, reminders, insurance expiry, requests and schedule conflicts for every person you may reach (or one, with ?person=)",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/preflight": {
+      "post": {
+        "operationId": "FamilyHubController_preflight",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubPreflightBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Before an add, upload, share or pay: names the active subject and checks the permission now. 404 PERSON_NOT_AVAILABLE for any person you cannot reach.",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/recheck": {
+      "post": {
+        "operationId": "FamilyHubController_recheck",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubRecheckBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Re-check queued or in-flight actions against current authority; denied ones tell the client to clear its caches for that person",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/authorities": {
+      "get": {
+        "operationId": "FamilyHubController_authorities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/dependants/{id}/invitations": {
+      "post": {
+        "operationId": "FamilyHubController_invite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubInviteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The verified guardian invites a second guardian or a payer for a dependant",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/payers": {
+      "post": {
+        "operationId": "FamilyHubController_payer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubPayerBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Let someone pay for you without any access to your care",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/requests/{id}/respond": {
+      "post": {
+        "operationId": "FamilyHubController_respond",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubRespondBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/authorities/{id}": {
+      "delete": {
+        "operationId": "FamilyHubController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke at once (owner or holder)",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/me/family-hub/delegations/{id}/permissions": {
+      "put": {
+        "operationId": "FamilyHubController_delegate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubDelegateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "The owner sets book, pay and reshare for a delegate separately",
+        "tags": [
+          "family-hub"
+        ]
+      }
+    },
+    "/api/v1/ops/family-hub/pending-verification": {
+      "get": {
+        "operationId": "FamilyHubOpsController_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/family-hub/authorities/{id}/verify": {
+      "post": {
+        "operationId": "FamilyHubOpsController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyHubVerifyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then.",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/overview": {
+      "get": {
+        "operationId": "PatientOrganizerController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B first-run state: counts and what is NOT required (provider, payment, location, Marketplace)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items": {
+      "get": {
+        "operationId": "PatientOrganizerController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B list/search the organizer by subject, category, doctor, visit, date range or private text query (server-side, never logged)",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B add a file (PDF/JPEG/PNG base64) or text (note, medication list); source is patient-entered or imported, never verified",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B item detail with private note, text and version history",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientOrganizerController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit metadata, note or text",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a patient-entered/imported item and its bytes (provider originals can only be archived)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/versions": {
+      "post": {
+        "operationId": "PatientOrganizerController_newVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B replace the file with a new version (older versions stay retrievable)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/content": {
+      "get": {
+        "operationId": "PatientOrganizerController_content",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file, inline, private cache, nosniff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B protected preview/download of the file (owner only, auth header, no-store; never a URL token)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/archive": {
+      "post": {
+        "operationId": "PatientOrganizerController_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B archive",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/restore": {
+      "post": {
+        "operationId": "PatientOrganizerController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B restore from archive",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/wrong-person": {
+      "post": {
+        "operationId": "PatientOrganizerController_wrong",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B flag an upload as the wrong person: it leaves all views and file access stops until resolved",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/items/{id}/wrong-person/resolve": {
+      "post": {
+        "operationId": "PatientOrganizerController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B resolve a wrong-person review: REASSIGN to another person you manage, or KEEP",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/export": {
+      "get": {
+        "operationId": "PatientOrganizerController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B export manifest of everything in the organizer (audited)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads": {
+      "post": {
+        "operationId": "PatientOrganizerController_initUpload",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B start (or resume by clientRequestId) a chunked upload that survives interruption",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_uploadStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B which chunks the server already has",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_abort",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B abandon an upload and drop its chunks",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}/chunks/{index}": {
+      "put": {
+        "operationId": "PatientOrganizerController_chunk",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "index",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B send one chunk (idempotent)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/uploads/{id}/complete": {
+      "post": {
+        "operationId": "PatientOrganizerController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B assemble, verify hash and size, scan and store (repeat-safe)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors": {
+      "get": {
+        "operationId": "PatientOrganizerController_doctors",
+        "parameters": [
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B My Doctors: private saved contacts with connection state and possible duplicates",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_addDoctor",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B save a practitioner or facility privately (never published, never matched)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}": {
+      "get": {
+        "operationId": "PatientOrganizerController_doctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B contact with its documents count, personal appointments and link history",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "patch": {
+        "operationId": "PatientOrganizerController_editDoctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit or archive a saved contact",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_deleteDoctor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a private contact (its documents stay, unlinked)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/connection-request": {
+      "post": {
+        "operationId": "PatientOrganizerController_request",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B patient-initiated request to link a saved contact to a Kiorly provider; shares no history",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/connection-reverse": {
+      "post": {
+        "operationId": "PatientOrganizerController_reverse",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B undo a request or a mistaken link; private history stays",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/merge": {
+      "post": {
+        "operationId": "PatientOrganizerController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B merge a duplicate into another of your contacts (reversible)",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/doctors/{id}/unmerge": {
+      "post": {
+        "operationId": "PatientOrganizerController_unmerge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B undo a merge",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/appointments": {
+      "get": {
+        "operationId": "PatientOrganizerController_appts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B personal appointments (always labelled personal entries, never confirmed reservations)",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "post": {
+        "operationId": "PatientOrganizerController_addAppt",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B add a personal appointment",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/me/organizer/appointments/{id}": {
+      "patch": {
+        "operationId": "PatientOrganizerController_editAppt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B edit, cancel or mark done",
+        "tags": [
+          "patient-organizer"
+        ]
+      },
+      "delete": {
+        "operationId": "PatientOrganizerController_deleteAppt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "V7-B delete a personal appointment",
+        "tags": [
+          "patient-organizer"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/area-status": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_area",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aggregated, opted-in readiness for a city or area (small cohorts suppressed, never a date or a position)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/entries/{id}": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_mine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your enrolment, your three separate choices and the real area status (header x-waitlist-token)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/entries/{id}/preferences": {
+      "patch": {
+        "operationId": "EarlyAccessPublicController_prefs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change beta interest, area notice and marketing, each on its own",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_peek",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "What an invited person sees (header x-invite-token)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}/accept": {
+      "post": {
+        "operationId": "EarlyAccessPublicController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accept a referral invitation (grants nothing)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}/decline": {
+      "post": {
+        "operationId": "EarlyAccessPublicController_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decline an invitation",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/me/early-access/invites": {
+      "post": {
+        "operationId": "EarlyAccessMeController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite family, a friend, my doctor, or request a provider (TEST sink only; a referral, never a record permission)",
+        "tags": [
+          "early-access"
+        ]
+      },
+      "get": {
+        "operationId": "EarlyAccessMeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "My invitations and their status",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/me/early-access/invites/{id}/revoke": {
+      "post": {
+        "operationId": "EarlyAccessMeController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw an invitation I sent",
+        "tags": [
+          "early-access"
+        ]
+      }
     }
   },
   "info": {
@@ -79651,9 +82095,15 @@
             "type": "string",
             "enum": [
               "GLOBAL",
+              "ENVIRONMENT",
               "MARKET",
+              "PRODUCT",
+              "PLAN",
               "ORG",
               "COHORT",
+              "BRANCH",
+              "ROLE",
+              "USER",
               "GATE",
               "DEPENDENCY",
               "DEFAULT"
@@ -80000,7 +82450,13 @@
               "GLOBAL",
               "MARKET",
               "ORG",
-              "COHORT"
+              "COHORT",
+              "ENVIRONMENT",
+              "PRODUCT",
+              "PLAN",
+              "BRANCH",
+              "ROLE",
+              "USER"
             ]
           },
           "scopeId": {
@@ -91220,6 +93676,9 @@
           },
           "scheduledFor": {
             "type": "string"
+          },
+          "purpose": {
+            "type": "string"
           }
         },
         "required": [
@@ -93068,6 +95527,10 @@
           "reason": {
             "type": "string",
             "maxLength": 300
+          },
+          "applicantReasonCode": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -103114,6 +105577,161 @@
           "kind",
           "refId",
           "eventKey"
+        ]
+      },
+      "FamilyHubPreflightBody": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string",
+            "enum": [
+              "VIEW",
+              "BOOK",
+              "PAY",
+              "RESHARE"
+            ]
+          },
+          "stamp": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "permission"
+        ]
+      },
+      "FamilyHubQueuedAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "person": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "permission": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "stamp": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "permission"
+        ]
+      },
+      "FamilyHubRecheckBody": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyHubQueuedAction"
+            }
+          }
+        },
+        "required": [
+          "actions"
+        ]
+      },
+      "FamilyHubInviteBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CO_GUARDIAN",
+              "PAYER"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "permissions": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "days": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "kind",
+          "phone",
+          "permissions",
+          "days"
+        ]
+      },
+      "FamilyHubPayerBody": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "days": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "phone",
+          "days"
+        ]
+      },
+      "FamilyHubRespondBody": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept"
+        ]
+      },
+      "FamilyHubDelegateBody": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "FamilyHubVerifyBody": {
+        "type": "object",
+        "properties": {
+          "evidenceRef": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "evidenceRef"
         ]
       }
     }

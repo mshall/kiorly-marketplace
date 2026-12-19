@@ -12,3 +12,8 @@ export { isOps as canProposePlanPrice } from './plan-price-proposals.service';
 export { parseOfferInput, bestOffer, overlaps, liveOffers, isLive, amountAfter } from './offers';
 export type { Offer, OfferContext, PublicOffer } from './offers';
 export type { PublicPlansResponse } from './site-plans.catalog';
+export { SubscriptionCreditService, PrismaSubscriptionCreditStore } from './subscription-credit.service';
+export { SubscriptionCreditLedger, refuseSubscriptionCreditCashWithdrawal } from './subscription-credit-ledger';
+export type { PostDowngradeCreditRequest, PostDowngradeCreditResult, SubscriptionCreditLedgerRecord, SubscriptionCreditStore } from './subscription-credit-ledger';
+export { calculateDowngradeCredit, roundHalfUpRatio, SubscriptionCreditError, CREDIT_POLICY_VERSION, CREDIT_KIND, CREDIT_ROUNDING, CREDIT_LEDGER_ONLY, CREDIT_CASH_WITHDRAWAL_ALLOWED, MAX_CREDIT_MINOR, BILLING_INTERVALS } from './subscription-credit-policy';
+export type { DowngradeCreditInput, DowngradeCreditQuote, BillingInterval, SubscriptionCreditErrorCode } from './subscription-credit-policy';

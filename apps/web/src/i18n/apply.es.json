@@ -101,7 +101,9 @@
     "withdrawConfirm": "Sí, retirar",
     "cancel": "Mantenerla",
     "withdrawn": "Su solicitud fue retirada.",
-    "fixture": "Entorno de prueba: nada de lo que hay aquí puede aprobar a un prestador real."
+    "fixture": "Entorno de prueba: nada de lo que hay aquí puede aprobar a un prestador real.",
+    "rejectedTitle": "Por qué no se aprobó su solicitud",
+    "rejectedNeedsList": "Aún falta o no se ha aceptado:"
   },
   "assist": {
     "title": "Obtener ayuda del soporte de Kiorly",
@@ -333,5 +335,13 @@
         "WAIT": "Siguiente: siga el primer elemento de su lista de comprobación."
       }
     }
+  },
+  "rejection": {
+    "MISSING_DOCUMENTS": "Faltaban algunos documentos obligatorios cuando se revisó su solicitud. Suba todos los documentos requeridos antes de volver a solicitarlo.",
+    "DOCUMENTS_NOT_ACCEPTED": "No se pudieron aceptar uno o varios documentos. Compruebe que cada copia sea legible, completa y siga vigente antes de volver a solicitarlo.",
+    "INFORMATION_MISMATCH": "La información de su solicitud no coincidía con sus documentos o registros oficiales. Corríjala antes de volver a solicitarlo.",
+    "REQUIREMENTS_NOT_MET": "Su organización no cumple actualmente los requisitos para este servicio en este mercado.",
+    "VERIFICATION_NOT_CONFIRMED": "No pudimos confirmar su identidad o una de sus credenciales. Compruebe que sus datos coinciden con sus documentos antes de volver a solicitarlo.",
+    "NOT_APPROVED": "Su solicitud no fue aprobada. Revise los requisitos a continuación antes de volver a solicitarlo."
   }
 }

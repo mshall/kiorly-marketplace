@@ -100,7 +100,9 @@
   "withdrawConfirm": "Yes, withdraw",
   "cancel": "Keep it",
   "withdrawn": "Your application was withdrawn.",
-  "fixture": "Test environment: nothing here can approve a real provider."
+  "fixture": "Test environment: nothing here can approve a real provider.",
+  "rejectedTitle": "Why your application was not approved",
+  "rejectedNeedsList": "Still missing or not accepted:"
  },
  "assist": {
   "title": "Get help from Kiorly support",
@@ -332,5 +334,13 @@
     "WAIT": "Next: follow the first item of your checklist."
    }
   }
+ },
+ "rejection": {
+  "MISSING_DOCUMENTS": "Some required documents were still missing when your application was reviewed. Upload all required documents before you apply again.",
+  "DOCUMENTS_NOT_ACCEPTED": "One or more documents could not be accepted. Check that every copy is clear, complete and still valid before you apply again.",
+  "INFORMATION_MISMATCH": "The information in your application did not match your documents or official records. Correct it before you apply again.",
+  "REQUIREMENTS_NOT_MET": "Your organisation does not currently meet the requirements for this service in this market.",
+  "VERIFICATION_NOT_CONFIRMED": "We could not confirm your identity or one of your credentials. Check that your details match your documents before you apply again.",
+  "NOT_APPROVED": "Your application was not approved. Review the requirements below before you apply again."
  }
 }

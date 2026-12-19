@@ -157,6 +157,7 @@ function StatusView({ d }: { d: Draft }) {
   const [err, setErr] = useState<string | null>(null);
   const app = d.application!;
   const asked = app.status === "AWAITING_PROVIDER_ACTION";
+  const rejected = app.status === "REJECTED";
   return (
     <div className="space-y-5" data-testid="status">
       <section className="kx-card flex flex-wrap items-center gap-4 p-5 sm:p-6">
@@ -169,6 +170,12 @@ function StatusView({ d }: { d: Draft }) {
         <StatusBanner tone="warning" icon={<TriangleAlert />} title={t("apply.status.needs")} data-testid="needs-changes">
           {d.correctionReason && <p className="font-medium" data-testid="correction-reason">{d.correctionReason}</p>}
           {d.needsFromYou.length > 0 && <><p>{t("apply.status.needsList")}</p><ul className="list-disc ps-5">{d.needsFromYou.map((k) => <li key={k}>{t(`apply.doc.${k}`)}</li>)}</ul></>}
+        </StatusBanner>
+      )}
+      {rejected && d.rejection && (
+        <StatusBanner tone="danger" icon={<TriangleAlert />} title={t("apply.status.rejectedTitle")} data-testid="rejection-reason">
+          <p className="font-medium" data-testid="rejection-message">{t(`apply.rejection.${d.rejection.reasonCode}`)}</p>
+          {d.rejection.missingRequirements.length > 0 && <><p>{t("apply.status.rejectedNeedsList")}</p><ul className="list-disc ps-5" data-testid="rejection-missing">{d.rejection.missingRequirements.map((r) => <li key={`${r.kind}:${r.key}`} data-state={r.state}>{t(`apply.${r.kind === "DOCUMENT" ? "doc" : "cred"}.${r.key}`, { defaultValue: r.key })}</li>)}</ul></>}
         </StatusBanner>
       )}
       {d.editable && <DocumentsStep d={d} />}

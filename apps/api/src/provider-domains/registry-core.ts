@@ -119,6 +119,8 @@ export const FRESH_PROOF_MS = 24 * 3600 * 1000;
 export const CHALLENGE_TTL_MS = 72 * 3600 * 1000;
 export const GRACE_DEFAULT_DAYS = 14;
 export const SLUG_QUARANTINE_DAYS = 90;
+/** V7: how long a renamed included slug keeps redirecting to the new one (configurable per environment). */
+export const SLUG_REDIRECT_DAYS = 30;
 export const MAX_ROUTING_RETRIES = 12;
 
 export type ActivationRefusal = 'NOT_READY' | 'PROOF_STALE' | 'TLS_NOT_ISSUED' | 'TLS_PROBE_FAILED' | 'ENTITLEMENT_REQUIRED' | 'SITE_NOT_PUBLISHED' | 'CUSTOM_HOST_LIMIT';

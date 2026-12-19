@@ -3,9 +3,12 @@
  * effective only with gate evidence (ADR-024). Safety controls are NEVER flags (ADR-025, see safety-controls.ts).
  */
 import { FLAG_CATALOGUE as CONTRACT_FLAGS } from '@kiorly/contracts';
+import type { LocalHierarchyScope } from './flag-hierarchy';
 
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
-export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
+// COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it.
+// ENVIRONMENT/PRODUCT/PLAN/BRANCH/ROLE/USER are the D-37 local hierarchy scopes: opt-in per FlagDef via `hierarchyScopes`.
+export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT' | LocalHierarchyScope;
 /** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorly-contracts 1.5.0 CHANGELOG, Assumptions). */
 export type FlagProduct = 'kiorly-clinic' | 'kiorly-nurse' | 'kiorex' | 'kiorex-account' | 'kiorly-pharmacy' | 'kiorly-lab' | 'kiorly-dental' | 'kiorly-radiology' | 'kiorly-migration-hub' | 'all';
 /* `kiorly-dental` keys (contracts 1.20.0, ADR-095) are catalogue entries of the Dental edition; like Nurse they are SERVED in the `kiorly-clinic` snapshot (and listed with the Kiorex effective flags, which gate the Dental category). */
@@ -26,6 +29,12 @@ export interface FlagDef {
   gateIds?: string[];
   /** NURSE for nurse.* keys (metadata only; the evaluator is unchanged). */
   edition?: 'NURSE';
+  /**
+   * D-37 local hierarchy levels this flag opts in to for narrower-scope overrides (ENVIRONMENT, PRODUCT, PLAN, BRANCH, ROLE, USER).
+   * Absent = none: a flag accepts only the contract scopes (plus COHORT when ORG is allowed), so no existing flag gains a settable scope.
+   * Metadata only for the write gate and definition rules; it never sets a value and never changes evaluation of existing rows.
+   */
+  hierarchyScopes?: readonly LocalHierarchyScope[];
 }
 
 const GMO: FlagScope[] = ['GLOBAL', 'MARKET', 'ORG'];
@@ -336,6 +345,8 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('control_center.exception_feed_v1', 'kiorex', 'LAUNCH_LOCKED', ['GLOBAL'], [], 'The exception feed route answers status DISABLED with no items; Operations Center queues and their domain routes are unaffected', { launchLocked: true, gateHint: 'Founder: ops leads agree the rule thresholds (SLA, backlog, aged) and who owns each feed (NEEDS_HUMAN)' }),
   g('kiorly.patient_care_hub', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'My care (open care steps, calendar, medicine reminders, expenses, guide) answers 403 FEATURE_DISABLED; no detection runs; stored rows are kept', { launchLocked: true, gateHint: 'GCARE1: CMO and counsel review of care-step wording, escalation timings and emergency routing (NEEDS_HUMAN)' }),
   // Depth Master 06.04-06.08 (12 Dec 2026): one chronological patient view, scoped delegation, sharing with access history, referral handoff exceptions, recall. Launch-locked OFF.
+  // V7-D section 06 (19 Dec 2026): Family Health Hub. Launch-locked OFF; records nothing outside the patient's own authority.
+  g('kiorly.family_hub', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'The Family Health Hub (overview, active-subject checks, queued-action recheck, guardian, payer and delegate permissions) answers 403 FEATURE_DISABLED; stored authority rows are kept; the existing family view and continuity delegation are unaffected', { launchLocked: true, gateHint: 'Family hub: counsel and CMO review of guardian verification evidence, minor age transition wording and payer-without-clinical-access consent text (NEEDS_HUMAN)' }),
   g('kiorly.continuity', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'The patient timeline, delegation scopes, record sharing, access history, recall preferences and the continuity exception queue answer 403 FEATURE_DISABLED; stored rows are kept; no recall message is queued', { launchLocked: true, gateHint: 'GCARE1 follow-on: clinical operations confirm handoff and review targets per protocol; counsel and CMO review recall wording and the delegation and sharing consent text (NEEDS_HUMAN)' }),
   g('kiorly.surgical_care', 'kiorex', 'LAUNCH_LOCKED', GM, ['kiorly.marketplace'], 'Surgical marketplace, case intake, quotations and readiness APIs answer 403 FEATURE_DISABLED; Clinic Operation and ordinary booking unaffected', { launchLocked: true, gateHint: 'Surgical Care: clinical governance + Egypt healthcare advertising/tourism counsel + synthetic pilot rehearsal (NEEDS_HUMAN)' }),
   g('kiorly.identity_relationships', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'Relationship registry, credential, claim and contextual-permission APIs answer 403 FEATURE_DISABLED; stored rows are kept; credential blocks on surgical actions still apply', { launchLocked: true, gateHint: 'Identity framework: privacy review of cross-organisation relationships and the verification policy for claims and credentials (NEEDS_HUMAN)' }),

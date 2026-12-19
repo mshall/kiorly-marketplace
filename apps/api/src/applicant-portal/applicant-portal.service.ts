@@ -11,6 +11,7 @@ import { ProviderApplicationsService } from '../provider-applications/provider-a
 import { ProvidersService } from '../providers/providers-public';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
 import { MODE_LETTERS, operatingModeOf, planFor, progressOf, setupProblems, validateAnswers, type Answers, type Plan, type Setup } from './applicant-questions';
+import { applicantCorrectionReason, applicantRejectionFor, applicantTaskState, type ApplicantRejection } from './applicant-rejection';
 
 const FLAG = 'kiorly.provider_applicant_portal';
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
@@ -30,16 +31,6 @@ type AppView = Awaited<ReturnType<ProviderApplicationsService['get']>>;
 const sha = (s: string | Buffer) => createHash('sha256').update(s).digest('hex');
 /** A verified Passport account: a verified e-mail or a phone number (Passport only issues phone claims after OTP). */
 export const isVerifiedAccount = (u: Pick<AuthUser, 'emailVerified' | 'phone'>) => u.emailVerified === true || !!u.phone;
-
-/** What the applicant sees for one task, in plain states (no engine jargon, no verifier identity). */
-export function applicantTaskState(t: { kind: string; status: string; evidenceRefs: string[] }): string {
-  if (t.kind === 'CREDENTIAL') return t.status === 'VERIFIED' ? 'CONFIRMED' : ['REJECTED', 'UNVERIFIED', 'INCONCLUSIVE'].includes(t.status) ? 'NOT_CONFIRMED' : ['EXPIRED', 'REVOKED'].includes(t.status) ? 'LAPSED' : t.status === 'PROCESSING' ? 'CHECKING' : 'WAITING';
-  if (t.status === 'VERIFIED') return 'ACCEPTED';
-  if (['REJECTED', 'UNVERIFIED', 'INCONCLUSIVE'].includes(t.status)) return 'NEEDS_REPLACEMENT';
-  if (['EXPIRED', 'REVOKED'].includes(t.status)) return 'EXPIRED';
-  if (t.status === 'PROCESSING') return 'IN_REVIEW';
-  return t.evidenceRefs.length ? 'UPLOADED' : 'MISSING';
-}
 
 /**
  * OB-14 self-service applicant portal. The applicant (any verified Passport account) works on one application: setup, pack-driven questions with autosave,
@@ -309,7 +300,12 @@ export class ApplicantPortalService {
   private async correctionReason(applicationId: string): Promise<string | null> {
     const row = await this.prisma.providerApplication.findUnique({ where: { id: applicationId }, select: { record: true } });
     const h = ((row?.record as { history?: { kind: string; to?: string; note?: string }[] } | null)?.history ?? []).filter((e) => e.kind === 'APPLICATION' && e.to === 'AWAITING_PROVIDER_ACTION');
-    return h.length ? h[h.length - 1].note ?? null : null;
+    return h.length ? applicantCorrectionReason(h[h.length - 1].note) : null;
+  }
+  /** D-67: the public-safe rejection explanation (reason code + unmet mandatory requirements) read from the stored engine record. */
+  private async rejection(applicationId: string): Promise<ApplicantRejection | null> {
+    const row = await this.prisma.providerApplication.findUnique({ where: { id: applicationId }, select: { record: true } });
+    return applicantRejectionFor(row?.record as never);
   }
   private async timeline(applicationId: string) {
     const row = await this.prisma.providerApplication.findUnique({ where: { id: applicationId }, select: { record: true } });
@@ -338,6 +334,7 @@ export class ApplicantPortalService {
       editable: !app || EDITABLE.includes(app.status),
       documents, credentials, progress, needsFromYou,
       correctionReason: app?.status === 'AWAITING_PROVIDER_ACTION' ? await this.correctionReason(app.applicationId) : null,
+      rejection: app?.status === 'REJECTED' ? await this.rejection(app.applicationId) : null,
       timeline: app ? await this.timeline(app.applicationId) : [],
       assistants: assists.map((g) => ({ assistId: g.id, name: g.assistantName, until: g.expiresAt })),
       maxDocumentBytes: MAX_DOCUMENT_BYTES,

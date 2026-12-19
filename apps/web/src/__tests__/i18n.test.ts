@@ -48,6 +48,7 @@ import srAr from "@/i18n/searchDepth.ar.json";
 import srEn from "@/i18n/searchDepth.en.json";
 import langAr from "@/i18n/lang.ar.json";
 import langEn from "@/i18n/lang.en.json";
+import { AR as orgAr, EN as orgEn } from "@/features/patient-organizer/organizer-strings";
 import sdAr from "@/i18n/siteDomains.ar.json";
 import sdEn from "@/i18n/siteDomains.en.json";
 
@@ -56,8 +57,10 @@ const base = (k: string) => k.replace(/_(zero|one|two|few|many|other)$/, "");
 const src = path.resolve(__dirname, "..");
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? (f === "__tests__" || f === "mocks" || f === "test" ? [] : files(p)) : /\.(tsx?)$/.test(f) ? [p] : []; });
 
+
 describe("i18n", () => {
   const A = new Set(flat({ ...ar, lang: langAr, sd: sdAr, sr: srAr, referral: referralAr, sponsored: sponsoredAr, continuity: continuityAr, care: careAr, corporate: corporateAr, loyalty: loyaltyAr, dx: dxAr, rxc: rxcAr, rxw: rxwAr, passport: passportAr, lp: lpAr, fb: fbAr, apply: applyAr, rel: relAr, careHub: careHubAr, pro: proAr, idn: idnAr, mt: mtAr, ra: raAr, entry: obAr.entry, welcome: obAr.welcome, home: { ...ar.home, ...obAr.home } }).map(base)); const E = new Set(flat({ ...en, lang: langEn, sd: sdEn, sr: srEn, referral: referralEn, sponsored: sponsoredEn, continuity: continuityEn, care: careEn, corporate: corporateEn, loyalty: loyaltyEn, dx: dxEn, rxc: rxcEn, rxw: rxwEn, passport: passportEn, lp: lpEn, fb: fbEn, apply: applyEn, rel: relEn, careHub: careHubEn, pro: proEn, idn: idnEn, mt: mtEn, ra: raEn, entry: obEn.entry, welcome: obEn.welcome, home: { ...en.home, ...obEn.home } }).map(base)); // GRW-P2-B3: namespace referral.* lives in its own files
+  for (const k of Object.keys(orgAr)) A.add(`organizer.${k}`); for (const k of Object.keys(orgEn)) E.add(`organizer.${k}`); // V7-B: the organizer registers its own bundle (fr and es are machine drafts; ar/en parity is checked above)
   it("ar and en have the same keys (plural suffixes aside)", () => {
     expect([...E].filter((k) => !A.has(k))).toEqual([]); expect([...A].filter((k) => !E.has(k))).toEqual([]);
   });

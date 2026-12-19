@@ -1,4 +1,5 @@
 export const LEGAL_UNAPPROVED: string[];
+export const PRELAUNCH_NOINDEX: string[];
 export const LANGS: string[];
 export function esc(s: string): string;
 export function clamp(s: string, n: number): string;

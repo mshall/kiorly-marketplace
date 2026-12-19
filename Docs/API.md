@@ -298,6 +298,20 @@
 | POST | `/api/v1/lab/facility-records` | Kiorly Lab (product-key HMAC): facility verification state (maker-checker happens in the Lab). Accreditation is shown to patients only from a VERIFIED, unexpired record |
 | GET | `/api/v1/admin/lab/facility-review` | OP: read-only review queue of lab facilities that are not VERIFIED or whose accreditation is about to end |
 
+## early-access
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/early-access/area-status` | Aggregated, opted-in readiness for a city or area (small cohorts suppressed, never a date or a position) |
+| GET | `/api/v1/public/early-access/entries/{id}` | Your enrolment, your three separate choices and the real area status (header x-waitlist-token) |
+| PATCH | `/api/v1/public/early-access/entries/{id}/preferences` | Change beta interest, area notice and marketing, each on its own |
+| GET | `/api/v1/public/early-access/invites/{id}` | What an invited person sees (header x-invite-token) |
+| POST | `/api/v1/public/early-access/invites/{id}/accept` | Accept a referral invitation (grants nothing) |
+| POST | `/api/v1/public/early-access/invites/{id}/decline` | Decline an invitation |
+| POST | `/api/v1/me/early-access/invites` | Invite family, a friend, my doctor, or request a provider (TEST sink only; a referral, never a record permission) |
+| GET | `/api/v1/me/early-access/invites` | My invitations and their status |
+| POST | `/api/v1/me/early-access/invites/{id}/revoke` | Withdraw an invitation I sent |
+
 ## empi
 
 | Method | Path | Summary |
@@ -338,6 +352,20 @@
 | POST | `/api/v1/me/devices` | KXM-NT push device registry: register or refresh this app instance's push token (idempotent on the token; never echoed back) |
 | GET | `/api/v1/me/devices` |  |
 | DELETE | `/api/v1/me/devices/{id}` |  |
+
+## family-hub
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/family-hub/overview` | Permitted upcoming appointments, documents, payments, reminders, insurance expiry, requests and schedule conflicts for every person you may reach (or one, with ?person=) |
+| POST | `/api/v1/me/family-hub/preflight` | Before an add, upload, share or pay: names the active subject and checks the permission now. 404 PERSON_NOT_AVAILABLE for any person you cannot reach. |
+| POST | `/api/v1/me/family-hub/recheck` | Re-check queued or in-flight actions against current authority; denied ones tell the client to clear its caches for that person |
+| GET | `/api/v1/me/family-hub/authorities` |  |
+| POST | `/api/v1/me/family-hub/dependants/{id}/invitations` | The verified guardian invites a second guardian or a payer for a dependant |
+| POST | `/api/v1/me/family-hub/payers` | Let someone pay for you without any access to your care |
+| POST | `/api/v1/me/family-hub/requests/{id}/respond` |  |
+| DELETE | `/api/v1/me/family-hub/authorities/{id}` | Revoke at once (owner or holder) |
+| PUT | `/api/v1/me/family-hub/delegations/{id}/permissions` | The owner sets book, pay and reshare for a delegate separately |
 
 ## feedback
 
@@ -1644,6 +1672,8 @@
 | POST | `/api/v1/admin/provider-success/evaluate` | OB-36 run the evaluation now (it also runs daily) |
 | POST | `/api/v1/admin/provider-success/templates/propose` | OB-36 propose the reminder templates (AR/EN, purpose MARKETING) to the hub; a different super admin approves them on the comms page (two-person rule) |
 | PUT | `/api/v1/admin/provider-success/preferences/{orgRef}` | OB-36 record an organisation's consent to setup reminders (with its source) or its opt-out (audited) |
+| GET | `/api/v1/ops/family-hub/pending-verification` |  |
+| POST | `/api/v1/ops/family-hub/authorities/{id}/verify` | Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then. |
 
 ## ops-leads
 
@@ -2211,6 +2241,26 @@
 | POST | `/api/v1/patient-acquisition/redemptions/{id}/revoke` | Withdraw one of your own activation links |
 | POST | `/api/v1/patient-acquisition/revoke-jti` | Revoke a minted activation jti after provider cancel (partner-signed) |
 
+## patient-expenses
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/expenses/policy` | Currencies, conversion policy, definitions and what these records are separate from |
+| GET | `/api/v1/me/expenses` | Own private entries (filters: year, month, dependantId, kind, state) |
+| POST | `/api/v1/me/expenses` | Add a private expense (or, with advanced on, a reimbursement, refund, insurance contribution or outstanding amount); possible duplicates are held out of totals for review |
+| GET | `/api/v1/me/expenses/summary` | Monthly or yearly summary per currency, with an accessible sentence (advanced) |
+| GET | `/api/v1/me/expenses/family` | Yearly breakdown per person the caller is guardian of (advanced) |
+| GET | `/api/v1/me/expenses/overview` | Private ledger beside settled Kiorly payments; never combined (advanced) |
+| GET | `/api/v1/me/expenses/export.csv` | Accessible export of own entries (advanced) |
+| POST | `/api/v1/me/expenses/installments` | Create an instalment plan: every instalment is outstanding and never counts as paid until marked paid (advanced) |
+| GET | `/api/v1/me/expenses/{id}` | One own entry |
+| PATCH | `/api/v1/me/expenses/{id}` | Edit category, provider, note, amount or date |
+| DELETE | `/api/v1/me/expenses/{id}` | Delete an own entry and its receipt |
+| PUT | `/api/v1/me/expenses/{id}/receipt` | Attach an optional receipt (PDF, JPEG or PNG, up to 5 MB, base64); identical bytes on another entry raise a duplicate review |
+| GET | `/api/v1/me/expenses/{id}/receipt` | Download the receipt |
+| POST | `/api/v1/me/expenses/{id}/duplicate-review` | KEEP_BOTH (distinct payment, now counted) or REMOVE_THIS |
+| POST | `/api/v1/me/expenses/{id}/mark-paid` | Mark an outstanding instalment paid (advanced) |
+
 ## patient-insurance
 
 | Method | Path | Summary |
@@ -2219,6 +2269,42 @@
 | POST | `/api/v1/me/insurance/memberships` | Add a patient-declared insurance membership (last4+hash only) |
 | DELETE | `/api/v1/me/insurance/memberships/{id}` | End (soft-deactivate) a membership |
 | GET | `/api/v1/me/insurance/providers` | Fixture discovery: providers declaring an insurer brand (not coverage) |
+
+## patient-organizer
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/organizer/overview` | V7-B first-run state: counts and what is NOT required (provider, payment, location, Marketplace) |
+| GET | `/api/v1/me/organizer/items` | V7-B list/search the organizer by subject, category, doctor, visit, date range or private text query (server-side, never logged) |
+| POST | `/api/v1/me/organizer/items` | V7-B add a file (PDF/JPEG/PNG base64) or text (note, medication list); source is patient-entered or imported, never verified |
+| GET | `/api/v1/me/organizer/items/{id}` | V7-B item detail with private note, text and version history |
+| PATCH | `/api/v1/me/organizer/items/{id}` | V7-B edit metadata, note or text |
+| DELETE | `/api/v1/me/organizer/items/{id}` | V7-B delete a patient-entered/imported item and its bytes (provider originals can only be archived) |
+| POST | `/api/v1/me/organizer/items/{id}/versions` | V7-B replace the file with a new version (older versions stay retrievable) |
+| GET | `/api/v1/me/organizer/items/{id}/content` | V7-B protected preview/download of the file (owner only, auth header, no-store; never a URL token) |
+| POST | `/api/v1/me/organizer/items/{id}/archive` | V7-B archive |
+| POST | `/api/v1/me/organizer/items/{id}/restore` | V7-B restore from archive |
+| POST | `/api/v1/me/organizer/items/{id}/wrong-person` | V7-B flag an upload as the wrong person: it leaves all views and file access stops until resolved |
+| POST | `/api/v1/me/organizer/items/{id}/wrong-person/resolve` | V7-B resolve a wrong-person review: REASSIGN to another person you manage, or KEEP |
+| GET | `/api/v1/me/organizer/export` | V7-B export manifest of everything in the organizer (audited) |
+| POST | `/api/v1/me/organizer/uploads` | V7-B start (or resume by clientRequestId) a chunked upload that survives interruption |
+| GET | `/api/v1/me/organizer/uploads/{id}` | V7-B which chunks the server already has |
+| DELETE | `/api/v1/me/organizer/uploads/{id}` | V7-B abandon an upload and drop its chunks |
+| PUT | `/api/v1/me/organizer/uploads/{id}/chunks/{index}` | V7-B send one chunk (idempotent) |
+| POST | `/api/v1/me/organizer/uploads/{id}/complete` | V7-B assemble, verify hash and size, scan and store (repeat-safe) |
+| GET | `/api/v1/me/organizer/doctors` | V7-B My Doctors: private saved contacts with connection state and possible duplicates |
+| POST | `/api/v1/me/organizer/doctors` | V7-B save a practitioner or facility privately (never published, never matched) |
+| GET | `/api/v1/me/organizer/doctors/{id}` | V7-B contact with its documents count, personal appointments and link history |
+| PATCH | `/api/v1/me/organizer/doctors/{id}` | V7-B edit or archive a saved contact |
+| DELETE | `/api/v1/me/organizer/doctors/{id}` | V7-B delete a private contact (its documents stay, unlinked) |
+| POST | `/api/v1/me/organizer/doctors/{id}/connection-request` | V7-B patient-initiated request to link a saved contact to a Kiorly provider; shares no history |
+| POST | `/api/v1/me/organizer/doctors/{id}/connection-reverse` | V7-B undo a request or a mistaken link; private history stays |
+| POST | `/api/v1/me/organizer/doctors/{id}/merge` | V7-B merge a duplicate into another of your contacts (reversible) |
+| POST | `/api/v1/me/organizer/doctors/{id}/unmerge` | V7-B undo a merge |
+| GET | `/api/v1/me/organizer/appointments` | V7-B personal appointments (always labelled personal entries, never confirmed reservations) |
+| POST | `/api/v1/me/organizer/appointments` | V7-B add a personal appointment |
+| PATCH | `/api/v1/me/organizer/appointments/{id}` | V7-B edit, cancel or mark done |
+| DELETE | `/api/v1/me/organizer/appointments/{id}` | V7-B delete a personal appointment |
 
 ## patient-pay
 
@@ -2337,7 +2423,7 @@
 | GET | `/api/v1/provider-applications` | OP: provider applications (newest first), optional ?status= and ?orgRef= |
 | GET | `/api/v1/provider-applications/{id}` | OP: one provider application |
 | POST | `/api/v1/provider-applications/{id}/submit` | OP: submit the application (engine transition) |
-| POST | `/api/v1/provider-applications/{id}/transitions` | OP: move the application to another status; the engine refuses an illegal transition (409) |
+| POST | `/api/v1/provider-applications/{id}/transitions` | OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | OP: attach evidence to a task; it then waits for a person |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/decision` | OP: a person verifies or rejects a task (the only way a task becomes VERIFIED) |
 | POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/lapse` | OP: a verified credential expired or was revoked (OB-18): restricts only the capabilities it backs |
@@ -2447,6 +2533,25 @@
 | GET | `/api/v1/public/provider-sites/sitemap.xml` | sitemap.xml of the canonical host of a provider site (404 on aliases) |
 | GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
 | GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
+
+## provider-subdomains
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/provider/website/subdomains/check` | Is this name free? Read-only, never reserves. Echo `seq` so a debounced UI can drop late answers |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Hold a name for 24 h (configurable). Idempotent per Idempotency key; one active per site and purpose |
+| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Live reservations of the site |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/extend` | Extend a live reservation (at most 72 h in total) |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/release` | Give the name back (idempotent) |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/rename` | Switch to the reserved name without downtime; the old name redirects for 30 days |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | Create a stable QR redirect id that follows the site through renames |
+| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | QR redirect ids of the site |
+| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects/{id}/revoke` | Revoke a QR redirect id |
+| GET | `/api/v1/site-redirects/{id}` | Resolve a stable QR redirect id (302 to the current primary host) |
+| GET | `/api/v1/admin/provider-subdomains/reviews` | Names waiting for a platform decision (REVIEW_REQUIRED) |
+| POST | `/api/v1/admin/provider-subdomains/reviews/{slug}/decision` | Approve or reject a reviewed name |
+| POST | `/api/v1/admin/provider-subdomains/sweep` | Expire due reservations and send reminders once (idempotent) |
+| POST | `/api/v1/admin/provider-subdomains/sites/{siteId}/release` | Release a closed site's names into quarantine (no redirect, QR ids revoked) |
 
 ## public-cms
 

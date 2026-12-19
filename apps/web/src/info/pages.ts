@@ -1,6 +1,6 @@
 // The patient information pages. One entry here plus its words in content.{en,ar}.json is a page: no new component.
 // `flag` decides "open" from the control plane, fail closed. `to` is where an open page continues; without it the page offers an account.
-import { FileText, FolderLock, LifeBuoy, Lock, MessageSquareWarning, Signal, Undo2, Activity, CircleHelp, CreditCard, FlaskConical, HeartPulse, IdCard, Info, LayoutGrid, Mail, MessageCircle, Pill, ScanLine, ShieldCheck, Smartphone, Stethoscope, Building2, Plane, Users, Video, ListTree, PersonStanding, type LucideIcon } from "lucide-react";
+import { FileText, FolderLock, LifeBuoy, Lock, MessageSquareWarning, Signal, Undo2, Activity, CircleHelp, CreditCard, FlaskConical, HeartPulse, IdCard, Info, LayoutGrid, Mail, MessageCircle, Pill, ScanLine, ShieldCheck, Smartphone, Stethoscope, Building2, Plane, Users, Video, ListTree, PersonStanding, BellRing, Briefcase, Route as RouteIcon, type LucideIcon } from "lucide-react";
 import { SurgicalIcon, ToothIcon } from "@/components/icons/care";
 
 export interface InfoPageDef { slug: string; icon: LucideIcon | typeof ToothIcon; flag?: string; to?: string; soon?: boolean; /** a trust or policy page: one action only (contact), no sign-up prompt */ trust?: boolean; related: string[] }
@@ -21,6 +21,10 @@ export const INFO_PAGES: readonly InfoPageDef[] = [
   { slug: "surgery", icon: SurgicalIcon, flag: "kiorly.surgical_care", to: "/surgical-care", related: ["medical-tourism", "insurance", "payments"] },
   { slug: "medical-tourism", icon: Plane, soon: true, related: ["surgery", "payments"] },
   { slug: "health-passport", icon: IdCard, flag: "kiorly.health_passport", to: "/passport", related: ["family", "laboratory", "radiology"] },
+  { slug: "health-vault", icon: FolderLock, related: ["health-passport", "family", "how-it-works"] },
+  { slug: "how-it-works", icon: RouteIcon, related: ["health-vault", "health-passport", "early-access"] },
+  { slug: "early-access", icon: BellRing, related: ["how-it-works", "download", "trust"] },
+  { slug: "for-business", icon: Briefcase, related: ["about", "contact"] },
   { slug: "family", icon: Users, related: ["health-passport", "nursing", "pharmacy"] },
   { slug: "insurance", icon: ShieldCheck, related: ["payments", "clinics"] },
   { slug: "payments", icon: CreditCard, related: ["insurance", "clinics"] },

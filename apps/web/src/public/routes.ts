@@ -67,7 +67,7 @@ export const PRIVATE_SPA_ROUTES = [
   // inside the public namespace but client-rendered: the API answers the SPA shell (noindex), see SPA_PASSTHROUGH_PAGES in the API url-policy
   "/preferences", "/:cc/preferences", "/invite/:code", "/:cc/invite/:code", "/activate/:token", "/:cc/activate/:token",
   "/auth/callback", "/signin", "/join", "/welcome", "/visit-status/:token", "/search", "/doctors/:id", "/checkout/:bookingId", "/appointments", "/appointments/:id", "/appointments/:id/review", "/services",
-  "/waitlist", "/records", "/records/health-twin", "/records/:id", "/pharmacy", "/pharmacy/orders", "/pharmacy/orders/:id", "/lab", "/lab/bookings", "/lab/bookings/:id", "/imaging", "/imaging/book/:referralId", "/dental", "/care", "/care/book/:product", "/care/forms/:providerId/:templateRef", "/care/family", "/survey/:token", "/review/:token", "/rate/:kind/:id", "/providers/:type/:ref", "/apply", "/apply/assist", "/payments/:id", "/account/payments", "/lab/compare", "/lab/orders", "/wallet", "/wallet/:id", "/wallet/shared/:token", "/telemedicine",
+  "/waitlist", "/organizer", "/records", "/records/health-twin", "/records/:id", "/pharmacy", "/pharmacy/orders", "/pharmacy/orders/:id", "/lab", "/lab/bookings", "/lab/bookings/:id", "/imaging", "/imaging/book/:referralId", "/dental", "/care", "/care/book/:product", "/care/forms/:providerId/:templateRef", "/care/family", "/care/family-hub", "/survey/:token", "/review/:token", "/rate/:kind/:id", "/providers/:type/:ref", "/apply", "/apply/assist", "/payments/:id", "/account/payments", "/lab/compare", "/lab/orders", "/wallet", "/wallet/:id", "/wallet/shared/:token", "/telemedicine",
   "/telemedicine/:id", "/telemedicine/:id/room", "/account", "/notifications", "/passport", "/account/addresses", "/account/reliability", "/my-care", "/help/cases", "/help/cases/:id", "/account/insurance", "/care-plans", "/referral", "/referral/rewards", "/corporate", "/loyalty",
   "/surgical-care", "/surgical-care/cases/:id", "/surgical-care/ops",
   "/surgical-care/partners/hospital", "/surgical-care/partners/revenue", "/surgical-care/partners/travel",
@@ -79,7 +79,7 @@ export const PRIVATE_SPA_ROUTES = [
 
 /** Public patient information pages of the SPA (apps/web/src/info). Signed-out readable; no two-letter name, which would read as a country code. */
 export const INFO_SPA_ROUTES = [
-  "/discover", "/doctors", "/specialties", "/clinics", "/anatomy", "/laboratory", "/radiology", "/nursing", "/physiotherapy", "/surgery", "/medical-tourism", "/health-passport", "/family", "/insurance", "/payments", "/assistant", "/download", "/help", "/about", "/contact", "/privacy", "/terms", "/support", "/complaints", "/refunds", "/data-access", "/status", "/trust",
+  "/discover", "/doctors", "/specialties", "/clinics", "/anatomy", "/laboratory", "/radiology", "/nursing", "/physiotherapy", "/surgery", "/medical-tourism", "/health-passport", "/family", "/insurance", "/payments", "/assistant", "/download", "/help", "/about", "/contact", "/privacy", "/terms", "/support", "/complaints", "/refunds", "/data-access", "/status", "/trust", "/health-vault", "/how-it-works", "/early-access", "/for-business",
 ] as const;
 
 /** Pages under /{locale}/{cc}/ that the SPA renders itself (mirrors SPA_PASSTHROUGH_PAGES in the API). */

@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import type { Response } from 'express';
 import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
+import { badRequest } from '../common/errors';
 import { ProviderApplicationsService } from './provider-applications.service';
 import { ProviderKycKybService } from './provider-kyc-kyb.service';
 
@@ -19,7 +20,11 @@ class ProviderApplicationKybOwner { @IsString() @MaxLength(128) personRef!: stri
 class ProviderApplicationKybBody { @IsString() @MaxLength(40) legalForm!: string; @IsOptional() @IsString() @MaxLength(200) commercialRegistrationEvidenceRef?: string; @IsOptional() @IsString() @MaxLength(200) taxCardEvidenceRef?: string; @IsArray() beneficialOwners!: ProviderApplicationKybOwner[] }
 class ProviderApplicationKycBody { @IsString() @MaxLength(128) personRef!: string; @IsString() @MaxLength(100) givenName!: string; @IsString() @MaxLength(100) familyName!: string }
 class ProviderApplicationLapseBody { @IsIn(['EXPIRED', 'REVOKED']) to!: 'EXPIRED' | 'REVOKED' }
-class ProviderApplicationTransitionBody { @IsString() @MaxLength(40) to!: string; @IsOptional() @IsString() @MaxLength(300) reason?: string }
+class ProviderApplicationTransitionBody {
+  @IsString() @MaxLength(40) to!: string; @IsOptional() @IsString() @MaxLength(300) reason?: string;
+  /** D-67: applicant-facing public-safe rejection reason; only valid with to=REJECTED (never free text or internal codes). */
+  @IsOptional() @IsString() @MaxLength(80) applicantReasonCode?: string;
+}
 
 /**
  * OB-09 provider applications (contracts 1.72.0, openapi/kiorex-provider-onboarding.v1). Operator routes today; applicant self-service arrives with the portal (OB-14).
@@ -40,8 +45,14 @@ export class ProviderApplicationsController {
   @Get(':id') @ApiOperation({ summary: 'OP: one provider application' }) @ApiOkResponse(OBJ) get(@Param('id') id: string) { return this.svc.get(id); }
   @Post(':id/submit') @HttpCode(200) @ApiOperation({ summary: 'OP: submit the application (engine transition)' }) @ApiOkResponse(OBJ)
   submit(@CurrentUser() u: AuthUser, @Param('id') id: string, @Headers('idempotency-key') key?: string) { return this.svc.submit(u.sub, id, key); }
-  @Post(':id/transitions') @HttpCode(200) @ApiOperation({ summary: 'OP: move the application to another status; the engine refuses an illegal transition (409)' }) @ApiOkResponse(OBJ)
-  transition(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ProviderApplicationTransitionBody, @Headers('idempotency-key') key?: string) { return this.svc.command(u.sub, id, { type: 'TRANSITION', to: b.to as never, reason: b.reason }, key); }
+  @Post(':id/transitions') @HttpCode(200) @ApiOperation({ summary: 'OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary' }) @ApiOkResponse(OBJ)
+  transition(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ProviderApplicationTransitionBody, @Headers('idempotency-key') key?: string) {
+    if (b.applicantReasonCode !== undefined) {
+      if (b.to !== 'REJECTED') throw badRequest('APPLICANT_REASON_NOT_ALLOWED', 'applicantReasonCode is only valid when rejecting an application');
+      return this.svc.rejectApplication(u.sub, id, b.applicantReasonCode, key);
+    }
+    return this.svc.command(u.sub, id, { type: 'TRANSITION', to: b.to as never, reason: b.reason }, key);
+  }
   @Post(':id/tasks/:taskKey/evidence') @HttpCode(200) @ApiOperation({ summary: 'OP: attach evidence to a task; it then waits for a person' }) @ApiOkResponse(OBJ)
   evidence(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('taskKey') taskKey: string, @Body() b: ProviderApplicationEvidenceBody, @Headers('idempotency-key') key?: string) { return this.svc.attachEvidence(u.sub, id, taskKey, b.evidenceRef, key); }
   @Post(':id/tasks/:taskKey/decision') @HttpCode(200) @ApiOperation({ summary: 'OP: a person verifies or rejects a task (the only way a task becomes VERIFIED)' }) @ApiOkResponse(OBJ)

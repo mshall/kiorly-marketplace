@@ -6,7 +6,7 @@ export class HostTakenError extends Error { constructor(public readonly host: st
 export class VersionConflictError extends Error { constructor(public readonly id: string) { super(`version conflict: ${id}`); } }
 
 export interface AuditEntry { siteId: string; bindingId?: string | null; host?: string | null; event: string; fromState?: string | null; toState?: string | null; actor: string; detail?: Record<string, unknown> | null }
-export interface SlugQuarantine { slug: string; siteId: string; until: string; reason: string }
+export interface SlugQuarantine { slug: string; siteId: string; until: string; reason: string; /** V7: a renamed slug redirects to the site's primary only until this time (default 30 days); the quarantine itself outlives it. Null = no redirect limit (V5-A rows). */ redirectUntil?: string | null }
 
 /**
  * Storage port of the registry. Two guarantees every implementation MUST give (the Prisma one does it with unique indexes, the in-memory one with a synchronous check):

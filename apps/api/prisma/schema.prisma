@@ -9425,6 +9425,11 @@ model PassportMarketWaitlist {
   deletedAt      DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+  /// V7-H s12: three SEPARATE per-purpose choices, all false until the person ticks them. Joining never implies any of them.
+  betaInterest   Boolean   @default(false)
+  areaNotify     Boolean   @default(false)
+  marketingOptIn Boolean   @default(false)
+  prefsUpdatedAt DateTime?
 
   @@unique([market, contactBlind])
   @@index([market, city, status])
@@ -9455,6 +9460,8 @@ model PassportWaitlistCampaign {
   cap            Int
   scheduledFor   DateTime?
   status         String    @default("DRAFT") // DRAFT | SCHEDULED | PREPARED | CANCELLED
+  /// V7-H s12: what the campaign is for; delivery needs the matching per-purpose choice. null (older rows, or none named) keeps the older behaviour: no per-purpose gate.
+  purpose        String?
   scheduledCount Int?
   createdBy      String
   createdAt      DateTime  @default(now())
@@ -10876,6 +10883,8 @@ model ProviderSlugQuarantine {
   siteId    String
   until     DateTime
   reason    String
+  /// V7: redirect to the current primary stops here (default 30 days); the quarantine (90 days) outlives it.
+  redirectUntil DateTime?
   createdAt DateTime @default(now())
 
   @@index([siteId])
@@ -10926,6 +10935,281 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+/// V7-H s12 (P1): a user-initiated invitation. It is a referral, never a permission: it carries no record, family or doctor access. The contact is encrypted and found by a blind index; the token is stored only as a hash. Delivery goes to the TEST sink only.
+model EarlyAccessInvite {
+  id            String    @id @default(cuid())
+  kind          String // FAMILY | FRIEND | DOCTOR | PROVIDER_REQUEST
+  inviterRef    String // pseudonym of the signed-in inviter, never the account id
+  channel       String?
+  recipientCipher String?
+  recipientBlind  String?
+  recipientMask   String?
+  city          String?
+  area          String?
+  serviceInterest String? // broad care type for PROVIDER_REQUEST
+  tokenHash     String
+  status        String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | REVOKED | EXPIRED
+  sink          String    @default("TEST_SINK")
+  expiresAt     DateTime
+  respondedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([inviterRef, createdAt])
+  @@index([recipientBlind, status])
+}
+
+// ── V7-B Personal Health Organizer + My Doctors (additive; migration 20271221100000) ──
+model PatientOrganizerItem {
+  id               String    @id // kx_org_<id>
+  sub              String // owner account; every read and write is scoped by it
+  subjectRef       String // SELF or a Dependant id the account guards
+  category         String // EXTERNAL_REPORT | LAB_RESULT | PRESCRIPTION_IMAGE | IMAGING_REPORT | INSURANCE_CARD | PERSONAL_NOTE | MEDICATION_LIST | FAMILY_DOCUMENT | OTHER
+  title            String
+  docDate          DateTime?
+  source           String    @default("PATIENT_ENTERED") // PATIENT_ENTERED | IMPORTED | PROVIDER_ISSUED | CORRECTED
+  uploaderSub      String
+  verifyStatus     String    @default("UNVERIFIED") // never promoted by an upload
+  version          Int       @default(1)
+  contactId        String?
+  visitRef         String?
+  tags             String[]  @default([])
+  noteEnc          String? // private note, encrypted, never searched or shared by default
+  textEnc          String? // patient-entered text body (note / medication list)
+  storageKey       String?
+  fileName         String?
+  mimeType         String?
+  sizeBytes        Int?
+  sha256           String?
+  priorVersions    Json      @default("[]")
+  status           String    @default("ACTIVE") // ACTIVE | ARCHIVED | QUARANTINED | UNDER_REVIEW | DELETED
+  quarantineReason String?
+  reviewReason     String?
+  clientRequestId  String?
+  archivedAt       DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([sub, clientRequestId])
+  @@index([sub, status])
+  @@index([sub, subjectRef])
+  @@index([sub, contactId])
+}
+
+model PatientOrganizerUpload {
+  id              String   @id
+  sub             String
+  subjectRef      String
+  category        String
+  title           String
+  fileName        String
+  mimeType        String
+  totalBytes      Int
+  chunkCount      Int
+  sha256          String
+  received        Int[]    @default([])
+  status          String   @default("OPEN") // OPEN | COMPLETED | ABORTED
+  itemId          String?
+  clientRequestId String
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+
+  @@unique([sub, clientRequestId])
+}
+
+model PatientContact {
+  id           String    @id // kx_pct_<id>
+  sub          String
+  name         String
+  kind         String    @default("PRACTITIONER") // PRACTITIONER | FACILITY
+  specialty    String?
+  phoneEnc     String?
+  addressEnc   String?
+  noteEnc      String?
+  connection   String    @default("SAVED_PRIVATELY") // SAVED_PRIVATELY | CONNECTION_REQUESTED | VERIFIED_CONNECTION
+  providerRef  String?
+  mergedIntoId String?
+  archivedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([sub])
+}
+
+model PatientContactEvent {
+  id        String   @id
+  sub       String
+  contactId String
+  type      String // CREATED | CONNECTION_REQUESTED | CONNECTION_VERIFIED | LINK_REVERSED | MERGED | UNMERGED
+  fromState String?
+  toState   String?
+  ref       String?
+  createdAt DateTime @default(now())
+
+  @@index([contactId])
+}
+
+model PatientPersonalAppointment {
+  id         String    @id // kx_pap_<id>
+  sub        String
+  subjectRef String
+  contactId  String?
+  title      String
+  startsAt   DateTime
+  endsAt     DateTime?
+  timeZone   String    @default("Africa/Cairo")
+  placeEnc   String?
+  noteEnc    String?
+  status     String    @default("PLANNED") // PLANNED | CANCELLED | DONE (a personal entry; never a provider reservation)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([sub, startsAt])
+}
+
+// ═══════════════ PROVIDER SUBDOMAIN LIFECYCLE V7 (07-12) ═══════════════
+/// Temporary hold on a slug for one site. Atomic: slugKey is unique while ACTIVE, purposeKey allows one ACTIVE reservation per site and purpose. Server time decides expiry.
+model ProviderSlugReservation {
+  id             String   @id
+  siteId         String
+  organizationId String
+  purpose        String // INITIAL | RENAME
+  slug           String
+  status         String // ACTIVE | CONSUMED | RELEASED | EXPIRED
+  slugKey        String?  @unique
+  purposeKey     String?  @unique
+  idempotencyKey String?
+  expiresAt      DateTime
+  hardExpiresAt  DateTime
+  extensions     Int      @default(0)
+  reminderSentAt DateTime?
+  endedAt        DateTime?
+  createdAt      DateTime @default(now())
+
+  @@unique([siteId, idempotencyKey])
+  @@index([status, expiresAt])
+  @@index([organizationId, createdAt])
+}
+
+/// Stable, opaque, Kiorly-controlled redirect id printed in QR codes. Resolves by site id to the site's CURRENT primary host, never by slug, so a reused slug never receives old traffic.
+model ProviderSiteRedirect {
+  id        String    @id
+  siteId    String
+  kind      String // QR
+  label     String?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([siteId])
+}
+
+/// Confusable or impersonation-looking names wait here for a platform decision (state REVIEW_REQUIRED).
+model ProviderSlugReview {
+  slug       String    @id
+  siteId     String
+  organizationId String
+  reason     String
+  status     String // PENDING | APPROVED | REJECTED
+  decidedBy  String?
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([status, createdAt])
+}
+// ═══════════════ PROVIDER SUBDOMAIN LIFECYCLE V7 (end) ═══════════════
+/// V7-D (section 06): extra authority over one person, on top of Dependant (primary guardian) and CareFamilyGrant (delegate).
+/// CO_GUARDIAN = a second verified guardian of a dependant; PAYER = may pay for a person without any clinical access;
+/// DELEGATE_OVERLAY = the owner's per-permission choice (book, pay, reshare) for one CareFamilyGrant. Effective only while ACTIVE, verified (guardians) and unexpired.
+model FamilyAuthority {
+  id          String    @id // kx_fa_<id>
+  kind        String // CO_GUARDIAN | PAYER | DELEGATE_OVERLAY
+  dependantId String?
+  grantId     String?
+  ownerSub    String
+  holderSub   String?
+  holderPhoneMasked String?
+  permissions String[]  @default([]) // VIEW | BOOK | PAY | RESHARE
+  status      String    @default("PENDING") // PENDING | ACTIVE | REVOKED
+  evidenceRef String?
+  verifiedAt  DateTime?
+  verifiedBy  String?
+  acceptedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  version     Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([holderSub, status])
+  @@index([dependantId, status])
+  @@index([grantId])
+  @@index([ownerSub, status])
+}
+
+/// V7-J growth measurement (V7 section 15). Privacy-safe: pseudonymous subject key (HMAC), closed enums, small integers only.
+/// Never any medical content, document name, raw query, invitation token or address. Staff and synthetic rows are flagged and excluded from real dashboards.
+model GrowthMetricEvent {
+  id                 String   @id @default(cuid())
+  eventId            String   @unique
+  name               String
+  subjectKey         String
+  cohortKind         String
+  surface            String   @default("WEB")
+  market             String   @default("EG")
+  isStaff            Boolean  @default(false)
+  isSynthetic        Boolean  @default(false)
+  outcome            String   @default("SUCCESS")
+  readBackOk         Boolean  @default(false)
+  taskKind           String?
+  connectedProviders Int?
+  occurredAt         DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([name, occurredAt])
+  @@index([subjectKey, occurredAt])
+}
+
+/// V7-E (Patient First 07, s07): private patient-entered expense ledger. Separate from provider invoices, settled payments and institutional books; never read by providers.
+/// Money is integer minor units per currency, never converted. Dates are ISO yyyy-mm-dd strings (no timezone drift).
+model PatientExpense {
+  id                 String   @id // kx_pe_<id>
+  ownerSub           String
+  /// sub:<ownerSub> or dep:<dependantId> (a dependant the owner is guardian of)
+  person             String
+  kind               String // EXPENSE | REIMBURSEMENT | REFUND | INSURANCE_CONTRIBUTION
+  category           String
+  providerName       String?
+  providerKey        String?
+  note               String?
+  amountMinor        Int
+  currency           String
+  occurredOn         String
+  /// PAID | OUTSTANDING (outstanding instalments never count as paid)
+  paymentState       String   @default("PAID")
+  dueOn              String?
+  installmentGroupId String?
+  installmentSeq     Int?
+  installmentCount   Int?
+  relatedExpenseId   String?
+  counterparty       String? // who reimbursed or contributed: INSURER | EMPLOYER | OTHER
+  receiptKey         String?
+  receiptMime        String?
+  receiptBytes       Int?
+  receiptSha256      String?
+  /// ACTIVE | POSSIBLE_DUPLICATE | VOIDED
+  state              String   @default("ACTIVE")
+  duplicateOfId      String?
+  duplicateReason    String?
+  dupReviewed        Boolean  @default(false)
+  source             String   @default("PATIENT_ENTERED")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([ownerSub, state, occurredOn])
+  @@index([ownerSub, receiptSha256])
+  @@index([ownerSub, installmentGroupId])
+}
+
 // ───────────────────────── provider sites: booking attribution, handoff, slot claim (V5-F) ─────────────────────────
 
 /// One live claim per slot across every entry point. `slotKey` is nulled on release (a unique index allows many nulls), so a freed slot can be booked again and history stays.
@@ -10990,4 +11274,94 @@ model PatientNoticePreferenceEvent {
   createdAt DateTime @default(now())
 
   @@index([sub, createdAt])
+}
+
+// ───────────── V6-B provider sites: revisions, live pointer, events. Presentation only; routing stays in the Provider* registry tables above. ─────────────
+model ProviderSiteRevision {
+  id                String    @id @default(cuid())
+  siteId            String
+  number            Int
+  state             String
+  kind              String    @default("EDIT")
+  rollbackOfNumber  Int?
+  baseNumber        Int?
+  schemaVersion     Int
+  model             Json
+  contentHash       String
+  authorSub         String
+  reviewerSub       String?
+  approvedHash      String?
+  publisherSub      String?
+  publishKey        String?
+  note              String?
+  /// Equals siteId while the revision is open (DRAFT, IN_REVIEW, APPROVED), NULL otherwise. Unique: at most one open revision per site.
+  openKey           String?   @unique
+  version           Int       @default(1)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  publishedAt       DateTime?
+
+  @@unique([siteId, number])
+  @@unique([siteId, publishKey])
+  @@index([siteId, state])
+}
+
+model ProviderSiteLive {
+  siteId                      String   @id
+  revisionId                  String
+  revisionNumber              Int
+  appliedPublicationVersion   Int?
+  publishedAt                 DateTime
+  version                     Int      @default(1)
+}
+
+model ProviderSiteEvent {
+  id          String   @id @default(cuid())
+  siteId      String
+  revisionId  String?
+  event       String
+  actor       String
+  detail      Json?
+  createdAt   DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+/// D-61 (founder directive, 19 Dec 2026): append-only subscription credit grant ledger (Marketplace credit subledger).
+/// Records only an approved unused-value credit decision and its calculation basis; product billing remains the
+/// subscription/invoice/revenue source of truth. No cash-out columns: ledgerOnly=true, cashWithdrawalAllowed=false
+/// are locked by CHECK constraints; UPDATE/DELETE are refused by a trigger; two unique indexes prevent double credits.
+model SubscriptionCreditLedgerEntry {
+  id                    String   @id
+  idempotencyKey        String   @unique
+  kind                  String   @default("DOWNGRADE_UNUSED_VALUE")
+  status                String   @default("POSTED")
+  policyVersion         String
+  subscriptionId        String
+  fromPlanId            String
+  toPlanId              String
+  periodInterval        String
+  currency              String
+  periodStart           DateTime
+  periodEnd             DateTime
+  effectiveAt           DateTime
+  remainingMs           BigInt
+  periodMs              BigInt
+  fromPlanPriceMinor    Int
+  toPlanPriceMinor      Int
+  paidMinor             Int
+  oldPlanUnusedMinor    Int
+  newPlanUnusedMinor    Int
+  creditMinor           Int
+  rounding              String   @default("HALF_UP_MINOR_UNIT")
+  ledgerOnly            Boolean  @default(true)
+  cashWithdrawalAllowed Boolean  @default(false)
+  sourceInvoiceRef      String
+  reason                String?
+  recordedBy            String
+  createdAt             DateTime @default(now())
+
+  @@unique([subscriptionId, periodStart, periodEnd], map: "SubscriptionCreditLedgerEntry_period_key")
+  @@index([subscriptionId, createdAt])
+  @@index([createdAt])
 }

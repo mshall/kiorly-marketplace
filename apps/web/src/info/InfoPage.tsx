@@ -13,13 +13,16 @@ import ar from "./content.ar.json";
 import { INFO_PAGES, infoPage, type InfoPageDef } from "./pages";
 import { EXTRAS } from "./extras";
 import { useCmsInfoPage } from "./useCmsInfoPage";
+import { pfLang, pfPage } from "./patient-first";
 
 interface Copy { title: string; lead: string; points: { t: string; b: string }[]; steps: string[]; note: string }
 
 export function useInfoCopy() {
   const { i18n } = useTranslation();
   const c = i18n.language.startsWith("ar") ? ar : en;
-  return { common: c.common, page: (slug: string) => (c.pages as Record<string, Copy>)[slug]! };
+  const lang = pfLang(i18n.language);
+  // French and Spanish have the prelaunch patient pages in their own words; every other page keeps its existing English fallback
+  return { common: c.common, page: (slug: string) => (lang === "fr" || lang === "es" ? pfPage(lang, slug) as Copy | null : null) ?? (c.pages as Record<string, Copy>)[slug]! };
 }
 
 function Tile({ def, title }: { def: InfoPageDef; title: string }) {
