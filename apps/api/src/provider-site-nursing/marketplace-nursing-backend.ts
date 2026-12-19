@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import type { Provider } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import { FamilyHubService } from '../family-hub/family-hub-public';
-import { authorize } from '../family-hub/family-hub-core';
 import { PayService } from '../pay/pay-public';
 import { normalizeDistrict } from '../common/district';
 import type { CredentialKind, NursingPackage, NursingProviderRow, NursingService } from './nursing-site-core';
@@ -76,10 +75,17 @@ export class MarketplaceNursingBackend implements NursingSiteBackend {
 
   /** Family authority exactly as the Family Hub resolves it now (grants, co-guardians, expiry, revocation). An unreachable person and a missing one answer the same. */
   async familyAuthorize(actorSub: string, personKey: string | null, permission: 'BOOK' | 'VIEW' | 'PAY'): Promise<FamilyDecision> {
-    const { people } = await this.family.people(actorSub);
-    const d = authorize(people, personKey, permission, { requireSubject: true });
-    if (!d.allowed || !d.person) return { allowed: false, code: d.code === 'ACTIVE_SUBJECT_REQUIRED' || d.code === 'PERMISSION_NOT_GRANTED' ? d.code : 'PERSON_NOT_AVAILABLE', subjectSub: null, subjectKey: null };
-    return { allowed: true, code: 'OK', subjectSub: d.person.ownerSub, subjectKey: d.person.key };
+    const denied = (code: FamilyDecision['code']): FamilyDecision => ({ allowed: false, code, subjectSub: null, subjectKey: null });
+    let subjectKey: string;
+    try {
+      const r = await this.family.preflight(actorSub, { ...(personKey ? { person: personKey } : {}), permission });
+      subjectKey = r.subject.key;
+    } catch (e) {
+      const code = String(((e as { getResponse?: () => unknown }).getResponse?.() as { code?: string } | undefined)?.code ?? '');
+      return denied(code === 'ACTIVE_SUBJECT_REQUIRED' ? 'ACTIVE_SUBJECT_REQUIRED' : code === 'PERMISSION_NOT_GRANTED' ? 'PERMISSION_NOT_GRANTED' : 'PERSON_NOT_AVAILABLE');
+    }
+    const person = (await this.family.people(actorSub)).people.find((p) => p.key === subjectKey);
+    return person ? { allowed: true, code: 'OK', subjectSub: person.ownerSub, subjectKey } : denied('PERSON_NOT_AVAILABLE');
   }
   /** District of an address-book entry that belongs to this account. The street line is never read. */
   async addressDistrict(sub: string, addressRef: string): Promise<string | null> {

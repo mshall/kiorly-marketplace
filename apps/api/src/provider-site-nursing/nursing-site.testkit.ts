@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { MemoryBookingSiteStore } from '../provider-site-booking/memory-store';
-import { ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
+import { ProviderSiteBookingService, type Attribution, type BookingSiteStore, type HandoffRecord } from '../provider-site-booking/provider-site-booking-public';
 import type { CallContext } from '../provider-sites/provider-sites-public';
 import { overlaps, isHolding, type NursingProviderRow, type StaffRecord, type VisitRecord } from './nursing-site-core';
 import {
@@ -119,6 +118,17 @@ export const staffRec = (staffId: string, providerId: string, over: Partial<Staf
 
 export class Clock { constructor(public t: Date = new Date('2027-01-03T08:00:00.000Z')) {} now = () => new Date(this.t); advance(ms: number) { this.t = new Date(this.t.getTime() + ms); } }
 
+class MemoryBookingSite implements BookingSiteStore {
+  private slots = new Map<string, { bookingId: string }>(); private byBooking = new Map<string, string>(); private attrs = new Map<string, Attribution>(); private handoffs = new Map<string, { r: HandoffRecord; consumed: boolean }>();
+  async claimSlot(k: string, bookingId: string) { const c = this.slots.get(k); if (c) return { ok: c.bookingId === bookingId, replay: c.bookingId === bookingId, winnerBookingId: c.bookingId }; this.slots.set(k, { bookingId }); this.byBooking.set(bookingId, k); return { ok: true, replay: false, winnerBookingId: bookingId }; }
+  async releaseSlot(bookingId: string) { const k = this.byBooking.get(bookingId); if (k) { this.slots.delete(k); this.byBooking.delete(bookingId); } }
+  async saveAttribution(bookingId: string, a: Attribution) { const c = this.attrs.get(bookingId); if (c) return { stored: c, created: false }; this.attrs.set(bookingId, a); return { stored: a, created: true }; }
+  async getAttribution(id: string) { return this.attrs.get(id) ?? null; }
+  async saveHandoff(r: HandoffRecord) { this.handoffs.set(r.refHash, { r, consumed: false }); }
+  async getHandoff(refHash: string) { return this.handoffs.get(refHash)?.r ?? null; }
+  async consumeHandoff(refHash: string) { const h = this.handoffs.get(refHash); if (!h || h.consumed) return false; h.consumed = true; return true; }
+}
+
 export function buildNursing(o: { directBps?: number } = {}) {
   const clock = new Clock(); const backend = new FakeNursingBackend(); const store = new MemoryNursingStore(); const staffAuth = new FakeStaffAuth();
   backend.providers.push(provider({ providerId: 'prv-1' }));
@@ -128,7 +138,7 @@ export function buildNursing(o: { directBps?: number } = {}) {
     siteFacts: async (siteId) => (served.has(siteId) ? { siteServes: true, canonicalHost: `${siteId}.sites.test.kiorly.com`, hostOrigin: 'INCLUDED', slug: siteId, locale: 'ar' } : null),
     directAgreement: async () => ({ version: 'direct-none-v1', contracted: !!o.directBps, percentBps: o.directBps ?? 0 }),
   };
-  const siteBooking = new ProviderSiteBookingService(new MemoryBookingSiteStore(), 'https://app.test.kiorly.com', clock.now);
+  const siteBooking = new ProviderSiteBookingService(new MemoryBookingSite(), 'https://app.test.kiorly.example', clock.now);
   const svc = new NursingSiteService(deps, siteBooking);
   const ctx = (over: Partial<CallContext> & { guest?: string; sub?: string; site?: SiteScope } = {}): CallContext => {
     const site = over.site ?? SITE;
