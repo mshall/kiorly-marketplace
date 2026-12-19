@@ -637,6 +637,96 @@
    ],
    "steps": [],
    "note": "We state no certificate or approval that does not exist. Anything not yet approved says so."
+  },
+  "health-vault": {
+   "title": "Health Vault",
+   "lead": "One private place for your reports, results and prescriptions. You organise them, you choose who sees what, and you can take them with you.",
+   "points": [
+    {
+     "t": "Works without a provider",
+     "b": "Save a report from any doctor or lab, even one that is not on Kiorly. You do not need a booking to start."
+    },
+    {
+     "t": "Organised your way",
+     "b": "Keep items by person, doctor, date and visit, and search them privately."
+    },
+    {
+     "t": "Share only what you pick",
+     "b": "Choose exact files for one person, with an expiry. You can withdraw access at any time."
+    }
+   ],
+   "steps": [
+    "Add a report or result",
+    "Choose whose it is",
+    "Pick what to share",
+    "Withdraw access when you want"
+   ],
+   "note": "Items you upload yourself are marked as added by you. They are not verified by Kiorly or by a doctor."
+  },
+  "how-it-works": {
+   "title": "How Kiorly works",
+   "lead": "Start with the tools that are useful on their own, and connect to doctors and services when they are available where you live.",
+   "points": [
+    {
+     "t": "Start alone",
+     "b": "Create an account and organise your own records. No provider, payment card or location is needed."
+    },
+    {
+     "t": "Connect when you want",
+     "b": "When a verified provider in your area is on Kiorly, you can book directly and see their real times."
+    },
+    {
+     "t": "You stay in control",
+     "b": "Every share has a recipient, an expiry and an off switch. Nothing is shared by default."
+    }
+   ],
+   "steps": [
+    "Create an account",
+    "Add your records or an appointment",
+    "Choose who sees what",
+    "Book directly when a provider is available"
+   ],
+   "note": "This is a test preview. Some services are not open yet, and we say so on each page."
+  },
+  "early-access": {
+   "title": "Early access",
+   "lead": "Tell us where you live and what you are interested in. We tell you honestly what is available in your area. Everything here is optional.",
+   "points": [
+    {
+     "t": "Your choices, separately",
+     "b": "Beta testing, a notice when your area opens and marketing are three separate choices. Joining switches none of them on."
+    },
+    {
+     "t": "No promises we cannot keep",
+     "b": "We never promise a date or a place in line, because we cannot verify either."
+    },
+    {
+     "t": "Leave at any time",
+     "b": "Change your area or choices, or withdraw and be removed from every list, in one step."
+    }
+   ],
+   "steps": [],
+   "note": "We ask only for your city, district, broad service types, how to reach you and your language. We never ask about your health."
+  },
+  "for-business": {
+   "title": "For clinics and providers",
+   "lead": "Kiorly for Business is a separate app for providers. It is not part of this patient site.",
+   "points": [
+    {
+     "t": "Your own website and bookings",
+     "b": "Providers run their own page, schedule and records in their own app."
+    },
+    {
+     "t": "Patients keep their records",
+     "b": "A patient decides what a provider can see. Joining does not give anyone access to a patient's history."
+    },
+    {
+     "t": "Open to new providers",
+     "b": "Providers can apply from the business site. Nothing on this page is a partner list or a result."
+    }
+   ],
+   "steps": [],
+   "note": "We do not publish partner names, counts or results on this page."
   }
  },
  "extras": {

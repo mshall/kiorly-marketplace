@@ -9425,6 +9425,11 @@ model PassportMarketWaitlist {
   deletedAt      DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+  /// V7-H s12: three SEPARATE per-purpose choices, all false until the person ticks them. Joining never implies any of them.
+  betaInterest   Boolean   @default(false)
+  areaNotify     Boolean   @default(false)
+  marketingOptIn Boolean   @default(false)
+  prefsUpdatedAt DateTime?
 
   @@unique([market, contactBlind])
   @@index([market, city, status])
@@ -9455,6 +9460,8 @@ model PassportWaitlistCampaign {
   cap            Int
   scheduledFor   DateTime?
   status         String    @default("DRAFT") // DRAFT | SCHEDULED | PREPARED | CANCELLED
+  /// V7-H s12: what the campaign is for; delivery needs the matching per-purpose choice. null (older rows, or none named) keeps the older behaviour: no per-purpose gate.
+  purpose        String?
   scheduledCount Int?
   createdBy      String
   createdAt      DateTime  @default(now())
@@ -10928,6 +10935,29 @@ model ControlCenterProviderRegistryIndexState {
   classificationFingerprint String @default("")
   rowCount           Int
 }
+/// V7-H s12 (P1): a user-initiated invitation. It is a referral, never a permission: it carries no record, family or doctor access. The contact is encrypted and found by a blind index; the token is stored only as a hash. Delivery goes to the TEST sink only.
+model EarlyAccessInvite {
+  id            String    @id @default(cuid())
+  kind          String // FAMILY | FRIEND | DOCTOR | PROVIDER_REQUEST
+  inviterRef    String // pseudonym of the signed-in inviter, never the account id
+  channel       String?
+  recipientCipher String?
+  recipientBlind  String?
+  recipientMask   String?
+  city          String?
+  area          String?
+  serviceInterest String? // broad care type for PROVIDER_REQUEST
+  tokenHash     String
+  status        String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | REVOKED | EXPIRED
+  sink          String    @default("TEST_SINK")
+  expiresAt     DateTime
+  respondedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([inviterRef, createdAt])
+  @@index([recipientBlind, status])
+}
+
 // ── V7-B Personal Health Organizer + My Doctors (additive; migration 20271221100000) ──
 model PatientOrganizerItem {
   id               String    @id // kx_org_<id>

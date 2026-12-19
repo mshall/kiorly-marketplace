@@ -12,7 +12,7 @@ test("entry points: Sign in, Join us, Find care and the provider path; nothing j
   await prep(page, "en");
   await page.goto("/");
   const passportHits: string[] = []; page.on("request", (r) => { if (r.url().startsWith("http://localhost:4400")) passportHits.push(r.url()); });
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your entire healthcare journey");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("all your health in one place");
   await expect(page.getByTestId("hero-find-care")).toBeVisible();
   await expect(page.getByTestId("hero-join")).toHaveCount(0); // the header carries sign in and join; the hero repeats neither
   await expect(page.getByTestId("sign-in")).toBeVisible();

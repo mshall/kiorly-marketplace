@@ -80412,6 +80412,290 @@
           "patient-organizer"
         ]
       }
+    },
+    "/api/v1/public/early-access/area-status": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_area",
+        "parameters": [
+          {
+            "name": "market",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aggregated, opted-in readiness for a city or area (small cohorts suppressed, never a date or a position)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/entries/{id}": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_mine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Your enrolment, your three separate choices and the real area status (header x-waitlist-token)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/entries/{id}/preferences": {
+      "patch": {
+        "operationId": "EarlyAccessPublicController_prefs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change beta interest, area notice and marketing, each on its own",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}": {
+      "get": {
+        "operationId": "EarlyAccessPublicController_peek",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "What an invited person sees (header x-invite-token)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}/accept": {
+      "post": {
+        "operationId": "EarlyAccessPublicController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accept a referral invitation (grants nothing)",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/public/early-access/invites/{id}/decline": {
+      "post": {
+        "operationId": "EarlyAccessPublicController_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Decline an invitation",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/me/early-access/invites": {
+      "post": {
+        "operationId": "EarlyAccessMeController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite family, a friend, my doctor, or request a provider (TEST sink only; a referral, never a record permission)",
+        "tags": [
+          "early-access"
+        ]
+      },
+      "get": {
+        "operationId": "EarlyAccessMeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "My invitations and their status",
+        "tags": [
+          "early-access"
+        ]
+      }
+    },
+    "/api/v1/me/early-access/invites/{id}/revoke": {
+      "post": {
+        "operationId": "EarlyAccessMeController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Withdraw an invitation I sent",
+        "tags": [
+          "early-access"
+        ]
+      }
     }
   },
   "info": {
@@ -93194,6 +93478,9 @@
             "minimum": 1
           },
           "scheduledFor": {
+            "type": "string"
+          },
+          "purpose": {
             "type": "string"
           }
         },

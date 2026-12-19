@@ -5,6 +5,7 @@ import { QrImage } from "@/components/QrImage";
 import { Assistant } from "@/components/landing/Chapters";
 import { cn } from "@/lib/utils";
 import { Anatomy } from "./Anatomy";
+import { EarlyAccess, ForBusiness, WebFallback } from "./EarlyAccess";
 import { GuestSupport, StatusBoard, SupportFacts, TrustCenter } from "./TrustExtras";
 import en from "./content.en.json";
 import ar from "./content.ar.json";
@@ -132,6 +133,9 @@ export const EXTRAS: Record<string, () => React.JSX.Element> = {
   family: Family,
   assistant: Assistant,
   trust: TrustCenter,
+  "early-access": EarlyAccess,
+  "for-business": ForBusiness,
+  download: WebFallback,
   status: StatusBoard,
   support: GuestSupport,
   complaints: () => <SupportFacts only="complaint" />,
