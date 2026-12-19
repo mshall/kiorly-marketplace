@@ -5,6 +5,7 @@ import { PartnerEnrolmentService } from './partner-enrolment.service';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { ProvidersModule } from '../providers/providers-public';
 import { ProviderApplicationsModule } from '../provider-applications/provider-applications-public';
+import { PartnerOnboardingWebhookRoutes } from './partner-onboarding-webhook.routes';
 
-@Module({ imports: [ProvidersModule, ProviderApplicationsModule], controllers: [PartnerConnectionPublicController, PartnerEnrolmentController, PartnerOnboardingController, VerificationUpdateController], providers: [PartnerOnboardingService, PartnerEnrolmentService, VerificationUpdateService], exports: [PartnerOnboardingService, PartnerEnrolmentService, VerificationUpdateService] })
+@Module({ imports: [ProvidersModule, ProviderApplicationsModule], controllers: [PartnerConnectionPublicController, PartnerEnrolmentController, PartnerOnboardingController, VerificationUpdateController], providers: [PartnerOnboardingService, PartnerEnrolmentService, VerificationUpdateService, PartnerOnboardingWebhookRoutes], exports: [PartnerOnboardingService, PartnerEnrolmentService, VerificationUpdateService] })
 export class PartnerOnboardingModule {}

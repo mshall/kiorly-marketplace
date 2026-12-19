@@ -21,7 +21,6 @@ export interface BookingGrowthPort {
   fact(name: 'BookingConfirmed' | 'BookingAttended' | 'BookingCancelled', b: { id: string; dependantId: string | null; careType: string }, market: string, props?: Record<string, string | number | boolean>, at?: Date): Promise<void>;
   onCompleted(bookingId: string): Promise<void>;
 }
-export interface GrowthRevenuePort { recordFromEvent(type: string, data: Record<string, any>, occurredAt?: string): Promise<boolean> }
 export interface LinkRegistryPort {
   registerFromEvent(data: Record<string, unknown>): Promise<'REGISTERED' | 'KNOWN' | 'CONFLICT' | 'REVOKED' | 'IGNORED'>;
   /** `ReferralLinkRevoked`: the code stops deciding PROVIDER_LED for new bookings. */
@@ -33,7 +32,7 @@ export interface GrowthFactsPort { recordFact(f: { name: string; naturalKey: str
 
 export const GROWTH_FACTS = 'GROWTH_FACTS_PORT';
 export const BOOKING_GROWTH = 'GROWTH_BOOKING_PORT';
-export const GROWTH_REVENUE = 'GROWTH_REVENUE_PORT';
+export { GROWTH_REVENUE, type GrowthRevenuePort } from '../common/ports/growth-revenue.port'; // defined in the shared kernel: the commission webhook route (commissions) records revenue facts through it
 export const LINK_REGISTRY = 'GROWTH_LINK_REGISTRY_PORT';
 
 // ───────────── GRW-P2-B2 (wave 6): the pay and booking modules reach the patient reward ledger through these ports only ─────────────
@@ -90,8 +89,7 @@ export const CONTINUITY_HEADER = 'x-kx-continuity';
 /** Validated prompt id from a request header (a malformed value is treated as absent: an entry point is evidence only when it exists). */
 export const continuityIdFrom = (v: string | string[] | undefined): string | null => { const s = Array.isArray(v) ? v[0] : v; return typeof s === 'string' && /^[A-Za-z0-9_-]{10,40}$/.test(s) ? s : null; };
 /** The webhook route tells the package about Clinic events (type and ids only are read). Never throws. */
-export interface CrossProductEventPort { onKiorlyEvent(env: { type: string; data?: Record<string, unknown> | null }): Promise<{ offered: number }> }
-export const CROSS_PRODUCT_EVENTS = 'GROWTH_CROSS_PRODUCT_EVENTS';
+export { CROSS_PRODUCT_EVENTS, type CrossProductEventPort } from '../common/ports/cross-product-events.port'; // defined in the shared kernel so the webhook receiver depends on the port, not on growth
 
 // ───────────── GRW-P2-S (wave 7): the booking module reaches provider-sponsored discounts through this port only ─────────────
 export interface SponsoredBlockOut { promotionId: string; promotionVersion: number; reservationRef: string; amountMinor: number; currency: string }

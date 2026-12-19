@@ -6,8 +6,9 @@ import { SwitchingImagingAdapter } from './imaging-switching.adapter';
 import { PassportServiceTokens } from './passport-service-token';
 import { IMAGING_PORT } from './imaging.port';
 import { ImagingService } from './imaging.service';
+import { ImagingWebhookRoutes } from './imaging-webhook.routes';
 
 /** The port is the MOCK adapter unless KX_IMAGING_HTTP_ENABLED (G-XP-01): then the HTTP adapter talks to the linked Kiorly Radiology centre. */
 @Global()
-@Module({ controllers: [ImagingController], providers: [ImagingService, MockImagingAdapter, HttpImagingAdapter, PassportServiceTokens, SwitchingImagingAdapter, { provide: IMAGING_PORT, useExisting: SwitchingImagingAdapter }], exports: [ImagingService, PassportServiceTokens] })
+@Module({ controllers: [ImagingController], providers: [ImagingService, MockImagingAdapter, HttpImagingAdapter, PassportServiceTokens, SwitchingImagingAdapter, { provide: IMAGING_PORT, useExisting: SwitchingImagingAdapter }, ImagingWebhookRoutes], exports: [ImagingService, PassportServiceTokens] })
 export class ImagingModule {}

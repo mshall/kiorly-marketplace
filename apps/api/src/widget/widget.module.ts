@@ -9,6 +9,7 @@ import { WidgetPolicyService } from './widget-policy.service';
 import { WidgetRegistrationService } from './widget-registration.service';
 import { WidgetRequestGuard } from './widget.guard';
 import { WidgetController } from './widget.controller';
+import { WidgetWebhookRoutes } from './widget-webhook.routes';
 
 /**
  * Booking widget host (GRW-P1-G, ADR-044): the embed document and SDK served from the dedicated widget host (a role of the API image), the widget session and config API,
@@ -17,7 +18,7 @@ import { WidgetController } from './widget.controller';
  */
 @Module({
   controllers: [WidgetController],
-  providers: [WidgetLimiter, WidgetAuditService, WidgetRegistrationService, WidgetPolicyService, WidgetAssets, EmbedHandlers, WidgetMounter, { provide: APP_GUARD, useClass: WidgetRequestGuard }],
+  providers: [WidgetLimiter, WidgetAuditService, WidgetRegistrationService, WidgetPolicyService, WidgetAssets, EmbedHandlers, WidgetMounter, { provide: APP_GUARD, useClass: WidgetRequestGuard }, WidgetWebhookRoutes],
   exports: [WidgetRegistrationService],
 })
 export class WidgetModule {}
