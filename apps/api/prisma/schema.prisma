@@ -11474,6 +11474,10 @@ model NursingSiteQuote {
   currency             String
   validUntil           DateTime
   createdAt            DateTime @default(now())
+
+  @@index([siteId, createdAt])
+  @@index([validUntil])
+}
 /// V6-E: server-priced quote of the Clinic adapter for provider sites. Prices, deposit and follow-up are decided on the server at quote time and re-decided at request time; the client only ever names a quoteId.
 /// Bound to site, organisation, branch and one actor (hashed), so another site, tenant or patient gets the same "not found".
 model ClinicSiteQuote {
@@ -11629,6 +11633,7 @@ model NursingSiteEvent {
 
   @@id([siteId, eventKey])
   @@index([siteId, requestId])
+}
 /// V6-E: the provider site's own record of one Clinic request: owner, correlation, attribution channel and the typed journey axes (request, payment, fulfillment, release).
 /// The appointment itself is the BookingIntent (bookingId) and the Clinic calendar; this table never copies prices, clinical data or patient contact (only a salted hash of the guest phone, used to match a verified claim).
 model ClinicSiteBooking {
