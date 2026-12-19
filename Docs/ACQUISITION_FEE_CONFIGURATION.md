@@ -46,9 +46,9 @@ No schema, migration, controller, flag, gate or existing calculation result chan
 ### Marketplace acquisition commission
 
 - Direct provider-generated booking (`bookingSource: 'KIORLY_DIRECT'`) → **0**, `reason: 'KIORLY_DIRECT'`, `ruleId: null`, regardless of any ACTIVE rule (including a misconfigured `ANY` rule or a nonzero `KIORLY_DIRECT` rule). Existing engine behaviour, re-asserted through the new resolver.
-- Marketplace booking (`KIOREX_MARKETPLACE`) → only an ACTIVE, in-window rule applies; DRAFT/PENDING/SUPERSEDED/absent → 0 (`NO_ACTIVE_RULE`).
+- Marketplace booking (the marketplace booking source) → only an ACTIVE, in-window rule applies; DRAFT/PENDING/SUPERSEDED/absent → 0 (`NO_ACTIVE_RULE`).
 - Example (synthetic EGP 600 first clinic visit, 1500 bps, cap EGP 150): commission **EGP 90**; EGP 1,500 caps at **EGP 150**.
-- Configuration layer: `mxRuleProblems` now rejects a `KIORLY_DIRECT` rule with `percentBps > 0`, so `MarketplaceCommissionService.upsertDraft` cannot store one. `ANY` and `KIOREX_MARKETPLACE` rules are unaffected.
+- Configuration layer: `mxRuleProblems` now rejects a `KIORLY_DIRECT` rule with `percentBps > 0`, so `MarketplaceCommissionService.upsertDraft` cannot store one. `ANY` and the marketplace booking source rules are unaffected.
 - Only `COMPLETED_PAID` is priced by `resolveAcquisitionFeeQuote`; cancellations, no-shows and refunds stay with the existing commission engine (refusals: `INVALID_INPUT`).
 - A separately contracted direct rate (`provider-site-booking` `DIRECT_CONTRACTED`) is **not** part of this kernel and is unchanged.
 
