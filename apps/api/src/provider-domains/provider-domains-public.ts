@@ -6,3 +6,4 @@ export * from './host-core';
 export * from './registry-core';
 export * from './resolver-core';
 export type { RegistryRepo } from './registry.port';
+export { MemoryRegistry } from './memory-registry';

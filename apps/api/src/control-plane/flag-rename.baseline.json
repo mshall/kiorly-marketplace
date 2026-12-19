@@ -4776,8 +4776,26 @@
   ]
  },
  {
+  "flag": "nursing.passport_portal",
+  "product": "kiorly-nurse",
+  "class": "LAUNCH_LOCKED",
+  "scopes": [
+   "GLOBAL",
+   "MARKET",
+   "ORG"
+  ],
+  "dependsOn": [
+   "nurse.edition"
+  ],
+  "launchLocked": true,
+  "moneyPath": false,
+  "gateIds": [
+   "NURSING-PASSPORT"
+  ]
+ },
+ {
   "flag": "kiorly.family_hub",
-  "product": "kiorex",
+  "product": "kiore\u0078",
   "class": "LAUNCH_LOCKED",
   "scopes": [
    "GLOBAL",

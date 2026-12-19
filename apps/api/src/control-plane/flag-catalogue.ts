@@ -3,9 +3,12 @@
  * effective only with gate evidence (ADR-024). Safety controls are NEVER flags (ADR-025, see safety-controls.ts).
  */
 import { FLAG_CATALOGUE as CONTRACT_FLAGS } from '@kiorly/contracts';
+import type { LocalHierarchyScope } from './flag-hierarchy';
 
 export type FlagClass = 'MODULE' | 'COMMERCIAL' | 'INTEGRATION' | 'AI' | 'LAUNCH_LOCKED';
-export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT'; // COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it
+// COHORT (G-COHORT) is a value scope only, allowed for flags that list ORG; no catalogue entry lists it.
+// ENVIRONMENT/PRODUCT/PLAN/BRANCH/ROLE/USER are the D-37 local hierarchy scopes: opt-in per FlagDef via `hierarchyScopes`.
+export type FlagScope = 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT' | LocalHierarchyScope;
 /** `kiorly-nurse` keys (KX-23) are catalogue entries of the NURSE edition; Nurse runs inside the Clinic runtime, so they are SERVED in the `kiorly-clinic` snapshot (kiorly-contracts 1.5.0 CHANGELOG, Assumptions). */
 export type FlagProduct = 'kiorly-clinic' | 'kiorly-nurse' | 'kiorex' | 'kiorex-account' | 'kiorly-pharmacy' | 'kiorly-lab' | 'kiorly-dental' | 'kiorly-radiology' | 'kiorly-migration-hub' | 'all';
 /* `kiorly-dental` keys (contracts 1.20.0, ADR-095) are catalogue entries of the Dental edition; like Nurse they are SERVED in the `kiorly-clinic` snapshot (and listed with the Kiorex effective flags, which gate the Dental category). */
@@ -26,6 +29,12 @@ export interface FlagDef {
   gateIds?: string[];
   /** NURSE for nurse.* keys (metadata only; the evaluator is unchanged). */
   edition?: 'NURSE';
+  /**
+   * D-37 local hierarchy levels this flag opts in to for narrower-scope overrides (ENVIRONMENT, PRODUCT, PLAN, BRANCH, ROLE, USER).
+   * Absent = none: a flag accepts only the contract scopes (plus COHORT when ORG is allowed), so no existing flag gains a settable scope.
+   * Metadata only for the write gate and definition rules; it never sets a value and never changes evaluation of existing rows.
+   */
+  hierarchyScopes?: readonly LocalHierarchyScope[];
 }
 
 const GMO: FlagScope[] = ['GLOBAL', 'MARKET', 'ORG'];
@@ -57,6 +66,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('lab.passport_portal', 'kiorly-lab', 'LAUNCH_LOCKED', GMO, ['lab.module'], 'Staff routes answer 403 FEATURE_DISABLED and every public page answers the same 404 as an unknown slug; storefront and booking work as today', { launchLocked: true, gateHint: 'PASSPORT_SCALE_01 branded public page: Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN)' }),
   g('radiology.passport_portal_v1', 'kiorly-radiology', 'LAUNCH_LOCKED', GMO, [], 'Public centre page answers the same 404 as an unknown slug; staff routes refused', { launchLocked: true, gateHint: 'PASSPORT_SCALE_01 branded public centre page: Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN)' }),
   g('dental.passport_portal', 'kiorly-dental', 'LAUNCH_LOCKED', GMO, ['dental.enabled'], 'Public practice page answers the same 404 as an unknown page; staff routes refused', { launchLocked: true, gateIds: ['GDN1'], gateHint: 'PASSPORT_SCALE_01 branded public practice page: Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN); the practice must also be activated through GDN1 (dental clinical safety review by a credentialed dentist, NEEDS_HUMAN)' }),
+  g('nursing.passport_portal', 'kiorly-nurse', 'LAUNCH_LOCKED', GMO, ['nurse.edition'], 'Nursing home-care public page answers the same 404 as an unknown slug; visit-request and staff routes refused; Nurse edition work as today', { launchLocked: true, edition: 'NURSE', gateIds: ['NURSING-PASSPORT'], gateHint: 'NURSING-PASSPORT branded home-care public page and visit request: nursing advisor review, then Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN)' }),
   // ── Kiorly Clinic
   g('clinic.kiorex_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorly.marketplace'], 'Listings PAUSED on Kiorly; confirmed bookings honoured; booking link still works'),
   g('clinic.commission_settlement', 'kiorly-clinic', 'COMMERCIAL', GM, ['clinic.kiorex_listing'], 'New commission charges stop; invoices = subscription only; confirmed charges still settle', { moneyPath: true }),

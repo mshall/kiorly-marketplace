@@ -6,6 +6,8 @@ import { AuthUser, CurrentUser, OpsOnly, Public, StepUp, SuperAdminOnly } from '
 import { flagConsoleOf, flagOwner, ownsFlagProduct } from '../auth/auth-public';
 import { badRequest, forbidden } from '../common/errors';
 import { FLAG_ALIASES, FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
+import type { FlagScope } from './flag-catalogue';
+import { LOCAL_HIERARCHY_SCOPES } from './flag-hierarchy';
 import { FlagGuard } from './flag.guard';
 import { FlagDefinitionSyncService } from './flag-definition-sync.service';
 import { FlagsService } from './flags.service';
@@ -13,7 +15,8 @@ import { ProductKeyGuard } from './product-key.guard';
 import { AdminFlagDto, FlagDefinitionDriftDto, GateBoardDto, GateRecordedDto, EffectiveFlagsDto, FlagAuditDto, FlagChangeRequestDto, FlagDefinitionDto, FlagSnapshotDto, RequestDecisionDto, PropagationDto, ProductRegistrationDto, ReleaseCohortDto, SetFlagResultDto, SweepResultDto, VersionDto } from './control-plane.dto';
 
 class SetFlagBody {
-  @IsIn(['GLOBAL', 'MARKET', 'ORG', 'COHORT']) scope!: 'GLOBAL' | 'MARKET' | 'ORG' | 'COHORT';
+  // D-37: the local hierarchy scopes are accepted by validation only; FlagsService still enforces the per-definition opt-in (`hierarchyScopes`).
+  @IsIn(['GLOBAL', 'MARKET', 'ORG', 'COHORT', ...LOCAL_HIERARCHY_SCOPES]) scope!: FlagScope;
   @IsOptional() @IsString() scopeId?: string;
   @IsIn(['ON', 'OFF']) value!: 'ON' | 'OFF';
   @IsString() @MaxLength(500) reason!: string;

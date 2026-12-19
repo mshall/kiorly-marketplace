@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module';
+import { RelationshipsModule } from '../relationships/relationships-public';
+import { ProviderDomainsSelfController } from './provider-domains-self.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProviderDomainsAdminController } from './provider-domains.controller';
 import { ProviderDomainsGuard, loadProviderDomainsConfig } from './provider-domains.config';
@@ -13,8 +15,8 @@ import { ProviderDomainsRepoToken } from './provider-domains.tokens';
  * Cache purging, TLS issuance and owner notification are ports with no-op defaults; lanes V5-D (TLS, CDN) and V5-F (entitlements, notices) bind them.
  */
 @Module({
-  imports: [PrismaModule],
-  controllers: [ProviderDomainsAdminController],
+  imports: [PrismaModule, RelationshipsModule],
+  controllers: [ProviderDomainsAdminController, ProviderDomainsSelfController],
   providers: [
     ProviderDomainsGuard,
     { provide: ProviderDomainsRepoToken, inject: [PrismaService], useFactory: (db: PrismaService) => new PrismaRegistry(db) },
