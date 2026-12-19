@@ -6,7 +6,15 @@ import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from '../ops/ops-public';
-import { assertTicketInScope, canAccessPatientAccountAdmin, supportSlaSummary, ticketScopeFor, ticketScopeWhere } from '../ops/ops-public';
+import {
+  SUPPORT_WORKLOAD_ROW_LIMIT,
+  assertTicketInScope,
+  canAccessPatientAccountAdmin,
+  measureSupportWorkload,
+  supportSlaSummary,
+  ticketScopeFor,
+  ticketScopeWhere,
+} from '../ops/ops-public';
 import { maskedPatientAccountLookup } from './patient-account-lookup';
 import { assertEnterpriseDomain } from './enterprise-ops-flags';
 import { configSnapshot } from './config-governance';
@@ -83,20 +91,40 @@ export class EnterpriseOpsService {
     return ticketScopeFor(u);
   }
 
+  /**
+   * OPS-06 support queue board: SLA summary per queue + D-73 measured workload / reopen / resolution
+   * quality over the same scoped tickets. Staffing capacity, seasonality and deflection stay UNPROVEN
+   * (no evidence source exists on tickets); customer satisfaction stays UNAVAILABLE until responses are
+   * explicitly recorded — nothing here is forecast or inferred from ticket volume.
+   */
   async supportQueues(u: AuthUser) {
     assertEnterpriseDomain('supportOps');
     const scope = this.ticketScope(u);
+    const scopeWhere = ticketScopeWhere(scope);
+    const now = new Date();
     const open = await this.prisma.controlCenterSupportTicket.findMany({
-      where: { status: { in: ['OPEN', 'IN_PROGRESS'] }, ...ticketScopeWhere(scope) },
+      where: { status: { in: ['OPEN', 'IN_PROGRESS'] }, ...scopeWhere },
       select: { queue: true, createdAt: true, priority: true, productScope: true, market: true },
       take: 500,
+    });
+    const workloadRows = await this.prisma.controlCenterSupportTicket.findMany({
+      where: scopeWhere,
+      orderBy: { updatedAt: 'desc' },
+      take: SUPPORT_WORKLOAD_ROW_LIMIT,
+      select: { id: true, status: true, priority: true, queue: true, assigneeSub: true, reopenCount: true },
     });
     const byQueue = Object.fromEntries(SUPPORT_QUEUES.map((q) => [q, { count: 0, sla: supportSlaSummary([]) }])) as Record<string, { count: number; sla: ReturnType<typeof supportSlaSummary> }>;
     for (const q of SUPPORT_QUEUES) {
       const rows = open.filter((r) => normalizeSupportQueue(r.queue) === q);
-      byQueue[q] = { count: rows.length, sla: supportSlaSummary(rows) };
+      byQueue[q] = { count: rows.length, sla: supportSlaSummary(rows, now) };
     }
-    return { queues: SUPPORT_QUEUES, byQueue, scope: { products: scope.productScopes, markets: scope.markets } };
+    const workload = measureSupportWorkload(workloadRows, {
+      now,
+      truncated: workloadRows.length >= SUPPORT_WORKLOAD_ROW_LIMIT,
+      // No customer-satisfaction response is linked to ControlCenterSupportTicket yet; never invent one.
+      satisfactionResponses: [],
+    });
+    return { queues: SUPPORT_QUEUES, byQueue, scope: { products: scope.productScopes, markets: scope.markets }, workload };
   }
 
   async routeTicket(u: AuthUser, id: string, body: Record<string, unknown>) {
