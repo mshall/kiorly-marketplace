@@ -43,6 +43,9 @@ export const MODULE_REGISTRY: Readonly<Record<string, { product: ProductKey | 'P
   'dental.request': { product: 'DENTAL', label: 'Dental appointment request' },
   'radiology.request': { product: 'RADIOLOGY', label: 'Radiology request' },
   'nursing.visit_request': { product: 'NURSING', label: 'Nursing visit request' },
+  'nursing.coverage': { product: 'NURSING', label: 'Nursing coverage areas' },
+  'nursing.packages': { product: 'NURSING', label: 'Nursing visit packages' },
+  'nursing.family_request': { product: 'NURSING', label: 'Family member visit request' },
   'platform.portal_handoff': { product: 'PLATFORM', label: 'Patient portal handoff' },
 };
 

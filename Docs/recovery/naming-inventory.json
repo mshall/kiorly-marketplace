@@ -19214,7 +19214,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    35640
+    36101
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -19224,10 +19224,10 @@
    "token": "KIOREX",
    "count": 4,
    "lines": [
-    36542,
-    36591,
-    40074,
-    40077
+    37003,
+    37052,
+    40535,
+    40538
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -19237,8 +19237,8 @@
    "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    36542,
-    36591
+    37003,
+    37052
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19248,10 +19248,10 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 4,
    "lines": [
-    36641,
-    36652,
-    36666,
-    39081
+    37102,
+    37113,
+    37127,
+    39542
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19261,8 +19261,8 @@
    "token": "kiorex_pay",
    "count": 2,
    "lines": [
-    37044,
-    37052
+    37505,
+    37513
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19272,7 +19272,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    41467
+    41928
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19282,7 +19282,7 @@
    "token": "kiorex-account",
    "count": 1,
    "lines": [
-    35640
+    36101
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19302,7 +19302,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    37164
+    37625
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -19314,8 +19314,8 @@
    "lines": [
     5716,
     5716,
-    36932,
-    51163
+    37393,
+    51624
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -19325,11 +19325,11 @@
    "token": "X-Kiorex-Assist",
    "count": 5,
    "lines": [
-    66680,
-    66706,
-    66759,
-    66789,
-    66964
+    67141,
+    67167,
+    67220,
+    67250,
+    67425
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19339,7 +19339,7 @@
    "token": "x-kiorex-enrolment",
    "count": 1,
    "lines": [
-    68715
+    69176
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19349,14 +19349,14 @@
    "token": "x-kiorex-market",
    "count": 8,
    "lines": [
-    82775,
-    82848,
-    82871,
-    84726,
-    86348,
-    86372,
-    86395,
-    86418
+    83236,
+    83309,
+    83332,
+    85187,
+    86809,
+    86833,
+    86856,
+    86879
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19366,7 +19366,7 @@
    "token": "X-Kiorex-Product-Key",
    "count": 1,
    "lines": [
-    42853
+    43314
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -19376,7 +19376,7 @@
    "token": "x-kiorex-signature",
    "count": 1,
    "lines": [
-    79448
+    79909
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -22857,8 +22857,8 @@
    "lines": [
     68894,
     68931,
-    70252,
-    70286
+    70254,
+    70288
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22868,18 +22868,18 @@
    "token": "kiorex",
    "count": 102,
    "lines": [
-    70967,
-    70996,
-    71025,
-    71047,
-    71067,
-    71091,
-    71112,
-    71135,
-    71157,
-    71184,
-    71212,
-    71234
+    70969,
+    70998,
+    71027,
+    71049,
+    71069,
+    71093,
+    71114,
+    71137,
+    71159,
+    71186,
+    71214,
+    71236
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22889,18 +22889,18 @@
    "token": "Kiorex",
    "count": 20,
    "lines": [
-    71612,
-    71771,
+    71614,
     71773,
-    71994,
-    72250,
-    73610,
-    73633,
-    73746,
-    74948,
-    74952,
-    74969,
-    74973
+    71775,
+    71996,
+    72252,
+    73612,
+    73635,
+    73748,
+    74950,
+    74954,
+    74971,
+    74975
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22910,12 +22910,12 @@
    "token": "kiorex-account",
    "count": 6,
    "lines": [
-    71622,
-    73366,
-    73386,
-    73408,
-    73430,
-    73473
+    71624,
+    73368,
+    73388,
+    73410,
+    73432,
+    73475
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22925,11 +22925,11 @@
    "token": "kiorex-platform",
    "count": 5,
    "lines": [
-    70328,
-    71589,
-    71793,
-    71838,
-    73700
+    70330,
+    71591,
+    71795,
+    71840,
+    73702
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22939,8 +22939,8 @@
    "token": "lab.kiorex_bookings",
    "count": 2,
    "lines": [
-    71191,
-    73731
+    71193,
+    73733
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22950,7 +22950,7 @@
    "token": "legacyKiorexStrings",
    "count": 1,
    "lines": [
-    77311
+    77313
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22960,7 +22960,7 @@
    "token": "nurse.individual_kiorex_listing",
    "count": 1,
    "lines": [
-    73343
+    73345
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -22970,8 +22970,8 @@
    "token": "pharmacy.kiorex_orders",
    "count": 2,
    "lines": [
-    71164,
-    73510
+    71166,
+    73512
    ],
    "why": "ADR / rename log: records what was true when written"
   },

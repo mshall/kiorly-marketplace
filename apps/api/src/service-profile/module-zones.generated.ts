@@ -97,6 +97,7 @@ export const ROOT_MODULE_ZONES: Record<string, { dir: string; zone: Zone }> = {
   ProviderSiteBookingModule: { dir: 'provider-site-booking', zone: 'PROVIDER' },
   ProviderSiteClinicModule: { dir: 'provider-site-clinic', zone: 'PROVIDER' },
   ProviderSiteLabModule: { dir: 'provider-site-lab', zone: 'PROVIDER' },
+  ProviderSiteNursingModule: { dir: 'provider-site-nursing', zone: 'PROVIDER' },
   ProviderSitePharmacyModule: { dir: 'provider-site-pharmacy', zone: 'PROVIDER' },
   ProviderSiteRadiologyModule: { dir: 'provider-site-radiology', zone: 'PROVIDER' },
   ProviderSiteSeoModule: { dir: 'provider-site-seo', zone: 'PROVIDER' },
