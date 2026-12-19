@@ -147,6 +147,40 @@ describe('Diagnostic Wallet (contracts 1.17.0 consumers, ADR-100; synthetic data
     await c.http().get('/api/v1/me/wallet/reports?ownerSub=sub_amira').set(other).expect(403); // revoked
   });
 
+  it('D-69: wallet share requires explicit LAB_RESULTS opt-in (default deny), enforces the declared profile scope and returns only a redacted minimum-necessary view', async () => {
+    await gate('kiorly.diagnostic_wallet');
+    // an uploaded report exists, but there is no record-share opt-in: creating a share is refused and writes no row
+    const up = (await c.http().post('/api/v1/me/wallet/external-reports').set(auth).send({ fileName: 'outside.pdf', mimeType: 'application/pdf', contentBase64: PDF }).expect(201)).body;
+    expect((await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [up.id] }).expect(403)).body.code).toBe('DIAGNOSTICS_OPT_IN_REQUIRED');
+    expect(await c.prisma.walletShare.count()).toBe(0);
+
+    await grantScope();
+    await structured();
+    const rec = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });
+    const s = (await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [rec.id], hours: 2 }).expect(201)).body;
+    const view = (await c.http().get(`/api/v1/wallet/shared/${s.token}`).expect(200)).body;
+    expect(view.items[0].id).toBe('item-1'); // opaque per-response id, not the internal SharedRecord id
+    expect(view.items[0].results[0]).toEqual({ analyteName: 'Glucose', value: 90, unit: 'mg/dL', refLow: 70, refHigh: 100, flag: 'NORMAL', method: 'Hexokinase', normalised: { value: 0.9, unit: 'g/L' } });
+    const json = JSON.stringify(view);
+    for (const forbidden of ['kx_rec', rec.id, 'rep_1', 'vr_synthetic', 'lab_1', 'sub_amira', 'Amira', 'dependantId', 'reportId', 'verifyRef', 'recordId', 'testCode', 'loincNum', 'analyteKey', 'hasFile']) expect(json).not.toContain(forbidden);
+
+    // declared scope: once the record moves to a dependant profile it leaves the self share; a dependant share shows only that profile
+    const dep = (await c.http().post('/api/v1/me/dependants').set(auth).send({ nameEn: 'Kid Samy', dateOfBirth: '2022-05-05', relationship: 'CHILD' }).expect(201)).body;
+    await c.http().post(`/api/v1/me/wallet/records/${rec.id}/assign`).set(auth).send({ dependantId: dep.id }).expect(200);
+    expect((await c.http().get(`/api/v1/wallet/shared/${s.token}`).expect(200)).body.items).toEqual([]);
+    const sd = (await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [rec.id], dependantId: dep.id }).expect(201)).body;
+    expect((await c.http().get(`/api/v1/wallet/shared/${sd.token}`).expect(200)).body.items).toHaveLength(1);
+    await c.http().post(`/api/v1/me/wallet/records/${rec.id}/assign`).set(auth).send({}).expect(200);
+    expect((await c.http().get(`/api/v1/wallet/shared/${sd.token}`).expect(200)).body.items).toEqual([]);
+
+    // withdrawing the opt-in ends existing share links (uniform 404) and blocks new ones; no consent row means deny
+    const sharesBefore = await c.prisma.walletShare.count();
+    await c.http().put('/api/v1/me/record-sharing/LAB_RESULTS').set(auth).send({ granted: false }).expect(200);
+    await c.http().get(`/api/v1/wallet/shared/${sd.token}`).expect(404);
+    expect((await c.http().post('/api/v1/me/wallet/shares').set(auth).send({ recordIds: [up.id] }).expect(403)).body.code).toBe('DIAGNOSTICS_OPT_IN_REQUIRED');
+    expect(await c.prisma.walletShare.count()).toBe(sharesBefore);
+  });
+
   it('secure share: token once, expiry, revoke, withdrawn cannot be shared, uniform 404, no patient identity in the view', async () => {
     await gate('kiorly.diagnostic_wallet'); await grantScope(); await structured();
     const rec = await c.prisma.sharedRecord.findFirstOrThrow({ where: { kind: 'LAB_STRUCTURED' } });

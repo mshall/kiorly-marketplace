@@ -5,6 +5,7 @@ import { toCanonical, unitInfo, type UnitFamily } from './ucum';
  * LabStructuredResultsShared (or from a patient upload, which carries no structured values at all). Originals are kept verbatim.
  */
 export type VerifyStatus = 'VERIFIED' | 'UNVERIFIED' | 'WITHDRAWN';
+export interface PerformingLab { labId: string; name: string; branch?: string }
 export interface WalletResult {
   recordId: string; reportId: string; reportVersion: number; verifyStatus: VerifyStatus; verifyRef?: string | null;
   analyteKey: string; analyteName: string; testCode?: string; loincNum?: string;
@@ -12,21 +13,33 @@ export interface WalletResult {
   /** Original value exactly as the lab released it. */
   value: number | string; unit?: string; ucumUnit?: string;
   refLow?: number | null; refHigh?: number | null; refText?: string; flag?: string; method?: string;
-  performingLab: { labId: string; name: string; branch?: string };
+  performingLab: PerformingLab;
   collectedAt?: string; releasedAt?: string;
   /** Derived, never replaces the original: present only when the unit is recognised. */
   normalised?: { value: number; unit: string; family: UnitFamily };
 }
 
 const clean = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+const cap = (v: unknown, max: number): string | undefined => (typeof v === 'string' ? v.slice(0, max) : undefined);
+/**
+ * D-69 minimum necessary data collection: lab provenance is an allow-list projection of the event's
+ * performingLab object. Any other field a sender attaches (contact details, addresses, extra ids, free text)
+ * is never stored, encrypted or shared.
+ */
+export function performingLabOf(raw: unknown): PerformingLab {
+  const x = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const branch = cap(x.branch, 200);
+  return { labId: cap(x.labId, 100) ?? '', name: cap(x.name, 200) ?? '', ...(branch !== undefined ? { branch } : {}) };
+}
 export function analyteKeyOf(i: { loincNum?: string; testCode?: string; analyteName: string }): string {
   return i.loincNum ? `loinc:${i.loincNum.trim()}` : `name:${clean(i.testCode ? `${i.testCode}|${i.analyteName}` : i.analyteName)}`;
 }
 export function methodKey(m?: string | null): string | null { const k = m ? clean(m) : ''; return k || null; }
 
 /** Event items -> wallet results. Items that do not carry the required fields are dropped, never repaired. */
-export function resultsFromEvent(e: { reportId: string; reportVersion: number; verifyRef?: string; performingLab: { labId: string; name: string; branch?: string }; collectedAt?: string; releasedAt?: string; items: any[] }, recordId: string): WalletResult[] {
+export function resultsFromEvent(e: { reportId: string; reportVersion: number; verifyRef?: string; performingLab: PerformingLab; collectedAt?: string; releasedAt?: string; items: any[] }, recordId: string): WalletResult[] {
   const out: WalletResult[] = [];
+  const lab = performingLabOf(e.performingLab);
   for (const it of Array.isArray(e.items) ? e.items : []) {
     if (!it || typeof it.analyteName !== 'string' || !it.analyteName.trim() || !['NUMERIC', 'TEXT', 'QUALITATIVE'].includes(it.valueType)) continue;
     const numeric = it.valueType === 'NUMERIC';
@@ -34,7 +47,7 @@ export function resultsFromEvent(e: { reportId: string; reportVersion: number; v
     const r: WalletResult = {
       recordId, reportId: e.reportId, reportVersion: e.reportVersion, verifyStatus: 'VERIFIED', verifyRef: e.verifyRef ?? null,
       analyteKey: analyteKeyOf(it), analyteName: it.analyteName.slice(0, 200), testCode: it.testCode, loincNum: it.loincNum, valueType: it.valueType, value: it.value, unit: it.unit, ucumUnit: it.ucumUnit,
-      refLow: it.refLow ?? null, refHigh: it.refHigh ?? null, refText: it.refText, flag: it.flag, method: it.method, performingLab: e.performingLab, collectedAt: e.collectedAt, releasedAt: e.releasedAt,
+      refLow: it.refLow ?? null, refHigh: it.refHigh ?? null, refText: it.refText, flag: it.flag, method: it.method, performingLab: lab, collectedAt: e.collectedAt, releasedAt: e.releasedAt,
     };
     if (numeric) { const n = toCanonical(it.value, it.unit, it.ucumUnit); if (n) r.normalised = n; }
     out.push(r);
