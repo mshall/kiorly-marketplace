@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
  * this spec runs it inside the unit suite: every model has exactly one database, no relation crosses a database,
  * generated files are fresh, and the gate itself catches a cross-database relation (fixture).
  */
-const API = resolve(__dirname, '..', '..');
+const API = resolve(__dirname, '..', '..', '..');
 const run = (...args: string[]) => execFileSync('node', ['scripts/data-split.mjs', ...args], { cwd: API, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const json = (rel: string) => JSON.parse(readFileSync(resolve(API, rel), 'utf8'));
 

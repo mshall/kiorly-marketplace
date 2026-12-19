@@ -19,6 +19,7 @@
     "test:contract": "NODE_OPTIONS=--experimental-vm-modules jest --selectProjects integration --runInBand --testPathPatterns contract",
     "test:flag-off": "NODE_OPTIONS=--experimental-vm-modules jest --selectProjects integration --runInBand --testPathPatterns flag-off",
     "prisma:generate": "prisma generate",
+    "prisma:generate:all": "prisma generate && node scripts/data-split.mjs schemas && prisma generate --config prisma/split/marketplace.config.ts && prisma generate --config prisma/split/provider.config.ts && prisma generate --config prisma/split/platform.config.ts",
     "data-split:sync": "node scripts/data-split.mjs sync",
     "data-split:check": "node scripts/data-split.mjs check",
     "data-split:report": "node scripts/data-split.mjs report",

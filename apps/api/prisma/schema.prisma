@@ -158,6 +158,39 @@ model KvState {
   updatedAt DateTime @updatedAt
 }
 
+/// Cross-database event inbox (data split, Docs/DATA_SEPARATION_PLAN.md section 5). One row per (consumer, eventId): a redelivered outbox event hits the unique key and is skipped,
+/// so consumers are idempotent. Written in the same transaction as the consumer's own change. Exists in every database (replicated kernel table).
+model InboxEvent {
+  id          String    @id @default(cuid())
+  consumer    String // logical consumer, e.g. "replica" or "audit-writer"
+  eventId     String // id of the source outbox row (the idempotency key)
+  sourceDb    String // MARKETPLACE | PROVIDER | PLATFORM
+  type        String
+  payload     Json
+  status      String    @default("RECEIVED") // RECEIVED | PROCESSED
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([consumer, eventId])
+  @@index([status, receivedAt])
+  @@index([type, receivedAt])
+}
+
+/// Event-fed read replica of a table owned by another database (data split). One row per source record; `version` is monotonic per record (older events are ignored).
+/// Read-only for its database's code: only the replica applier writes it. Never joined with local tables.
+model ReplicaRecord {
+  model     String
+  recordId  String
+  sourceDb  String
+  version   BigInt
+  payload   Json
+  deleted   Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@id([model, recordId])
+  @@index([model, updatedAt])
+}
+
 // ───────────────────────── auth sessions (KXM-AC-05) ─────────────────────────
 
 model AuthSession {

@@ -4,7 +4,7 @@
     "MARKETPLACE": 300,
     "PROVIDER": 97,
     "PLATFORM": 171,
-    "REPLICATED": 2
+    "REPLICATED": 4
   },
   "databases": {
     "MARKETPLACE": "DATABASE_URL_MARKETPLACE",
@@ -12,8 +12,10 @@
     "PLATFORM": "DATABASE_URL_PLATFORM"
   },
   "replicatedKernel": [
+    "InboxEvent",
     "KvState",
-    "OutboxEvent"
+    "OutboxEvent",
+    "ReplicaRecord"
   ],
   "payLedger": {
     "models": [
@@ -1065,6 +1067,11 @@
       "db": "PLATFORM",
       "zone": "SHARED",
       "basis": "inferred"
+    },
+    "InboxEvent": {
+      "db": "ALL",
+      "zone": "SHARED",
+      "basis": "replicated-kernel"
     },
     "IntegrationProfile": {
       "db": "PLATFORM",
@@ -2490,6 +2497,11 @@
       "db": "PLATFORM",
       "zone": "SHARED",
       "basis": "inferred"
+    },
+    "ReplicaRecord": {
+      "db": "ALL",
+      "zone": "SHARED",
+      "basis": "replicated-kernel"
     },
     "ResolutionCase": {
       "db": "MARKETPLACE",
