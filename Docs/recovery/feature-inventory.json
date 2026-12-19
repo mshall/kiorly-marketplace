@@ -3,8 +3,8 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "a53dd1dd6af3b32048257ef9efaf7ec21c941dab",
-  "baseRef": "claude/v5e-entitlements"
+  "commit": "31b3c9e647ee017000dca5c50b33f1569af190ed",
+  "baseRef": "claude/v6f-pharmacy"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
  "counts": {
@@ -31,9 +31,9 @@
   "featuresNoRoleCanOpen": 2,
   "uniqueUiFilesAnalysed": 371,
   "i18nKeyCallsChecked": 10136,
-  "backendOperations": 2304,
+  "backendOperations": 2333,
   "backendAdminOperations": 1105,
-  "backendControllers": 273,
+  "backendControllers": 274,
   "frontendApiCallSites": 590,
   "frontendApiCallSitesUnresolved": 14,
   "frontendDistinctEndpoints": 573,
@@ -43,10 +43,10 @@
   "envSwitches": 9,
   "roles": 27,
   "i18nNamespaces": 55,
-  "i18nKeysEn": 8706,
-  "i18nKeysAr": 8730,
-  "i18nKeysFr": 8722,
-  "i18nKeysEs": 8722,
+  "i18nKeysEn": 8707,
+  "i18nKeysAr": 8731,
+  "i18nKeysFr": 8723,
+  "i18nKeysEs": 8723,
   "findings": 40
  },
  "findingsBySeverity": {
@@ -61970,6 +61970,470 @@
    },
    {
     "method": "GET",
+    "path": "/provider/my-website/sites",
+    "operationId": "MyWebsiteController_sites",
+    "controller": "MyWebsiteController",
+    "handler": "sites",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/preview",
+    "operationId": "MyWebsiteController_preview",
+    "controller": "MyWebsiteController",
+    "handler": "preview",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}",
+    "operationId": "MyWebsiteController_overview",
+    "controller": "MyWebsiteController",
+    "handler": "overview",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/appearance",
+    "operationId": "MyWebsiteController_appearance",
+    "controller": "MyWebsiteController",
+    "handler": "appearance",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/offerings",
+    "operationId": "MyWebsiteController_offerings",
+    "controller": "MyWebsiteController",
+    "handler": "offerings",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/draft",
+    "operationId": "MyWebsiteController_draft",
+    "controller": "MyWebsiteController",
+    "handler": "draft",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/draft",
+    "operationId": "MyWebsiteController_open",
+    "controller": "MyWebsiteController",
+    "handler": "open",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/draft/edit",
+    "operationId": "MyWebsiteController_edit",
+    "controller": "MyWebsiteController",
+    "handler": "edit",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/draft/discard",
+    "operationId": "MyWebsiteController_discard",
+    "controller": "MyWebsiteController",
+    "handler": "discard",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/draft/submit",
+    "operationId": "MyWebsiteController_submit",
+    "controller": "MyWebsiteController",
+    "handler": "submit",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/draft/review",
+    "operationId": "MyWebsiteController_review",
+    "controller": "MyWebsiteController",
+    "handler": "review",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/compare",
+    "operationId": "MyWebsiteController_compare",
+    "controller": "MyWebsiteController",
+    "handler": "compare",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/readiness",
+    "operationId": "MyWebsiteController_readiness",
+    "controller": "MyWebsiteController",
+    "handler": "readiness",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/preview-links",
+    "operationId": "MyWebsiteController_previewLink",
+    "controller": "MyWebsiteController",
+    "handler": "previewLink",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/publish",
+    "operationId": "MyWebsiteController_publish",
+    "controller": "MyWebsiteController",
+    "handler": "publish",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/schedule",
+    "operationId": "MyWebsiteController_schedule",
+    "controller": "MyWebsiteController",
+    "handler": "schedule",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/history",
+    "operationId": "MyWebsiteController_history",
+    "controller": "MyWebsiteController",
+    "handler": "history",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/rollback",
+    "operationId": "MyWebsiteController_rollback",
+    "controller": "MyWebsiteController",
+    "handler": "rollback",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/unpublish",
+    "operationId": "MyWebsiteController_unpublish",
+    "controller": "MyWebsiteController",
+    "handler": "unpublish",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/access",
+    "operationId": "MyWebsiteController_access",
+    "controller": "MyWebsiteController",
+    "handler": "access",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/access/grant",
+    "operationId": "MyWebsiteController_grant",
+    "controller": "MyWebsiteController",
+    "handler": "grant",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/access/revoke",
+    "operationId": "MyWebsiteController_revoke",
+    "controller": "MyWebsiteController",
+    "handler": "revoke",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/policy",
+    "operationId": "MyWebsiteController_policy",
+    "controller": "MyWebsiteController",
+    "handler": "policy",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/launch",
+    "operationId": "MyWebsiteController_launchStart",
+    "controller": "MyWebsiteController",
+    "handler": "launchStart",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/launch",
+    "operationId": "MyWebsiteController_launchRuns",
+    "controller": "MyWebsiteController",
+    "handler": "launchRuns",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/provider/my-website/sites/{siteId}/launch/{runId}",
+    "operationId": "MyWebsiteController_launchGet",
+    "controller": "MyWebsiteController",
+    "handler": "launchGet",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/launch/{runId}/step",
+    "operationId": "MyWebsiteController_launchStep",
+    "controller": "MyWebsiteController",
+    "handler": "launchStep",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/launch/{runId}/assist",
+    "operationId": "MyWebsiteController_launchAssist",
+    "controller": "MyWebsiteController",
+    "handler": "launchAssist",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/provider/my-website/sites/{siteId}/launch/{runId}/abandon",
+    "operationId": "MyWebsiteController_launchAbandon",
+    "controller": "MyWebsiteController",
+    "handler": "launchAbandon",
+    "file": "apps/api/src/provider-sites/my-website/my-website.controller.ts",
+    "tag": "provider-sites",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
     "path": "/admin/provider-domains/commercial/overview",
     "operationId": "ProviderEntitlementsAdminController_overview",
     "controller": "ProviderEntitlementsAdminController",
@@ -61980,7 +62444,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -61996,7 +62466,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -62012,7 +62488,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -62028,7 +62510,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -62044,7 +62532,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -62060,7 +62554,13 @@
      "openapi",
      "controller"
     ],
-    "adminClass": null,
+    "adminClass": {
+     "class": "BUSINESS",
+     "workspace": "business",
+     "productScope": "business",
+     "dataSensitivity": "OPERATIONAL",
+     "mfaStepUpHint": null
+    },
     "consumedByOpsUi": false,
     "consumedByOtherClient": true
    },
@@ -76032,6 +76532,7 @@
    "whenOff": "No online ordering",
    "uiFeatures": [],
    "apiFiles": [
+    "apps/api/src/provider-site-pharmacy/provider-site-pharmacy.module.ts",
     "apps/api/src/provider-sites/site-model.ts"
    ],
    "enforcedInApi": true
@@ -76437,8 +76938,8 @@
   "namespaces": [
    {
     "ns": "locales/en.json+ar.json",
-    "keys": 2496,
-    "arKeys": 2496
+    "keys": 2497,
+    "arKeys": 2497
    },
    {
     "ns": "automation",
