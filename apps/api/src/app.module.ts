@@ -93,6 +93,7 @@ import { ProviderSiteLabModule } from './provider-site-lab/provider-site-lab-pub
 import { ProviderSiteRadiologyModule } from './provider-site-radiology/provider-site-radiology-public';
 import { ProviderSiteClinicModule } from './provider-site-clinic/provider-site-clinic-public';
 import { ProviderSiteDentalModule } from './provider-site-dental/provider-site-dental-public';
+import { ProviderSitePharmacyModule } from './provider-site-pharmacy/provider-site-pharmacy-public';
 import { CommissionsModule } from './commissions/commissions-public';
 import { FinanceDocumentsModule } from './finance-documents/finance-documents-public';
 import { TelemedicineModule } from './telemedicine/telemedicine-public';

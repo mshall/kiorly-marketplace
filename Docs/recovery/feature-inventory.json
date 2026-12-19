@@ -3,7 +3,7 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "cc904efc76d36ae8d475a11780b0589e2323a214",
+  "commit": "33fec62296e01c70a76a6540edd2568a4c876870",
   "baseRef": "claude/v6h-dental"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
@@ -76632,6 +76632,7 @@
    "whenOff": "No online ordering",
    "uiFeatures": [],
    "apiFiles": [
+    "apps/api/src/provider-site-pharmacy/provider-site-pharmacy.module.ts",
     "apps/api/src/provider-sites/site-model.ts"
    ],
    "enforcedInApi": true
