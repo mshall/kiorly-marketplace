@@ -3,8 +3,8 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "658bcc41950f6945c362a56724120e2205317db1",
-  "baseRef": "claude/v6e-clinic"
+  "commit": "179fc331f11b99285e00023b7d51c26edf10bdfa",
+  "baseRef": "claude/v6i-radiology"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
  "counts": {
@@ -70194,7 +70194,11 @@
    "whenOff": "Public centre page answers the same 404 as an unknown slug; staff routes refused",
    "uiFeatures": [],
    "apiFiles": [
-    "apps/api/src/control-plane/gate-catalogue.ts"
+    "apps/api/src/control-plane/gate-catalogue.ts",
+    "apps/api/src/provider-site-radiology/provider-site-radiology.module.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.binding.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.service.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.testkit.ts"
    ],
    "enforcedInApi": true
   },
