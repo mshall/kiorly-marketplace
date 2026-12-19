@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { MemoryBookingSiteStore } from '../provider-site-booking/memory-store';
+import { MemoryBookingSiteStore } from '../provider-site-booking/provider-site-booking-public';
 import { ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import type { CallContext } from '../provider-sites/provider-sites-public';
 import { overlaps, isHolding, type NursingProviderRow, type StaffRecord, type VisitRecord } from './nursing-site-core';
@@ -128,7 +128,7 @@ export function buildNursing(o: { directBps?: number } = {}) {
     siteFacts: async (siteId) => (served.has(siteId) ? { siteServes: true, canonicalHost: `${siteId}.sites.test.kiorly.com`, hostOrigin: 'INCLUDED', slug: siteId, locale: 'ar' } : null),
     directAgreement: async () => ({ version: 'direct-none-v1', contracted: !!o.directBps, percentBps: o.directBps ?? 0 }),
   };
-  const siteBooking = new ProviderSiteBookingService(new MemoryBookingSiteStore(), 'https://app.test.kiorly.com', clock.now);
+  const siteBooking = new ProviderSiteBookingService(new MemoryBookingSiteStore(), 'https://app.test.kiorly.example', clock.now);
   const svc = new NursingSiteService(deps, siteBooking);
   const ctx = (over: Partial<CallContext> & { guest?: string; sub?: string; site?: SiteScope } = {}): CallContext => {
     const site = over.site ?? SITE;

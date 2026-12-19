@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Provider } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import { FamilyHubService } from '../family-hub/family-hub-public';
-import { authorize } from '../family-hub/family-hub-core';
+import { authorize } from '../family-hub/family-hub-public';
 import { PayService } from '../pay/pay-public';
 import { normalizeDistrict } from '../common/district';
 import type { CredentialKind, NursingPackage, NursingProviderRow, NursingService } from './nursing-site-core';
