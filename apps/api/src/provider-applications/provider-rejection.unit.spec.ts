@@ -1,3 +1,4 @@
+import { operatingModeOf } from '../applicant-portal/applicant-portal-public';
 import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { ApiError } from '../common/errors';
 import { ProviderApplicationsService } from './provider-applications.service';
@@ -9,8 +10,8 @@ import {
 /** D-67: the applicant-facing rejection vocabulary, its strict decoding and the service gate that only accepts public codes. */
 
 const AT = '2026-12-04T09:00:00.000Z';
-const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE', orgRef: 'org_u' });
-const baseRecord = () => providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE', verificationMode: 'FIXTURE', at: AT, by: 'ops' }, pack());
+const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: operatingModeOf('B'), orgRef: 'org_u' });
+const baseRecord = () => providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: operatingModeOf('B'), verificationMode: 'FIXTURE', at: AT, by: 'ops' }, pack());
 const rejected = (reason?: string) => {
   const p = pack();
   const submitted = providerOnboardingWorkflow.apply(baseRecord(), { idempotencyKey: 'k1', at: AT, by: 'ops', command: { type: 'TRANSITION', to: 'SUBMITTED' } }, p);
