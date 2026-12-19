@@ -12,6 +12,10 @@ export interface Setup { market?: string; providerType?: "PROFESSIONAL" | "ORGAN
 export interface Question { key: string; section: "ORGANISATION" | "CREDENTIALS"; type: "text" | "number" | "date" | "select"; required: boolean; label: string; pattern?: string; maxLength?: number; min?: number; max?: number; options?: string[]; future?: boolean; forDocuments: string[] }
 export type StepKey = "ACCOUNT" | "SETUP" | "ORGANISATION" | "CREDENTIALS" | "DOCUMENTS" | "REVIEW";
 export type DocState = "MISSING" | "UPLOADED" | "IN_REVIEW" | "ACCEPTED" | "NEEDS_REPLACEMENT" | "EXPIRED";
+/** D-67: the public-safe rejection explanation the applicant sees (reason code + mandatory requirements still not accepted). */
+export type RejectionReason = "MISSING_DOCUMENTS" | "DOCUMENTS_NOT_ACCEPTED" | "INFORMATION_MISMATCH" | "REQUIREMENTS_NOT_MET" | "VERIFICATION_NOT_CONFIRMED" | "NOT_APPROVED";
+export interface MissingRequirement { key: string; kind: "DOCUMENT" | "CREDENTIAL"; state: DocState | "IN_REVIEW" | "WAITING" | "CHECKING" | "NOT_CONFIRMED" | "LAPSED" }
+export interface Rejection { reasonCode: RejectionReason; messageKey: string; missingRequirements: MissingRequirement[] }
 export interface Draft {
   draftId: string; version: number; role: "OWNER" | "ASSISTANT"; assistantName?: string;
   setup: Setup; answers: Record<string, string | number>; plan: { questions: Question[]; documents: string[]; policyVersion: string };
@@ -20,7 +24,7 @@ export interface Draft {
   documents: { key: string; kind: string; required: boolean; evidenceOnly: boolean; state: DocState; canUpload: boolean; file: { id: string; name: string; sizeBytes: number; uploadedAt: string; byAssistant: boolean } | null }[];
   credentials: { key: string; state: "WAITING" | "CHECKING" | "CONFIRMED" | "NOT_CONFIRMED" | "LAPSED"; dependsOn: string[] }[];
   progress: { steps: { key: StepKey; done: boolean }[]; remaining: StepKey[]; percent: number; next: StepKey | null };
-  needsFromYou: string[]; correctionReason: string | null; timeline: { at: string; status: string }[];
+  needsFromYou: string[]; correctionReason: string | null; rejection: Rejection | null; timeline: { at: string; status: string }[];
   assistants: { assistId: string; name: string | null; until: string }[]; maxDocumentBytes: number;
 }
 export interface Me { account: { verified: boolean; email: string | null; hasPhone: boolean; name: string | null }; draft: Draft | null }
