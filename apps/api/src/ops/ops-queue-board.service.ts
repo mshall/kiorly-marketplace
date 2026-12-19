@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
-import { lanesFor, RESOLUTION_FLAG } from '../care-hub/care-hub-public';
+import { lanesFor, RESOLUTION_FLAG } from '../common/resolution-center-core';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { ENTITY_TYPES, mayManage } from '../organization-registry/organization-registry-public';
 import {

@@ -3,7 +3,7 @@ import { ImagingController } from './imaging.controller';
 import { MockImagingAdapter } from './imaging-mock.adapter';
 import { HttpImagingAdapter } from './imaging-http.adapter';
 import { SwitchingImagingAdapter } from './imaging-switching.adapter';
-import { PassportServiceTokens } from './passport-service-token';
+import { PassportServiceTokens } from '../passport/passport-public';
 import { IMAGING_PORT } from './imaging.port';
 import { ImagingService } from './imaging.service';
 import { ImagingWebhookRoutes } from './imaging-webhook.routes';

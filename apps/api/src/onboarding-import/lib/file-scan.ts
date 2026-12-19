@@ -28,21 +28,8 @@ export function sniff(b: Buffer): SniffedType {
  * EICAR is the only signature MockMalwareScanner knows. ClamAV Test adapter lives in
  * ops/control-center-cms-dam-malware.ts; GuardDuty Malware Protection for S3 is NEEDS_HUMAN.
  */
-export type MalwareScanOutcome = {
-  clean: boolean;
-  signature?: string;
-  engine?: string;
-  engineVersion?: string;
-};
-export interface MalwareScanner { scan(buf: Buffer): Promise<MalwareScanOutcome> }
-export class MockMalwareScanner implements MalwareScanner {
-  async scan(buf: Buffer): Promise<MalwareScanOutcome> {
-    return buf.includes(Buffer.from('EICAR-STANDARD-ANTIVIRUS-TEST-FILE'))
-      ? { clean: false, signature: 'EICAR-Test-File', engine: 'mock', engineVersion: 'eicar-fixture' }
-      : { clean: true, engine: 'mock', engineVersion: 'eicar-fixture' };
-  }
-}
-export const MALWARE_SCANNER = Symbol('MALWARE_SCANNER');
+import { MockMalwareScanner, MALWARE_SCANNER, type MalwareScanner, type MalwareScanOutcome } from '../../common/malware-scan';
+export { MockMalwareScanner, MALWARE_SCANNER, type MalwareScanner, type MalwareScanOutcome };
 
 const EXT_MIME: Record<string, SniffedType[]> = { pdf: ['pdf'], jpg: ['jpeg'], jpeg: ['jpeg'], png: ['png'], webp: ['webp'], heic: ['heic'], gif: ['gif'], tif: ['tiff'], tiff: ['tiff'], csv: ['text'], tsv: ['text'], sql: ['text'], txt: ['text'], xlsx: ['xlsx'] };
 

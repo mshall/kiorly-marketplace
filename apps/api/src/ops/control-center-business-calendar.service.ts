@@ -6,7 +6,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { providerAcquisitionCrmEnabled } from '../growth/growth-public';
+import { providerAcquisitionCrmEnabled } from '../common/provider-acquisition-flag';
 import { customerSuccessEnabled } from './control-center-customer-success';
 import { cmsPublishEnabled } from './control-center-cms-publish';
 import { reportingEnabled } from './control-center-reporting';

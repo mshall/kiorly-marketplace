@@ -1,0 +1,31 @@
+import { createCtx, TestCtx } from './harness';
+import { LAB_CLINIC_RELAY } from '../src/common/ports/lab-clinic-relay.port';
+import { OPS_BOOKINGS, OPS_CATALOG, OPS_CLINIC_CIRCUITS, OPS_SAFETY_CONSOLE, OPS_TRUST } from '../src/common/ports/ops-zone.port';
+import { PRODUCT_PLANS_READ } from '../src/common/ports/product-plans.port';
+import { PROVIDER_ACQUISITION_READ } from '../src/common/ports/provider-acquisition.port';
+import { GROWTH_REVENUE } from '../src/common/ports/growth-revenue.port';
+import { CROSS_PRODUCT_EVENTS } from '../src/common/ports/cross-product-events.port';
+
+/** Service separation R3: every port a shared module depends on has an in-process adapter bound by its zone, with the methods the port declares. */
+describe('service ports: adapters are bound and honour the port shape', () => {
+  let c: TestCtx;
+  beforeAll(async () => { c = await createCtx(); });
+  afterAll(async () => { await c.close(); });
+  const shape: Array<[string, unknown, string[]]> = [
+    ['LAB_CLINIC_RELAY', LAB_CLINIC_RELAY, ['forwardToClinic', 'notePerformingLab']],
+    ['OPS_BOOKINGS', OPS_BOOKINGS, ['opsList', 'opsTimeline', 'reconcileNightly', 'liquidity']],
+    ['OPS_CATALOG', OPS_CATALOG, ['opsList', 'syncOnce', 'homeGateMetric']],
+    ['OPS_TRUST', OPS_TRUST, ['queue', 'resolve', 'complaints', 'resolveComplaint']],
+    ['OPS_CLINIC_CIRCUITS', OPS_CLINIC_CIRCUITS, ['circuitStates']],
+    ['PRODUCT_PLANS_READ', PRODUCT_PLANS_READ, ['configured', 'overview']],
+    ['PROVIDER_ACQUISITION_READ', PROVIDER_ACQUISITION_READ, ['readForProvider360']],
+    ['GROWTH_REVENUE', GROWTH_REVENUE, ['recordFromEvent']],
+    ['CROSS_PRODUCT_EVENTS', CROSS_PRODUCT_EVENTS, ['onKiorlyEvent']],
+  ];
+  it.each(shape)('%s is bound with its methods', (_n, token, methods) => {
+    const impl = c.get<any>(token as any);
+    expect(impl).toBeTruthy();
+    for (const m of methods) expect(typeof impl[m]).toBe('function');
+  });
+  it('OPS_SAFETY_CONSOLE is bound (the home-visit gate reports the console as live)', () => { expect(c.get<any>(OPS_SAFETY_CONSOLE as any)).toBeTruthy(); });
+});
