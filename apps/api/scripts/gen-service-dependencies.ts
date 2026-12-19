@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '../src/service-profile/service-profile-public';
-import { ServiceHealthModule } from '../src/service-profile/service-profile-public';
+import { serviceExtras } from '../src/service-bootstrap';
 import { ROOT_MODULE_ZONES } from '../src/service-profile/module-zones.generated';
 
 useAppModule(AppModule);
@@ -34,7 +34,7 @@ async function measure(role: 'marketplace' | 'provider') {
   const deps: Array<{ module: string; reason: string }> = [];
   for (let i = 0; i < 60; i++) {
     try {
-      await Test.createTestingModule({ imports: [createServiceModule(role, [ServiceHealthModule], deps.map((d) => d.module))] }).compile();
+      await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role), deps.map((d) => d.module))] }).compile();
       return deps;
     } catch (e) {
       const msg = String((e as Error).message);

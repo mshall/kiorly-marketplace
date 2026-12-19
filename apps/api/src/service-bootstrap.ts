@@ -12,12 +12,17 @@ import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from './common/security';
 import { AppModule } from './app.module';
 import { createServiceModule, ServiceHealthModule, useAppModule, type ServiceRole } from './service-profile/service-profile-public';
+import { ServicePortsModule } from './service-ports/service-ports-public';
+import { ProviderPortsModule } from './provider-ports/provider-ports-public';
 
 /**
  * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
  * different root module: only the zone's modules and the SHARED platform load, and the other zone's dependency-only controllers answer 404.
  * `main.ts` stays the monolith and is not touched.
  */
+/** Modules a service adds to the AppModule roots: health first (its route guard must run before auth), then the signed ports and, for the provider, its port handlers. */
+export const serviceExtras = (role: Exclude<ServiceRole, 'all'>): unknown[] => [ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [])];
+
 export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   process.env.KIORLY_SERVICE_ROLE = role;
   useAppModule(AppModule);
@@ -30,7 +35,7 @@ export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   assertProductionSecrets();
   const lead = verifyLeadSigningStartup();
   console.log(`lead signing: ${lead.status}`);
-  const app = await NestFactory.create(createServiceModule(role, [ServiceHealthModule]), { rawBody: true });
+  const app = await NestFactory.create(createServiceModule(role, serviceExtras(role)), { rawBody: true });
   setupApp(app);
   console.log(`service role ${role}: other-zone controllers that are only dependencies answer 404 ROUTE_NOT_SERVED_HERE`);
   applyHttpHardening(app);
