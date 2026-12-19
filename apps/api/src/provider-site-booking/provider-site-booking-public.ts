@@ -4,3 +4,5 @@ export * from './attribution-core';
 export * from './handoff-core';
 export * from './origin-policy-core';
 export type { BookingSiteStore } from './store.port';
+
+export { MemoryBookingSiteStore } from './memory-store';
