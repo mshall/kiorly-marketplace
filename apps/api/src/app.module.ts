@@ -65,6 +65,7 @@ import { MedicalTravelModule } from './medical-travel/medical-travel-public';
 import { RevenueAssuranceModule } from './revenue-assurance/revenue-assurance-public';
 import { CareHubModule } from './care-hub/care-hub-public';
 import { ContinuityModule } from './continuity/continuity-public';
+import { FamilyHubModule } from './family-hub/family-hub-public';
 import { WorkflowAutomationModule } from './workflow-automation/workflow-automation-public';
 import { PatientModule } from './patient/patient-public';
 import { PayModule } from './pay/pay-public';
@@ -74,6 +75,7 @@ import { PassportCareModule } from './passport-care/passport-care-public';
 import { PassportScaleModule } from './passport-scale/passport-scale-public';
 import { PassportV2G7Module } from './passport-v2-g7/passport-v2-g7-public';
 import { PassportV3G5Module } from './passport-v3-g5/passport-v3-g5-public';
+import { PatientExpensesModule } from './patient-expenses/patient-expenses-public';
 import { PassportV2G5Module } from './passport-v2-g5/passport-v2-g5-public';
 import { PassportV2G1Module } from './passport-v2-g1/passport-v2-g1-public';
 import { PassportV2G6Module } from './passport-v2-g6/passport-v2-g6-public';
@@ -82,12 +84,17 @@ import { PassportV2G4Module } from './passport-v2-g4/passport-v2-g4-public';
 import { PassportV3G3Module } from './passport-v3-g3/passport-v3-g3-public';
 import { PassportV3G4Module } from './passport-v3-g4/passport-v3-g4-public';
 import { ProviderDomainsModule, ProviderSubdomainsModule } from './provider-domains/provider-domains-public';
+import { ProviderSitesModule } from './provider-sites/provider-sites-public';
+import { ProviderSiteSeoModule } from './provider-site-seo/provider-site-seo-public';
+import { ProviderSiteBookingModule } from './provider-site-booking/provider-site-booking-public';
 import { CommissionsModule } from './commissions/commissions-public';
 import { FinanceDocumentsModule } from './finance-documents/finance-documents-public';
 import { TelemedicineModule } from './telemedicine/telemedicine-public';
 import { PrismaModule } from './prisma/prisma.module';
 import { TrustModule } from './trust/trust-public';
+import { PatientTrustModule } from './patient-trust/patient-trust-public';
 import { OnboardingKpisModule } from './onboarding-kpis/onboarding-kpis-public';
+import { GrowthMetricsModule } from './growth-metrics/growth-metrics-public';
 import { ProviderSuccessModule } from './provider-success/provider-success-public';
 import { FeedbackModule } from './feedback/feedback-public';
 import { ProfessionalModule } from './professional/professional-public';
@@ -101,6 +108,6 @@ import { HelpModule } from './help/help-public';
 
 /** Modular monolith: order matters for APP_GUARD (auth before flag guard). Modules reach each other only via *-public.ts. */
 @Module({
-  imports: [PrismaModule, OutboxModule, MessagingModule, ChannelConfigModule, ProvidersModule, MarketModule, KiorlyMarketsModule, PolicyModule, AnalyticsModule, AuthModule, ControlPlaneModule, WorkflowAutomationModule, KiorlyModule, PatientModule, PatientAcquisitionModule, SurgicalCareModule, RevenueAssuranceModule, MedicalTravelModule, CareHubModule, ContinuityModule, AddressModule, CatalogModule, EngagementModule, PayModule, PatientPayModule, PassportFinanceModule, PassportCareModule, PassportScaleModule, PassportV2G5Module, PassportV2G7Module, PassportV2G4Module, PassportV2G6Module, CommissionsModule, FinanceDocumentsModule, BookingModule, TrustModule, FeedbackModule, ApplicantPortalModule, ReliabilityModule, AiGatewayModule, WebhooksModule, OpsModule, CommsModule, OnboardingImportModule, PartnerOnboardingModule, ProviderApplicationsModule, ProviderOpsModule, ProviderProvisioningModule, PartnerLeadsModule, LeadsModule, SitePlansModule, SeoSettingsModule, ContentI18nModule, ReferenceCatalogueModule, RecordsModule, RxRelayModule, RxVerifyModule, PassportModule, WaitlistModule, AvailabilityModule, StatusModule, ProviderSignalsModule, ChannelsModule, PharmacyModule, LabModule, ImagingModule, DentalCareModule, VerticalsModule, DiagnosticsModule, PartnersModule, TelemedicineModule, HomeCareModule, GrowthModule, CampaignsModule, ReferralModule, RewardsModule, LifecycleModule, IntegrationsModule, AttributionModelsModule, ExperimentsModule, SponsoredPromotionsModule, FraudModule, SeoAutomationModule, AutomationModule, RecommendationsModule, CohortsModule, MarketOnboardingModule, CorporateModule, ProviderAcquisitionModule, LoyaltyModule, PaymentSignalsModule, AssistantModule, PublicSiteModule, WidgetModule, OnboardingKpisModule, ProviderSuccessModule, InsuranceModule, HealthModule, EmpiModule, QualificationModule, ProfessionalModule, RelationshipsModule, CalendarReviewModule, OrganizationRegistryModule, DemoModule, SandboxModule, EnterpriseOpsModule, HelpModule, PassportV2G1Module, PassportV3G3Module, ProviderDomainsModule, ProviderSubdomainsModule, PassportV3G5Module, PassportV3G2Module, PassportV3G4Module],
+  imports: [PrismaModule, OutboxModule, MessagingModule, ChannelConfigModule, ProvidersModule, MarketModule, KiorlyMarketsModule, PolicyModule, AnalyticsModule, AuthModule, ControlPlaneModule, WorkflowAutomationModule, KiorlyModule, PatientModule, PatientAcquisitionModule, SurgicalCareModule, RevenueAssuranceModule, MedicalTravelModule, CareHubModule, ContinuityModule, AddressModule, CatalogModule, EngagementModule, PayModule, PatientPayModule, PassportFinanceModule, PassportCareModule, PassportScaleModule, PassportV2G5Module, PassportV2G7Module, PassportV2G4Module, PassportV2G6Module, CommissionsModule, FinanceDocumentsModule, BookingModule, TrustModule, FeedbackModule, ApplicantPortalModule, ReliabilityModule, AiGatewayModule, WebhooksModule, OpsModule, CommsModule, OnboardingImportModule, PartnerOnboardingModule, ProviderApplicationsModule, ProviderOpsModule, ProviderProvisioningModule, PartnerLeadsModule, LeadsModule, SitePlansModule, SeoSettingsModule, ContentI18nModule, ReferenceCatalogueModule, RecordsModule, RxRelayModule, RxVerifyModule, PassportModule, WaitlistModule, AvailabilityModule, StatusModule, ProviderSignalsModule, ChannelsModule, PharmacyModule, LabModule, ImagingModule, DentalCareModule, VerticalsModule, DiagnosticsModule, PartnersModule, TelemedicineModule, HomeCareModule, GrowthModule, CampaignsModule, ReferralModule, RewardsModule, LifecycleModule, IntegrationsModule, AttributionModelsModule, ExperimentsModule, SponsoredPromotionsModule, FraudModule, SeoAutomationModule, AutomationModule, RecommendationsModule, CohortsModule, MarketOnboardingModule, CorporateModule, ProviderAcquisitionModule, LoyaltyModule, PaymentSignalsModule, AssistantModule, PublicSiteModule, WidgetModule, OnboardingKpisModule, ProviderSuccessModule, InsuranceModule, HealthModule, EmpiModule, QualificationModule, ProfessionalModule, RelationshipsModule, CalendarReviewModule, OrganizationRegistryModule, DemoModule, SandboxModule, EnterpriseOpsModule, HelpModule, PassportV2G1Module, PassportV3G3Module, ProviderDomainsModule, ProviderSubdomainsModule, ProviderSitesModule, ProviderSiteSeoModule, PassportV3G5Module, PassportV3G2Module, PassportV3G4Module, PatientTrustModule, ProviderSiteBookingModule, PatientExpensesModule, GrowthMetricsModule, FamilyHubModule],
 })
 export class AppModule {}

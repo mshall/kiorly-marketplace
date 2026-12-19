@@ -1,0 +1,166 @@
+{
+  "title": "Site web et domaines",
+  "hint": "Gérez l'adresse de votre site Kiorly, publiez-le et connectez un domaine que vous possédez déjà.",
+  "disabled": "Site web et domaines n'est pas encore activé dans cet environnement.",
+  "org": {
+    "label": "Organisation",
+    "none": "Aucune organisation que vous pouvez gérer n'a été trouvée pour ce compte."
+  },
+  "site": {
+    "none": "Cette organisation n'a pas encore de site. Il est créé non publié et personne ne le voit avant sa publication.",
+    "create": "Créer mon site",
+    "slugLabel": "Nom du site (lettres, chiffres, tirets)",
+    "heading": "Votre site Kiorly",
+    "address": "Adresse incluse",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "rename": "Renommer",
+    "renameHint": "L'ancien nom vous reste réservé 90 jours. Les liens et les QR imprimés continuent de fonctionner.",
+    "alternatives": "Alternatives disponibles",
+    "publication": "Publication"
+  },
+  "pub": {
+    "UNPUBLISHED": "Non publié",
+    "PUBLISHED": "Publié",
+    "SUSPENDED": "Suspendu par Kiorly",
+    "WITHDRAWN": "Retiré",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "note": "Publier votre site ne vous inscrit pas sur la Marketplace. Ce sont deux choix distincts."
+  },
+  "preview": {
+    "title": "Aperçu de la mise en page",
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "note": "Cadre seulement : le contenu réel apparaît lorsque le moteur de rendu des sites est activé."
+  },
+  "qr": {
+    "title": "Code QR",
+    "hint": "Il pointe vers votre adresse principale. Imprimez-le pour votre accueil.",
+    "print": "Imprimer"
+  },
+  "domains": {
+    "title": "Domaines",
+    "none": "Aucun domaine personnalisé connecté.",
+    "host": "Adresse",
+    "state": "Statut",
+    "certificate": "Certificat",
+    "lastCheck": "Dernier contrôle",
+    "nextRetry": "Prochaine tentative",
+    "never": "Pas encore",
+    "primary": "Principal",
+    "included": "Inclus",
+    "custom": "Votre domaine",
+    "makePrimary": "Définir comme principal",
+    "details": "Étapes de configuration",
+    "detach": "Détacher",
+    "detachConfirm": "Détacher ce domaine ? L'adresse cesse de servir votre site. Votre adresse incluse continue de fonctionner.",
+    "resume": "Relancer la vérification"
+  },
+  "state": {
+    "REQUESTED": "Demandé",
+    "PENDING_PROOF": "En attente de la preuve de propriété",
+    "PENDING_ROUTING": "En attente des enregistrements de routage",
+    "TLS_PENDING": "Émission du certificat",
+    "READY": "Prêt à activer",
+    "ACTIVE": "Actif",
+    "DEGRADED": "À vérifier",
+    "SUSPENDED": "Suspendu",
+    "DETACHED": "Détaché",
+    "QUARANTINED": "Retenu pour examen"
+  },
+  "tls": {
+    "NONE": "Non émis",
+    "PENDING": "En cours",
+    "ISSUED": "Valide jusqu'au {{date}}",
+    "FAILED": "Échec de l'émission"
+  },
+  "wizard": {
+    "title": "Connecter un domaine que vous possédez",
+    "steps": "Adresse|Preuve|Routage|Certificat|Activation|Principal",
+    "host": "Nom de domaine, par exemple www.votre-clinique.com",
+    "authority": "Je possède ce domaine, ou son propriétaire m'autorise à modifier ses enregistrements DNS.",
+    "start": "Afficher les enregistrements",
+    "entitlement": {
+      "NONE": "Votre offre n'inclut pas de domaine personnalisé. Demandez à Kiorly de l'ajouter.",
+      "ADDON": "Les domaines personnalisés sont une option payante de votre offre. Le coût est confirmé dans la facturation avant tout paiement. Jusqu'à {{count}} noms d'hôte.",
+      "INCLUDED": "Les domaines personnalisés sont inclus dans votre offre, jusqu'à {{count}} noms d'hôte."
+    },
+    "cost": "Kiorly n'achète ni ne renouvelle votre domaine. Vous payez votre registraire.",
+    "apexTip": "Un domaine nu (sans www) nécessite ALIAS/ANAME chez votre fournisseur DNS. Sinon, connectez l'adresse www et configurez une redirection chez votre registraire. Pas besoin de connecter les deux.",
+    "proofTitle": "Étape 1 : prouvez que vous contrôlez le domaine",
+    "proofHint": "Ajoutez cet enregistrement TXT chez votre fournisseur DNS. Il expire le {{date}}. Le routage seul ne prouve jamais la propriété.",
+    "recordType": "Type",
+    "recordName": "Nom",
+    "recordValue": "Valeur",
+    "copy": "Copier",
+    "checkProof": "Vérifier maintenant",
+    "proof": {
+      "VERIFIED": "Propriété vérifiée.",
+      "NOT_FOUND": "Nous n'avons pas encore trouvé l'enregistrement. Les changements DNS peuvent prendre de quelques minutes à quelques heures. Vérifiez que le nom et la valeur sont exacts, puis réessayez.",
+      "EXPIRED": "Le défi a expiré. Relancez la vérification pour en obtenir un nouveau."
+    },
+    "routingTitle": "Étape 2 : pointez l'adresse vers Kiorly",
+    "routingHint": "Ajoutez ou modifiez uniquement cet enregistrement pour ce nom exact.",
+    "checkRouting": "Vérifier le routage",
+    "expected": "Attendu",
+    "observed": "Observé",
+    "nothingObserved": "rien trouvé",
+    "routingOk": "Le routage est correct.",
+    "doNotTouch": "Ne supprimez jamais vos enregistrements de messagerie (MX, SPF, DKIM, DMARC) ni d'autres vérifications. Cette configuration n'en modifie aucun.",
+    "tlsTitle": "Étape 3 : certificat et contrôle HTTPS",
+    "tlsHint": "Kiorly émet et renouvelle le certificat après vérification de la propriété et du routage. Rien à faire ici ; la page actualise le statut.",
+    "probeLabel": "Contrôle HTTPS",
+    "probe": {
+      "true": "Réussi",
+      "false": "Échoué",
+      "null": "Pas encore fait"
+    },
+    "activateTitle": "Étape 4 : activer",
+    "activateHint": "Avant l'activation, les visiteurs de cette adresse ne voient rien de vous. Il faut une preuve récente (moins de 24 h), un certificat valide et un contrôle HTTPS réussi.",
+    "activate": "Activer ce domaine",
+    "primaryOffer": "Votre domaine est actif. En faire votre adresse principale ?",
+    "primaryNote": "Les autres adresses redirigeront temporairement vers l'adresse principale.",
+    "close": "Fermer"
+  },
+  "issue": {
+    "NO_RECORDS": "Aucun enregistrement trouvé pour ce nom. Ajoutez l'enregistrement ci-dessus et attendez la propagation.",
+    "CNAME_AT_APEX": "Un CNAME n'est pas permis sur un domaine nu. Utilisez ALIAS/ANAME ou connectez l'adresse www.",
+    "CONFLICTING_CNAME_AND_ADDRESS": "Ce nom a à la fois un CNAME et un enregistrement A. Supprimez l'enregistrement A de ce nom uniquement.",
+    "CNAME_MISMATCH": "Le CNAME pointe ailleurs. Changez sa cible pour la valeur attendue.",
+    "ADDRESS_MISMATCH": "L'enregistrement A pointe vers une autre adresse. Remplacez-le par l'adresse attendue.",
+    "STALE_AAAA": "Un ancien enregistrement IPv6 (AAAA) subsiste et enverrait les visiteurs ailleurs. Supprimez l'AAAA de ce nom uniquement.",
+    "CAA_BLOCKS_ISSUER": "Un enregistrement CAA n'autorise pas notre autorité de certification. Ajoutez notre émetteur au CAA sans supprimer les autres entrées."
+  },
+  "guide": {
+    "title": "Bon à savoir",
+    "owner": "Vous achetez et possédez le domaine chez un registraire. Kiorly ne le reprend jamais.",
+    "renewal": "Le renouvellement du domaine (souvent chaque année, chez votre registraire) vous incombe. Le certificat du site se renouvelle automatiquement ; c'est autre chose et il ne sauve pas un domaine expiré.",
+    "nameservers": "Inutile de déplacer vos serveurs de noms. Ajoutez les enregistrements chez votre fournisseur DNS actuel.",
+    "lost": "Si le domaine expire ou est perdu, votre adresse Kiorly incluse continue de servir votre site. Nous ne pouvons pas rediriger les visiteurs du domaine perdu.",
+    "propagation": "Les changements DNS peuvent mettre de quelques minutes à quelques heures. Nous réessayons automatiquement avec des pauses croissantes."
+  },
+  "transfer": {
+    "title": "Demander un transfert",
+    "hint": "Si ce domaine est déjà connecté à un autre site Kiorly, demandez un examen du transfert. Rien ne bouge avant l'accord de Kiorly et une nouvelle preuve de propriété. Les données cliniques ne suivent jamais un domaine.",
+    "note": "Note pour l'équipe de revue",
+    "send": "Envoyer la demande",
+    "sent": "Demande envoyée pour {{host}}. Nous vous contacterons."
+  },
+  "audit": {
+    "title": "Activité récente",
+    "none": "Aucune activité."
+  },
+  "err": {
+    "HOST_TAKEN": "Cette adresse est déjà connectée à un autre site. Vous pouvez demander un transfert ci-dessous.",
+    "CUSTOM_HOST_LIMIT": "Vous avez atteint le nombre d'adresses personnalisées de votre offre.",
+    "ENTITLEMENT_REQUIRED": "Votre offre n'inclut pas de domaines personnalisés.",
+    "HOST_INVALID": "Ce n'est pas un domaine que nous pouvons connecter. Utilisez un nom comme www.votre-clinique.com, sans https:// ni chemin.",
+    "ACTIVATION_REFUSED": "L'activation exige une preuve récente, un certificat valide et un contrôle HTTPS réussi. Vérifiez les étapes ci-dessus.",
+    "SLUG_TAKEN": "Ce nom de site est pris. Choisissez une alternative.",
+    "SLUG_QUARANTINED": "Ce nom est réservé à son ancien titulaire pour un temps.",
+    "SLUG_INVALID": "Utilisez 3 à 40 lettres, chiffres ou tirets, sans tiret au début ni à la fin.",
+    "ROUTING_NOT_CONFIGURED": "Les domaines personnalisés ne sont pas encore disponibles dans cet environnement.",
+    "default": "Une erreur est survenue. Rien n'a été modifié. Réessayez."
+  }
+}

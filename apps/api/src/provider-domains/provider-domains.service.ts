@@ -167,6 +167,17 @@ export class ProviderDomainsService {
     await this.repo.addAudit({ siteId, event: `PUBLICATION_${publication}`, actor: actor.sub, detail: { from: site.publication, version: updated.publicationVersion } });
     return { site: updated, purged: await this.purge(siteId, `publication-${publication.toLowerCase()}`) };
   }
+  /**
+   * V6-B (additive): a new revision of an already PUBLISHED site changes what is served without changing `publication`. This bumps publicationVersion (part of every cache key)
+   * and purges the site's cache tags. Same authorisation as setPublication; refuses a site that is not PUBLISHED.
+   */
+  async bumpPublicationVersion(actor: Actor, siteId: string, reason: string): Promise<{ site: SiteRecord; purged: string[] }> {
+    const site = await this.siteFor(actor, siteId);
+    if (site.publication !== 'PUBLISHED') throw new DomainError('ILLEGAL_TRANSITION', 'only a published site has a revision to bump');
+    const updated = await this.repo.updateSite(siteId, { publicationVersion: site.publicationVersion + 1 });
+    await this.repo.addAudit({ siteId, event: 'PUBLICATION_REVISION', actor: actor.sub, detail: { reason, version: updated.publicationVersion } });
+    return { site: updated, purged: await this.purge(siteId, `publication-revision-${reason}`) };
+  }
   async setMarketplace(actor: Actor, siteId: string, marketplace: SiteRecord['marketplace']): Promise<SiteRecord> {
     const site = await this.siteFor(actor, siteId); // eligibility never changes routing; no purge, no version bump of the direct site
     const u = await this.repo.updateSite(siteId, { marketplace });

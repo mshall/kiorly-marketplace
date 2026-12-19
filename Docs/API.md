@@ -339,6 +339,20 @@
 | GET | `/api/v1/me/devices` |  |
 | DELETE | `/api/v1/me/devices/{id}` |  |
 
+## family-hub
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/family-hub/overview` | Permitted upcoming appointments, documents, payments, reminders, insurance expiry, requests and schedule conflicts for every person you may reach (or one, with ?person=) |
+| POST | `/api/v1/me/family-hub/preflight` | Before an add, upload, share or pay: names the active subject and checks the permission now. 404 PERSON_NOT_AVAILABLE for any person you cannot reach. |
+| POST | `/api/v1/me/family-hub/recheck` | Re-check queued or in-flight actions against current authority; denied ones tell the client to clear its caches for that person |
+| GET | `/api/v1/me/family-hub/authorities` |  |
+| POST | `/api/v1/me/family-hub/dependants/{id}/invitations` | The verified guardian invites a second guardian or a payer for a dependant |
+| POST | `/api/v1/me/family-hub/payers` | Let someone pay for you without any access to your care |
+| POST | `/api/v1/me/family-hub/requests/{id}/respond` |  |
+| DELETE | `/api/v1/me/family-hub/authorities/{id}` | Revoke at once (owner or holder) |
+| PUT | `/api/v1/me/family-hub/delegations/{id}/permissions` | The owner sets book, pay and reshare for a delegate separately |
+
 ## feedback
 
 | Method | Path | Summary |
@@ -1644,6 +1658,8 @@
 | POST | `/api/v1/admin/provider-success/evaluate` | OB-36 run the evaluation now (it also runs daily) |
 | POST | `/api/v1/admin/provider-success/templates/propose` | OB-36 propose the reminder templates (AR/EN, purpose MARKETING) to the hub; a different super admin approves them on the comms page (two-person rule) |
 | PUT | `/api/v1/admin/provider-success/preferences/{orgRef}` | OB-36 record an organisation's consent to setup reminders (with its source) or its opt-out (audited) |
+| GET | `/api/v1/ops/family-hub/pending-verification` |  |
+| POST | `/api/v1/ops/family-hub/authorities/{id}/verify` | Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then. |
 
 ## ops-leads
 
@@ -2211,6 +2227,26 @@
 | POST | `/api/v1/patient-acquisition/redemptions/{id}/revoke` | Withdraw one of your own activation links |
 | POST | `/api/v1/patient-acquisition/revoke-jti` | Revoke a minted activation jti after provider cancel (partner-signed) |
 
+## patient-expenses
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/me/expenses/policy` | Currencies, conversion policy, definitions and what these records are separate from |
+| GET | `/api/v1/me/expenses` | Own private entries (filters: year, month, dependantId, kind, state) |
+| POST | `/api/v1/me/expenses` | Add a private expense (or, with advanced on, a reimbursement, refund, insurance contribution or outstanding amount); possible duplicates are held out of totals for review |
+| GET | `/api/v1/me/expenses/summary` | Monthly or yearly summary per currency, with an accessible sentence (advanced) |
+| GET | `/api/v1/me/expenses/family` | Yearly breakdown per person the caller is guardian of (advanced) |
+| GET | `/api/v1/me/expenses/overview` | Private ledger beside settled Kiorly payments; never combined (advanced) |
+| GET | `/api/v1/me/expenses/export.csv` | Accessible export of own entries (advanced) |
+| POST | `/api/v1/me/expenses/installments` | Create an instalment plan: every instalment is outstanding and never counts as paid until marked paid (advanced) |
+| GET | `/api/v1/me/expenses/{id}` | One own entry |
+| PATCH | `/api/v1/me/expenses/{id}` | Edit category, provider, note, amount or date |
+| DELETE | `/api/v1/me/expenses/{id}` | Delete an own entry and its receipt |
+| PUT | `/api/v1/me/expenses/{id}/receipt` | Attach an optional receipt (PDF, JPEG or PNG, up to 5 MB, base64); identical bytes on another entry raise a duplicate review |
+| GET | `/api/v1/me/expenses/{id}/receipt` | Download the receipt |
+| POST | `/api/v1/me/expenses/{id}/duplicate-review` | KEEP_BOTH (distinct payment, now counted) or REMOVE_THIS |
+| POST | `/api/v1/me/expenses/{id}/mark-paid` | Mark an outstanding instalment paid (advanced) |
+
 ## patient-insurance
 
 | Method | Path | Summary |
@@ -2230,6 +2266,16 @@
 | GET | `/api/v1/me/saved-methods` | Own saved payment methods (brand, last 4, expiry; never a card number or provider token) |
 | POST | `/api/v1/me/saved-methods/{id}/revoke` | Remove an own saved method (it can no longer be charged) |
 | GET | `/api/v1/me/refunds` | Own refunds and their status |
+
+## patient-trust
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/trust-center` | V7-I Patient Trust Center: plain-language statements verified against this deployment (route exists, flag on, hosting region known); anything unverified or awaiting legal review is not stated as a fact |
+| GET | `/api/v1/me/notice-preferences` | V7-I per-purpose notice choices (account notices cannot be turned off; area availability is opt-in) |
+| PUT | `/api/v1/me/notice-preferences/{purpose}` | V7-I turn one notice purpose on or off; applies to messages already queued (checked again just before delivery) |
+| POST | `/api/v1/me/notices/{id}/open` | V7-I open the record a notice points at, after sign-in; refused when the grant or permission has changed |
+| POST | `/api/v1/dev/patient-notices/send` | DEV/TEST only (404 elsewhere): queue one notice to yourself through the real notice path and the test sinks |
 
 ## pay
 
@@ -2364,6 +2410,22 @@
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
 | POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
 | POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
+| GET | `/api/v1/provider/website/sites` | Sites of one organisation with their domains |
+| POST | `/api/v1/provider/website/sites` | Provision the unpublished included site (idempotent per organisation and slug) |
+| GET | `/api/v1/provider/website/sites/{siteId}` | One site with its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/audit` | Audit of the site and its domains |
+| GET | `/api/v1/provider/website/sites/{siteId}/alternates` | Deterministic alternates when a slug is taken |
+| POST | `/api/v1/provider/website/sites/{siteId}/slug` | Rename the included slug (old slug quarantined for the same site) |
+| POST | `/api/v1/provider/website/sites/{siteId}/publication` | Publish or unpublish. Suspension is platform-only |
+| POST | `/api/v1/provider/website/sites/{siteId}/domains` | Connect an existing domain: returns the exact TXT challenge and routing records |
+| POST | `/api/v1/provider/website/sites/{siteId}/primary` | Select the primary domain (must be active) |
+| POST | `/api/v1/provider/website/sites/{siteId}/transfer-requests` | Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given) |
+| GET | `/api/v1/provider/website/domains/{bindingId}/instructions` | Current challenge and routing instructions |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-proof` | Look for the TXT proof now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/check-routing` | Compare expected and observed routing records now |
+| POST | `/api/v1/provider/website/domains/{bindingId}/activate` | Explicitly activate a ready domain |
+| POST | `/api/v1/provider/website/domains/{bindingId}/detach` | Detach a domain (releases the hostname; the included subdomain keeps serving) |
+| POST | `/api/v1/provider/website/domains/{bindingId}/resume` | Resume a suspended domain: restarts at proof, never re-points without fresh verification |
 
 ## provider-ops
 
@@ -2406,6 +2468,15 @@
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/reject` | SA: send the plan back with a reason |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/execute` | SA: create and submit the unit applications (again: only failed or pending units) |
 | POST | `/api/v1/admin/enterprise-onboarding/{id}/provision` | SA: provision every unit whose application reached PROVISIONING |
+
+## provider-site-seo
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/public/provider-sites/robots.txt` | robots.txt for the requesting provider host (signed edge headers required) |
+| GET | `/api/v1/public/provider-sites/sitemap.xml` | sitemap.xml of the canonical host of a provider site (404 on aliases) |
+| GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
+| GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
 
 ## provider-subdomains
 

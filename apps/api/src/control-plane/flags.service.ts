@@ -11,6 +11,8 @@ import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
 import { EvalContext, EvalResult, evaluateFlag, SnapshotFlag } from './flag-evaluator';
+import { allowedScopeNames, allowsHierarchyScope, isLocalHierarchyScope, normalizeScopeId, resolveEnvironmentScope } from './flag-hierarchy';
+import { flagGovernanceOf } from './flag-governance';
 import { isSafetyControlKey } from './safety-controls';
 
 export interface SetValueInput {
@@ -105,7 +107,11 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       if (v.scope === 'GLOBAL') f.values.global = 'OFF';
       else if (v.scope === 'MARKET') f.values.markets[v.scopeId.toUpperCase()] = 'OFF';
       else if (v.scope === 'COHORT') (f.cohortOff ??= {})[v.scopeId.toLowerCase()] = 'OFF';
-      else f.values.orgs[v.scopeId] = 'OFF';
+      else if (isLocalHierarchyScope(v.scope)) {
+        // D-37 local hierarchy layer (ENVIRONMENT/PRODUCT/PLAN/BRANCH/ROLE/USER): local evaluation only, never serialised into the product snapshot.
+        const layer = ((f.hierarchyOff ??= {})[v.scope] ??= {});
+        layer[normalizeScopeId(v.scope, v.scopeId)] = 'OFF';
+      } else f.values.orgs[v.scopeId] = 'OFF';
       if (v.expiresAt && (!earliest.get(v.flagKey) || v.expiresAt < earliest.get(v.flagKey)!)) earliest.set(v.flagKey, v.expiresAt);
     }
     for (const [k, d] of earliest) map.get(k)!.expiresAt = d.toISOString();
@@ -144,7 +150,10 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     const c = await this.load();
     // G-COHORT: when only the organisation is known, its cohort comes from the organisation attribute (no attribute = no cohort = no effect)
     const cohort = ctx.cohort ?? (ctx.orgId ? c.orgCohort.get(ctx.orgId) : undefined);
-    return evaluateFlag(c.map, key, cohort ? { ...ctx, cohort } : ctx);
+    // D-37: the ENVIRONMENT level defaults to the server deployment environment (never client input); an explicit internal ctx wins.
+    // PRODUCT / PLAN / BRANCH / ROLE / USER are supplied by the caller that already holds that request context (missing = level does not apply).
+    const local: EvalContext = { ...ctx, environment: ctx.environment ?? resolveEnvironmentScope() };
+    return evaluateFlag(c.map, key, cohort ? { ...local, cohort } : local);
   }
 
   /** Read-only view for the Ops console: organisations that carry a release cohort. */
@@ -232,14 +241,17 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   async setValue(actor: string, i: SetValueInput): Promise<{ status: 'APPLIED' | 'PENDING_APPROVAL'; requestId?: string; version?: number }> {
     const d = await this.def(i.key);
     const scopeId = i.scope === 'GLOBAL' ? '' : (i.scopeId ?? '').trim();
-    // COHORT is a value scope for tenant-level flags: allowed exactly where ORG is
-    if (!d.scopes.includes(i.scope === 'COHORT' ? 'ORG' : i.scope)) throw badRequest('SCOPE_NOT_ALLOWED', `${d.key} cannot be set at ${i.scope} scope`, { allowed: d.scopes });
+    // COHORT is a value scope for tenant-level flags: allowed exactly where ORG is. The D-37 local hierarchy scopes are opt-in on the
+    // code-catalogue definition (`hierarchyScopes`); no existing flag opts in, so no flag gains a new settable scope here.
+    const scopeDef = { scopes: d.scopes, hierarchyScopes: FLAG_CATALOGUE.find((f) => f.key === d.key)?.hierarchyScopes };
+    if (!allowsHierarchyScope(scopeDef, i.scope)) throw badRequest('SCOPE_NOT_ALLOWED', `${d.key} cannot be set at ${i.scope} scope`, { allowed: allowedScopeNames(scopeDef) });
     if (i.scope !== 'GLOBAL' && !scopeId) throw badRequest('SCOPE_ID_REQUIRED', 'scopeId required for market/org/cohort scope');
     if (i.scope === 'COHORT' && !COHORT_PATTERN.test(scopeId.toLowerCase())) throw badRequest('INVALID_COHORT', 'cohort must be a lower-case token (letters, digits, - or _)');
     if (!i.reason?.trim() || !i.ticket?.trim()) throw badRequest('REASON_AND_TICKET_REQUIRED', 'reason and ticket are required (KXM-OP-08)');
     if (i.expiresAt && i.expiresAt <= new Date()) throw badRequest('EXPIRY_IN_PAST', 'expiresAt must be in the future');
-    const sid = i.scope === 'MARKET' ? scopeId.toUpperCase() : i.scope === 'COHORT' ? scopeId.toLowerCase() : scopeId;
-    const twoPerson = i.value === 'OFF' && d.moneyPath && (i.scope === 'GLOBAL' || i.scope === 'MARKET');
+    const sid = i.scope === 'MARKET' ? scopeId.toUpperCase() : i.scope === 'COHORT' ? scopeId.toLowerCase() : isLocalHierarchyScope(i.scope) ? normalizeScopeId(i.scope, scopeId) : scopeId;
+    // Money-path safeguard (KXM-OP-10) is not narrowed by D-37: an OFF at any broad level (global, environment, market, product or plan) still needs two-person approval.
+    const twoPerson = i.value === 'OFF' && d.moneyPath && (i.scope === 'GLOBAL' || i.scope === 'ENVIRONMENT' || i.scope === 'MARKET' || i.scope === 'PRODUCT' || i.scope === 'PLAN');
     if (twoPerson && !i.emergency) {
       const req = await this.prisma.flagChangeRequest.create({ data: { flagKey: d.key, scope: i.scope, scopeId: sid, value: 'OFF', reason: i.reason, ticket: i.ticket, expiresAt: i.expiresAt ?? null, requestedBy: actor } });
       await this.auditRow({ flagKey: d.key, scope: i.scope, scopeId: sid, newValue: 'OFF', actor, reason: i.reason, ticket: i.ticket, event: 'REQUEST' });
@@ -498,6 +510,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       const gate = ev[0];
       const shown = effectiveGateIds(d.key, d.gateIds);
       const missing = d.launchLocked ? (d.gateIds.length ? d.gateIds.filter((id) => !ev.some((e) => baseGateId(e.gateId) === id)) : ev.length ? [] : shown.length ? shown : ['ANY']) : [];
+      const gov = flagGovernanceOf(d); // D-34: read-only governance metadata (owner, purpose, lifecycle, default, cleanup, review date); never changes a value or a gate
       return {
         key: d.key, product: d.product, class: d.class, scopes: d.scopes, dependsOn: d.dependsOn, moneyPath: d.moneyPath, launchLocked: d.launchLocked, whenOff: d.whenOff, gateHint: d.gateHint,
         effective: { global: global.effective, market: { [market]: marketEval.effective } },
@@ -510,6 +523,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         gates: ev.map((e) => ({ gateId: e.gateId, approver: e.approver, approvedOn: e.approvedOn, documentUrl: e.documentUrl, approvalTicketId: e.approvalTicketId ?? null })),
         missingGates: missing,
         lastChange: last ? { at: last.createdAt, actor: last.actor, event: last.event, newValue: last.newValue, reason: last.reason } : null,
+        governance: { owner: gov.owner, purpose: gov.purpose, lifecycle: gov.lifecycle, defaultBehavior: gov.defaultBehavior, cleanupCriteria: gov.cleanupCriteria, reviewBy: gov.reviewBy, source: gov.source },
       };
     });
   }
