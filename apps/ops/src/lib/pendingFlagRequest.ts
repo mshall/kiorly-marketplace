@@ -2,7 +2,7 @@
 // dialog and the typed choices; the exact request is kept here (sessionStorage: this tab only, no token, no secret) so it can be replayed after the check.
 export interface PendingFlagRequest { method: "PUT" | "POST"; path: string; body?: unknown; summary: string; at: number }
 const KEY = "kx-pending-flag-request";
-export const PENDING_MAX_AGE_MS = 15 * 60_000;
+export const PENDING_MAX_AGE_MS = 5 * 60_000 // short: the redirect fallback only has to survive one MFA sign-in;
 
 export const savePending = (r: Omit<PendingFlagRequest, "at">, now = Date.now()): void => { try { sessionStorage.setItem(KEY, JSON.stringify({ ...r, at: now })); } catch { /* storage unavailable: the user repeats the change */ } };
 export function loadPending(now = Date.now()): PendingFlagRequest | null {

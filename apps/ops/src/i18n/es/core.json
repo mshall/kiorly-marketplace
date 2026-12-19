@@ -88,6 +88,31 @@
     "noAccessTitle": "Sin acceso",
     "noAccessBody": "Esta consola es para el personal de operaciones de Kiorly (ops_admin o super_admin)."
   },
+  "stepUpModal": {
+    "title": "Inicie sesión con MFA para confirmar esta acción",
+    "body": "Esta acción requiere una nueva verificación multifactor. Se abre una ventana de inicio de sesión segura; cuando confirme allí, la acción se ejecuta automáticamente. No se aplica nada antes.",
+    "action": "Acción",
+    "continue": "Continuar con MFA",
+    "cancel": "Cancelar",
+    "waiting": "Esperando su confirmación MFA en la ventana de inicio de sesión.",
+    "waitingHint": "Complete la verificación en la ventana abierta y mantenga esta página abierta. Si la cierra, la acción se rechaza.",
+    "blocked": "Su navegador bloqueó la ventana de inicio de sesión. Permita las ventanas emergentes de este sitio e inténtelo de nuevo, o continúe en la página de inicio de sesión completa.",
+    "again": "Abrir de nuevo la ventana de inicio de sesión",
+    "fullPage": "Continuar en la página completa",
+    "rejectedTitle": "Acción rechazada",
+    "rejected": "Rechazado: este paso no se confirmó con MFA.",
+    "nothingChanged": "No se cambió nada.",
+    "close": "Cerrar",
+    "reason": {
+      "cancelled": "Se canceló la verificación MFA.",
+      "failed": "La verificación MFA falló o no se completó.",
+      "timeout": "La verificación MFA caducó.",
+      "expired": "La confirmación caducó antes de poder usarse.",
+      "mismatch": "La solicitud cambió tras confirmarse, por lo que no se aplicó.",
+      "account": "La verificación MFA la completó otra cuenta.",
+      "server": "El servidor no aceptó la verificación MFA."
+    }
+  },
   "common": {
     "actions": "Acciones",
     "skipToContent": "Ir al contenido principal",
