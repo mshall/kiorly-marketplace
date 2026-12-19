@@ -3,11 +3,15 @@ on:
   push: { branches: [main] }
   pull_request:
 
-# One active CI run per PR (or per main tip). Newer pushes cancel superseded
-# queued/in-progress runs so tip CI is not starved behind depth/* / closed-PR leftovers.
+# Concurrency classes (V9 CI/CD programme):
+#  A  pull_request CI: supersedable. A newer push cancels the in-flight run for the same PR.
+#  B  main validation: NEVER cancel a run that is in flight. GitHub keeps at most one running
+#     and one pending run per group and replaces the older pending one with the newest SHA, so
+#     main CI always completes for some recent SHA and the TEST deploy (workflow_run) fires.
+#     Cancelling in-flight main CI on every merge starved 'Deploy to kx-test' for hours.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Cheap single-runner gate: abandoned / superseded CI must not occupy api-integration
@@ -33,12 +37,12 @@ jobs:
             exit 0
           fi
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            # Class B: main runs are not abandoned when a newer SHA lands (the concurrency group
+            # already replaces older PENDING runs). Report only.
             tip="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
             if [ "${{ github.sha }}" != "$tip" ]; then
-              echo "::error::SHA ${{ github.sha }} superseded by tip $tip — abandoning (R-15/R-16 queue drain)"
-              exit 1
+              echo "::notice::SHA ${{ github.sha }} is behind tip $tip; continuing (class B, no cancel of in-flight main CI)"
             fi
-            echo "SHA ${{ github.sha }} is tip of main — continue"
             exit 0
           fi
           echo "Ref ${{ github.ref }} — no supersede check"
