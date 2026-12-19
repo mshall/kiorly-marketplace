@@ -89,7 +89,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 251,
+      "other_ops": 257,
       "audit": 4,
       "configuration": 81,
       "bookings": 2,
@@ -118,12 +118,12 @@
       "providers": 30,
       "branches": 1
     },
-    "operationCount": 1149
+    "operationCount": 1155
   },
   "counts": {
     "GLOBAL": 285,
     "MARKETPLACE": 339,
-    "BUSINESS": 278,
+    "BUSINESS": 283,
     "SHARED": 138,
     "PUBLIC": 17
   },
@@ -22495,6 +22495,144 @@
         "provider-domains"
       ],
       "summary": "Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/bindings/{id}/action",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/bindings/{id}/action",
+      "operationId": "ProviderEntitlementsAdminController_action",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Scoped operator action on one binding: PAUSE, RETRY or ESCALATE",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/cost-sheet",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/cost-sheet",
+      "operationId": "ProviderEntitlementsAdminController_cost",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/overview",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/overview",
+      "operationId": "ProviderEntitlementsAdminController_overview",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan",
+      "operationId": "ProviderEntitlementsAdminController_plan",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Effective plan and entitlement of one site",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan",
+      "operationId": "ProviderEntitlementsAdminController_apply",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Apply a plan choice (proposed matrix, isolated TEST only)",
+      "controllerHint": "provider-domains",
+      "class": "BUSINESS",
+      "workspace": "business",
+      "policy": null,
+      "productScope": "business",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan/rollback",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback",
+      "operationId": "ProviderEntitlementsAdminController_rollback",
+      "tags": [
+        "provider-domains"
+      ],
+      "summary": "Roll back to the previous plan (registry grace rules apply)",
       "controllerHint": "provider-domains",
       "class": "BUSINESS",
       "workspace": "business",
@@ -58105,6 +58243,192 @@
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/provider-domains/bindings/{id}/transfer",
       "operationId": "ProviderDomainsAdminController_transfer"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "action",
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/bindings/{id}/action",
+      "resource": "provider-domains/commercial/bindings/:id/action",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/bindings/{id}/action",
+      "operationId": "ProviderEntitlementsAdminController_action"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "cost",
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/cost-sheet",
+      "resource": "provider-domains/commercial/cost-sheet",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/cost-sheet",
+      "operationId": "ProviderEntitlementsAdminController_cost"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "overview",
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/overview",
+      "resource": "provider-domains/commercial/overview",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/overview",
+      "operationId": "ProviderEntitlementsAdminController_overview"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "plan",
+      "method": "GET",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan",
+      "resource": "provider-domains/commercial/sites/:id/plan",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan",
+      "operationId": "ProviderEntitlementsAdminController_plan"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "apply",
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan",
+      "resource": "provider-domains/commercial/sites/:id/plan",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan",
+      "operationId": "ProviderEntitlementsAdminController_apply"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "ProviderEntitlementsAdminController",
+      "handler": "rollback",
+      "method": "POST",
+      "route": "admin/provider-domains/commercial/sites/{siteId}/plan/rollback",
+      "resource": "provider-domains/commercial/sites/:id/plan/rollback",
+      "requiredPermission": "roles+business_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "roles_guard",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "mutation"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "BUSINESS",
+      "openapiPath": "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback",
+      "operationId": "ProviderEntitlementsAdminController_rollback"
     },
     {
       "repository": "mshall/kiorly-marketplace",

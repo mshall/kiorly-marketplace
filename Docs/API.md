@@ -2476,6 +2476,12 @@
 | POST | `/api/v1/provider/website/domains/{bindingId}/activate` | Explicitly activate a ready domain |
 | POST | `/api/v1/provider/website/domains/{bindingId}/detach` | Detach a domain (releases the hostname; the included subdomain keeps serving) |
 | POST | `/api/v1/provider/website/domains/{bindingId}/resume` | Resume a suspended domain: restarts at proof, never re-points without fresh verification |
+| GET | `/api/v1/admin/provider-domains/commercial/overview` | Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost |
+| GET | `/api/v1/admin/provider-domains/commercial/cost-sheet` | Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags |
+| GET | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Effective plan and entitlement of one site |
+| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Apply a plan choice (proposed matrix, isolated TEST only) |
+| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback` | Roll back to the previous plan (registry grace rules apply) |
+| POST | `/api/v1/admin/provider-domains/commercial/bindings/{id}/action` | Scoped operator action on one binding: PAUSE, RETRY or ESCALATE |
 
 ## provider-ops
 

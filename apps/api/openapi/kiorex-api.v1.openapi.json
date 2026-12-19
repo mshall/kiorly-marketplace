@@ -77665,6 +77665,203 @@
         ]
       }
     },
+    "/api/v1/admin/provider-domains/commercial/overview": {
+      "get": {
+        "operationId": "ProviderEntitlementsAdminController_overview",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/commercial/cost-sheet": {
+      "get": {
+        "operationId": "ProviderEntitlementsAdminController_cost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan": {
+      "get": {
+        "operationId": "ProviderEntitlementsAdminController_plan",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Effective plan and entitlement of one site",
+        "tags": [
+          "provider-domains"
+        ]
+      },
+      "post": {
+        "operationId": "ProviderEntitlementsAdminController_apply",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Apply a plan choice (proposed matrix, isolated TEST only)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback": {
+      "post": {
+        "operationId": "ProviderEntitlementsAdminController_rollback",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Roll back to the previous plan (registry grace rules apply)",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
+    "/api/v1/admin/provider-domains/commercial/bindings/{id}/action": {
+      "post": {
+        "operationId": "ProviderEntitlementsAdminController_action",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "summary": "Scoped operator action on one binding: PAUSE, RETRY or ESCALATE",
+        "tags": [
+          "provider-domains"
+        ]
+      }
+    },
     "/api/v1/public/provider-sites/robots.txt": {
       "get": {
         "operationId": "ProviderSiteSeoController_robots",
