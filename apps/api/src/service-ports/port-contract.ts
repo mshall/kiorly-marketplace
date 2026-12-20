@@ -3,7 +3,9 @@
  * interface; behind it sits either the IN-PROCESS adapter (default: the callee's handler is called directly) or the HTTP adapter (HMAC-signed call to the
  * peer service). The adapter is chosen per call by the port's own flag, default OFF.
  */
-export type PortName = 'booking' | 'provider-directory' | 'patient-identity' | 'pay' | 'notify';
+export type PortName = 'booking' | 'provider-directory' | 'patient-identity' | 'pay' | 'notify' | OwnerPortName;
+/** Stage 4 client ports for the in-database seams (ZoneReads, owner read/access ports, service handles): one pair per owning zone. */
+export type OwnerPortName = 'owner-read-provider' | 'owner-read-marketplace' | 'owner-write-provider' | 'owner-write-marketplace' | 'service-handle-provider' | 'service-handle-marketplace';
 export type CalleeZone = 'PROVIDER' | 'MARKETPLACE' | 'SHARED';
 
 export interface OpDef {
